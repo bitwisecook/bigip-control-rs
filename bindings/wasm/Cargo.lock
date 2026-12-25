@@ -140,6 +140,7 @@ dependencies = [
 name = "bigip-application"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bigip-call",
  "bigip-object",
  "bigip-planner",

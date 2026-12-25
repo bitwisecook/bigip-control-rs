@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -102,8 +104,8 @@ public final class TunnelsPpp extends TypedObject implements Named<TunnelsPpp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipcp() {
-        return readText("ipcp");
+    public Optional<ValueOrText<Ipcp>> ipcp() {
+        return readOpenWord("ipcp", Ipcp.values());
     }
 
     /**
@@ -113,8 +115,8 @@ public final class TunnelsPpp extends TypedObject implements Named<TunnelsPpp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipv6cp() {
-        return readText("ipv6cp");
+    public Optional<ValueOrText<Ipv6cp>> ipv6cp() {
+        return readOpenWord("ipv6cp", Ipv6cp.values());
     }
 
     /**
@@ -170,5 +172,45 @@ public final class TunnelsPpp extends TypedObject implements Named<TunnelsPpp> {
      */
     public Optional<Boolean> vj() {
         return readFlag("vj");
+    }
+
+    /** The words of <code>ipcp</code>. */
+    public enum Ipcp implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        ;
+
+        private final String text;
+
+        Ipcp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ipv6cp</code>. */
+    public enum Ipv6cp implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        ;
+
+        private final String text;
+
+        Ipv6cp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

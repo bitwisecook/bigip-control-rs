@@ -5,6 +5,11 @@
 //! locks of the run, and one native transaction switches the pool and gives
 //! up the locks before its fence (layers.md "Virtual transactions").
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
+
 use std::sync::{Arc, Barrier};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 

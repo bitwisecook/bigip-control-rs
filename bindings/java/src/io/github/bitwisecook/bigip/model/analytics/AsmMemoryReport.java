@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -90,8 +92,8 @@ public final class AsmMemoryReport extends TypedObject implements Named<AsmMemor
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> drilldown() {
-        return readList("drilldown", text -> text);
+    public Optional<String> drilldown() {
+        return readText("drilldown");
     }
 
     /**
@@ -123,8 +125,8 @@ public final class AsmMemoryReport extends TypedObject implements Named<AsmMemor
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class AsmMemoryReport extends TypedObject implements Named<AsmMemor
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> measures() {
-        return readList("measures", text -> text);
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -156,8 +158,8 @@ public final class AsmMemoryReport extends TypedObject implements Named<AsmMemor
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> orderBy() {
-        return readList("order-by", text -> text);
+    public Optional<String> orderBy() {
+        return readText("order-by");
     }
 
     /**
@@ -205,5 +207,52 @@ public final class AsmMemoryReport extends TypedObject implements Named<AsmMemor
      */
     public Optional<String> viewBy() {
         return readText("view-by");
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>bd-memory-utilization</code>. */
+        BD_MEMORY_UTILIZATION("bd-memory-utilization"),
+        /** <code>tmm-memory-util</code>. */
+        TMM_MEMORY_UTIL("tmm-memory-util"),
+        /** <code>bd-swap-size</code>. */
+        BD_SWAP_SIZE("bd-swap-size"),
+        /** <code>total-swap-size</code>. */
+        TOTAL_SWAP_SIZE("total-swap-size"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

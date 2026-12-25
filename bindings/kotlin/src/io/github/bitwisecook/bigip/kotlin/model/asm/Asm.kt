@@ -36,6 +36,24 @@ import io.github.bitwisecook.bigip.model.asm.MonitorsBruteForceLoginPages
 import io.github.bitwisecook.bigip.model.asm.MonitorsPolicyBuilderCentralConfigurationAddresses
 import io.github.bitwisecook.bigip.model.asm.OwaspPolicyScore
 import io.github.bitwisecook.bigip.model.asm.OwaspPolicySetting
+import io.github.bitwisecook.bigip.model.asm.PoliciesActionItem
+import io.github.bitwisecook.bigip.model.asm.PoliciesAuditLog
+import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsEvasion
+import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsHttpProtocol
+import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsViolation
+import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsWebServicesSecurity
+import io.github.bitwisecook.bigip.model.asm.PoliciesCharacterSet
+import io.github.bitwisecook.bigip.model.asm.PoliciesExtraction
+import io.github.bitwisecook.bigip.model.asm.PoliciesGraphqlProfile
+import io.github.bitwisecook.bigip.model.asm.PoliciesGwtProfile
+import io.github.bitwisecook.bigip.model.asm.PoliciesHistoryRevision
+import io.github.bitwisecook.bigip.model.asm.PoliciesIdlFile
+import io.github.bitwisecook.bigip.model.asm.PoliciesJsonProfile
+import io.github.bitwisecook.bigip.model.asm.PoliciesJsonValidationFile
+import io.github.bitwisecook.bigip.model.asm.PoliciesPlainTextProfile
+import io.github.bitwisecook.bigip.model.asm.PoliciesSensitiveParameter
+import io.github.bitwisecook.bigip.model.asm.PoliciesSignature
+import io.github.bitwisecook.bigip.model.asm.PoliciesXmlValidationFile
 import io.github.bitwisecook.bigip.model.asm.Policy
 import io.github.bitwisecook.bigip.model.asm.PolicyAccessProfile
 import io.github.bitwisecook.bigip.model.asm.PolicyAccessProfileEdit
@@ -150,10 +168,11 @@ import io.github.bitwisecook.bigip.model.asm.ThreatCampaignStatuses
 import io.github.bitwisecook.bigip.model.asm.ThreatCampaigns
 import io.github.bitwisecook.bigip.model.asm.Violations
 import io.github.bitwisecook.bigip.model.asm.VirtualServerProfiles
+import kotlin.time.Instant
 
-/** created-date-time. */
-val ActionItems.createdDateTime: String?
-    get() = createdDateTime().orElse(null)
+/** created-date-time. Unit: seconds since 1970. The device sets it. */
+val ActionItems.createdDateTime: Instant?
+    get() = createdDateTime().orNull()
 
 /** id. */
 val ActionItems.id: String?
@@ -164,7 +183,7 @@ val ActionItems.message: String?
     get() = message().orElse(null)
 
 /** severity. Default: `low`. */
-val ActionItems.severity: String?
+val ActionItems.severity: ValueOrText<ActionItems.Severity>?
     get() = severity().orElse(null)
 
 /** severity-enums. */
@@ -172,7 +191,7 @@ val ActionItems.severityEnums: List<String>?
     get() = severityEnums().orElse(null)
 
 /** type. Default: `policy-summary`. */
-val ActionItems.type: String?
+val ActionItems.type: ValueOrText<ActionItems.Type>?
     get() = type().orElse(null)
 
 /** type-enums. */
@@ -180,7 +199,7 @@ val ActionItems.typeEnums: List<String>?
     get() = typeEnums().orElse(null)
 
 /** format. Default: `string`. */
-val AdvancedSettings.format: String?
+val AdvancedSettings.format: ValueOrText<AdvancedSettings.Format>?
     get() = format().orElse(null)
 
 /** format-enums. */
@@ -211,6 +230,10 @@ val AdvancedSettings.minValue: Long?
 val AdvancedSettings.units: String?
     get() = units().orElse(null)
 
+/** value. */
+val AdvancedSettings.value: String?
+    get() = value().orElse(null)
+
 /** description. */
 val AttackTypes.description: String?
     get() = description().orElse(null)
@@ -231,9 +254,9 @@ val Certificates.certificateTypeEnums: List<String>?
 val Certificates.contents: String?
     get() = contents().orElse(null)
 
-/** expiration-datetime. */
-val Certificates.expirationDatetime: String?
-    get() = expirationDatetime().orElse(null)
+/** expiration-datetime. Unit: seconds since 1970. The device sets it. */
+val Certificates.expirationDatetime: Instant?
+    get() = expirationDatetime().orNull()
 
 /** id. */
 val Certificates.id: String?
@@ -455,9 +478,9 @@ val EventsBotDefenseEvents.previousInitiatedAction: String?
 val EventsBotDefenseEvents.previousInitiatedActionStatus: String?
     get() = previousInitiatedActionStatus().orElse(null)
 
-/** previous-request-datetime. */
-val EventsBotDefenseEvents.previousRequestDatetime: String?
-    get() = previousRequestDatetime().orElse(null)
+/** previous-request-datetime. Unit: seconds since 1970. The device sets it. */
+val EventsBotDefenseEvents.previousRequestDatetime: Instant?
+    get() = previousRequestDatetime().orNull()
 
 /** previous-support-id. */
 val EventsBotDefenseEvents.previousSupportId: String?
@@ -475,9 +498,9 @@ val EventsBotDefenseEvents.profileName: String?
 val EventsBotDefenseEvents.reason: String?
     get() = reason().orElse(null)
 
-/** request-datetime. */
-val EventsBotDefenseEvents.requestDatetime: String?
-    get() = requestDatetime().orElse(null)
+/** request-datetime. Unit: seconds since 1970. The device sets it. */
+val EventsBotDefenseEvents.requestDatetime: Instant?
+    get() = requestDatetime().orNull()
 
 /** request-status. */
 val EventsBotDefenseEvents.requestStatus: String?
@@ -559,9 +582,9 @@ val EventsBotIncidents.clientClass: String?
 val EventsBotIncidents.durationInSeconds: Long?
     get() = durationInSeconds().orNull()
 
-/** first-request-datetime. */
-val EventsBotIncidents.firstRequestDatetime: String?
-    get() = firstRequestDatetime().orElse(null)
+/** first-request-datetime. Unit: seconds since 1970. The device sets it. */
+val EventsBotIncidents.firstRequestDatetime: Instant?
+    get() = firstRequestDatetime().orNull()
 
 /** id. */
 val EventsBotIncidents.id: String?
@@ -571,9 +594,9 @@ val EventsBotIncidents.id: String?
 val EventsBotIncidents.incidentName: String?
     get() = incidentName().orElse(null)
 
-/** last-request-datetime. */
-val EventsBotIncidents.lastRequestDatetime: String?
-    get() = lastRequestDatetime().orElse(null)
+/** last-request-datetime. Unit: seconds since 1970. The device sets it. */
+val EventsBotIncidents.lastRequestDatetime: Instant?
+    get() = lastRequestDatetime().orNull()
 
 /** request-count. Default: `0`. */
 val EventsBotIncidents.requestCount: Long?
@@ -655,13 +678,13 @@ val EventsBruteForceAttacks.loginPageProtocolEnums: List<String>?
 val EventsBruteForceAttacks.loginPageUrl: String?
     get() = loginPageUrl().orElse(null)
 
-/** mitigation-end-time. */
-val EventsBruteForceAttacks.mitigationEndTime: String?
-    get() = mitigationEndTime().orElse(null)
+/** mitigation-end-time. Unit: seconds since 1970. The device sets it. */
+val EventsBruteForceAttacks.mitigationEndTime: Instant?
+    get() = mitigationEndTime().orNull()
 
-/** mitigation-start-time. */
-val EventsBruteForceAttacks.mitigationStartTime: String?
-    get() = mitigationStartTime().orElse(null)
+/** mitigation-start-time. Unit: seconds since 1970. The device sets it. */
+val EventsBruteForceAttacks.mitigationStartTime: Instant?
+    get() = mitigationStartTime().orNull()
 
 /** normal-failed-logins. Default: `0`. */
 val EventsBruteForceAttacks.normalFailedLogins: Long?
@@ -727,9 +750,9 @@ val EventsIncidents.deviceId: String?
 val EventsIncidents.durationInSeconds: Long?
     get() = durationInSeconds().orNull()
 
-/** first-request-datetime. */
-val EventsIncidents.firstRequestDatetime: String?
-    get() = firstRequestDatetime().orElse(null)
+/** first-request-datetime. Unit: seconds since 1970. The device sets it. */
+val EventsIncidents.firstRequestDatetime: Instant?
+    get() = firstRequestDatetime().orNull()
 
 /** geolocation-country-code. */
 val EventsIncidents.geolocationCountryCode: String?
@@ -763,9 +786,9 @@ val EventsIncidents.incidentSubtype: String?
 val EventsIncidents.isRead: Boolean?
     get() = isRead().orElse(null)
 
-/** last-request-datetime. */
-val EventsIncidents.lastRequestDatetime: String?
-    get() = lastRequestDatetime().orElse(null)
+/** last-request-datetime. Unit: seconds since 1970. The device sets it. */
+val EventsIncidents.lastRequestDatetime: Instant?
+    get() = lastRequestDatetime().orNull()
 
 /** request-count. Default: `0`. */
 val EventsIncidents.requestCount: Long?
@@ -967,9 +990,9 @@ val EventsRequests.protocolInfo: String?
 val EventsRequests.requestContentType: String?
     get() = requestContentType().orElse(null)
 
-/** request-datetime. */
-val EventsRequests.requestDatetime: String?
-    get() = requestDatetime().orElse(null)
+/** request-datetime. Unit: seconds since 1970. The device sets it. */
+val EventsRequests.requestDatetime: Instant?
+    get() = requestDatetime().orNull()
 
 /** request-status. Default: `legal`. */
 val EventsRequests.requestStatus: String?
@@ -987,9 +1010,9 @@ val EventsRequests.responseCode: Long?
 val EventsRequests.responseContentType: String?
     get() = responseContentType().orElse(null)
 
-/** response-datetime. */
-val EventsRequests.responseDatetime: String?
-    get() = responseDatetime().orElse(null)
+/** response-datetime. Unit: seconds since 1970. The device sets it. */
+val EventsRequests.responseDatetime: Instant?
+    get() = responseDatetime().orNull()
 
 /** schema. Default: `http`. */
 val EventsRequests.schema: String?
@@ -1214,6 +1237,470 @@ val OwaspPolicySetting.lastUpdateMicros: Long?
 /** policy-id. */
 val OwaspPolicySetting.policyId: String?
     get() = policyId().orElse(null)
+
+/** created-date-time. Unit: seconds since 1970. The device sets it. */
+val PoliciesActionItem.createdDateTime: Instant?
+    get() = createdDateTime().orNull()
+
+/** id. */
+val PoliciesActionItem.id: String?
+    get() = id().orElse(null)
+
+/** message. */
+val PoliciesActionItem.message: String?
+    get() = message().orElse(null)
+
+/** severity. */
+val PoliciesActionItem.severity: String?
+    get() = severity().orElse(null)
+
+/** type. */
+val PoliciesActionItem.type: String?
+    get() = type().orElse(null)
+
+/** component. */
+val PoliciesAuditLog.component: String?
+    get() = component().orElse(null)
+
+/** description. */
+val PoliciesAuditLog.description: String?
+    get() = description().orElse(null)
+
+/** device-name. */
+val PoliciesAuditLog.deviceName: String?
+    get() = deviceName().orElse(null)
+
+/** entity-id. */
+val PoliciesAuditLog.entityId: String?
+    get() = entityId().orElse(null)
+
+/** entity-kind. */
+val PoliciesAuditLog.entityKind: String?
+    get() = entityKind().orElse(null)
+
+/** entity-name. */
+val PoliciesAuditLog.entityName: String?
+    get() = entityName().orElse(null)
+
+/** entity-type-display-name. */
+val PoliciesAuditLog.entityTypeDisplayName: String?
+    get() = entityTypeDisplayName().orElse(null)
+
+/** event-type. */
+val PoliciesAuditLog.eventType: String?
+    get() = eventType().orElse(null)
+
+/** id. */
+val PoliciesAuditLog.id: String?
+    get() = id().orElse(null)
+
+/** username. The device sets it. */
+val PoliciesAuditLog.username: io.github.bitwisecook.bigip.model.auth.User?
+    get() = username().orElse(null)
+
+/** The link of [username], with the name of its target. It does not follow the link. */
+val PoliciesAuditLog.usernameLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = usernameLink().orElse(null)
+
+/** version-event. */
+val PoliciesAuditLog.versionEvent: Boolean?
+    get() = versionEvent().orElse(null)
+
+/** description. */
+val PoliciesBlockingSettingsEvasion.description: String?
+    get() = description().orElse(null)
+
+/** enabled. */
+val PoliciesBlockingSettingsEvasion.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** id. */
+val PoliciesBlockingSettingsEvasion.id: String?
+    get() = id().orElse(null)
+
+/** learn. */
+val PoliciesBlockingSettingsEvasion.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** max-decoding-passes. */
+val PoliciesBlockingSettingsEvasion.maxDecodingPasses: Long?
+    get() = maxDecodingPasses().orNull()
+
+/** description. */
+val PoliciesBlockingSettingsHttpProtocol.description: String?
+    get() = description().orElse(null)
+
+/** enabled. */
+val PoliciesBlockingSettingsHttpProtocol.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** id. */
+val PoliciesBlockingSettingsHttpProtocol.id: String?
+    get() = id().orElse(null)
+
+/** learn. */
+val PoliciesBlockingSettingsHttpProtocol.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** max-cookies. */
+val PoliciesBlockingSettingsHttpProtocol.maxCookies: Long?
+    get() = maxCookies().orNull()
+
+/** max-headers. */
+val PoliciesBlockingSettingsHttpProtocol.maxHeaders: Long?
+    get() = maxHeaders().orNull()
+
+/** max-params. */
+val PoliciesBlockingSettingsHttpProtocol.maxParams: Long?
+    get() = maxParams().orNull()
+
+/** alarm. */
+val PoliciesBlockingSettingsViolation.alarm: Boolean?
+    get() = alarm().orElse(null)
+
+/** block. */
+val PoliciesBlockingSettingsViolation.block: Boolean?
+    get() = block().orElse(null)
+
+/** description. */
+val PoliciesBlockingSettingsViolation.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val PoliciesBlockingSettingsViolation.id: String?
+    get() = id().orElse(null)
+
+/** learn. */
+val PoliciesBlockingSettingsViolation.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** description. */
+val PoliciesBlockingSettingsWebServicesSecurity.description: String?
+    get() = description().orElse(null)
+
+/** enabled. */
+val PoliciesBlockingSettingsWebServicesSecurity.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** id. */
+val PoliciesBlockingSettingsWebServicesSecurity.id: String?
+    get() = id().orElse(null)
+
+/** learn. */
+val PoliciesBlockingSettingsWebServicesSecurity.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** character-set. */
+val PoliciesCharacterSet.characterSet: List<String>?
+    get() = characterSet().orElse(null)
+
+/** character-set-type. */
+val PoliciesCharacterSet.characterSetType: String?
+    get() = characterSetType().orElse(null)
+
+/** id. */
+val PoliciesCharacterSet.id: String?
+    get() = id().orElse(null)
+
+/** extract-from-all-items. */
+val PoliciesExtraction.extractFromAllItems: Boolean?
+    get() = extractFromAllItems().orElse(null)
+
+/** extract-level. */
+val PoliciesExtraction.extractLevel: String?
+    get() = extractLevel().orElse(null)
+
+/** id. */
+val PoliciesExtraction.id: String?
+    get() = id().orElse(null)
+
+/** search-entire-form. */
+val PoliciesExtraction.searchEntireForm: Boolean?
+    get() = searchEntireForm().orElse(null)
+
+/** search-in-links. */
+val PoliciesExtraction.searchInLinks: Boolean?
+    get() = searchInLinks().orElse(null)
+
+/** search-in-response-body. */
+val PoliciesExtraction.searchInResponseBody: Boolean?
+    get() = searchInResponseBody().orElse(null)
+
+/** search-in-xml. */
+val PoliciesExtraction.searchInXml: Boolean?
+    get() = searchInXml().orElse(null)
+
+/** search-within-form. */
+val PoliciesExtraction.searchWithinForm: Boolean?
+    get() = searchWithinForm().orElse(null)
+
+/** attack-signatures-check. */
+val PoliciesGraphqlProfile.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** description. */
+val PoliciesGraphqlProfile.description: String?
+    get() = description().orElse(null)
+
+/** has-idl-files. */
+val PoliciesGraphqlProfile.hasIdlFiles: Boolean?
+    get() = hasIdlFiles().orElse(null)
+
+/** id. */
+val PoliciesGraphqlProfile.id: String?
+    get() = id().orElse(null)
+
+/** idl-files. */
+val PoliciesGraphqlProfile.idlFiles: List<String>?
+    get() = idlFiles().orElse(null)
+
+/** is-default. */
+val PoliciesGraphqlProfile.isDefault: Boolean?
+    get() = isDefault().orElse(null)
+
+/** is-referenced. */
+val PoliciesGraphqlProfile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** metachar-element-check. */
+val PoliciesGraphqlProfile.metacharElementCheck: Boolean?
+    get() = metacharElementCheck().orElse(null)
+
+/** metachar-overrides. */
+val PoliciesGraphqlProfile.metacharOverrides: List<String>?
+    get() = metacharOverrides().orElse(null)
+
+/** sensitive-data. */
+val PoliciesGraphqlProfile.sensitiveData: List<String>?
+    get() = sensitiveData().orElse(null)
+
+/** signature-overrides. */
+val PoliciesGraphqlProfile.signatureOverrides: List<String>?
+    get() = signatureOverrides().orElse(null)
+
+/** attack-signatures-check. */
+val PoliciesGwtProfile.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** description. */
+val PoliciesGwtProfile.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val PoliciesGwtProfile.id: String?
+    get() = id().orElse(null)
+
+/** is-default. */
+val PoliciesGwtProfile.isDefault: Boolean?
+    get() = isDefault().orElse(null)
+
+/** is-referenced. */
+val PoliciesGwtProfile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** metachar-element-check. */
+val PoliciesGwtProfile.metacharElementCheck: Boolean?
+    get() = metacharElementCheck().orElse(null)
+
+/** metachar-overrides. */
+val PoliciesGwtProfile.metacharOverrides: List<String>?
+    get() = metacharOverrides().orElse(null)
+
+/** signature-overrides. */
+val PoliciesGwtProfile.signatureOverrides: List<String>?
+    get() = signatureOverrides().orElse(null)
+
+/** activated-at-datetime. Unit: seconds since 1970. The device sets it. */
+val PoliciesHistoryRevision.activatedAtDatetime: Instant?
+    get() = activatedAtDatetime().orNull()
+
+/** active-until-datetime. Unit: seconds since 1970. The device sets it. */
+val PoliciesHistoryRevision.activeUntilDatetime: Instant?
+    get() = activeUntilDatetime().orNull()
+
+/** id. */
+val PoliciesHistoryRevision.id: String?
+    get() = id().orElse(null)
+
+/** is-available-to-be-restored. */
+val PoliciesHistoryRevision.isAvailableToBeRestored: Boolean?
+    get() = isAvailableToBeRestored().orElse(null)
+
+/** revision. */
+val PoliciesHistoryRevision.revision: Long?
+    get() = revision().orNull()
+
+/** source-host-name. */
+val PoliciesHistoryRevision.sourceHostName: String?
+    get() = sourceHostName().orElse(null)
+
+/** source-policy-name. */
+val PoliciesHistoryRevision.sourcePolicyName: String?
+    get() = sourcePolicyName().orElse(null)
+
+/** username. The device sets it. */
+val PoliciesHistoryRevision.username: io.github.bitwisecook.bigip.model.auth.User?
+    get() = username().orElse(null)
+
+/** The link of [username], with the name of its target. It does not follow the link. */
+val PoliciesHistoryRevision.usernameLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = usernameLink().orElse(null)
+
+/** validation-errors. */
+val PoliciesHistoryRevision.validationErrors: String?
+    get() = validationErrors().orElse(null)
+
+/** version-datetime. Unit: seconds since 1970. The device sets it. */
+val PoliciesHistoryRevision.versionDatetime: Instant?
+    get() = versionDatetime().orNull()
+
+/** contents. */
+val PoliciesIdlFile.contents: String?
+    get() = contents().orElse(null)
+
+/** file-name. */
+val PoliciesIdlFile.fileName: String?
+    get() = fileName().orElse(null)
+
+/** id. */
+val PoliciesIdlFile.id: String?
+    get() = id().orElse(null)
+
+/** is-inherited. */
+val PoliciesIdlFile.isInherited: Boolean?
+    get() = isInherited().orElse(null)
+
+/** is-referenced. */
+val PoliciesIdlFile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** description. */
+val PoliciesJsonProfile.description: String?
+    get() = description().orElse(null)
+
+/** handle-json-values-as-parameters. */
+val PoliciesJsonProfile.handleJsonValuesAsParameters: Boolean?
+    get() = handleJsonValuesAsParameters().orElse(null)
+
+/** has-validation-files. */
+val PoliciesJsonProfile.hasValidationFiles: Boolean?
+    get() = hasValidationFiles().orElse(null)
+
+/** id. */
+val PoliciesJsonProfile.id: String?
+    get() = id().orElse(null)
+
+/** is-default. */
+val PoliciesJsonProfile.isDefault: Boolean?
+    get() = isDefault().orElse(null)
+
+/** is-referenced. */
+val PoliciesJsonProfile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** validation-files. */
+val PoliciesJsonProfile.validationFiles: List<String>?
+    get() = validationFiles().orElse(null)
+
+/** contents. */
+val PoliciesJsonValidationFile.contents: String?
+    get() = contents().orElse(null)
+
+/** file-name. */
+val PoliciesJsonValidationFile.fileName: String?
+    get() = fileName().orElse(null)
+
+/** id. */
+val PoliciesJsonValidationFile.id: String?
+    get() = id().orElse(null)
+
+/** is-inherited. */
+val PoliciesJsonValidationFile.isInherited: Boolean?
+    get() = isInherited().orElse(null)
+
+/** is-referenced. */
+val PoliciesJsonValidationFile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** attack-signatures-check. */
+val PoliciesPlainTextProfile.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** description. */
+val PoliciesPlainTextProfile.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val PoliciesPlainTextProfile.id: String?
+    get() = id().orElse(null)
+
+/** is-default. */
+val PoliciesPlainTextProfile.isDefault: Boolean?
+    get() = isDefault().orElse(null)
+
+/** is-referenced. */
+val PoliciesPlainTextProfile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/** metachar-element-check. */
+val PoliciesPlainTextProfile.metacharElementCheck: Boolean?
+    get() = metacharElementCheck().orElse(null)
+
+/** signature-overrides. */
+val PoliciesPlainTextProfile.signatureOverrides: List<String>?
+    get() = signatureOverrides().orElse(null)
+
+/** id. */
+val PoliciesSensitiveParameter.id: String?
+    get() = id().orElse(null)
+
+/** alarm. */
+val PoliciesSignature.alarm: Boolean?
+    get() = alarm().orElse(null)
+
+/** block. */
+val PoliciesSignature.block: Boolean?
+    get() = block().orElse(null)
+
+/** enabled. */
+val PoliciesSignature.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** id. */
+val PoliciesSignature.id: String?
+    get() = id().orElse(null)
+
+/** is-prior-rule-enforced. */
+val PoliciesSignature.isPriorRuleEnforced: Boolean?
+    get() = isPriorRuleEnforced().orElse(null)
+
+/** learn. */
+val PoliciesSignature.learn: Boolean?
+    get() = learn().orElse(null)
+
+/** perform-staging. */
+val PoliciesSignature.performStaging: Boolean?
+    get() = performStaging().orElse(null)
+
+/** contents. */
+val PoliciesXmlValidationFile.contents: String?
+    get() = contents().orElse(null)
+
+/** file-name. */
+val PoliciesXmlValidationFile.fileName: String?
+    get() = fileName().orElse(null)
+
+/** id. */
+val PoliciesXmlValidationFile.id: String?
+    get() = id().orElse(null)
+
+/** is-inherited. */
+val PoliciesXmlValidationFile.isInherited: Boolean?
+    get() = isInherited().orElse(null)
+
+/** is-referenced. */
+val PoliciesXmlValidationFile.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
 
 /** Description. */
 val Policy.description: String?
@@ -2432,7 +2919,7 @@ val PolicyTemplates.policyTypeEnums: List<String>?
     get() = policyTypeEnums().orElse(null)
 
 /** template-type. Default: `user-defined`. */
-val PolicyTemplates.templateType: String?
+val PolicyTemplates.templateType: ValueOrText<PolicyTemplates.TemplateType>?
     get() = templateType().orElse(null)
 
 /** template-type-enums. */
@@ -5772,7 +6259,7 @@ val Sections.isInheritable: Boolean?
     get() = isInheritable().orElse(null)
 
 /** section-type. Default: `server-technologies`. */
-val Sections.sectionType: String?
+val Sections.sectionType: ValueOrText<Sections.SectionType>?
     get() = sectionType().orElse(null)
 
 /** section-type-enums. */
@@ -6009,9 +6496,9 @@ val SignatureStatuses.id: String?
 val SignatureStatuses.isUserDefined: Boolean?
     get() = isUserDefined().orElse(null)
 
-/** load-time. */
-val SignatureStatuses.loadTime: String?
-    get() = loadTime().orElse(null)
+/** load-time. Unit: seconds since 1970. The device sets it. */
+val SignatureStatuses.loadTime: Instant?
+    get() = loadTime().orNull()
 
 /** modified-signatures. */
 val SignatureStatuses.modifiedSignatures: List<String>?
@@ -6065,9 +6552,9 @@ val SignatureStatuses.tag: String?
 val SignatureStatuses.tagPolicy: String?
     get() = tagPolicy().orElse(null)
 
-/** timestamp. */
-val SignatureStatuses.timestamp: String?
-    get() = timestamp().orElse(null)
+/** timestamp. Unit: seconds since 1970. The device sets it. */
+val SignatureStatuses.timestamp: Instant?
+    get() = timestamp().orNull()
 
 /** update-mode. Default: `Scheduled`. */
 val SignatureStatuses.updateMode: String?
@@ -6285,13 +6772,13 @@ val SubViolationsWebServicesSecurities.risk: String?
 val Tags.id: String?
     get() = id().orElse(null)
 
-/** end-time. */
-val TasksApiProtectionProfileConfig.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksApiProtectionProfileConfig.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksApiProtectionProfileConfig.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksApiProtectionProfileConfig.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksApiProtectionProfileConfig.id: String?
@@ -6305,49 +6792,49 @@ val TasksApiProtectionProfileConfig.lastUpdateMicros: Long?
 val TasksApiProtectionProfileConfig.policyName: String?
     get() = policyName().orElse(null)
 
-/** start-time. */
-val TasksApiProtectionProfileConfig.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksApiProtectionProfileConfig.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksApiProtectionProfileConfig.status: String?
+val TasksApiProtectionProfileConfig.status: ValueOrText<TasksApiProtectionProfileConfig.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksApiProtectionProfileConfig.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksApplyPolicy.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksApplyPolicy.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksApplyPolicy.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksApplyPolicy.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksApplyPolicy.id: String?
     get() = id().orElse(null)
 
-/** start-time. */
-val TasksApplyPolicy.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksApplyPolicy.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksApplyPolicy.status: String?
+val TasksApplyPolicy.status: ValueOrText<TasksApplyPolicy.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksApplyPolicy.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksApplyServerTechnologies.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksApplyServerTechnologies.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksApplyServerTechnologies.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksApplyServerTechnologies.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** get-messages-only. Default: `false`. */
 val TasksApplyServerTechnologies.getMessagesOnly: Boolean?
@@ -6369,25 +6856,25 @@ val TasksApplyServerTechnologies.lastUpdateMicros: Long?
 val TasksApplyServerTechnologies.serverTechnologyReferences: List<String>?
     get() = serverTechnologyReferences().orElse(null)
 
-/** start-time. */
-val TasksApplyServerTechnologies.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksApplyServerTechnologies.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksApplyServerTechnologies.status: String?
+val TasksApplyServerTechnologies.status: ValueOrText<TasksApplyServerTechnologies.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksApplyServerTechnologies.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksAssociateIdlFilesToGraphqlProfile.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateIdlFilesToGraphqlProfile.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksAssociateIdlFilesToGraphqlProfile.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateIdlFilesToGraphqlProfile.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksAssociateIdlFilesToGraphqlProfile.id: String?
@@ -6397,25 +6884,26 @@ val TasksAssociateIdlFilesToGraphqlProfile.id: String?
 val TasksAssociateIdlFilesToGraphqlProfile.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksAssociateIdlFilesToGraphqlProfile.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateIdlFilesToGraphqlProfile.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksAssociateIdlFilesToGraphqlProfile.status: String?
+val TasksAssociateIdlFilesToGraphqlProfile.status:
+    ValueOrText<TasksAssociateIdlFilesToGraphqlProfile.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksAssociateIdlFilesToGraphqlProfile.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksAssociateJsonValidationFilesToJsonProfile.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateJsonValidationFilesToJsonProfile.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksAssociateJsonValidationFilesToJsonProfile.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateJsonValidationFilesToJsonProfile.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** follow-schema-links. Default: `true`. */
 val TasksAssociateJsonValidationFilesToJsonProfile.followSchemaLinks: Boolean?
@@ -6433,25 +6921,26 @@ val TasksAssociateJsonValidationFilesToJsonProfile.jsonValidationFiles: List<Str
 val TasksAssociateJsonValidationFilesToJsonProfile.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksAssociateJsonValidationFilesToJsonProfile.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateJsonValidationFilesToJsonProfile.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksAssociateJsonValidationFilesToJsonProfile.status: String?
+val TasksAssociateJsonValidationFilesToJsonProfile.status:
+    ValueOrText<TasksAssociateJsonValidationFilesToJsonProfile.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksAssociateJsonValidationFilesToJsonProfile.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksAssociateXmlValidationFilesToXmlProfile.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateXmlValidationFilesToXmlProfile.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksAssociateXmlValidationFilesToXmlProfile.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateXmlValidationFilesToXmlProfile.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** follow-schema-links. Default: `true`. */
 val TasksAssociateXmlValidationFilesToXmlProfile.followSchemaLinks: Boolean?
@@ -6465,12 +6954,13 @@ val TasksAssociateXmlValidationFilesToXmlProfile.id: String?
 val TasksAssociateXmlValidationFilesToXmlProfile.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksAssociateXmlValidationFilesToXmlProfile.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksAssociateXmlValidationFilesToXmlProfile.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksAssociateXmlValidationFilesToXmlProfile.status: String?
+val TasksAssociateXmlValidationFilesToXmlProfile.status:
+    ValueOrText<TasksAssociateXmlValidationFilesToXmlProfile.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6489,28 +6979,28 @@ val TasksBulk.asmBulkDeployFile: String?
 val TasksBulk.bulkDeployFile: String?
     get() = bulkDeployFile().orElse(null)
 
-/** end-time. */
-val TasksBulk.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksBulk.endTime: Instant?
+    get() = endTime().orNull()
 
 /** errors. */
 val TasksBulk.errors: List<String>?
     get() = errors().orElse(null)
 
-/** execution-start-time. */
-val TasksBulk.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksBulk.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksBulk.id: String?
     get() = id().orElse(null)
 
-/** start-time. */
-val TasksBulk.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksBulk.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksBulk.status: String?
+val TasksBulk.status: ValueOrText<TasksBulk.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6525,13 +7015,13 @@ val TasksBulk.timeoutSeconds: Long?
 val TasksBulk.transaction: Boolean?
     get() = transaction().orElse(null)
 
-/** end-time. */
-val TasksCheckSignatures.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksCheckSignatures.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksCheckSignatures.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksCheckSignatures.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksCheckSignatures.id: String?
@@ -6541,25 +7031,25 @@ val TasksCheckSignatures.id: String?
 val TasksCheckSignatures.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksCheckSignatures.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksCheckSignatures.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksCheckSignatures.status: String?
+val TasksCheckSignatures.status: ValueOrText<TasksCheckSignatures.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksCheckSignatures.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksCheckThreatCampaigns.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksCheckThreatCampaigns.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksCheckThreatCampaigns.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksCheckThreatCampaigns.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksCheckThreatCampaigns.id: String?
@@ -6569,25 +7059,25 @@ val TasksCheckThreatCampaigns.id: String?
 val TasksCheckThreatCampaigns.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksCheckThreatCampaigns.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksCheckThreatCampaigns.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksCheckThreatCampaigns.status: String?
+val TasksCheckThreatCampaigns.status: ValueOrText<TasksCheckThreatCampaigns.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksCheckThreatCampaigns.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksExportDataProtection.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportDataProtection.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksExportDataProtection.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportDataProtection.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** filename. */
 val TasksExportDataProtection.filename: String?
@@ -6605,25 +7095,25 @@ val TasksExportDataProtection.inline: Boolean?
 val TasksExportDataProtection.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksExportDataProtection.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportDataProtection.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksExportDataProtection.status: String?
+val TasksExportDataProtection.status: ValueOrText<TasksExportDataProtection.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksExportDataProtection.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksExportPolicy.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportPolicy.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksExportPolicy.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportPolicy.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** export-suggestions. Default: `false`. */
 val TasksExportPolicy.exportSuggestions: Boolean?
@@ -6665,25 +7155,25 @@ val TasksExportPolicy.lastUpdateMicros: Long?
 val TasksExportPolicy.minimal: Boolean?
     get() = minimal().orElse(null)
 
-/** start-time. */
-val TasksExportPolicy.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportPolicy.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksExportPolicy.status: String?
+val TasksExportPolicy.status: ValueOrText<TasksExportPolicy.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksExportPolicy.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksExportPolicyTemplate.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportPolicyTemplate.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksExportPolicyTemplate.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportPolicyTemplate.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** filename. */
 val TasksExportPolicyTemplate.filename: String?
@@ -6705,25 +7195,25 @@ val TasksExportPolicyTemplate.isBase64: Boolean?
 val TasksExportPolicyTemplate.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksExportPolicyTemplate.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportPolicyTemplate.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksExportPolicyTemplate.status: String?
+val TasksExportPolicyTemplate.status: ValueOrText<TasksExportPolicyTemplate.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksExportPolicyTemplate.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksExportRequests.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportRequests.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksExportRequests.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportRequests.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** filename. */
 val TasksExportRequests.filename: String?
@@ -6753,25 +7243,25 @@ val TasksExportRequests.lastUpdateMicros: Long?
 val TasksExportRequests.orderBy: String?
     get() = orderBy().orElse(null)
 
-/** start-time. */
-val TasksExportRequests.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportRequests.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksExportRequests.status: String?
+val TasksExportRequests.status: ValueOrText<TasksExportRequests.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksExportRequests.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksExportSignatures.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportSignatures.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksExportSignatures.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportSignatures.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** filename. */
 val TasksExportSignatures.filename: String?
@@ -6805,12 +7295,12 @@ val TasksExportSignatures.lastUpdateMicros: Long?
 val TasksExportSignatures.signaturesFilter: String?
     get() = signaturesFilter().orElse(null)
 
-/** start-time. */
-val TasksExportSignatures.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportSignatures.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksExportSignatures.status: String?
+val TasksExportSignatures.status: ValueOrText<TasksExportSignatures.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6821,9 +7311,9 @@ val TasksExportSignatures.statusEnums: List<String>?
 val TasksExportSignatures.tag: String?
     get() = tag().orElse(null)
 
-/** end-time. */
-val TasksExportSuggestions.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportSuggestions.endTime: Instant?
+    get() = endTime().orNull()
 
 /** filename. */
 val TasksExportSuggestions.filename: String?
@@ -6845,25 +7335,25 @@ val TasksExportSuggestions.inline: Boolean?
 val TasksExportSuggestions.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksExportSuggestions.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportSuggestions.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksExportSuggestions.status: String?
+val TasksExportSuggestions.status: ValueOrText<TasksExportSuggestions.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksExportSuggestions.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksExportToFile.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportToFile.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksExportToFile.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportToFile.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** filename. */
 val TasksExportToFile.filename: String?
@@ -6901,25 +7391,25 @@ val TasksExportToFile.restPath: String?
 val TasksExportToFile.restPathEnums: List<String>?
     get() = restPathEnums().orElse(null)
 
-/** start-time. */
-val TasksExportToFile.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksExportToFile.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksExportToFile.status: String?
+val TasksExportToFile.status: ValueOrText<TasksExportToFile.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksExportToFile.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksGetVulnerabilityAssessmentSubscriptions.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksGetVulnerabilityAssessmentSubscriptions.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksGetVulnerabilityAssessmentSubscriptions.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksGetVulnerabilityAssessmentSubscriptions.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksGetVulnerabilityAssessmentSubscriptions.id: String?
@@ -6929,12 +7419,13 @@ val TasksGetVulnerabilityAssessmentSubscriptions.id: String?
 val TasksGetVulnerabilityAssessmentSubscriptions.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksGetVulnerabilityAssessmentSubscriptions.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksGetVulnerabilityAssessmentSubscriptions.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksGetVulnerabilityAssessmentSubscriptions.status: String?
+val TasksGetVulnerabilityAssessmentSubscriptions.status:
+    ValueOrText<TasksGetVulnerabilityAssessmentSubscriptions.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6953,13 +7444,13 @@ val TasksImportCertificate.certificateType: String?
 val TasksImportCertificate.certificateTypeEnums: List<String>?
     get() = certificateTypeEnums().orElse(null)
 
-/** end-time. */
-val TasksImportCertificate.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportCertificate.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksImportCertificate.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportCertificate.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** file. */
 val TasksImportCertificate.file: String?
@@ -6981,12 +7472,12 @@ val TasksImportCertificate.lastUpdateMicros: Long?
 val TasksImportCertificate.saveExpiredOrUntrustedCertificate: Boolean?
     get() = saveExpiredOrUntrustedCertificate().orElse(null)
 
-/** start-time. */
-val TasksImportCertificate.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportCertificate.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksImportCertificate.status: String?
+val TasksImportCertificate.status: ValueOrText<TasksImportCertificate.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -6997,13 +7488,13 @@ val TasksImportCertificate.statusEnums: List<String>?
 val TasksImportDataProtection.algorithmSelection: List<String>?
     get() = algorithmSelection().orElse(null)
 
-/** end-time. */
-val TasksImportDataProtection.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportDataProtection.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksImportDataProtection.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportDataProtection.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** file. */
 val TasksImportDataProtection.file: String?
@@ -7033,12 +7524,12 @@ val TasksImportDataProtection.importText: String?
 val TasksImportDataProtection.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksImportDataProtection.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportDataProtection.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksImportDataProtection.status: String?
+val TasksImportDataProtection.status: ValueOrText<TasksImportDataProtection.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7069,13 +7560,13 @@ val TasksImportOpenApi.applicationLanguage: String?
 val TasksImportOpenApi.applicationLanguageEnums: List<String>?
     get() = applicationLanguageEnums().orElse(null)
 
-/** end-time. */
-val TasksImportOpenApi.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportOpenApi.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksImportOpenApi.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportOpenApi.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** file. */
 val TasksImportOpenApi.file: String?
@@ -7105,12 +7596,12 @@ val TasksImportOpenApi.policyDescription: String?
 val TasksImportOpenApi.policyName: String?
     get() = policyName().orElse(null)
 
-/** start-time. */
-val TasksImportOpenApi.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportOpenApi.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksImportOpenApi.status: String?
+val TasksImportOpenApi.status: ValueOrText<TasksImportOpenApi.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7125,13 +7616,13 @@ val TasksImportOpenApi.username: String?
 val TasksImportPolicy.applicationLanguageEnums: List<String>?
     get() = applicationLanguageEnums().orElse(null)
 
-/** end-time. */
-val TasksImportPolicy.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportPolicy.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksImportPolicy.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportPolicy.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** file. */
 val TasksImportPolicy.file: String?
@@ -7173,12 +7664,12 @@ val TasksImportPolicy.policyTypeEnums: List<String>?
 val TasksImportPolicy.retainInheritanceSettings: Boolean?
     get() = retainInheritanceSettings().orElse(null)
 
-/** start-time. */
-val TasksImportPolicy.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportPolicy.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksImportPolicy.status: String?
+val TasksImportPolicy.status: ValueOrText<TasksImportPolicy.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7189,13 +7680,13 @@ val TasksImportPolicy.statusEnums: List<String>?
 val TasksImportPolicyTemplate.description: String?
     get() = description().orElse(null)
 
-/** end-time. */
-val TasksImportPolicyTemplate.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportPolicyTemplate.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksImportPolicyTemplate.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportPolicyTemplate.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** file. */
 val TasksImportPolicyTemplate.file: String?
@@ -7217,12 +7708,12 @@ val TasksImportPolicyTemplate.isBase64: Boolean?
 val TasksImportPolicyTemplate.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksImportPolicyTemplate.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportPolicyTemplate.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksImportPolicyTemplate.status: String?
+val TasksImportPolicyTemplate.status: ValueOrText<TasksImportPolicyTemplate.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7237,13 +7728,13 @@ val TasksImportPolicyTemplate.title: String?
 val TasksImportVulnerabilities.domainNames: List<String>?
     get() = domainNames().orElse(null)
 
-/** end-time. */
-val TasksImportVulnerabilities.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportVulnerabilities.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksImportVulnerabilities.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportVulnerabilities.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** file. */
 val TasksImportVulnerabilities.file: String?
@@ -7277,12 +7768,12 @@ val TasksImportVulnerabilities.onlyGetDomainNames: Boolean?
 val TasksImportVulnerabilities.scanId: String?
     get() = scanId().orElse(null)
 
-/** start-time. */
-val TasksImportVulnerabilities.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksImportVulnerabilities.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksImportVulnerabilities.status: String?
+val TasksImportVulnerabilities.status: ValueOrText<TasksImportVulnerabilities.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7293,13 +7784,13 @@ val TasksImportVulnerabilities.statusEnums: List<String>?
 val TasksImportVulnerabilities.subscriptionId: String?
     get() = subscriptionId().orElse(null)
 
-/** end-time. */
-val TasksInitiateVulnerabilityAssessment.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksInitiateVulnerabilityAssessment.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksInitiateVulnerabilityAssessment.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksInitiateVulnerabilityAssessment.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksInitiateVulnerabilityAssessment.id: String?
@@ -7309,12 +7800,13 @@ val TasksInitiateVulnerabilityAssessment.id: String?
 val TasksInitiateVulnerabilityAssessment.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksInitiateVulnerabilityAssessment.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksInitiateVulnerabilityAssessment.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksInitiateVulnerabilityAssessment.status: String?
+val TasksInitiateVulnerabilityAssessment.status:
+    ValueOrText<TasksInitiateVulnerabilityAssessment.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7325,13 +7817,13 @@ val TasksInitiateVulnerabilityAssessment.statusEnums: List<String>?
 val TasksInitiateVulnerabilityAssessment.subscriptionId: String?
     get() = subscriptionId().orElse(null)
 
-/** end-time. */
-val TasksPolicyDiff.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksPolicyDiff.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksPolicyDiff.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksPolicyDiff.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksPolicyDiff.id: String?
@@ -7341,12 +7833,12 @@ val TasksPolicyDiff.id: String?
 val TasksPolicyDiff.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksPolicyDiff.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksPolicyDiff.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksPolicyDiff.status: String?
+val TasksPolicyDiff.status: ValueOrText<TasksPolicyDiff.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7361,13 +7853,13 @@ val TasksPolicyMerge.addMissingEntitiesToFirst: Boolean?
 val TasksPolicyMerge.addMissingEntitiesToSecond: Boolean?
     get() = addMissingEntitiesToSecond().orElse(null)
 
-/** end-time. */
-val TasksPolicyMerge.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksPolicyMerge.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksPolicyMerge.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksPolicyMerge.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** handle-common-entities. Default: `ignore`. */
 val TasksPolicyMerge.handleCommonEntities: String?
@@ -7389,25 +7881,25 @@ val TasksPolicyMerge.itemFilter: String?
 val TasksPolicyMerge.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksPolicyMerge.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksPolicyMerge.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksPolicyMerge.status: String?
+val TasksPolicyMerge.status: ValueOrText<TasksPolicyMerge.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksPolicyMerge.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksResolveVulnerabilities.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksResolveVulnerabilities.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksResolveVulnerabilities.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksResolveVulnerabilities.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** get-pre-resolve-messages. Default: `false`. */
 val TasksResolveVulnerabilities.getPreResolveMessages: Boolean?
@@ -7425,12 +7917,12 @@ val TasksResolveVulnerabilities.lastUpdateMicros: Long?
 val TasksResolveVulnerabilities.stageVulnerabilities: Boolean?
     get() = stageVulnerabilities().orElse(null)
 
-/** start-time. */
-val TasksResolveVulnerabilities.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksResolveVulnerabilities.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksResolveVulnerabilities.status: String?
+val TasksResolveVulnerabilities.status: ValueOrText<TasksResolveVulnerabilities.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7441,13 +7933,13 @@ val TasksResolveVulnerabilities.statusEnums: List<String>?
 val TasksResolveVulnerabilities.vulnerabilityReferences: List<String>?
     get() = vulnerabilityReferences().orElse(null)
 
-/** end-time. */
-val TasksTerminateVulnerabilityAssessment.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksTerminateVulnerabilityAssessment.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksTerminateVulnerabilityAssessment.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksTerminateVulnerabilityAssessment.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksTerminateVulnerabilityAssessment.id: String?
@@ -7457,25 +7949,26 @@ val TasksTerminateVulnerabilityAssessment.id: String?
 val TasksTerminateVulnerabilityAssessment.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksTerminateVulnerabilityAssessment.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksTerminateVulnerabilityAssessment.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksTerminateVulnerabilityAssessment.status: String?
+val TasksTerminateVulnerabilityAssessment.status:
+    ValueOrText<TasksTerminateVulnerabilityAssessment.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
 val TasksTerminateVulnerabilityAssessment.statusEnums: List<String>?
     get() = statusEnums().orElse(null)
 
-/** end-time. */
-val TasksUpdateEnforcer.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateEnforcer.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksUpdateEnforcer.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateEnforcer.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** id. */
 val TasksUpdateEnforcer.id: String?
@@ -7485,12 +7978,12 @@ val TasksUpdateEnforcer.id: String?
 val TasksUpdateEnforcer.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksUpdateEnforcer.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateEnforcer.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksUpdateEnforcer.status: String?
+val TasksUpdateEnforcer.status: ValueOrText<TasksUpdateEnforcer.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7501,13 +7994,13 @@ val TasksUpdateEnforcer.statusEnums: List<String>?
 val TasksUpdateSignatures.allowOlderTimestamp: Boolean?
     get() = allowOlderTimestamp().orElse(null)
 
-/** end-time. */
-val TasksUpdateSignatures.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateSignatures.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksUpdateSignatures.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateSignatures.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** file. */
 val TasksUpdateSignatures.file: String?
@@ -7533,12 +8026,12 @@ val TasksUpdateSignatures.isUserDefined: Boolean?
 val TasksUpdateSignatures.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksUpdateSignatures.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateSignatures.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksUpdateSignatures.status: String?
+val TasksUpdateSignatures.status: ValueOrText<TasksUpdateSignatures.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7549,13 +8042,13 @@ val TasksUpdateSignatures.statusEnums: List<String>?
 val TasksUpdateThreatCampaigns.allowOlderTimestamp: Boolean?
     get() = allowOlderTimestamp().orElse(null)
 
-/** end-time. */
-val TasksUpdateThreatCampaigns.endTime: String?
-    get() = endTime().orElse(null)
+/** end-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateThreatCampaigns.endTime: Instant?
+    get() = endTime().orNull()
 
-/** execution-start-time. */
-val TasksUpdateThreatCampaigns.executionStartTime: String?
-    get() = executionStartTime().orElse(null)
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateThreatCampaigns.executionStartTime: Instant?
+    get() = executionStartTime().orNull()
 
 /** file. */
 val TasksUpdateThreatCampaigns.file: String?
@@ -7577,12 +8070,12 @@ val TasksUpdateThreatCampaigns.isBase64: Boolean?
 val TasksUpdateThreatCampaigns.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** start-time. */
-val TasksUpdateThreatCampaigns.startTime: String?
-    get() = startTime().orElse(null)
+/** start-time. Unit: seconds since 1970. The device sets it. */
+val TasksUpdateThreatCampaigns.startTime: Instant?
+    get() = startTime().orNull()
 
 /** status. Default: `NEW`. */
-val TasksUpdateThreatCampaigns.status: String?
+val TasksUpdateThreatCampaigns.status: ValueOrText<TasksUpdateThreatCampaigns.Status>?
     get() = status().orElse(null)
 
 /** status-enums. */
@@ -7593,9 +8086,9 @@ val TasksUpdateThreatCampaigns.statusEnums: List<String>?
 val ThreatCampaignStatuses.id: String?
     get() = id().orElse(null)
 
-/** load-time. */
-val ThreatCampaignStatuses.loadTime: String?
-    get() = loadTime().orElse(null)
+/** load-time. Unit: seconds since 1970. The device sets it. */
+val ThreatCampaignStatuses.loadTime: Instant?
+    get() = loadTime().orNull()
 
 /** modified-threat-campaigns. */
 val ThreatCampaignStatuses.modifiedThreatCampaigns: List<String>?
@@ -7617,9 +8110,9 @@ val ThreatCampaignStatuses.threatCampaignsTotal: Long?
 val ThreatCampaignStatuses.threatCampaignsUpdated: Long?
     get() = threatCampaignsUpdated().orNull()
 
-/** timestamp. */
-val ThreatCampaignStatuses.timestamp: String?
-    get() = timestamp().orElse(null)
+/** timestamp. Unit: seconds since 1970. The device sets it. */
+val ThreatCampaignStatuses.timestamp: Instant?
+    get() = timestamp().orNull()
 
 /** update-mode. Default: `Scheduled`. */
 val ThreatCampaignStatuses.updateMode: String?
@@ -7645,9 +8138,9 @@ val ThreatCampaigns.description: String?
 val ThreatCampaigns.displayName: String?
     get() = displayName().orElse(null)
 
-/** first-observed. */
-val ThreatCampaigns.firstObserved: String?
-    get() = firstObserved().orElse(null)
+/** first-observed. Unit: seconds since 1970. The device sets it. */
+val ThreatCampaigns.firstObserved: Instant?
+    get() = firstObserved().orNull()
 
 /** id. */
 val ThreatCampaigns.id: String?
@@ -7657,9 +8150,9 @@ val ThreatCampaigns.id: String?
 val ThreatCampaigns.intent: String?
     get() = intent().orElse(null)
 
-/** last-observed. */
-val ThreatCampaigns.lastObserved: String?
-    get() = lastObserved().orElse(null)
+/** last-observed. Unit: seconds since 1970. The device sets it. */
+val ThreatCampaigns.lastObserved: Instant?
+    get() = lastObserved().orNull()
 
 /** last-update-micros. Default: `0`. */
 val ThreatCampaigns.lastUpdateMicros: Long?
@@ -7697,9 +8190,9 @@ val ThreatCampaigns.risk: String?
 val ThreatCampaigns.riskEnums: List<String>?
     get() = riskEnums().orElse(null)
 
-/** source-datetime. */
-val ThreatCampaigns.sourceDatetime: String?
-    get() = sourceDatetime().orElse(null)
+/** source-datetime. Unit: seconds since 1970. The device sets it. */
+val ThreatCampaigns.sourceDatetime: Instant?
+    get() = sourceDatetime().orNull()
 
 /** status. Default: `active`. */
 val ThreatCampaigns.status: String?
@@ -7737,9 +8230,9 @@ val Violations.allowSessionTrackingEnums: List<String>?
 val Violations.allowViolationAccess: Boolean?
     get() = allowViolationAccess().orElse(null)
 
-/** deleted-datetime. */
-val Violations.deletedDatetime: String?
-    get() = deletedDatetime().orElse(null)
+/** deleted-datetime. Unit: seconds since 1970. The device sets it. */
+val Violations.deletedDatetime: Instant?
+    get() = deletedDatetime().orNull()
 
 /** description. */
 val Violations.description: String?
@@ -7766,7 +8259,7 @@ val Violations.risk: String?
     get() = risk().orElse(null)
 
 /** severity. Default: `emergency`. */
-val Violations.severity: String?
+val Violations.severity: ValueOrText<Violations.Severity>?
     get() = severity().orElse(null)
 
 /** severity-enums. */
@@ -7778,7 +8271,7 @@ val Violations.title: String?
     get() = title().orElse(null)
 
 /** type. Default: `none`. */
-val Violations.type: String?
+val Violations.type: ValueOrText<Violations.Type>?
     get() = type().orElse(null)
 
 /** type-enums. */
@@ -7794,7 +8287,7 @@ val VirtualServerProfiles.profileName: String?
     get() = profileName().orElse(null)
 
 /** profile-type. Default: `ipip`. */
-val VirtualServerProfiles.profileType: String?
+val VirtualServerProfiles.profileType: ValueOrText<VirtualServerProfiles.ProfileType>?
     get() = profileType().orElse(null)
 
 /** profile-type-enums. */

@@ -574,13 +574,13 @@ static void a_driver_of_the_program_carries_a_secret(void) {
     bigip_fixture_device_free(plain);
 }
 
-/* A device with no iApp service, and a folder for it. */
+/* A device with no iApp service and no AS3, and a folder for the service. */
 static bool answer_iapp(void *context, const bigip_rest_message *request,
                         bigip_rest_answer *answer) {
     (void)context;
     static const char body[] = "{\"fullPath\":\"/P\"}";
-    bool service = strstr(request->target, "/application/service/") != NULL;
-    return bigip_rest_answer_set_status(answer, service ? 404 : 200) &&
+    bool absent = strstr(request->target, "/application/service/") || strstr(request->target, "~appsvcs");
+    return bigip_rest_answer_set_status(answer, absent ? 404 : 200) &&
            bigip_rest_answer_add_header(answer, "Content-Type", "application/json") &&
            bigip_rest_answer_add_body(answer, body, strlen(body));
 }
@@ -1925,6 +1925,10 @@ static void a_database_variable_has_its_own_type(void) {
     assert(bigip_view_variable(view, key, &found, &error) == BIGIP_FAILED && found == NULL);
     assert(strstr(bigip_error_message(error), "hunter2") == NULL);
     expect_code(error, "bigip.view.not-loaded");
+    assert(bigip_view_variable_range(view, key, &found, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_variable_get(found)->type == BIGIP_VARIABLE_UNSET);
+    assert(bigip_variable_permits(found)->type == BIGIP_RANGE_TEXT);
+    bigip_variable_free(found);
 
     bigip_key_free(key);
     bigip_view_free(view);

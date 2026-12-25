@@ -9,11 +9,11 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::LazyLock;
 
 use bigip_application::document::{
-    Deployed, DeployedName, DeployedObject, DeployedProperty, Given, Schema, Unmapped,
+    Deployed, DeployedName, DeployedObject, DeployedProperty, Given, Hidden, Schema, Unmapped,
 };
 use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
-use bigip_object::{Form, Kind, ObjectRef, View};
+use bigip_object::{Form, Kind, ObjectRef, Observation, View};
 use serde_json::{Map, Value as Json, json};
 
 pub use self::compare::{DocumentChanges, Effect, FieldChange, Unclear};
@@ -39,6 +39,8 @@ pub struct DocumentView {
     /// Each property that no native field is known for, such as those of a
     /// licence. Nothing here shows what it does to the device.
     pub unmapped: Vec<Unmapped>,
+    /// The key on the device of each object whose name is a secret.
+    secret_keys: Hidden<BTreeMap<ObjectRef, ObjectRef>>,
 }
 
 /// A native object that a block of a document sets.
@@ -51,7 +53,7 @@ pub struct DocumentObject {
     /// The object, or the reason why the view does not have it.
     pub key: Result<ObjectRef, Problem>,
     /// The name is a secret, as for an SNMP community. The key has another name,
-    /// so the device does not have it.
+    /// which a view of the device does not have.
     pub hidden: bool,
 }
 
@@ -67,20 +69,28 @@ pub struct DocumentProperty {
     pub field: String,
     /// The rest of the path in a block or a list, such as `0/tagged`.
     pub inner: Option<String>,
-    /// The entry of a list that is an object in the view, such as an entry of a
-    /// route map. The first step of `inner` is then its number.
+    /// The entry of a list or the block that is an object in the view and has the
+    /// field, such as an entry of a route map.
     pub part: Option<ObjectRef>,
     pub given: Given,
+    own_field: String,
 }
 
 impl DocumentProperty {
     /// The name of the field in its object, or in the entry of the list.
     #[must_use]
     pub fn own_field(&self) -> &str {
-        let inner = self.inner.as_deref().filter(|_| self.part.is_some());
-        inner
-            .and_then(|inner| inner.split('/').nth(1))
-            .unwrap_or(&self.field)
+        &self.own_field
+    }
+
+    /// Whether the field of another property is somewhere in this one.
+    fn is_above(&self, other: &Self) -> bool {
+        let steps = |one: &Self| match &one.inner {
+            Some(inner) => format!("{}/{inner}/", one.field),
+            None => format!("{}/", one.field),
+        };
+        let (own, other_steps) = (steps(self), steps(other));
+        self.object == other.object && own != other_steps && other_steps.starts_with(&own)
     }
 
     fn is_name(&self) -> bool {
@@ -103,6 +113,51 @@ impl DocumentView {
         let all = self.properties.iter().filter(move |one| one.path == path);
         all.map(|one| (&self.objects[one.object], one))
     }
+}
+
+/// The native objects of a document of any engine that has them.
+#[derive(Clone, Debug)]
+pub struct NativeObjects {
+    pub view: View,
+    /// The objects of each block, the main one first, by the JSON pointer of
+    /// the block. For the pointer of a block whose name is a secret, see
+    /// [`DocumentObject::block`].
+    pub blocks: BTreeMap<String, Vec<Result<ObjectRef, Problem>>>,
+}
+
+/// The native objects of a document of the Declarative API or of DO, or `None`
+/// for an engine whose documents have none.
+///
+/// `device` is the name of the object of the device itself, see
+/// [`document_view`]. A document of the Declarative API needs none.
+///
+/// # Errors
+/// The document is not one of the engine, or its objects do not make a view.
+pub fn native_objects(
+    engine: &str,
+    authority: &str,
+    document: &Json,
+    device: Option<&str>,
+) -> Result<Option<NativeObjects>, Problem> {
+    let mut blocks: BTreeMap<String, Vec<_>> = BTreeMap::new();
+    let view = match engine {
+        "declarative-api" => {
+            let found = crate::codec::declared::document_view(authority, document)?;
+            for (at, object) in found.objects.into_iter().enumerate() {
+                blocks.insert(format!("/resources/{at}"), vec![object]);
+            }
+            found.view
+        }
+        "do" => {
+            let found = document_view(Schema::onboarding(), authority, document, device)?;
+            for object in found.objects {
+                blocks.entry(object.block).or_default().push(object.key);
+            }
+            found.view
+        }
+        _ => return Ok(None),
+    };
+    Ok(Some(NativeObjects { view, blocks }))
 }
 
 /// Makes the view of an engine document, without a device. Each object has the
@@ -157,6 +212,7 @@ pub fn document_view(
     } = schema.deployed(document);
     let mut natives: BTreeMap<ObjectRef, Json> = BTreeMap::new();
     let mut found = Vec::new();
+    let mut secret_keys = Hidden(BTreeMap::new());
     for (at, object) in objects.iter().enumerate() {
         let own = properties.iter().filter(|one| one.object == at);
         let key = key(object, device);
@@ -165,6 +221,12 @@ pub fn document_view(
             let native = natives.entry(key.clone()).or_insert_with(|| json!({}));
             merge(native, reply);
             hide(native, key, own);
+        }
+        if let (Ok(shown), Some(name)) = (&key, &object.secret_name)
+            && let DeployedName::Given { folder, .. } = &object.name
+        {
+            let own = ObjectRef::new(shown.kind.clone(), &full_name(&shown.kind, name, folder));
+            secret_keys.insert(shown.clone(), own);
         }
         found.push(DocumentObject {
             block: object.block.clone(),
@@ -187,14 +249,15 @@ pub fn document_view(
     let view = crate::assemble(authority, batch, &Read::default())?;
     let properties = properties.into_iter().map(|one| {
         let key = found[one.object].key.as_ref().ok();
-        let part = key.and_then(|key| part(&view, key, &objects[one.object], &one.field));
-        property(one, part)
+        let place = key.map(|key| place(&view, key, &objects[one.object], &one.field));
+        property(one, place.unwrap_or_default())
     });
     Ok(DocumentView {
         properties: properties.collect(),
         view,
         objects: found,
         unmapped,
+        secret_keys,
     })
 }
 
@@ -207,42 +270,84 @@ fn entry_name(entry: Option<&Json>, at: &str) -> String {
     }
 }
 
-/// The entry of a list that a field is in, if the view has it as an object.
-fn part(
+/// The entry or the block that has a field, if the view has it as an object, and
+/// the name of the field in it.
+fn place(
     view: &View,
     key: &ObjectRef,
     object: &DeployedObject,
     field: &[String],
-) -> Option<ObjectRef> {
-    let [list, at, _, ..] = field else {
-        return None;
+) -> (Option<ObjectRef>, String) {
+    let Some((mut own, mut steps)) = field.split_first() else {
+        return Default::default();
     };
-    let schema = crate::schema().get(&key.kind)?;
-    let rest = schema
-        .get(list)
-        .map_or_else(|| camel(list), |known| known.rest.to_string());
-    let kind = parts(&key.kind).remove(&rest)?;
-    let entry = object.fields.get(list)?.get(at.parse::<usize>().ok()?);
-    let name = entry_name(entry, at);
-    let mut entries = view.observation(key)?.parts.values();
-    let entry = entries.find(|one| {
-        one.key.kind == kind
-            && one
-                .key
-                .name
-                .as_deref()
-                .is_some_and(|own| own == name || own.strip_prefix("/Common/") == Some(&name))
-    })?;
-    Some(entry.key.clone())
+    let mut part = None;
+    let mut value = object.fields.get(own);
+    let mut inside = view.observation(key);
+    while let Some(above) = inside {
+        let Some((inner, item, rest)) = entry(above, own, value, steps) else {
+            break;
+        };
+        let Some((name, rest)) = rest.split_first() else {
+            break;
+        };
+        value = item.get(name);
+        (own, steps) = (name, rest);
+        part = Some(inner.key.clone());
+        inside = Some(inner);
+    }
+    (part, own.clone())
 }
 
-fn property(property: DeployedProperty, part: Option<ObjectRef>) -> DocumentProperty {
+/// The entry that a path goes into, its value, and the rest of the path.
+fn entry<'v, 'j, 's>(
+    above: &'v Observation,
+    list: &str,
+    value: Option<&'j Json>,
+    steps: &'s [String],
+) -> Option<(&'v Observation, &'j Json, &'s [String])> {
+    let (item, at, rest) = match value? {
+        Json::Array(items) => {
+            let (at, rest) = steps.split_first()?;
+            (items.get(at.parse::<usize>().ok()?)?, &**at, rest)
+        }
+        item => (item, "0", steps),
+    };
+    let known = crate::schema().get(&above.key.kind)?.get(list);
+    if known.is_some_and(|field| matches!(field.form, Form::Block(_))) {
+        return Some((above.blocks.get(list)?.first()?, item, rest));
+    }
+    let name = entry_name(Some(item), at);
+    let is_named = |one: &&Observation| {
+        let own = one.key.name.as_deref();
+        own.is_some_and(|own| own == name || own.strip_prefix("/Common/") == Some(&name))
+    };
+    let found = if known.is_some_and(|field| matches!(field.form, Form::Blocks(_))) {
+        above.blocks.get(list)?.iter().find(is_named)
+    } else {
+        let rest = known.map_or_else(|| camel(list), |field| field.rest.to_string());
+        let kind = parts(&above.key.kind).remove(&rest)?;
+        let mut parts = above.parts.values().filter(|one| one.key.kind == kind);
+        parts.find(is_named)
+    };
+    Some((found?, item, rest))
+}
+
+fn property(
+    property: DeployedProperty,
+    (part, own_field): (Option<ObjectRef>, String),
+) -> DocumentProperty {
     let mut steps = property.field.into_iter();
     let field = steps.next().unwrap_or_default();
     let inner = steps.collect::<Vec<_>>().join("/");
     DocumentProperty {
         path: property.path,
         object: property.object,
+        own_field: if part.is_some() {
+            own_field
+        } else {
+            field.clone()
+        },
         field,
         inner: (!inner.is_empty()).then_some(inner),
         part,
@@ -266,10 +371,7 @@ fn key(object: &DeployedObject, device: Option<&str>) -> Result<ObjectRef, Probl
                 )
             })?
             .to_owned(),
-        DeployedName::Given { name, .. } if in_no_folder(std::slice::from_ref(&kind)) => {
-            name.clone()
-        }
-        DeployedName::Given { name, folder } => format!("/{folder}/{name}"),
+        DeployedName::Given { name, folder } => full_name(&kind, name, folder),
         _ => {
             return Err(unnamed(
                 "bigip.document.name",
@@ -278,6 +380,14 @@ fn key(object: &DeployedObject, device: Option<&str>) -> Result<ObjectRef, Probl
         }
     };
     Ok(ObjectRef::new(kind, &name))
+}
+
+fn full_name(kind: &Kind, name: &str, folder: &str) -> String {
+    if in_no_folder(std::slice::from_ref(kind)) {
+        name.to_owned()
+    } else {
+        format!("/{folder}/{name}")
+    }
 }
 
 fn native(key: &ObjectRef, reply: &Json) -> Result<Native, Problem> {
@@ -289,11 +399,20 @@ fn native(key: &ObjectRef, reply: &Json) -> Result<Native, Problem> {
     Ok(native)
 }
 
-/// Two blocks can set fields of one object, such as those of the device.
+/// Two blocks can set fields of one object, such as those of the device, or
+/// entries of one list, such as the remote servers of syslog.
 fn merge(into: &mut Json, from: Map<String, Json>) {
-    into.as_object_mut()
-        .expect("the reply is an object")
-        .extend(from);
+    let own = into.as_object_mut().expect("the reply is an object");
+    for (name, value) in from {
+        match (own.get_mut(&name), value) {
+            (Some(Json::Array(items)), Json::Array(more)) => items.extend(more),
+            (Some(items), more) if items["items"].is_array() && more["items"].is_array() => {
+                let items = items["items"].as_array_mut().expect("it is a list");
+                items.extend(more["items"].as_array().into_iter().flatten().cloned());
+            }
+            (_, value) => _ = own.insert(name, value),
+        }
+    }
 }
 
 /// Gives each secret an empty object, which the reader keeps as an opaque value.
@@ -377,6 +496,21 @@ fn reply(kind: &Kind, above: &str, fields: &Map<String, Json>) -> Map<String, Js
             continue;
         }
         let known = crate::schema().get(kind).and_then(|known| known.get(&path));
+        if let Some(Form::Block(inner) | Form::Blocks(inner)) = known.map(|field| &field.form) {
+            let one = |item: &Json| match item {
+                Json::Object(block) => self::reply(inner, "", block).into(),
+                item => item.clone(),
+            };
+            let value = match value {
+                Json::Array(items) => items.iter().map(one).collect::<Vec<_>>().into(),
+                block if known.is_some_and(|f| matches!(f.form, Form::Blocks(_))) => {
+                    json!([one(block)])
+                }
+                block => one(block),
+            };
+            reply.insert(rest, value);
+            continue;
+        }
         if let Some((_, opposite)) = known.and_then(|field| field.opposite.as_ref())
             && *value == Json::Bool(false)
         {
@@ -518,6 +652,36 @@ mod tests {
             ["net routing route-map /Common/map entries 10"]
         );
         assert_eq!(parts("/Common/web").len(), 2);
+    }
+
+    #[test]
+    fn two_blocks_can_give_entries_of_one_list() {
+        let found = read(
+            &json!({
+                "one": {"class": "SyslogRemoteServer", "host": "192.0.2.4"},
+                "two": {"class": "SyslogRemoteServer", "host": "192.0.2.5", "remotePort": 515},
+            }),
+            None,
+        );
+        for (path, name) in [
+            ("/Common/one/host", "one"),
+            ("/Common/two/remotePort", "two"),
+        ] {
+            let (_, property) = found.fields_at(path).next().unwrap();
+            let part = property.part.as_ref().unwrap();
+            assert_eq!(part.kind.path(), "sys/syslog/remote-servers");
+            assert_eq!(part.name.as_deref(), Some(name));
+        }
+        let key = found.objects[0].key.clone().unwrap();
+        let servers = &found.view.observations()[&key].blocks["remote-servers"];
+        assert_eq!(
+            servers[1].field("remote-port").value(),
+            Some(&Value::Integer(515))
+        );
+        assert!(matches!(
+            servers[0].field("remote-port"),
+            FieldState::Unread(_)
+        ));
     }
 
     #[test]

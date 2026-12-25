@@ -22,6 +22,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -274,6 +275,12 @@ class ApplicationService(Object):
     def state(self) -> str | None:
         """state."""
 
+class ApplicationTemplateIgnoreVerification(Word):
+    """The words of ``ApplicationTemplate.ignore_verification``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
 class ApplicationTemplateLinks(ObjectLinks):
     """The state of each link of a ``sys/application/template``."""
 
@@ -297,7 +304,7 @@ class ApplicationTemplate(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def ignore_verification(self) -> str | None:
+    def ignore_verification(self) -> ApplicationTemplateIgnoreVerification | None:
         """ignore-verification. Default: ``false``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
@@ -336,7 +343,7 @@ class ApplicationTemplate(Object):
     def verification_status(self) -> str | None:
         """verification-status. Default: ``none``. The device sets it."""
     @property
-    def actions(self) -> str | None:
+    def actions(self) -> Mapping[str, ApplicationTemplateAction]:
         """actions."""
     @property
     def state(self) -> str | None:
@@ -672,6 +679,9 @@ class CryptoCaBundleManagerLinks(ObjectLinks):
     def trusted_ca_bundle(self) -> Link[FileSslCert]:
         """trusted-ca-bundle."""
     @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
+    @property
     def exclude_bundle(self) -> tuple[Link[FileSslCert], ...]:
         """exclude-bundle."""
     @property
@@ -718,8 +728,8 @@ class CryptoCaBundleManager(Object):
     def update_now(self) -> bool | None:
         """update-now. Default: ``no``."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def exclude_bundle(self) -> Links[FileSslCert]:
         """exclude-bundle."""
@@ -820,7 +830,7 @@ class CryptoCert(Object):
     def subject_alternative_name(self) -> str | None:
         """subject-alternative-name."""
     @property
-    def cert_validators(self) -> str | None:
+    def cert_validators(self) -> Mapping[str, CryptoCertCertValidator]:
         """cert-validators."""
     @property
     def fingerprint(self) -> str | None:
@@ -1865,7 +1875,7 @@ class DbScfConfig(Word):
     FALSE = "false"
     TRUE = "true"
 
-class Db(Object):
+class Db(Variable):
     """sys/db.
 
     Kind ``sys/db``. Access: manage.
@@ -1931,12 +1941,22 @@ class DiagsIhealth(Object):
     def no_ihealth(self) -> str | None:
         """no-ihealth. Default: ``false``."""
 
+class DiagsIhealthRequestLinks(ObjectLinks):
+    """The state of each link of a ``sys/diags/ihealth-request``."""
+
+    @property
+    def qkview_user(self) -> Link[_auth.User]:
+        """qkview-user. The device sets it."""
+
 class DiagsIhealthRequest(Object):
     """sys/diags/ihealth-request.
 
     Kind ``sys/diags/ihealth-request``. Access: read.
     """
 
+    @property
+    def links(self) -> DiagsIhealthRequestLinks:
+        """Each link of the object with its state."""
     @property
     def error(self) -> str | None:
         """error. Default: ``none``."""
@@ -1965,8 +1985,8 @@ class DiagsIhealthRequest(Object):
     def qkview_size(self) -> int | None:
         """qkview-size."""
     @property
-    def qkview_user(self) -> str | None:
-        """qkview-user."""
+    def qkview_user(self) -> _auth.User | None:
+        """qkview-user. The device sets it."""
     @property
     def status(self) -> str | None:
         """status. Default: ``none``."""
@@ -2361,8 +2381,14 @@ class FileApacheSslCertLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[FileSslCert]:
         """ca-file."""
@@ -2392,11 +2418,11 @@ class FileApacheSslCert(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def email(self) -> str | None:
         """email."""
@@ -2422,8 +2448,8 @@ class FileApacheSslCert(Object):
     def key_type(self) -> str | None:
         """key-type. Default: ``rsa-private``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -2452,8 +2478,8 @@ class FileApacheSslCert(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def version(self) -> int | None:
         """version."""
@@ -2480,8 +2506,14 @@ class FileBrowserCapabilitiesDbLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[FileSslCert]:
         """ca-file."""
@@ -2505,17 +2537,17 @@ class FileBrowserCapabilitiesDb(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -2535,8 +2567,8 @@ class FileBrowserCapabilitiesDb(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> FileSslCert | None:
         """ca-file."""
@@ -2551,8 +2583,14 @@ class FileDashboardViewsetLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class FileDashboardViewset(Object):
     """sys/file/dashboard-viewset.
@@ -2573,17 +2611,17 @@ class FileDashboardViewset(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -2603,8 +2641,8 @@ class FileDashboardViewset(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class FileDataGroupType(Word):
     """The words of ``FileDataGroup.type``."""
@@ -2620,8 +2658,14 @@ class FileDataGroupLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[FileSslCert]:
         """ca-file."""
@@ -2645,17 +2689,17 @@ class FileDataGroup(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -2681,8 +2725,8 @@ class FileDataGroup(Object):
     def type(self) -> FileDataGroupType | None:
         """type."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> FileSslCert | None:
         """ca-file."""
@@ -2703,8 +2747,14 @@ class FileDeviceCapabilitiesDbLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[FileSslCert]:
         """ca-file."""
@@ -2728,17 +2778,17 @@ class FileDeviceCapabilitiesDb(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -2758,8 +2808,8 @@ class FileDeviceCapabilitiesDb(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> FileSslCert | None:
         """ca-file."""
@@ -2774,8 +2824,14 @@ class FileExternalMonitorLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[FileSslCert]:
         """ca-file."""
@@ -2799,17 +2855,17 @@ class FileExternalMonitor(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -2829,8 +2885,8 @@ class FileExternalMonitor(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> FileSslCert | None:
         """ca-file."""
@@ -2845,8 +2901,14 @@ class FileIfileLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[FileSslCert]:
         """ca-file."""
@@ -2870,17 +2932,17 @@ class FileIfile(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -2900,8 +2962,8 @@ class FileIfile(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> FileSslCert | None:
         """ca-file."""
@@ -2916,8 +2978,14 @@ class FileLwtunneltblLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[FileSslCert]:
         """ca-file."""
@@ -2941,17 +3009,17 @@ class FileLwtunneltbl(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -2971,8 +3039,8 @@ class FileLwtunneltbl(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> FileSslCert | None:
         """ca-file."""
@@ -3011,6 +3079,12 @@ class FileSslCertLinks(ObjectLinks):
     @property
     def cert_validators(self) -> tuple[Link[CryptoCertValidatorOcsp], ...]:
         """Validators of the status."""
+    @property
+    def created_by(self) -> Link[_auth.User]:
+        """Created by. The device sets it."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """Changed by. The device sets it."""
     @property
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
@@ -3100,16 +3174,16 @@ class FileSslCert(Certificate):
     def checksum(self) -> str | None:
         """Checksum of the file. The device sets it."""
     @property
-    def create_time(self) -> str | None:
-        """Created. The device sets it."""
+    def create_time(self) -> datetime | None:
+        """Created. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
+    def created_by(self) -> _auth.User | None:
         """Created by. The device sets it."""
     @property
-    def last_update_time(self) -> str | None:
-        """Last change. The device sets it."""
+    def last_update_time(self) -> datetime | None:
+        """Last change. Unit: seconds since 1970. The device sets it."""
     @property
-    def updated_by(self) -> str | None:
+    def updated_by(self) -> _auth.User | None:
         """Changed by. The device sets it."""
     @property
     def mode(self) -> int | None:
@@ -3268,8 +3342,14 @@ class FileSslCrlLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[FileSslCert]:
         """ca-file."""
@@ -3293,17 +3373,17 @@ class FileSslCrl(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -3323,8 +3403,8 @@ class FileSslCrl(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> FileSslCert | None:
         """ca-file."""
@@ -3339,8 +3419,14 @@ class FileSslCsrLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class FileSslCsr(Object):
     """sys/file/ssl-csr.
@@ -3367,11 +3453,11 @@ class FileSslCsr(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def email(self) -> str | None:
         """email."""
@@ -3388,8 +3474,8 @@ class FileSslCsr(Object):
     def key_type(self) -> str | None:
         """key-type. Default: ``rsa-private``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -3415,8 +3501,8 @@ class FileSslCsr(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def version(self) -> int | None:
         """version."""
@@ -3434,8 +3520,14 @@ class FileSslKeyLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class FileSslKey(Object):
     """sys/file/ssl-key.
@@ -3471,17 +3563,17 @@ class FileSslKey(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -3504,8 +3596,8 @@ class FileSslKey(Object):
     def source_path(self) -> str | None:
         """source-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class FileSslKeyAcmeProvider(Object):
     """sys/file/ssl-key/acme-provider.
@@ -3561,8 +3653,14 @@ class FileSystemSslCertLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class FileSystemSslCert(Object):
     """sys/file/system-ssl-cert.
@@ -3589,11 +3687,11 @@ class FileSystemSslCert(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def email(self) -> str | None:
         """email."""
@@ -3619,8 +3717,8 @@ class FileSystemSslCert(Object):
     def key_type(self) -> str | None:
         """key-type. Default: ``rsa-private``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -3649,8 +3747,8 @@ class FileSystemSslCert(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def version(self) -> int | None:
         """version."""
@@ -3671,8 +3769,14 @@ class FileSystemSslKeyLinks(ObjectLinks):
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class FileSystemSslKey(Object):
     """sys/file/system-ssl-key.
@@ -3693,11 +3797,11 @@ class FileSystemSslKey(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def curve_name(self) -> str | None:
         """curve-name. Default: ``none``."""
@@ -3711,8 +3815,8 @@ class FileSystemSslKey(Object):
     def key_type(self) -> str | None:
         """key-type. Default: ``rsa-private``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -3738,8 +3842,8 @@ class FileSystemSslKey(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class FixConnection(Object):
     """sys/fix-connection.
@@ -4312,14 +4416,14 @@ class IcallHandlerPeriodic(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def first_occurrence(self) -> str | None:
-        """first-occurrence. Default: ``0``."""
+    def first_occurrence(self) -> datetime | None:
+        """first-occurrence. Unit: seconds since 1970. Default: ``0``."""
     @property
     def interval(self) -> int | None:
         """interval. Default: ``1``."""
     @property
-    def last_occurrence(self) -> str | None:
-        """last-occurrence. Default: ``-1``."""
+    def last_occurrence(self) -> datetime | None:
+        """last-occurrence. Unit: seconds since 1970. Default: ``-1``."""
     @property
     def script(self) -> IcallScript | None:
         """script."""
@@ -4366,7 +4470,7 @@ class IcallHandlerPerpetual(Object):
     def status(self) -> IcallHandlerPerpetualStatus | None:
         """status. Default: ``active``."""
     @property
-    def subscriptions(self) -> str | None:
+    def subscriptions(self) -> Mapping[str, IcallHandlerPerpetualSubscription]:
         """subscriptions."""
 
 class IcallHandlerPerpetualSubscription(Object):
@@ -4417,7 +4521,7 @@ class IcallHandlerTriggered(Object):
     def status(self) -> IcallHandlerTriggeredStatus | None:
         """status. Default: ``active``."""
     @property
-    def subscriptions(self) -> str | None:
+    def subscriptions(self) -> Mapping[str, IcallHandlerTriggeredSubscription]:
         """subscriptions."""
 
 class IcallHandlerTriggeredSubscription(Object):
@@ -4743,6 +4847,9 @@ class LogConfigDestinationIpfixLinks(ObjectLinks):
     @property
     def serverssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
         """serverssl-profile."""
+    @property
+    def transport_profile(self) -> Link[_ltm.ProfileUdp]:
+        """transport-profile. Default: ``udp``."""
 
 class LogConfigDestinationIpfix(Object):
     """sys/log-config/destination/ipfix.
@@ -4775,7 +4882,7 @@ class LogConfigDestinationIpfix(Object):
     def template_retransmit_interval(self) -> int | None:
         """template-retransmit-interval. Default: ``30``."""
     @property
-    def transport_profile(self) -> str | None:
+    def transport_profile(self) -> _ltm.ProfileUdp | None:
         """transport-profile. Default: ``udp``."""
 
 class LogConfigDestinationLocalDatabase(Object):
@@ -5048,6 +5155,7 @@ class LogConfigFilterSource(Word):
     ALERTD = "alertd"
     ALL = "all"
     API_PROTECTION = "api-protection"
+    APM_WEBSSO = "apm-websso"
     APMACL = "apmacl"
     ARP = "arp"
     AUTHZ = "authz"
@@ -5065,7 +5173,6 @@ class LogConfigFilterSource(Word):
     BIGPIPE = "bigpipe"
     BIGSTART = "bigstart"
     BP = "bp"
-    KEYMGMTD = "keymgmtd"
     CHECKCERT = "checkcert"
     CHMAND = "chmand"
     CIFS = "cifs"
@@ -5076,6 +5183,8 @@ class LogConfigFilterSource(Word):
     COMMON_FPDD = "common-fpdd"
     CONFIG_DB = "config-db"
     CONNAPI = "connapi"
+    CONNECTOR = "connector"
+    CRYPTOD = "cryptod"
     CS = "cs"
     CSSD = "cssd"
     CSYNCD = "csyncd"
@@ -5086,9 +5195,11 @@ class LogConfigFilterSource(Word):
     DIAMETER = "diameter"
     DMON = "dmon"
     DOSPROTECT = "dosprotect"
+    DPI = "dpi"
     DUMMY = "dummy"
     DWBLD = "dwbld"
     DYNAD = "dynad"
+    DYNCONFD = "dynconfd"
     ECA = "eca"
     EM_ADMIN = "em-admin"
     EM_ALERT = "em-alert"
@@ -5104,13 +5215,16 @@ class LogConfigFilterSource(Word):
     ERRDEFSD = "errdefsd"
     EVENTD = "eventd"
     EVROUTED = "evrouted"
+    F5_API_COM = "f5-api-com"
     FFLAG = "fflag"
     FIPS = "fips"
-    FIREWALL_FQDN = "firewall-FQDN"
+    FIREWALL_FQDN = "firewall-fqdn"
     FIREWALL_NAT = "firewall-nat"
     FIX = "fix"
+    FLOWSPECD = "flowspecd"
     FTP = "ftp"
     GET_DOSSIER = "get-dossier"
+    GPA = "gpa"
     GTMD = "gtmd"
     GTP = "gtp"
     GUESTAGENTD = "guestagentd"
@@ -5121,25 +5235,32 @@ class LogConfigFilterSource(Word):
     HORNET_LIB = "hornet-lib"
     HORNET_NEST = "hornet-nest"
     HORNET_NEST_FLOW_MANAGER = "hornet-nest-flow-manager"
+    HORNET_NEST_FLOW_MGR = "hornet-nest-flow-mgr"
     HORNET_NEST_UPDATER = "hornet-nest-updater"
     HORNET_NEURON_UPDATER = "hornet-neuron-updater"
     HORNET_SERVER = "hornet-server"
     HORNET_TEXT_CLIENT = "hornet-text-client"
     HOSTAGENTD = "hostagentd"
-    HTTP = "http"
     HTCONNECTOR = "htconnector"
+    HTTP = "http"
     HWCTL = "hwctl"
     HWPD = "hwpd"
+    ICAP = "icap"
+    ICR_EVENTD = "icr-eventd"
     ICRD = "icrd"
     IMAP = "imap"
+    IP = "ip"
     IPFIX = "ipfix"
     IPFIX_PROXY = "ipfix-proxy"
     IPFIXIRULES = "ipfixirules"
     IPREPD = "iprepd"
+    IPS = "ips"
     IPSEC = "ipsec"
+    IPSECALG = "ipsecalg"
     ISESSION = "isession"
     ISTATSD = "istatsd"
     IVS = "ivs"
+    KEYMGMTD = "keymgmtd"
     LACPD = "lacpd"
     LAYER4 = "layer4"
     LIBHAL = "libhal"
@@ -5173,20 +5294,29 @@ class LogConfigFilterSource(Word):
     MDM = "mdm"
     MGMT_ACLD = "mgmt-acld"
     MR = "mr"
+    MRFTRAP = "mrftrap"
+    MRMQTT = "mrmqtt"
     MRSIP = "mrsip"
     MSGBUSD = "msgbusd"
     MYSQLHAD = "mysqlhad"
     NATSTATSD = "natstatsd"
     NET = "net"
+    NETFLOW = "netflow"
+    NETWORK = "network"
     NO_SOURCE = "no-source"
+    OAUTH = "oauth"
+    OCSP_RESPONDER = "ocsp-responder"
+    PAA = "paa"
     PACKET_FILTER = "packet-filter"
     PCCD = "pccd"
     PCP = "pcp"
     PEM = "pem"
     PFMAND = "pfmand"
     PGADMIND = "pgadmind"
+    PHONEHOME = "phonehome"
     PKCS11D = "pkcs11d"
     PKTCLASS = "pktclass"
+    PKTFILTER = "pktfilter"
     PLUGIN = "plugin"
     POLICY = "policy"
     POP3 = "pop3"
@@ -5210,6 +5340,7 @@ class LogConfigFilterSource(Word):
     SCRIPTD = "scriptd"
     SCTP = "sctp"
     SDMD = "sdmd"
+    SERVICE = "service"
     SFLOW = "sflow"
     SHELL = "shell"
     SHMMAPD = "shmmapd"
@@ -5238,6 +5369,7 @@ class LogConfigFilterSource(Word):
     TCL_CHECKER = "tcl-checker"
     TCPDUMP = "tcpdump"
     TFTP = "tftp"
+    TMA = "tma"
     TMM = "tmm"
     TMM_TCP = "tmm-tcp"
     TMROUTED = "tmrouted"
@@ -5258,11 +5390,6 @@ class LogConfigFilterSource(Word):
     XDB = "xdb"
     ZFD = "zfd"
     ZXFRD = "zxfrd"
-    GPA = "gpa"
-    CRYPTOD = "cryptod"
-    ICR_EVENTD = "icr-eventd"
-    IPS = "ips"
-    DPI = "dpi"
 
 class LogConfigFilterLinks(ObjectLinks):
     """The state of each link of a ``sys/log-config/filter``."""
@@ -5344,8 +5471,8 @@ class LogRotate(Object):
     def ilx_include(self) -> str | None:
         """ilx-include."""
     @property
-    def ilx_rotations(self) -> str | None:
-        """ilx-rotations."""
+    def ilx_rotations(self) -> int | None:
+        """ilx-rotations. Default: ``10``."""
     @property
     def ilx_schedule(self) -> str | None:
         """ilx-schedule."""
@@ -5761,7 +5888,7 @@ class Ntp(Object):
     def timezone(self) -> str | None:
         """timezone."""
     @property
-    def restrict(self) -> str | None:
+    def restrict(self) -> Mapping[str, NtpRestrict]:
         """restrict."""
 
 class NtpRestrictDefaultEntry(Word):
@@ -6543,13 +6670,13 @@ class Snmp(Object):
     def trap_source(self) -> addresses.Address | None:
         """trap-source."""
     @property
-    def communities(self) -> str | None:
+    def communities(self) -> Mapping[str, SnmpCommunities]:
         """communities."""
     @property
-    def traps(self) -> str | None:
+    def traps(self) -> Mapping[str, SnmpTraps]:
         """traps."""
     @property
-    def users(self) -> str | None:
+    def users(self) -> Mapping[str, SnmpUsers]:
         """users."""
     @property
     def snmpv2(self) -> bool | None:
@@ -7638,6 +7765,7 @@ __all__ = [
     "ApplicationServiceLinks",
     "ApplicationTemplate",
     "ApplicationTemplateAction",
+    "ApplicationTemplateIgnoreVerification",
     "ApplicationTemplateLinks",
     "AutoscaleGroup",
     "Availability",
@@ -7737,6 +7865,7 @@ __all__ = [
     "DefaultConfig",
     "DiagsIhealth",
     "DiagsIhealthRequest",
+    "DiagsIhealthRequestLinks",
     "DiagsIhealthResult",
     "DiagsIhealthResultLinks",
     "DiskApplicationVolume",

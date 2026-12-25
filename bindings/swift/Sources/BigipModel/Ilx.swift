@@ -181,8 +181,8 @@ extension Ilx {
         }
 
         /// extensions.
-        public var extensions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("extensions") }
+        public var extensions: BigipModel.Parts<BigipModel.Ilx.PluginExtension> {
+            get throws(BigipErrors.BigipError) { try _parts("extensions") }
         }
     }
 

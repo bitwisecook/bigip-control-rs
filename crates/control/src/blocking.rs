@@ -79,9 +79,7 @@ const STORED_VERSION: u64 = 1;
 
 /// Seconds since 1970.
 fn now_seconds() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
+    bigip_call::clock::since_epoch().as_secs()
 }
 
 fn preview_digest(preview: &Json) -> String {
@@ -874,6 +872,7 @@ impl Device {
             typed_intent,
             creation_claims,
             claimed: vec![],
+            partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: stored["audit"]
                 .as_str()
@@ -2027,6 +2026,146 @@ impl Device {
         Ok(tx)
     }
 
+    /// Plans the deployment of one tenant of an AS3 declaration. AS3 owns the
+    /// whole partition of the tenant, and deletes what the declaration does not
+    /// have. No I/O.
+    ///
+    /// Call [`Transaction::compare`] before the preview. Only a comparison on the
+    /// device shows what AS3 changes.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given, if the declaration does not have the
+    /// tenant, or if it has the value of a secret or a setting that the request
+    /// decides, such as `syncToGroup`.
+    #[cfg(feature = "document-types")]
+    pub fn as3_workload(
+        &self,
+        declaration: &crate::application::as3::Declaration,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        use bigip_application::as3::deployment::TenantDocument;
+
+        let documents = TenantDocument::split(declaration)
+            .map_err(|error| invalid_tenant(tenant, &error.to_string()))?;
+        let document = documents.iter().find(|one| one.tenant() == tenant);
+        let document = document
+            .ok_or_else(|| invalid_tenant(tenant, "the declaration does not have the tenant"))?;
+        let action = bigip_planner::as3::Action::Deploy(document.declaration().clone());
+        self.as3_request(tenant, action, owner, request_id)
+    }
+
+    /// Plans the removal of an AS3 tenant with each object in its partition. No
+    /// I/O. Call [`Transaction::compare`] before the preview.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given, or for a name that is not one of a tenant.
+    #[cfg(feature = "document-types")]
+    pub fn as3_retirement(
+        &self,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.as3_request(
+            tenant,
+            bigip_planner::as3::Action::Remove,
+            owner,
+            request_id,
+        )
+    }
+
+    /// Renders a template of FAST on the device. FAST makes no application, and
+    /// gets a marker in place of each secret.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without FAST or without a route for writes, and
+    /// for a parameter with an address from an IPAM provider. `invalid` if the
+    /// template puts a secret in an open place, or the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    pub fn fast_render(
+        &self,
+        call: &Call,
+        request: &crate::application::fast::deployment::RenderRequest,
+    ) -> Result<crate::application::fast::deployment::Rendered, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.render_fast(call, request)?)
+    }
+
+    /// Plans the deployment of an application that FAST rendered. AS3 deploys it
+    /// with the other applications of the tenant. No I/O.
+    ///
+    /// Call [`Transaction::compare`] before the preview, as for
+    /// [`Self::as3_workload`]. The owner gets the whole partition of the tenant.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given.
+    #[cfg(feature = "document-types")]
+    pub fn fast_workload(
+        &self,
+        rendered: &crate::application::fast::deployment::Rendered,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let action = bigip_planner::as3::Action::Application {
+            name: rendered.application().to_owned(),
+            declaration: Some(rendered.declaration().clone()),
+        };
+        self.as3_request(rendered.tenant(), action, owner, request_id)
+    }
+
+    /// Plans the removal of one application of FAST. The other applications of
+    /// the tenant stay. No I/O. Call [`Transaction::compare`] before the preview.
+    ///
+    /// The last application of a tenant goes with [`Self::as3_retirement`].
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given, or for a name that is not one of a tenant
+    /// or of an application.
+    #[cfg(feature = "document-types")]
+    pub fn fast_retirement(
+        &self,
+        tenant: &str,
+        application: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if application.is_empty() || application.contains('/') {
+            return Err(invalid_tenant(tenant, "the application needs a name").into());
+        }
+        let action = bigip_planner::as3::Action::Application {
+            name: application.to_owned(),
+            declaration: None,
+        };
+        self.as3_request(tenant, action, owner, request_id)
+    }
+
+    #[cfg(feature = "document-types")]
+    fn as3_request(
+        &self,
+        tenant: &str,
+        action: bigip_planner::as3::Action,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if owner.trim().is_empty() {
+            return Err(invalid_tenant(tenant, "an AS3 workload needs an owner").into());
+        }
+        let key = bigip_planner::as3::key(tenant).ok_or_else(|| {
+            invalid_tenant(tenant, "this is not the name of a tenant that AS3 can own")
+        })?;
+        let request = bigip_planner::as3::Request {
+            action,
+            review: None,
+        };
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        tx.push(request.edit(key));
+        tx.bind_intent();
+        Ok(tx)
+    }
+
     /// Reads the state that this device reports for each object and entry that
     /// the workload writes, in the order of the plan. The report changes no run
     /// and no outcome. An object is unknown when the device gives no proof.
@@ -2103,6 +2242,7 @@ impl Device {
             creation_claims: None,
             owner: None,
             claimed: vec![],
+            partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: AuditPolicy::OnRecovery,
         }
@@ -2176,10 +2316,10 @@ impl Device {
                 })?;
             let digest = bigip_adaptor::port::baseline_digest(observation);
             if let Some(view) = expected {
-                let reviewed = view
-                    .observation(key)
-                    .map(bigip_adaptor::port::baseline_digest);
-                if reviewed.as_deref() != Some(digest.as_str()) {
+                let is_same = |reviewed: &bigip_object::Observation| {
+                    bigip_adaptor::port::same_baseline(reviewed, observation)
+                };
+                if !view.observation(key).is_some_and(is_same) {
                     return Err(Problem::new(
                         Class::Stale,
                         "bigip.adopt.changed",
@@ -2449,6 +2589,11 @@ fn parts_field(owner: &ObjectRef, part: &ObjectRef) -> Result<String, Problem> {
         })
 }
 
+#[cfg(feature = "document-types")]
+fn invalid_tenant(tenant: &str, message: &str) -> Problem {
+    Problem::new(Class::Invalid, "bigip.preview.path", message).target(format!("/{tenant}"))
+}
+
 fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Problem> {
     // The make or delete of a part names the part; a field of a part is a
     // path in the owner, through the field of its collection.
@@ -2581,6 +2726,8 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
+    /// What AS3 on the device means for the native changes.
+    partitions: bigip_adaptor::As3Partitions,
     /// What the last load read for the preview besides the baseline.
     facts: bigip_adaptor::Facts,
 }
@@ -2614,6 +2761,7 @@ impl Transaction {
         self.approved.clone_from(&draft.approved);
         self.baseline = None;
         self.claimed.clear();
+        self.partitions = bigip_adaptor::As3Partitions::default();
         self.irreversible = draft.irreversible;
         self.ordered = draft.ordered;
         self.hold_limit = draft.hold_limit;
@@ -2870,7 +3018,76 @@ impl Transaction {
         if let Some(baseline) = &self.baseline {
             self.facts = appliance.facts(call, baseline, &self.preview());
         }
+        self.partitions =
+            appliance.as3_partitions(call, &bigip_execution::changed_partitions(&self.edits));
         self.read_claims()
+    }
+
+    /// Compares each AS3 tenant of the transaction with the device, then reads the
+    /// baselines as [`Self::load`] does. The preview then names each object that
+    /// AS3 makes, changes or deletes.
+    ///
+    /// This is not only a read. AS3 makes and removes objects of its own, keeps a
+    /// record of the comparison, and can write the ID of the comparison to its
+    /// stored declaration. So a program calls it only when it has permission to
+    /// change the device. A protected input is sent to the device.
+    ///
+    /// # Errors
+    /// `conflict` if another owner has the tenant, `unsupported` for a device
+    /// without AS3 or without a route for writes, or the refusal of AS3.
+    pub fn compare(&mut self, call: &Call) -> Result<(), Error> {
+        use bigip_planner::as3;
+
+        self.check_typed_intent()?;
+        self.read_claims()?;
+        if let Some(problem) = self.claimed.first() {
+            return Err(problem.clone().into());
+        }
+        let appliance = self.device.adaptor.appliance(&self.device.authority)?;
+        for edit in &mut self.edits {
+            let Some(mut request) = as3::of_edit(edit) else {
+                continue;
+            };
+            let key = edit.key().clone();
+            request.review = Some(appliance.compare_tenant(call, &key, &request.action)?);
+            *edit = request.edit(key);
+        }
+        self.approved = None;
+        self.load(call)
+    }
+
+    /// Compares the undo of an AS3 request, and refuses it if someone changed the
+    /// tenant after the run with this readback.
+    fn compare_undo(&mut self, call: &Call, readback: Option<&str>) -> Result<(), Error> {
+        self.compare(call)?;
+        let now = self.baseline.iter().flat_map(View::observations);
+        let mut tenants = now.filter(|(key, _)| bigip_planner::as3::tenant(key).is_some());
+        let digest = bigip_adaptor::port::baseline_digest;
+        let changed = tenants.find(|(_, now)| readback != Some(&*digest(now)));
+        changed.map_or(Ok(()), |(key, _)| {
+            Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "nothing proves that AS3 has the tenant as the run left it, so an undo can remove a later change",
+            )
+            .target(key.to_string())
+            .into())
+        })
+    }
+
+    /// What the last [`Self::compare`] found for each AS3 tenant, by its name.
+    #[must_use]
+    pub fn tenant_reviews(&self) -> BTreeMap<String, bigip_planner::as3::Review> {
+        let review = |edit| {
+            let review = bigip_planner::as3::of_edit(edit)?.review?;
+            Some((bigip_planner::as3::tenant(edit.key())?.to_owned(), review))
+        };
+        self.edits.iter().filter_map(review).collect()
+    }
+
+    fn has_tenant(&self) -> bool {
+        let mut edits = self.edits.iter();
+        edits.any(|edit| bigip_planner::as3::tenant(edit.key()).is_some())
     }
 
     /// Every reason why the end result of the edits is not valid. Pure.
@@ -2893,7 +3110,15 @@ impl Transaction {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
                     let mut preview = appliance.preview_on(&baseline, &self.edits, &self.facts);
-                    preview.blockers.extend(self.claimed.iter().cloned());
+                    preview.blockers.extend(
+                        self.claimed
+                            .iter()
+                            .chain(&self.partitions.blockers)
+                            .cloned(),
+                    );
+                    preview
+                        .warnings
+                        .extend(self.partitions.warnings.iter().cloned());
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();
                         let unclaimed = bigip_execution::unclaimable(units, &self.edits);
@@ -3390,6 +3615,29 @@ impl Run {
         outcome_of(&self.adaptor, &self.authority, &record)
     }
 
+    /// The temporary files that an AS3 deployment made, and which of them stay on
+    /// the device. Empty while the run has no result, because AS3 can still need
+    /// them. It reads only the journal.
+    ///
+    /// # Errors
+    /// The problem of the journal.
+    pub fn temporary_files(&self) -> Result<Vec<bigip_planner::as3::files::TemporaryFile>, Error> {
+        let record = self
+            .adaptor
+            .with_executor(&self.authority, |e| Ok(e.status(&self.id)?))?;
+        let receipts = record
+            .attempts
+            .iter()
+            .filter_map(|one| one.receipt.as_ref());
+        let files = receipts.filter_map(bigip_adaptor::port::Receipt::from_json);
+        Ok(files
+            .flat_map(|receipt| match receipt {
+                bigip_adaptor::port::Receipt::As3 { files, .. } => files,
+                _ => vec![],
+            })
+            .collect())
+    }
+
     /// Asks the core to stop at the next safe point. Before an effect it
     /// stops; after a possible submission it records only.
     ///
@@ -3497,7 +3745,7 @@ fn outcome_of(
             problem: Problem::new(
                 Class::Conflict,
                 "bigip.fence.lost-race",
-                "an attempt of a different run committed the fence",
+                "another run changed the object first, so this run changed nothing",
             ),
             winner: record.winner.clone(),
         }))),
@@ -3609,6 +3857,15 @@ impl CommitOutcome {
         let (request, earlier) = bigip_execution::next_revert(store, &self.run.id.0)?;
         let mut tx = self.inverse_draft()?;
         tx.request_id = request;
+        if tx.has_tenant() {
+            // A new comparison differs from the one of an earlier revert.
+            if let Some(run) = tx.find_run()? {
+                return run.outcome(call);
+            }
+            let id = &self.run.id;
+            let readback = store.get(&id.0)?.and_then(|record| record.readback);
+            tx.compare_undo(call, readback.as_deref())?;
+        }
         tx.commit(call).map_err(|error| match earlier {
             Some(run) if error.problem().code == "bigip.request.reused" => {
                 let mut problem = error.problem().clone();
@@ -4142,6 +4399,10 @@ impl EstateTransaction {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
 mod tests {
     use std::time::{Duration, Instant};
 

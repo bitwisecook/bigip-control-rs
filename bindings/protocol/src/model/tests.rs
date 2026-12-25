@@ -23,7 +23,7 @@ fn view() -> View {
 fn at(view: &View, kind: &str, name: &str) -> usize {
     let mut objects = view.objects();
     let is_it = |o: &bigip_object::Object<'_>| o.kind().as_str() == kind && o.name() == Some(name);
-    objects.find(is_it).unwrap().id().index()
+    objects.position(|object| is_it(&object)).unwrap()
 }
 
 /// The tests of each binding make the same changes.
@@ -55,6 +55,60 @@ fn changes(view: &View) -> Vec<Json> {
 fn run(view: &View, edits: &[Json]) -> Result<Json, Failure> {
     let preview = json!({"move": ["ltm node"], "temporary": ".tmp"});
     draft(json!({"view": ViewMessage::new(view), "edits": edits, "preview": preview}))
+}
+
+/// An object with nested blocks, one of them in another one.
+#[test]
+fn a_nested_block_survives_the_journey_and_its_link_is_a_link_of_the_object() {
+    let text = "ltm pool /Shop/last { }\n\
+        ltm profile http /Shop/proxy {\n    \
+            app-service none\n    \
+            explicit-proxy {\n        \
+                dns-resolver /Shop/names\n        \
+                enabled yes\n    \
+            }\n    \
+            proxy-type explicit\n}\n\
+        net dns-resolver /Shop/names { }\n";
+    let bytes = Bytes::new("bigip.conf", text.as_bytes().to_vec());
+    let codec = Bound::Codec(Arc::new(ArchiveCodec::new(Arc::new(bytes))));
+    let read = Read::all_of(["ltm/profile/http", "net/dns-resolver", "ltm/pool"]).whole();
+    let view = bigip_adaptor::load(&Call::new(), "east", &codec, &read).unwrap();
+    let message = ViewMessage::new(&view);
+    let json = serde_json::to_value(&message).unwrap();
+    assert_ne!(json["blocks"].as_array().unwrap().len(), 0);
+    assert_eq!(
+        json["objects"].as_array().unwrap().len(),
+        view.objects().count()
+    );
+
+    let back: ViewMessage = serde_json::from_value(json.clone()).unwrap();
+    let again = back.view(bigip_adaptor::schema()).unwrap();
+    assert_eq!(ViewMessage::new(&again), message);
+
+    let profile = at(&view, "ltm profile http", "/Shop/proxy");
+    let resolver = at(&view, "net dns-resolver", "/Shop/names");
+    let links = &json["objects"][profile]["links"];
+    let link = json!({"field": "explicit-proxy.dns-resolver", "to": resolver, "in_block": true});
+    assert!(links.as_array().unwrap().contains(&link), "{links}");
+
+    // A draft counts only the objects, and one change is one step.
+    let added = view.objects().count();
+    let pool = at(&view, "ltm pool", "/Shop/last");
+    let edits = [
+        json!({"edit": "set", "object": pool, "field": "description", "value": "new"}),
+        json!({"edit": "add", "kind": "ltm pool", "name": "/Shop/next"}),
+        json!({"edit": "set", "object": added, "field": "description", "value": "next"}),
+        json!({"edit": "delete", "object": profile}),
+    ];
+    let state = run(&view, &edits).unwrap();
+    assert_eq!(state["removed"], json!([profile]), "{state}");
+    let changed: Vec<_> = state["changed"].as_object().unwrap().keys().collect();
+    assert_eq!(changed, [&pool.to_string(), &added.to_string()], "{state}");
+    assert_eq!(
+        state["preview"]["steps"].as_array().unwrap().len(),
+        3,
+        "{state}"
+    );
 }
 
 #[test]

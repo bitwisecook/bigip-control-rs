@@ -389,7 +389,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
-        BINDING / "java/test/model/LinksTest.java",
+        BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
         BINDING / "java/test/errors/ErrorsTest.java", BINDING / "java/test/driver/ErrorMatrix.java")
     java = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
             "-cp", f"{jar}{os.pathsep}{example}")
@@ -401,6 +401,7 @@ def java_package(package, scratch, env):
     run(*java, "AdaptorTest", env=env)
     run(*java, "KindsTest", env=env)
     run(*java, "LinksTest", ROOT / "fixtures/tls-path/backup.ucs", env=env)
+    run(*java, "VariablesTest", ROOT / "fixtures/variables/backup.ucs", env=env)
     check_error_table("java", *java, "ErrorsTest", env=env)
     check_fault_table("java", *java, "ErrorMatrix", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--typed", "--", *java, "BigipInspectRest", env=env)
@@ -488,6 +489,7 @@ def kotlin_package(package, scratch, env):
     run(*java, "AdaptorTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
     run(*java, "LinksTestKt", ROOT / "fixtures/tls-path/backup.ucs", env=env)
+    run(*java, "VariablesTestKt", ROOT / "fixtures/variables/backup.ucs", env=env)
     check_error_table("kotlin", *java, "ErrorsTestKt", env=env)
     check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
 
@@ -517,6 +519,7 @@ def swift_package(package, scratch, env):
         source.extractall(old, filter="data")
     root = installed / "bigip-control-swift"
     (root / "tests").symlink_to(BINDING / "tests")
+    (installed / "fixtures").symlink_to(ROOT / "fixtures")
     # The library comes from the package, and from no other place.
     swift_env = {key: value for key, value in env.items() if key not in ("BIGIP_CONTROL_LIB_DIR", "CARGO_TARGET_DIR")}
     swift_env["BIGIP_ARCHIVE_FIXTURES"] = str(ROOT.parent / "bigip-archive-rs/fixtures")
@@ -609,6 +612,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
+        run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
         estate_test = (BINDING / "wasm/test/estate/estate.mjs", entry, browser, estate_example.as_uri(),

@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -545,14 +546,14 @@ public final class EventsRequests extends TypedObject implements Named<EventsReq
     }
 
     /**
-     * request-datetime.
+     * request-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> requestDatetime() {
-        return readText("request-datetime");
+    public Optional<Instant> requestDatetime() {
+        return readTime("request-datetime");
     }
 
     /**
@@ -600,14 +601,14 @@ public final class EventsRequests extends TypedObject implements Named<EventsReq
     }
 
     /**
-     * response-datetime.
+     * response-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> responseDatetime() {
-        return readText("response-datetime");
+    public Optional<Instant> responseDatetime() {
+        return readTime("response-datetime");
     }
 
     /**

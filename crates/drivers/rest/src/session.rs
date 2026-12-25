@@ -14,9 +14,10 @@
 
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use base64::Engine as _;
+use bigip_call::clock::Instant;
 use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Problem, clock};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
@@ -334,7 +335,11 @@ impl<E: HttpExchange> Session<E> {
             _ => {
                 let mut problem =
                     native_error(reply.status, &reply.body, crate::steps::LOGIN.class);
-                problem.class = Class::Unauthenticated;
+                if let Some(limit) = token_limit(&problem) {
+                    problem = limit;
+                } else if problem.class != Class::Exhausted {
+                    problem.class = Class::Unauthenticated;
+                }
                 // A reply that this driver does not know can still have a
                 // token that works.
                 let problem = hide(problem, text.unwrap_or_default(), "<token>");
@@ -342,6 +347,23 @@ impl<E: HttpExchange> Session<E> {
             }
         }
     }
+}
+
+/// The problem of a login that BIG-IP refused only because the account has too
+/// many tokens. The user name and the password can be right.
+fn token_limit(problem: &Problem) -> Option<Problem> {
+    let text = problem.native.text.as_deref()?;
+    text.contains("maximum active login tokens").then(|| {
+        Problem::new(
+            Class::Exhausted,
+            "bigip.rest.token-limit",
+            "the account has the maximum number of login tokens on the device. Close other \
+             sessions of this account, or try again after their tokens end",
+        )
+        .step(crate::steps::LOGIN.class)
+        .delivered(problem.delivery)
+        .native((*problem.native).clone())
+    })
 }
 
 fn basic(user: &str, password: &str) -> (String, String) {
@@ -522,6 +544,46 @@ mod tests {
 
     fn token_of(reply: &HttpReply) -> Value {
         serde_json::from_slice::<Value>(&reply.body).unwrap()["token"].clone()
+    }
+
+    /// A device that answers each login with this status and text.
+    struct Refusing(u16, &'static str);
+
+    impl HttpExchange for Refusing {
+        fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+            Ok(HttpReply {
+                status: self.0,
+                headers: vec![],
+                body: json!({"code": self.0, "message": self.1})
+                    .to_string()
+                    .into_bytes(),
+            })
+        }
+    }
+
+    #[test]
+    fn a_login_over_a_limit_is_no_wrong_password() {
+        let limit = "user admin has reached maximum active login tokens";
+        for (status, text, class, code) in [
+            (400, limit, Class::Exhausted, "bigip.rest.token-limit"),
+            (429, "too many requests", Class::Exhausted, "bigip.rest.429"),
+            (
+                401,
+                "Authentication failed",
+                Class::Unauthenticated,
+                "bigip.rest.401",
+            ),
+        ] {
+            let credentials = Credentials::Login {
+                user: "admin".into(),
+                password: "right".into(),
+                provider: "tmos".into(),
+            };
+            let session = Session::new(Refusing(status, text), credentials);
+            let problem = session.exchange(&Call::new(), &get()).unwrap_err();
+            assert_eq!((problem.class, &*problem.code), (class, code));
+            assert_eq!(problem.native.text.as_deref(), Some(text));
+        }
     }
 
     #[test]

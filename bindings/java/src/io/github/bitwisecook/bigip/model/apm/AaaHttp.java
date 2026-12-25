@@ -302,6 +302,8 @@ public final class AaaHttp extends TypedObject implements Named<AaaHttp> {
         COOKIE("cookie"),
         /** <code>exact-cookie</code>. */
         EXACT_COOKIE("exact-cookie"),
+        /** <code>string</code>. */
+        STRING("string"),
         ;
 
         private final String text;

@@ -3,9 +3,11 @@
 
 //! Views and their observations.
 
+use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 
 use bigip_control::application::declared::document_view;
+use bigip_control::model::{NativeObjects, dynamic, native_objects};
 use bigip_control::{FieldState, ObjectRef, Observation, Presence, Problem};
 use bigip_control_protocol::model::ViewMessage;
 
@@ -16,7 +18,7 @@ use super::error::{ErrorOut, borrowed, done, invalid, status, text, text_out};
 use super::key::KeyHandle;
 use super::lent::Lent;
 use super::preview::copy;
-use super::value::{CValue, OwnedValue, VALUE_TEXT, optional, text_in};
+use super::value::{CValue, OwnedValue, VALUE_TEXT, optional, text_in, texts_in};
 
 /// The state of a field.
 pub const FIELD_KNOWN: u32 = 0;
@@ -169,6 +171,8 @@ pub struct ViewHandle {
     differences: Vec<DifferenceHandle>,
     /// The object of each resource, for a view of a document.
     declared: Vec<Result<KeyHandle, Problem>>,
+    /// The objects of each block, for a view of an onboarding document.
+    blocks: BTreeMap<String, Vec<Result<KeyHandle, Problem>>>,
     /// The view itself, for a call that compares with it, such as an adoption.
     pub(super) view: bigip_control::View,
     pub(super) lent: Lent,
@@ -193,9 +197,24 @@ impl ViewHandle {
                 .map(ObservationHandle::new)
                 .collect(),
             declared: Vec::new(),
+            blocks: BTreeMap::new(),
             view: view.clone(),
             lent: Lent::default(),
             refused: view.refused().keys().map(|k| text(&k.path())).collect(),
+        }
+    }
+}
+
+impl ViewHandle {
+    /// The native objects of a document, with those of each block.
+    pub(super) fn native(found: NativeObjects) -> Self {
+        let blocks = found.blocks.into_iter().map(|(block, own)| {
+            let own = own.into_iter().map(|one| one.map(KeyHandle::new));
+            (block, own.collect())
+        });
+        Self {
+            blocks: blocks.collect(),
+            ..Self::new(&found.view)
         }
     }
 }
@@ -244,6 +263,38 @@ pub unsafe extern "C" fn bigip_declared_view(
     })
 }
 
+/// The object with a full path and one of some kinds.
+///
+/// # Safety
+/// The path is a readable C string, and `kinds` has `count` of them.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_named<'v>(
+    view: Option<&'v ViewHandle>,
+    kinds: *const *const c_char,
+    count: usize,
+    path: *const c_char,
+    out: Out<'_, Option<&'v KeyHandle>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        let view = view.ok_or_else(|| invalid("missing view"))?;
+        // SAFETY: the caller promises readable strings.
+        let (kinds, path) = unsafe { (texts_in(kinds, count)?, text_in(path, "path")?) };
+        let kinds: Vec<&str> = kinds.iter().map(String::as_str).collect();
+        let object = dynamic::named(&view.view, &kinds, path)?;
+        let own = view.observations.iter();
+        found = own
+            .map(|one| &one.key)
+            .find(|key| key.key == *object.reference());
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(found);
+    }
+    result
+}
+
 /// The object of a resource, by the index of the resource in its document.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_view_declared<'v>(
@@ -260,6 +311,70 @@ pub extern "C" fn bigip_view_declared<'v>(
             .get(index)
             .ok_or_else(|| invalid("the view has no resource with this index"))?;
         found = Some(object.as_ref().map_err(Clone::clone)?);
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(found);
+    }
+    result
+}
+
+/// The view of the native objects that an engine document sets, without I/O.
+///
+/// # Safety
+/// The engine and the document are readable C strings, and so are the authority
+/// and the device if they are not NULL.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_document_view(
+    engine: *const c_char,
+    authority: *const c_char,
+    document: *const c_char,
+    device: *const c_char,
+    out: Out<'_, Option<Box<ViewHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises readable strings.
+        let (engine, authority, document, device) = unsafe {
+            (
+                text_in(engine, "engine")?,
+                optional(authority, "authority")?,
+                text_in(document, "document")?,
+                optional(device, "device")?,
+            )
+        };
+        // The error of the parser can have a value of the document.
+        let document =
+            serde_json::from_str(document).map_err(|_| invalid("the document is not JSON"))?;
+        let found = native_objects(engine, authority.unwrap_or_default(), &document, device)?;
+        found
+            .map(ViewHandle::native)
+            .ok_or_else(|| invalid("only a document of do or declarative-api has native objects"))
+    })
+}
+
+/// An object of a block, by the JSON pointer of the block. After the last one
+/// it succeeds with NULL.
+///
+/// # Safety
+/// The pointer is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_document_object<'v>(
+    view: Option<&'v ViewHandle>,
+    pointer: *const c_char,
+    index: usize,
+    out: Out<'_, Option<&'v KeyHandle>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        // SAFETY: the caller promises a readable string.
+        let pointer = unsafe { text_in(pointer, "pointer") }?;
+        let view = view.ok_or_else(|| invalid("missing view"))?;
+        let own = view.blocks.get(pointer).and_then(|own| own.get(index));
+        if let Some(object) = own {
+            found = Some(object.as_ref().map_err(Clone::clone)?);
+        }
         Ok(())
     });
     if let Some(out) = out {

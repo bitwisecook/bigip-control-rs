@@ -102,7 +102,7 @@ public final class SshProfileRule extends TypedObject implements Named<SshProfil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> log() {
-        return readText("log");
+    public Optional<Boolean> log() {
+        return readFlag("log");
     }
 }

@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
@@ -409,6 +410,17 @@ public final class OauthOauthClientApp extends TypedObject implements Named<Oaut
     }
 
     /**
+     * client-secret-auth-location.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ClientSecretAuthLocation>> clientSecretAuthLocation() {
+        return readOpenWord("client-secret-auth-location", ClientSecretAuthLocation.values());
+    }
+
+    /**
      * generate-jwt-refresh-token.
      *
      * @return the value, or empty when it is not set
@@ -417,6 +429,17 @@ public final class OauthOauthClientApp extends TypedObject implements Named<Oaut
      */
     public Optional<Boolean> generateJwtRefreshToken() {
         return readFlag("generate-jwt-refresh-token");
+    }
+
+    /**
+     * grant-client-credentials.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> grantClientCredentials() {
+        return readFlag("grant-client-credentials");
     }
 
     /**
@@ -565,6 +588,28 @@ public final class OauthOauthClientApp extends TypedObject implements Named<Oaut
         private final String text;
 
         AuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>client-secret-auth-location</code>. */
+    public enum ClientSecretAuthLocation implements Word {
+        /** <code>body</code>. */
+        BODY("body"),
+        /** <code>header</code>. */
+        HEADER("header"),
+        /** <code>header-and-body</code>. */
+        HEADER_AND_BODY("header-and-body"),
+        ;
+
+        private final String text;
+
+        ClientSecretAuthLocation(String text) {
             this.text = text;
         }
 

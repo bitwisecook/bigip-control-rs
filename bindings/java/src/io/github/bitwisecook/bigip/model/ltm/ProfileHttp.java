@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
@@ -280,8 +281,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> requestChunking() {
-        return readText("request-chunking");
+    public Optional<ValueOrText<RequestChunking>> requestChunking() {
+        return readOpenWord("request-chunking", RequestChunking.values());
     }
 
     /**
@@ -291,8 +292,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> responseChunking() {
-        return readText("response-chunking");
+    public Optional<ValueOrText<ResponseChunking>> responseChunking() {
+        return readOpenWord("response-chunking", ResponseChunking.values());
     }
 
     /**
@@ -411,6 +412,56 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
         private final String text;
 
         RedirectRewrite(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-chunking</code>. */
+    public enum RequestChunking implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>rechunk</code>. */
+        RECHUNK("rechunk"),
+        /** <code>sustain</code>. */
+        SUSTAIN("sustain"),
+        /** <code>selective</code>. */
+        SELECTIVE("selective"),
+        ;
+
+        private final String text;
+
+        RequestChunking(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-chunking</code>. */
+    public enum ResponseChunking implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>rechunk</code>. */
+        RECHUNK("rechunk"),
+        /** <code>sustain</code>. */
+        SUSTAIN("sustain"),
+        /** <code>unchunk</code>. */
+        UNCHUNK("unchunk"),
+        /** <code>selective</code>. */
+        SELECTIVE("selective"),
+        ;
+
+        private final String text;
+
+        ResponseChunking(String text) {
             this.text = text;
         }
 

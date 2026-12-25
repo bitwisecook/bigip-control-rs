@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * security/protocol-inspection/auto-update/settings.
  *
- * <p>Kind <code>security/protocol-inspection/auto-update/settings</code>. Access: refer.
+ * <p>Kind <code>security/protocol-inspection/auto-update/settings</code>. Access: read.
  */
 public final class ProtocolInspectionAutoUpdateSettings extends TypedObject
         implements Named<ProtocolInspectionAutoUpdateSettings> {
@@ -22,7 +24,7 @@ public final class ProtocolInspectionAutoUpdateSettings extends TypedObject
     public static final String KIND = "security/protocol-inspection/auto-update/settings";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,27 @@ public final class ProtocolInspectionAutoUpdateSettings extends TypedObject
      */
     public ProtocolInspectionAutoUpdateSettings(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * auto-update-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> autoUpdateInterval() {
+        return readText("auto-update-interval");
+    }
+
+    /**
+     * enabled.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> enabled() {
+        return readText("enabled");
     }
 }

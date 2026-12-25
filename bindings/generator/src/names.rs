@@ -98,7 +98,7 @@ enum Case {
 /// The words of a catalogue name: `default-pool` and `ltm/monitor/http` give
 /// `default`, `pool` and `ltm`, `monitor`, `http`.
 fn words(name: &str) -> impl Iterator<Item = String> + '_ {
-    name.split(['-', '/', '_', '.', ':'])
+    name.split(['-', '/', '_', '.', ':', ' '])
         .filter(|w| !w.is_empty())
         .map(str::to_lowercase)
 }
@@ -140,6 +140,10 @@ fn cased(case: Case, name: &str) -> String {
 
 pub(crate) fn pascal(name: &str) -> String {
     cased(Case::Pascal, name)
+}
+
+pub(crate) fn snake(name: &str) -> String {
+    cased(Case::Snake, name)
 }
 
 /// The abbreviations that a Go name has in one case, as the Go linters ask:
@@ -662,6 +666,40 @@ pub(crate) fn field(language: Language, id: &str) -> String {
         return format!("{name}_");
     }
     name
+}
+
+/// The words of a name in a document, with `-` between them: `allowSNATEnabled`
+/// gives `allow-snat-enabled`.
+pub(crate) fn hyphenated(id: &str) -> String {
+    let id: Vec<char> = id.replace("iRule", "Irule").chars().collect();
+    let mut words = String::new();
+    for (at, &c) in id.iter().enumerate() {
+        let before = at.checked_sub(1).map(|at| id[at]);
+        let after = id.get(at + 1).is_some_and(char::is_ascii_lowercase);
+        let starts = |before: char| !before.is_ascii_uppercase() || after;
+        if c.is_ascii_uppercase() && before.is_some_and(starts) {
+            words.push('-');
+        }
+        words.push(if c.is_ascii_alphanumeric() { c } else { '-' });
+    }
+    words
+}
+
+/// The name of a property of a document. A language with names in camel case
+/// keeps the name that the document has.
+pub(crate) fn document_member(language: Language, id: &str) -> String {
+    let is_camel = id.starts_with(|c: char| c.is_ascii_lowercase())
+        && id.chars().all(|c| c.is_ascii_alphanumeric());
+    let name = match (language, language.case()) {
+        (Language::Go, _) => go(&hyphenated(id)),
+        (_, Case::Camel) if is_camel => id.to_owned(),
+        (_, case) => cased(case, &hyphenated(id)),
+    };
+    // Each class has the place of its block as `node`.
+    let taken = name.eq_ignore_ascii_case("node")
+        || language_members(language).contains(&&*name)
+        || reserved(language).contains(&&*name);
+    if taken { format!("{name}_") } else { name }
 }
 
 /// The members of a generated class, in the case of the language.

@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::time::{Duration, SystemTime};
 
-use bigip_call::{Call, Class, DeviceIdentity, Problem};
-use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
+use bigip_call::{Call, Class, DeviceIdentity, Problem, clock};
+use bigip_object::{FieldState, Form, Kind, ObjectRef, Observation, Origin, Presence, Value};
 use bigip_planner::{Change, Operation, parts::is_made};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
@@ -398,7 +398,9 @@ impl Unit {
             || self.each().any(|unit| {
                 matches!(
                     unit.route.as_str(),
-                    crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+                    crate::codec::iapps::ROUTE
+                        | crate::codec::iapps_lx::ROUTE
+                        | crate::codec::AS3_ROUTE
                 )
             })
     }
@@ -513,6 +515,14 @@ impl Unit {
     /// UUID, so the readback names it.
     #[must_use]
     pub fn engine_instance(&self, readback: &Evidence) -> Option<EngineInstance> {
+        if self.route == crate::codec::AS3_ROUTE {
+            let request = self.operations.first();
+            let request = request.and_then(bigip_planner::as3::of_operation)?;
+            return Some(match request.action {
+                bigip_planner::as3::Action::Remove => EngineInstance::Removed(self.key.clone()),
+                _ => EngineInstance::Made(self.key.clone()),
+            });
+        }
         if !matches!(
             self.route.as_str(),
             crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
@@ -908,6 +918,61 @@ pub fn baseline_digest(object: &Observation) -> String {
     hex::encode(hash.finalize())
 }
 
+/// Whether two reads of an object show the same baseline.
+///
+/// A second driver gives the fields that the first one does not have, and it can
+/// fail in one of the reads. If the first driver gives the same revision both
+/// times, the fields that only another driver can give do not show a change.
+#[must_use]
+pub fn same_baseline(one: &Observation, other: &Observation) -> bool {
+    if baseline_digest(one) == baseline_digest(other) {
+        return true;
+    }
+    one.provenance.revision.is_some() && one.provenance == other.provenance && agree(one, other)
+}
+
+/// As [`same_baseline`], without the fields that one read has from another driver
+/// than the other read.
+fn agree(one: &Observation, other: &Observation) -> bool {
+    let known = crate::schema().get(&one.key.kind);
+    let is_kept = |name: &str| {
+        let unread = |object: &Observation| {
+            let state = object.fields.get(name);
+            state.is_none_or(|state| matches!(state, FieldState::Unread(_)))
+        };
+        let extra = |object: &Observation| object.sources.contains_key(name);
+        !(unread(one) && (unread(other) || extra(other)) || unread(other) && extra(one))
+    };
+    let left_out: Vec<&Kind> = known
+        .into_iter()
+        .flat_map(|known| &known.fields)
+        .filter(|field| !is_kept(&field.name))
+        .filter_map(|field| match &field.form {
+            Form::Parts(kind) => Some(kind),
+            _ => None,
+        })
+        .collect();
+    let content = |object: &Observation| {
+        let mut object = object.clone();
+        object.fields.retain(|name, _| is_kept(name));
+        object.parts.clear();
+        content_digest(&object)
+    };
+    let parts = |object: &'_ Observation| {
+        let parts = object.parts.iter();
+        let parts = parts.filter(|(_, part)| !is_made(part) && !left_out.contains(&&part.key.kind));
+        parts
+            .map(|(name, part)| (name.clone(), part.clone()))
+            .collect::<BTreeMap<_, _>>()
+    };
+    let (own, others) = (parts(one), parts(other));
+    content(one) == content(other)
+        && own.len() == others.len()
+        && own
+            .iter()
+            .all(|(name, part)| others.get(name).is_some_and(|other| agree(part, other)))
+}
+
 /// The digest of the content of an object and its parts, without the
 /// revision: a write elsewhere on the device does not change it. It names a
 /// staged copy.
@@ -1167,6 +1232,19 @@ pub enum Receipt {
         /// True once the submission was sent, or possibly sent.
         sent: bool,
     },
+    /// A request for an AS3 tenant.
+    As3 {
+        /// The task, when the reply gave it.
+        task: Option<String>,
+        /// The member and the running build before the request.
+        device: Option<DeviceIdentity>,
+        /// The request may have been sent.
+        sent: bool,
+        /// What was there before, if the deployment has temporary files.
+        before: Option<bigip_planner::as3::files::FilesBefore>,
+        /// The temporary files, after the request had a result.
+        files: Vec<bigip_planner::as3::files::TemporaryFile>,
+    },
     /// A WAF bulk task.
     WafBulk {
         /// The ID of the task, empty until the device gives it.
@@ -1256,6 +1334,7 @@ impl Receipt {
             | Self::LxInputUpdate { sent, .. }
             | Self::Provisioning { sent, .. }
             | Self::Onboarding { sent, .. }
+            | Self::As3 { sent, .. }
             | Self::WafBulk { sent, .. }
             | Self::Apply { sent, .. }
             | Self::Merge { sent, .. }
@@ -1328,6 +1407,7 @@ impl Receipt {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
                 "device": device, "before": before, "sent": sent,
             }}),
+            Self::As3 { .. } => as3_receipt_json(self),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
                 owner,
@@ -1436,6 +1516,7 @@ impl Receipt {
             },
             "provisioning" => read_provisioning_receipt(body)?,
             "onboarding" => read_onboarding_receipt(body)?,
+            "as3" => read_as3_receipt(body)?,
             "waf_bulk" => Self::WafBulk {
                 task: body["task"].as_str()?.to_owned(),
                 sent: sent("sent")?,
@@ -1463,6 +1544,32 @@ impl Receipt {
             _ => return None,
         })
     }
+}
+
+fn as3_receipt_json(receipt: &Receipt) -> Json {
+    let Receipt::As3 {
+        task,
+        device,
+        sent,
+        before,
+        files,
+    } = receipt
+    else {
+        return Json::Null;
+    };
+    json!({"as3": {
+        "task": task, "device": device, "sent": sent, "before": before, "files": files,
+    }})
+}
+
+fn read_as3_receipt(body: &Json) -> Option<Receipt> {
+    Some(Receipt::As3 {
+        task: body["task"].as_str().map(str::to_owned),
+        device: read_appliance_identity(&body["device"]),
+        sent: body["sent"].as_bool()?,
+        before: serde_json::from_value(body["before"].clone()).ok()?,
+        files: serde_json::from_value(body["files"].clone()).ok()?,
+    })
 }
 
 fn read_provisioning_receipt(body: &Json) -> Option<Receipt> {
@@ -1585,20 +1692,18 @@ pub(crate) fn possibly_delivered() -> Problem {
 
 /// The wall-clock time in seconds since the epoch.
 pub(crate) fn epoch_now() -> u64 {
-    SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_or(0, |time| time.as_secs())
+    clock::since_epoch().as_secs()
 }
 
 /// The wall-clock time of the next check of an attempt in doubt. It is a
 /// wall clock, so the journal keeps it.
 #[must_use]
 pub fn next_check() -> SystemTime {
-    SystemTime::now() + IN_DOUBT_CHECK
+    clock::wall_time() + IN_DOUBT_CHECK
 }
 
-/// A change of the instances of a workload engine: a classic iApp service or
-/// an iApps LX block.
+/// A change of the instances of a workload engine: a classic iApp service, an
+/// iApps LX block or an AS3 tenant.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EngineInstance {
     /// The engine made this instance.
@@ -2359,6 +2464,42 @@ pub trait Transactions: Send + Sync {
         ))
     }
 
+    /// Compares a request for an AS3 tenant with the device. AS3 keeps a record of
+    /// each comparison, so this is not only a read.
+    ///
+    /// # Errors
+    /// `unsupported` for a route that does not reach AS3, or the refusal of AS3.
+    fn compare_tenant(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+        _action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.preview.opaque",
+            "no driver of this device reaches AS3",
+        ))
+    }
+
+    /// Renders a template of FAST. The device makes no application, and the
+    /// request has no secret.
+    ///
+    /// # Errors
+    /// `unsupported` for a route that does not reach FAST, or the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        _call: &Call,
+        _request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.fast.unsupported",
+            "no driver of this device reaches FAST",
+        ))
+    }
+
     /// Stages content by digest. Idempotent.
     ///
     /// # Errors
@@ -2378,6 +2519,20 @@ pub trait Transactions: Send + Sync {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome;
+
+    /// Removes the temporary files that an attempt with this outcome left on the
+    /// device. It gives the receipt with what it did, or `None` if there is
+    /// nothing to do. It never changes the outcome.
+    fn tidy(
+        &self,
+        _call: &Call,
+        _unit: &Unit,
+        _attempt: &str,
+        _receipt: &Receipt,
+        _outcome: &Outcome,
+    ) -> Option<Receipt> {
+        None
+    }
 
     /// Finds the outcome of an attempt. It never sends a change.
     fn resolve(

@@ -17,13 +17,24 @@ fn words(text: &str, separator: char) -> BTreeSet<String> {
     words.map(str::to_lowercase).collect()
 }
 
+/// The words of a row. A word with a space is in quotation marks.
+fn asked_words(value: &str) -> BTreeSet<String> {
+    let parts = value.split('"').enumerate();
+    parts
+        .flat_map(|(at, part)| {
+            let is_quoted = at % 2 == 1;
+            words(part, if is_quoted { '"' } else { ' ' })
+        })
+        .collect()
+}
+
 fn has_effect(facts: &Facts<'_>, entry: Option<&Facts<'_>>, form: &str, value: &str) -> bool {
     let fact = |name: &str| facts.get(name).copied().unwrap_or_default();
     let (form, items) = form.split_once(':').unwrap_or((form, ""));
     match form {
         "open" | "closed" => {
             let known = words(fact("keywords"), ',');
-            let mut asked = words(value, ' ').into_iter();
+            let mut asked = asked_words(value).into_iter();
             let has_words = asked
                 .all(|word| word == "none" || word == fact("default") || known.contains(&word));
             has_words && (form == "open" || fact("closed") == "true" || fact("form") == "flag")
@@ -31,6 +42,7 @@ fn has_effect(facts: &Facts<'_>, entry: Option<&Facts<'_>>, form: &str, value: &
         "unit" | "default" => fact(form) == value,
         "device" => fact("device") == "true",
         "reviewed" => true,
+        "mention" => fact("mention") == "true" && fact("to") == value,
         "rest" => fact("name") == value,
         _ => {
             let to = |facts: &Facts<'_>| words(facts.get("to").copied().unwrap_or_default(), ',');
@@ -97,4 +109,10 @@ fn each_row_of_the_table_has_an_effect() {
         "these rows have no effect:\n{}",
         without.join("\n")
     );
+}
+
+#[test]
+fn a_word_in_quotation_marks_keeps_its_space() {
+    let asked = asked_words(r#"fast "very slow" off"#);
+    assert_eq!(asked, words("fast,very slow,off", ','));
 }

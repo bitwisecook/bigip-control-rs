@@ -4533,8 +4533,6 @@ export interface HttpParametersTlsServerSniProfileNamesJson {
 
 /** The class `http_wideip_parameters`. */
 export class HttpWideipParameters extends $documents.DocumentObject {
-  /** It applies only beside some values of other properties. */
-  get "."(): string | null;
   /** Default: `"/Common/webacceleration"`. It applies only beside some values of other properties. */
   get acceleration_profile_name(): $documents.DeviceLink<
     $ltm.ProfileWebAcceleration
@@ -4821,8 +4819,6 @@ export class HttpWideipParameters extends $documents.DocumentObject {
 
 /** The JSON of a `HttpWideipParameters`. */
 export interface HttpWideipParametersJson {
-  /** It applies only beside some values of other properties. */
-  "."?: string;
   /** Default: `"/Common/webacceleration"`. It applies only beside some values of other properties. */
   acceleration_profile_name?: string;
   /** Default: `"/Common/analytics"`. It applies only beside some values of other properties. */
@@ -7334,8 +7330,6 @@ export interface MicrosoftIisParametersTlsServerSniProfileNamesJson {
 
 /** The class `microsoft_iis_wideip_parameters`. */
 export class MicrosoftIisWideipParameters extends $documents.DocumentObject {
-  /** It applies only beside some values of other properties. */
-  get "."(): string | null;
   /** Default: `"/Common/webacceleration"`. It applies only beside some values of other properties. */
   get acceleration_profile_name(): $documents.DeviceLink<
     $ltm.ProfileWebAcceleration
@@ -7622,8 +7616,6 @@ export class MicrosoftIisWideipParameters extends $documents.DocumentObject {
 
 /** The JSON of a `MicrosoftIisWideipParameters`. */
 export interface MicrosoftIisWideipParametersJson {
-  /** It applies only beside some values of other properties. */
-  "."?: string;
   /** Default: `"/Common/webacceleration"`. It applies only beside some values of other properties. */
   acceleration_profile_name?: string;
   /** Default: `"/Common/analytics"`. It applies only beside some values of other properties. */

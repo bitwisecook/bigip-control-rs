@@ -32,6 +32,11 @@
 //! BIGIP_SHELL='ssh lab bash -s' cargo run -p bigip-control --example live_members -- JOURNAL [access|firewall|raw...]
 //! ```
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "this program runs on a host with a clock and threads"
+)]
+
 mod support;
 
 use std::collections::BTreeMap;

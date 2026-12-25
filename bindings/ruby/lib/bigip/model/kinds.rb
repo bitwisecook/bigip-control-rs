@@ -160,10 +160,84 @@ module BigIP
       end
     end
 
+    # A value that a database variable has and that its range does not permit. It is frozen.
+    class OutsideRange
+      # The text of the device.
+      attr_reader :text
+
+      def initialize(text)
+        @text = text
+        freeze
+      end
+
+      def ==(other)
+        other.is_a?(OutsideRange) && text == other.text
+      end
+      alias eql? ==
+
+      def hash
+        [OutsideRange, text].hash
+      end
+    end
+
+    # The values that the device permits for a database variable. It is frozen.
+    class VariableRange
+      # <tt>:words</tt>, <tt>:integer</tt>, <tt>:text</tt>, <tt>:address</tt>, <tt>:ports</tt>, or
+      # <tt>:other</tt> for a range that the library does not know.
+      attr_reader :type
+      # The words, for the type <tt>:words</tt>.
+      attr_reader :words
+      # The limits of an integer, or of the number of characters of a text. Nil is no limit.
+      attr_reader :min, :max
+      # The range as text, for a person.
+      attr_reader :text
+
+      def initialize(type, words, min, max, text) # :nodoc:
+        @type = type
+        @words = words
+        @min = min
+        @max = max
+        @text = text
+        freeze
+      end
+    end
+
+    # The methods of Sys::Db that no field has. <tt>value</tt> and <tt>default_value</tt> are the text
+    # of the device.
+    module Variable
+      # The value in its own type: true or false, an Integer, an Address, a String for a word, ports
+      # or a text, an OutsideRange, or nil for no value. Raises for a secret, and if the source does
+      # not give the range, such as an SCF.
+      def typed_value
+        _typed(false)
+      end
+
+      # The default of the device in its own type. Raises as typed_value does.
+      def typed_default
+        _typed(true)
+      end
+
+      # The VariableRange of the device, also for a secret.
+      def permits
+        VariableRange.new(*view.native_handle.permits(ref))
+      end
+
+      private
+
+      def _typed(default)
+        type, value = view.native_handle.variable(ref, default)
+        case type
+        when :address then Address.parse(value)
+        when :outside then OutsideRange.new(value)
+        else value
+        end
+      end
+    end
+
     # Builds the classes of each module, and reads and writes their fields. The generated files call it.
     module Kinds # :nodoc:
       TRUE = %w[true yes enabled enable 1].freeze
-      BASES = { "sys/file/ssl-cert" => Certificate }.freeze
+      BASES = { "sys/db" => Variable, "sys/file/ssl-cert" => Certificate }.freeze
       @classes = {}
       @edits = {}
 

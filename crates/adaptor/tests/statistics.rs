@@ -19,7 +19,7 @@ use bigip_adaptor::{Bound, Read, View, codec::archive::ArchiveCodec, load};
 use bigip_call::Call;
 use bigip_driver_tmstat::writer::{Put, SegmentSpec, TableSpec};
 use bigip_driver_tmstat::{ColumnType, Rule, Segment};
-use bigip_object::{ObjectRef, Value};
+use bigip_object::{Coverage, Input, ObjectRef, Schema, Value};
 use bigip_transport::{ShellCarrier, ShellReply, ShellRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -539,4 +539,56 @@ fn the_timing_reader_reads_rest_and_tmsh_alike() {
     assert_eq!(request.executions, Some(120));
     assert_eq!(request.max_cycles, Some(9_000));
     assert_eq!(from_rest.events.len(), 2);
+}
+
+/// Each kind of the lab's pack: a row for one virtual server goes to its object,
+/// and each value has the type of its sort.
+#[test]
+fn a_row_of_each_kind_has_typed_values_and_a_key() {
+    let mut checked = 0;
+    for kind in statistics().kinds() {
+        let of = statistics().rows_of(kind).unwrap();
+        if of.keys.len() > 1 || of.owner.is_some() {
+            continue;
+        }
+        checked += 1;
+        let object = Input::new(kind.clone(), "/P/one");
+        let view = View::build(
+            "east",
+            &Schema::default(),
+            Coverage::Everything,
+            vec![object],
+        );
+        let view = view.unwrap();
+        let mut row = json!({"tmName": {"description": "/P/one"}});
+        let mut wanted = BTreeMap::new();
+        for one in statistics().of(kind) {
+            let name = &*one.forms[&Driver::Rest].name;
+            let value = if one.sort.is_number() {
+                row[name] = json!({"value": 7});
+                Value::Integer(7)
+            } else {
+                row[name] = json!({"description": "/P/web"});
+                Value::Text("/P/web".into())
+            };
+            wanted.insert(one.id.clone(), value);
+        }
+        let reply =
+            json!({"entries": {"https://localhost/one/stats": {"nestedStats": {"entries": row}}}});
+        let joined = stats::join(
+            &view,
+            kind,
+            &stats::rest_rows(&reply),
+            &reading(Driver::Rest),
+        );
+        let joined = joined.unwrap();
+        assert_eq!(
+            (&joined.unjoined[..], &joined.refused[..]),
+            (&[][..], &[][..]),
+            "{kind}"
+        );
+        assert_eq!(joined.samples[0].values, wanted, "{kind}");
+        assert_eq!(joined.samples[0].object.name.as_deref(), Some("/P/one"));
+    }
+    assert!(checked > 80, "{checked}");
 }

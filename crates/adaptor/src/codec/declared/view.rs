@@ -210,7 +210,11 @@ impl Names<'_> {
                 continue;
             };
             let items: Vec<_> = items.iter().map(|item| self.part(&part, item)).collect();
-            if matches!(&*rest, "pools" | "records" | ssl::PROPERTY) {
+            let is_field = known.is_some_and(|known| {
+                let mut fields = known.fields.iter();
+                fields.any(|field| *field.rest == *rest && matches!(field.form, Form::Parts(_)))
+            });
+            if !is_field && matches!(&*rest, "pools" | "records" | ssl::PROPERTY) {
                 reply.insert(rest, items.into());
                 continue;
             }
@@ -324,7 +328,8 @@ pub(crate) fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
 
 /// Marks each field that the document does not give.
 pub(crate) fn leave_unread(input: &mut Input, reply: &Json) {
-    if let Some(known) = crate::schema().get(&input.kind) {
+    let known = crate::schema().get(&input.kind);
+    if let Some(known) = known {
         let given = |name: &str| reply.get(name).is_some();
         let missing = known.fields.iter().filter(|field| {
             !given(&field.rest)
@@ -351,6 +356,16 @@ pub(crate) fn leave_unread(input: &mut Input, reply: &Json) {
             {
                 leave_unread(part, item);
             }
+        }
+    }
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let items = match &reply[&*field.rest] {
+            Json::Array(items) => &**items,
+            item => std::slice::from_ref(item),
+        };
+        let blocks = input.blocks.get_mut(&*field.name);
+        for (block, item) in blocks.into_iter().flatten().zip(items) {
+            leave_unread(block, item);
         }
     }
 }

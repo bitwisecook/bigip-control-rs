@@ -12,6 +12,8 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -136,8 +138,8 @@ public final class ProfileIpother extends TypedObject implements Named<ProfileIp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipTtlMode() {
-        return readText("ip-ttl-mode");
+    public Optional<ValueOrText<IpTtlMode>> ipTtlMode() {
+        return readOpenWord("ip-ttl-mode", IpTtlMode.values());
     }
 
     /**
@@ -160,5 +162,27 @@ public final class ProfileIpother extends TypedObject implements Named<ProfileIp
      */
     public OptionalLong ipTtlV6() {
         return readInteger("ip-ttl-v6");
+    }
+
+    /** The words of <code>ip-ttl-mode</code>. */
+    public enum IpTtlMode implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>proxy</code>. */
+        PROXY("proxy"),
+        /** <code>set</code>. */
+        SET("set"),
+        ;
+
+        private final String text;
+
+        IpTtlMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

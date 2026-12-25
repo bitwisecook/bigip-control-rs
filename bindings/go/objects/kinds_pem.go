@@ -578,8 +578,10 @@ func (o PEMPolicy) Status() (bool, error) { return flag(o.node, "status") }
 // Transactional returns transactional. transactional. Default: disabled.
 func (o PEMPolicy) Transactional() (bool, error) { return flag(o.node, "transactional") }
 
-// Rules returns rules. rules.
-func (o PEMPolicy) Rules() (string, error) { return text(o.node, "rules") }
+// Rules returns the parts rules. rules.
+func (o PEMPolicy) Rules() (Parts[PEMPolicyRule], error) {
+	return partsOf[PEMPolicyRule](o.node, "rules")
+}
 
 // PEMPolicyRule is an object of the kind pem/policy/rules.
 //
@@ -664,8 +666,10 @@ func (o PEMPolicyRule) TCPOptimizationUplink() (string, error) {
 	return text(o.node, "tcp-optimization-uplink")
 }
 
-// FlowInfoFilters returns flow-info-filters. flow-info-filters.
-func (o PEMPolicyRule) FlowInfoFilters() (string, error) { return text(o.node, "flow-info-filters") }
+// FlowInfoFilters returns the parts flow-info-filters. flow-info-filters.
+func (o PEMPolicyRule) FlowInfoFilters() (Parts[PEMPolicyRuleFlowInfoFilter], error) {
+	return partsOf[PEMPolicyRuleFlowInfoFilter](o.node, "flow-info-filters")
+}
 
 // PEMPolicyRuleFlowInfoFilterL2Endpoint is a word of the method L2Endpoint of [PEMPolicyRuleFlowInfoFilter]. A device of a later version
 // can give another word.

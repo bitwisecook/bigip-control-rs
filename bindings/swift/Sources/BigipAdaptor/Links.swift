@@ -107,6 +107,26 @@ extension View {
         }
     }
 
+    /// Which part of a database variable to read.
+    package enum VariablePart: Sendable { case value, preset, range }
+
+    /// Reads a database variable. The variable of the C interface is valid only in the closure.
+    package func readVariable<R>(_ key: Key, _ part: VariablePart, _ body: (OpaquePointer) -> R)
+        throws(BigipError) -> R
+    {
+        try with(key) { view, key throws(BigipError) in
+            let variable = try make { out, error in
+                switch part {
+                case .value: bigip_view_variable(view, key, out, error)
+                case .preset: bigip_view_variable_default(view, key, out, error)
+                case .range: bigip_view_variable_range(view, key, out, error)
+                }
+            }
+            defer { bigip_variable_free(variable) }
+            return body(variable)
+        }
+    }
+
     package func isPair(_ certificate: Key, _ key: Key, in other: View) throws(BigipError) -> Bool {
         var pair = false
         try with(certificate) { view, certificate throws(BigipError) in

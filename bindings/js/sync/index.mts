@@ -56,7 +56,8 @@ export type {
 } from "../adaptor/index.mjs";
 export type {
   BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
-  NetworkSettingsOf, OnboardingEntry, OnboardingExtension, OnboardingPreview, OnboardingSideEffect, OnboardingTask,
+  NetworkSettingsOf, OnboardingChanges, OnboardingDocument, OnboardingEntry, OnboardingExtension,
+  OnboardingFieldChange, OnboardingPreview, OnboardingSideEffect, OnboardingTask, OnboardingValue,
   ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
 } from "../baseline/index.mjs";
 export { SecretToken } from "../secret/index.mjs";
@@ -66,6 +67,7 @@ export type {
 } from "../transport/index.mjs";
 export { defineWorkload } from "../workload/index.mjs";
 export type {
-  Bridge, Component, Components, Dimension, DocumentHeader, DocumentValue, IappChange, Management, ObjectStatus, Placement,
+  Component, ComponentBridge, ComponentKind, ComponentSpec, ComponentUses, Dimension, DocumentHeader,
+  DocumentValue, IappChange, Management, ObjectStatus, Placement,
   WorkloadDocument, WorkloadDrafts,
 } from "../workload/index.mjs";

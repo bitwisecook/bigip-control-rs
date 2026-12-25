@@ -185,6 +185,24 @@ impl<'v> LtmVirtualServers<'v> {
 read_kind! {
     /// cloud/services/iapp.
     ///
-    /// Kind `cloud/services/iapp`. Access: refer.
-    ServicesIapp, "cloud/services/iapp", Refer
+    /// Kind `cloud/services/iapp`. Access: read.
+    ServicesIapp, "cloud/services/iapp", Read
+}
+
+impl<'v> ServicesIapp<'v> {
+    /// items.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn items(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("items")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
 }

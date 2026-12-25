@@ -397,6 +397,25 @@ func (o SysApplicationService) TrafficGroup() (LinkOrWord[CmTrafficGroup], error
 // State returns state. state.
 func (o SysApplicationService) State() (string, error) { return text(o.node, "state") }
 
+// SysApplicationTemplateIgnoreVerification is a word of the method IgnoreVerification of [SysApplicationTemplate]. A device of a later version
+// can give another word.
+type SysApplicationTemplateIgnoreVerification string
+
+// The words that the catalogue has.
+const (
+	SysApplicationTemplateIgnoreVerificationFalse SysApplicationTemplateIgnoreVerification = "false"
+	SysApplicationTemplateIgnoreVerificationTrue  SysApplicationTemplateIgnoreVerification = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysApplicationTemplateIgnoreVerification) Known() bool {
+	switch word {
+	case SysApplicationTemplateIgnoreVerificationFalse, SysApplicationTemplateIgnoreVerificationTrue:
+		return true
+	}
+	return false
+}
+
 // SysApplicationTemplate is an object of the kind sys/application/template.
 //
 // sys/application/template.
@@ -419,8 +438,8 @@ func (o SysApplicationTemplate) Ref() Ref[SysApplicationTemplate] {
 func (o SysApplicationTemplate) Description() (string, error) { return text(o.node, "description") }
 
 // IgnoreVerification returns ignore-verification. ignore-verification. Default: false.
-func (o SysApplicationTemplate) IgnoreVerification() (string, error) {
-	return text(o.node, "ignore-verification")
+func (o SysApplicationTemplate) IgnoreVerification() (SysApplicationTemplateIgnoreVerification, error) {
+	return word[SysApplicationTemplateIgnoreVerification](o.node, "ignore-verification")
 }
 
 // TmPartitionLink returns the link of [SysApplicationTemplate.TmPartition] with its state.
@@ -487,8 +506,10 @@ func (o SysApplicationTemplate) VerificationStatus() (string, error) {
 	return text(o.node, "verification-status")
 }
 
-// Actions returns actions. actions.
-func (o SysApplicationTemplate) Actions() (string, error) { return text(o.node, "actions") }
+// Actions returns the parts actions. actions.
+func (o SysApplicationTemplate) Actions() (Parts[SysApplicationTemplateAction], error) {
+	return partsOf[SysApplicationTemplateAction](o.node, "actions")
+}
 
 // State returns state. state.
 func (o SysApplicationTemplate) State() (string, error) { return text(o.node, "state") }
@@ -1113,8 +1134,13 @@ func (o SysCryptoCABundleManager) UpdateInterval() (int64, error) {
 // UpdateNow returns update-now. update-now. Default: no.
 func (o SysCryptoCABundleManager) UpdateNow() (bool, error) { return flag(o.node, "update-now") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysCryptoCABundleManager) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysCryptoCABundleManager.UpdatedBy] with its state.
+func (o SysCryptoCABundleManager) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysCryptoCABundleManager) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // ExcludeBundle follows the links exclude-bundle. exclude-bundle.
 func (o SysCryptoCABundleManager) ExcludeBundle() Links[SysFileSSLCert] {
@@ -1259,8 +1285,10 @@ func (o SysCryptoCert) SubjectAlternativeName() (string, error) {
 	return text(o.node, "subject-alternative-name")
 }
 
-// CertValidators returns cert-validators. cert-validators.
-func (o SysCryptoCert) CertValidators() (string, error) { return text(o.node, "cert-validators") }
+// CertValidators returns the parts cert-validators. cert-validators.
+func (o SysCryptoCert) CertValidators() (Parts[SysCryptoCertCertValidator], error) {
+	return partsOf[SysCryptoCertCertValidator](o.node, "cert-validators")
+}
 
 // Fingerprint returns fingerprint. fingerprint.
 func (o SysCryptoCert) Fingerprint() (string, error) { return text(o.node, "fingerprint") }
@@ -3247,8 +3275,13 @@ func (o SysDiagsIhealthRequest) QkviewFilename() (string, error) {
 // QkviewSize returns qkview-size. qkview-size.
 func (o SysDiagsIhealthRequest) QkviewSize() (int64, error) { return integer(o.node, "qkview-size") }
 
-// QkviewUser returns qkview-user. qkview-user.
-func (o SysDiagsIhealthRequest) QkviewUser() (string, error) { return text(o.node, "qkview-user") }
+// QkviewUserLink returns the link of [SysDiagsIhealthRequest.QkviewUser] with its state.
+func (o SysDiagsIhealthRequest) QkviewUserLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "qkview-user")
+}
+
+// QkviewUser follows the link qkview-user. qkview-user. The device sets it.
+func (o SysDiagsIhealthRequest) QkviewUser() (AuthUser, error) { return o.QkviewUserLink().Get() }
 
 // Status returns status. status. Default: none.
 func (o SysDiagsIhealthRequest) Status() (string, error) { return text(o.node, "status") }
@@ -3842,11 +3875,16 @@ func (o SysFileApacheSSLCert) CertificateKeySize() (int64, error) {
 // Checksum returns checksum. checksum.
 func (o SysFileApacheSSLCert) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileApacheSSLCert) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileApacheSSLCert) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileApacheSSLCert) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileApacheSSLCert.CreatedBy] with its state.
+func (o SysFileApacheSSLCert) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileApacheSSLCert) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // Email returns email. email.
 func (o SysFileApacheSSLCert) Email() (string, error) { return text(o.node, "email") }
@@ -3874,9 +3912,9 @@ func (o SysFileApacheSSLCert) Issuer() (string, error) { return text(o.node, "is
 // KeyType returns key-type. key-type. Default: rsa-private.
 func (o SysFileApacheSSLCert) KeyType() (string, error) { return text(o.node, "key-type") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileApacheSSLCert) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileApacheSSLCert) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -3913,8 +3951,13 @@ func (o SysFileApacheSSLCert) SubjectAlternativeName() (string, error) {
 // SystemPath returns system-path. system-path.
 func (o SysFileApacheSSLCert) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileApacheSSLCert) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileApacheSSLCert.UpdatedBy] with its state.
+func (o SysFileApacheSSLCert) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileApacheSSLCert) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // Version returns version. version.
 func (o SysFileApacheSSLCert) Version() (int64, error) { return integer(o.node, "version") }
@@ -3991,20 +4034,25 @@ func (o SysFileBrowserCapabilitiesDB) CachePath() (string, error) { return text(
 // Checksum returns checksum. checksum.
 func (o SysFileBrowserCapabilitiesDB) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileBrowserCapabilitiesDB) CreateTime() (string, error) {
-	return text(o.node, "create-time")
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileBrowserCapabilitiesDB) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
 }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileBrowserCapabilitiesDB) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileBrowserCapabilitiesDB.CreatedBy] with its state.
+func (o SysFileBrowserCapabilitiesDB) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileBrowserCapabilitiesDB) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileBrowserCapabilitiesDB) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileBrowserCapabilitiesDB) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileBrowserCapabilitiesDB) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -4036,8 +4084,13 @@ func (o SysFileBrowserCapabilitiesDB) SystemPath() (string, error) {
 	return text(o.node, "system-path")
 }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileBrowserCapabilitiesDB) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileBrowserCapabilitiesDB.UpdatedBy] with its state.
+func (o SysFileBrowserCapabilitiesDB) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileBrowserCapabilitiesDB) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [SysFileBrowserCapabilitiesDB.CAFile] with its state.
 func (o SysFileBrowserCapabilitiesDB) CAFileLink() Link[SysFileSSLCert] {
@@ -4086,18 +4139,25 @@ func (o SysFileDashboardViewset) CachePath() (string, error) { return text(o.nod
 // Checksum returns checksum. checksum.
 func (o SysFileDashboardViewset) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileDashboardViewset) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileDashboardViewset) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
+}
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileDashboardViewset) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileDashboardViewset.CreatedBy] with its state.
+func (o SysFileDashboardViewset) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileDashboardViewset) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileDashboardViewset) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileDashboardViewset) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileDashboardViewset) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -4125,8 +4185,13 @@ func (o SysFileDashboardViewset) SourcePath() (string, error) { return text(o.no
 // SystemPath returns system-path. system-path.
 func (o SysFileDashboardViewset) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileDashboardViewset) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileDashboardViewset.UpdatedBy] with its state.
+func (o SysFileDashboardViewset) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileDashboardViewset) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // SysFileDataGroupType is a word of the method Type of [SysFileDataGroup]. A device of a later version
 // can give another word.
@@ -4180,17 +4245,24 @@ func (o SysFileDataGroup) CachePath() (string, error) { return text(o.node, "cac
 // Checksum returns checksum. checksum.
 func (o SysFileDataGroup) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileDataGroup) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileDataGroup) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileDataGroup) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileDataGroup.CreatedBy] with its state.
+func (o SysFileDataGroup) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileDataGroup) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileDataGroup) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileDataGroup) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileDataGroup) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
+}
 
 // Mode returns mode. mode. Default: 0.
 func (o SysFileDataGroup) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -4223,8 +4295,13 @@ func (o SysFileDataGroup) Type() (SysFileDataGroupType, error) {
 	return word[SysFileDataGroupType](o.node, "type")
 }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileDataGroup) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileDataGroup.UpdatedBy] with its state.
+func (o SysFileDataGroup) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileDataGroup) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [SysFileDataGroup.CAFile] with its state.
 func (o SysFileDataGroup) CAFileLink() Link[SysFileSSLCert] {
@@ -4281,18 +4358,25 @@ func (o SysFileDeviceCapabilitiesDB) CachePath() (string, error) { return text(o
 // Checksum returns checksum. checksum.
 func (o SysFileDeviceCapabilitiesDB) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileDeviceCapabilitiesDB) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileDeviceCapabilitiesDB) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
+}
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileDeviceCapabilitiesDB) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileDeviceCapabilitiesDB.CreatedBy] with its state.
+func (o SysFileDeviceCapabilitiesDB) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileDeviceCapabilitiesDB) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileDeviceCapabilitiesDB) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileDeviceCapabilitiesDB) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileDeviceCapabilitiesDB) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -4320,8 +4404,13 @@ func (o SysFileDeviceCapabilitiesDB) SourcePath() (string, error) { return text(
 // SystemPath returns system-path. system-path.
 func (o SysFileDeviceCapabilitiesDB) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileDeviceCapabilitiesDB) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileDeviceCapabilitiesDB.UpdatedBy] with its state.
+func (o SysFileDeviceCapabilitiesDB) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileDeviceCapabilitiesDB) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [SysFileDeviceCapabilitiesDB.CAFile] with its state.
 func (o SysFileDeviceCapabilitiesDB) CAFileLink() Link[SysFileSSLCert] {
@@ -4370,18 +4459,23 @@ func (o SysFileExternalMonitor) CachePath() (string, error) { return text(o.node
 // Checksum returns checksum. checksum.
 func (o SysFileExternalMonitor) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileExternalMonitor) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileExternalMonitor) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileExternalMonitor) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileExternalMonitor.CreatedBy] with its state.
+func (o SysFileExternalMonitor) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileExternalMonitor) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileExternalMonitor) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileExternalMonitor) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileExternalMonitor) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -4409,8 +4503,13 @@ func (o SysFileExternalMonitor) SourcePath() (string, error) { return text(o.nod
 // SystemPath returns system-path. system-path.
 func (o SysFileExternalMonitor) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileExternalMonitor) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileExternalMonitor.UpdatedBy] with its state.
+func (o SysFileExternalMonitor) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileExternalMonitor) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [SysFileExternalMonitor.CAFile] with its state.
 func (o SysFileExternalMonitor) CAFileLink() Link[SysFileSSLCert] {
@@ -4455,17 +4554,20 @@ func (o SysFileIfile) CachePath() (string, error) { return text(o.node, "cache-p
 // Checksum returns checksum. checksum.
 func (o SysFileIfile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileIfile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileIfile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileIfile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileIfile.CreatedBy] with its state.
+func (o SysFileIfile) CreatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "created-by") }
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileIfile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileIfile) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileIfile) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileIfile) LastUpdateTime() (time.Time, error) { return moment(o.node, "last-update-time") }
 
 // Mode returns mode. mode. Default: 0.
 func (o SysFileIfile) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -4490,8 +4592,11 @@ func (o SysFileIfile) SourcePath() (string, error) { return text(o.node, "source
 // SystemPath returns system-path. system-path.
 func (o SysFileIfile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileIfile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileIfile.UpdatedBy] with its state.
+func (o SysFileIfile) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "updated-by") }
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileIfile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [SysFileIfile.CAFile] with its state.
 func (o SysFileIfile) CAFileLink() Link[SysFileSSLCert] {
@@ -4540,17 +4645,24 @@ func (o SysFileLwtunneltbl) CachePath() (string, error) { return text(o.node, "c
 // Checksum returns checksum. checksum.
 func (o SysFileLwtunneltbl) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileLwtunneltbl) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileLwtunneltbl) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileLwtunneltbl) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileLwtunneltbl.CreatedBy] with its state.
+func (o SysFileLwtunneltbl) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileLwtunneltbl) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileLwtunneltbl) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileLwtunneltbl) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileLwtunneltbl) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
+}
 
 // Mode returns mode. mode. Default: 0.
 func (o SysFileLwtunneltbl) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -4575,8 +4687,13 @@ func (o SysFileLwtunneltbl) SourcePath() (string, error) { return text(o.node, "
 // SystemPath returns system-path. system-path.
 func (o SysFileLwtunneltbl) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileLwtunneltbl) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileLwtunneltbl.UpdatedBy] with its state.
+func (o SysFileLwtunneltbl) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileLwtunneltbl) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [SysFileLwtunneltbl.CAFile] with its state.
 func (o SysFileLwtunneltbl) CAFileLink() Link[SysFileSSLCert] {
@@ -4754,17 +4871,25 @@ func (o SysFileSSLCert) SourcePath() (string, error) { return text(o.node, "sour
 // Checksum returns checksum. Checksum of the file. The device sets it.
 func (o SysFileSSLCert) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. Created. The device sets it.
-func (o SysFileSSLCert) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. Created. Unit: seconds since 1970. The device sets it.
+func (o SysFileSSLCert) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. Created by. The device sets it.
-func (o SysFileSSLCert) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileSSLCert.CreatedBy] with its state.
+func (o SysFileSSLCert) CreatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "created-by") }
 
-// LastUpdateTime returns last-update-time. Last change. The device sets it.
-func (o SysFileSSLCert) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// CreatedBy follows the link created-by. Created by. The device sets it.
+func (o SysFileSSLCert) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
-// UpdatedBy returns updated-by. Changed by. The device sets it.
-func (o SysFileSSLCert) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// LastUpdateTime returns last-update-time. Last change. Unit: seconds since 1970. The device sets it.
+func (o SysFileSSLCert) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
+}
+
+// UpdatedByLink returns the link of [SysFileSSLCert.UpdatedBy] with its state.
+func (o SysFileSSLCert) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "updated-by") }
+
+// UpdatedBy follows the link updated-by. Changed by. The device sets it.
+func (o SysFileSSLCert) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // Mode returns mode. Permissions of the file. Default: 0. The device sets it.
 func (o SysFileSSLCert) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -5052,17 +5177,20 @@ func (o SysFileSSLCRL) CachePath() (string, error) { return text(o.node, "cache-
 // Checksum returns checksum. checksum.
 func (o SysFileSSLCRL) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileSSLCRL) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSSLCRL) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileSSLCRL) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileSSLCRL.CreatedBy] with its state.
+func (o SysFileSSLCRL) CreatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "created-by") }
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileSSLCRL) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileSSLCRL) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileSSLCRL) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSSLCRL) LastUpdateTime() (time.Time, error) { return moment(o.node, "last-update-time") }
 
 // Mode returns mode. mode. Default: 0.
 func (o SysFileSSLCRL) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -5087,8 +5215,11 @@ func (o SysFileSSLCRL) SourcePath() (string, error) { return text(o.node, "sourc
 // SystemPath returns system-path. system-path.
 func (o SysFileSSLCRL) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileSSLCRL) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileSSLCRL.UpdatedBy] with its state.
+func (o SysFileSSLCRL) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "updated-by") }
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileSSLCRL) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [SysFileSSLCRL.CAFile] with its state.
 func (o SysFileSSLCRL) CAFileLink() Link[SysFileSSLCert] {
@@ -5139,11 +5270,14 @@ func (o SysFileSSLCsr) ChallengePassword() (string, error) { return text(o.node,
 // Checksum returns checksum. checksum.
 func (o SysFileSSLCsr) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileSSLCsr) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSSLCsr) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileSSLCsr) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileSSLCsr.CreatedBy] with its state.
+func (o SysFileSSLCsr) CreatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "created-by") }
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileSSLCsr) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // Email returns email. email.
 func (o SysFileSSLCsr) Email() (string, error) { return text(o.node, "email") }
@@ -5160,8 +5294,8 @@ func (o SysFileSSLCsr) KeySize() (int64, error) { return integer(o.node, "key-si
 // KeyType returns key-type. key-type. Default: rsa-private.
 func (o SysFileSSLCsr) KeyType() (string, error) { return text(o.node, "key-type") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileSSLCsr) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSSLCsr) LastUpdateTime() (time.Time, error) { return moment(o.node, "last-update-time") }
 
 // Mode returns mode. mode. Default: 0.
 func (o SysFileSSLCsr) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -5194,8 +5328,11 @@ func (o SysFileSSLCsr) SubjectAlternativeName() (string, error) {
 // SystemPath returns system-path. system-path.
 func (o SysFileSSLCsr) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileSSLCsr) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileSSLCsr.UpdatedBy] with its state.
+func (o SysFileSSLCsr) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "updated-by") }
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileSSLCsr) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // Version returns version. version.
 func (o SysFileSSLCsr) Version() (int64, error) { return integer(o.node, "version") }
@@ -5266,17 +5403,20 @@ func (o SysFileSSLKey) AppService() (SysApplicationService, error) { return o.Ap
 // Checksum returns checksum. checksum.
 func (o SysFileSSLKey) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileSSLKey) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSSLKey) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileSSLKey) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileSSLKey.CreatedBy] with its state.
+func (o SysFileSSLKey) CreatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "created-by") }
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileSSLKey) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileSSLKey) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileSSLKey) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSSLKey) LastUpdateTime() (time.Time, error) { return moment(o.node, "last-update-time") }
 
 // Mode returns mode. mode. Default: 0.
 func (o SysFileSSLKey) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -5304,8 +5444,11 @@ func (o SysFileSSLKey) Size() (int64, error) { return integer(o.node, "size") }
 // SourcePath returns source-path. source-path.
 func (o SysFileSSLKey) SourcePath() (string, error) { return text(o.node, "source-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileSSLKey) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileSSLKey.UpdatedBy] with its state.
+func (o SysFileSSLKey) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "updated-by") }
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileSSLKey) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // SysFileSSLKeyAcmeProvider is an object of the kind sys/file/ssl-key/acme-provider.
 //
@@ -5453,11 +5596,16 @@ func (o SysFileSystemSSLCert) CertificateKeySize() (int64, error) {
 // Checksum returns checksum. checksum.
 func (o SysFileSystemSSLCert) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileSystemSSLCert) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSystemSSLCert) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileSystemSSLCert) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileSystemSSLCert.CreatedBy] with its state.
+func (o SysFileSystemSSLCert) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileSystemSSLCert) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // Email returns email. email.
 func (o SysFileSystemSSLCert) Email() (string, error) { return text(o.node, "email") }
@@ -5485,9 +5633,9 @@ func (o SysFileSystemSSLCert) Issuer() (string, error) { return text(o.node, "is
 // KeyType returns key-type. key-type. Default: rsa-private.
 func (o SysFileSystemSSLCert) KeyType() (string, error) { return text(o.node, "key-type") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileSystemSSLCert) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSystemSSLCert) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -5524,8 +5672,13 @@ func (o SysFileSystemSSLCert) SubjectAlternativeName() (string, error) {
 // SystemPath returns system-path. system-path.
 func (o SysFileSystemSSLCert) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileSystemSSLCert) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileSystemSSLCert.UpdatedBy] with its state.
+func (o SysFileSystemSSLCert) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileSystemSSLCert) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // Version returns version. version.
 func (o SysFileSystemSSLCert) Version() (int64, error) { return integer(o.node, "version") }
@@ -5589,11 +5742,16 @@ func (o SysFileSystemSSLKey) CachePath() (string, error) { return text(o.node, "
 // Checksum returns checksum. checksum.
 func (o SysFileSystemSSLKey) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o SysFileSystemSSLKey) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSystemSSLKey) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o SysFileSystemSSLKey) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [SysFileSystemSSLKey.CreatedBy] with its state.
+func (o SysFileSystemSSLKey) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o SysFileSystemSSLKey) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // CurveName returns curve-name. curve-name. Default: none.
 func (o SysFileSystemSSLKey) CurveName() (string, error) { return text(o.node, "curve-name") }
@@ -5607,9 +5765,9 @@ func (o SysFileSystemSSLKey) KeySize() (int64, error) { return integer(o.node, "
 // KeyType returns key-type. key-type. Default: rsa-private.
 func (o SysFileSystemSSLKey) KeyType() (string, error) { return text(o.node, "key-type") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileSystemSSLKey) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o SysFileSystemSSLKey) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -5641,8 +5799,13 @@ func (o SysFileSystemSSLKey) SourcePath() (string, error) { return text(o.node, 
 // SystemPath returns system-path. system-path.
 func (o SysFileSystemSSLKey) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileSystemSSLKey) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [SysFileSystemSSLKey.UpdatedBy] with its state.
+func (o SysFileSystemSSLKey) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o SysFileSystemSSLKey) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // SysFixConnection is an object of the kind sys/fix-connection.
 //
@@ -6633,17 +6796,17 @@ func (o SysIcallHandlerPeriodic) Arguments() (string, error) { return text(o.nod
 // Description returns description. description.
 func (o SysIcallHandlerPeriodic) Description() (string, error) { return text(o.node, "description") }
 
-// FirstOccurrence returns first-occurrence. first-occurrence. Default: 0.
-func (o SysIcallHandlerPeriodic) FirstOccurrence() (string, error) {
-	return text(o.node, "first-occurrence")
+// FirstOccurrence returns first-occurrence. first-occurrence. Unit: seconds since 1970. Default: 0.
+func (o SysIcallHandlerPeriodic) FirstOccurrence() (time.Time, error) {
+	return moment(o.node, "first-occurrence")
 }
 
 // Interval returns interval. interval. Default: 1.
 func (o SysIcallHandlerPeriodic) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// LastOccurrence returns last-occurrence. last-occurrence. Default: -1.
-func (o SysIcallHandlerPeriodic) LastOccurrence() (string, error) {
-	return text(o.node, "last-occurrence")
+// LastOccurrence returns last-occurrence. last-occurrence. Unit: seconds since 1970. Default: -1.
+func (o SysIcallHandlerPeriodic) LastOccurrence() (time.Time, error) {
+	return moment(o.node, "last-occurrence")
 }
 
 // ScriptLink returns the link of [SysIcallHandlerPeriodic.Script] with its state.
@@ -6723,9 +6886,9 @@ func (o SysIcallHandlerPerpetual) Status() (SysIcallHandlerPerpetualStatus, erro
 	return word[SysIcallHandlerPerpetualStatus](o.node, "status")
 }
 
-// Subscriptions returns subscriptions. subscriptions.
-func (o SysIcallHandlerPerpetual) Subscriptions() (string, error) {
-	return text(o.node, "subscriptions")
+// Subscriptions returns the parts subscriptions. subscriptions.
+func (o SysIcallHandlerPerpetual) Subscriptions() (Parts[SysIcallHandlerPerpetualSubscription], error) {
+	return partsOf[SysIcallHandlerPerpetualSubscription](o.node, "subscriptions")
 }
 
 // SysIcallHandlerPerpetualSubscription is an object of the kind sys/icall/handler/perpetual/subscriptions.
@@ -6816,9 +6979,9 @@ func (o SysIcallHandlerTriggered) Status() (SysIcallHandlerTriggeredStatus, erro
 	return word[SysIcallHandlerTriggeredStatus](o.node, "status")
 }
 
-// Subscriptions returns subscriptions. subscriptions.
-func (o SysIcallHandlerTriggered) Subscriptions() (string, error) {
-	return text(o.node, "subscriptions")
+// Subscriptions returns the parts subscriptions. subscriptions.
+func (o SysIcallHandlerTriggered) Subscriptions() (Parts[SysIcallHandlerTriggeredSubscription], error) {
+	return partsOf[SysIcallHandlerTriggeredSubscription](o.node, "subscriptions")
 }
 
 // SysIcallHandlerTriggeredSubscription is an object of the kind sys/icall/handler/triggered/subscriptions.
@@ -7388,9 +7551,14 @@ func (o SysLogConfigDestinationIpfix) TemplateRetransmitInterval() (int64, error
 	return integer(o.node, "template-retransmit-interval")
 }
 
-// TransportProfile returns transport-profile. transport-profile. Default: udp.
-func (o SysLogConfigDestinationIpfix) TransportProfile() (string, error) {
-	return text(o.node, "transport-profile")
+// TransportProfileLink returns the link of [SysLogConfigDestinationIpfix.TransportProfile] with its state.
+func (o SysLogConfigDestinationIpfix) TransportProfileLink() Link[LTMProfileUDP] {
+	return linkOf[LTMProfileUDP](o.node, "transport-profile")
+}
+
+// TransportProfile follows the link transport-profile. transport-profile. Default: udp.
+func (o SysLogConfigDestinationIpfix) TransportProfile() (LTMProfileUDP, error) {
+	return o.TransportProfileLink().Get()
 }
 
 // SysLogConfigDestinationLocalDatabase is an object of the kind sys/log-config/destination/local-database.
@@ -7873,6 +8041,7 @@ const (
 	SysLogConfigFilterSourceAlertd                SysLogConfigFilterSource = "alertd"
 	SysLogConfigFilterSourceAll                   SysLogConfigFilterSource = "all"
 	SysLogConfigFilterSourceAPIProtection         SysLogConfigFilterSource = "api-protection"
+	SysLogConfigFilterSourceAPMWebsso             SysLogConfigFilterSource = "apm-websso"
 	SysLogConfigFilterSourceApmacl                SysLogConfigFilterSource = "apmacl"
 	SysLogConfigFilterSourceARP                   SysLogConfigFilterSource = "arp"
 	SysLogConfigFilterSourceAuthz                 SysLogConfigFilterSource = "authz"
@@ -7890,7 +8059,6 @@ const (
 	SysLogConfigFilterSourceBigpipe               SysLogConfigFilterSource = "bigpipe"
 	SysLogConfigFilterSourceBigstart              SysLogConfigFilterSource = "bigstart"
 	SysLogConfigFilterSourceBp                    SysLogConfigFilterSource = "bp"
-	SysLogConfigFilterSourceKeymgmtd              SysLogConfigFilterSource = "keymgmtd"
 	SysLogConfigFilterSourceCheckcert             SysLogConfigFilterSource = "checkcert"
 	SysLogConfigFilterSourceChmand                SysLogConfigFilterSource = "chmand"
 	SysLogConfigFilterSourceCifs                  SysLogConfigFilterSource = "cifs"
@@ -7901,6 +8069,8 @@ const (
 	SysLogConfigFilterSourceCommonFpdd            SysLogConfigFilterSource = "common-fpdd"
 	SysLogConfigFilterSourceConfigDB              SysLogConfigFilterSource = "config-db"
 	SysLogConfigFilterSourceConnapi               SysLogConfigFilterSource = "connapi"
+	SysLogConfigFilterSourceConnector             SysLogConfigFilterSource = "connector"
+	SysLogConfigFilterSourceCryptod               SysLogConfigFilterSource = "cryptod"
 	SysLogConfigFilterSourceCs                    SysLogConfigFilterSource = "cs"
 	SysLogConfigFilterSourceCssd                  SysLogConfigFilterSource = "cssd"
 	SysLogConfigFilterSourceCsyncd                SysLogConfigFilterSource = "csyncd"
@@ -7911,9 +8081,11 @@ const (
 	SysLogConfigFilterSourceDiameter              SysLogConfigFilterSource = "diameter"
 	SysLogConfigFilterSourceDmon                  SysLogConfigFilterSource = "dmon"
 	SysLogConfigFilterSourceDosprotect            SysLogConfigFilterSource = "dosprotect"
+	SysLogConfigFilterSourceDpi                   SysLogConfigFilterSource = "dpi"
 	SysLogConfigFilterSourceDummy                 SysLogConfigFilterSource = "dummy"
 	SysLogConfigFilterSourceDwbld                 SysLogConfigFilterSource = "dwbld"
 	SysLogConfigFilterSourceDynad                 SysLogConfigFilterSource = "dynad"
+	SysLogConfigFilterSourceDynconfd              SysLogConfigFilterSource = "dynconfd"
 	SysLogConfigFilterSourceEca                   SysLogConfigFilterSource = "eca"
 	SysLogConfigFilterSourceEmAdmin               SysLogConfigFilterSource = "em-admin"
 	SysLogConfigFilterSourceEmAlert               SysLogConfigFilterSource = "em-alert"
@@ -7929,13 +8101,16 @@ const (
 	SysLogConfigFilterSourceErrdefsd              SysLogConfigFilterSource = "errdefsd"
 	SysLogConfigFilterSourceEventd                SysLogConfigFilterSource = "eventd"
 	SysLogConfigFilterSourceEvrouted              SysLogConfigFilterSource = "evrouted"
+	SysLogConfigFilterSourceF5APICom              SysLogConfigFilterSource = "f5-api-com"
 	SysLogConfigFilterSourceFflag                 SysLogConfigFilterSource = "fflag"
 	SysLogConfigFilterSourceFIPS                  SysLogConfigFilterSource = "fips"
-	SysLogConfigFilterSourceFirewallFqdn          SysLogConfigFilterSource = "firewall-FQDN"
+	SysLogConfigFilterSourceFirewallFqdn          SysLogConfigFilterSource = "firewall-fqdn"
 	SysLogConfigFilterSourceFirewallNAT           SysLogConfigFilterSource = "firewall-nat"
 	SysLogConfigFilterSourceFix                   SysLogConfigFilterSource = "fix"
+	SysLogConfigFilterSourceFlowspecd             SysLogConfigFilterSource = "flowspecd"
 	SysLogConfigFilterSourceFTP                   SysLogConfigFilterSource = "ftp"
 	SysLogConfigFilterSourceGetDossier            SysLogConfigFilterSource = "get-dossier"
+	SysLogConfigFilterSourceGpa                   SysLogConfigFilterSource = "gpa"
 	SysLogConfigFilterSourceGtmd                  SysLogConfigFilterSource = "gtmd"
 	SysLogConfigFilterSourceGtp                   SysLogConfigFilterSource = "gtp"
 	SysLogConfigFilterSourceGuestagentd           SysLogConfigFilterSource = "guestagentd"
@@ -7946,25 +8121,32 @@ const (
 	SysLogConfigFilterSourceHornetLib             SysLogConfigFilterSource = "hornet-lib"
 	SysLogConfigFilterSourceHornetNest            SysLogConfigFilterSource = "hornet-nest"
 	SysLogConfigFilterSourceHornetNestFlowManager SysLogConfigFilterSource = "hornet-nest-flow-manager"
+	SysLogConfigFilterSourceHornetNestFlowMgr     SysLogConfigFilterSource = "hornet-nest-flow-mgr"
 	SysLogConfigFilterSourceHornetNestUpdater     SysLogConfigFilterSource = "hornet-nest-updater"
 	SysLogConfigFilterSourceHornetNeuronUpdater   SysLogConfigFilterSource = "hornet-neuron-updater"
 	SysLogConfigFilterSourceHornetServer          SysLogConfigFilterSource = "hornet-server"
 	SysLogConfigFilterSourceHornetTextClient      SysLogConfigFilterSource = "hornet-text-client"
 	SysLogConfigFilterSourceHostagentd            SysLogConfigFilterSource = "hostagentd"
-	SysLogConfigFilterSourceHTTP                  SysLogConfigFilterSource = "http"
 	SysLogConfigFilterSourceHtconnector           SysLogConfigFilterSource = "htconnector"
+	SysLogConfigFilterSourceHTTP                  SysLogConfigFilterSource = "http"
 	SysLogConfigFilterSourceHwctl                 SysLogConfigFilterSource = "hwctl"
 	SysLogConfigFilterSourceHwpd                  SysLogConfigFilterSource = "hwpd"
+	SysLogConfigFilterSourceICAP                  SysLogConfigFilterSource = "icap"
+	SysLogConfigFilterSourceIcrEventd             SysLogConfigFilterSource = "icr-eventd"
 	SysLogConfigFilterSourceIcrd                  SysLogConfigFilterSource = "icrd"
 	SysLogConfigFilterSourceIMAP                  SysLogConfigFilterSource = "imap"
+	SysLogConfigFilterSourceIP                    SysLogConfigFilterSource = "ip"
 	SysLogConfigFilterSourceIpfix                 SysLogConfigFilterSource = "ipfix"
 	SysLogConfigFilterSourceIpfixProxy            SysLogConfigFilterSource = "ipfix-proxy"
 	SysLogConfigFilterSourceIpfixirules           SysLogConfigFilterSource = "ipfixirules"
 	SysLogConfigFilterSourceIprepd                SysLogConfigFilterSource = "iprepd"
+	SysLogConfigFilterSourceIPs                   SysLogConfigFilterSource = "ips"
 	SysLogConfigFilterSourceIpsec                 SysLogConfigFilterSource = "ipsec"
+	SysLogConfigFilterSourceIpsecalg              SysLogConfigFilterSource = "ipsecalg"
 	SysLogConfigFilterSourceIsession              SysLogConfigFilterSource = "isession"
 	SysLogConfigFilterSourceIstatsd               SysLogConfigFilterSource = "istatsd"
 	SysLogConfigFilterSourceIvs                   SysLogConfigFilterSource = "ivs"
+	SysLogConfigFilterSourceKeymgmtd              SysLogConfigFilterSource = "keymgmtd"
 	SysLogConfigFilterSourceLacpd                 SysLogConfigFilterSource = "lacpd"
 	SysLogConfigFilterSourceLayer4                SysLogConfigFilterSource = "layer4"
 	SysLogConfigFilterSourceLibhal                SysLogConfigFilterSource = "libhal"
@@ -7998,20 +8180,29 @@ const (
 	SysLogConfigFilterSourceMdm                   SysLogConfigFilterSource = "mdm"
 	SysLogConfigFilterSourceMgmtAcld              SysLogConfigFilterSource = "mgmt-acld"
 	SysLogConfigFilterSourceMr                    SysLogConfigFilterSource = "mr"
+	SysLogConfigFilterSourceMrftrap               SysLogConfigFilterSource = "mrftrap"
+	SysLogConfigFilterSourceMrmqtt                SysLogConfigFilterSource = "mrmqtt"
 	SysLogConfigFilterSourceMrsip                 SysLogConfigFilterSource = "mrsip"
 	SysLogConfigFilterSourceMsgbusd               SysLogConfigFilterSource = "msgbusd"
 	SysLogConfigFilterSourceMysqlhad              SysLogConfigFilterSource = "mysqlhad"
 	SysLogConfigFilterSourceNatstatsd             SysLogConfigFilterSource = "natstatsd"
 	SysLogConfigFilterSourceNet                   SysLogConfigFilterSource = "net"
+	SysLogConfigFilterSourceNetflow               SysLogConfigFilterSource = "netflow"
+	SysLogConfigFilterSourceNetwork               SysLogConfigFilterSource = "network"
 	SysLogConfigFilterSourceNoSource              SysLogConfigFilterSource = "no-source"
+	SysLogConfigFilterSourceOauth                 SysLogConfigFilterSource = "oauth"
+	SysLogConfigFilterSourceOCSPResponder         SysLogConfigFilterSource = "ocsp-responder"
+	SysLogConfigFilterSourcePaa                   SysLogConfigFilterSource = "paa"
 	SysLogConfigFilterSourcePacketFilter          SysLogConfigFilterSource = "packet-filter"
 	SysLogConfigFilterSourcePccd                  SysLogConfigFilterSource = "pccd"
 	SysLogConfigFilterSourcePcp                   SysLogConfigFilterSource = "pcp"
 	SysLogConfigFilterSourcePEM                   SysLogConfigFilterSource = "pem"
 	SysLogConfigFilterSourcePfmand                SysLogConfigFilterSource = "pfmand"
 	SysLogConfigFilterSourcePgadmind              SysLogConfigFilterSource = "pgadmind"
+	SysLogConfigFilterSourcePhonehome             SysLogConfigFilterSource = "phonehome"
 	SysLogConfigFilterSourcePkcs11d               SysLogConfigFilterSource = "pkcs11d"
 	SysLogConfigFilterSourcePktclass              SysLogConfigFilterSource = "pktclass"
+	SysLogConfigFilterSourcePktfilter             SysLogConfigFilterSource = "pktfilter"
 	SysLogConfigFilterSourcePlugin                SysLogConfigFilterSource = "plugin"
 	SysLogConfigFilterSourcePolicy                SysLogConfigFilterSource = "policy"
 	SysLogConfigFilterSourcePop3                  SysLogConfigFilterSource = "pop3"
@@ -8035,6 +8226,7 @@ const (
 	SysLogConfigFilterSourceScriptd               SysLogConfigFilterSource = "scriptd"
 	SysLogConfigFilterSourceSCTP                  SysLogConfigFilterSource = "sctp"
 	SysLogConfigFilterSourceSdmd                  SysLogConfigFilterSource = "sdmd"
+	SysLogConfigFilterSourceService               SysLogConfigFilterSource = "service"
 	SysLogConfigFilterSourceSflow                 SysLogConfigFilterSource = "sflow"
 	SysLogConfigFilterSourceShell                 SysLogConfigFilterSource = "shell"
 	SysLogConfigFilterSourceShmmapd               SysLogConfigFilterSource = "shmmapd"
@@ -8063,6 +8255,7 @@ const (
 	SysLogConfigFilterSourceTclChecker            SysLogConfigFilterSource = "tcl-checker"
 	SysLogConfigFilterSourceTcpdump               SysLogConfigFilterSource = "tcpdump"
 	SysLogConfigFilterSourceTFTP                  SysLogConfigFilterSource = "tftp"
+	SysLogConfigFilterSourceTma                   SysLogConfigFilterSource = "tma"
 	SysLogConfigFilterSourceTMM                   SysLogConfigFilterSource = "tmm"
 	SysLogConfigFilterSourceTMMTCP                SysLogConfigFilterSource = "tmm-tcp"
 	SysLogConfigFilterSourceTmrouted              SysLogConfigFilterSource = "tmrouted"
@@ -8083,17 +8276,12 @@ const (
 	SysLogConfigFilterSourceXdb                   SysLogConfigFilterSource = "xdb"
 	SysLogConfigFilterSourceZfd                   SysLogConfigFilterSource = "zfd"
 	SysLogConfigFilterSourceZxfrd                 SysLogConfigFilterSource = "zxfrd"
-	SysLogConfigFilterSourceGpa                   SysLogConfigFilterSource = "gpa"
-	SysLogConfigFilterSourceCryptod               SysLogConfigFilterSource = "cryptod"
-	SysLogConfigFilterSourceIcrEventd             SysLogConfigFilterSource = "icr-eventd"
-	SysLogConfigFilterSourceIPs                   SysLogConfigFilterSource = "ips"
-	SysLogConfigFilterSourceDpi                   SysLogConfigFilterSource = "dpi"
 )
 
 // Known is true for a word that the catalogue has.
 func (word SysLogConfigFilterSource) Known() bool {
 	switch word {
-	case SysLogConfigFilterSourceAccesscontrol, SysLogConfigFilterSourceAccessperrequest, SysLogConfigFilterSourceAdapt, SysLogConfigFilterSourceAdfsProxy, SysLogConfigFilterSourceAlertd, SysLogConfigFilterSourceAll, SysLogConfigFilterSourceAPIProtection, SysLogConfigFilterSourceApmacl, SysLogConfigFilterSourceARP, SysLogConfigFilterSourceAuthz, SysLogConfigFilterSourceAutodiscd, SysLogConfigFilterSourceAutodosd, SysLogConfigFilterSourceAvr, SysLogConfigFilterSourceBased, SysLogConfigFilterSourceBcm56xxd, SysLogConfigFilterSourceBdosd, SysLogConfigFilterSourceBig3d, SysLogConfigFilterSourceBig3dshim, SysLogConfigFilterSourceBigd, SysLogConfigFilterSourceBigdb, SysLogConfigFilterSourceBigdbd, SysLogConfigFilterSourceBigpipe, SysLogConfigFilterSourceBigstart, SysLogConfigFilterSourceBp, SysLogConfigFilterSourceKeymgmtd, SysLogConfigFilterSourceCheckcert, SysLogConfigFilterSourceChmand, SysLogConfigFilterSourceCifs, SysLogConfigFilterSourceClusterd, SysLogConfigFilterSourceCoapi, SysLogConfigFilterSourceCommon, SysLogConfigFilterSourceCommonF5logging, SysLogConfigFilterSourceCommonFpdd, SysLogConfigFilterSourceConfigDB, SysLogConfigFilterSourceConnapi, SysLogConfigFilterSourceCs, SysLogConfigFilterSourceCssd, SysLogConfigFilterSourceCsyncd, SysLogConfigFilterSourceDaemon, SysLogConfigFilterSourceDebugd, SysLogConfigFilterSourceDeflate, SysLogConfigFilterSourceDevmgmtd, SysLogConfigFilterSourceDiameter, SysLogConfigFilterSourceDmon, SysLogConfigFilterSourceDosprotect, SysLogConfigFilterSourceDummy, SysLogConfigFilterSourceDwbld, SysLogConfigFilterSourceDynad, SysLogConfigFilterSourceEca, SysLogConfigFilterSourceEmAdmin, SysLogConfigFilterSourceEmAlert, SysLogConfigFilterSourceEmClientlib, SysLogConfigFilterSourceEmCommon, SysLogConfigFilterSourceEmDevice, SysLogConfigFilterSourceEmDiscovery, SysLogConfigFilterSourceEmFile, SysLogConfigFilterSourceEmLib, SysLogConfigFilterSourceEmReport, SysLogConfigFilterSourceEmStats, SysLogConfigFilterSourceEmSwim, SysLogConfigFilterSourceErrdefsd, SysLogConfigFilterSourceEventd, SysLogConfigFilterSourceEvrouted, SysLogConfigFilterSourceFflag, SysLogConfigFilterSourceFIPS, SysLogConfigFilterSourceFirewallFqdn, SysLogConfigFilterSourceFirewallNAT, SysLogConfigFilterSourceFix, SysLogConfigFilterSourceFTP, SysLogConfigFilterSourceGetDossier, SysLogConfigFilterSourceGtmd, SysLogConfigFilterSourceGtp, SysLogConfigFilterSourceGuestagentd, SysLogConfigFilterSourceHa, SysLogConfigFilterSourceHaTable, SysLogConfigFilterSourceHalmsg, SysLogConfigFilterSourceHclientd, SysLogConfigFilterSourceHornetLib, SysLogConfigFilterSourceHornetNest, SysLogConfigFilterSourceHornetNestFlowManager, SysLogConfigFilterSourceHornetNestUpdater, SysLogConfigFilterSourceHornetNeuronUpdater, SysLogConfigFilterSourceHornetServer, SysLogConfigFilterSourceHornetTextClient, SysLogConfigFilterSourceHostagentd, SysLogConfigFilterSourceHTTP, SysLogConfigFilterSourceHtconnector, SysLogConfigFilterSourceHwctl, SysLogConfigFilterSourceHwpd, SysLogConfigFilterSourceIcrd, SysLogConfigFilterSourceIMAP, SysLogConfigFilterSourceIpfix, SysLogConfigFilterSourceIpfixProxy, SysLogConfigFilterSourceIpfixirules, SysLogConfigFilterSourceIprepd, SysLogConfigFilterSourceIpsec, SysLogConfigFilterSourceIsession, SysLogConfigFilterSourceIstatsd, SysLogConfigFilterSourceIvs, SysLogConfigFilterSourceLacpd, SysLogConfigFilterSourceLayer4, SysLogConfigFilterSourceLibhal, SysLogConfigFilterSourceLind, SysLogConfigFilterSourceLldpd, SysLogConfigFilterSourceLocaldb, SysLogConfigFilterSourceLopd, SysLogConfigFilterSourceLSN, SysLogConfigFilterSourceLsnapi, SysLogConfigFilterSourceMamidbridged, SysLogConfigFilterSourceMap, SysLogConfigFilterSourceMapi, SysLogConfigFilterSourceMcp, SysLogConfigFilterSourceMcpd, SysLogConfigFilterSourceMcpdAPM, SysLogConfigFilterSourceMcpdASM, SysLogConfigFilterSourceMcpdCentmgmt, SysLogConfigFilterSourceMcpdClustering, SysLogConfigFilterSourceMcpdDev, SysLogConfigFilterSourceMcpdDpi, SysLogConfigFilterSourceMcpdFirewall, SysLogConfigFilterSourceMcpdFramework, SysLogConfigFilterSourceMcpdGTM, SysLogConfigFilterSourceMcpdIPs, SysLogConfigFilterSourceMcpdLTM, SysLogConfigFilterSourceMcpdNet, SysLogConfigFilterSourceMcpdPEM, SysLogConfigFilterSourceMcpdSys, SysLogConfigFilterSourceMcpdWam, SysLogConfigFilterSourceMcpdWoc, SysLogConfigFilterSourceMdm, SysLogConfigFilterSourceMgmtAcld, SysLogConfigFilterSourceMr, SysLogConfigFilterSourceMrsip, SysLogConfigFilterSourceMsgbusd, SysLogConfigFilterSourceMysqlhad, SysLogConfigFilterSourceNatstatsd, SysLogConfigFilterSourceNet, SysLogConfigFilterSourceNoSource, SysLogConfigFilterSourcePacketFilter, SysLogConfigFilterSourcePccd, SysLogConfigFilterSourcePcp, SysLogConfigFilterSourcePEM, SysLogConfigFilterSourcePfmand, SysLogConfigFilterSourcePgadmind, SysLogConfigFilterSourcePkcs11d, SysLogConfigFilterSourcePktclass, SysLogConfigFilterSourcePlugin, SysLogConfigFilterSourcePolicy, SysLogConfigFilterSourcePop3, SysLogConfigFilterSourcePortalAccess, SysLogConfigFilterSourcePPTP, SysLogConfigFilterSourceProbePlusplus, SysLogConfigFilterSourcePromptstatusd, SysLogConfigFilterSourceProvisioning, SysLogConfigFilterSourcePva, SysLogConfigFilterSourcePvad, SysLogConfigFilterSourceQkcloud, SysLogConfigFilterSourceRadius, SysLogConfigFilterSourceRamcache, SysLogConfigFilterSourceRba, SysLogConfigFilterSourceRewrite, SysLogConfigFilterSourceRTSP, SysLogConfigFilterSourceRules, SysLogConfigFilterSourceSaas, SysLogConfigFilterSourceSaspd, SysLogConfigFilterSourceScim, SysLogConfigFilterSourceScriptd, SysLogConfigFilterSourceSCTP, SysLogConfigFilterSourceSdmd, SysLogConfigFilterSourceSflow, SysLogConfigFilterSourceShell, SysLogConfigFilterSourceShmmapd, SysLogConfigFilterSourceSMTPs, SysLogConfigFilterSourceSNMP, SysLogConfigFilterSourceSod, SysLogConfigFilterSourceSpolicy, SysLogConfigFilterSourceSSL, SysLogConfigFilterSourceSSLC3d, SysLogConfigFilterSourceSSLCertificate, SysLogConfigFilterSourceSSLClientAuth, SysLogConfigFilterSourceSSLForwardProxy, SysLogConfigFilterSourceSSLHandshake, SysLogConfigFilterSourceSSLOrchestrator, SysLogConfigFilterSourceSSO, SysLogConfigFilterSourceStated, SysLogConfigFilterSourceStatsd, SysLogConfigFilterSourceStatusd, SysLogConfigFilterSourceStmm, SysLogConfigFilterSourceStpd, SysLogConfigFilterSourceSubagents, SysLogConfigFilterSourceSwg, SysLogConfigFilterSourceSyscall, SysLogConfigFilterSourceSystemCheck, SysLogConfigFilterSourceTamd, SysLogConfigFilterSourceTclChecker, SysLogConfigFilterSourceTcpdump, SysLogConfigFilterSourceTFTP, SysLogConfigFilterSourceTMM, SysLogConfigFilterSourceTMMTCP, SysLogConfigFilterSourceTmrouted, SysLogConfigFilterSourceTmsh, SysLogConfigFilterSourceTs, SysLogConfigFilterSourceTunnel, SysLogConfigFilterSourceUrlc, SysLogConfigFilterSourceUrldb, SysLogConfigFilterSourceUrldbmgrd, SysLogConfigFilterSourceVcmpd, SysLogConfigFilterSourceVdi, SysLogConfigFilterSourceVxland, SysLogConfigFilterSourceWebssh, SysLogConfigFilterSourceWebsso, SysLogConfigFilterSourceWocPlugin, SysLogConfigFilterSourceWrUrldbd, SysLogConfigFilterSourceXconfig, SysLogConfigFilterSourceXdb, SysLogConfigFilterSourceZfd, SysLogConfigFilterSourceZxfrd, SysLogConfigFilterSourceGpa, SysLogConfigFilterSourceCryptod, SysLogConfigFilterSourceIcrEventd, SysLogConfigFilterSourceIPs, SysLogConfigFilterSourceDpi:
+	case SysLogConfigFilterSourceAccesscontrol, SysLogConfigFilterSourceAccessperrequest, SysLogConfigFilterSourceAdapt, SysLogConfigFilterSourceAdfsProxy, SysLogConfigFilterSourceAlertd, SysLogConfigFilterSourceAll, SysLogConfigFilterSourceAPIProtection, SysLogConfigFilterSourceAPMWebsso, SysLogConfigFilterSourceApmacl, SysLogConfigFilterSourceARP, SysLogConfigFilterSourceAuthz, SysLogConfigFilterSourceAutodiscd, SysLogConfigFilterSourceAutodosd, SysLogConfigFilterSourceAvr, SysLogConfigFilterSourceBased, SysLogConfigFilterSourceBcm56xxd, SysLogConfigFilterSourceBdosd, SysLogConfigFilterSourceBig3d, SysLogConfigFilterSourceBig3dshim, SysLogConfigFilterSourceBigd, SysLogConfigFilterSourceBigdb, SysLogConfigFilterSourceBigdbd, SysLogConfigFilterSourceBigpipe, SysLogConfigFilterSourceBigstart, SysLogConfigFilterSourceBp, SysLogConfigFilterSourceCheckcert, SysLogConfigFilterSourceChmand, SysLogConfigFilterSourceCifs, SysLogConfigFilterSourceClusterd, SysLogConfigFilterSourceCoapi, SysLogConfigFilterSourceCommon, SysLogConfigFilterSourceCommonF5logging, SysLogConfigFilterSourceCommonFpdd, SysLogConfigFilterSourceConfigDB, SysLogConfigFilterSourceConnapi, SysLogConfigFilterSourceConnector, SysLogConfigFilterSourceCryptod, SysLogConfigFilterSourceCs, SysLogConfigFilterSourceCssd, SysLogConfigFilterSourceCsyncd, SysLogConfigFilterSourceDaemon, SysLogConfigFilterSourceDebugd, SysLogConfigFilterSourceDeflate, SysLogConfigFilterSourceDevmgmtd, SysLogConfigFilterSourceDiameter, SysLogConfigFilterSourceDmon, SysLogConfigFilterSourceDosprotect, SysLogConfigFilterSourceDpi, SysLogConfigFilterSourceDummy, SysLogConfigFilterSourceDwbld, SysLogConfigFilterSourceDynad, SysLogConfigFilterSourceDynconfd, SysLogConfigFilterSourceEca, SysLogConfigFilterSourceEmAdmin, SysLogConfigFilterSourceEmAlert, SysLogConfigFilterSourceEmClientlib, SysLogConfigFilterSourceEmCommon, SysLogConfigFilterSourceEmDevice, SysLogConfigFilterSourceEmDiscovery, SysLogConfigFilterSourceEmFile, SysLogConfigFilterSourceEmLib, SysLogConfigFilterSourceEmReport, SysLogConfigFilterSourceEmStats, SysLogConfigFilterSourceEmSwim, SysLogConfigFilterSourceErrdefsd, SysLogConfigFilterSourceEventd, SysLogConfigFilterSourceEvrouted, SysLogConfigFilterSourceF5APICom, SysLogConfigFilterSourceFflag, SysLogConfigFilterSourceFIPS, SysLogConfigFilterSourceFirewallFqdn, SysLogConfigFilterSourceFirewallNAT, SysLogConfigFilterSourceFix, SysLogConfigFilterSourceFlowspecd, SysLogConfigFilterSourceFTP, SysLogConfigFilterSourceGetDossier, SysLogConfigFilterSourceGpa, SysLogConfigFilterSourceGtmd, SysLogConfigFilterSourceGtp, SysLogConfigFilterSourceGuestagentd, SysLogConfigFilterSourceHa, SysLogConfigFilterSourceHaTable, SysLogConfigFilterSourceHalmsg, SysLogConfigFilterSourceHclientd, SysLogConfigFilterSourceHornetLib, SysLogConfigFilterSourceHornetNest, SysLogConfigFilterSourceHornetNestFlowManager, SysLogConfigFilterSourceHornetNestFlowMgr, SysLogConfigFilterSourceHornetNestUpdater, SysLogConfigFilterSourceHornetNeuronUpdater, SysLogConfigFilterSourceHornetServer, SysLogConfigFilterSourceHornetTextClient, SysLogConfigFilterSourceHostagentd, SysLogConfigFilterSourceHtconnector, SysLogConfigFilterSourceHTTP, SysLogConfigFilterSourceHwctl, SysLogConfigFilterSourceHwpd, SysLogConfigFilterSourceICAP, SysLogConfigFilterSourceIcrEventd, SysLogConfigFilterSourceIcrd, SysLogConfigFilterSourceIMAP, SysLogConfigFilterSourceIP, SysLogConfigFilterSourceIpfix, SysLogConfigFilterSourceIpfixProxy, SysLogConfigFilterSourceIpfixirules, SysLogConfigFilterSourceIprepd, SysLogConfigFilterSourceIPs, SysLogConfigFilterSourceIpsec, SysLogConfigFilterSourceIpsecalg, SysLogConfigFilterSourceIsession, SysLogConfigFilterSourceIstatsd, SysLogConfigFilterSourceIvs, SysLogConfigFilterSourceKeymgmtd, SysLogConfigFilterSourceLacpd, SysLogConfigFilterSourceLayer4, SysLogConfigFilterSourceLibhal, SysLogConfigFilterSourceLind, SysLogConfigFilterSourceLldpd, SysLogConfigFilterSourceLocaldb, SysLogConfigFilterSourceLopd, SysLogConfigFilterSourceLSN, SysLogConfigFilterSourceLsnapi, SysLogConfigFilterSourceMamidbridged, SysLogConfigFilterSourceMap, SysLogConfigFilterSourceMapi, SysLogConfigFilterSourceMcp, SysLogConfigFilterSourceMcpd, SysLogConfigFilterSourceMcpdAPM, SysLogConfigFilterSourceMcpdASM, SysLogConfigFilterSourceMcpdCentmgmt, SysLogConfigFilterSourceMcpdClustering, SysLogConfigFilterSourceMcpdDev, SysLogConfigFilterSourceMcpdDpi, SysLogConfigFilterSourceMcpdFirewall, SysLogConfigFilterSourceMcpdFramework, SysLogConfigFilterSourceMcpdGTM, SysLogConfigFilterSourceMcpdIPs, SysLogConfigFilterSourceMcpdLTM, SysLogConfigFilterSourceMcpdNet, SysLogConfigFilterSourceMcpdPEM, SysLogConfigFilterSourceMcpdSys, SysLogConfigFilterSourceMcpdWam, SysLogConfigFilterSourceMcpdWoc, SysLogConfigFilterSourceMdm, SysLogConfigFilterSourceMgmtAcld, SysLogConfigFilterSourceMr, SysLogConfigFilterSourceMrftrap, SysLogConfigFilterSourceMrmqtt, SysLogConfigFilterSourceMrsip, SysLogConfigFilterSourceMsgbusd, SysLogConfigFilterSourceMysqlhad, SysLogConfigFilterSourceNatstatsd, SysLogConfigFilterSourceNet, SysLogConfigFilterSourceNetflow, SysLogConfigFilterSourceNetwork, SysLogConfigFilterSourceNoSource, SysLogConfigFilterSourceOauth, SysLogConfigFilterSourceOCSPResponder, SysLogConfigFilterSourcePaa, SysLogConfigFilterSourcePacketFilter, SysLogConfigFilterSourcePccd, SysLogConfigFilterSourcePcp, SysLogConfigFilterSourcePEM, SysLogConfigFilterSourcePfmand, SysLogConfigFilterSourcePgadmind, SysLogConfigFilterSourcePhonehome, SysLogConfigFilterSourcePkcs11d, SysLogConfigFilterSourcePktclass, SysLogConfigFilterSourcePktfilter, SysLogConfigFilterSourcePlugin, SysLogConfigFilterSourcePolicy, SysLogConfigFilterSourcePop3, SysLogConfigFilterSourcePortalAccess, SysLogConfigFilterSourcePPTP, SysLogConfigFilterSourceProbePlusplus, SysLogConfigFilterSourcePromptstatusd, SysLogConfigFilterSourceProvisioning, SysLogConfigFilterSourcePva, SysLogConfigFilterSourcePvad, SysLogConfigFilterSourceQkcloud, SysLogConfigFilterSourceRadius, SysLogConfigFilterSourceRamcache, SysLogConfigFilterSourceRba, SysLogConfigFilterSourceRewrite, SysLogConfigFilterSourceRTSP, SysLogConfigFilterSourceRules, SysLogConfigFilterSourceSaas, SysLogConfigFilterSourceSaspd, SysLogConfigFilterSourceScim, SysLogConfigFilterSourceScriptd, SysLogConfigFilterSourceSCTP, SysLogConfigFilterSourceSdmd, SysLogConfigFilterSourceService, SysLogConfigFilterSourceSflow, SysLogConfigFilterSourceShell, SysLogConfigFilterSourceShmmapd, SysLogConfigFilterSourceSMTPs, SysLogConfigFilterSourceSNMP, SysLogConfigFilterSourceSod, SysLogConfigFilterSourceSpolicy, SysLogConfigFilterSourceSSL, SysLogConfigFilterSourceSSLC3d, SysLogConfigFilterSourceSSLCertificate, SysLogConfigFilterSourceSSLClientAuth, SysLogConfigFilterSourceSSLForwardProxy, SysLogConfigFilterSourceSSLHandshake, SysLogConfigFilterSourceSSLOrchestrator, SysLogConfigFilterSourceSSO, SysLogConfigFilterSourceStated, SysLogConfigFilterSourceStatsd, SysLogConfigFilterSourceStatusd, SysLogConfigFilterSourceStmm, SysLogConfigFilterSourceStpd, SysLogConfigFilterSourceSubagents, SysLogConfigFilterSourceSwg, SysLogConfigFilterSourceSyscall, SysLogConfigFilterSourceSystemCheck, SysLogConfigFilterSourceTamd, SysLogConfigFilterSourceTclChecker, SysLogConfigFilterSourceTcpdump, SysLogConfigFilterSourceTFTP, SysLogConfigFilterSourceTma, SysLogConfigFilterSourceTMM, SysLogConfigFilterSourceTMMTCP, SysLogConfigFilterSourceTmrouted, SysLogConfigFilterSourceTmsh, SysLogConfigFilterSourceTs, SysLogConfigFilterSourceTunnel, SysLogConfigFilterSourceUrlc, SysLogConfigFilterSourceUrldb, SysLogConfigFilterSourceUrldbmgrd, SysLogConfigFilterSourceVcmpd, SysLogConfigFilterSourceVdi, SysLogConfigFilterSourceVxland, SysLogConfigFilterSourceWebssh, SysLogConfigFilterSourceWebsso, SysLogConfigFilterSourceWocPlugin, SysLogConfigFilterSourceWrUrldbd, SysLogConfigFilterSourceXconfig, SysLogConfigFilterSourceXdb, SysLogConfigFilterSourceZfd, SysLogConfigFilterSourceZxfrd:
 		return true
 	}
 	return false
@@ -8212,8 +8400,8 @@ func (o SysLogRotate) Description() (string, error) { return text(o.node, "descr
 // IlxInclude returns ilx-include. ilx-include.
 func (o SysLogRotate) IlxInclude() (string, error) { return text(o.node, "ilx-include") }
 
-// IlxRotations returns ilx-rotations. ilx-rotations.
-func (o SysLogRotate) IlxRotations() (string, error) { return text(o.node, "ilx-rotations") }
+// IlxRotations returns ilx-rotations. ilx-rotations. Default: 10.
+func (o SysLogRotate) IlxRotations() (int64, error) { return integer(o.node, "ilx-rotations") }
 
 // IlxSchedule returns ilx-schedule. ilx-schedule.
 func (o SysLogRotate) IlxSchedule() (string, error) { return text(o.node, "ilx-schedule") }
@@ -8884,8 +9072,10 @@ func (o SysNTP) Servers() ([]string, error) { return list(o.node, "servers", asW
 // Timezone returns timezone. timezone.
 func (o SysNTP) Timezone() (string, error) { return text(o.node, "timezone") }
 
-// Restrict returns restrict. restrict.
-func (o SysNTP) Restrict() (string, error) { return text(o.node, "restrict") }
+// Restrict returns the parts restrict. restrict.
+func (o SysNTP) Restrict() (Parts[SysNTPRestrict], error) {
+	return partsOf[SysNTPRestrict](o.node, "restrict")
+}
 
 // SysNTPRestrictDefaultEntry is a word of the method DefaultEntry of [SysNTPRestrict]. A device of a later version
 // can give another word.
@@ -10325,14 +10515,16 @@ func (o SysSNMP) TrapCommunity() (string, error) { return text(o.node, "trap-com
 // TrapSource returns trap-source. trap-source.
 func (o SysSNMP) TrapSource() (model.Address, error) { return address(o.node, "trap-source") }
 
-// Communities returns communities. communities.
-func (o SysSNMP) Communities() (string, error) { return text(o.node, "communities") }
+// Communities returns the parts communities. communities.
+func (o SysSNMP) Communities() (Parts[SysSNMPCommunities], error) {
+	return partsOf[SysSNMPCommunities](o.node, "communities")
+}
 
-// Traps returns traps. traps.
-func (o SysSNMP) Traps() (string, error) { return text(o.node, "traps") }
+// Traps returns the parts traps. traps.
+func (o SysSNMP) Traps() (Parts[SysSNMPTraps], error) { return partsOf[SysSNMPTraps](o.node, "traps") }
 
-// Users returns users. users.
-func (o SysSNMP) Users() (string, error) { return text(o.node, "users") }
+// Users returns the parts users. users.
+func (o SysSNMP) Users() (Parts[SysSNMPUsers], error) { return partsOf[SysSNMPUsers](o.node, "users") }
 
 // Snmpv2 returns snmpv2. snmpv2.
 func (o SysSNMP) Snmpv2() (bool, error) { return flag(o.node, "snmpv2") }

@@ -182,9 +182,9 @@ extension Asm {
             self.observation = observation
         }
 
-        /// created-date-time.
-        public var createdDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-date-time") }
+        /// created-date-time. Unit: seconds since 1970. The device sets it.
+        public var createdDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("created-date-time") }
         }
 
         /// id.
@@ -198,8 +198,8 @@ extension Asm {
         }
 
         /// severity. Default: `low`.
-        public var severity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("severity") }
+        public var severity: Severity? {
+            get throws(BigipErrors.BigipError) { try _word("severity") }
         }
 
         /// severity-enums.
@@ -208,13 +208,73 @@ extension Asm {
         }
 
         /// type. Default: `policy-summary`.
-        public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("type") }
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
         }
 
         /// type-enums.
         public var typeEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("type-enums") }
+        }
+
+        /// The words of `severity`.
+        public enum Severity: BigipModel.Word {
+            /// `high`
+            case high
+            /// `low`
+            case low
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "high": self = .high
+                case "low": self = .low
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .high: "high"
+                case .low: "low"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `missing-sync-group`
+            case missingSyncGroup
+            /// `policy-summary`
+            case policySummary
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "missing-sync-group": self = .missingSyncGroup
+                case "policy-summary": self = .policySummary
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .missingSyncGroup: "missing-sync-group"
+                case .policySummary: "policy-summary"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -234,8 +294,8 @@ extension Asm {
         }
 
         /// format. Default: `string`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// format-enums.
@@ -271,6 +331,41 @@ extension Asm {
         /// units.
         public var units: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("units") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `integer`
+            case integer
+            /// `string`
+            case string
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "integer": self = .integer
+                case "string": self = .string
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .integer: "integer"
+                case .string: "string"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -330,9 +425,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("contents") }
         }
 
-        /// expiration-datetime.
-        public var expirationDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("expiration-datetime") }
+        /// expiration-datetime. Unit: seconds since 1970. The device sets it.
+        public var expirationDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("expiration-datetime") }
         }
 
         /// id.
@@ -642,9 +737,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("previous-initiated-action-status") }
         }
 
-        /// previous-request-datetime.
-        public var previousRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("previous-request-datetime") }
+        /// previous-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var previousRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("previous-request-datetime") }
         }
 
         /// previous-support-id.
@@ -667,9 +762,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("reason") }
         }
 
-        /// request-datetime.
-        public var requestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-datetime") }
+        /// request-datetime. Unit: seconds since 1970. The device sets it.
+        public var requestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("request-datetime") }
         }
 
         /// request-status.
@@ -788,9 +883,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("duration-in-seconds") }
         }
 
-        /// first-request-datetime.
-        public var firstRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-request-datetime") }
+        /// first-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var firstRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-request-datetime") }
         }
 
         /// id.
@@ -803,9 +898,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("incident-name") }
         }
 
-        /// last-request-datetime.
-        public var lastRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-request-datetime") }
+        /// last-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var lastRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-request-datetime") }
         }
 
         /// request-count. Default: `0`.
@@ -924,14 +1019,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("login-page-url") }
         }
 
-        /// mitigation-end-time.
-        public var mitigationEndTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mitigation-end-time") }
+        /// mitigation-end-time. Unit: seconds since 1970. The device sets it.
+        public var mitigationEndTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("mitigation-end-time") }
         }
 
-        /// mitigation-start-time.
-        public var mitigationStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mitigation-start-time") }
+        /// mitigation-start-time. Unit: seconds since 1970. The device sets it.
+        public var mitigationStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("mitigation-start-time") }
         }
 
         /// normal-failed-logins. Default: `0`.
@@ -1030,9 +1125,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("duration-in-seconds") }
         }
 
-        /// first-request-datetime.
-        public var firstRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-request-datetime") }
+        /// first-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var firstRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-request-datetime") }
         }
 
         /// geolocation-country-code.
@@ -1075,9 +1170,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("is-read") }
         }
 
-        /// last-request-datetime.
-        public var lastRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-request-datetime") }
+        /// last-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var lastRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-request-datetime") }
         }
 
         /// request-count. Default: `0`.
@@ -1346,9 +1441,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("request-content-type") }
         }
 
-        /// request-datetime.
-        public var requestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-datetime") }
+        /// request-datetime. Unit: seconds since 1970. The device sets it.
+        public var requestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("request-datetime") }
         }
 
         /// request-status. Default: `legal`.
@@ -1371,9 +1466,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("response-content-type") }
         }
 
-        /// response-datetime.
-        public var responseDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("response-datetime") }
+        /// response-datetime. Unit: seconds since 1970. The device sets it.
+        public var responseDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("response-datetime") }
         }
 
         /// schema. Default: `http`.
@@ -1835,91 +1930,261 @@ extension Asm {
 
     /// asm/policies/action-items.
     ///
-    /// Kind `asm/policies/action-items`. Access: refer.
+    /// Kind `asm/policies/action-items`. Access: read.
     public struct PoliciesActionItem: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/action-items"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// created-date-time. Unit: seconds since 1970. The device sets it.
+        public var createdDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("created-date-time") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// severity.
+        public var severity: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("severity") }
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
     /// asm/policies/audit-logs.
     ///
-    /// Kind `asm/policies/audit-logs`. Access: refer.
+    /// Kind `asm/policies/audit-logs`. Access: read.
     public struct PoliciesAuditLog: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/audit-logs"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// component.
+        public var component: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("component") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// device-name.
+        public var deviceName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-name") }
+        }
+
+        /// entity-id.
+        public var entityId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("entity-id") }
+        }
+
+        /// entity-kind.
+        public var entityKind: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("entity-kind") }
+        }
+
+        /// entity-name.
+        public var entityName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("entity-name") }
+        }
+
+        /// entity-type-display-name.
+        public var entityTypeDisplayName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("entity-type-display-name") }
+        }
+
+        /// event-type.
+        public var eventType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("event-type") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// username. The device sets it.
+        public var username: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try usernameLink?.target }
+        }
+
+        /// The link of `username`, with the name of its target. It does not follow the link.
+        public var usernameLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("username") }
+        }
+
+        /// version-event.
+        public var versionEvent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("version-event") }
         }
     }
 
     /// asm/policies/blocking-settings/evasions.
     ///
-    /// Kind `asm/policies/blocking-settings/evasions`. Access: refer.
+    /// Kind `asm/policies/blocking-settings/evasions`. Access: read.
     public struct PoliciesBlockingSettingsEvasion: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/blocking-settings/evasions"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// learn.
+        public var learn: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("learn") }
+        }
+
+        /// max-decoding-passes.
+        public var maxDecodingPasses: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-decoding-passes") }
         }
     }
 
     /// asm/policies/blocking-settings/http-protocols.
     ///
-    /// Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
+    /// Kind `asm/policies/blocking-settings/http-protocols`. Access: read.
     public struct PoliciesBlockingSettingsHttpProtocol: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/blocking-settings/http-protocols"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// learn.
+        public var learn: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("learn") }
+        }
+
+        /// max-cookies.
+        public var maxCookies: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-cookies") }
+        }
+
+        /// max-headers.
+        public var maxHeaders: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-headers") }
+        }
+
+        /// max-params.
+        public var maxParams: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-params") }
         }
     }
 
     /// asm/policies/blocking-settings/violations.
     ///
-    /// Kind `asm/policies/blocking-settings/violations`. Access: refer.
+    /// Kind `asm/policies/blocking-settings/violations`. Access: read.
     public struct PoliciesBlockingSettingsViolation: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/blocking-settings/violations"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// alarm.
+        public var alarm: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("alarm") }
+        }
+
+        /// block.
+        public var block: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("block") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// learn.
+        public var learn: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("learn") }
         }
     }
 
     /// asm/policies/blocking-settings/web-services-securities.
     ///
-    /// Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
+    /// Kind `asm/policies/blocking-settings/web-services-securities`. Access: read.
     public struct PoliciesBlockingSettingsWebServicesSecurity: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/blocking-settings/web-services-securities"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -1927,21 +2192,56 @@ extension Asm {
             self.view = view
             self.observation = observation
         }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// learn.
+        public var learn: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("learn") }
+        }
     }
 
     /// asm/policies/character-sets.
     ///
-    /// Kind `asm/policies/character-sets`. Access: refer.
+    /// Kind `asm/policies/character-sets`. Access: read.
     public struct PoliciesCharacterSet: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/character-sets"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// character-set.
+        public var characterSet: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("character-set") }
+        }
+
+        /// character-set-type.
+        public var characterSetType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("character-set-type") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
         }
     }
 
@@ -1979,91 +2279,306 @@ extension Asm {
 
     /// asm/policies/extractions.
     ///
-    /// Kind `asm/policies/extractions`. Access: refer.
+    /// Kind `asm/policies/extractions`. Access: read.
     public struct PoliciesExtraction: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/extractions"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// extract-from-all-items.
+        public var extractFromAllItems: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("extract-from-all-items") }
+        }
+
+        /// extract-level.
+        public var extractLevel: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("extract-level") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// search-entire-form.
+        public var searchEntireForm: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("search-entire-form") }
+        }
+
+        /// search-in-links.
+        public var searchInLinks: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("search-in-links") }
+        }
+
+        /// search-in-response-body.
+        public var searchInResponseBody: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("search-in-response-body") }
+        }
+
+        /// search-in-xml.
+        public var searchInXml: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("search-in-xml") }
+        }
+
+        /// search-within-form.
+        public var searchWithinForm: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("search-within-form") }
         }
     }
 
     /// asm/policies/graphql-profiles.
     ///
-    /// Kind `asm/policies/graphql-profiles`. Access: refer.
+    /// Kind `asm/policies/graphql-profiles`. Access: read.
     public struct PoliciesGraphqlProfile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/graphql-profiles"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// attack-signatures-check.
+        public var attackSignaturesCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("attack-signatures-check") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// has-idl-files.
+        public var hasIdlFiles: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-idl-files") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// idl-files.
+        public var idlFiles: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("idl-files") }
+        }
+
+        /// is-default.
+        public var isDefault: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-default") }
+        }
+
+        /// is-referenced.
+        public var isReferenced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-referenced") }
+        }
+
+        /// metachar-element-check.
+        public var metacharElementCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("metachar-element-check") }
+        }
+
+        /// metachar-overrides.
+        public var metacharOverrides: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("metachar-overrides") }
+        }
+
+        /// sensitive-data.
+        public var sensitiveData: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("sensitive-data") }
+        }
+
+        /// signature-overrides.
+        public var signatureOverrides: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("signature-overrides") }
         }
     }
 
     /// asm/policies/gwt-profiles.
     ///
-    /// Kind `asm/policies/gwt-profiles`. Access: refer.
+    /// Kind `asm/policies/gwt-profiles`. Access: read.
     public struct PoliciesGwtProfile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/gwt-profiles"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// attack-signatures-check.
+        public var attackSignaturesCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("attack-signatures-check") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-default.
+        public var isDefault: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-default") }
+        }
+
+        /// is-referenced.
+        public var isReferenced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-referenced") }
+        }
+
+        /// metachar-element-check.
+        public var metacharElementCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("metachar-element-check") }
+        }
+
+        /// metachar-overrides.
+        public var metacharOverrides: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("metachar-overrides") }
+        }
+
+        /// signature-overrides.
+        public var signatureOverrides: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("signature-overrides") }
         }
     }
 
     /// asm/policies/history-revisions.
     ///
-    /// Kind `asm/policies/history-revisions`. Access: refer.
+    /// Kind `asm/policies/history-revisions`. Access: read.
     public struct PoliciesHistoryRevision: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/history-revisions"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// activated-at-datetime. Unit: seconds since 1970. The device sets it.
+        public var activatedAtDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("activated-at-datetime") }
+        }
+
+        /// active-until-datetime. Unit: seconds since 1970. The device sets it.
+        public var activeUntilDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("active-until-datetime") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-available-to-be-restored.
+        public var isAvailableToBeRestored: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-available-to-be-restored") }
+        }
+
+        /// revision.
+        public var revision: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("revision") }
+        }
+
+        /// source-host-name.
+        public var sourceHostName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("source-host-name") }
+        }
+
+        /// source-policy-name.
+        public var sourcePolicyName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("source-policy-name") }
+        }
+
+        /// username. The device sets it.
+        public var username: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try usernameLink?.target }
+        }
+
+        /// The link of `username`, with the name of its target. It does not follow the link.
+        public var usernameLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("username") }
+        }
+
+        /// validation-errors.
+        public var validationErrors: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("validation-errors") }
+        }
+
+        /// version-datetime. Unit: seconds since 1970. The device sets it.
+        public var versionDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("version-datetime") }
         }
     }
 
     /// asm/policies/idl-files.
     ///
-    /// Kind `asm/policies/idl-files`. Access: refer.
+    /// Kind `asm/policies/idl-files`. Access: read.
     public struct PoliciesIdlFile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/idl-files"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// contents.
+        public var contents: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("contents") }
+        }
+
+        /// file-name.
+        public var fileName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file-name") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-inherited.
+        public var isInherited: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-inherited") }
+        }
+
+        /// is-referenced.
+        public var isReferenced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-referenced") }
         }
     }
 
     /// asm/policies/json-profiles.
     ///
-    /// Kind `asm/policies/json-profiles`. Access: refer.
+    /// Kind `asm/policies/json-profiles`. Access: read.
     public struct PoliciesJsonProfile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/json-profiles"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -2071,21 +2586,81 @@ extension Asm {
             self.view = view
             self.observation = observation
         }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// handle-json-values-as-parameters.
+        public var handleJsonValuesAsParameters: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("handle-json-values-as-parameters") }
+        }
+
+        /// has-validation-files.
+        public var hasValidationFiles: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-validation-files") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-default.
+        public var isDefault: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-default") }
+        }
+
+        /// is-referenced.
+        public var isReferenced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-referenced") }
+        }
+
+        /// validation-files.
+        public var validationFiles: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("validation-files") }
+        }
     }
 
     /// asm/policies/json-validation-files.
     ///
-    /// Kind `asm/policies/json-validation-files`. Access: refer.
+    /// Kind `asm/policies/json-validation-files`. Access: read.
     public struct PoliciesJsonValidationFile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/json-validation-files"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// contents.
+        public var contents: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("contents") }
+        }
+
+        /// file-name.
+        public var fileName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file-name") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-inherited.
+        public var isInherited: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-inherited") }
+        }
+
+        /// is-referenced.
+        public var isReferenced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-referenced") }
         }
     }
 
@@ -2107,11 +2682,11 @@ extension Asm {
 
     /// asm/policies/plain-text-profiles.
     ///
-    /// Kind `asm/policies/plain-text-profiles`. Access: refer.
+    /// Kind `asm/policies/plain-text-profiles`. Access: read.
     public struct PoliciesPlainTextProfile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/plain-text-profiles"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -2119,21 +2694,61 @@ extension Asm {
             self.view = view
             self.observation = observation
         }
+
+        /// attack-signatures-check.
+        public var attackSignaturesCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("attack-signatures-check") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-default.
+        public var isDefault: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-default") }
+        }
+
+        /// is-referenced.
+        public var isReferenced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-referenced") }
+        }
+
+        /// metachar-element-check.
+        public var metacharElementCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("metachar-element-check") }
+        }
+
+        /// signature-overrides.
+        public var signatureOverrides: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("signature-overrides") }
+        }
     }
 
     /// asm/policies/sensitive-parameters.
     ///
-    /// Kind `asm/policies/sensitive-parameters`. Access: refer.
+    /// Kind `asm/policies/sensitive-parameters`. Access: read.
     public struct PoliciesSensitiveParameter: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/sensitive-parameters"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
         }
     }
 
@@ -2171,17 +2786,52 @@ extension Asm {
 
     /// asm/policies/signatures.
     ///
-    /// Kind `asm/policies/signatures`. Access: refer.
+    /// Kind `asm/policies/signatures`. Access: read.
     public struct PoliciesSignature: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/signatures"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// alarm.
+        public var alarm: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("alarm") }
+        }
+
+        /// block.
+        public var block: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("block") }
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-prior-rule-enforced.
+        public var isPriorRuleEnforced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-prior-rule-enforced") }
+        }
+
+        /// learn.
+        public var learn: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("learn") }
+        }
+
+        /// perform-staging.
+        public var performStaging: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("perform-staging") }
         }
     }
 
@@ -2267,17 +2917,42 @@ extension Asm {
 
     /// asm/policies/xml-validation-files.
     ///
-    /// Kind `asm/policies/xml-validation-files`. Access: refer.
+    /// Kind `asm/policies/xml-validation-files`. Access: read.
     public struct PoliciesXmlValidationFile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "asm/policies/xml-validation-files"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// contents.
+        public var contents: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("contents") }
+        }
+
+        /// file-name.
+        public var fileName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file-name") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-inherited.
+        public var isInherited: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-inherited") }
+        }
+
+        /// is-referenced.
+        public var isReferenced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-referenced") }
         }
     }
 
@@ -3637,8 +4312,8 @@ extension Asm {
         }
 
         /// template-type. Default: `user-defined`.
-        public var templateType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("template-type") }
+        public var templateType: TemplateType? {
+            get throws(BigipErrors.BigipError) { try _word("template-type") }
         }
 
         /// template-type-enums.
@@ -3649,6 +4324,40 @@ extension Asm {
         /// title.
         public var title: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("title") }
+        }
+
+        /// The words of `template-type`.
+        public enum TemplateType: BigipModel.Word {
+            /// `application-ready`
+            case applicationReady
+            /// `generic`
+            case generic
+            /// `user-defined`
+            case userDefined
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application-ready": self = .applicationReady
+                case "generic": self = .generic
+                case "user-defined": self = .userDefined
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .applicationReady: "application-ready"
+                case .generic: "generic"
+                case .userDefined: "user-defined"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8926,13 +9635,127 @@ extension Asm {
         }
 
         /// section-type. Default: `server-technologies`.
-        public var sectionType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("section-type") }
+        public var sectionType: SectionType? {
+            get throws(BigipErrors.BigipError) { try _word("section-type") }
         }
 
         /// section-type-enums.
         public var sectionTypeEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("section-type-enums") }
+        }
+
+        /// The words of `section-type`.
+        public enum SectionType: BigipModel.Word {
+            /// `antivirus`
+            case antivirus
+            /// `attack-signatures`
+            case attackSignatures
+            /// `content-profiles`
+            case contentProfiles
+            /// `cookies`
+            case cookies
+            /// `csrf-protection`
+            case csrfProtection
+            /// `data-guard`
+            case dataGuard
+            /// `database-protection`
+            case databaseProtection
+            /// `evasion-techniques`
+            case evasionTechniques
+            /// `filetypes`
+            case filetypes
+            /// `general-settings`
+            case generalSettings
+            /// `headers`
+            case headers
+            /// `http-protocol-compliance`
+            case httpProtocolCompliance
+            /// `ip-addresses`
+            case ipAddresses
+            /// `parameters`
+            case parameters
+            /// `policy-building`
+            case policyBuilding
+            /// `redirection-protection`
+            case redirectionProtection
+            /// `server-technologies`
+            case serverTechnologies
+            /// `sessions-and-logins`
+            case sessionsAndLogins
+            /// `threat-campaigns`
+            case threatCampaigns
+            /// `urls`
+            case urls
+            /// `violations`
+            case violations
+            /// `vulnerability-assessment`
+            case vulnerabilityAssessment
+            /// `websocket-protocol`
+            case websocketProtocol
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "antivirus": self = .antivirus
+                case "attack-signatures": self = .attackSignatures
+                case "content-profiles": self = .contentProfiles
+                case "cookies": self = .cookies
+                case "csrf-protection": self = .csrfProtection
+                case "data-guard": self = .dataGuard
+                case "database-protection": self = .databaseProtection
+                case "evasion-techniques": self = .evasionTechniques
+                case "filetypes": self = .filetypes
+                case "general-settings": self = .generalSettings
+                case "headers": self = .headers
+                case "http-protocol-compliance": self = .httpProtocolCompliance
+                case "ip-addresses": self = .ipAddresses
+                case "parameters": self = .parameters
+                case "policy-building": self = .policyBuilding
+                case "redirection-protection": self = .redirectionProtection
+                case "server-technologies": self = .serverTechnologies
+                case "sessions-and-logins": self = .sessionsAndLogins
+                case "threat-campaigns": self = .threatCampaigns
+                case "urls": self = .urls
+                case "violations": self = .violations
+                case "vulnerability-assessment": self = .vulnerabilityAssessment
+                case "websocket-protocol": self = .websocketProtocol
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .antivirus: "antivirus"
+                case .attackSignatures: "attack-signatures"
+                case .contentProfiles: "content-profiles"
+                case .cookies: "cookies"
+                case .csrfProtection: "csrf-protection"
+                case .dataGuard: "data-guard"
+                case .databaseProtection: "database-protection"
+                case .evasionTechniques: "evasion-techniques"
+                case .filetypes: "filetypes"
+                case .generalSettings: "general-settings"
+                case .headers: "headers"
+                case .httpProtocolCompliance: "http-protocol-compliance"
+                case .ipAddresses: "ip-addresses"
+                case .parameters: "parameters"
+                case .policyBuilding: "policy-building"
+                case .redirectionProtection: "redirection-protection"
+                case .serverTechnologies: "server-technologies"
+                case .sessionsAndLogins: "sessions-and-logins"
+                case .threatCampaigns: "threat-campaigns"
+                case .urls: "urls"
+                case .violations: "violations"
+                case .vulnerabilityAssessment: "vulnerability-assessment"
+                case .websocketProtocol: "websocket-protocol"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9241,9 +10064,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("is-user-defined") }
         }
 
-        /// load-time.
-        public var loadTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-time") }
+        /// load-time. Unit: seconds since 1970. The device sets it.
+        public var loadTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-time") }
         }
 
         /// modified-signatures.
@@ -9311,9 +10134,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("tag-policy") }
         }
 
-        /// timestamp.
-        public var timestamp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("timestamp") }
+        /// timestamp. Unit: seconds since 1970. The device sets it.
+        public var timestamp: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("timestamp") }
         }
 
         /// update-mode. Default: `Scheduled`.
@@ -9779,14 +10602,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -9804,19 +10627,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("policy-name") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9835,14 +10692,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -9850,19 +10707,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("id") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9881,14 +10772,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// get-messages-only. Default: `false`.
@@ -9916,19 +10807,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("server-technology-references") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9947,14 +10872,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -9967,19 +10892,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9998,14 +10957,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// follow-schema-links. Default: `true`.
@@ -10028,19 +10987,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10059,14 +11052,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// follow-schema-links. Default: `true`.
@@ -10084,14 +11077,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
@@ -10102,6 +11095,40 @@ extension Asm {
         /// xml-validation-files.
         public var xmlValidationFiles: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("xml-validation-files") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10130,9 +11157,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("bulk-deploy-file") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
         /// errors.
@@ -10140,9 +11167,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("errors") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -10150,14 +11177,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("id") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
@@ -10173,6 +11200,40 @@ extension Asm {
         /// transaction. Default: `true`.
         public var transaction: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("transaction") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10191,14 +11252,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -10211,19 +11272,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10242,14 +11337,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -10262,19 +11357,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10293,14 +11422,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -10323,19 +11452,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10354,14 +11517,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// export-suggestions. Default: `false`.
@@ -10414,19 +11577,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("minimal") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10445,14 +11642,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -10480,19 +11677,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10511,14 +11742,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -10556,19 +11787,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10587,14 +11852,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -10637,14 +11902,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("signatures-filter") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
@@ -10655,6 +11920,40 @@ extension Asm {
         /// tag.
         public var tag: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("tag") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10673,9 +11972,9 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
         /// filename.
@@ -10703,19 +12002,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10734,14 +12067,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -10789,19 +12122,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("rest-path-enums") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10820,14 +12187,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -10840,19 +12207,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10886,14 +12287,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("certificate-type-enums") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -10921,19 +12322,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("save-expired-or-untrusted-certificate") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10957,14 +12392,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("algorithm-selection") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -11002,19 +12437,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11063,14 +12532,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("application-language-enums") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -11108,14 +12577,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("policy-name") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
@@ -11126,6 +12595,40 @@ extension Asm {
         /// username.
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11149,14 +12652,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("application-language-enums") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -11209,19 +12712,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("retain-inheritance-settings") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11245,14 +12782,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -11280,14 +12817,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
@@ -11298,6 +12835,40 @@ extension Asm {
         /// title.
         public var title: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("title") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11321,14 +12892,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("domain-names") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -11371,14 +12942,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("scan-id") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
@@ -11389,6 +12960,40 @@ extension Asm {
         /// subscription-id.
         public var subscriptionId: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("subscription-id") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11407,14 +13012,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -11427,14 +13032,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
@@ -11445,6 +13050,40 @@ extension Asm {
         /// subscription-id.
         public var subscriptionId: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("subscription-id") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11463,14 +13102,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -11483,19 +13122,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11524,14 +13197,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("add-missing-entities-to-second") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// handle-common-entities. Default: `ignore`.
@@ -11559,19 +13232,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11590,14 +13297,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// get-pre-resolve-messages. Default: `false`.
@@ -11620,14 +13327,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("stage-vulnerabilities") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
@@ -11638,6 +13345,40 @@ extension Asm {
         /// vulnerability-references.
         public var vulnerabilityReferences: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("vulnerability-references") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11656,14 +13397,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -11676,19 +13417,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11707,14 +13482,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -11727,19 +13502,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11763,14 +13572,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("allow-older-timestamp") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -11803,19 +13612,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11839,14 +13682,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("allow-older-timestamp") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -11874,19 +13717,53 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
-        public var status: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("status") }
+        public var status: Status? {
+            get throws(BigipErrors.BigipError) { try _word("status") }
         }
 
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// The words of `status`.
+        public enum Status: BigipModel.Word {
+            /// `NEW`
+            case new
+            /// `COMPLETED`
+            case completed
+            /// `FAILURE`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "NEW": self = .new
+                case "COMPLETED": self = .completed
+                case "FAILURE": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .new: "NEW"
+                case .completed: "COMPLETED"
+                case .failure: "FAILURE"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11910,9 +13787,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("id") }
         }
 
-        /// load-time.
-        public var loadTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-time") }
+        /// load-time. Unit: seconds since 1970. The device sets it.
+        public var loadTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-time") }
         }
 
         /// modified-threat-campaigns.
@@ -11940,9 +13817,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("threat-campaigns-updated") }
         }
 
-        /// timestamp.
-        public var timestamp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("timestamp") }
+        /// timestamp. Unit: seconds since 1970. The device sets it.
+        public var timestamp: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("timestamp") }
         }
 
         /// update-mode. Default: `Scheduled`.
@@ -11991,9 +13868,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("display-name") }
         }
 
-        /// first-observed.
-        public var firstObserved: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-observed") }
+        /// first-observed. Unit: seconds since 1970. The device sets it.
+        public var firstObserved: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-observed") }
         }
 
         /// id.
@@ -12006,9 +13883,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("intent") }
         }
 
-        /// last-observed.
-        public var lastObserved: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-observed") }
+        /// last-observed. Unit: seconds since 1970. The device sets it.
+        public var lastObserved: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-observed") }
         }
 
         /// last-update-micros. Default: `0`.
@@ -12056,9 +13933,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("risk-enums") }
         }
 
-        /// source-datetime.
-        public var sourceDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("source-datetime") }
+        /// source-datetime. Unit: seconds since 1970. The device sets it.
+        public var sourceDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("source-datetime") }
         }
 
         /// status. Default: `active`.
@@ -12122,9 +13999,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("allow-violation-access") }
         }
 
-        /// deleted-datetime.
-        public var deletedDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("deleted-datetime") }
+        /// deleted-datetime. Unit: seconds since 1970. The device sets it.
+        public var deletedDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("deleted-datetime") }
         }
 
         /// description.
@@ -12158,8 +14035,8 @@ extension Asm {
         }
 
         /// severity. Default: `emergency`.
-        public var severity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("severity") }
+        public var severity: Severity? {
+            get throws(BigipErrors.BigipError) { try _word("severity") }
         }
 
         /// severity-enums.
@@ -12173,13 +14050,109 @@ extension Asm {
         }
 
         /// type. Default: `none`.
-        public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("type") }
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
         }
 
         /// type-enums.
         public var typeEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("type-enums") }
+        }
+
+        /// The words of `severity`.
+        public enum Severity: BigipModel.Word {
+            /// `critical`
+            case critical
+            /// `emergency`
+            case emergency
+            /// `error`
+            case error
+            /// `informational`
+            case informational
+            /// `notice`
+            case notice
+            /// `warning`
+            case warning
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "critical": self = .critical
+                case "emergency": self = .emergency
+                case "error": self = .error
+                case "informational": self = .informational
+                case "notice": self = .notice
+                case "warning": self = .warning
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .critical: "critical"
+                case .emergency: "emergency"
+                case .error: "error"
+                case .informational: "informational"
+                case .notice: "notice"
+                case .warning: "warning"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `access-violation`
+            case accessViolation
+            /// `cookie-violation`
+            case cookieViolation
+            /// `input-violation`
+            case inputViolation
+            /// `length-violation`
+            case lengthViolation
+            /// `negative-security-violation`
+            case negativeSecurityViolation
+            /// `none`
+            case none_
+            /// `rfc-violation`
+            case rfcViolation
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "access-violation": self = .accessViolation
+                case "cookie-violation": self = .cookieViolation
+                case "input-violation": self = .inputViolation
+                case "length-violation": self = .lengthViolation
+                case "negative-security-violation": self = .negativeSecurityViolation
+                case "none": self = .none_
+                case "rfc-violation": self = .rfcViolation
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accessViolation: "access-violation"
+                case .cookieViolation: "cookie-violation"
+                case .inputViolation: "input-violation"
+                case .lengthViolation: "length-violation"
+                case .negativeSecurityViolation: "negative-security-violation"
+                case .none_: "none"
+                case .rfcViolation: "rfc-violation"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -12209,8 +14182,8 @@ extension Asm {
         }
 
         /// profile-type. Default: `ipip`.
-        public var profileType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("profile-type") }
+        public var profileType: ProfileType? {
+            get throws(BigipErrors.BigipError) { try _word("profile-type") }
         }
 
         /// profile-type-enums.
@@ -12221,6 +14194,52 @@ extension Asm {
         /// virtual-server-name.
         public var virtualServerName: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("virtual-server-name") }
+        }
+
+        /// The words of `profile-type`.
+        public enum ProfileType: BigipModel.Word {
+            /// `access`
+            case accessValue
+            /// `botdefenseasm`
+            case botdefenseasm
+            /// `http`
+            case http
+            /// `ipip`
+            case ipip
+            /// `tcp`
+            case tcp
+            /// `websecurity`
+            case websecurity
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "access": self = .accessValue
+                case "botdefenseasm": self = .botdefenseasm
+                case "http": self = .http
+                case "ipip": self = .ipip
+                case "tcp": self = .tcp
+                case "websecurity": self = .websecurity
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accessValue: "access"
+                case .botdefenseasm: "botdefenseasm"
+                case .http: "http"
+                case .ipip: "ipip"
+                case .tcp: "tcp"
+                case .websecurity: "websecurity"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 

@@ -17,6 +17,6 @@ export const {
   Application,
   Resource,
 } = define("declarative-api", [
-  ["Application", "Application", null, {"name":{"required":true},"partition":{"required":true},"resources":{"required":true}}, {"native":"view"}],
-  ["Resource", "Resource", null, {"kind":{"required":true},"properties":{"free":true,"required":true}}, {"native":"object"}],
+  ["Application", "Application", null, {"name":{"required":true},"partition":{"required":true},"resources":{"required":true}}, {"native":["view"]}],
+  ["Resource", "Resource", null, {"kind":{"required":true},"properties":{"free":true,"required":true}}, {"native":["object"]}],
 ]);

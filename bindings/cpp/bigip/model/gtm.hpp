@@ -811,7 +811,9 @@ class Listener : public ::bigip::model::Typed<Listener> {
     /** vlans-enabled. */
     ::std::optional<bool> vlans_enabled() const { return flag_("vlans-enabled"); }
     /** profiles. */
-    ::std::optional<::std::string> profiles() const { return text_("profiles"); }
+    ::bigip::model::Parts<::bigip::model::gtm::ListenerProfile> profiles() const {
+        return parts_<::bigip::model::gtm::ListenerProfile>("profiles", "gtm/listener/profiles");
+    }
     /** rules. */
     ::bigip::model::Links<::bigip::model::ltm::Rule> rules() const {
         return links_<::bigip::model::ltm::Rule>("rules");
@@ -4524,7 +4526,9 @@ class ProberPool : public ::bigip::model::Typed<ProberPool> {
         return word_<ProberPoolLoadBalancingMode>("load-balancing-mode");
     }
     /** members. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    ::bigip::model::Parts<::bigip::model::gtm::ProberPoolMember> members() const {
+        return parts_<::bigip::model::gtm::ProberPoolMember>("members", "gtm/prober-pool/members");
+    }
 };
 
 /**
@@ -4971,6 +4975,14 @@ class ServerVirtualServer : public ::bigip::model::Typed<ServerVirtualServer> {
     ::std::optional<::bigip::Address> translation_address() const { return address_("translation-address"); }
     /** translation-port. Default: `0`. */
     ::std::optional<::std::int64_t> translation_port() const { return integer_("translation-port"); }
+    /** from. */
+    ::std::optional<::std::vector<::std::string>> from() const { return list_<::std::string>("from"); }
+    /** min. */
+    ::std::optional<::std::int64_t> min() const { return integer_("min"); }
+    /** of. */
+    ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
+    /** require. */
+    ::std::optional<::std::int64_t> require() const { return integer_("require"); }
 };
 
 /**

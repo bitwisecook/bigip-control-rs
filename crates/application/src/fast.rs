@@ -24,6 +24,7 @@
     reason = "a template has as many parameters and flags as F5 gives it"
 )]
 mod classes;
+pub mod deployment;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;

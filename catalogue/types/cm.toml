@@ -192,6 +192,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "cm/device-group#devices"
+facts = { to = ["cm/device-group/devices"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "cm/device-group#full-load-on-sync"
 facts = { keywords = ["true", "false"], closed = true }
 

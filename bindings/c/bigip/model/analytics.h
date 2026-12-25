@@ -18,6 +18,90 @@ extern "C" {
  * each kind that the library can manage. kinds.h has the rules.
  */
 
+/** The words of `format` of `analytics/afm-sweeper/report`. */
+typedef enum bigip_analytics_afm_sweeper_report_format {
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_afm_sweeper_report_format;
+
+static const char *const bigip_analytics_afm_sweeper_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_afm_sweeper_report_format_text(bigip_analytics_afm_sweeper_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_afm_sweeper_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_afm_sweeper_report_format
+bigip_analytics_afm_sweeper_report_format_from(const char *text) {
+    return (bigip_analytics_afm_sweeper_report_format)bigip_model_word(
+        text, bigip_analytics_afm_sweeper_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/afm-sweeper/report`. */
+typedef enum bigip_analytics_afm_sweeper_report_measures {
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_MEASURES_AVG_CONNECTIONS_AGE, /**< `avg-connections-age` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_MEASURES_EVICTED_CONNECTIONS, /**< `evicted-connections` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_MEASURES_TOTAL_BYTES_IN,      /**< `total-bytes-in` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_MEASURES_TOTAL_BYTES_OUT,     /**< `total-bytes-out` */
+} bigip_analytics_afm_sweeper_report_measures;
+
+static const char *const bigip_analytics_afm_sweeper_report_measures_words[] = {
+    "avg-connections-age", "evicted-connections", "total-bytes-in", "total-bytes-out"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_afm_sweeper_report_measures_text(
+    bigip_analytics_afm_sweeper_report_measures value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_analytics_afm_sweeper_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_afm_sweeper_report_measures
+bigip_analytics_afm_sweeper_report_measures_from(const char *text) {
+    return (bigip_analytics_afm_sweeper_report_measures)bigip_model_word(
+        text, bigip_analytics_afm_sweeper_report_measures_words, 4);
+}
+
+/** The words of `view-by` of `analytics/afm-sweeper/report`. */
+typedef enum bigip_analytics_afm_sweeper_report_view_by {
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_VIEW_BY_CONTEXT_TYPE,    /**< `context-type` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_VIEW_BY_EVICTION_REASON, /**< `eviction-reason` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_VIEW_BY_CLIENT_IP,       /**< `client-ip` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_VIEW_BY_POLICY_NAME,     /**< `policy-name` */
+    BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_VIEW_BY_CONTEXT_NAME,    /**< `context-name` */
+} bigip_analytics_afm_sweeper_report_view_by;
+
+static const char *const bigip_analytics_afm_sweeper_report_view_by_words[] = {
+    "context-type", "eviction-reason", "client-ip", "policy-name", "context-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_afm_sweeper_report_view_by_text(bigip_analytics_afm_sweeper_report_view_by value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_afm_sweeper_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_afm_sweeper_report_view_by
+bigip_analytics_afm_sweeper_report_view_by_from(const char *text) {
+    return (bigip_analytics_afm_sweeper_report_view_by)bigip_model_word(
+        text, bigip_analytics_afm_sweeper_report_view_by_words, 5);
+}
+
 /** The words of `frequency` of `analytics/afm-sweeper/scheduled-report`. */
 typedef enum bigip_analytics_afm_sweeper_scheduled_report_frequency {
     BIGIP_ANALYTICS_AFM_SWEEPER_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -46,6 +130,106 @@ static inline bigip_analytics_afm_sweeper_scheduled_report_frequency
 bigip_analytics_afm_sweeper_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_afm_sweeper_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_afm_sweeper_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/application-security-anomalies/report`. */
+typedef enum bigip_analytics_application_security_anomalies_report_format {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_FORMAT_CSV_AGGREGATED,  /**<
+                                                                                     `csv-aggregated`
+                                                                                   */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_FORMAT_CSV_TIME_SERIES, /**<
+                                                                                     `csv-time-series`
+                                                                                   */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_application_security_anomalies_report_format;
+
+static const char *const bigip_analytics_application_security_anomalies_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_anomalies_report_format_text(
+    bigip_analytics_application_security_anomalies_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_application_security_anomalies_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_application_security_anomalies_report_format
+bigip_analytics_application_security_anomalies_report_format_from(const char *text) {
+    return (bigip_analytics_application_security_anomalies_report_format)bigip_model_word(
+        text, bigip_analytics_application_security_anomalies_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/application-security-anomalies/report`. */
+typedef enum bigip_analytics_application_security_anomalies_report_measures {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_MEASURES_REJECTED_REQUESTS, /**<
+                                                                                         `rejected-requests`
+                                                                                       */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_MEASURES_TOTAL_ATTACKS,     /**<
+                                                                                         `total-attacks`
+                                                                                       */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_MEASURES_TOTAL_VIOLATIONS,  /**<
+                                                                                         `total-violations`
+                                                                                       */
+} bigip_analytics_application_security_anomalies_report_measures;
+
+static const char *const bigip_analytics_application_security_anomalies_report_measures_words[] = {
+    "rejected-requests", "total-attacks", "total-violations"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_anomalies_report_measures_text(
+    bigip_analytics_application_security_anomalies_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_application_security_anomalies_report_measures_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_application_security_anomalies_report_measures
+bigip_analytics_application_security_anomalies_report_measures_from(const char *text) {
+    return (bigip_analytics_application_security_anomalies_report_measures)bigip_model_word(
+        text, bigip_analytics_application_security_anomalies_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/application-security-anomalies/report`. */
+typedef enum bigip_analytics_application_security_anomalies_report_view_by {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_VIEW_BY_ANOMALY_TYPE, /**< `anomaly-type`
+                                                                                 */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_VIEW_BY_APPLICATION, /**< `application` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_VIEW_BY_POLICY,      /**< `policy` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_VIEW_BY_VIRTUAL,     /**< `virtual` */
+} bigip_analytics_application_security_anomalies_report_view_by;
+
+static const char *const bigip_analytics_application_security_anomalies_report_view_by_words[] = {
+    "anomaly-type", "application", "policy", "virtual"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_anomalies_report_view_by_text(
+    bigip_analytics_application_security_anomalies_report_view_by value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_analytics_application_security_anomalies_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_application_security_anomalies_report_view_by
+bigip_analytics_application_security_anomalies_report_view_by_from(const char *text) {
+    return (bigip_analytics_application_security_anomalies_report_view_by)bigip_model_word(
+        text, bigip_analytics_application_security_anomalies_report_view_by_words, 4);
 }
 
 /** The words of `frequency` of `analytics/application-security-anomalies/scheduled-report`. */
@@ -94,6 +278,197 @@ bigip_analytics_application_security_anomalies_scheduled_report_frequency_from(c
             5);
 }
 
+/** The words of `format` of `analytics/application-security-incidents/report`. */
+typedef enum bigip_analytics_application_security_incidents_report_format {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_FORMAT_CSV_AGGREGATED,  /**<
+                                                                                     `csv-aggregated`
+                                                                                   */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_FORMAT_CSV_TIME_SERIES, /**<
+                                                                                     `csv-time-series`
+                                                                                   */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_application_security_incidents_report_format;
+
+static const char *const bigip_analytics_application_security_incidents_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_incidents_report_format_text(
+    bigip_analytics_application_security_incidents_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_application_security_incidents_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_application_security_incidents_report_format
+bigip_analytics_application_security_incidents_report_format_from(const char *text) {
+    return (bigip_analytics_application_security_incidents_report_format)bigip_model_word(
+        text, bigip_analytics_application_security_incidents_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/application-security-incidents/report`. */
+typedef enum bigip_analytics_application_security_incidents_report_measures {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_MEASURES_REJECTED_REQUESTS, /**<
+                                                                                         `rejected-requests`
+                                                                                       */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_MEASURES_TOTAL_ATTACKS,     /**<
+                                                                                         `total-attacks`
+                                                                                       */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_MEASURES_TOTAL_VIOLATIONS,  /**<
+                                                                                         `total-violations`
+                                                                                       */
+} bigip_analytics_application_security_incidents_report_measures;
+
+static const char *const bigip_analytics_application_security_incidents_report_measures_words[] = {
+    "rejected-requests", "total-attacks", "total-violations"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_incidents_report_measures_text(
+    bigip_analytics_application_security_incidents_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_application_security_incidents_report_measures_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_application_security_incidents_report_measures
+bigip_analytics_application_security_incidents_report_measures_from(const char *text) {
+    return (bigip_analytics_application_security_incidents_report_measures)bigip_model_word(
+        text, bigip_analytics_application_security_incidents_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/application-security-incidents/report`. */
+typedef enum bigip_analytics_application_security_incidents_report_view_by {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_VIEW_BY_ANOMALY_TYPE, /**< `anomaly-type`
+                                                                                 */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_VIEW_BY_APPLICATION, /**< `application` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_VIEW_BY_POLICY,      /**< `policy` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_VIEW_BY_VIRTUAL,     /**< `virtual` */
+} bigip_analytics_application_security_incidents_report_view_by;
+
+static const char *const bigip_analytics_application_security_incidents_report_view_by_words[] = {
+    "anomaly-type", "application", "policy", "virtual"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_incidents_report_view_by_text(
+    bigip_analytics_application_security_incidents_report_view_by value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_analytics_application_security_incidents_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_application_security_incidents_report_view_by
+bigip_analytics_application_security_incidents_report_view_by_from(const char *text) {
+    return (bigip_analytics_application_security_incidents_report_view_by)bigip_model_word(
+        text, bigip_analytics_application_security_incidents_report_view_by_words, 4);
+}
+
+/** The words of `format` of `analytics/application-security-network/report`. */
+typedef enum bigip_analytics_application_security_network_report_format {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_FORMAT_CSV_AGGREGATED, /**< `csv-aggregated`
+                                                                                */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_FORMAT_CSV_TIME_SERIES, /**<
+                                                                                   `csv-time-series`
+                                                                                 */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_application_security_network_report_format;
+
+static const char *const bigip_analytics_application_security_network_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_network_report_format_text(
+    bigip_analytics_application_security_network_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_application_security_network_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_FORMAT_UNRECOGNISED.
+ */
+static inline bigip_analytics_application_security_network_report_format
+bigip_analytics_application_security_network_report_format_from(const char *text) {
+    return (bigip_analytics_application_security_network_report_format)bigip_model_word(
+        text, bigip_analytics_application_security_network_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/application-security-network/report`. */
+typedef enum bigip_analytics_application_security_network_report_measures {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_MEASURES_EVENTS,     /**< `events` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_MEASURES_THROUGHPUT, /**< `throughput` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_MEASURES_TPS,        /**< `tps` */
+} bigip_analytics_application_security_network_report_measures;
+
+static const char *const bigip_analytics_application_security_network_report_measures_words[] = {
+    "events", "throughput", "tps"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_network_report_measures_text(
+    bigip_analytics_application_security_network_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_application_security_network_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_application_security_network_report_measures
+bigip_analytics_application_security_network_report_measures_from(const char *text) {
+    return (bigip_analytics_application_security_network_report_measures)bigip_model_word(
+        text, bigip_analytics_application_security_network_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/application-security-network/report`. */
+typedef enum bigip_analytics_application_security_network_report_view_by {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_VIEW_BY_APPLICATION,  /**< `application` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_VIEW_BY_VIRTUAL,      /**< `virtual` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_VIEW_BY_REQUEST_TYPE, /**< `request-type` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_VIEW_BY_POLICY,       /**< `policy` */
+} bigip_analytics_application_security_network_report_view_by;
+
+static const char *const bigip_analytics_application_security_network_report_view_by_words[] = {
+    "application", "virtual", "request-type", "policy"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_network_report_view_by_text(
+    bigip_analytics_application_security_network_report_view_by value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_analytics_application_security_network_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_application_security_network_report_view_by
+bigip_analytics_application_security_network_report_view_by_from(const char *text) {
+    return (bigip_analytics_application_security_network_report_view_by)bigip_model_word(
+        text, bigip_analytics_application_security_network_report_view_by_words, 4);
+}
+
 /** The words of `frequency` of `analytics/application-security-network/scheduled-report`. */
 typedef enum bigip_analytics_application_security_network_scheduled_report_frequency {
     BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -139,6 +514,123 @@ bigip_analytics_application_security_network_scheduled_report_frequency_from(con
             text, bigip_analytics_application_security_network_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/application-security/report`. */
+typedef enum bigip_analytics_application_security_report_format {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_application_security_report_format;
+
+static const char *const bigip_analytics_application_security_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_report_format_text(
+    bigip_analytics_application_security_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_application_security_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_application_security_report_format
+bigip_analytics_application_security_report_format_from(const char *text) {
+    return (bigip_analytics_application_security_report_format)bigip_model_word(
+        text, bigip_analytics_application_security_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/application-security/report`. */
+typedef enum bigip_analytics_application_security_report_measures {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_MEASURES_REQUESTS,    /**< `requests` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_MEASURES_OCCURRENCES, /**< `occurrences` */
+} bigip_analytics_application_security_report_measures;
+
+static const char *const bigip_analytics_application_security_report_measures_words[] = {
+    "requests", "occurrences"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_report_measures_text(
+    bigip_analytics_application_security_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_application_security_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_application_security_report_measures
+bigip_analytics_application_security_report_measures_from(const char *text) {
+    return (bigip_analytics_application_security_report_measures)bigip_model_word(
+        text, bigip_analytics_application_security_report_measures_words, 2);
+}
+
+/** The words of `view-by` of `analytics/application-security/report`. */
+typedef enum bigip_analytics_application_security_report_view_by {
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_APPLICATION,  /**< `application` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_VIRTUAL,      /**< `virtual` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_REQUEST_TYPE, /**< `request-type` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_SEVERITY,     /**< `severity` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_RATING,       /**< `rating` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_ATTACK_TYPE,  /**< `attack-type` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_IP_ADDRESS_INTELLIGENCE, /**<
+                                                                                    `ip-address-intelligence`
+                                                                                  */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_IP,                      /**< `ip` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_VIOLATION,               /**< `violation` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_COUNTRY,                 /**< `country` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_METHOD,                  /**< `method` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_PROTOCOL,                /**< `protocol` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_SESSION_ID,    /**< `session-id` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_URL,           /**< `url` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_VIRUS,         /**< `virus` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_USERNAME,      /**< `username` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_POLICY,        /**< `policy` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_RESPONSE_CODE, /**< `response-code` */
+} bigip_analytics_application_security_report_view_by;
+
+static const char *const bigip_analytics_application_security_report_view_by_words[] = {
+    "application",
+    "virtual",
+    "request-type",
+    "severity",
+    "rating",
+    "attack-type",
+    "ip-address-intelligence",
+    "ip",
+    "violation",
+    "country",
+    "method",
+    "protocol",
+    "session-id",
+    "url",
+    "virus",
+    "username",
+    "policy",
+    "response-code"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_application_security_report_view_by_text(
+    bigip_analytics_application_security_report_view_by value) {
+    return (int)value > 0 && (int)value <= 18
+               ? bigip_analytics_application_security_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_application_security_report_view_by
+bigip_analytics_application_security_report_view_by_from(const char *text) {
+    return (bigip_analytics_application_security_report_view_by)bigip_model_word(
+        text, bigip_analytics_application_security_report_view_by_words, 18);
+}
+
 /** The words of `frequency` of `analytics/application-security/scheduled-report`. */
 typedef enum bigip_analytics_application_security_scheduled_report_frequency {
     BIGIP_ANALYTICS_APPLICATION_SECURITY_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -178,6 +670,85 @@ bigip_analytics_application_security_scheduled_report_frequency_from(const char 
         text, bigip_analytics_application_security_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/asm-bypass/report`. */
+typedef enum bigip_analytics_asm_bypass_report_format {
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_asm_bypass_report_format;
+
+static const char *const bigip_analytics_asm_bypass_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_BYPASS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_bypass_report_format_text(bigip_analytics_asm_bypass_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_asm_bypass_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_BYPASS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_asm_bypass_report_format
+bigip_analytics_asm_bypass_report_format_from(const char *text) {
+    return (bigip_analytics_asm_bypass_report_format)bigip_model_word(
+        text, bigip_analytics_asm_bypass_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/asm-bypass/report`. */
+typedef enum bigip_analytics_asm_bypass_report_measures {
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_MEASURES_BACKLOG_MESSAGES,    /**< `backlog-messages` */
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_MEASURES_HTTP_REQUESTS,       /**< `http-requests` */
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_MEASURES_TRANSACTIONS_BYPASS, /**< `transactions-bypass` */
+} bigip_analytics_asm_bypass_report_measures;
+
+static const char *const bigip_analytics_asm_bypass_report_measures_words[] = {
+    "backlog-messages", "http-requests", "transactions-bypass"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_BYPASS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_bypass_report_measures_text(bigip_analytics_asm_bypass_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_asm_bypass_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_BYPASS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_asm_bypass_report_measures
+bigip_analytics_asm_bypass_report_measures_from(const char *text) {
+    return (bigip_analytics_asm_bypass_report_measures)bigip_model_word(
+        text, bigip_analytics_asm_bypass_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/asm-bypass/report`. */
+typedef enum bigip_analytics_asm_bypass_report_view_by {
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_VIEW_BY_SLOT, /**< `slot` */
+    BIGIP_ANALYTICS_ASM_BYPASS_REPORT_VIEW_BY_MEMORY, /**< `memory` */
+} bigip_analytics_asm_bypass_report_view_by;
+
+static const char *const bigip_analytics_asm_bypass_report_view_by_words[] = {"slot", "memory"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_BYPASS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_bypass_report_view_by_text(bigip_analytics_asm_bypass_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_asm_bypass_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_BYPASS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_asm_bypass_report_view_by
+bigip_analytics_asm_bypass_report_view_by_from(const char *text) {
+    return (bigip_analytics_asm_bypass_report_view_by)bigip_model_word(
+        text, bigip_analytics_asm_bypass_report_view_by_words, 2);
+}
+
 /** The words of `frequency` of `analytics/asm-bypass/scheduled-report`. */
 typedef enum bigip_analytics_asm_bypass_scheduled_report_frequency {
     BIGIP_ANALYTICS_ASM_BYPASS_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -206,6 +777,84 @@ static inline bigip_analytics_asm_bypass_scheduled_report_frequency
 bigip_analytics_asm_bypass_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_asm_bypass_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_asm_bypass_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/asm-cpu/report`. */
+typedef enum bigip_analytics_asm_cpu_report_format {
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_asm_cpu_report_format;
+
+static const char *const bigip_analytics_asm_cpu_report_format_words[] = {"csv-aggregated",
+                                                                          "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_CPU_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_cpu_report_format_text(bigip_analytics_asm_cpu_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_asm_cpu_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_CPU_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_asm_cpu_report_format
+bigip_analytics_asm_cpu_report_format_from(const char *text) {
+    return (bigip_analytics_asm_cpu_report_format)bigip_model_word(
+        text, bigip_analytics_asm_cpu_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/asm-cpu/report`. */
+typedef enum bigip_analytics_asm_cpu_report_measures {
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_MEASURES_BD_CPU_UTILIZATION,  /**< `bd-cpu-utilization` */
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_MEASURES_TMM_CPU_UTILIZATION, /**< `tmm-cpu-utilization` */
+} bigip_analytics_asm_cpu_report_measures;
+
+static const char *const bigip_analytics_asm_cpu_report_measures_words[] = {"bd-cpu-utilization",
+                                                                            "tmm-cpu-utilization"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_CPU_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_cpu_report_measures_text(bigip_analytics_asm_cpu_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_asm_cpu_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_CPU_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_asm_cpu_report_measures
+bigip_analytics_asm_cpu_report_measures_from(const char *text) {
+    return (bigip_analytics_asm_cpu_report_measures)bigip_model_word(
+        text, bigip_analytics_asm_cpu_report_measures_words, 2);
+}
+
+/** The words of `view-by` of `analytics/asm-cpu/report`. */
+typedef enum bigip_analytics_asm_cpu_report_view_by {
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_VIEW_BY_VIRTUAL, /**< `virtual` */
+    BIGIP_ANALYTICS_ASM_CPU_REPORT_VIEW_BY_SLOT,    /**< `slot` */
+} bigip_analytics_asm_cpu_report_view_by;
+
+static const char *const bigip_analytics_asm_cpu_report_view_by_words[] = {"virtual", "slot"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_CPU_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_cpu_report_view_by_text(bigip_analytics_asm_cpu_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_asm_cpu_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_CPU_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_asm_cpu_report_view_by
+bigip_analytics_asm_cpu_report_view_by_from(const char *text) {
+    return (bigip_analytics_asm_cpu_report_view_by)bigip_model_word(
+        text, bigip_analytics_asm_cpu_report_view_by_words, 2);
 }
 
 /** The words of `frequency` of `analytics/asm-cpu/scheduled-report`. */
@@ -238,6 +887,185 @@ bigip_analytics_asm_cpu_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_asm_cpu_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/asm-enforced-entities/report`. */
+typedef enum bigip_analytics_asm_enforced_entities_report_format {
+    BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_asm_enforced_entities_report_format;
+
+static const char *const bigip_analytics_asm_enforced_entities_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_enforced_entities_report_format_text(
+    bigip_analytics_asm_enforced_entities_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_asm_enforced_entities_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_asm_enforced_entities_report_format
+bigip_analytics_asm_enforced_entities_report_format_from(const char *text) {
+    return (bigip_analytics_asm_enforced_entities_report_format)bigip_model_word(
+        text, bigip_analytics_asm_enforced_entities_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/asm-enforced-entities/report`. */
+typedef enum bigip_analytics_asm_enforced_entities_report_measures {
+    BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_MEASURES_ENFORCED_ENTITIES_COUNT,     /**<
+                                                                                          `enforced-entities-count`
+                                                                                        */
+    BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_MEASURES_NOT_ENFORCED_ENTITIES_COUNT, /**<
+                                                                                          `not-enforced-entities-count`
+                                                                                        */
+} bigip_analytics_asm_enforced_entities_report_measures;
+
+static const char *const bigip_analytics_asm_enforced_entities_report_measures_words[] = {
+    "enforced-entities-count", "not-enforced-entities-count"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_enforced_entities_report_measures_text(
+    bigip_analytics_asm_enforced_entities_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_asm_enforced_entities_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_asm_enforced_entities_report_measures
+bigip_analytics_asm_enforced_entities_report_measures_from(const char *text) {
+    return (bigip_analytics_asm_enforced_entities_report_measures)bigip_model_word(
+        text, bigip_analytics_asm_enforced_entities_report_measures_words, 2);
+}
+
+/** The words of `format` of `analytics/asm-learning-suggestions/report`. */
+typedef enum bigip_analytics_asm_learning_suggestions_report_format {
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series`
+                                                                             */
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_asm_learning_suggestions_report_format;
+
+static const char *const bigip_analytics_asm_learning_suggestions_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_learning_suggestions_report_format_text(
+    bigip_analytics_asm_learning_suggestions_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_asm_learning_suggestions_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_asm_learning_suggestions_report_format
+bigip_analytics_asm_learning_suggestions_report_format_from(const char *text) {
+    return (bigip_analytics_asm_learning_suggestions_report_format)bigip_model_word(
+        text, bigip_analytics_asm_learning_suggestions_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/asm-learning-suggestions/report`. */
+typedef enum bigip_analytics_asm_learning_suggestions_report_measures {
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_MEASURES_ACCEPTED_SUGGESTIONS_COUNT, /**<
+                                                                                            `accepted-suggestions-count`
+                                                                                          */
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_MEASURES_IGNORED_SUGGESTIONS_COUNT,  /**<
+                                                                                            `ignored-suggestions-count`
+                                                                                          */
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_MEASURES_PENDING_HIGH_SCORE_SUGGESTIONS_COUNT, /**< `pending-high-score-suggestions-count` */
+    BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_MEASURES_PENDING_LOW_SCORE_SUGGESTIONS_COUNT, /**< `pending-low-score-suggestions-count` */
+} bigip_analytics_asm_learning_suggestions_report_measures;
+
+static const char *const bigip_analytics_asm_learning_suggestions_report_measures_words[] = {
+    "accepted-suggestions-count", "ignored-suggestions-count",
+    "pending-high-score-suggestions-count", "pending-low-score-suggestions-count"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_learning_suggestions_report_measures_text(
+    bigip_analytics_asm_learning_suggestions_report_measures value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_analytics_asm_learning_suggestions_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_MEASURES_UNRECOGNISED.
+ */
+static inline bigip_analytics_asm_learning_suggestions_report_measures
+bigip_analytics_asm_learning_suggestions_report_measures_from(const char *text) {
+    return (bigip_analytics_asm_learning_suggestions_report_measures)bigip_model_word(
+        text, bigip_analytics_asm_learning_suggestions_report_measures_words, 4);
+}
+
+/** The words of `format` of `analytics/asm-memory/report`. */
+typedef enum bigip_analytics_asm_memory_report_format {
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_asm_memory_report_format;
+
+static const char *const bigip_analytics_asm_memory_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_MEMORY_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_memory_report_format_text(bigip_analytics_asm_memory_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_asm_memory_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_MEMORY_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_asm_memory_report_format
+bigip_analytics_asm_memory_report_format_from(const char *text) {
+    return (bigip_analytics_asm_memory_report_format)bigip_model_word(
+        text, bigip_analytics_asm_memory_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/asm-memory/report`. */
+typedef enum bigip_analytics_asm_memory_report_measures {
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_MEASURES_BD_MEMORY_UTILIZATION, /**< `bd-memory-utilization`
+                                                                       */
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_MEASURES_TMM_MEMORY_UTIL,       /**< `tmm-memory-util` */
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_MEASURES_BD_SWAP_SIZE,          /**< `bd-swap-size` */
+    BIGIP_ANALYTICS_ASM_MEMORY_REPORT_MEASURES_TOTAL_SWAP_SIZE,       /**< `total-swap-size` */
+} bigip_analytics_asm_memory_report_measures;
+
+static const char *const bigip_analytics_asm_memory_report_measures_words[] = {
+    "bd-memory-utilization", "tmm-memory-util", "bd-swap-size", "total-swap-size"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_MEMORY_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_memory_report_measures_text(bigip_analytics_asm_memory_report_measures value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_analytics_asm_memory_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_MEMORY_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_asm_memory_report_measures
+bigip_analytics_asm_memory_report_measures_from(const char *text) {
+    return (bigip_analytics_asm_memory_report_measures)bigip_model_word(
+        text, bigip_analytics_asm_memory_report_measures_words, 4);
+}
+
 /** The words of `frequency` of `analytics/asm-memory/scheduled-report`. */
 typedef enum bigip_analytics_asm_memory_scheduled_report_frequency {
     BIGIP_ANALYTICS_ASM_MEMORY_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -266,6 +1094,178 @@ static inline bigip_analytics_asm_memory_scheduled_report_frequency
 bigip_analytics_asm_memory_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_asm_memory_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_asm_memory_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/asm-policy-changes/report`. */
+typedef enum bigip_analytics_asm_policy_changes_report_format {
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_asm_policy_changes_report_format;
+
+static const char *const bigip_analytics_asm_policy_changes_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_FORMAT_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_asm_policy_changes_report_format_text(
+    bigip_analytics_asm_policy_changes_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_asm_policy_changes_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_asm_policy_changes_report_format
+bigip_analytics_asm_policy_changes_report_format_from(const char *text) {
+    return (bigip_analytics_asm_policy_changes_report_format)bigip_model_word(
+        text, bigip_analytics_asm_policy_changes_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/asm-policy-changes/report`. */
+typedef enum bigip_analytics_asm_policy_changes_report_measures {
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_MEASURES_POLICY_CHANGES_COUNT, /**<
+                                                                                `policy-changes-count`
+                                                                              */
+} bigip_analytics_asm_policy_changes_report_measures;
+
+static const char *const bigip_analytics_asm_policy_changes_report_measures_words[] = {
+    "policy-changes-count"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_policy_changes_report_measures_text(
+    bigip_analytics_asm_policy_changes_report_measures value) {
+    return (int)value > 0 && (int)value <= 1
+               ? bigip_analytics_asm_policy_changes_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_asm_policy_changes_report_measures
+bigip_analytics_asm_policy_changes_report_measures_from(const char *text) {
+    return (bigip_analytics_asm_policy_changes_report_measures)bigip_model_word(
+        text, bigip_analytics_asm_policy_changes_report_measures_words, 1);
+}
+
+/** The words of `view-by` of `analytics/asm-policy-changes/report`. */
+typedef enum bigip_analytics_asm_policy_changes_report_view_by {
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_VIEW_BY_POLICY, /**< `policy` */
+    BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_VIEW_BY_USER,   /**< `user` */
+} bigip_analytics_asm_policy_changes_report_view_by;
+
+static const char *const bigip_analytics_asm_policy_changes_report_view_by_words[] = {"policy",
+                                                                                      "user"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_VIEW_BY_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_asm_policy_changes_report_view_by_text(
+    bigip_analytics_asm_policy_changes_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_asm_policy_changes_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_asm_policy_changes_report_view_by
+bigip_analytics_asm_policy_changes_report_view_by_from(const char *text) {
+    return (bigip_analytics_asm_policy_changes_report_view_by)bigip_model_word(
+        text, bigip_analytics_asm_policy_changes_report_view_by_words, 2);
+}
+
+/** The words of `format` of `analytics/asm-violation/report`. */
+typedef enum bigip_analytics_asm_violation_report_format {
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_asm_violation_report_format;
+
+static const char *const bigip_analytics_asm_violation_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_violation_report_format_text(
+    bigip_analytics_asm_violation_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_asm_violation_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_asm_violation_report_format
+bigip_analytics_asm_violation_report_format_from(const char *text) {
+    return (bigip_analytics_asm_violation_report_format)bigip_model_word(
+        text, bigip_analytics_asm_violation_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/asm-violation/report`. */
+typedef enum bigip_analytics_asm_violation_report_measures {
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_MEASURES_OCCURRENCES, /**< `occurrences` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_MEASURES_REQUESTS,    /**< `requests` */
+} bigip_analytics_asm_violation_report_measures;
+
+static const char *const bigip_analytics_asm_violation_report_measures_words[] = {"occurrences",
+                                                                                  "requests"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_violation_report_measures_text(
+    bigip_analytics_asm_violation_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_asm_violation_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_asm_violation_report_measures
+bigip_analytics_asm_violation_report_measures_from(const char *text) {
+    return (bigip_analytics_asm_violation_report_measures)bigip_model_word(
+        text, bigip_analytics_asm_violation_report_measures_words, 2);
+}
+
+/** The words of `view-by` of `analytics/asm-violation/report`. */
+typedef enum bigip_analytics_asm_violation_report_view_by {
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_APPLICATION,      /**< `application` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_ATTACK_TYPE,      /**< `attack-type` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_MICROSERVICE,     /**< `microservice` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_POLICY,           /**< `policy` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_PROTOCOL,         /**< `protocol` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_REQUEST_TYPE,     /**< `request-type` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_SEVERITY,         /**< `severity` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_VIOLATION,        /**< `violation` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_VIOLATION_RATING, /**< `violation-rating` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_VIRTUAL,          /**< `virtual` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_VIRUS,            /**< `virus` */
+} bigip_analytics_asm_violation_report_view_by;
+
+static const char *const bigip_analytics_asm_violation_report_view_by_words[] = {
+    "application", "attack-type", "microservice",     "policy",  "protocol", "request-type",
+    "severity",    "violation",   "violation-rating", "virtual", "virus"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_violation_report_view_by_text(
+    bigip_analytics_asm_violation_report_view_by value) {
+    return (int)value > 0 && (int)value <= 11
+               ? bigip_analytics_asm_violation_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_asm_violation_report_view_by
+bigip_analytics_asm_violation_report_view_by_from(const char *text) {
+    return (bigip_analytics_asm_violation_report_view_by)bigip_model_word(
+        text, bigip_analytics_asm_violation_report_view_by_words, 11);
 }
 
 /** The words of `frequency` of `analytics/asm-violation/scheduled-report`. */
@@ -301,6 +1301,278 @@ bigip_analytics_asm_violation_scheduled_report_frequency_from(const char *text) 
         text, bigip_analytics_asm_violation_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/bot-defense-event/report`. */
+typedef enum bigip_analytics_bot_defense_event_report_format {
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_bot_defense_event_report_format;
+
+static const char *const bigip_analytics_bot_defense_event_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_FORMAT_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_bot_defense_event_report_format_text(
+    bigip_analytics_bot_defense_event_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_bot_defense_event_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_bot_defense_event_report_format
+bigip_analytics_bot_defense_event_report_format_from(const char *text) {
+    return (bigip_analytics_bot_defense_event_report_format)bigip_model_word(
+        text, bigip_analytics_bot_defense_event_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/bot-defense-event/report`. */
+typedef enum bigip_analytics_bot_defense_event_report_measures {
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_MEASURES_OCCURRENCES, /**< `occurrences` */
+} bigip_analytics_bot_defense_event_report_measures;
+
+static const char *const bigip_analytics_bot_defense_event_report_measures_words[] = {
+    "occurrences"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_MEASURES_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_bot_defense_event_report_measures_text(
+    bigip_analytics_bot_defense_event_report_measures value) {
+    return (int)value > 0 && (int)value <= 1
+               ? bigip_analytics_bot_defense_event_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_bot_defense_event_report_measures
+bigip_analytics_bot_defense_event_report_measures_from(const char *text) {
+    return (bigip_analytics_bot_defense_event_report_measures)bigip_model_word(
+        text, bigip_analytics_bot_defense_event_report_measures_words, 1);
+}
+
+/** The words of `view-by` of `analytics/bot-defense-event/report`. */
+typedef enum bigip_analytics_bot_defense_event_report_view_by {
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_BOT_CATEGORY,       /**< `bot-category` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_BOT_CLASSIFICATION, /**< `bot-classification`
+                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_IMPLIED_MITIGATION_ACTION, /**<
+                                                                                   `implied-mitigation-action`
+                                                                                 */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_MICRO_SERVICE_TYPE, /**< `micro-service-type`
+                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_MOBILE_APP_EMULATION_MODE, /**<
+                                                                                   `mobile-app-emulation-mode`
+                                                                                 */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_MOBILE_APP_JAILBROKEN,     /**<
+                                                                                   `mobile-app-jailbroken`
+                                                                                 */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_MOBILE_APP_VERSION, /**< `mobile-app-version`
+                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_MOBILE_IS_HUMAN_BEHAVIOR, /**<
+                                                                                  `mobile-is-human-behavior`
+                                                                                */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_PROFILE,                  /**< `profile` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_VIRTUAL,                  /**< `virtual` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_MICRO_SERVICE_NAME, /**< `micro-service-name`
+                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_MOBILE_APP_NAME,    /**< `mobile-app-name` */
+} bigip_analytics_bot_defense_event_report_view_by;
+
+static const char *const bigip_analytics_bot_defense_event_report_view_by_words[] = {
+    "bot-category",
+    "bot-classification",
+    "implied-mitigation-action",
+    "micro-service-type",
+    "mobile-app-emulation-mode",
+    "mobile-app-jailbroken",
+    "mobile-app-version",
+    "mobile-is-human-behavior",
+    "profile",
+    "virtual",
+    "micro-service-name",
+    "mobile-app-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_bot_defense_event_report_view_by_text(
+    bigip_analytics_bot_defense_event_report_view_by value) {
+    return (int)value > 0 && (int)value <= 12
+               ? bigip_analytics_bot_defense_event_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_bot_defense_event_report_view_by
+bigip_analytics_bot_defense_event_report_view_by_from(const char *text) {
+    return (bigip_analytics_bot_defense_event_report_view_by)bigip_model_word(
+        text, bigip_analytics_bot_defense_event_report_view_by_words, 12);
+}
+
+/** The words of `format` of `analytics/cpu-per-vip/report`. */
+typedef enum bigip_analytics_cpu_per_vip_report_format {
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_cpu_per_vip_report_format;
+
+static const char *const bigip_analytics_cpu_per_vip_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_cpu_per_vip_report_format_text(bigip_analytics_cpu_per_vip_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_cpu_per_vip_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_cpu_per_vip_report_format
+bigip_analytics_cpu_per_vip_report_format_from(const char *text) {
+    return (bigip_analytics_cpu_per_vip_report_format)bigip_model_word(
+        text, bigip_analytics_cpu_per_vip_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/cpu-per-vip/report`. */
+typedef enum bigip_analytics_cpu_per_vip_report_measures {
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_MEASURES_AVG_1MIN, /**< `avg-1min` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_MEASURES_AVG_5MIN, /**< `avg-5min` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_MEASURES_AVG_5SEC, /**< `avg-5sec` */
+} bigip_analytics_cpu_per_vip_report_measures;
+
+static const char *const bigip_analytics_cpu_per_vip_report_measures_words[] = {
+    "avg-1min", "avg-5min", "avg-5sec"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_cpu_per_vip_report_measures_text(
+    bigip_analytics_cpu_per_vip_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_cpu_per_vip_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_cpu_per_vip_report_measures
+bigip_analytics_cpu_per_vip_report_measures_from(const char *text) {
+    return (bigip_analytics_cpu_per_vip_report_measures)bigip_model_word(
+        text, bigip_analytics_cpu_per_vip_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/cpu-per-vip/report`. */
+typedef enum bigip_analytics_cpu_per_vip_report_view_by {
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_VIEW_BY_SLOT, /**< `slot` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_VIEW_BY_VIRTUAL, /**< `virtual` */
+} bigip_analytics_cpu_per_vip_report_view_by;
+
+static const char *const bigip_analytics_cpu_per_vip_report_view_by_words[] = {"slot", "virtual"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_cpu_per_vip_report_view_by_text(bigip_analytics_cpu_per_vip_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_cpu_per_vip_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_cpu_per_vip_report_view_by
+bigip_analytics_cpu_per_vip_report_view_by_from(const char *text) {
+    return (bigip_analytics_cpu_per_vip_report_view_by)bigip_model_word(
+        text, bigip_analytics_cpu_per_vip_report_view_by_words, 2);
+}
+
+/** The words of `format` of `analytics/cpu/report`. */
+typedef enum bigip_analytics_cpu_report_format {
+    BIGIP_ANALYTICS_CPU_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_CPU_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_CPU_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_cpu_report_format;
+
+static const char *const bigip_analytics_cpu_report_format_words[] = {"csv-aggregated",
+                                                                      "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_CPU_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_cpu_report_format_text(bigip_analytics_cpu_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_cpu_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_cpu_report_format
+bigip_analytics_cpu_report_format_from(const char *text) {
+    return (bigip_analytics_cpu_report_format)bigip_model_word(
+        text, bigip_analytics_cpu_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/cpu/report`. */
+typedef enum bigip_analytics_cpu_report_measures {
+    BIGIP_ANALYTICS_CPU_REPORT_MEASURES_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_REPORT_MEASURES_CPU_USAGE, /**< `cpu-usage` */
+    BIGIP_ANALYTICS_CPU_REPORT_MEASURES_IO,        /**< `io` */
+    BIGIP_ANALYTICS_CPU_REPORT_MEASURES_STOLEN,    /**< `stolen` */
+} bigip_analytics_cpu_report_measures;
+
+static const char *const bigip_analytics_cpu_report_measures_words[] = {"cpu-usage", "io",
+                                                                        "stolen"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_CPU_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_cpu_report_measures_text(bigip_analytics_cpu_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_cpu_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_cpu_report_measures
+bigip_analytics_cpu_report_measures_from(const char *text) {
+    return (bigip_analytics_cpu_report_measures)bigip_model_word(
+        text, bigip_analytics_cpu_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/cpu/report`. */
+typedef enum bigip_analytics_cpu_report_view_by {
+    BIGIP_ANALYTICS_CPU_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                   /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_REPORT_VIEW_BY_SLOT, /**< `slot` */
+    BIGIP_ANALYTICS_CPU_REPORT_VIEW_BY_CPU,  /**< `cpu` */
+} bigip_analytics_cpu_report_view_by;
+
+static const char *const bigip_analytics_cpu_report_view_by_words[] = {"slot", "cpu"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_CPU_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_cpu_report_view_by_text(bigip_analytics_cpu_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_cpu_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_cpu_report_view_by
+bigip_analytics_cpu_report_view_by_from(const char *text) {
+    return (bigip_analytics_cpu_report_view_by)bigip_model_word(
+        text, bigip_analytics_cpu_report_view_by_words, 2);
+}
+
 /** The words of `frequency` of `analytics/cpu/scheduled-report`. */
 typedef enum bigip_analytics_cpu_scheduled_report_frequency {
     BIGIP_ANALYTICS_CPU_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -328,6 +1600,120 @@ static inline bigip_analytics_cpu_scheduled_report_frequency
 bigip_analytics_cpu_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_cpu_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_cpu_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/device-traffic/report`. */
+typedef enum bigip_analytics_device_traffic_report_format {
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_device_traffic_report_format;
+
+static const char *const bigip_analytics_device_traffic_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_device_traffic_report_format_text(
+    bigip_analytics_device_traffic_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_device_traffic_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_device_traffic_report_format
+bigip_analytics_device_traffic_report_format_from(const char *text) {
+    return (bigip_analytics_device_traffic_report_format)bigip_model_word(
+        text, bigip_analytics_device_traffic_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/device-traffic/report`. */
+typedef enum bigip_analytics_device_traffic_report_measures {
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_AVG_CLIENT_CONCURRENT_CONNECTIONS, /**<
+                                                                                         `avg-client-concurrent-connections`
+                                                                                       */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_AVG_SERVER_CONCURRENT_CONNECTIONS, /**<
+                                                                                         `avg-server-concurrent-connections`
+                                                                                       */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_CLIENT_BITS_IN,     /**< `client-bits-in` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_CLIENT_BITS_OUT,    /**< `client-bits-out` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_CLIENT_CONNECTIONS, /**< `client-connections` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_CLIENT_PACKETS_IN,  /**< `client-packets-in` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_CLIENT_PACKETS_OUT, /**< `client-packets-out` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_MAX_CLIENT_CONCURRENT_CONNECTIONS, /**<
+                                                                                         `max-client-concurrent-connections`
+                                                                                       */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_MAX_SERVER_CONCURRENT_CONNECTIONS, /**<
+                                                                                         `max-server-concurrent-connections`
+                                                                                       */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_REQUESTS,           /**< `requests` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_SERVER_BITS_IN,     /**< `server-bits-in` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_SERVER_BITS_OUT,    /**< `server-bits-out` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_SERVER_CONNECTIONS, /**< `server-connections` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_SERVER_PACKETS_IN,  /**< `server-packets-in` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_SERVER_PACKETS_OUT, /**< `server-packets-out` */
+} bigip_analytics_device_traffic_report_measures;
+
+static const char *const bigip_analytics_device_traffic_report_measures_words[] = {
+    "avg-client-concurrent-connections",
+    "avg-server-concurrent-connections",
+    "client-bits-in",
+    "client-bits-out",
+    "client-connections",
+    "client-packets-in",
+    "client-packets-out",
+    "max-client-concurrent-connections",
+    "max-server-concurrent-connections",
+    "requests",
+    "server-bits-in",
+    "server-bits-out",
+    "server-connections",
+    "server-packets-in",
+    "server-packets-out"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_device_traffic_report_measures_text(
+    bigip_analytics_device_traffic_report_measures value) {
+    return (int)value > 0 && (int)value <= 15
+               ? bigip_analytics_device_traffic_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_device_traffic_report_measures
+bigip_analytics_device_traffic_report_measures_from(const char *text) {
+    return (bigip_analytics_device_traffic_report_measures)bigip_model_word(
+        text, bigip_analytics_device_traffic_report_measures_words, 15);
+}
+
+/** The words of `view-by` of `analytics/device-traffic/report`. */
+typedef enum bigip_analytics_device_traffic_report_view_by {
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_VIEW_BY_CPU_NUM, /**< `cpu-num` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_VIEW_BY_SLOT_ID, /**< `slot-id` */
+} bigip_analytics_device_traffic_report_view_by;
+
+static const char *const bigip_analytics_device_traffic_report_view_by_words[] = {"cpu-num",
+                                                                                  "slot-id"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_device_traffic_report_view_by_text(
+    bigip_analytics_device_traffic_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_device_traffic_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_device_traffic_report_view_by
+bigip_analytics_device_traffic_report_view_by_from(const char *text) {
+    return (bigip_analytics_device_traffic_report_view_by)bigip_model_word(
+        text, bigip_analytics_device_traffic_report_view_by_words, 2);
 }
 
 /** The words of `frequency` of `analytics/device-traffic/scheduled-report`. */
@@ -363,6 +1749,67 @@ bigip_analytics_device_traffic_scheduled_report_frequency_from(const char *text)
         text, bigip_analytics_device_traffic_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/disk-info/report`. */
+typedef enum bigip_analytics_disk_info_report_format {
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_disk_info_report_format;
+
+static const char *const bigip_analytics_disk_info_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DISK_INFO_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_disk_info_report_format_text(bigip_analytics_disk_info_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_disk_info_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DISK_INFO_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_disk_info_report_format
+bigip_analytics_disk_info_report_format_from(const char *text) {
+    return (bigip_analytics_disk_info_report_format)bigip_model_word(
+        text, bigip_analytics_disk_info_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/disk-info/report`. */
+typedef enum bigip_analytics_disk_info_report_measures {
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_TOTAL_IOS,            /**< `total-ios` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_READ_OPERATIONS,      /**< `read-operations` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_READ_MERGED,          /**< `read-merged` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_WRITE_OPERATIONS,     /**< `write-operations` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_WRITE_MERGED,         /**< `write-merged` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_READ_BYTES,           /**< `read-bytes` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_WRITE_BYTES,          /**< `write-bytes` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_MAX_READ_LATENCY,     /**< `max-read-latency` */
+    BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_AVERAGE_READ_LATENCY, /**< `average-read-latency` */
+} bigip_analytics_disk_info_report_measures;
+
+static const char *const bigip_analytics_disk_info_report_measures_words[] = {
+    "total-ios",  "read-operations", "read-merged",      "write-operations",    "write-merged",
+    "read-bytes", "write-bytes",     "max-read-latency", "average-read-latency"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_disk_info_report_measures_text(bigip_analytics_disk_info_report_measures value) {
+    return (int)value > 0 && (int)value <= 9
+               ? bigip_analytics_disk_info_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DISK_INFO_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_disk_info_report_measures
+bigip_analytics_disk_info_report_measures_from(const char *text) {
+    return (bigip_analytics_disk_info_report_measures)bigip_model_word(
+        text, bigip_analytics_disk_info_report_measures_words, 9);
+}
+
 /** The words of `frequency` of `analytics/disk-info/scheduled-report`. */
 typedef enum bigip_analytics_disk_info_scheduled_report_frequency {
     BIGIP_ANALYTICS_DISK_INFO_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -391,6 +1838,244 @@ static inline bigip_analytics_disk_info_scheduled_report_frequency
 bigip_analytics_disk_info_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_disk_info_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_disk_info_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/dns-cache-resolver/report`. */
+typedef enum bigip_analytics_dns_cache_resolver_report_format {
+    BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dns_cache_resolver_report_format;
+
+static const char *const bigip_analytics_dns_cache_resolver_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_FORMAT_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_dns_cache_resolver_report_format_text(
+    bigip_analytics_dns_cache_resolver_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dns_cache_resolver_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dns_cache_resolver_report_format
+bigip_analytics_dns_cache_resolver_report_format_from(const char *text) {
+    return (bigip_analytics_dns_cache_resolver_report_format)bigip_model_word(
+        text, bigip_analytics_dns_cache_resolver_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dns-cache-resolver/report`. */
+typedef enum bigip_analytics_dns_cache_resolver_report_measures {
+    BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_MEASURES_HIT_RATIO,   /**< `hit-ratio` */
+    BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_MEASURES_RPZ_REWRITE, /**< `rpz-rewrite` */
+} bigip_analytics_dns_cache_resolver_report_measures;
+
+static const char *const bigip_analytics_dns_cache_resolver_report_measures_words[] = {
+    "hit-ratio", "rpz-rewrite"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_dns_cache_resolver_report_measures_text(
+    bigip_analytics_dns_cache_resolver_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_dns_cache_resolver_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dns_cache_resolver_report_measures
+bigip_analytics_dns_cache_resolver_report_measures_from(const char *text) {
+    return (bigip_analytics_dns_cache_resolver_report_measures)bigip_model_word(
+        text, bigip_analytics_dns_cache_resolver_report_measures_words, 2);
+}
+
+/** The words of `format` of `analytics/dns-profile/report`. */
+typedef enum bigip_analytics_dns_profile_report_format {
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dns_profile_report_format;
+
+static const char *const bigip_analytics_dns_profile_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_PROFILE_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dns_profile_report_format_text(bigip_analytics_dns_profile_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dns_profile_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_PROFILE_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dns_profile_report_format
+bigip_analytics_dns_profile_report_format_from(const char *text) {
+    return (bigip_analytics_dns_profile_report_format)bigip_model_word(
+        text, bigip_analytics_dns_profile_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dns-profile/report`. */
+typedef enum bigip_analytics_dns_profile_report_measures {
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_A_REQS,     /**< `average-a-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_AAAA_REQS,  /**< `average-aaaa-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_ANY_REQS,   /**< `average-any-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_CNAME_REQS, /**< `average-cname-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_DNS64FAILS, /**< `average-dns64fails` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_DNS64REQS,  /**< `average-dns64reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_DNS64TRANS, /**< `average-dns64trans` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_DROPS,      /**< `average-drops` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_FAST_DNS_ALLOWED,   /**<
+                                                                               `average-fast-dns-allowed`
+                                                                             */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_FAST_DNS_DROPS,     /**<
+                                                                               `average-fast-dns-drops`
+                                                                             */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_FAST_DNS_QUERIES,   /**<
+                                                                               `average-fast-dns-queries`
+                                                                             */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_FAST_DNS_RESP_NE,   /**<
+                                                                               `average-fast-dns-resp-ne`
+                                                                             */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_FAST_DNS_RESP_NX,   /**<
+                                                                               `average-fast-dns-resp-nx`
+                                                                             */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_FAST_DNS_RESP_RF,   /**<
+                                                                               `average-fast-dns-resp-rf`
+                                                                             */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_FAST_DNS_RESP_TC,   /**<
+                                                                               `average-fast-dns-resp-tc`
+                                                                             */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_FAST_DNS_RESPONSES, /**<
+                                                                               `average-fast-dns-responses`
+                                                                             */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_HDR_AA,             /**< `average-hdr-aa` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_HDR_AD,             /**< `average-hdr-ad` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_HDR_RA,             /**< `average-hdr-ra` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_HDR_TC,             /**< `average-hdr-tc` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_HINTS,              /**< `average-hints` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_HIT_RATIO,    /**< `average-hit-ratio` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_HW_INSPECTED, /**< `average-hw-inspected` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_IMPROPERLY_FORMATTED, /**<
+                                                                                 `average-improperly-formatted`
+                                                                               */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_INVALID_AUTHORITY,    /**<
+                                                                                 `average-invalid-authority`
+                                                                               */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_MALFORMED,  /**< `average-malformed` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_MX_REQS,    /**< `average-mx-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_NAPTR_REQS, /**< `average-naptr-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_NS_REQS,    /**< `average-ns-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_OTHER_REQS, /**< `average-other-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_PTR_REQS,   /**< `average-ptr-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_QUERIES,    /**< `average-queries` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_R_NOERROR,  /**< `average-r-noerror` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_R_NXDOMAIN, /**< `average-r-nxdomain` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_R_REFUSED,  /**< `average-r-refused` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_R_SERVFAIL, /**< `average-r-servfail` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_REJECTS,    /**< `average-rejects` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_RESPONSES,  /**< `average-responses` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_SOA_REQS,   /**< `average-soa-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_SRV_REQS,   /**< `average-srv-reqs` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_SUCCESS_QUERIES, /**<
+                                                                            `average-success-queries`
+                                                                          */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_TODNS,           /**< `average-todns` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_AVERAGE_TXT_REQS,        /**< `average-txt-reqs` */
+} bigip_analytics_dns_profile_report_measures;
+
+static const char *const bigip_analytics_dns_profile_report_measures_words[] = {
+    "average-a-reqs",
+    "average-aaaa-reqs",
+    "average-any-reqs",
+    "average-cname-reqs",
+    "average-dns64fails",
+    "average-dns64reqs",
+    "average-dns64trans",
+    "average-drops",
+    "average-fast-dns-allowed",
+    "average-fast-dns-drops",
+    "average-fast-dns-queries",
+    "average-fast-dns-resp-ne",
+    "average-fast-dns-resp-nx",
+    "average-fast-dns-resp-rf",
+    "average-fast-dns-resp-tc",
+    "average-fast-dns-responses",
+    "average-hdr-aa",
+    "average-hdr-ad",
+    "average-hdr-ra",
+    "average-hdr-tc",
+    "average-hints",
+    "average-hit-ratio",
+    "average-hw-inspected",
+    "average-improperly-formatted",
+    "average-invalid-authority",
+    "average-malformed",
+    "average-mx-reqs",
+    "average-naptr-reqs",
+    "average-ns-reqs",
+    "average-other-reqs",
+    "average-ptr-reqs",
+    "average-queries",
+    "average-r-noerror",
+    "average-r-nxdomain",
+    "average-r-refused",
+    "average-r-servfail",
+    "average-rejects",
+    "average-responses",
+    "average-soa-reqs",
+    "average-srv-reqs",
+    "average-success-queries",
+    "average-todns",
+    "average-txt-reqs"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_dns_profile_report_measures_text(
+    bigip_analytics_dns_profile_report_measures value) {
+    return (int)value > 0 && (int)value <= 43
+               ? bigip_analytics_dns_profile_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_PROFILE_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dns_profile_report_measures
+bigip_analytics_dns_profile_report_measures_from(const char *text) {
+    return (bigip_analytics_dns_profile_report_measures)bigip_model_word(
+        text, bigip_analytics_dns_profile_report_measures_words, 43);
+}
+
+/** The words of `view-by` of `analytics/dns-profile/report`. */
+typedef enum bigip_analytics_dns_profile_report_view_by {
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_VIEW_BY_NAME, /**< `name` */
+    BIGIP_ANALYTICS_DNS_PROFILE_REPORT_VIEW_BY_VS_NAME, /**< `vs-name` */
+} bigip_analytics_dns_profile_report_view_by;
+
+static const char *const bigip_analytics_dns_profile_report_view_by_words[] = {"name", "vs-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_PROFILE_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dns_profile_report_view_by_text(bigip_analytics_dns_profile_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_dns_profile_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_PROFILE_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_dns_profile_report_view_by
+bigip_analytics_dns_profile_report_view_by_from(const char *text) {
+    return (bigip_analytics_dns_profile_report_view_by)bigip_model_word(
+        text, bigip_analytics_dns_profile_report_view_by_words, 2);
 }
 
 /** The words of `frequency` of `analytics/dns-protocol/scheduled-report`. */
@@ -423,6 +2108,165 @@ bigip_analytics_dns_protocol_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_dns_protocol_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/dns-rpz/report`. */
+typedef enum bigip_analytics_dns_rpz_report_format {
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dns_rpz_report_format;
+
+static const char *const bigip_analytics_dns_rpz_report_format_words[] = {"csv-aggregated",
+                                                                          "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_RPZ_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dns_rpz_report_format_text(bigip_analytics_dns_rpz_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dns_rpz_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_RPZ_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dns_rpz_report_format
+bigip_analytics_dns_rpz_report_format_from(const char *text) {
+    return (bigip_analytics_dns_rpz_report_format)bigip_model_word(
+        text, bigip_analytics_dns_rpz_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dns-rpz/report`. */
+typedef enum bigip_analytics_dns_rpz_report_measures {
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_MEASURES_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_MEASURES_QUERIES, /**< `queries` */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_MEASURES_RPZ_QUERIES, /**< `rpz-queries` */
+} bigip_analytics_dns_rpz_report_measures;
+
+static const char *const bigip_analytics_dns_rpz_report_measures_words[] = {"queries",
+                                                                            "rpz-queries"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_RPZ_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dns_rpz_report_measures_text(bigip_analytics_dns_rpz_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_dns_rpz_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_RPZ_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dns_rpz_report_measures
+bigip_analytics_dns_rpz_report_measures_from(const char *text) {
+    return (bigip_analytics_dns_rpz_report_measures)bigip_model_word(
+        text, bigip_analytics_dns_rpz_report_measures_words, 2);
+}
+
+/** The words of `format` of `analytics/dns/report`. */
+typedef enum bigip_analytics_dns_report_format {
+    BIGIP_ANALYTICS_DNS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DNS_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DNS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dns_report_format;
+
+static const char *const bigip_analytics_dns_report_format_words[] = {"csv-aggregated",
+                                                                      "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dns_report_format_text(bigip_analytics_dns_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dns_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dns_report_format
+bigip_analytics_dns_report_format_from(const char *text) {
+    return (bigip_analytics_dns_report_format)bigip_model_word(
+        text, bigip_analytics_dns_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dns/report`. */
+typedef enum bigip_analytics_dns_report_measures {
+    BIGIP_ANALYTICS_DNS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_REPORT_MEASURES_ATTACKS_COUNT,      /**< `attacks-count` */
+    BIGIP_ANALYTICS_DNS_REPORT_MEASURES_PACKETS,            /**< `packets` */
+    BIGIP_ANALYTICS_DNS_REPORT_MEASURES_PACKETS_PER_SECOND, /**< `packets-per-second` */
+} bigip_analytics_dns_report_measures;
+
+static const char *const bigip_analytics_dns_report_measures_words[] = {"attacks-count", "packets",
+                                                                        "packets-per-second"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dns_report_measures_text(bigip_analytics_dns_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dns_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dns_report_measures
+bigip_analytics_dns_report_measures_from(const char *text) {
+    return (bigip_analytics_dns_report_measures)bigip_model_word(
+        text, bigip_analytics_dns_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/dns/report`. */
+typedef enum bigip_analytics_dns_report_view_by {
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_ACTIVITY_TYPE,           /**< `activity-type` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_APPLICATION,             /**< `application` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_ATTACK_ID,               /**< `attack-id` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_CLIENT_IP,               /**< `client-ip` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_COUNTRY,                 /**< `country` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_COUNTRY_CODE,            /**< `country-code` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_DNS_TRANSACTION_OUTCOME, /**< `dns-transaction-outcome` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_DOS_PROFILE,             /**< `dos-profile` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_MITIGATION,              /**< `mitigation` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_QUERY_TYPE,              /**< `query-type` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_SUSPECTED_IP,            /**< `suspected-ip` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_TRIGGER,                 /**< `trigger` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_VECTOR,                  /**< `vector` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_VIRTUAL,                 /**< `virtual` */
+    BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_DOMAIN_NAME,             /**< `domain-name` */
+} bigip_analytics_dns_report_view_by;
+
+static const char *const bigip_analytics_dns_report_view_by_words[] = {"activity-type",
+                                                                       "application",
+                                                                       "attack-id",
+                                                                       "client-ip",
+                                                                       "country",
+                                                                       "country-code",
+                                                                       "dns-transaction-outcome",
+                                                                       "dos-profile",
+                                                                       "mitigation",
+                                                                       "query-type",
+                                                                       "suspected-ip",
+                                                                       "trigger",
+                                                                       "vector",
+                                                                       "virtual",
+                                                                       "domain-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dns_report_view_by_text(bigip_analytics_dns_report_view_by value) {
+    return (int)value > 0 && (int)value <= 15
+               ? bigip_analytics_dns_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_dns_report_view_by
+bigip_analytics_dns_report_view_by_from(const char *text) {
+    return (bigip_analytics_dns_report_view_by)bigip_model_word(
+        text, bigip_analytics_dns_report_view_by_words, 15);
+}
+
 /** The words of `frequency` of `analytics/dns/scheduled-report`. */
 typedef enum bigip_analytics_dns_scheduled_report_frequency {
     BIGIP_ANALYTICS_DNS_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -450,6 +2294,118 @@ static inline bigip_analytics_dns_scheduled_report_frequency
 bigip_analytics_dns_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_dns_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_dns_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/dos-l3/report`. */
+typedef enum bigip_analytics_dos_l3_report_format {
+    BIGIP_ANALYTICS_DOS_L3_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dos_l3_report_format;
+
+static const char *const bigip_analytics_dos_l3_report_format_words[] = {"csv-aggregated",
+                                                                         "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_L3_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dos_l3_report_format_text(bigip_analytics_dos_l3_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dos_l3_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_L3_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dos_l3_report_format
+bigip_analytics_dos_l3_report_format_from(const char *text) {
+    return (bigip_analytics_dos_l3_report_format)bigip_model_word(
+        text, bigip_analytics_dos_l3_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dos-l3/report`. */
+typedef enum bigip_analytics_dos_l3_report_measures {
+    BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_ALLOWED_REQUESTS,            /**< `allowed-requests` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_ALLOWED_REQUESTS_PER_SECOND, /**<
+                                                                           `allowed-requests-per-second`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_ATTACKS_COUNT,               /**< `attacks-count` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_DROPPED_REQUESTS,            /**< `dropped-requests` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_DROPPED_REQUESTS_PER_SECOND, /**<
+                                                                           `dropped-requests-per-second`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_TOTAL_REQUESTS,              /**< `total-requests` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_TOTAL_REQUESTS_PER_SECOND,   /**<
+                                                                           `total-requests-per-second`
+                                                                         */
+} bigip_analytics_dos_l3_report_measures;
+
+static const char *const bigip_analytics_dos_l3_report_measures_words[] = {
+    "allowed-requests",         "allowed-requests-per-second", "attacks-count",
+    "dropped-requests",         "dropped-requests-per-second", "total-requests",
+    "total-requests-per-second"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dos_l3_report_measures_text(bigip_analytics_dos_l3_report_measures value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_analytics_dos_l3_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_L3_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dos_l3_report_measures
+bigip_analytics_dos_l3_report_measures_from(const char *text) {
+    return (bigip_analytics_dos_l3_report_measures)bigip_model_word(
+        text, bigip_analytics_dos_l3_report_measures_words, 7);
+}
+
+/** The words of `view-by` of `analytics/dos-l3/report`. */
+typedef enum bigip_analytics_dos_l3_report_view_by {
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_ACTION, /**< `action` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_ACTIVITY_TYPE,     /**< `activity-type` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_APPLICATION,       /**< `application` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_ATTACK_ID,         /**< `attack-id` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_CATEGORY,          /**< `category` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_CLIENT_IP,         /**< `client-ip` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_COUNTRY,           /**< `country` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_COUNTRY_CODE,      /**< `country-code` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_DEST_COUNTRY,      /**< `dest-country` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_DEST_COUNTRY_CODE, /**< `dest-country-code` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_DOS_PROFILE,       /**< `dos-profile` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_MITIGATION,        /**< `mitigation` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_SERVER_IP,         /**< `server-ip` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_SUSPECTED_IP,      /**< `suspected-ip` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_TRIGGER,           /**< `trigger` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_VECTOR,            /**< `vector` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_VIRTUAL,           /**< `virtual` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_VLAN,              /**< `vlan` */
+    BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_VLAN_GROUP,        /**< `vlan-group` */
+} bigip_analytics_dos_l3_report_view_by;
+
+static const char *const bigip_analytics_dos_l3_report_view_by_words[] = {
+    "action",      "activity-type", "application",  "attack-id",    "category",
+    "client-ip",   "country",       "country-code", "dest-country", "dest-country-code",
+    "dos-profile", "mitigation",    "server-ip",    "suspected-ip", "trigger",
+    "vector",      "virtual",       "vlan",         "vlan-group"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dos_l3_report_view_by_text(bigip_analytics_dos_l3_report_view_by value) {
+    return (int)value > 0 && (int)value <= 19
+               ? bigip_analytics_dos_l3_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_L3_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_dos_l3_report_view_by
+bigip_analytics_dos_l3_report_view_by_from(const char *text) {
+    return (bigip_analytics_dos_l3_report_view_by)bigip_model_word(
+        text, bigip_analytics_dos_l3_report_view_by_words, 19);
 }
 
 /** The words of `frequency` of `analytics/dos-l3/scheduled-report`. */
@@ -482,6 +2438,739 @@ bigip_analytics_dos_l3_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_dos_l3_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/dos-l7/report`. */
+typedef enum bigip_analytics_dos_l7_report_format {
+    BIGIP_ANALYTICS_DOS_L7_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dos_l7_report_format;
+
+static const char *const bigip_analytics_dos_l7_report_format_words[] = {"csv-aggregated",
+                                                                         "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_L7_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dos_l7_report_format_text(bigip_analytics_dos_l7_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dos_l7_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_L7_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dos_l7_report_format
+bigip_analytics_dos_l7_report_format_from(const char *text) {
+    return (bigip_analytics_dos_l7_report_format)bigip_model_word(
+        text, bigip_analytics_dos_l7_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dos-l7/report`. */
+typedef enum bigip_analytics_dos_l7_report_measures {
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_CONCURRENT_SESSIONS, /**<
+                                                                           `average-concurrent-sessions`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_NEW_SESSIONS,   /**< `average-new-sessions` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_PAGE_LOAD_TIME, /**< `average-page-load-time` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_REQUEST_THROUGHPUT,  /**<
+                                                                           `average-request-throughput`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_RESPONSE_THROUGHPUT, /**<
+                                                                           `average-response-throughput`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_SERVER_LATENCY, /**< `average-server-latency` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_TPS,            /**< `average-tps` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_CLIENT_SIDE_SAMPLED_TRANSACTIONS, /**<
+                                                                                `client-side-sampled-transactions`
+                                                                              */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_PAGE_LOAD_TIME,      /**< `max-page-load-time` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_REQUEST_THROUGHPUT,  /**< `max-request-throughput` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_RESPONSE_THROUGHPUT, /**< `max-response-throughput`
+                                                                     */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_SERVER_LATENCY,      /**< `max-server-latency` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_TPS,                 /**< `max-tps` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_TRANSACTIONS,            /**< `transactions` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MIN_SERVER_LATENCY,      /**< `min-server-latency` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_REQUEST_SIZE,    /**< `average-request-size` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_RESPONSE_SIZE,   /**< `average-response-size` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_APPLICATION_RESPONSE_TIME, /**<
+                                                                                 `average-application-response-time`
+                                                                               */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MIN_APPLICATION_RESPONSE_TIME,     /**<
+                                                                                 `min-application-response-time`
+                                                                               */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_APPLICATION_RESPONSE_TIME,     /**<
+                                                                                 `max-application-response-time`
+                                                                               */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_CLIENT_TTFB, /**< `average-client-ttfb` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MIN_CLIENT_TTFB,     /**< `min-client-ttfb` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_CLIENT_TTFB,     /**< `max-client-ttfb` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_CLIENTSIDE_NETWORK_LATENCY, /**<
+                                                                                  `average-clientside-network-latency`
+                                                                                */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MIN_CLIENTSIDE_NETWORK_LATENCY,     /**<
+                                                                                  `min-clientside-network-latency`
+                                                                                */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_CLIENTSIDE_NETWORK_LATENCY,     /**<
+                                                                                  `max-clientside-network-latency`
+                                                                                */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_SERVERSIDE_NETWORK_LATENCY, /**<
+                                                                                  `average-serverside-network-latency`
+                                                                                */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MIN_SERVERSIDE_NETWORK_LATENCY,     /**<
+                                                                                  `min-serverside-network-latency`
+                                                                                */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_SERVERSIDE_NETWORK_LATENCY,     /**<
+                                                                                  `max-serverside-network-latency`
+                                                                                */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_REQUEST_DURATION, /**< `average-request-duration`
+                                                                      */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MIN_REQUEST_DURATION,     /**< `min-request-duration` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_REQUEST_DURATION,     /**< `max-request-duration` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_RESPONSE_DURATION, /**<
+                                                                         `average-response-duration`
+                                                                       */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MIN_RESPONSE_DURATION,  /**< `min-response-duration` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MAX_RESPONSE_DURATION,  /**< `max-response-duration` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_ATTACKS_COUNT,          /**< `attacks-count` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_VALID,                  /**< `valid` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_VALID_TPS,      /**< `average-valid-tps` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_MITIGATED,              /**< `mitigated` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_MITIGATED_TPS,  /**< `average-mitigated-tps` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_BLOCKED,                /**< `blocked` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_BLOCKED_TPS,    /**< `average-blocked-tps` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_INCOMPLETE,             /**< `incomplete` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_AVERAGE_INCOMPLETE_TPS, /**< `average-incomplete-tps` */
+} bigip_analytics_dos_l7_report_measures;
+
+static const char *const bigip_analytics_dos_l7_report_measures_words[] = {
+    "average-concurrent-sessions",
+    "average-new-sessions",
+    "average-page-load-time",
+    "average-request-throughput",
+    "average-response-throughput",
+    "average-server-latency",
+    "average-tps",
+    "client-side-sampled-transactions",
+    "max-page-load-time",
+    "max-request-throughput",
+    "max-response-throughput",
+    "max-server-latency",
+    "max-tps",
+    "transactions",
+    "min-server-latency",
+    "average-request-size",
+    "average-response-size",
+    "average-application-response-time",
+    "min-application-response-time",
+    "max-application-response-time",
+    "average-client-ttfb",
+    "min-client-ttfb",
+    "max-client-ttfb",
+    "average-clientside-network-latency",
+    "min-clientside-network-latency",
+    "max-clientside-network-latency",
+    "average-serverside-network-latency",
+    "min-serverside-network-latency",
+    "max-serverside-network-latency",
+    "average-request-duration",
+    "min-request-duration",
+    "max-request-duration",
+    "average-response-duration",
+    "min-response-duration",
+    "max-response-duration",
+    "attacks-count",
+    "valid",
+    "average-valid-tps",
+    "mitigated",
+    "average-mitigated-tps",
+    "blocked",
+    "average-blocked-tps",
+    "incomplete",
+    "average-incomplete-tps"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dos_l7_report_measures_text(bigip_analytics_dos_l7_report_measures value) {
+    return (int)value > 0 && (int)value <= 44
+               ? bigip_analytics_dos_l7_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_L7_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dos_l7_report_measures
+bigip_analytics_dos_l7_report_measures_from(const char *text) {
+    return (bigip_analytics_dos_l7_report_measures)bigip_model_word(
+        text, bigip_analytics_dos_l7_report_measures_words, 44);
+}
+
+/** The words of `view-by` of `analytics/dos-l7/report`. */
+typedef enum bigip_analytics_dos_l7_report_view_by {
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_ACTIVITY_TYPE,            /**< `activity-type` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_APPLICATION,              /**< `application` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_ATTACK_ID,                /**< `attack-id` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_BEHAVIORAL_SIGNATURE,     /**< `behavioral-signature` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_BROWSER,                  /**< `browser` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_CLIENT_IP,                /**< `client-ip` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_CLIENT_SUBNET,            /**< `client-subnet` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_COUNTRY,                  /**< `country` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_COUNTRY_CODE,             /**< `country-code` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_DEVICE_ID,                /**< `device-id` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_DOS_PROFILE,              /**< `dos-profile` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_HTTP_METHOD,              /**< `http-method` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_HTTP_TRANSACTION_OUTCOME, /**< `http-transaction-outcome`
+                                                                     */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_MITIGATION,               /**< `mitigation` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_OS,                       /**< `os` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_POOL_MEMBER,              /**< `pool-member` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_RESPONSE_CODE,            /**< `response-code` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_SUSPECTED_IP,             /**< `suspected-ip` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_TRIGGER,                  /**< `trigger` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_URL,                      /**< `url` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_USER_AGENT,               /**< `user-agent` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_VECTOR,                   /**< `vector` */
+    BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_VIRTUAL,                  /**< `virtual` */
+} bigip_analytics_dos_l7_report_view_by;
+
+static const char *const bigip_analytics_dos_l7_report_view_by_words[] = {
+    "activity-type",
+    "application",
+    "attack-id",
+    "behavioral-signature",
+    "browser",
+    "client-ip",
+    "client-subnet",
+    "country",
+    "country-code",
+    "device-id",
+    "dos-profile",
+    "http-method",
+    "http-transaction-outcome",
+    "mitigation",
+    "os",
+    "pool-member",
+    "response-code",
+    "suspected-ip",
+    "trigger",
+    "url",
+    "user-agent",
+    "vector",
+    "virtual"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dos_l7_report_view_by_text(bigip_analytics_dos_l7_report_view_by value) {
+    return (int)value > 0 && (int)value <= 23
+               ? bigip_analytics_dos_l7_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_L7_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_dos_l7_report_view_by
+bigip_analytics_dos_l7_report_view_by_from(const char *text) {
+    return (bigip_analytics_dos_l7_report_view_by)bigip_model_word(
+        text, bigip_analytics_dos_l7_report_view_by_words, 23);
+}
+
+/** The words of `format` of `analytics/dos-vis-attacks/report`. */
+typedef enum bigip_analytics_dos_vis_attacks_report_format {
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dos_vis_attacks_report_format;
+
+static const char *const bigip_analytics_dos_vis_attacks_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_dos_vis_attacks_report_format_text(
+    bigip_analytics_dos_vis_attacks_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dos_vis_attacks_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dos_vis_attacks_report_format
+bigip_analytics_dos_vis_attacks_report_format_from(const char *text) {
+    return (bigip_analytics_dos_vis_attacks_report_format)bigip_model_word(
+        text, bigip_analytics_dos_vis_attacks_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dos-vis-attacks/report`. */
+typedef enum bigip_analytics_dos_vis_attacks_report_measures {
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_MEASURES_EVENT_START,    /**< `event-start` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_MEASURES_EVENT_END,      /**< `event-end` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_MEASURES_TOTAL_BLOCKED,  /**< `total-blocked` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_MEASURES_CONCURRENT_IPS, /**< `concurrent-ips` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_MEASURES_SEVERITY,       /**< `severity` */
+} bigip_analytics_dos_vis_attacks_report_measures;
+
+static const char *const bigip_analytics_dos_vis_attacks_report_measures_words[] = {
+    "event-start", "event-end", "total-blocked", "concurrent-ips", "severity"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_MEASURES_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_dos_vis_attacks_report_measures_text(
+    bigip_analytics_dos_vis_attacks_report_measures value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_dos_vis_attacks_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dos_vis_attacks_report_measures
+bigip_analytics_dos_vis_attacks_report_measures_from(const char *text) {
+    return (bigip_analytics_dos_vis_attacks_report_measures)bigip_model_word(
+        text, bigip_analytics_dos_vis_attacks_report_measures_words, 5);
+}
+
+/** The words of `view-by` of `analytics/dos-vis-attacks/report`. */
+typedef enum bigip_analytics_dos_vis_attacks_report_view_by {
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_ATTACK_ID,   /**< `attack-id` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_EVENT_IDX,   /**< `event-idx` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_PROTOCOL,    /**< `protocol` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_VIRTUAL,     /**< `virtual` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_DOS_PROFILE, /**< `dos-profile` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_TRIGGER,     /**< `trigger` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_VECTOR,      /**< `vector` */
+    BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_MITIGATION,  /**< `mitigation` */
+} bigip_analytics_dos_vis_attacks_report_view_by;
+
+static const char *const bigip_analytics_dos_vis_attacks_report_view_by_words[] = {
+    "attack-id",   "event-idx", "protocol", "virtual",
+    "dos-profile", "trigger",   "vector",   "mitigation"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_dos_vis_attacks_report_view_by_text(
+    bigip_analytics_dos_vis_attacks_report_view_by value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_analytics_dos_vis_attacks_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_dos_vis_attacks_report_view_by
+bigip_analytics_dos_vis_attacks_report_view_by_from(const char *text) {
+    return (bigip_analytics_dos_vis_attacks_report_view_by)bigip_model_word(
+        text, bigip_analytics_dos_vis_attacks_report_view_by_words, 8);
+}
+
+/** The words of `format` of `analytics/dos-vis-common/report`. */
+typedef enum bigip_analytics_dos_vis_common_report_format {
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dos_vis_common_report_format;
+
+static const char *const bigip_analytics_dos_vis_common_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_dos_vis_common_report_format_text(
+    bigip_analytics_dos_vis_common_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dos_vis_common_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dos_vis_common_report_format
+bigip_analytics_dos_vis_common_report_format_from(const char *text) {
+    return (bigip_analytics_dos_vis_common_report_format)bigip_model_word(
+        text, bigip_analytics_dos_vis_common_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dos-vis-common/report`. */
+typedef enum bigip_analytics_dos_vis_common_report_measures {
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_ATTACKS_COUNT,     /**< `attacks-count` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_AVERAGE_TPS,       /**< `average-tps` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_DNS_HITS_COUNT,    /**< `dns-hits-count` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_HTTP_TRANSACTIONS, /**< `http-transactions` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_NETWORK_ALLOWED_REQUESTS,            /**<
+                                                                                           `network-allowed-requests`
+                                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_NETWORK_ALLOWED_REQUESTS_PER_SECOND, /**<
+                                                                                           `network-allowed-requests-per-second`
+                                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_NETWORK_DROPPED_REQUESTS,            /**<
+                                                                                           `network-dropped-requests`
+                                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_NETWORK_DROPPED_REQUESTS_PER_SECOND, /**<
+                                                                                           `network-dropped-requests-per-second`
+                                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_NETWORK_TOTAL_REQUESTS,              /**<
+                                                                                           `network-total-requests`
+                                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_NETWORK_TOTAL_REQUESTS_PER_SECOND,   /**<
+                                                                                           `network-total-requests-per-second`
+                                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_PACKETS_PER_SECOND, /**< `packets-per-second` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_SIP_HITS_COUNT,     /**< `sip-hits-count` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_SIP_REQUESTS_PER_SEC, /**< `sip-requests-per-sec`
+                                                                          */
+} bigip_analytics_dos_vis_common_report_measures;
+
+static const char *const bigip_analytics_dos_vis_common_report_measures_words[] = {
+    "attacks-count",
+    "average-tps",
+    "dns-hits-count",
+    "http-transactions",
+    "network-allowed-requests",
+    "network-allowed-requests-per-second",
+    "network-dropped-requests",
+    "network-dropped-requests-per-second",
+    "network-total-requests",
+    "network-total-requests-per-second",
+    "packets-per-second",
+    "sip-hits-count",
+    "sip-requests-per-sec"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_dos_vis_common_report_measures_text(
+    bigip_analytics_dos_vis_common_report_measures value) {
+    return (int)value > 0 && (int)value <= 13
+               ? bigip_analytics_dos_vis_common_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dos_vis_common_report_measures
+bigip_analytics_dos_vis_common_report_measures_from(const char *text) {
+    return (bigip_analytics_dos_vis_common_report_measures)bigip_model_word(
+        text, bigip_analytics_dos_vis_common_report_measures_words, 13);
+}
+
+/** The words of `view-by` of `analytics/dos-vis-common/report`. */
+typedef enum bigip_analytics_dos_vis_common_report_view_by {
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_ACTIVITY_TYPE, /**< `activity-type` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_APPLICATION,   /**< `application` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_ATTACK_ID,     /**< `attack-id` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_CLIENT_IP,     /**< `client-ip` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_COUNTRY,       /**< `country` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_COUNTRY_CODE,  /**< `country-code` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_DOS_PROFILE,   /**< `dos-profile` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_MITIGATION,    /**< `mitigation` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_PROTOCOL,      /**< `protocol` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_SUSPECTED_IP,  /**< `suspected-ip` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_TRIGGER,       /**< `trigger` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_VECTOR,        /**< `vector` */
+    BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_VIRTUAL,       /**< `virtual` */
+} bigip_analytics_dos_vis_common_report_view_by;
+
+static const char *const bigip_analytics_dos_vis_common_report_view_by_words[] = {
+    "activity-type", "application", "attack-id",  "client-ip", "country",
+    "country-code",  "dos-profile", "mitigation", "protocol",  "suspected-ip",
+    "trigger",       "vector",      "virtual"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_dos_vis_common_report_view_by_text(
+    bigip_analytics_dos_vis_common_report_view_by value) {
+    return (int)value > 0 && (int)value <= 13
+               ? bigip_analytics_dos_vis_common_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_dos_vis_common_report_view_by
+bigip_analytics_dos_vis_common_report_view_by_from(const char *text) {
+    return (bigip_analytics_dos_vis_common_report_view_by)bigip_model_word(
+        text, bigip_analytics_dos_vis_common_report_view_by_words, 13);
+}
+
+/** The words of `format` of `analytics/dos-vis-vips/report`. */
+typedef enum bigip_analytics_dos_vis_vips_report_format {
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_dos_vis_vips_report_format;
+
+static const char *const bigip_analytics_dos_vis_vips_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dos_vis_vips_report_format_text(bigip_analytics_dos_vis_vips_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_dos_vis_vips_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_dos_vis_vips_report_format
+bigip_analytics_dos_vis_vips_report_format_from(const char *text) {
+    return (bigip_analytics_dos_vis_vips_report_format)bigip_model_word(
+        text, bigip_analytics_dos_vis_vips_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/dos-vis-vips/report`. */
+typedef enum bigip_analytics_dos_vis_vips_report_measures {
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_ABANDONED_CONNS, /**< `avg-abandoned-conns` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_CLIENT_IN_PPS,   /**< `avg-client-in-pps` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_CLIENT_IN_THROUGHPUT, /**<
+                                                                              `avg-client-in-throughput`
+                                                                            */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_CLIENT_OUT_PPS, /**< `avg-client-out-pps` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_CLIENT_OUT_THROUGHPUT,        /**<
+                                                                                      `avg-client-out-throughput`
+                                                                                    */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_CLIENT_SIDE_CONCURRENT_CONNS, /**<
+                                                                                      `avg-client-side-concurrent-conns`
+                                                                                    */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_EXPIRED_CONNS,    /**< `avg-expired-conns` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_FAILED_CONNS,     /**< `avg-failed-conns` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_NEW_CLIENT_CONNS, /**< `avg-new-client-conns`
+                                                                        */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_NEW_SERVER_CONNS, /**< `avg-new-server-conns`
+                                                                        */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_SERVER_IN_PPS,    /**< `avg-server-in-pps` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_SERVER_IN_THROUGHPUT, /**<
+                                                                              `avg-server-in-throughput`
+                                                                            */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_SERVER_LATENCY, /**< `avg-server-latency` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_SERVER_LATENCY_HEALTH, /**<
+                                                                               `avg-server-latency-health`
+                                                                             */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_SERVER_OUT_PPS, /**< `avg-server-out-pps` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_SERVER_OUT_THROUGHPUT,        /**<
+                                                                                      `avg-server-out-throughput`
+                                                                                    */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_SERVER_SIDE_CONCURRENT_CONNS, /**<
+                                                                                      `avg-server-side-concurrent-conns`
+                                                                                    */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_AVG_THROUGHPUT_HEALTH, /**< `avg-throughput-health`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_CONCURRENT_ATTACKING_IPS, /**<
+                                                                              `concurrent-attacking-ips`
+                                                                            */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_CONCURRENT_BLOCKED_IPS,   /**<
+                                                                              `concurrent-blocked-ips`
+                                                                            */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_CONCURRENT_CONNS_HEALTH,  /**<
+                                                                              `concurrent-conns-health`
+                                                                            */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_CONCURRENT_IPS,           /**< `concurrent-ips` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_MAX_CONCURRENT_ATTACKS,   /**<
+                                                                              `max-concurrent-attacks`
+                                                                            */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_MAX_CONCURRENT_ATTACKS_OVERTIME,     /**<
+                                                                                         `max-concurrent-attacks-overtime`
+                                                                                       */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_MAX_CONCURRENT_CLIENT_CONNS,         /**<
+                                                                                         `max-concurrent-client-conns`
+                                                                                       */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_MAX_CONCURRENT_SERVER_CONNS,         /**<
+                                                                                         `max-concurrent-server-conns`
+                                                                                       */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_SPECIAL_CONCURRENT_IPS_FOR_ALL_VIPS, /**<
+                                                                                         `special-concurrent-ips-for-all-vips`
+                                                                                       */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_ABANDONED_CONNS, /**< `total-abandoned-conns`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_CLIENT_IN_BYTES, /**< `total-client-in-bytes`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_CLIENT_OUT_BYTES, /**<
+                                                                            `total-client-out-bytes`
+                                                                          */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_EXPIRED_CONNS, /**< `total-expired-conns` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_FAILED_CONNS,  /**< `total-failed-conns` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_HEALTH,        /**< `total-health` */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_NEW_CLIENT_CONNS, /**<
+                                                                            `total-new-client-conns`
+                                                                          */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_NEW_SERVER_CONNS, /**<
+                                                                            `total-new-server-conns`
+                                                                          */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_SERVER_IN_BYTES, /**< `total-server-in-bytes`
+                                                                         */
+    BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_TOTAL_SERVER_OUT_BYTES, /**<
+                                                                            `total-server-out-bytes`
+                                                                          */
+} bigip_analytics_dos_vis_vips_report_measures;
+
+static const char *const bigip_analytics_dos_vis_vips_report_measures_words[] = {
+    "avg-abandoned-conns",
+    "avg-client-in-pps",
+    "avg-client-in-throughput",
+    "avg-client-out-pps",
+    "avg-client-out-throughput",
+    "avg-client-side-concurrent-conns",
+    "avg-expired-conns",
+    "avg-failed-conns",
+    "avg-new-client-conns",
+    "avg-new-server-conns",
+    "avg-server-in-pps",
+    "avg-server-in-throughput",
+    "avg-server-latency",
+    "avg-server-latency-health",
+    "avg-server-out-pps",
+    "avg-server-out-throughput",
+    "avg-server-side-concurrent-conns",
+    "avg-throughput-health",
+    "concurrent-attacking-ips",
+    "concurrent-blocked-ips",
+    "concurrent-conns-health",
+    "concurrent-ips",
+    "max-concurrent-attacks",
+    "max-concurrent-attacks-overtime",
+    "max-concurrent-client-conns",
+    "max-concurrent-server-conns",
+    "special-concurrent-ips-for-all-vips",
+    "total-abandoned-conns",
+    "total-client-in-bytes",
+    "total-client-out-bytes",
+    "total-expired-conns",
+    "total-failed-conns",
+    "total-health",
+    "total-new-client-conns",
+    "total-new-server-conns",
+    "total-server-in-bytes",
+    "total-server-out-bytes"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_dos_vis_vips_report_measures_text(
+    bigip_analytics_dos_vis_vips_report_measures value) {
+    return (int)value > 0 && (int)value <= 37
+               ? bigip_analytics_dos_vis_vips_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_dos_vis_vips_report_measures
+bigip_analytics_dos_vis_vips_report_measures_from(const char *text) {
+    return (bigip_analytics_dos_vis_vips_report_measures)bigip_model_word(
+        text, bigip_analytics_dos_vis_vips_report_measures_words, 37);
+}
+
+/** The words of `format` of `analytics/fw-nat/report`. */
+typedef enum bigip_analytics_fw_nat_report_format {
+    BIGIP_ANALYTICS_FW_NAT_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_fw_nat_report_format;
+
+static const char *const bigip_analytics_fw_nat_report_format_words[] = {"csv-aggregated",
+                                                                         "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_FW_NAT_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_fw_nat_report_format_text(bigip_analytics_fw_nat_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_fw_nat_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_FW_NAT_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_fw_nat_report_format
+bigip_analytics_fw_nat_report_format_from(const char *text) {
+    return (bigip_analytics_fw_nat_report_format)bigip_model_word(
+        text, bigip_analytics_fw_nat_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/fw-nat/report`. */
+typedef enum bigip_analytics_fw_nat_report_measures {
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_SOURCE_TRANSLATION_REQUESTS,              /**<
+                                                                                            `avg-source-translation-requests`
+                                                                                          */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_SOURCE_TRANSLATION_REQUEST_FAILURES,      /**<
+                                                                                            `avg-source-translation-request-failures`
+                                                                                          */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_DESTINATION_TRANSLATION_REQUESTS,         /**<
+                                                                                            `avg-destination-translation-requests`
+                                                                                          */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_DESTINATION_TRANSLATION_REQUEST_FAILURES, /**<
+                                                                                            `avg-destination-translation-request-failures`
+                                                                                          */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_ACTIVE_TRANSLATIONS, /**< `avg-active-translations`
+                                                                     */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_BACKUP_POOL_TRANSLATIONS, /**<
+                                                                            `avg-backup-pool-translations`
+                                                                          */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_LOG_ATTEMPTS,             /**< `avg-log-attempts` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_LOG_FAILURES,             /**< `avg-log-failures` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_ACTIVE_PORT_BLOCKS, /**< `avg-active-port-blocks` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_PORT_BLOCK_ALLOCATIONS,       /**<
+                                                                                `avg-port-block-allocations`
+                                                                              */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_PORT_BLOCK_DEALLOCATIONS,     /**<
+                                                                                `avg-port-block-deallocations`
+                                                                              */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_ZOMBIE_PORT_BLOCKS_CREATED,   /**<
+                                                                                `avg-zombie-port-blocks-created`
+                                                                              */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_ZOMBIE_PORT_BLOCKS_DELETED,   /**<
+                                                                                `avg-zombie-port-blocks-deleted`
+                                                                              */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_ACTIVE_CLIENTS_REACHED_LIMIT, /**<
+                                                                                `avg-active-clients-reached-limit`
+                                                                              */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_CLIENTS_REACHED_LIMIT,        /**<
+                                                                                `avg-clients-reached-limit`
+                                                                              */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_PCP_REQUEST,  /**< `avg-pcp-request` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_PCP_RESPONSE, /**< `avg-pcp-response` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_AVG_PCP_ERROR,    /**< `avg-pcp-error` */
+} bigip_analytics_fw_nat_report_measures;
+
+static const char *const bigip_analytics_fw_nat_report_measures_words[] = {
+    "avg-source-translation-requests",
+    "avg-source-translation-request-failures",
+    "avg-destination-translation-requests",
+    "avg-destination-translation-request-failures",
+    "avg-active-translations",
+    "avg-backup-pool-translations",
+    "avg-log-attempts",
+    "avg-log-failures",
+    "avg-active-port-blocks",
+    "avg-port-block-allocations",
+    "avg-port-block-deallocations",
+    "avg-zombie-port-blocks-created",
+    "avg-zombie-port-blocks-deleted",
+    "avg-active-clients-reached-limit",
+    "avg-clients-reached-limit",
+    "avg-pcp-request",
+    "avg-pcp-response",
+    "avg-pcp-error"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_fw_nat_report_measures_text(bigip_analytics_fw_nat_report_measures value) {
+    return (int)value > 0 && (int)value <= 18
+               ? bigip_analytics_fw_nat_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_FW_NAT_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_fw_nat_report_measures
+bigip_analytics_fw_nat_report_measures_from(const char *text) {
+    return (bigip_analytics_fw_nat_report_measures)bigip_model_word(
+        text, bigip_analytics_fw_nat_report_measures_words, 18);
+}
+
 /** The words of `frequency` of `analytics/fw-nat/scheduled-report`. */
 typedef enum bigip_analytics_fw_nat_scheduled_report_frequency {
     BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -512,6 +3201,301 @@ bigip_analytics_fw_nat_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_fw_nat_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/gtm-wideip/report`. */
+typedef enum bigip_analytics_gtm_wideip_report_format {
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_gtm_wideip_report_format;
+
+static const char *const bigip_analytics_gtm_wideip_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_gtm_wideip_report_format_text(bigip_analytics_gtm_wideip_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_gtm_wideip_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_gtm_wideip_report_format
+bigip_analytics_gtm_wideip_report_format_from(const char *text) {
+    return (bigip_analytics_gtm_wideip_report_format)bigip_model_word(
+        text, bigip_analytics_gtm_wideip_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/gtm-wideip/report`. */
+typedef enum bigip_analytics_gtm_wideip_report_measures {
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_ALTERNATE,         /**< `alternate` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_CNAME_RESOLUTIONS, /**< `cname-resolutions` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_DROPPED,           /**< `dropped` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_FALLBACK,          /**< `fallback` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_PREFERRED,         /**< `preferred` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_REQUESTS,          /**< `requests` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_RESOLUTIONS,       /**< `resolutions` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_RETURN_FROM_DNS,   /**< `return-from-dns` */
+    BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_RETURN_TO_DNS,     /**< `return-to-dns` */
+} bigip_analytics_gtm_wideip_report_measures;
+
+static const char *const bigip_analytics_gtm_wideip_report_measures_words[] = {
+    "alternate", "cname-resolutions", "dropped",         "fallback",     "preferred",
+    "requests",  "resolutions",       "return-from-dns", "return-to-dns"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_gtm_wideip_report_measures_text(bigip_analytics_gtm_wideip_report_measures value) {
+    return (int)value > 0 && (int)value <= 9
+               ? bigip_analytics_gtm_wideip_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_gtm_wideip_report_measures
+bigip_analytics_gtm_wideip_report_measures_from(const char *text) {
+    return (bigip_analytics_gtm_wideip_report_measures)bigip_model_word(
+        text, bigip_analytics_gtm_wideip_report_measures_words, 9);
+}
+
+/** The words of `format` of `analytics/http/report`. */
+typedef enum bigip_analytics_http_report_format {
+    BIGIP_ANALYTICS_HTTP_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_HTTP_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_HTTP_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_HTTP_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_http_report_format;
+
+static const char *const bigip_analytics_http_report_format_words[] = {"csv-aggregated",
+                                                                       "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_HTTP_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_http_report_format_text(bigip_analytics_http_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_http_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_HTTP_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_http_report_format
+bigip_analytics_http_report_format_from(const char *text) {
+    return (bigip_analytics_http_report_format)bigip_model_word(
+        text, bigip_analytics_http_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/http/report`. */
+typedef enum bigip_analytics_http_report_measures {
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_CONCURRENT_SESSIONS, /**<
+                                                                         `average-concurrent-sessions`
+                                                                       */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_NEW_SESSIONS,        /**< `average-new-sessions` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_PAGE_LOAD_TIME, /**< `average-page-load-time` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_REQUEST_THROUGHPUT,  /**<
+                                                                         `average-request-throughput`
+                                                                       */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_RESPONSE_THROUGHPUT, /**<
+                                                                         `average-response-throughput`
+                                                                       */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_SERVER_LATENCY, /**< `average-server-latency` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_TPS,            /**< `average-tps` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_CLIENT_SIDE_SAMPLED_TRANSACTIONS, /**<
+                                                                              `client-side-sampled-transactions`
+                                                                            */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_PAGE_LOAD_TIME,      /**< `max-page-load-time` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_REQUEST_THROUGHPUT,  /**< `max-request-throughput` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_RESPONSE_THROUGHPUT, /**< `max-response-throughput` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_SERVER_LATENCY,      /**< `max-server-latency` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_TPS,                 /**< `max-tps` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_TRANSACTIONS,            /**< `transactions` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MIN_SERVER_LATENCY,      /**< `min-server-latency` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_REQUEST_SIZE,    /**< `average-request-size` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_RESPONSE_SIZE,   /**< `average-response-size` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_APPLICATION_RESPONSE_TIME, /**<
+                                                                               `average-application-response-time`
+                                                                             */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MIN_APPLICATION_RESPONSE_TIME,     /**<
+                                                                               `min-application-response-time`
+                                                                             */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_APPLICATION_RESPONSE_TIME,     /**<
+                                                                               `max-application-response-time`
+                                                                             */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_CLIENT_TTFB, /**< `average-client-ttfb` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MIN_CLIENT_TTFB,     /**< `min-client-ttfb` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_CLIENT_TTFB,     /**< `max-client-ttfb` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_CLIENTSIDE_NETWORK_LATENCY, /**<
+                                                                                `average-clientside-network-latency`
+                                                                              */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MIN_CLIENTSIDE_NETWORK_LATENCY,     /**<
+                                                                                `min-clientside-network-latency`
+                                                                              */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_CLIENTSIDE_NETWORK_LATENCY,     /**<
+                                                                                `max-clientside-network-latency`
+                                                                              */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_SERVERSIDE_NETWORK_LATENCY, /**<
+                                                                                `average-serverside-network-latency`
+                                                                              */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MIN_SERVERSIDE_NETWORK_LATENCY,     /**<
+                                                                                `min-serverside-network-latency`
+                                                                              */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_SERVERSIDE_NETWORK_LATENCY,     /**<
+                                                                                `max-serverside-network-latency`
+                                                                              */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_REQUEST_DURATION,  /**< `average-request-duration`
+                                                                     */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MIN_REQUEST_DURATION,      /**< `min-request-duration` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_REQUEST_DURATION,      /**< `max-request-duration` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_RESPONSE_DURATION, /**< `average-response-duration`
+                                                                     */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MIN_RESPONSE_DURATION,     /**< `min-response-duration` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MAX_RESPONSE_DURATION,     /**< `max-response-duration` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_ATTACKS_COUNT,             /**< `attacks-count` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_VALID,                     /**< `valid` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_VALID_TPS,         /**< `average-valid-tps` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_MITIGATED,                 /**< `mitigated` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_MITIGATED_TPS,     /**< `average-mitigated-tps` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_BLOCKED,                   /**< `blocked` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_BLOCKED_TPS,       /**< `average-blocked-tps` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_INCOMPLETE,                /**< `incomplete` */
+    BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_AVERAGE_INCOMPLETE_TPS,    /**< `average-incomplete-tps` */
+} bigip_analytics_http_report_measures;
+
+static const char *const bigip_analytics_http_report_measures_words[] = {
+    "average-concurrent-sessions",
+    "average-new-sessions",
+    "average-page-load-time",
+    "average-request-throughput",
+    "average-response-throughput",
+    "average-server-latency",
+    "average-tps",
+    "client-side-sampled-transactions",
+    "max-page-load-time",
+    "max-request-throughput",
+    "max-response-throughput",
+    "max-server-latency",
+    "max-tps",
+    "transactions",
+    "min-server-latency",
+    "average-request-size",
+    "average-response-size",
+    "average-application-response-time",
+    "min-application-response-time",
+    "max-application-response-time",
+    "average-client-ttfb",
+    "min-client-ttfb",
+    "max-client-ttfb",
+    "average-clientside-network-latency",
+    "min-clientside-network-latency",
+    "max-clientside-network-latency",
+    "average-serverside-network-latency",
+    "min-serverside-network-latency",
+    "max-serverside-network-latency",
+    "average-request-duration",
+    "min-request-duration",
+    "max-request-duration",
+    "average-response-duration",
+    "min-response-duration",
+    "max-response-duration",
+    "attacks-count",
+    "valid",
+    "average-valid-tps",
+    "mitigated",
+    "average-mitigated-tps",
+    "blocked",
+    "average-blocked-tps",
+    "incomplete",
+    "average-incomplete-tps"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_http_report_measures_text(bigip_analytics_http_report_measures value) {
+    return (int)value > 0 && (int)value <= 44
+               ? bigip_analytics_http_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_HTTP_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_http_report_measures
+bigip_analytics_http_report_measures_from(const char *text) {
+    return (bigip_analytics_http_report_measures)bigip_model_word(
+        text, bigip_analytics_http_report_measures_words, 44);
+}
+
+/** The words of `view-by` of `analytics/http/report`. */
+typedef enum bigip_analytics_http_report_view_by {
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_ACTIVITY_TYPE,            /**< `activity-type` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_APPLICATION,              /**< `application` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_ATTACK_ID,                /**< `attack-id` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_BEHAVIORAL_SIGNATURE,     /**< `behavioral-signature` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_BROWSER,                  /**< `browser` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_CLIENT_IP,                /**< `client-ip` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_CLIENT_SUBNET,            /**< `client-subnet` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_COUNTRY,                  /**< `country` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_COUNTRY_CODE,             /**< `country-code` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_DEVICE_ID,                /**< `device-id` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_DOS_PROFILE,              /**< `dos-profile` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_HTTP_METHOD,              /**< `http-method` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_HTTP_TRANSACTION_OUTCOME, /**< `http-transaction-outcome` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_MITIGATION,               /**< `mitigation` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_OS,                       /**< `os` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_POOL_MEMBER,              /**< `pool-member` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_RESPONSE_CODE,            /**< `response-code` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_SUSPECTED_IP,             /**< `suspected-ip` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_TRIGGER,                  /**< `trigger` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_URL,                      /**< `url` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_USER_AGENT,               /**< `user-agent` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_VECTOR,                   /**< `vector` */
+    BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_VIRTUAL,                  /**< `virtual` */
+} bigip_analytics_http_report_view_by;
+
+static const char *const bigip_analytics_http_report_view_by_words[] = {"activity-type",
+                                                                        "application",
+                                                                        "attack-id",
+                                                                        "behavioral-signature",
+                                                                        "browser",
+                                                                        "client-ip",
+                                                                        "client-subnet",
+                                                                        "country",
+                                                                        "country-code",
+                                                                        "device-id",
+                                                                        "dos-profile",
+                                                                        "http-method",
+                                                                        "http-transaction-outcome",
+                                                                        "mitigation",
+                                                                        "os",
+                                                                        "pool-member",
+                                                                        "response-code",
+                                                                        "suspected-ip",
+                                                                        "trigger",
+                                                                        "url",
+                                                                        "user-agent",
+                                                                        "vector",
+                                                                        "virtual"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_http_report_view_by_text(bigip_analytics_http_report_view_by value) {
+    return (int)value > 0 && (int)value <= 23
+               ? bigip_analytics_http_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_HTTP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_http_report_view_by
+bigip_analytics_http_report_view_by_from(const char *text) {
+    return (bigip_analytics_http_report_view_by)bigip_model_word(
+        text, bigip_analytics_http_report_view_by_words, 23);
+}
+
 /** The words of `frequency` of `analytics/http/scheduled-report`. */
 typedef enum bigip_analytics_http_scheduled_report_frequency {
     BIGIP_ANALYTICS_HTTP_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -540,6 +3524,94 @@ static inline bigip_analytics_http_scheduled_report_frequency
 bigip_analytics_http_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_http_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_http_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/ip-intelligence/report`. */
+typedef enum bigip_analytics_ip_intelligence_report_format {
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_ip_intelligence_report_format;
+
+static const char *const bigip_analytics_ip_intelligence_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_ip_intelligence_report_format_text(
+    bigip_analytics_ip_intelligence_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_ip_intelligence_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_ip_intelligence_report_format
+bigip_analytics_ip_intelligence_report_format_from(const char *text) {
+    return (bigip_analytics_ip_intelligence_report_format)bigip_model_word(
+        text, bigip_analytics_ip_intelligence_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/ip-intelligence/report`. */
+typedef enum bigip_analytics_ip_intelligence_report_measures {
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_MEASURES_COUNT_CLASS,   /**< `count-class` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_MEASURES_REQUEST_COUNT, /**< `request-count` */
+} bigip_analytics_ip_intelligence_report_measures;
+
+static const char *const bigip_analytics_ip_intelligence_report_measures_words[] = {
+    "count-class", "request-count"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_MEASURES_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_ip_intelligence_report_measures_text(
+    bigip_analytics_ip_intelligence_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_ip_intelligence_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_ip_intelligence_report_measures
+bigip_analytics_ip_intelligence_report_measures_from(const char *text) {
+    return (bigip_analytics_ip_intelligence_report_measures)bigip_model_word(
+        text, bigip_analytics_ip_intelligence_report_measures_words, 2);
+}
+
+/** The words of `view-by` of `analytics/ip-intelligence/report`. */
+typedef enum bigip_analytics_ip_intelligence_report_view_by {
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_ACTIONS,      /**< `actions` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_CONTEXT_TYPE, /**< `context-type` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_HIT_TYPE,     /**< `hit-type` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_POLICY,       /**< `policy` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_PROTOCOL,     /**< `protocol` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_SOURCE_IP,    /**< `source-ip` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_VLAN,         /**< `vlan` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_CLASS_NAME,   /**< `class-name` */
+    BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_CONTEXT_NAME, /**< `context-name` */
+} bigip_analytics_ip_intelligence_report_view_by;
+
+static const char *const bigip_analytics_ip_intelligence_report_view_by_words[] = {
+    "actions",   "context-type", "hit-type",   "policy",      "protocol",
+    "source-ip", "vlan",         "class-name", "context-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_ip_intelligence_report_view_by_text(
+    bigip_analytics_ip_intelligence_report_view_by value) {
+    return (int)value > 0 && (int)value <= 9
+               ? bigip_analytics_ip_intelligence_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_ip_intelligence_report_view_by
+bigip_analytics_ip_intelligence_report_view_by_from(const char *text) {
+    return (bigip_analytics_ip_intelligence_report_view_by)bigip_model_word(
+        text, bigip_analytics_ip_intelligence_report_view_by_words, 9);
 }
 
 /** The words of `frequency` of `analytics/ip-intelligence/scheduled-report`. */
@@ -576,6 +3648,91 @@ bigip_analytics_ip_intelligence_scheduled_report_frequency_from(const char *text
         text, bigip_analytics_ip_intelligence_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/ip-layer/report`. */
+typedef enum bigip_analytics_ip_layer_report_format {
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_ip_layer_report_format;
+
+static const char *const bigip_analytics_ip_layer_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_IP_LAYER_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_ip_layer_report_format_text(bigip_analytics_ip_layer_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_ip_layer_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_IP_LAYER_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_ip_layer_report_format
+bigip_analytics_ip_layer_report_format_from(const char *text) {
+    return (bigip_analytics_ip_layer_report_format)bigip_model_word(
+        text, bigip_analytics_ip_layer_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/ip-layer/report`. */
+typedef enum bigip_analytics_ip_layer_report_measures {
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_TRANSMITTED_PKTS,       /**< `transmitted-pkts` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_RECEIVED_PKTS,          /**< `received-pkts` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_DROPPED_PKTS,           /**< `dropped-pkts` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_ERR_INVALID_LEN,        /**< `err-invalid-len` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_ERR_MEMORY,             /**< `err-memory` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_ERR_RETRANSMITTED,      /**< `err-retransmitted` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_ERR_PROTOCOL,           /**< `err-protocol` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_ERR_OPTIONS,            /**< `err-options` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_ERR_CHECKSUM,           /**< `err-checksum` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_RECEIVED_FRAGS,         /**< `received-frags` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_RECEIVED_DROPPED_FRAGS, /**< `received_dropped_frags`
+                                                                      */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_TRANSMITTED_FRAGS,      /**< `transmitted-frags` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_TRANSMITTED_DROPPED_FRAGS, /**<
+                                                                           `transmitted-dropped-frags`
+                                                                         */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_REASSEMBLED_FRAGS,         /**< `reassembled-frags` */
+    BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_REASSEMBLED_DROPPED_FRAGS, /**<
+                                                                           `reassembled-dropped-frags`
+                                                                         */
+} bigip_analytics_ip_layer_report_measures;
+
+static const char *const bigip_analytics_ip_layer_report_measures_words[] = {
+    "transmitted-pkts",
+    "received-pkts",
+    "dropped-pkts",
+    "err-invalid-len",
+    "err-memory",
+    "err-retransmitted",
+    "err-protocol",
+    "err-options",
+    "err-checksum",
+    "received-frags",
+    "received_dropped_frags",
+    "transmitted-frags",
+    "transmitted-dropped-frags",
+    "reassembled-frags",
+    "reassembled-dropped-frags"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_ip_layer_report_measures_text(bigip_analytics_ip_layer_report_measures value) {
+    return (int)value > 0 && (int)value <= 15
+               ? bigip_analytics_ip_layer_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_IP_LAYER_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_ip_layer_report_measures
+bigip_analytics_ip_layer_report_measures_from(const char *text) {
+    return (bigip_analytics_ip_layer_report_measures)bigip_model_word(
+        text, bigip_analytics_ip_layer_report_measures_words, 15);
+}
+
 /** The words of `frequency` of `analytics/ip-layer/scheduled-report`. */
 typedef enum bigip_analytics_ip_layer_scheduled_report_frequency {
     BIGIP_ANALYTICS_IP_LAYER_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -604,6 +3761,92 @@ static inline bigip_analytics_ip_layer_scheduled_report_frequency
 bigip_analytics_ip_layer_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_ip_layer_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_ip_layer_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/lsn-pool/report`. */
+typedef enum bigip_analytics_lsn_pool_report_format {
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_lsn_pool_report_format;
+
+static const char *const bigip_analytics_lsn_pool_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_LSN_POOL_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_lsn_pool_report_format_text(bigip_analytics_lsn_pool_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_lsn_pool_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_LSN_POOL_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_lsn_pool_report_format
+bigip_analytics_lsn_pool_report_format_from(const char *text) {
+    return (bigip_analytics_lsn_pool_report_format)bigip_model_word(
+        text, bigip_analytics_lsn_pool_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/lsn-pool/report`. */
+typedef enum bigip_analytics_lsn_pool_report_measures {
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_ACTIVE_TRANSLATIONS,     /**< `active-translations` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_TRANSLATION_REQUEST,     /**< `translation-request` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_TRANSLATION_FAILURE,     /**< `translation-failure` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_TRANSLATION_FROM_BACKUP, /**< `translation-from-backup`
+                                                                       */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_ACTIVE_PB,               /**< `active-pb` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_PB_ALLOCATIONS,          /**< `pb-allocations` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_PB_FREED,                /**< `pb-freed` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_ZOMBIE_BLOCK_CREATED,    /**< `zombie-block-created` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_ZOMBIE_BLOCK_DELETED,    /**< `zombie-block-deleted` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_ACTIVE_PB_CLIENTS_REACHED_LIMIT, /**<
+                                                                                 `active-pb-clients-reached-limit`
+                                                                               */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_PB_CLIENT_REACHED_LIMIT, /**< `pb-client-reached-limit`
+                                                                       */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_PCP_REQUESTS,            /**< `pcp-requests` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_PCP_RESPONSES,           /**< `pcp-responses` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_PCP_ERRORS,              /**< `pcp-errors` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_LOG_ATTEMPTS,            /**< `log-attempts` */
+    BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_LOG_FAILURES,            /**< `log-failures` */
+} bigip_analytics_lsn_pool_report_measures;
+
+static const char *const bigip_analytics_lsn_pool_report_measures_words[] = {
+    "active-translations",
+    "translation-request",
+    "translation-failure",
+    "translation-from-backup",
+    "active-pb",
+    "pb-allocations",
+    "pb-freed",
+    "zombie-block-created",
+    "zombie-block-deleted",
+    "active-pb-clients-reached-limit",
+    "pb-client-reached-limit",
+    "pcp-requests",
+    "pcp-responses",
+    "pcp-errors",
+    "log-attempts",
+    "log-failures"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_lsn_pool_report_measures_text(bigip_analytics_lsn_pool_report_measures value) {
+    return (int)value > 0 && (int)value <= 16
+               ? bigip_analytics_lsn_pool_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_LSN_POOL_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_lsn_pool_report_measures
+bigip_analytics_lsn_pool_report_measures_from(const char *text) {
+    return (bigip_analytics_lsn_pool_report_measures)bigip_model_word(
+        text, bigip_analytics_lsn_pool_report_measures_words, 16);
 }
 
 /** The words of `frequency` of `analytics/lsn-pool/scheduled-report`. */
@@ -636,6 +3879,116 @@ bigip_analytics_lsn_pool_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_lsn_pool_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/memory-per-process/report`. */
+typedef enum bigip_analytics_memory_per_process_report_format {
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_memory_per_process_report_format;
+
+static const char *const bigip_analytics_memory_per_process_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_FORMAT_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_memory_per_process_report_format_text(
+    bigip_analytics_memory_per_process_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_memory_per_process_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_memory_per_process_report_format
+bigip_analytics_memory_per_process_report_format_from(const char *text) {
+    return (bigip_analytics_memory_per_process_report_format)bigip_model_word(
+        text, bigip_analytics_memory_per_process_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/memory-per-process/report`. */
+typedef enum bigip_analytics_memory_per_process_report_measures {
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_MEASURES_RSS, /**< `rss` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_MEASURES_VSZ, /**< `vsz` */
+} bigip_analytics_memory_per_process_report_measures;
+
+static const char *const bigip_analytics_memory_per_process_report_measures_words[] = {"rss",
+                                                                                       "vsz"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_memory_per_process_report_measures_text(
+    bigip_analytics_memory_per_process_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_memory_per_process_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_memory_per_process_report_measures
+bigip_analytics_memory_per_process_report_measures_from(const char *text) {
+    return (bigip_analytics_memory_per_process_report_measures)bigip_model_word(
+        text, bigip_analytics_memory_per_process_report_measures_words, 2);
+}
+
+/** The words of `view-by` of `analytics/memory-per-process/report`. */
+typedef enum bigip_analytics_memory_per_process_report_view_by {
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_VIEW_BY_PID,       /**< `pid` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_VIEW_BY_SLOT,      /**< `slot` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_VIEW_BY_PROC_NAME, /**< `proc-name` */
+} bigip_analytics_memory_per_process_report_view_by;
+
+static const char *const bigip_analytics_memory_per_process_report_view_by_words[] = {"pid", "slot",
+                                                                                      "proc-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_VIEW_BY_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_memory_per_process_report_view_by_text(
+    bigip_analytics_memory_per_process_report_view_by value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_memory_per_process_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_memory_per_process_report_view_by
+bigip_analytics_memory_per_process_report_view_by_from(const char *text) {
+    return (bigip_analytics_memory_per_process_report_view_by)bigip_model_word(
+        text, bigip_analytics_memory_per_process_report_view_by_words, 3);
+}
+
+/** The words of `format` of `analytics/memory/report`. */
+typedef enum bigip_analytics_memory_report_format {
+    BIGIP_ANALYTICS_MEMORY_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_MEMORY_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_MEMORY_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_MEMORY_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_memory_report_format;
+
+static const char *const bigip_analytics_memory_report_format_words[] = {"csv-aggregated",
+                                                                         "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_MEMORY_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_memory_report_format_text(bigip_analytics_memory_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_memory_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_MEMORY_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_memory_report_format
+bigip_analytics_memory_report_format_from(const char *text) {
+    return (bigip_analytics_memory_report_format)bigip_model_word(
+        text, bigip_analytics_memory_report_format_words, 3);
+}
+
 /** The words of `frequency` of `analytics/memory/scheduled-report`. */
 typedef enum bigip_analytics_memory_scheduled_report_frequency {
     BIGIP_ANALYTICS_MEMORY_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -664,6 +4017,204 @@ static inline bigip_analytics_memory_scheduled_report_frequency
 bigip_analytics_memory_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_memory_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_memory_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/network/report`. */
+typedef enum bigip_analytics_network_report_format {
+    BIGIP_ANALYTICS_NETWORK_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_NETWORK_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_network_report_format;
+
+static const char *const bigip_analytics_network_report_format_words[] = {"csv-aggregated",
+                                                                          "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_NETWORK_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_network_report_format_text(bigip_analytics_network_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_network_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_NETWORK_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_network_report_format
+bigip_analytics_network_report_format_from(const char *text) {
+    return (bigip_analytics_network_report_format)bigip_model_word(
+        text, bigip_analytics_network_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/network/report`. */
+typedef enum bigip_analytics_network_report_measures {
+    BIGIP_ANALYTICS_NETWORK_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_NETWORK_REPORT_MEASURES_ACL_MATCHES, /**< `acl-matches` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_MEASURES_ERRORS,      /**< `errors` */
+} bigip_analytics_network_report_measures;
+
+static const char *const bigip_analytics_network_report_measures_words[] = {"acl-matches",
+                                                                            "errors"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_NETWORK_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_network_report_measures_text(bigip_analytics_network_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_network_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_NETWORK_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_network_report_measures
+bigip_analytics_network_report_measures_from(const char *text) {
+    return (bigip_analytics_network_report_measures)bigip_model_word(
+        text, bigip_analytics_network_report_measures_words, 2);
+}
+
+/** The words of `view-by` of `analytics/network/report`. */
+typedef enum bigip_analytics_network_report_view_by {
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_L3L4_ERRORS_ERROR_REASON, /**< `l3l4-errors-error-reason`
+                                                                      */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_L3L4_ERRORS_NETWORK_PROTOCOL, /**<
+                                                                            `l3l4-errors-network-protocol`
+                                                                          */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_L3L4_ERRORS_ACTION,    /**< `l3l4-errors-action` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_L3L4_ERRORS_SOURCE_IP, /**< `l3l4-errors-source-ip` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_L3L4_ERRORS_DESTINATION_IP, /**<
+                                                                          `l3l4-errors-destination-ip`
+                                                                        */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_L3L4_ERRORS_VLAN,           /**< `l3l4-errors-vlan` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_APPLICATION, /**< `acl-enforced-application`
+                                                                      */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_DESTINATION_IP,   /**<
+                                                                             `acl-enforced-destination-ip`
+                                                                           */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_DESTINATION_PORT, /**<
+                                                                             `acl-enforced-destination-port`
+                                                                           */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_POLICY,      /**< `acl-enforced-policy` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_RULE,        /**< `acl-enforced-rule` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_RULE_ACTION, /**< `acl-enforced-rule-action`
+                                                                      */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_RULE_CONTEXT,      /**<
+                                                                              `acl-enforced-rule-context`
+                                                                            */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_RULE_CONTEXT_TYPE, /**<
+                                                                              `acl-enforced-rule-context-type`
+                                                                            */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_SELF_IP,   /**< `acl-enforced-self-ip` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_SERVER_IP, /**< `acl-enforced-server-ip` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_SOURCE_IP, /**< `acl-enforced-source-ip` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_SOURCE_PORT, /**< `acl-enforced-source-port`
+                                                                      */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_TRANSLATION_POOL, /**<
+                                                                             `acl-enforced-translation-pool`
+                                                                           */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_TRANSLATION_TYPE, /**<
+                                                                             `acl-enforced-translation-type`
+                                                                           */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_ENFORCED_VLAN,         /**< `acl-enforced-vlan` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_MGMT_APPLICATION,      /**< `acl-mgmt-application` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_MGMT_DESTINATION_IP,   /**< `acl-mgmt-destination-ip`
+                                                                       */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_MGMT_DESTINATION_PORT, /**<
+                                                                         `acl-mgmt-destination-port`
+                                                                       */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_MGMT_RULE,             /**< `acl-mgmt-rule` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_MGMT_RULE_ACTION,      /**< `acl-mgmt-rule-action` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_MGMT_RULE_CONTEXT,  /**< `acl-mgmt-rule-context` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_MGMT_SOURCE_IP,     /**< `acl-mgmt-source-ip` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_MGMT_SOURCE_PORT,   /**< `acl-mgmt-source-port` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_APPLICATION, /**< `acl-staged-application` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_DESTINATION_IP,   /**<
+                                                                           `acl-staged-destination-ip`
+                                                                         */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_DESTINATION_PORT, /**<
+                                                                           `acl-staged-destination-port`
+                                                                         */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_POLICY,           /**< `acl-staged-policy` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_RULE,             /**< `acl-staged-rule` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_RULE_ACTION,  /**< `acl-staged-rule-action` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_RULE_CONTEXT, /**< `acl-staged-rule-context`
+                                                                     */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_RULE_CONTEXT_TYPE, /**<
+                                                                            `acl-staged-rule-context-type`
+                                                                          */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_SELF_IP,     /**< `acl-staged-self-ip` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_SERVER_IP,   /**< `acl-staged-server-ip` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_SOURCE_IP,   /**< `acl-staged-source-ip` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_SOURCE_PORT, /**< `acl-staged-source-port` */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_TRANSLATION_POOL, /**<
+                                                                           `acl-staged-translation-pool`
+                                                                         */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_TRANSLATION_TYPE, /**<
+                                                                           `acl-staged-translation-type`
+                                                                         */
+    BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_ACL_STAGED_VLAN,             /**< `acl-staged-vlan` */
+} bigip_analytics_network_report_view_by;
+
+static const char *const bigip_analytics_network_report_view_by_words[] = {
+    "l3l4-errors-error-reason",
+    "l3l4-errors-network-protocol",
+    "l3l4-errors-action",
+    "l3l4-errors-source-ip",
+    "l3l4-errors-destination-ip",
+    "l3l4-errors-vlan",
+    "acl-enforced-application",
+    "acl-enforced-destination-ip",
+    "acl-enforced-destination-port",
+    "acl-enforced-policy",
+    "acl-enforced-rule",
+    "acl-enforced-rule-action",
+    "acl-enforced-rule-context",
+    "acl-enforced-rule-context-type",
+    "acl-enforced-self-ip",
+    "acl-enforced-server-ip",
+    "acl-enforced-source-ip",
+    "acl-enforced-source-port",
+    "acl-enforced-translation-pool",
+    "acl-enforced-translation-type",
+    "acl-enforced-vlan",
+    "acl-mgmt-application",
+    "acl-mgmt-destination-ip",
+    "acl-mgmt-destination-port",
+    "acl-mgmt-rule",
+    "acl-mgmt-rule-action",
+    "acl-mgmt-rule-context",
+    "acl-mgmt-source-ip",
+    "acl-mgmt-source-port",
+    "acl-staged-application",
+    "acl-staged-destination-ip",
+    "acl-staged-destination-port",
+    "acl-staged-policy",
+    "acl-staged-rule",
+    "acl-staged-rule-action",
+    "acl-staged-rule-context",
+    "acl-staged-rule-context-type",
+    "acl-staged-self-ip",
+    "acl-staged-server-ip",
+    "acl-staged-source-ip",
+    "acl-staged-source-port",
+    "acl-staged-translation-pool",
+    "acl-staged-translation-type",
+    "acl-staged-vlan"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_network_report_view_by_text(bigip_analytics_network_report_view_by value) {
+    return (int)value > 0 && (int)value <= 44
+               ? bigip_analytics_network_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_NETWORK_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_network_report_view_by
+bigip_analytics_network_report_view_by_from(const char *text) {
+    return (bigip_analytics_network_report_view_by)bigip_model_word(
+        text, bigip_analytics_network_report_view_by_words, 44);
 }
 
 /** The words of `frequency` of `analytics/network/scheduled-report`. */
@@ -696,6 +4247,116 @@ bigip_analytics_network_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_network_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/pem/report`. */
+typedef enum bigip_analytics_pem_report_format {
+    BIGIP_ANALYTICS_PEM_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PEM_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_PEM_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_PEM_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_pem_report_format;
+
+static const char *const bigip_analytics_pem_report_format_words[] = {"csv-aggregated",
+                                                                      "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PEM_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_pem_report_format_text(bigip_analytics_pem_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_pem_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PEM_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_pem_report_format
+bigip_analytics_pem_report_format_from(const char *text) {
+    return (bigip_analytics_pem_report_format)bigip_model_word(
+        text, bigip_analytics_pem_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/pem/report`. */
+typedef enum bigip_analytics_pem_report_measures {
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_HITCOUNT, /**< `hitcount` */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_TOTAL_BYTES_IN,           /**< `total-bytes-in` */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_TOTAL_BYTES_OUT,          /**< `total-bytes-out` */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_TOTAL_FLOWS_OPENED,       /**< `total-flows-opened` */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_TOTAL_FLOWS_CLOSED,       /**< `total-flows-closed` */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_TOTAL_SUBSCRIBERS_LOGIN,  /**< `total-subscribers-login` */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_TOTAL_SUBSCRIBERS_LOGOUT, /**< `total-subscribers-logout` */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_AVG_DISTINCT_APPS,        /**< `avg-distinct-apps` */
+    BIGIP_ANALYTICS_PEM_REPORT_MEASURES_AVG_DISTINCT_CATEGORIES,  /**< `avg-distinct-categories` */
+} bigip_analytics_pem_report_measures;
+
+static const char *const bigip_analytics_pem_report_measures_words[] = {"hitcount",
+                                                                        "total-bytes-in",
+                                                                        "total-bytes-out",
+                                                                        "total-flows-opened",
+                                                                        "total-flows-closed",
+                                                                        "total-subscribers-login",
+                                                                        "total-subscribers-logout",
+                                                                        "avg-distinct-apps",
+                                                                        "avg-distinct-categories"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PEM_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_pem_report_measures_text(bigip_analytics_pem_report_measures value) {
+    return (int)value > 0 && (int)value <= 9
+               ? bigip_analytics_pem_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PEM_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_pem_report_measures
+bigip_analytics_pem_report_measures_from(const char *text) {
+    return (bigip_analytics_pem_report_measures)bigip_model_word(
+        text, bigip_analytics_pem_report_measures_words, 9);
+}
+
+/** The words of `view-by` of `analytics/pem/report`. */
+typedef enum bigip_analytics_pem_report_view_by {
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_APPLICATION,  /**< `application` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_CATEGORY,     /**< `category` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_URL_CATEGORY, /**< `url-category` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_POLICY,       /**< `policy` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_SERVICE,      /**< `service` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_ACTION,       /**< `action` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_TOWER,        /**< `tower` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_SUBSCRIBERS,  /**< `subscribers` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_IP_LIST,      /**< `ip-list` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_DEVICE_OS,    /**< `device-os` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_CALLED_STATION,  /**< `called-station` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_CALLING_STATION, /**< `calling-station` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_SUBSCRIBER_TYPE, /**< `subscriber-type` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_SUBSCRIBER_NAME, /**< `subscriber-name` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_DEVICE_NAME,     /**< `device-name` */
+    BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_USER_NAME,       /**< `user-name` */
+} bigip_analytics_pem_report_view_by;
+
+static const char *const bigip_analytics_pem_report_view_by_words[] = {
+    "application",     "category",        "url-category",   "policy",
+    "service",         "action",          "tower",          "subscribers",
+    "ip-list",         "device-os",       "called-station", "calling-station",
+    "subscriber-type", "subscriber-name", "device-name",    "user-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_pem_report_view_by_text(bigip_analytics_pem_report_view_by value) {
+    return (int)value > 0 && (int)value <= 16
+               ? bigip_analytics_pem_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PEM_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_pem_report_view_by
+bigip_analytics_pem_report_view_by_from(const char *text) {
+    return (bigip_analytics_pem_report_view_by)bigip_model_word(
+        text, bigip_analytics_pem_report_view_by_words, 16);
+}
+
 /** The words of `frequency` of `analytics/pem/scheduled-report`. */
 typedef enum bigip_analytics_pem_scheduled_report_frequency {
     BIGIP_ANALYTICS_PEM_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -723,6 +4384,100 @@ static inline bigip_analytics_pem_scheduled_report_frequency
 bigip_analytics_pem_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_pem_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_pem_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/pool-traffic/report`. */
+typedef enum bigip_analytics_pool_traffic_report_format {
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_pool_traffic_report_format;
+
+static const char *const bigip_analytics_pool_traffic_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_pool_traffic_report_format_text(bigip_analytics_pool_traffic_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_pool_traffic_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_pool_traffic_report_format
+bigip_analytics_pool_traffic_report_format_from(const char *text) {
+    return (bigip_analytics_pool_traffic_report_format)bigip_model_word(
+        text, bigip_analytics_pool_traffic_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/pool-traffic/report`. */
+typedef enum bigip_analytics_pool_traffic_report_measures {
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_MAX_SERVER_CONCURRENT_CONNECTIONS, /**<
+                                                                                       `max-server-concurrent-connections`
+                                                                                     */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_SERVER_BITS_IN,  /**< `server-bits-in` */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_SERVER_BITS_OUT, /**< `server-bits-out` */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_SERVER_CONCURRENT_CONNECTIONS, /**<
+                                                                                   `server-concurrent-connections`
+                                                                                 */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_SERVER_CONNECTIONS, /**< `server-connections` */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_SERVER_PACKETS_IN,  /**< `server-packets-in` */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_SERVER_PACKETS_OUT, /**< `server-packets-out` */
+} bigip_analytics_pool_traffic_report_measures;
+
+static const char *const bigip_analytics_pool_traffic_report_measures_words[] = {
+    "max-server-concurrent-connections",
+    "server-bits-in",
+    "server-bits-out",
+    "server-concurrent-connections",
+    "server-connections",
+    "server-packets-in",
+    "server-packets-out"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_pool_traffic_report_measures_text(
+    bigip_analytics_pool_traffic_report_measures value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_analytics_pool_traffic_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_pool_traffic_report_measures
+bigip_analytics_pool_traffic_report_measures_from(const char *text) {
+    return (bigip_analytics_pool_traffic_report_measures)bigip_model_word(
+        text, bigip_analytics_pool_traffic_report_measures_words, 7);
+}
+
+/** The words of `view-by` of `analytics/pool-traffic/report`. */
+typedef enum bigip_analytics_pool_traffic_report_view_by {
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_VIEW_BY_POOL_ADDRESS, /**< `pool-address` */
+    BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_VIEW_BY_POOL_NAME,    /**< `pool-name` */
+} bigip_analytics_pool_traffic_report_view_by;
+
+static const char *const bigip_analytics_pool_traffic_report_view_by_words[] = {"pool-address",
+                                                                                "pool-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_pool_traffic_report_view_by_text(
+    bigip_analytics_pool_traffic_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_pool_traffic_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_pool_traffic_report_view_by
+bigip_analytics_pool_traffic_report_view_by_from(const char *text) {
+    return (bigip_analytics_pool_traffic_report_view_by)bigip_model_word(
+        text, bigip_analytics_pool_traffic_report_view_by_words, 2);
 }
 
 /** The words of `frequency` of `analytics/pool-traffic/scheduled-report`. */
@@ -755,6 +4510,84 @@ bigip_analytics_pool_traffic_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_pool_traffic_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/proc-cpu/report`. */
+typedef enum bigip_analytics_proc_cpu_report_format {
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_proc_cpu_report_format;
+
+static const char *const bigip_analytics_proc_cpu_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PROC_CPU_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_proc_cpu_report_format_text(bigip_analytics_proc_cpu_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_proc_cpu_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROC_CPU_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_proc_cpu_report_format
+bigip_analytics_proc_cpu_report_format_from(const char *text) {
+    return (bigip_analytics_proc_cpu_report_format)bigip_model_word(
+        text, bigip_analytics_proc_cpu_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/proc-cpu/report`. */
+typedef enum bigip_analytics_proc_cpu_report_measures {
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_MEASURES_CPU_USAGE, /**< `cpu-usage` */
+} bigip_analytics_proc_cpu_report_measures;
+
+static const char *const bigip_analytics_proc_cpu_report_measures_words[] = {"cpu-usage"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PROC_CPU_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_proc_cpu_report_measures_text(bigip_analytics_proc_cpu_report_measures value) {
+    return (int)value > 0 && (int)value <= 1
+               ? bigip_analytics_proc_cpu_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROC_CPU_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_proc_cpu_report_measures
+bigip_analytics_proc_cpu_report_measures_from(const char *text) {
+    return (bigip_analytics_proc_cpu_report_measures)bigip_model_word(
+        text, bigip_analytics_proc_cpu_report_measures_words, 1);
+}
+
+/** The words of `view-by` of `analytics/proc-cpu/report`. */
+typedef enum bigip_analytics_proc_cpu_report_view_by {
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_VIEW_BY_BLADE_NUM,    /**< `blade-num` */
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_VIEW_BY_PROCESS_ID,   /**< `process-id` */
+    BIGIP_ANALYTICS_PROC_CPU_REPORT_VIEW_BY_PROCESS_NAME, /**< `process-name` */
+} bigip_analytics_proc_cpu_report_view_by;
+
+static const char *const bigip_analytics_proc_cpu_report_view_by_words[] = {
+    "blade-num", "process-id", "process-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PROC_CPU_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_proc_cpu_report_view_by_text(bigip_analytics_proc_cpu_report_view_by value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_proc_cpu_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROC_CPU_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_proc_cpu_report_view_by
+bigip_analytics_proc_cpu_report_view_by_from(const char *text) {
+    return (bigip_analytics_proc_cpu_report_view_by)bigip_model_word(
+        text, bigip_analytics_proc_cpu_report_view_by_words, 3);
+}
+
 /** The words of `frequency` of `analytics/proc-cpu/scheduled-report`. */
 typedef enum bigip_analytics_proc_cpu_scheduled_report_frequency {
     BIGIP_ANALYTICS_PROC_CPU_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -783,6 +4616,197 @@ static inline bigip_analytics_proc_cpu_scheduled_report_frequency
 bigip_analytics_proc_cpu_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_proc_cpu_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_proc_cpu_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/protocol-inspection/report`. */
+typedef enum bigip_analytics_protocol_inspection_report_format {
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_protocol_inspection_report_format;
+
+static const char *const bigip_analytics_protocol_inspection_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_FORMAT_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_protocol_inspection_report_format_text(
+    bigip_analytics_protocol_inspection_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_protocol_inspection_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_protocol_inspection_report_format
+bigip_analytics_protocol_inspection_report_format_from(const char *text) {
+    return (bigip_analytics_protocol_inspection_report_format)bigip_model_word(
+        text, bigip_analytics_protocol_inspection_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/protocol-inspection/report`. */
+typedef enum bigip_analytics_protocol_inspection_report_measures {
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_MEASURES_DEST_IP_COUNT,   /**< `dest-ip-count` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_MEASURES_LAST_UPDATED,    /**< `last-updated` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_MEASURES_OCCURRENCES,     /**< `occurrences` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_MEASURES_SOURCE_IP_COUNT, /**< `source-ip-count` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_MEASURES_VIRTUAL_COUNT,   /**< `virtual-count` */
+} bigip_analytics_protocol_inspection_report_measures;
+
+static const char *const bigip_analytics_protocol_inspection_report_measures_words[] = {
+    "dest-ip-count", "last-updated", "occurrences", "source-ip-count", "virtual-count"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_protocol_inspection_report_measures_text(
+    bigip_analytics_protocol_inspection_report_measures value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_protocol_inspection_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_protocol_inspection_report_measures
+bigip_analytics_protocol_inspection_report_measures_from(const char *text) {
+    return (bigip_analytics_protocol_inspection_report_measures)bigip_model_word(
+        text, bigip_analytics_protocol_inspection_report_measures_words, 5);
+}
+
+/** The words of `view-by` of `analytics/protocol-inspection/report`. */
+typedef enum bigip_analytics_protocol_inspection_report_view_by {
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_ACCURACY,        /**< `accuracy` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_ACTION,          /**< `action` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_ATTACK_TYPE,     /**< `attack-type` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_DEST_IP,         /**< `dest-ip` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_DEST_PORT,       /**< `dest-port` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_INSPECTION_ID,   /**< `inspection-id` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_PERFIMPACT,      /**< `perfimpact` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_PROFILE,         /**< `profile` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_PROTOCOL,        /**< `protocol` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_REFERENCE,       /**< `reference` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_RISK,            /**< `risk` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_SERVICE,         /**< `service` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_SOURCE_COUNTRY,  /**< `source-country` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_SRC_IP,          /**< `src-ip` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_SUBSCRIBER,      /**< `subscriber` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_SUPPORT_ID,      /**< `support-id` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_VIRTUAL,         /**< `virtual` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_VLAN,            /**< `vlan` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_INSPECTION_NAME, /**< `inspection-name` */
+} bigip_analytics_protocol_inspection_report_view_by;
+
+static const char *const bigip_analytics_protocol_inspection_report_view_by_words[] = {
+    "accuracy",      "action",     "attack-type",    "dest-ip",        "dest-port",
+    "inspection-id", "perfimpact", "profile",        "protocol",       "reference",
+    "risk",          "service",    "source-country", "src-ip",         "subscriber",
+    "support-id",    "virtual",    "vlan",           "inspection-name"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_protocol_inspection_report_view_by_text(
+    bigip_analytics_protocol_inspection_report_view_by value) {
+    return (int)value > 0 && (int)value <= 19
+               ? bigip_analytics_protocol_inspection_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_protocol_inspection_report_view_by
+bigip_analytics_protocol_inspection_report_view_by_from(const char *text) {
+    return (bigip_analytics_protocol_inspection_report_view_by)bigip_model_word(
+        text, bigip_analytics_protocol_inspection_report_view_by_words, 19);
+}
+
+/** The words of `format` of `analytics/protocol-security-http/report`. */
+typedef enum bigip_analytics_protocol_security_http_report_format {
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_protocol_security_http_report_format;
+
+static const char *const bigip_analytics_protocol_security_http_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_protocol_security_http_report_format_text(
+    bigip_analytics_protocol_security_http_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_protocol_security_http_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_protocol_security_http_report_format
+bigip_analytics_protocol_security_http_report_format_from(const char *text) {
+    return (bigip_analytics_protocol_security_http_report_format)bigip_model_word(
+        text, bigip_analytics_protocol_security_http_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/protocol-security-http/report`. */
+typedef enum bigip_analytics_protocol_security_http_report_measures {
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_MEASURES_OCCURRENCES, /**< `occurrences` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_MEASURES_REQUESTS,    /**< `requests` */
+} bigip_analytics_protocol_security_http_report_measures;
+
+static const char *const bigip_analytics_protocol_security_http_report_measures_words[] = {
+    "occurrences", "requests"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_protocol_security_http_report_measures_text(
+    bigip_analytics_protocol_security_http_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_protocol_security_http_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_protocol_security_http_report_measures
+bigip_analytics_protocol_security_http_report_measures_from(const char *text) {
+    return (bigip_analytics_protocol_security_http_report_measures)bigip_model_word(
+        text, bigip_analytics_protocol_security_http_report_measures_words, 2);
+}
+
+/** The words of `view-by` of `analytics/protocol-security-http/report`. */
+typedef enum bigip_analytics_protocol_security_http_report_view_by {
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_ACTION,      /**< `action` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_APPLICATION, /**< `application` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_CLIENT_IP,   /**< `client-ip` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_URL,         /**< `url` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_VIOLATION,   /**< `violation` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_VIRTUAL,     /**< `virtual` */
+} bigip_analytics_protocol_security_http_report_view_by;
+
+static const char *const bigip_analytics_protocol_security_http_report_view_by_words[] = {
+    "action", "application", "client-ip", "url", "violation", "virtual"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_protocol_security_http_report_view_by_text(
+    bigip_analytics_protocol_security_http_report_view_by value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_analytics_protocol_security_http_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_protocol_security_http_report_view_by
+bigip_analytics_protocol_security_http_report_view_by_from(const char *text) {
+    return (bigip_analytics_protocol_security_http_report_view_by)bigip_model_word(
+        text, bigip_analytics_protocol_security_http_report_view_by_words, 6);
 }
 
 /** The words of `frequency` of `analytics/protocol-security-http/scheduled-report`. */
@@ -826,6 +4850,92 @@ bigip_analytics_protocol_security_http_scheduled_report_frequency_from(const cha
         text, bigip_analytics_protocol_security_http_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/protocol-security/report`. */
+typedef enum bigip_analytics_protocol_security_report_format {
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_protocol_security_report_format;
+
+static const char *const bigip_analytics_protocol_security_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_FORMAT_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_protocol_security_report_format_text(
+    bigip_analytics_protocol_security_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_protocol_security_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_protocol_security_report_format
+bigip_analytics_protocol_security_report_format_from(const char *text) {
+    return (bigip_analytics_protocol_security_report_format)bigip_model_word(
+        text, bigip_analytics_protocol_security_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/protocol-security/report`. */
+typedef enum bigip_analytics_protocol_security_report_measures {
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_MEASURES_REQUESTS,    /**< `requests` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_MEASURES_OCCURRENCES, /**< `occurrences` */
+} bigip_analytics_protocol_security_report_measures;
+
+static const char *const bigip_analytics_protocol_security_report_measures_words[] = {
+    "requests", "occurrences"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_MEASURES_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_protocol_security_report_measures_text(
+    bigip_analytics_protocol_security_report_measures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_protocol_security_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_protocol_security_report_measures
+bigip_analytics_protocol_security_report_measures_from(const char *text) {
+    return (bigip_analytics_protocol_security_report_measures)bigip_model_word(
+        text, bigip_analytics_protocol_security_report_measures_words, 2);
+}
+
+/** The words of `view-by` of `analytics/protocol-security/report`. */
+typedef enum bigip_analytics_protocol_security_report_view_by {
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_APPLICATION,    /**< `application` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_VIRTUAL_SERVER, /**< `virtual-server` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_IP,             /**< `ip` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_VIOLATION,      /**< `violation` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_REQUEST_TYPE,   /**< `request-type` */
+    BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_PROTOCOL_TYPE,  /**< `protocol-type` */
+} bigip_analytics_protocol_security_report_view_by;
+
+static const char *const bigip_analytics_protocol_security_report_view_by_words[] = {
+    "application", "virtual-server", "ip", "violation", "request-type", "protocol-type"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_protocol_security_report_view_by_text(
+    bigip_analytics_protocol_security_report_view_by value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_analytics_protocol_security_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_protocol_security_report_view_by
+bigip_analytics_protocol_security_report_view_by_from(const char *text) {
+    return (bigip_analytics_protocol_security_report_view_by)bigip_model_word(
+        text, bigip_analytics_protocol_security_report_view_by_words, 6);
+}
+
 /** The words of `frequency` of `analytics/protocol-security/scheduled-report`. */
 typedef enum bigip_analytics_protocol_security_scheduled_report_frequency {
     BIGIP_ANALYTICS_PROTOCOL_SECURITY_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -862,6 +4972,327 @@ bigip_analytics_protocol_security_scheduled_report_frequency_from(const char *te
         text, bigip_analytics_protocol_security_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/report`. */
+typedef enum bigip_analytics_report_format {
+    BIGIP_ANALYTICS_REPORT_FORMAT_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_REPORT_FORMAT_CSV_AGGREGATED,   /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_REPORT_FORMAT_CSV_TIME_SERIES,  /**< `csv-time-series` */
+    BIGIP_ANALYTICS_REPORT_FORMAT_PDF,              /**< `pdf` */
+} bigip_analytics_report_format;
+
+static const char *const bigip_analytics_report_format_words[] = {"csv-aggregated",
+                                                                  "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_report_format_text(bigip_analytics_report_format value) {
+    return (int)value > 0 && (int)value <= 3 ? bigip_analytics_report_format_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_report_format bigip_analytics_report_format_from(const char *text) {
+    return (bigip_analytics_report_format)bigip_model_word(text,
+                                                           bigip_analytics_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/report`. */
+typedef enum bigip_analytics_report_measures {
+    BIGIP_ANALYTICS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_CONCURRENT_SESSIONS, /**< `average-concurrent-sessions`
+                                                                  */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_NEW_SESSIONS,        /**< `average-new-sessions` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_PAGE_LOAD_TIME,      /**< `average-page-load-time` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_REQUEST_THROUGHPUT, /**< `average-request-throughput` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_RESPONSE_THROUGHPUT, /**< `average-response-throughput`
+                                                                  */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_SERVER_LATENCY,      /**< `average-server-latency` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_TPS,                 /**< `average-tps` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_CLIENT_SIDE_SAMPLED_TRANSACTIONS, /**<
+                                                                         `client-side-sampled-transactions`
+                                                                       */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_PAGE_LOAD_TIME,               /**< `max-page-load-time` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_REQUEST_THROUGHPUT,  /**< `max-request-throughput` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_RESPONSE_THROUGHPUT, /**< `max-response-throughput` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_SERVER_LATENCY,      /**< `max-server-latency` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_TPS,                 /**< `max-tps` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_TRANSACTIONS,            /**< `transactions` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MIN_SERVER_LATENCY,      /**< `min-server-latency` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_REQUEST_SIZE,    /**< `average-request-size` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_RESPONSE_SIZE,   /**< `average-response-size` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_APPLICATION_RESPONSE_TIME, /**<
+                                                                          `average-application-response-time`
+                                                                        */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MIN_APPLICATION_RESPONSE_TIME,     /**<
+                                                                          `min-application-response-time`
+                                                                        */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_APPLICATION_RESPONSE_TIME,     /**<
+                                                                          `max-application-response-time`
+                                                                        */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_CLIENT_TTFB,               /**< `average-client-ttfb` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MIN_CLIENT_TTFB,                   /**< `min-client-ttfb` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_CLIENT_TTFB,                   /**< `max-client-ttfb` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_CLIENTSIDE_NETWORK_LATENCY, /**<
+                                                                           `average-clientside-network-latency`
+                                                                         */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MIN_CLIENTSIDE_NETWORK_LATENCY,     /**<
+                                                                           `min-clientside-network-latency`
+                                                                         */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_CLIENTSIDE_NETWORK_LATENCY,     /**<
+                                                                           `max-clientside-network-latency`
+                                                                         */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_SERVERSIDE_NETWORK_LATENCY, /**<
+                                                                           `average-serverside-network-latency`
+                                                                         */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MIN_SERVERSIDE_NETWORK_LATENCY,     /**<
+                                                                           `min-serverside-network-latency`
+                                                                         */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_SERVERSIDE_NETWORK_LATENCY,     /**<
+                                                                           `max-serverside-network-latency`
+                                                                         */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_REQUEST_DURATION,  /**< `average-request-duration` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MIN_REQUEST_DURATION,      /**< `min-request-duration` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_REQUEST_DURATION,      /**< `max-request-duration` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_RESPONSE_DURATION, /**< `average-response-duration` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MIN_RESPONSE_DURATION,     /**< `min-response-duration` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MAX_RESPONSE_DURATION,     /**< `max-response-duration` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_ATTACKS_COUNT,             /**< `attacks-count` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_VALID,                     /**< `valid` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_VALID_TPS,         /**< `average-valid-tps` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_MITIGATED,                 /**< `mitigated` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_MITIGATED_TPS,     /**< `average-mitigated-tps` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_BLOCKED,                   /**< `blocked` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_BLOCKED_TPS,       /**< `average-blocked-tps` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_INCOMPLETE,                /**< `incomplete` */
+    BIGIP_ANALYTICS_REPORT_MEASURES_AVERAGE_INCOMPLETE_TPS,    /**< `average-incomplete-tps` */
+} bigip_analytics_report_measures;
+
+static const char *const bigip_analytics_report_measures_words[] = {
+    "average-concurrent-sessions",
+    "average-new-sessions",
+    "average-page-load-time",
+    "average-request-throughput",
+    "average-response-throughput",
+    "average-server-latency",
+    "average-tps",
+    "client-side-sampled-transactions",
+    "max-page-load-time",
+    "max-request-throughput",
+    "max-response-throughput",
+    "max-server-latency",
+    "max-tps",
+    "transactions",
+    "min-server-latency",
+    "average-request-size",
+    "average-response-size",
+    "average-application-response-time",
+    "min-application-response-time",
+    "max-application-response-time",
+    "average-client-ttfb",
+    "min-client-ttfb",
+    "max-client-ttfb",
+    "average-clientside-network-latency",
+    "min-clientside-network-latency",
+    "max-clientside-network-latency",
+    "average-serverside-network-latency",
+    "min-serverside-network-latency",
+    "max-serverside-network-latency",
+    "average-request-duration",
+    "min-request-duration",
+    "max-request-duration",
+    "average-response-duration",
+    "min-response-duration",
+    "max-response-duration",
+    "attacks-count",
+    "valid",
+    "average-valid-tps",
+    "mitigated",
+    "average-mitigated-tps",
+    "blocked",
+    "average-blocked-tps",
+    "incomplete",
+    "average-incomplete-tps"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_report_measures_text(bigip_analytics_report_measures value) {
+    return (int)value > 0 && (int)value <= 44
+               ? bigip_analytics_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_report_measures
+bigip_analytics_report_measures_from(const char *text) {
+    return (bigip_analytics_report_measures)bigip_model_word(
+        text, bigip_analytics_report_measures_words, 44);
+}
+
+/** The words of `view-by` of `analytics/report`. */
+typedef enum bigip_analytics_report_view_by {
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_ACTIVITY_TYPE,    /**< `activity-type` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_APPLICATION,      /**< `application` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_ATTACK_ID,        /**< `attack-id` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_BEHAVIORAL_SIGNATURE,     /**< `behavioral-signature` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_BROWSER,                  /**< `browser` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_CLIENT_IP,                /**< `client-ip` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_CLIENT_SUBNET,            /**< `client-subnet` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_COUNTRY,                  /**< `country` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_COUNTRY_CODE,             /**< `country-code` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_DEVICE_ID,                /**< `device-id` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_DOS_PROFILE,              /**< `dos-profile` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_HTTP_METHOD,              /**< `http-method` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_HTTP_TRANSACTION_OUTCOME, /**< `http-transaction-outcome` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_MITIGATION,               /**< `mitigation` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_OS,                       /**< `os` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_POOL_MEMBER,              /**< `pool-member` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_RESPONSE_CODE,            /**< `response-code` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_SUSPECTED_IP,             /**< `suspected-ip` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_TRIGGER,                  /**< `trigger` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_URL,                      /**< `url` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_USER_AGENT,               /**< `user-agent` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_VECTOR,                   /**< `vector` */
+    BIGIP_ANALYTICS_REPORT_VIEW_BY_VIRTUAL,                  /**< `virtual` */
+} bigip_analytics_report_view_by;
+
+static const char *const bigip_analytics_report_view_by_words[] = {"activity-type",
+                                                                   "application",
+                                                                   "attack-id",
+                                                                   "behavioral-signature",
+                                                                   "browser",
+                                                                   "client-ip",
+                                                                   "client-subnet",
+                                                                   "country",
+                                                                   "country-code",
+                                                                   "device-id",
+                                                                   "dos-profile",
+                                                                   "http-method",
+                                                                   "http-transaction-outcome",
+                                                                   "mitigation",
+                                                                   "os",
+                                                                   "pool-member",
+                                                                   "response-code",
+                                                                   "suspected-ip",
+                                                                   "trigger",
+                                                                   "url",
+                                                                   "user-agent",
+                                                                   "vector",
+                                                                   "virtual"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_report_view_by_text(bigip_analytics_report_view_by value) {
+    return (int)value > 0 && (int)value <= 23 ? bigip_analytics_report_view_by_words[(int)value - 1]
+                                              : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_report_view_by bigip_analytics_report_view_by_from(const char *text) {
+    return (bigip_analytics_report_view_by)bigip_model_word(
+        text, bigip_analytics_report_view_by_words, 23);
+}
+
+/** The words of `format` of `analytics/sip-dos/report`. */
+typedef enum bigip_analytics_sip_dos_report_format {
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_sip_dos_report_format;
+
+static const char *const bigip_analytics_sip_dos_report_format_words[] = {"csv-aggregated",
+                                                                          "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SIP_DOS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_sip_dos_report_format_text(bigip_analytics_sip_dos_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_sip_dos_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SIP_DOS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_sip_dos_report_format
+bigip_analytics_sip_dos_report_format_from(const char *text) {
+    return (bigip_analytics_sip_dos_report_format)bigip_model_word(
+        text, bigip_analytics_sip_dos_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/sip-dos/report`. */
+typedef enum bigip_analytics_sip_dos_report_measures {
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_MEASURES_ATTACKS_COUNT,    /**< `attacks-count` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_MEASURES_REQUESTS_COUNT,   /**< `requests-count` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_MEASURES_REQUESTS_PER_SEC, /**< `requests-per-sec` */
+} bigip_analytics_sip_dos_report_measures;
+
+static const char *const bigip_analytics_sip_dos_report_measures_words[] = {
+    "attacks-count", "requests-count", "requests-per-sec"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SIP_DOS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_sip_dos_report_measures_text(bigip_analytics_sip_dos_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_sip_dos_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SIP_DOS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_sip_dos_report_measures
+bigip_analytics_sip_dos_report_measures_from(const char *text) {
+    return (bigip_analytics_sip_dos_report_measures)bigip_model_word(
+        text, bigip_analytics_sip_dos_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/sip-dos/report`. */
+typedef enum bigip_analytics_sip_dos_report_view_by {
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_ACTIVITY_TYPE,           /**< `activity-type` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_APPLICATION,             /**< `application` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_ATTACK_ID,               /**< `attack-id` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_CALLEE,                  /**< `callee` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_CALLER,                  /**< `caller` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_CLIENT_IP,               /**< `client-ip` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_COUNTRY,                 /**< `country` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_COUNTRY_CODE,            /**< `country-code` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_DOS_PROFILE,             /**< `dos-profile` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_MITIGATION,              /**< `mitigation` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_SIP_METHOD,              /**< `sip-method` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_SIP_TRANSACTION_OUTCOME, /**< `sip-transaction-outcome`
+                                                                     */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_SUSPECTED_IP,            /**< `suspected-ip` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_TRIGGER,                 /**< `trigger` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_VECTOR,                  /**< `vector` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_VIRTUAL,                 /**< `virtual` */
+    BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_VLAN,                    /**< `vlan` */
+} bigip_analytics_sip_dos_report_view_by;
+
+static const char *const bigip_analytics_sip_dos_report_view_by_words[] = {
+    "activity-type", "application", "attack-id",  "callee",
+    "caller",        "client-ip",   "country",    "country-code",
+    "dos-profile",   "mitigation",  "sip-method", "sip-transaction-outcome",
+    "suspected-ip",  "trigger",     "vector",     "virtual",
+    "vlan"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_sip_dos_report_view_by_text(bigip_analytics_sip_dos_report_view_by value) {
+    return (int)value > 0 && (int)value <= 17
+               ? bigip_analytics_sip_dos_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SIP_DOS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_sip_dos_report_view_by
+bigip_analytics_sip_dos_report_view_by_from(const char *text) {
+    return (bigip_analytics_sip_dos_report_view_by)bigip_model_word(
+        text, bigip_analytics_sip_dos_report_view_by_words, 17);
+}
+
 /** The words of `frequency` of `analytics/sip-dos/scheduled-report`. */
 typedef enum bigip_analytics_sip_dos_scheduled_report_frequency {
     BIGIP_ANALYTICS_SIP_DOS_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -892,6 +5323,105 @@ bigip_analytics_sip_dos_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_sip_dos_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/sip/report`. */
+typedef enum bigip_analytics_sip_report_format {
+    BIGIP_ANALYTICS_SIP_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SIP_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_SIP_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_SIP_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_sip_report_format;
+
+static const char *const bigip_analytics_sip_report_format_words[] = {"csv-aggregated",
+                                                                      "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SIP_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_sip_report_format_text(bigip_analytics_sip_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_sip_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SIP_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_sip_report_format
+bigip_analytics_sip_report_format_from(const char *text) {
+    return (bigip_analytics_sip_report_format)bigip_model_word(
+        text, bigip_analytics_sip_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/sip/report`. */
+typedef enum bigip_analytics_sip_report_measures {
+    BIGIP_ANALYTICS_SIP_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SIP_REPORT_MEASURES_ATTACKS_COUNT,    /**< `attacks-count` */
+    BIGIP_ANALYTICS_SIP_REPORT_MEASURES_REQUESTS_COUNT,   /**< `requests-count` */
+    BIGIP_ANALYTICS_SIP_REPORT_MEASURES_REQUESTS_PER_SEC, /**< `requests-per-sec` */
+} bigip_analytics_sip_report_measures;
+
+static const char *const bigip_analytics_sip_report_measures_words[] = {
+    "attacks-count", "requests-count", "requests-per-sec"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SIP_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_sip_report_measures_text(bigip_analytics_sip_report_measures value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_sip_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SIP_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_sip_report_measures
+bigip_analytics_sip_report_measures_from(const char *text) {
+    return (bigip_analytics_sip_report_measures)bigip_model_word(
+        text, bigip_analytics_sip_report_measures_words, 3);
+}
+
+/** The words of `view-by` of `analytics/sip/report`. */
+typedef enum bigip_analytics_sip_report_view_by {
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_ACTIVITY_TYPE,           /**< `activity-type` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_APPLICATION,             /**< `application` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_ATTACK_ID,               /**< `attack-id` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_CALLEE,                  /**< `callee` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_CALLER,                  /**< `caller` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_CLIENT_IP,               /**< `client-ip` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_COUNTRY,                 /**< `country` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_COUNTRY_CODE,            /**< `country-code` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_DOS_PROFILE,             /**< `dos-profile` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_MITIGATION,              /**< `mitigation` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_SIP_METHOD,              /**< `sip-method` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_SIP_TRANSACTION_OUTCOME, /**< `sip-transaction-outcome` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_SUSPECTED_IP,            /**< `suspected-ip` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_TRIGGER,                 /**< `trigger` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_VECTOR,                  /**< `vector` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_VIRTUAL,                 /**< `virtual` */
+    BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_VLAN,                    /**< `vlan` */
+} bigip_analytics_sip_report_view_by;
+
+static const char *const bigip_analytics_sip_report_view_by_words[] = {
+    "activity-type", "application", "attack-id",  "callee",
+    "caller",        "client-ip",   "country",    "country-code",
+    "dos-profile",   "mitigation",  "sip-method", "sip-transaction-outcome",
+    "suspected-ip",  "trigger",     "vector",     "virtual",
+    "vlan"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_sip_report_view_by_text(bigip_analytics_sip_report_view_by value) {
+    return (int)value > 0 && (int)value <= 17
+               ? bigip_analytics_sip_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SIP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_sip_report_view_by
+bigip_analytics_sip_report_view_by_from(const char *text) {
+    return (bigip_analytics_sip_report_view_by)bigip_model_word(
+        text, bigip_analytics_sip_report_view_by_words, 17);
+}
+
 /** The words of `frequency` of `analytics/sip/scheduled-report`. */
 typedef enum bigip_analytics_sip_scheduled_report_frequency {
     BIGIP_ANALYTICS_SIP_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -919,6 +5449,79 @@ static inline bigip_analytics_sip_scheduled_report_frequency
 bigip_analytics_sip_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_sip_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_sip_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/ssl-orchestrator-service-virtual/report`. */
+typedef enum bigip_analytics_ssl_orchestrator_service_virtual_report_format {
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_FORMAT_CSV_AGGREGATED,  /**<
+                                                                                       `csv-aggregated`
+                                                                                     */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_FORMAT_CSV_TIME_SERIES, /**<
+                                                                                       `csv-time-series`
+                                                                                     */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_ssl_orchestrator_service_virtual_report_format;
+
+static const char *const bigip_analytics_ssl_orchestrator_service_virtual_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_ssl_orchestrator_service_virtual_report_format_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_ssl_orchestrator_service_virtual_report_format_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_ssl_orchestrator_service_virtual_report_format
+bigip_analytics_ssl_orchestrator_service_virtual_report_format_from(const char *text) {
+    return (bigip_analytics_ssl_orchestrator_service_virtual_report_format)bigip_model_word(
+        text, bigip_analytics_ssl_orchestrator_service_virtual_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/ssl-orchestrator-service-virtual/report`. */
+typedef enum bigip_analytics_ssl_orchestrator_service_virtual_report_measures {
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_MEASURES_AVG_SERVER_SIDE_CONCURRENT_CONNS, /**< `avg-server-side-concurrent-conns` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_MEASURES_MAX_SERVER_SIDE_CONCURRENT_CONNS, /**< `max-server-side-concurrent-conns` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_MEASURES_SERVER_SIDE_BITS_IN,  /**<
+                                                                                              `server-side-bits-in`
+                                                                                            */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_MEASURES_SERVER_SIDE_BITS_OUT, /**<
+                                                                                              `server-side-bits-out`
+                                                                                            */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_MEASURES_SERVER_SIDE_CONNS,    /**<
+                                                                                              `server-side-conns`
+                                                                                            */
+} bigip_analytics_ssl_orchestrator_service_virtual_report_measures;
+
+static const char *const bigip_analytics_ssl_orchestrator_service_virtual_report_measures_words[] =
+    {"avg-server-side-concurrent-conns", "max-server-side-concurrent-conns", "server-side-bits-in",
+     "server-side-bits-out", "server-side-conns"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_ssl_orchestrator_service_virtual_report_measures_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_measures value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_ssl_orchestrator_service_virtual_report_measures_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_ssl_orchestrator_service_virtual_report_measures
+bigip_analytics_ssl_orchestrator_service_virtual_report_measures_from(const char *text) {
+    return (bigip_analytics_ssl_orchestrator_service_virtual_report_measures)bigip_model_word(
+        text, bigip_analytics_ssl_orchestrator_service_virtual_report_measures_words, 5);
 }
 
 /** The words of `frequency` of `analytics/ssl-orchestrator-service-virtual/scheduled-report`. */
@@ -965,6 +5568,136 @@ bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_frequency_from
             5);
 }
 
+/** The words of `format` of `analytics/ssl-orchestrator/report`. */
+typedef enum bigip_analytics_ssl_orchestrator_report_format {
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_ssl_orchestrator_report_format;
+
+static const char *const bigip_analytics_ssl_orchestrator_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_ssl_orchestrator_report_format_text(
+    bigip_analytics_ssl_orchestrator_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_ssl_orchestrator_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_ssl_orchestrator_report_format
+bigip_analytics_ssl_orchestrator_report_format_from(const char *text) {
+    return (bigip_analytics_ssl_orchestrator_report_format)bigip_model_word(
+        text, bigip_analytics_ssl_orchestrator_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/ssl-orchestrator/report`. */
+typedef enum bigip_analytics_ssl_orchestrator_report_measures {
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_CLIENT_BYTES_IN, /**< `client-bytes-in` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_CLIENT_BYTES_IN_PER_SEC, /**<
+                                                                                 `client-bytes-in-per-sec`
+                                                                               */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_CLIENT_BYTES_OUT, /**< `client-bytes-out` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_CLIENT_BYTES_PER_SEC, /**<
+                                                                              `client-bytes-per-sec`
+                                                                            */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_DURATION,             /**< `duration` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_HITS_COUNT,           /**< `hits-count` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_HITS_COUNT_PER_SEC,   /**< `hits-count-per-sec`
+                                                                            */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_SERVER_BYTES_IN,      /**< `server-bytes-in` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_SERVER_BYTES_IN_PER_SEC, /**<
+                                                                                 `server-bytes-in-per-sec`
+                                                                               */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_SERVER_BYTES_OUT, /**< `server-bytes-out` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_SERVER_BYTES_OUT_PER_SEC, /**<
+                                                                                  `server-bytes-out-per-sec`
+                                                                                */
+} bigip_analytics_ssl_orchestrator_report_measures;
+
+static const char *const bigip_analytics_ssl_orchestrator_report_measures_words[] = {
+    "client-bytes-in",
+    "client-bytes-in-per-sec",
+    "client-bytes-out",
+    "client-bytes-per-sec",
+    "duration",
+    "hits-count",
+    "hits-count-per-sec",
+    "server-bytes-in",
+    "server-bytes-in-per-sec",
+    "server-bytes-out",
+    "server-bytes-out-per-sec"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_ssl_orchestrator_report_measures_text(
+    bigip_analytics_ssl_orchestrator_report_measures value) {
+    return (int)value > 0 && (int)value <= 11
+               ? bigip_analytics_ssl_orchestrator_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_ssl_orchestrator_report_measures
+bigip_analytics_ssl_orchestrator_report_measures_from(const char *text) {
+    return (bigip_analytics_ssl_orchestrator_report_measures)bigip_model_word(
+        text, bigip_analytics_ssl_orchestrator_report_measures_words, 11);
+}
+
+/** The words of `view-by` of `analytics/ssl-orchestrator/report`. */
+typedef enum bigip_analytics_ssl_orchestrator_report_view_by {
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_APPLICATION,        /**< `application` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_APPLICATION_FAMILY, /**< `application-family` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_CLIENT_CIPHER_VERSION, /**<
+                                                                              `client-cipher-version`
+                                                                            */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_DECRYPTION_STATUS, /**< `decryption-status` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_DEST_COUNTRY,      /**< `dest-country` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_IP_REPUTATION,     /**< `ip-reputation` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_POLICY_ACTION,     /**< `policy-action` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_SERVER_CIPHER_VERSION, /**<
+                                                                              `server-cipher-version`
+                                                                            */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_SERVICE_PATH,          /**< `service-path` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_SITE_IP,               /**< `site-ip` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_TRAFFIC_TYPE,          /**< `traffic-type` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_URL_CATEGORY,          /**< `url-category` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_VIRTUAL,               /**< `virtual` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_CLIENT_CIPHER_NAME, /**< `client-cipher-name` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_SERVER_CIPHER_NAME, /**< `server-cipher-name` */
+} bigip_analytics_ssl_orchestrator_report_view_by;
+
+static const char *const bigip_analytics_ssl_orchestrator_report_view_by_words[] = {
+    "application",       "application-family",    "client-cipher-version",
+    "decryption-status", "dest-country",          "ip-reputation",
+    "policy-action",     "server-cipher-version", "service-path",
+    "site-ip",           "traffic-type",          "url-category",
+    "virtual",           "client-cipher-name",    "server-cipher-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_ssl_orchestrator_report_view_by_text(
+    bigip_analytics_ssl_orchestrator_report_view_by value) {
+    return (int)value > 0 && (int)value <= 15
+               ? bigip_analytics_ssl_orchestrator_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_ssl_orchestrator_report_view_by
+bigip_analytics_ssl_orchestrator_report_view_by_from(const char *text) {
+    return (bigip_analytics_ssl_orchestrator_report_view_by)bigip_model_word(
+        text, bigip_analytics_ssl_orchestrator_report_view_by_words, 15);
+}
+
 /** The words of `frequency` of `analytics/ssl-orchestrator/scheduled-report`. */
 typedef enum bigip_analytics_ssl_orchestrator_scheduled_report_frequency {
     BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -1001,6 +5734,91 @@ bigip_analytics_ssl_orchestrator_scheduled_report_frequency_from(const char *tex
         text, bigip_analytics_ssl_orchestrator_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/swg-blocked/report`. */
+typedef enum bigip_analytics_swg_blocked_report_format {
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_swg_blocked_report_format;
+
+static const char *const bigip_analytics_swg_blocked_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_swg_blocked_report_format_text(bigip_analytics_swg_blocked_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_swg_blocked_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_swg_blocked_report_format
+bigip_analytics_swg_blocked_report_format_from(const char *text) {
+    return (bigip_analytics_swg_blocked_report_format)bigip_model_word(
+        text, bigip_analytics_swg_blocked_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/swg-blocked/report`. */
+typedef enum bigip_analytics_swg_blocked_report_measures {
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_MEASURES_BLOCKED_COUNT, /**< `blocked-count` */
+} bigip_analytics_swg_blocked_report_measures;
+
+static const char *const bigip_analytics_swg_blocked_report_measures_words[] = {"blocked-count"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_swg_blocked_report_measures_text(
+    bigip_analytics_swg_blocked_report_measures value) {
+    return (int)value > 0 && (int)value <= 1
+               ? bigip_analytics_swg_blocked_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_swg_blocked_report_measures
+bigip_analytics_swg_blocked_report_measures_from(const char *text) {
+    return (bigip_analytics_swg_blocked_report_measures)bigip_model_word(
+        text, bigip_analytics_swg_blocked_report_measures_words, 1);
+}
+
+/** The words of `view-by` of `analytics/swg-blocked/report`. */
+typedef enum bigip_analytics_swg_blocked_report_view_by {
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_SSL_BYPASS,        /**< `ssl_bypass` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_CLIENT_IP,         /**< `client_ip` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_URL,               /**< `url` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_CATEGORY,          /**< `category` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_URL_FILTER,        /**< `url_filter` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_FILTER_POLICY,     /**< `filter_policy` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_SECURITY_CATEGORY, /**< `security-category` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_USERNAME,          /**< `username` */
+    BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_HOST_NAME,         /**< `host-name` */
+} bigip_analytics_swg_blocked_report_view_by;
+
+static const char *const bigip_analytics_swg_blocked_report_view_by_words[] = {
+    "ssl_bypass",    "client_ip",         "url",      "category", "url_filter",
+    "filter_policy", "security-category", "username", "host-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_swg_blocked_report_view_by_text(bigip_analytics_swg_blocked_report_view_by value) {
+    return (int)value > 0 && (int)value <= 9
+               ? bigip_analytics_swg_blocked_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_swg_blocked_report_view_by
+bigip_analytics_swg_blocked_report_view_by_from(const char *text) {
+    return (bigip_analytics_swg_blocked_report_view_by)bigip_model_word(
+        text, bigip_analytics_swg_blocked_report_view_by_words, 9);
+}
+
 /** The words of `frequency` of `analytics/swg-blocked/scheduled-report`. */
 typedef enum bigip_analytics_swg_blocked_scheduled_report_frequency {
     BIGIP_ANALYTICS_SWG_BLOCKED_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -1031,6 +5849,91 @@ bigip_analytics_swg_blocked_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_swg_blocked_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/swg/report`. */
+typedef enum bigip_analytics_swg_report_format {
+    BIGIP_ANALYTICS_SWG_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SWG_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_SWG_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_SWG_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_swg_report_format;
+
+static const char *const bigip_analytics_swg_report_format_words[] = {"csv-aggregated",
+                                                                      "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SWG_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_swg_report_format_text(bigip_analytics_swg_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_swg_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SWG_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_swg_report_format
+bigip_analytics_swg_report_format_from(const char *text) {
+    return (bigip_analytics_swg_report_format)bigip_model_word(
+        text, bigip_analytics_swg_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/swg/report`. */
+typedef enum bigip_analytics_swg_report_measures {
+    BIGIP_ANALYTICS_SWG_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SWG_REPORT_MEASURES_REQUEST_COUNT, /**< `request-count` */
+} bigip_analytics_swg_report_measures;
+
+static const char *const bigip_analytics_swg_report_measures_words[] = {"request-count"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SWG_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_swg_report_measures_text(bigip_analytics_swg_report_measures value) {
+    return (int)value > 0 && (int)value <= 1
+               ? bigip_analytics_swg_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SWG_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_swg_report_measures
+bigip_analytics_swg_report_measures_from(const char *text) {
+    return (bigip_analytics_swg_report_measures)bigip_model_word(
+        text, bigip_analytics_swg_report_measures_words, 1);
+}
+
+/** The words of `view-by` of `analytics/swg/report`. */
+typedef enum bigip_analytics_swg_report_view_by {
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_ACTION,     /**< `action` */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_SSL_BYPASS, /**< `ssl_bypass` */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_CLIENT_IP,  /**< `client_ip` */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_URL,        /**< `url` */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_CATEGORY,   /**< `category` */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_URL_FILTER, /**< `url_filter` */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_FILTER_POLICY, /**< `filter_policy` */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_USERNAME,      /**< `username` */
+    BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_HOST_NAME,     /**< `host-name` */
+} bigip_analytics_swg_report_view_by;
+
+static const char *const bigip_analytics_swg_report_view_by_words[] = {
+    "action",     "ssl_bypass",    "client_ip", "url",      "category",
+    "url_filter", "filter_policy", "username",  "host-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_swg_report_view_by_text(bigip_analytics_swg_report_view_by value) {
+    return (int)value > 0 && (int)value <= 9
+               ? bigip_analytics_swg_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SWG_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_swg_report_view_by
+bigip_analytics_swg_report_view_by_from(const char *text) {
+    return (bigip_analytics_swg_report_view_by)bigip_model_word(
+        text, bigip_analytics_swg_report_view_by_words, 9);
+}
+
 /** The words of `frequency` of `analytics/swg/scheduled-report`. */
 typedef enum bigip_analytics_swg_scheduled_report_frequency {
     BIGIP_ANALYTICS_SWG_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -1058,6 +5961,245 @@ static inline bigip_analytics_swg_scheduled_report_frequency
 bigip_analytics_swg_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_swg_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_swg_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/system-monitor/report`. */
+typedef enum bigip_analytics_system_monitor_report_format {
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_system_monitor_report_format;
+
+static const char *const bigip_analytics_system_monitor_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_system_monitor_report_format_text(
+    bigip_analytics_system_monitor_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_system_monitor_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_system_monitor_report_format
+bigip_analytics_system_monitor_report_format_from(const char *text) {
+    return (bigip_analytics_system_monitor_report_format)bigip_model_word(
+        text, bigip_analytics_system_monitor_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/system-monitor/report`. */
+typedef enum bigip_analytics_system_monitor_report_measures {
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_AVG_CONCURRENT_CONNECTIONS, /**<
+                                                                                  `avg-concurrent-connections`
+                                                                                */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_AVG_CPU,                    /**< `avg-cpu` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_AVG_MEMORY,                 /**< `avg-memory` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_AVG_THROUGHPUT, /**< `avg-throughput` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_CONCURRENT_CONNECTIONS_HEALTH, /**<
+                                                                                     `concurrent-connections-health`
+                                                                                   */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_CPU_HEALTH,                 /**< `cpu-health` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_MAX_CONCURRENT_CONNECTIONS, /**<
+                                                                                  `max-concurrent-connections`
+                                                                                */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_MAX_CPU,                    /**< `max-cpu` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_MAX_MEMORY,                 /**< `max-memory` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_MAX_THROUGHPUT,    /**< `max-throughput` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_MEMORY_HEALTH,     /**< `memory-health` */
+    BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_THROUGHPUT_HEALTH, /**< `throughput-health` */
+} bigip_analytics_system_monitor_report_measures;
+
+static const char *const bigip_analytics_system_monitor_report_measures_words[] = {
+    "avg-concurrent-connections",
+    "avg-cpu",
+    "avg-memory",
+    "avg-throughput",
+    "concurrent-connections-health",
+    "cpu-health",
+    "max-concurrent-connections",
+    "max-cpu",
+    "max-memory",
+    "max-throughput",
+    "memory-health",
+    "throughput-health"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_system_monitor_report_measures_text(
+    bigip_analytics_system_monitor_report_measures value) {
+    return (int)value > 0 && (int)value <= 12
+               ? bigip_analytics_system_monitor_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_system_monitor_report_measures
+bigip_analytics_system_monitor_report_measures_from(const char *text) {
+    return (bigip_analytics_system_monitor_report_measures)bigip_model_word(
+        text, bigip_analytics_system_monitor_report_measures_words, 12);
+}
+
+/** The words of `format` of `analytics/tcp-analytics/report`. */
+typedef enum bigip_analytics_tcp_analytics_report_format {
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_tcp_analytics_report_format;
+
+static const char *const bigip_analytics_tcp_analytics_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_tcp_analytics_report_format_text(
+    bigip_analytics_tcp_analytics_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_tcp_analytics_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_tcp_analytics_report_format
+bigip_analytics_tcp_analytics_report_format_from(const char *text) {
+    return (bigip_analytics_tcp_analytics_report_format)bigip_model_word(
+        text, bigip_analytics_tcp_analytics_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/tcp-analytics/report`. */
+typedef enum bigip_analytics_tcp_analytics_report_measures {
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_AVG_CONNECTION_GOODPUT_RECEIVED, /**<
+                                                                                      `avg-connection-goodput-received`
+                                                                                    */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_AVG_CONNECTION_GOODPUT_SENT,     /**<
+                                                                                      `avg-connection-goodput-sent`
+                                                                                    */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_CONNECTIONS_CLOSED, /**< `connections-closed` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_CONNECTIONS_LENGTH_MEAN, /**<
+                                                                              `connections-length-mean`
+                                                                            */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_CONNECTIONS_OPENED,  /**< `connections-opened` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_3WHS,     /**< `delaystate-3whs` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_APP,      /**< `delaystate-app` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_CLOSING,  /**< `delaystate-closing` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_CWND,     /**< `delaystate-cwnd` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_NAGLE,    /**< `delaystate-nagle` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_RATEPACE, /**< `delaystate-ratepace` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_RETX,     /**< `delaystate-retx` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_RWND,     /**< `delaystate-rwnd` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_SNDBUF,   /**< `delaystate-sndbuf` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_DELAYSTATE_WAITFORACK, /**<
+                                                                            `delaystate-waitforack`
+                                                                          */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_GOODPUT_RECEIVED,      /**< `goodput-received` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_GOODPUT_SENT,          /**< `goodput-sent` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_MAX_CONNECTION_GOODPUT_RECEIVED, /**<
+                                                                                      `max-connection-goodput-received`
+                                                                                    */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_MAX_CONNECTION_GOODPUT_SENT,     /**<
+                                                                                      `max-connection-goodput-sent`
+                                                                                    */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_MIN_CONNECTION_GOODPUT_RECEIVED, /**<
+                                                                                      `min-connection-goodput-received`
+                                                                                    */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_MIN_CONNECTION_GOODPUT_SENT,     /**<
+                                                                                      `min-connection-goodput-sent`
+                                                                                    */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_PACKET_LOSS_RATE, /**< `packet-loss-rate` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_PACKETS_LOST,     /**< `packets-lost` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_PACKETS_RECEIVED, /**< `packets-received` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_PACKETS_SENT,     /**< `packets-sent` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_RTT_AVG,          /**< `rtt-avg` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_RTT_MAX,          /**< `rtt-max` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_RTT_MIN,          /**< `rtt-min` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_RTTVAR_MEAN,      /**< `rttvar-mean` */
+} bigip_analytics_tcp_analytics_report_measures;
+
+static const char *const bigip_analytics_tcp_analytics_report_measures_words[] = {
+    "avg-connection-goodput-received",
+    "avg-connection-goodput-sent",
+    "connections-closed",
+    "connections-length-mean",
+    "connections-opened",
+    "delaystate-3whs",
+    "delaystate-app",
+    "delaystate-closing",
+    "delaystate-cwnd",
+    "delaystate-nagle",
+    "delaystate-ratepace",
+    "delaystate-retx",
+    "delaystate-rwnd",
+    "delaystate-sndbuf",
+    "delaystate-waitforack",
+    "goodput-received",
+    "goodput-sent",
+    "max-connection-goodput-received",
+    "max-connection-goodput-sent",
+    "min-connection-goodput-received",
+    "min-connection-goodput-sent",
+    "packet-loss-rate",
+    "packets-lost",
+    "packets-received",
+    "packets-sent",
+    "rtt-avg",
+    "rtt-max",
+    "rtt-min",
+    "rttvar-mean"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_tcp_analytics_report_measures_text(
+    bigip_analytics_tcp_analytics_report_measures value) {
+    return (int)value > 0 && (int)value <= 29
+               ? bigip_analytics_tcp_analytics_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_tcp_analytics_report_measures
+bigip_analytics_tcp_analytics_report_measures_from(const char *text) {
+    return (bigip_analytics_tcp_analytics_report_measures)bigip_model_word(
+        text, bigip_analytics_tcp_analytics_report_measures_words, 29);
+}
+
+/** The words of `view-by` of `analytics/tcp-analytics/report`. */
+typedef enum bigip_analytics_tcp_analytics_report_view_by {
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_APPLICATION,    /**< `application` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_CITY_POSTCODE,  /**< `city-postcode` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_CONTINENT_CODE, /**< `continent-code` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_COUNTRY_REGION, /**< `country-region` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_NEXTHOP,        /**< `nexthop` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_REMOTE_ADDRESS, /**< `remote-address` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_REQUEST_SIDE,   /**< `request-side` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_SUBNET,         /**< `subnet` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_USER_KEY,       /**< `user-key` */
+    BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_VIRTUAL,        /**< `virtual` */
+} bigip_analytics_tcp_analytics_report_view_by;
+
+static const char *const bigip_analytics_tcp_analytics_report_view_by_words[] = {
+    "application",    "city-postcode", "continent-code", "country-region", "nexthop",
+    "remote-address", "request-side",  "subnet",         "user-key",       "virtual"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_tcp_analytics_report_view_by_text(
+    bigip_analytics_tcp_analytics_report_view_by value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_analytics_tcp_analytics_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_tcp_analytics_report_view_by
+bigip_analytics_tcp_analytics_report_view_by_from(const char *text) {
+    return (bigip_analytics_tcp_analytics_report_view_by)bigip_model_word(
+        text, bigip_analytics_tcp_analytics_report_view_by_words, 10);
 }
 
 /** The words of `frequency` of `analytics/tcp-analytics/scheduled-report`. */
@@ -1093,6 +6235,109 @@ bigip_analytics_tcp_analytics_scheduled_report_frequency_from(const char *text) 
         text, bigip_analytics_tcp_analytics_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/tcp/report`. */
+typedef enum bigip_analytics_tcp_report_format {
+    BIGIP_ANALYTICS_TCP_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TCP_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_TCP_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_TCP_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_tcp_report_format;
+
+static const char *const bigip_analytics_tcp_report_format_words[] = {"csv-aggregated",
+                                                                      "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_TCP_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_tcp_report_format_text(bigip_analytics_tcp_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_tcp_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TCP_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_tcp_report_format
+bigip_analytics_tcp_report_format_from(const char *text) {
+    return (bigip_analytics_tcp_report_format)bigip_model_word(
+        text, bigip_analytics_tcp_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/tcp/report`. */
+typedef enum bigip_analytics_tcp_report_measures {
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_AVG_ACTIVE_CONNS,            /**< `avg-active-conns` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_MAX_ACTIVE_CONNS,            /**< `max-active-conns` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_ACCEPTS,               /**< `total-accepts` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_ACCEPT_FAILS,          /**< `total-accept_fails` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_NEW_CONNS,             /**< `total-new-conns` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_FAILED_CONNS,          /**< `total-failed-conns` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_EXPIRED_CONNS,         /**< `total-expired-conns` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_ABANDONED_CONNECTIONS, /**<
+                                                                        `total-abandoned-connections`
+                                                                      */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_RST_PACKETS,           /**< `total-rst-packets` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_MALFORMED_SEGMENTS, /**< `total-malformed-segments` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_OO_SEGS,            /**< `total-oo-segs` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_RX_COOKIE,          /**< `total-rx-cookie` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_RXBADCOOKIES,       /**< `total-rxbadcookies` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_HW_COOKIES,         /**< `total-hw-cookies` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_SYNCACHEOVER,       /**< `total-syncacheover` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_TXREXMITS,          /**< `total-txrexmits` */
+    BIGIP_ANALYTICS_TCP_REPORT_MEASURES_TOTAL_SNDPACK,            /**< `total-sndpack` */
+} bigip_analytics_tcp_report_measures;
+
+static const char *const bigip_analytics_tcp_report_measures_words[] = {
+    "avg-active-conns",    "max-active-conns",
+    "total-accepts",       "total-accept_fails",
+    "total-new-conns",     "total-failed-conns",
+    "total-expired-conns", "total-abandoned-connections",
+    "total-rst-packets",   "total-malformed-segments",
+    "total-oo-segs",       "total-rx-cookie",
+    "total-rxbadcookies",  "total-hw-cookies",
+    "total-syncacheover",  "total-txrexmits",
+    "total-sndpack"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_TCP_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_tcp_report_measures_text(bigip_analytics_tcp_report_measures value) {
+    return (int)value > 0 && (int)value <= 17
+               ? bigip_analytics_tcp_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TCP_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_tcp_report_measures
+bigip_analytics_tcp_report_measures_from(const char *text) {
+    return (bigip_analytics_tcp_report_measures)bigip_model_word(
+        text, bigip_analytics_tcp_report_measures_words, 17);
+}
+
+/** The words of `view-by` of `analytics/tcp/report`. */
+typedef enum bigip_analytics_tcp_report_view_by {
+    BIGIP_ANALYTICS_TCP_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                      /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TCP_REPORT_VIEW_BY_VIRTUAL, /**< `virtual` */
+    BIGIP_ANALYTICS_TCP_REPORT_VIEW_BY_TCP,     /**< `tcp` */
+} bigip_analytics_tcp_report_view_by;
+
+static const char *const bigip_analytics_tcp_report_view_by_words[] = {"virtual", "tcp"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_TCP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_tcp_report_view_by_text(bigip_analytics_tcp_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_tcp_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TCP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_tcp_report_view_by
+bigip_analytics_tcp_report_view_by_from(const char *text) {
+    return (bigip_analytics_tcp_report_view_by)bigip_model_word(
+        text, bigip_analytics_tcp_report_view_by_words, 2);
+}
+
 /** The words of `frequency` of `analytics/tcp/scheduled-report`. */
 typedef enum bigip_analytics_tcp_scheduled_report_frequency {
     BIGIP_ANALYTICS_TCP_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -1120,6 +6365,203 @@ static inline bigip_analytics_tcp_scheduled_report_frequency
 bigip_analytics_tcp_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_tcp_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_tcp_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/tmm-dns-zone/report`. */
+typedef enum bigip_analytics_tmm_dns_zone_report_format {
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_tmm_dns_zone_report_format;
+
+static const char *const bigip_analytics_tmm_dns_zone_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_tmm_dns_zone_report_format_text(bigip_analytics_tmm_dns_zone_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_tmm_dns_zone_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_tmm_dns_zone_report_format
+bigip_analytics_tmm_dns_zone_report_format_from(const char *text) {
+    return (bigip_analytics_tmm_dns_zone_report_format)bigip_model_word(
+        text, bigip_analytics_tmm_dns_zone_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/tmm-dns-zone/report`. */
+typedef enum bigip_analytics_tmm_dns_zone_report_measures {
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_A_QUERIES,         /**< `a-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_AAAA_QUERIES,      /**< `aaaa-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_ANY_QUERIES,       /**< `any-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_AXFR_QUERIES,      /**< `axfr-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_CNAME_QUERIES,     /**< `cname-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_IXFR_QUERIES,      /**< `ixfr-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_MX_QUERIES,        /**< `mx-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_NS_QUERIES,        /**< `ns-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_OTHER_QUERIES,     /**< `other-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_QUERIES,           /**< `queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_RESPONSES,         /**< `responses` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_SOA_QUERIES,       /**< `soa-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_SRV_QUERIES,       /**< `srv-queries` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_TSIG_BAD_KEY,      /**< `tsig-bad-key` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_TSIG_BAD_SIG,      /**< `tsig-bad-sig` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_TSIG_BAD_TIME,     /**< `tsig-bad-time` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_TSIG_MISSING,      /**< `tsig-missing` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_TSIG_NOT_REQUIRED, /**< `tsig-not-required` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_TSIG_VERIFIED,     /**< `tsig-verified` */
+    BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_TXT_QUERIES,       /**< `txt-queries` */
+} bigip_analytics_tmm_dns_zone_report_measures;
+
+static const char *const bigip_analytics_tmm_dns_zone_report_measures_words[] = {
+    "a-queries",     "aaaa-queries", "any-queries",       "axfr-queries",  "cname-queries",
+    "ixfr-queries",  "mx-queries",   "ns-queries",        "other-queries", "queries",
+    "responses",     "soa-queries",  "srv-queries",       "tsig-bad-key",  "tsig-bad-sig",
+    "tsig-bad-time", "tsig-missing", "tsig-not-required", "tsig-verified", "txt-queries"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_tmm_dns_zone_report_measures_text(
+    bigip_analytics_tmm_dns_zone_report_measures value) {
+    return (int)value > 0 && (int)value <= 20
+               ? bigip_analytics_tmm_dns_zone_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_tmm_dns_zone_report_measures
+bigip_analytics_tmm_dns_zone_report_measures_from(const char *text) {
+    return (bigip_analytics_tmm_dns_zone_report_measures)bigip_model_word(
+        text, bigip_analytics_tmm_dns_zone_report_measures_words, 20);
+}
+
+/** The words of `format` of `analytics/traffic-classification/report`. */
+typedef enum bigip_analytics_traffic_classification_report_format {
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_traffic_classification_report_format;
+
+static const char *const bigip_analytics_traffic_classification_report_format_words[] = {
+    "csv-aggregated", "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_analytics_traffic_classification_report_format_text(
+    bigip_analytics_traffic_classification_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_traffic_classification_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_traffic_classification_report_format
+bigip_analytics_traffic_classification_report_format_from(const char *text) {
+    return (bigip_analytics_traffic_classification_report_format)bigip_model_word(
+        text, bigip_analytics_traffic_classification_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/traffic-classification/report`. */
+typedef enum bigip_analytics_traffic_classification_report_measures {
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_AVERAGE_THROUGHPUT,     /**<
+                                                                                      `average-throughput`
+                                                                                    */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_AVERAGE_THROUGHPUT_IN,  /**<
+                                                                                      `average-throughput-in`
+                                                                                    */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_AVERAGE_THROUGHPUT_OUT, /**<
+                                                                                      `average-throughput-out`
+                                                                                    */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_FLOWS,                  /**< `flows` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_TOTAL_BYTES,     /**< `total-bytes` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_TOTAL_BYTES_IN,  /**< `total-bytes-in` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_TOTAL_BYTES_OUT, /**< `total-bytes-out`
+                                                                             */
+} bigip_analytics_traffic_classification_report_measures;
+
+static const char *const bigip_analytics_traffic_classification_report_measures_words[] = {
+    "average-throughput", "average-throughput-in", "average-throughput-out", "flows",
+    "total-bytes",        "total-bytes-in",        "total-bytes-out"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *bigip_analytics_traffic_classification_report_measures_text(
+    bigip_analytics_traffic_classification_report_measures value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_analytics_traffic_classification_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_traffic_classification_report_measures
+bigip_analytics_traffic_classification_report_measures_from(const char *text) {
+    return (bigip_analytics_traffic_classification_report_measures)bigip_model_word(
+        text, bigip_analytics_traffic_classification_report_measures_words, 7);
+}
+
+/** The words of `view-by` of `analytics/traffic-classification/report`. */
+typedef enum bigip_analytics_traffic_classification_report_view_by {
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_APPLICATION, /**< `application` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_APPLICATION_CATEGORY, /**<
+                                                                                   `application-category`
+                                                                                 */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_DESTINATION_COUNTRY,  /**<
+                                                                                   `destination-country`
+                                                                                 */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_DESTINATION_IP,   /**< `destination-ip` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_DESTINATION_PORT, /**< `destination-port`
+                                                                             */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_PROFILES,         /**< `profiles` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_RISK,             /**< `risk` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_SOURCE_COUNTRY,   /**< `source-country` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_SOURCE_IP,        /**< `source-ip` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_URL_CATEGORY,     /**< `url-category` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_VIRTUAL,          /**< `virtual` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_ACTION_NAME,      /**< `action-name` */
+    BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_USER_NAME,        /**< `user-name` */
+} bigip_analytics_traffic_classification_report_view_by;
+
+static const char *const bigip_analytics_traffic_classification_report_view_by_words[] = {
+    "application",
+    "application-category",
+    "destination-country",
+    "destination-ip",
+    "destination-port",
+    "profiles",
+    "risk",
+    "source-country",
+    "source-ip",
+    "url-category",
+    "virtual",
+    "action-name",
+    "user-name"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *bigip_analytics_traffic_classification_report_view_by_text(
+    bigip_analytics_traffic_classification_report_view_by value) {
+    return (int)value > 0 && (int)value <= 13
+               ? bigip_analytics_traffic_classification_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_traffic_classification_report_view_by
+bigip_analytics_traffic_classification_report_view_by_from(const char *text) {
+    return (bigip_analytics_traffic_classification_report_view_by)bigip_model_word(
+        text, bigip_analytics_traffic_classification_report_view_by_words, 13);
 }
 
 /** The words of `frequency` of `analytics/traffic-classification/scheduled-report`. */
@@ -1163,6 +6605,102 @@ bigip_analytics_traffic_classification_scheduled_report_frequency_from(const cha
         text, bigip_analytics_traffic_classification_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `format` of `analytics/udp/report`. */
+typedef enum bigip_analytics_udp_report_format {
+    BIGIP_ANALYTICS_UDP_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_UDP_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_UDP_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_UDP_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_udp_report_format;
+
+static const char *const bigip_analytics_udp_report_format_words[] = {"csv-aggregated",
+                                                                      "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_UDP_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_udp_report_format_text(bigip_analytics_udp_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_udp_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_UDP_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_udp_report_format
+bigip_analytics_udp_report_format_from(const char *text) {
+    return (bigip_analytics_udp_report_format)bigip_model_word(
+        text, bigip_analytics_udp_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/udp/report`. */
+typedef enum bigip_analytics_udp_report_measures {
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_AVG_ACTIVE_CONNS,         /**< `avg-active-conns` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_MAX_ACTIVE_CONNS,         /**< `max-active-conns` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_ACCEPTS,            /**< `total-accepts` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_ACCEPT_FAILS,       /**< `total-accept_fails` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_NEW_CONNS,          /**< `total-new-conns` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_FAILED_CONNS,       /**< `total-failed-conns` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_EXPIRED_CONNS,      /**< `total-expired-conns` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_RECEIVED_DATAGRAMS, /**< `total-received-datagrams` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_MALFORMED_DATAGRAMS, /**< `total-malformed-datagrams`
+                                                                    */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_ICMP_UNREACHABLE,    /**< `total-icmp-unreachable` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_BAD_SUM_DATAGRAMS,   /**< `total-bad-sum-datagrams` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_NO_SUM_DATAGRAMS,    /**< `total-no-sum-datagrams` */
+    BIGIP_ANALYTICS_UDP_REPORT_MEASURES_TOTAL_TRANSMITTED_DATAGRAMS, /**<
+                                                                        `total-transmitted-datagrams`
+                                                                      */
+} bigip_analytics_udp_report_measures;
+
+static const char *const bigip_analytics_udp_report_measures_words[] = {
+    "avg-active-conns",           "max-active-conns",         "total-accepts",
+    "total-accept_fails",         "total-new-conns",          "total-failed-conns",
+    "total-expired-conns",        "total-received-datagrams", "total-malformed-datagrams",
+    "total-icmp-unreachable",     "total-bad-sum-datagrams",  "total-no-sum-datagrams",
+    "total-transmitted-datagrams"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_UDP_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_udp_report_measures_text(bigip_analytics_udp_report_measures value) {
+    return (int)value > 0 && (int)value <= 13
+               ? bigip_analytics_udp_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_UDP_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_udp_report_measures
+bigip_analytics_udp_report_measures_from(const char *text) {
+    return (bigip_analytics_udp_report_measures)bigip_model_word(
+        text, bigip_analytics_udp_report_measures_words, 13);
+}
+
+/** The words of `view-by` of `analytics/udp/report`. */
+typedef enum bigip_analytics_udp_report_view_by {
+    BIGIP_ANALYTICS_UDP_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                      /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_UDP_REPORT_VIEW_BY_VIRTUAL, /**< `virtual` */
+    BIGIP_ANALYTICS_UDP_REPORT_VIEW_BY_UDP,     /**< `udp` */
+} bigip_analytics_udp_report_view_by;
+
+static const char *const bigip_analytics_udp_report_view_by_words[] = {"virtual", "udp"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_UDP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_udp_report_view_by_text(bigip_analytics_udp_report_view_by value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_udp_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_UDP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_udp_report_view_by
+bigip_analytics_udp_report_view_by_from(const char *text) {
+    return (bigip_analytics_udp_report_view_by)bigip_model_word(
+        text, bigip_analytics_udp_report_view_by_words, 2);
+}
+
 /** The words of `frequency` of `analytics/udp/scheduled-report`. */
 typedef enum bigip_analytics_udp_scheduled_report_frequency {
     BIGIP_ANALYTICS_UDP_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -1190,6 +6728,241 @@ static inline bigip_analytics_udp_scheduled_report_frequency
 bigip_analytics_udp_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_udp_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_udp_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/vcmp/report`. */
+typedef enum bigip_analytics_vcmp_report_format {
+    BIGIP_ANALYTICS_VCMP_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_VCMP_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_VCMP_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_VCMP_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_vcmp_report_format;
+
+static const char *const bigip_analytics_vcmp_report_format_words[] = {"csv-aggregated",
+                                                                       "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_VCMP_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_vcmp_report_format_text(bigip_analytics_vcmp_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_vcmp_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_VCMP_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_vcmp_report_format
+bigip_analytics_vcmp_report_format_from(const char *text) {
+    return (bigip_analytics_vcmp_report_format)bigip_model_word(
+        text, bigip_analytics_vcmp_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/vcmp/report`. */
+typedef enum bigip_analytics_vcmp_report_measures {
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_NETWORK_BYTES_IN,               /**< `network-bytes-in` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_NETWORK_BYTES_OUT,              /**< `network-bytes-out` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_NETWORK_AVERAGE_IN_THROUGHPUT,  /**<
+                                                                            `network-average-in-throughput`
+                                                                          */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_NETWORK_AVERAGE_OUT_THROUGHPUT, /**<
+                                                                            `network-average-out-throughput`
+                                                                          */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_AVERAGE_GUEST_CPU_USAGE, /**< `average-guest-cpu-usage` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_DISKIO_BYTES_READ,       /**< `diskio-bytes-read` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_DISKIO_BYTES_WRITTEN,    /**< `diskio-bytes-written` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_DISKIO_REQUESTS_READ,    /**< `diskio-requests-read` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_DISKIO_REQUESTS_WRITTEN, /**< `diskio-requests-written` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_AVERAGE_PROCESS_CPU_USAGE, /**< `average-process-cpu-usage`
+                                                                     */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_CLIENT_NEW_CONNECTIONS, /**<
+                                                                            `traffic-client-new-connections`
+                                                                          */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_CLIENT_AVG_CONNECTIONS, /**<
+                                                                            `traffic-client-avg-connections`
+                                                                          */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_CLIENT_PACKETS_IN, /**< `traffic-client-packets-in`
+                                                                     */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_CLIENT_PACKETS_OUT, /**<
+                                                                        `traffic-client-packets-out`
+                                                                      */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_CLIENT_BYTES_IN,  /**< `traffic-client-bytes-in` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_CLIENT_BYTES_OUT, /**< `traffic-client-bytes-out`
+                                                                    */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_SERVER_NEW_CONNECTIONS, /**<
+                                                                            `traffic-server-new-connections`
+                                                                          */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_SERVER_AVG_CONNECTIONS, /**<
+                                                                            `traffic-server-avg-connections`
+                                                                          */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_SERVER_PACKETS_IN, /**< `traffic-server-packets-in`
+                                                                     */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_SERVER_PACKETS_OUT, /**<
+                                                                        `traffic-server-packets-out`
+                                                                      */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_SERVER_BYTES_IN,  /**< `traffic-server-bytes-in` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TRAFFIC_SERVER_BYTES_OUT, /**< `traffic-server-bytes-out`
+                                                                    */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TOTAL_ASSISTED_CONNECTIONS,    /**<
+                                                                           `total-assisted-connections`
+                                                                         */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_CURRENT_ASSISTED_CONNECTIONS,  /**<
+                                                                           `current-assisted-connections`
+                                                                         */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HARDWARE_SYNCOOKIES_GENERATED, /**<
+                                                                           `hardware-syncookies-generated`
+                                                                         */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HARDWARE_SYNCOOKIES_DETECTED,  /**<
+                                                                           `hardware-syncookies-detected`
+                                                                         */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_CLIENT_PACKETS_IN,    /**<
+                                                                           `hw-accel-client-packets-in`
+                                                                         */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_CLIENT_PACKETS_OUT,   /**<
+                                                                           `hw-accel-client-packets-out`
+                                                                         */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_CLIENT_BYTES_IN,  /**< `hw-accel-client-bytes-in`
+                                                                     */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_CLIENT_BYTES_OUT, /**< `hw-accel-client-bytes-out`
+                                                                     */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_CLIENT_MAX_CONNECTIONS,     /**<
+                                                                                 `hw-accel-client-max-connections`
+                                                                               */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_CLIENT_NEW_CONNECTIONS,     /**<
+                                                                                 `hw-accel-client-new-connections`
+                                                                               */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_CLIENT_CURRENT_CONNECTIONS, /**<
+                                                                                 `hw-accel-client-current-connections`
+                                                                               */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_SERVER_PACKETS_IN,          /**<
+                                                                                 `hw-accel-server-packets-in`
+                                                                               */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_SERVER_PACKETS_OUT,         /**<
+                                                                                 `hw-accel-server-packets-out`
+                                                                               */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_SERVER_BYTES_IN,  /**< `hw-accel-server-bytes-in`
+                                                                     */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_SERVER_BYTES_OUT, /**< `hw-accel-server-bytes-out`
+                                                                     */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_SERVER_MAX_CONNECTIONS,     /**<
+                                                                                 `hw-accel-server-max-connections`
+                                                                               */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_SERVER_NEW_CONNECTIONS,     /**<
+                                                                                 `hw-accel-server-new-connections`
+                                                                               */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_HW_ACCEL_SERVER_CURRENT_CONNECTIONS, /**<
+                                                                                 `hw-accel-server-current-connections`
+                                                                               */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TMM_TOTAL_RAM,    /**< `tmm-total-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TMM_USED_RAM,     /**< `tmm-used-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_TMM_FREE_RAM,     /**< `tmm-free-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_OTHER_TOTAL_RAM,  /**< `other-total-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_OTHER_USED_RAM,   /**< `other-used-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_OTHER_FREE_RAM,   /**< `other-free-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_SYSTEM_TOTAL_RAM, /**< `system-total-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_SYSTEM_USED_RAM,  /**< `system-used-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_SYSTEM_FREE_RAM,  /**< `system-free-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_SWAP_TOTAL_RAM,   /**< `swap-total-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_SWAP_USED_RAM,    /**< `swap-used-ram` */
+    BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_SWAP_FREE_RAM,    /**< `swap-free-ram` */
+} bigip_analytics_vcmp_report_measures;
+
+static const char *const bigip_analytics_vcmp_report_measures_words[] = {
+    "network-bytes-in",
+    "network-bytes-out",
+    "network-average-in-throughput",
+    "network-average-out-throughput",
+    "average-guest-cpu-usage",
+    "diskio-bytes-read",
+    "diskio-bytes-written",
+    "diskio-requests-read",
+    "diskio-requests-written",
+    "average-process-cpu-usage",
+    "traffic-client-new-connections",
+    "traffic-client-avg-connections",
+    "traffic-client-packets-in",
+    "traffic-client-packets-out",
+    "traffic-client-bytes-in",
+    "traffic-client-bytes-out",
+    "traffic-server-new-connections",
+    "traffic-server-avg-connections",
+    "traffic-server-packets-in",
+    "traffic-server-packets-out",
+    "traffic-server-bytes-in",
+    "traffic-server-bytes-out",
+    "total-assisted-connections",
+    "current-assisted-connections",
+    "hardware-syncookies-generated",
+    "hardware-syncookies-detected",
+    "hw-accel-client-packets-in",
+    "hw-accel-client-packets-out",
+    "hw-accel-client-bytes-in",
+    "hw-accel-client-bytes-out",
+    "hw-accel-client-max-connections",
+    "hw-accel-client-new-connections",
+    "hw-accel-client-current-connections",
+    "hw-accel-server-packets-in",
+    "hw-accel-server-packets-out",
+    "hw-accel-server-bytes-in",
+    "hw-accel-server-bytes-out",
+    "hw-accel-server-max-connections",
+    "hw-accel-server-new-connections",
+    "hw-accel-server-current-connections",
+    "tmm-total-ram",
+    "tmm-used-ram",
+    "tmm-free-ram",
+    "other-total-ram",
+    "other-used-ram",
+    "other-free-ram",
+    "system-total-ram",
+    "system-used-ram",
+    "system-free-ram",
+    "swap-total-ram",
+    "swap-used-ram",
+    "swap-free-ram"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_vcmp_report_measures_text(bigip_analytics_vcmp_report_measures value) {
+    return (int)value > 0 && (int)value <= 52
+               ? bigip_analytics_vcmp_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_VCMP_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_vcmp_report_measures
+bigip_analytics_vcmp_report_measures_from(const char *text) {
+    return (bigip_analytics_vcmp_report_measures)bigip_model_word(
+        text, bigip_analytics_vcmp_report_measures_words, 52);
+}
+
+/** The words of `view-by` of `analytics/vcmp/report`. */
+typedef enum bigip_analytics_vcmp_report_view_by {
+    BIGIP_ANALYTICS_VCMP_REPORT_VIEW_BY_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_VCMP_REPORT_VIEW_BY_GUEST,     /**< `guest` */
+    BIGIP_ANALYTICS_VCMP_REPORT_VIEW_BY_SLOT,      /**< `slot` */
+    BIGIP_ANALYTICS_VCMP_REPORT_VIEW_BY_INTERFACE, /**< `interface` */
+    BIGIP_ANALYTICS_VCMP_REPORT_VIEW_BY_PROCESS_NAME, /**< `process-name` */
+} bigip_analytics_vcmp_report_view_by;
+
+static const char *const bigip_analytics_vcmp_report_view_by_words[] = {
+    "guest", "slot", "interface", "process-name"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_VCMP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_vcmp_report_view_by_text(bigip_analytics_vcmp_report_view_by value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_analytics_vcmp_report_view_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_VCMP_REPORT_VIEW_BY_UNRECOGNISED. */
+static inline bigip_analytics_vcmp_report_view_by
+bigip_analytics_vcmp_report_view_by_from(const char *text) {
+    return (bigip_analytics_vcmp_report_view_by)bigip_model_word(
+        text, bigip_analytics_vcmp_report_view_by_words, 4);
 }
 
 /** The words of `frequency` of `analytics/vcmp/scheduled-report`. */
@@ -1220,6 +6993,102 @@ static inline bigip_analytics_vcmp_scheduled_report_frequency
 bigip_analytics_vcmp_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_vcmp_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_vcmp_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `format` of `analytics/virtual/report`. */
+typedef enum bigip_analytics_virtual_report_format {
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_FORMAT_CSV_AGGREGATED,  /**< `csv-aggregated` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_FORMAT_CSV_TIME_SERIES, /**< `csv-time-series` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_FORMAT_PDF,             /**< `pdf` */
+} bigip_analytics_virtual_report_format;
+
+static const char *const bigip_analytics_virtual_report_format_words[] = {"csv-aggregated",
+                                                                          "csv-time-series", "pdf"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_VIRTUAL_REPORT_FORMAT_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_virtual_report_format_text(bigip_analytics_virtual_report_format value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_virtual_report_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_VIRTUAL_REPORT_FORMAT_UNRECOGNISED. */
+static inline bigip_analytics_virtual_report_format
+bigip_analytics_virtual_report_format_from(const char *text) {
+    return (bigip_analytics_virtual_report_format)bigip_model_word(
+        text, bigip_analytics_virtual_report_format_words, 3);
+}
+
+/** The words of `measures` of `analytics/virtual/report`. */
+typedef enum bigip_analytics_virtual_report_measures {
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_CLIENT_PACKETS_IN,  /**< `total-client-packets-in`
+                                                                       */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_CLIENT_PACKETS_OUT, /**<
+                                                                         `total-client-packets-out`
+                                                                       */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_SERVER_PACKETS_IN,  /**< `total-server-packets-in`
+                                                                       */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_SERVER_PACKETS_OUT, /**<
+                                                                         `total-server-packets-out`
+                                                                       */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_CLIENT_BITS_IN,     /**< `total-client-bits-in` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_CLIENT_BITS_OUT, /**< `total-client-bits-out` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_SERVER_BITS_IN,  /**< `total-server-bits-in` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_SERVER_BITS_OUT, /**< `total-server-bits-out` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_CLIENT_CONNS,    /**< `total-client-conns` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_AVG_CLIENT_CONCURRENT_CONNS, /**<
+                                                                            `avg-client-concurrent-conns`
+                                                                          */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_MAX_CLIENT_CONCURRENT_CONNS, /**<
+                                                                            `max-client-concurrent-conns`
+                                                                          */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_SERVER_CONNS, /**< `total-server-conns` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_AVG_SERVER_CONCURRENT_CONNS, /**<
+                                                                            `avg-server-concurrent-conns`
+                                                                          */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_MAX_SERVER_CONCURRENT_CONNS, /**<
+                                                                            `max-server-concurrent-conns`
+                                                                          */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_SYNCOOKIES,            /**< `total-syncookies` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_SYNCOOKIES_ACCEPTS,    /**<
+                                                                            `total-syncookies-accepts`
+                                                                          */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_SYNCOOKIES_REJECTS,    /**<
+                                                                            `total-syncookies-rejects`
+                                                                          */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_HW_SYNCOOKIES, /**< `total-hw-syncookies` */
+    BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_TOTAL_HW_SYNCOOKIES_ACCEPTS, /**<
+                                                                            `total-hw-syncookies-accepts`
+                                                                          */
+} bigip_analytics_virtual_report_measures;
+
+static const char *const bigip_analytics_virtual_report_measures_words[] = {
+    "total-client-packets-in",     "total-client-packets-out",    "total-server-packets-in",
+    "total-server-packets-out",    "total-client-bits-in",        "total-client-bits-out",
+    "total-server-bits-in",        "total-server-bits-out",       "total-client-conns",
+    "avg-client-concurrent-conns", "max-client-concurrent-conns", "total-server-conns",
+    "avg-server-concurrent-conns", "max-server-concurrent-conns", "total-syncookies",
+    "total-syncookies-accepts",    "total-syncookies-rejects",    "total-hw-syncookies",
+    "total-hw-syncookies-accepts"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_virtual_report_measures_text(bigip_analytics_virtual_report_measures value) {
+    return (int)value > 0 && (int)value <= 19
+               ? bigip_analytics_virtual_report_measures_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_VIRTUAL_REPORT_MEASURES_UNRECOGNISED. */
+static inline bigip_analytics_virtual_report_measures
+bigip_analytics_virtual_report_measures_from(const char *text) {
+    return (bigip_analytics_virtual_report_measures)bigip_model_word(
+        text, bigip_analytics_virtual_report_measures_words, 19);
 }
 
 /** The words of `frequency` of `analytics/virtual/scheduled-report`. */
@@ -1345,11 +7214,22 @@ bigip_analytics_afm_sweeper_report_get_file(bigip_analytics_afm_sweeper_report o
                                             const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_format_text(bigip_analytics_afm_sweeper_report object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_afm_sweeper_report_get_format(bigip_analytics_afm_sweeper_report object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                              bigip_analytics_afm_sweeper_report_format *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_afm_sweeper_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_afm_sweeper_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -1357,11 +7237,11 @@ bigip_analytics_afm_sweeper_report_get_limit(bigip_analytics_afm_sweeper_report 
                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_afm_sweeper_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_afm_sweeper_report_get_measures(bigip_analytics_afm_sweeper_report object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                                bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -1385,11 +7265,22 @@ static inline bigip_got bigip_analytics_afm_sweeper_report_get_smtp_config_overr
     bigip_analytics_afm_sweeper_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_view_by_text(bigip_analytics_afm_sweeper_report object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_afm_sweeper_report_get_view_by(bigip_analytics_afm_sweeper_report object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                               bigip_analytics_afm_sweeper_report_view_by *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_afm_sweeper_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_afm_sweeper_report_view_by_from(text);
+    return got;
 }
 
 // analytics/afm-sweeper/scheduled-report
@@ -1435,10 +7326,10 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_email_a
     bigip_analytics_afm_sweeper_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_first_time(
-    bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_afm_sweeper_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_frequency_text(
@@ -1461,10 +7352,10 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_include
     bigip_analytics_afm_sweeper_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_failure_time(
-    bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_afm_sweeper_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_run_error_message(
@@ -1476,20 +7367,20 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_ru
     bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_sent_time(
-    bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_afm_sweeper_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_module_name(
     bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_next_time(
-    bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_afm_sweeper_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_tm_partition(
@@ -1683,9 +7574,9 @@ static inline bigip_got bigip_analytics_application_security_anomalies_report_ge
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_application_security_anomalies_report_get_drilldown(
-    bigip_analytics_application_security_anomalies_report object, bigip_texts *value,
+    bigip_analytics_application_security_anomalies_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_application_security_anomalies_report_get_email_addresses(
@@ -1699,11 +7590,22 @@ static inline bigip_got bigip_analytics_application_security_anomalies_report_ge
     bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_format_text(
     bigip_analytics_application_security_anomalies_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_format(
+    bigip_analytics_application_security_anomalies_report object,
+    bigip_analytics_application_security_anomalies_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_application_security_anomalies_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_application_security_anomalies_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_application_security_anomalies_report_get_limit(
@@ -1711,7 +7613,8 @@ static inline bigip_got bigip_analytics_application_security_anomalies_report_ge
     bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_application_security_anomalies_report_measures_from()` gives the
+ * value of each word. */
 static inline bigip_got bigip_analytics_application_security_anomalies_report_get_measures(
     bigip_analytics_application_security_anomalies_report object, bigip_texts *value,
     bigip_error **error) {
@@ -1719,9 +7622,9 @@ static inline bigip_got bigip_analytics_application_security_anomalies_report_ge
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_application_security_anomalies_report_get_order_by(
-    bigip_analytics_application_security_anomalies_report object, bigip_texts *value,
+    bigip_analytics_application_security_anomalies_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_application_security_anomalies_report_get_range(
@@ -1743,11 +7646,22 @@ bigip_analytics_application_security_anomalies_report_get_smtp_config_override_n
     bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_view_by_text(
     bigip_analytics_application_security_anomalies_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_view_by(
+    bigip_analytics_application_security_anomalies_report object,
+    bigip_analytics_application_security_anomalies_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_application_security_anomalies_report_get_view_by_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_application_security_anomalies_report_view_by_from(text);
+    return got;
 }
 
 // analytics/application-security-anomalies/scheduled-report
@@ -1802,12 +7716,12 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_email_addres
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_first_time(
-    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
+    bigip_analytics_application_security_anomalies_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -1838,12 +7752,12 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_include_tota
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_last_failure_time(
-    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
+    bigip_analytics_application_security_anomalies_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -1859,12 +7773,12 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_last_run_sta
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_last_sent_time(
-    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
+    bigip_analytics_application_security_anomalies_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -1873,12 +7787,12 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_module_name(
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_next_time(
-    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
+    bigip_analytics_application_security_anomalies_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -1992,9 +7906,9 @@ static inline bigip_got bigip_analytics_application_security_incidents_report_ge
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_application_security_incidents_report_get_drilldown(
-    bigip_analytics_application_security_incidents_report object, bigip_texts *value,
+    bigip_analytics_application_security_incidents_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_application_security_incidents_report_get_email_addresses(
@@ -2008,11 +7922,22 @@ static inline bigip_got bigip_analytics_application_security_incidents_report_ge
     bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_format_text(
     bigip_analytics_application_security_incidents_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_format(
+    bigip_analytics_application_security_incidents_report object,
+    bigip_analytics_application_security_incidents_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_application_security_incidents_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_application_security_incidents_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_application_security_incidents_report_get_limit(
@@ -2020,7 +7945,8 @@ static inline bigip_got bigip_analytics_application_security_incidents_report_ge
     bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_application_security_incidents_report_measures_from()` gives the
+ * value of each word. */
 static inline bigip_got bigip_analytics_application_security_incidents_report_get_measures(
     bigip_analytics_application_security_incidents_report object, bigip_texts *value,
     bigip_error **error) {
@@ -2028,9 +7954,9 @@ static inline bigip_got bigip_analytics_application_security_incidents_report_ge
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_application_security_incidents_report_get_order_by(
-    bigip_analytics_application_security_incidents_report object, bigip_texts *value,
+    bigip_analytics_application_security_incidents_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_application_security_incidents_report_get_range(
@@ -2052,11 +7978,22 @@ bigip_analytics_application_security_incidents_report_get_smtp_config_override_n
     bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_view_by_text(
     bigip_analytics_application_security_incidents_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_view_by(
+    bigip_analytics_application_security_incidents_report object,
+    bigip_analytics_application_security_incidents_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_application_security_incidents_report_get_view_by_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_application_security_incidents_report_view_by_from(text);
+    return got;
 }
 
 // analytics/application-security-network/report
@@ -2114,9 +8051,9 @@ static inline bigip_got bigip_analytics_application_security_network_report_get_
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_application_security_network_report_get_drilldown(
-    bigip_analytics_application_security_network_report object, bigip_texts *value,
+    bigip_analytics_application_security_network_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_application_security_network_report_get_email_addresses(
@@ -2130,11 +8067,22 @@ static inline bigip_got bigip_analytics_application_security_network_report_get_
     bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_application_security_network_report_get_format_text(
     bigip_analytics_application_security_network_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_application_security_network_report_get_format(
+    bigip_analytics_application_security_network_report object,
+    bigip_analytics_application_security_network_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_application_security_network_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_application_security_network_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_application_security_network_report_get_limit(
@@ -2142,7 +8090,8 @@ static inline bigip_got bigip_analytics_application_security_network_report_get_
     bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_application_security_network_report_measures_from()` gives the value
+ * of each word. */
 static inline bigip_got bigip_analytics_application_security_network_report_get_measures(
     bigip_analytics_application_security_network_report object, bigip_texts *value,
     bigip_error **error) {
@@ -2150,9 +8099,9 @@ static inline bigip_got bigip_analytics_application_security_network_report_get_
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_application_security_network_report_get_order_by(
-    bigip_analytics_application_security_network_report object, bigip_texts *value,
+    bigip_analytics_application_security_network_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_application_security_network_report_get_range(
@@ -2174,11 +8123,22 @@ bigip_analytics_application_security_network_report_get_smtp_config_override_nam
     bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_application_security_network_report_get_view_by_text(
     bigip_analytics_application_security_network_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_application_security_network_report_get_view_by(
+    bigip_analytics_application_security_network_report object,
+    bigip_analytics_application_security_network_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_application_security_network_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_application_security_network_report_view_by_from(text);
+    return got;
 }
 
 // analytics/application-security-network/scheduled-report
@@ -2232,12 +8192,12 @@ bigip_analytics_application_security_network_scheduled_report_get_email_addresse
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_application_security_network_scheduled_report_get_first_time(
-    bigip_analytics_application_security_network_scheduled_report object, const char **value,
+    bigip_analytics_application_security_network_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -2266,12 +8226,12 @@ bigip_analytics_application_security_network_scheduled_report_get_include_total(
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_network_scheduled_report_get_last_failure_time(
-    bigip_analytics_application_security_network_scheduled_report object, const char **value,
+    bigip_analytics_application_security_network_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -2287,12 +8247,12 @@ bigip_analytics_application_security_network_scheduled_report_get_last_run_statu
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_network_scheduled_report_get_last_sent_time(
-    bigip_analytics_application_security_network_scheduled_report object, const char **value,
+    bigip_analytics_application_security_network_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -2301,11 +8261,11 @@ bigip_analytics_application_security_network_scheduled_report_get_module_name(
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_next_time(
-    bigip_analytics_application_security_network_scheduled_report object, const char **value,
+    bigip_analytics_application_security_network_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -2413,8 +8373,8 @@ static inline bigip_got bigip_analytics_application_security_report_get_displaye
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_application_security_report_get_drilldown(
-    bigip_analytics_application_security_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    bigip_analytics_application_security_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_application_security_report_get_email_addresses(
@@ -2426,25 +8386,37 @@ static inline bigip_got bigip_analytics_application_security_report_get_file(
     bigip_analytics_application_security_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_application_security_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_application_security_report_get_format_text(
     bigip_analytics_application_security_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_application_security_report_get_format(
+    bigip_analytics_application_security_report object,
+    bigip_analytics_application_security_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_application_security_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_application_security_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_application_security_report_get_limit(
     bigip_analytics_application_security_report object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_application_security_report_measures_from()` gives the value of each
+ * word. */
 static inline bigip_got bigip_analytics_application_security_report_get_measures(
     bigip_analytics_application_security_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_application_security_report_get_order_by(
-    bigip_analytics_application_security_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    bigip_analytics_application_security_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_application_security_report_get_range(
@@ -2462,10 +8434,21 @@ static inline bigip_got bigip_analytics_application_security_report_get_smtp_con
     bigip_analytics_application_security_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_application_security_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_application_security_report_get_view_by_text(
     bigip_analytics_application_security_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_application_security_report_get_view_by(
+    bigip_analytics_application_security_report object,
+    bigip_analytics_application_security_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_application_security_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_application_security_report_view_by_from(text);
+    return got;
 }
 
 // analytics/application-security/scheduled-report
@@ -2515,11 +8498,11 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_first_time(
-    bigip_analytics_application_security_scheduled_report object, const char **value,
+    bigip_analytics_application_security_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_frequency_text(
@@ -2544,11 +8527,11 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_failure_time(
-    bigip_analytics_application_security_scheduled_report object, const char **value,
+    bigip_analytics_application_security_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -2563,11 +8546,11 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_sent_time(
-    bigip_analytics_application_security_scheduled_report object, const char **value,
+    bigip_analytics_application_security_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_module_name(
@@ -2575,11 +8558,11 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_next_time(
-    bigip_analytics_application_security_scheduled_report object, const char **value,
+    bigip_analytics_application_security_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_tm_partition(
@@ -2686,8 +8669,8 @@ bigip_analytics_asm_bypass_report_get_displayed_measure(bigip_analytics_asm_bypa
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_asm_bypass_report_get_drilldown(bigip_analytics_asm_bypass_report object,
-                                                bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -2701,11 +8684,22 @@ bigip_analytics_asm_bypass_report_get_file(bigip_analytics_asm_bypass_report obj
                                            const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_format_text(bigip_analytics_asm_bypass_report object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_asm_bypass_report_get_format(bigip_analytics_asm_bypass_report object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                             bigip_analytics_asm_bypass_report_format *value,
+                                             bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_asm_bypass_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_bypass_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -2713,7 +8707,7 @@ bigip_analytics_asm_bypass_report_get_limit(bigip_analytics_asm_bypass_report ob
                                             int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_asm_bypass_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_asm_bypass_report_get_measures(bigip_analytics_asm_bypass_report object,
                                                bigip_texts *value, bigip_error **error) {
@@ -2722,8 +8716,8 @@ bigip_analytics_asm_bypass_report_get_measures(bigip_analytics_asm_bypass_report
 /** order-by. */
 static inline bigip_got
 bigip_analytics_asm_bypass_report_get_order_by(bigip_analytics_asm_bypass_report object,
-                                               bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -2741,11 +8735,22 @@ static inline bigip_got bigip_analytics_asm_bypass_report_get_smtp_config_overri
     bigip_analytics_asm_bypass_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_view_by_text(bigip_analytics_asm_bypass_report object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_asm_bypass_report_get_view_by(bigip_analytics_asm_bypass_report object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                              bigip_analytics_asm_bypass_report_view_by *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_asm_bypass_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_bypass_report_view_by_from(text);
+    return got;
 }
 
 // analytics/asm-bypass/scheduled-report
@@ -2791,10 +8796,10 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_email_ad
     bigip_analytics_asm_bypass_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_first_time(
-    bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_asm_bypass_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_frequency_text(
@@ -2817,10 +8822,10 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_include_
     bigip_analytics_asm_bypass_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_failure_time(
-    bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_asm_bypass_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_run_error_message(
@@ -2832,20 +8837,20 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_run
     bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_sent_time(
-    bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_asm_bypass_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_module_name(
     bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_next_time(
-    bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_asm_bypass_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_tm_partition(
@@ -2945,8 +8950,8 @@ bigip_analytics_asm_cpu_report_get_displayed_measure(bigip_analytics_asm_cpu_rep
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_asm_cpu_report_get_drilldown(bigip_analytics_asm_cpu_report object,
-                                             bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -2960,11 +8965,22 @@ bigip_analytics_asm_cpu_report_get_file(bigip_analytics_asm_cpu_report object, c
                                         bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_format_text(bigip_analytics_asm_cpu_report object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
-bigip_analytics_asm_cpu_report_get_format(bigip_analytics_asm_cpu_report object, const char **value,
+bigip_analytics_asm_cpu_report_get_format(bigip_analytics_asm_cpu_report object,
+                                          bigip_analytics_asm_cpu_report_format *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_asm_cpu_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_cpu_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -2972,7 +8988,7 @@ bigip_analytics_asm_cpu_report_get_limit(bigip_analytics_asm_cpu_report object, 
                                          bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_asm_cpu_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_asm_cpu_report_get_measures(bigip_analytics_asm_cpu_report object,
                                             bigip_texts *value, bigip_error **error) {
@@ -2981,8 +8997,8 @@ bigip_analytics_asm_cpu_report_get_measures(bigip_analytics_asm_cpu_report objec
 /** order-by. */
 static inline bigip_got
 bigip_analytics_asm_cpu_report_get_order_by(bigip_analytics_asm_cpu_report object,
-                                            bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -3000,11 +9016,22 @@ static inline bigip_got bigip_analytics_asm_cpu_report_get_smtp_config_override_
     bigip_analytics_asm_cpu_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_view_by_text(bigip_analytics_asm_cpu_report object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_asm_cpu_report_get_view_by(bigip_analytics_asm_cpu_report object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                           bigip_analytics_asm_cpu_report_view_by *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_asm_cpu_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_cpu_report_view_by_from(text);
+    return got;
 }
 
 // analytics/asm-cpu/scheduled-report
@@ -3053,10 +9080,10 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_email_addre
     bigip_analytics_asm_cpu_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_first_time(
-    bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_asm_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_frequency_text(
@@ -3079,10 +9106,10 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_include_tot
     bigip_analytics_asm_cpu_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_failure_time(
-    bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_asm_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_run_error_message(
@@ -3094,20 +9121,20 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_run_st
     bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_sent_time(
-    bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_asm_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_module_name(
     bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_next_time(
-    bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_asm_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_tm_partition(
@@ -3203,8 +9230,8 @@ static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_display
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_drilldown(
-    bigip_analytics_asm_enforced_entities_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    bigip_analytics_asm_enforced_entities_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_email_addresses(
@@ -3216,25 +9243,37 @@ static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_file(
     bigip_analytics_asm_enforced_entities_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_format_text(
     bigip_analytics_asm_enforced_entities_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_format(
+    bigip_analytics_asm_enforced_entities_report object,
+    bigip_analytics_asm_enforced_entities_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_enforced_entities_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_enforced_entities_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_limit(
     bigip_analytics_asm_enforced_entities_report object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_asm_enforced_entities_report_measures_from()` gives the value of each
+ * word. */
 static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_measures(
     bigip_analytics_asm_enforced_entities_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_order_by(
-    bigip_analytics_asm_enforced_entities_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    bigip_analytics_asm_enforced_entities_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_range(
@@ -3312,9 +9351,9 @@ static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_disp
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_drilldown(
-    bigip_analytics_asm_learning_suggestions_report object, bigip_texts *value,
+    bigip_analytics_asm_learning_suggestions_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_email_addresses(
@@ -3328,18 +9367,30 @@ static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_file
     bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_format_text(
     bigip_analytics_asm_learning_suggestions_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_format(
+    bigip_analytics_asm_learning_suggestions_report object,
+    bigip_analytics_asm_learning_suggestions_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_learning_suggestions_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_learning_suggestions_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_limit(
     bigip_analytics_asm_learning_suggestions_report object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_asm_learning_suggestions_report_measures_from()` gives the value of
+ * each word. */
 static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_measures(
     bigip_analytics_asm_learning_suggestions_report object, bigip_texts *value,
     bigip_error **error) {
@@ -3347,9 +9398,9 @@ static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_meas
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_order_by(
-    bigip_analytics_asm_learning_suggestions_report object, bigip_texts *value,
+    bigip_analytics_asm_learning_suggestions_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_range(
@@ -3431,8 +9482,8 @@ bigip_analytics_asm_memory_report_get_displayed_measure(bigip_analytics_asm_memo
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_asm_memory_report_get_drilldown(bigip_analytics_asm_memory_report object,
-                                                bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -3446,11 +9497,22 @@ bigip_analytics_asm_memory_report_get_file(bigip_analytics_asm_memory_report obj
                                            const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_format_text(bigip_analytics_asm_memory_report object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_asm_memory_report_get_format(bigip_analytics_asm_memory_report object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                             bigip_analytics_asm_memory_report_format *value,
+                                             bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_asm_memory_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_memory_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -3458,7 +9520,7 @@ bigip_analytics_asm_memory_report_get_limit(bigip_analytics_asm_memory_report ob
                                             int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_asm_memory_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_asm_memory_report_get_measures(bigip_analytics_asm_memory_report object,
                                                bigip_texts *value, bigip_error **error) {
@@ -3467,8 +9529,8 @@ bigip_analytics_asm_memory_report_get_measures(bigip_analytics_asm_memory_report
 /** order-by. */
 static inline bigip_got
 bigip_analytics_asm_memory_report_get_order_by(bigip_analytics_asm_memory_report object,
-                                               bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -3536,10 +9598,10 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_email_ad
     bigip_analytics_asm_memory_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_first_time(
-    bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_asm_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_frequency_text(
@@ -3562,10 +9624,10 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_include_
     bigip_analytics_asm_memory_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_failure_time(
-    bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_asm_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_run_error_message(
@@ -3577,20 +9639,20 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_run
     bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_sent_time(
-    bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_asm_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_module_name(
     bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_next_time(
-    bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_asm_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_tm_partition(
@@ -3689,8 +9751,8 @@ static inline bigip_got bigip_analytics_asm_policy_changes_report_get_displayed_
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_asm_policy_changes_report_get_drilldown(
-    bigip_analytics_asm_policy_changes_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    bigip_analytics_asm_policy_changes_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_asm_policy_changes_report_get_email_addresses(
@@ -3703,25 +9765,37 @@ bigip_analytics_asm_policy_changes_report_get_file(bigip_analytics_asm_policy_ch
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_format_text(
     bigip_analytics_asm_policy_changes_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_format(
+    bigip_analytics_asm_policy_changes_report object,
+    bigip_analytics_asm_policy_changes_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_policy_changes_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_policy_changes_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_asm_policy_changes_report_get_limit(
     bigip_analytics_asm_policy_changes_report object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_asm_policy_changes_report_measures_from()` gives the value of each
+ * word. */
 static inline bigip_got bigip_analytics_asm_policy_changes_report_get_measures(
     bigip_analytics_asm_policy_changes_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_asm_policy_changes_report_get_order_by(
-    bigip_analytics_asm_policy_changes_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    bigip_analytics_asm_policy_changes_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_asm_policy_changes_report_get_range(
@@ -3739,10 +9813,21 @@ static inline bigip_got bigip_analytics_asm_policy_changes_report_get_smtp_confi
     bigip_analytics_asm_policy_changes_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_view_by_text(
     bigip_analytics_asm_policy_changes_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_view_by(
+    bigip_analytics_asm_policy_changes_report object,
+    bigip_analytics_asm_policy_changes_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_policy_changes_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_policy_changes_report_view_by_from(text);
+    return got;
 }
 
 // analytics/asm-violation/report
@@ -3796,12 +9881,6 @@ static inline bigip_got bigip_analytics_asm_violation_report_get_displayed_measu
     bigip_analytics_asm_violation_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "displayed-measure", value, error);
 }
-/** drilldown. */
-static inline bigip_got
-bigip_analytics_asm_violation_report_get_drilldown(bigip_analytics_asm_violation_report object,
-                                                   bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
-}
 /** email-addresses. */
 static inline bigip_got bigip_analytics_asm_violation_report_get_email_addresses(
     bigip_analytics_asm_violation_report object, bigip_texts *value, bigip_error **error) {
@@ -3813,11 +9892,23 @@ bigip_analytics_asm_violation_report_get_file(bigip_analytics_asm_violation_repo
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_asm_violation_report_get_format_text(bigip_analytics_asm_violation_report object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. */
 static inline bigip_got
 bigip_analytics_asm_violation_report_get_format(bigip_analytics_asm_violation_report object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                                bigip_analytics_asm_violation_report_format *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_violation_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_violation_report_format_from(text);
+    return got;
 }
 /** limit. Default: `0`. */
 static inline bigip_got
@@ -3825,17 +9916,12 @@ bigip_analytics_asm_violation_report_get_limit(bigip_analytics_asm_violation_rep
                                                int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_asm_violation_report_measures_from()` gives the value of each word.
+ */
 static inline bigip_got
 bigip_analytics_asm_violation_report_get_measures(bigip_analytics_asm_violation_report object,
                                                   bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "measures", value, error);
-}
-/** order-by. */
-static inline bigip_got
-bigip_analytics_asm_violation_report_get_order_by(bigip_analytics_asm_violation_report object,
-                                                  bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -3854,11 +9940,22 @@ static inline bigip_got bigip_analytics_asm_violation_report_get_smtp_config_ove
     bigip_analytics_asm_violation_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
+/** The word of `view-by`, also one that this version does not know. */
 static inline bigip_got
-bigip_analytics_asm_violation_report_get_view_by(bigip_analytics_asm_violation_report object,
-                                                 const char **value, bigip_error **error) {
+bigip_analytics_asm_violation_report_get_view_by_text(bigip_analytics_asm_violation_report object,
+                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_asm_violation_report_get_view_by(
+    bigip_analytics_asm_violation_report object,
+    bigip_analytics_asm_violation_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_violation_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_violation_report_view_by_from(text);
+    return got;
 }
 
 // analytics/asm-violation/scheduled-report
@@ -3913,11 +10010,10 @@ static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_devic
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_first_time(
-    bigip_analytics_asm_violation_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_asm_violation_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_frequency_text(
@@ -4011,11 +10107,6 @@ static inline bigip_got bigip_analytics_bot_defense_event_report_get_displayed_m
     bigip_analytics_bot_defense_event_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "displayed-measure", value, error);
 }
-/** drilldown. */
-static inline bigip_got bigip_analytics_bot_defense_event_report_get_drilldown(
-    bigip_analytics_bot_defense_event_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
-}
 /** email-addresses. */
 static inline bigip_got bigip_analytics_bot_defense_event_report_get_email_addresses(
     bigip_analytics_bot_defense_event_report object, bigip_texts *value, bigip_error **error) {
@@ -4027,11 +10118,21 @@ bigip_analytics_bot_defense_event_report_get_file(bigip_analytics_bot_defense_ev
                                                   const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. */
-static inline bigip_got
-bigip_analytics_bot_defense_event_report_get_format(bigip_analytics_bot_defense_event_report object,
-                                                    const char **value, bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_get_format_text(
+    bigip_analytics_bot_defense_event_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_get_format(
+    bigip_analytics_bot_defense_event_report object,
+    bigip_analytics_bot_defense_event_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_bot_defense_event_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_bot_defense_event_report_format_from(text);
+    return got;
 }
 /** limit. Default: `0`. */
 static inline bigip_got
@@ -4039,15 +10140,11 @@ bigip_analytics_bot_defense_event_report_get_limit(bigip_analytics_bot_defense_e
                                                    int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_bot_defense_event_report_measures_from()` gives the value of each
+ * word. */
 static inline bigip_got bigip_analytics_bot_defense_event_report_get_measures(
     bigip_analytics_bot_defense_event_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "measures", value, error);
-}
-/** order-by. */
-static inline bigip_got bigip_analytics_bot_defense_event_report_get_order_by(
-    bigip_analytics_bot_defense_event_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -4066,18 +10163,29 @@ static inline bigip_got bigip_analytics_bot_defense_event_report_get_smtp_config
     bigip_analytics_bot_defense_event_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_bot_defense_event_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_get_view_by_text(
     bigip_analytics_bot_defense_event_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_get_view_by(
+    bigip_analytics_bot_defense_event_report object,
+    bigip_analytics_bot_defense_event_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_bot_defense_event_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_bot_defense_event_report_view_by_from(text);
+    return got;
 }
 
 // analytics/cpu-per-vip/report
 
 /** The kind `analytics/cpu-per-vip/report`. */
 #define BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_KIND "analytics/cpu-per-vip/report"
-/** The access to `analytics/cpu-per-vip/report`: `refer`. */
-#define BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ACCESS "refer"
+/** The access to `analytics/cpu-per-vip/report`: `read`. */
+#define BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ACCESS "read"
 /** True, and the struct, if an object has the kind `analytics/cpu-per-vip/report`. */
 static inline bool
 bigip_analytics_cpu_per_vip_report_of(bigip_object any,
@@ -4099,6 +10207,75 @@ bigip_analytics_cpu_per_vip_report_next(const bigip_view *view, size_t *cursor,
                                         bigip_analytics_cpu_per_vip_report *object,
                                         bigip_error **error) {
     return bigip_model_next(view, "analytics/cpu-per-vip/report", cursor, &object->object, error);
+}
+/** email-addresses. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_email_addresses(bigip_analytics_cpu_per_vip_report object,
+                                                       bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "email-addresses", value, error);
+}
+/** file. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_file(bigip_analytics_cpu_per_vip_report object,
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_format_text(bigip_analytics_cpu_per_vip_report object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_format(bigip_analytics_cpu_per_vip_report object,
+                                              bigip_analytics_cpu_per_vip_report_format *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_cpu_per_vip_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_cpu_per_vip_report_format_from(text);
+    return got;
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_limit(bigip_analytics_cpu_per_vip_report object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "limit", value, error);
+}
+/** measures. `bigip_analytics_cpu_per_vip_report_measures_from()` gives the value of each word. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_measures(bigip_analytics_cpu_per_vip_report object,
+                                                bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** range. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_range(bigip_analytics_cpu_per_vip_report object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "range", value, error);
+}
+/** smtp-config-override. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_get_smtp_config_override(
+    bigip_analytics_cpu_per_vip_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "smtp-config-override", value, error);
+}
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_view_by_text(bigip_analytics_cpu_per_vip_report object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_cpu_per_vip_report_get_view_by(bigip_analytics_cpu_per_vip_report object,
+                                               bigip_analytics_cpu_per_vip_report_view_by *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_cpu_per_vip_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_cpu_per_vip_report_view_by_from(text);
+    return got;
 }
 
 // analytics/cpu/report
@@ -4152,9 +10329,9 @@ bigip_analytics_cpu_report_get_displayed_measure(bigip_analytics_cpu_report obje
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_cpu_report_get_drilldown(bigip_analytics_cpu_report object,
-                                                                 bigip_texts *value,
+                                                                 const char **value,
                                                                  bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -4168,18 +10345,29 @@ static inline bigip_got bigip_analytics_cpu_report_get_file(bigip_analytics_cpu_
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_cpu_report_get_format(bigip_analytics_cpu_report object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_cpu_report_get_format_text(bigip_analytics_cpu_report object, const char **value,
+                                           bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_cpu_report_get_format(bigip_analytics_cpu_report object,
+                                      bigip_analytics_cpu_report_format *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_cpu_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_cpu_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_cpu_report_get_limit(bigip_analytics_cpu_report object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_cpu_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_cpu_report_get_measures(bigip_analytics_cpu_report object,
                                                                 bigip_texts *value,
                                                                 bigip_error **error) {
@@ -4187,9 +10375,9 @@ static inline bigip_got bigip_analytics_cpu_report_get_measures(bigip_analytics_
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_cpu_report_get_order_by(bigip_analytics_cpu_report object,
-                                                                bigip_texts *value,
+                                                                const char **value,
                                                                 bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_cpu_report_get_range(bigip_analytics_cpu_report object,
@@ -4208,11 +10396,22 @@ bigip_analytics_cpu_report_get_smtp_config_override_name(bigip_analytics_cpu_rep
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_cpu_report_get_view_by(bigip_analytics_cpu_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_cpu_report_get_view_by_text(bigip_analytics_cpu_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_cpu_report_get_view_by(bigip_analytics_cpu_report object,
+                                       bigip_analytics_cpu_report_view_by *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_cpu_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_cpu_report_view_by_from(text);
+    return got;
 }
 
 // analytics/cpu/scheduled-report
@@ -4260,11 +10459,11 @@ static inline bigip_got bigip_analytics_cpu_scheduled_report_get_email_addresses
     bigip_analytics_cpu_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_cpu_scheduled_report_get_first_time(bigip_analytics_cpu_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -4289,10 +10488,10 @@ bigip_analytics_cpu_scheduled_report_get_include_total(bigip_analytics_cpu_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_failure_time(
-    bigip_analytics_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_run_error_message(
@@ -4304,11 +10503,11 @@ static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_run_status
     bigip_analytics_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_cpu_scheduled_report_get_last_sent_time(bigip_analytics_cpu_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -4316,11 +10515,11 @@ bigip_analytics_cpu_scheduled_report_get_module_name(bigip_analytics_cpu_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_cpu_scheduled_report_get_next_time(bigip_analytics_cpu_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -4374,8 +10573,8 @@ static inline bigip_got bigip_analytics_cpu_scheduled_report_get_device_group_na
 
 /** The kind `analytics/device-traffic/report`. */
 #define BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_KIND "analytics/device-traffic/report"
-/** The access to `analytics/device-traffic/report`: `refer`. */
-#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ACCESS "refer"
+/** The access to `analytics/device-traffic/report`: `read`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ACCESS "read"
 /** True, and the struct, if an object has the kind `analytics/device-traffic/report`. */
 static inline bool
 bigip_analytics_device_traffic_report_of(bigip_object any,
@@ -4398,6 +10597,75 @@ bigip_analytics_device_traffic_report_next(const bigip_view *view, size_t *curso
                                            bigip_error **error) {
     return bigip_model_next(view, "analytics/device-traffic/report", cursor, &object->object,
                             error);
+}
+/** email-addresses. */
+static inline bigip_got bigip_analytics_device_traffic_report_get_email_addresses(
+    bigip_analytics_device_traffic_report object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "email-addresses", value, error);
+}
+/** file. */
+static inline bigip_got
+bigip_analytics_device_traffic_report_get_file(bigip_analytics_device_traffic_report object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_device_traffic_report_get_format_text(bigip_analytics_device_traffic_report object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. */
+static inline bigip_got bigip_analytics_device_traffic_report_get_format(
+    bigip_analytics_device_traffic_report object,
+    bigip_analytics_device_traffic_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_device_traffic_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_device_traffic_report_format_from(text);
+    return got;
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_device_traffic_report_get_limit(bigip_analytics_device_traffic_report object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "limit", value, error);
+}
+/** measures. `bigip_analytics_device_traffic_report_measures_from()` gives the value of each word.
+ */
+static inline bigip_got
+bigip_analytics_device_traffic_report_get_measures(bigip_analytics_device_traffic_report object,
+                                                   bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** range. */
+static inline bigip_got
+bigip_analytics_device_traffic_report_get_range(bigip_analytics_device_traffic_report object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "range", value, error);
+}
+/** smtp-config-override. */
+static inline bigip_got bigip_analytics_device_traffic_report_get_smtp_config_override(
+    bigip_analytics_device_traffic_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "smtp-config-override", value, error);
+}
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_device_traffic_report_get_view_by_text(bigip_analytics_device_traffic_report object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_device_traffic_report_get_view_by(
+    bigip_analytics_device_traffic_report object,
+    bigip_analytics_device_traffic_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_device_traffic_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_device_traffic_report_view_by_from(text);
+    return got;
 }
 
 // analytics/device-traffic/scheduled-report
@@ -4440,11 +10708,10 @@ static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_devi
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_first_time(
-    bigip_analytics_device_traffic_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_device_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_frequency_text(
@@ -4541,8 +10808,8 @@ bigip_analytics_disk_info_report_get_displayed_measure(bigip_analytics_disk_info
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_disk_info_report_get_drilldown(bigip_analytics_disk_info_report object,
-                                               bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -4556,11 +10823,22 @@ bigip_analytics_disk_info_report_get_file(bigip_analytics_disk_info_report objec
                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_disk_info_report_get_format_text(bigip_analytics_disk_info_report object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_disk_info_report_get_format(bigip_analytics_disk_info_report object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                            bigip_analytics_disk_info_report_format *value,
+                                            bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_disk_info_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_disk_info_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -4568,7 +10846,7 @@ bigip_analytics_disk_info_report_get_limit(bigip_analytics_disk_info_report obje
                                            bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_disk_info_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_disk_info_report_get_measures(bigip_analytics_disk_info_report object,
                                               bigip_texts *value, bigip_error **error) {
@@ -4577,8 +10855,8 @@ bigip_analytics_disk_info_report_get_measures(bigip_analytics_disk_info_report o
 /** order-by. */
 static inline bigip_got
 bigip_analytics_disk_info_report_get_order_by(bigip_analytics_disk_info_report object,
-                                              bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -4649,10 +10927,10 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_email_add
     bigip_analytics_disk_info_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_first_time(
-    bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_disk_info_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_frequency_text(
@@ -4675,10 +10953,10 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_include_t
     bigip_analytics_disk_info_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_failure_time(
-    bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_disk_info_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_run_error_message(
@@ -4690,20 +10968,20 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_run_
     bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_sent_time(
-    bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_disk_info_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_module_name(
     bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_next_time(
-    bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_disk_info_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_tm_partition(
@@ -4816,20 +11094,32 @@ bigip_analytics_dns_cache_resolver_report_get_file(bigip_analytics_dns_cache_res
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_format_text(
     bigip_analytics_dns_cache_resolver_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_format(
+    bigip_analytics_dns_cache_resolver_report object,
+    bigip_analytics_dns_cache_resolver_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_dns_cache_resolver_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dns_cache_resolver_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_limit(
     bigip_analytics_dns_cache_resolver_report object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_dns_cache_resolver_report_measures_from()` gives the value of each
+ * word. */
 static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_measures(
-    bigip_analytics_dns_cache_resolver_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+    bigip_analytics_dns_cache_resolver_report object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_order_by(
@@ -5043,11 +11333,22 @@ bigip_analytics_dns_profile_report_get_file(bigip_analytics_dns_profile_report o
                                             const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_format_text(bigip_analytics_dns_profile_report object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_dns_profile_report_get_format(bigip_analytics_dns_profile_report object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                              bigip_analytics_dns_profile_report_format *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dns_profile_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dns_profile_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -5055,11 +11356,11 @@ bigip_analytics_dns_profile_report_get_limit(bigip_analytics_dns_profile_report 
                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_dns_profile_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_dns_profile_report_get_measures(bigip_analytics_dns_profile_report object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                                bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -5083,11 +11384,22 @@ static inline bigip_got bigip_analytics_dns_profile_report_get_smtp_config_overr
     bigip_analytics_dns_profile_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_view_by_text(bigip_analytics_dns_profile_report object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_dns_profile_report_get_view_by(bigip_analytics_dns_profile_report object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                               bigip_analytics_dns_profile_report_view_by *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dns_profile_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dns_profile_report_view_by_from(text);
+    return got;
 }
 
 // analytics/dns-protocol/report
@@ -5245,10 +11557,10 @@ static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_device
     bigip_analytics_dns_protocol_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_first_time(
-    bigip_analytics_dns_protocol_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_dns_protocol_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_frequency_text(
@@ -5292,8 +11604,8 @@ static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_smtp_c
 
 /** The kind `analytics/dns-rpz/report`. */
 #define BIGIP_ANALYTICS_DNS_RPZ_REPORT_KIND "analytics/dns-rpz/report"
-/** The access to `analytics/dns-rpz/report`: `refer`. */
-#define BIGIP_ANALYTICS_DNS_RPZ_REPORT_ACCESS "refer"
+/** The access to `analytics/dns-rpz/report`: `read`. */
+#define BIGIP_ANALYTICS_DNS_RPZ_REPORT_ACCESS "read"
 /** True, and the struct, if an object has the kind `analytics/dns-rpz/report`. */
 static inline bool bigip_analytics_dns_rpz_report_of(bigip_object any,
                                                      bigip_analytics_dns_rpz_report *object) {
@@ -5313,6 +11625,65 @@ static inline bigip_got bigip_analytics_dns_rpz_report_next(const bigip_view *vi
                                                             bigip_analytics_dns_rpz_report *object,
                                                             bigip_error **error) {
     return bigip_model_next(view, "analytics/dns-rpz/report", cursor, &object->object, error);
+}
+/** email-addresses. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_email_addresses(bigip_analytics_dns_rpz_report object,
+                                                   bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "email-addresses", value, error);
+}
+/** file. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_file(bigip_analytics_dns_rpz_report object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_format_text(bigip_analytics_dns_rpz_report object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_format(bigip_analytics_dns_rpz_report object,
+                                          bigip_analytics_dns_rpz_report_format *value,
+                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dns_rpz_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dns_rpz_report_format_from(text);
+    return got;
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_limit(bigip_analytics_dns_rpz_report object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "limit", value, error);
+}
+/** measures. `bigip_analytics_dns_rpz_report_measures_from()` gives the value of each word. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_measures(bigip_analytics_dns_rpz_report object,
+                                            bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** range. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_range(bigip_analytics_dns_rpz_report object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "range", value, error);
+}
+/** smtp-config-override. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_smtp_config_override(bigip_analytics_dns_rpz_report object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "smtp-config-override", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_view_by(bigip_analytics_dns_rpz_report object,
+                                           const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/dns/report
@@ -5382,22 +11753,33 @@ static inline bigip_got bigip_analytics_dns_report_get_file(bigip_analytics_dns_
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dns_report_get_format(bigip_analytics_dns_report object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dns_report_get_format_text(bigip_analytics_dns_report object, const char **value,
+                                           bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_dns_report_get_format(bigip_analytics_dns_report object,
+                                      bigip_analytics_dns_report_format *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dns_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dns_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_dns_report_get_limit(bigip_analytics_dns_report object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_dns_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_dns_report_get_measures(bigip_analytics_dns_report object,
-                                                                const char **value,
+                                                                bigip_texts *value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_dns_report_get_order_by(bigip_analytics_dns_report object,
@@ -5422,11 +11804,22 @@ bigip_analytics_dns_report_get_smtp_config_override_name(bigip_analytics_dns_rep
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_dns_report_get_view_by(bigip_analytics_dns_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dns_report_get_view_by_text(bigip_analytics_dns_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_dns_report_get_view_by(bigip_analytics_dns_report object,
+                                       bigip_analytics_dns_report_view_by *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dns_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dns_report_view_by_from(text);
+    return got;
 }
 
 // analytics/dns/scheduled-report
@@ -5474,11 +11867,11 @@ static inline bigip_got bigip_analytics_dns_scheduled_report_get_email_addresses
     bigip_analytics_dns_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_dns_scheduled_report_get_first_time(bigip_analytics_dns_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -5503,10 +11896,10 @@ bigip_analytics_dns_scheduled_report_get_include_total(bigip_analytics_dns_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_failure_time(
-    bigip_analytics_dns_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_dns_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_run_error_message(
@@ -5518,11 +11911,11 @@ static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_run_status
     bigip_analytics_dns_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_dns_scheduled_report_get_last_sent_time(bigip_analytics_dns_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -5530,11 +11923,11 @@ bigip_analytics_dns_scheduled_report_get_module_name(bigip_analytics_dns_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_dns_scheduled_report_get_next_time(bigip_analytics_dns_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -5651,11 +12044,22 @@ static inline bigip_got bigip_analytics_dos_l3_report_get_file(bigip_analytics_d
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_format_text(bigip_analytics_dos_l3_report object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
-bigip_analytics_dos_l3_report_get_format(bigip_analytics_dos_l3_report object, const char **value,
+bigip_analytics_dos_l3_report_get_format(bigip_analytics_dos_l3_report object,
+                                         bigip_analytics_dos_l3_report_format *value,
                                          bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dos_l3_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_l3_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -5663,11 +12067,11 @@ bigip_analytics_dos_l3_report_get_limit(bigip_analytics_dos_l3_report object, in
                                         bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_dos_l3_report_measures_from()` gives the value of each word. */
 static inline bigip_got
-bigip_analytics_dos_l3_report_get_measures(bigip_analytics_dos_l3_report object, const char **value,
+bigip_analytics_dos_l3_report_get_measures(bigip_analytics_dos_l3_report object, bigip_texts *value,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -5691,11 +12095,22 @@ static inline bigip_got bigip_analytics_dos_l3_report_get_smtp_config_override_n
     bigip_analytics_dos_l3_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_view_by_text(bigip_analytics_dos_l3_report object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
-bigip_analytics_dos_l3_report_get_view_by(bigip_analytics_dos_l3_report object, const char **value,
+bigip_analytics_dos_l3_report_get_view_by(bigip_analytics_dos_l3_report object,
+                                          bigip_analytics_dos_l3_report_view_by *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dos_l3_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_l3_report_view_by_from(text);
+    return got;
 }
 
 // analytics/dos-l3/scheduled-report
@@ -5744,10 +12159,10 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_email_addres
     bigip_analytics_dos_l3_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_first_time(
-    bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_dos_l3_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_frequency_text(
@@ -5770,10 +12185,10 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_include_tota
     bigip_analytics_dos_l3_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_failure_time(
-    bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_dos_l3_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_run_error_message(
@@ -5785,20 +12200,20 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_run_sta
     bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_sent_time(
-    bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_dos_l3_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_module_name(
     bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_next_time(
-    bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_dos_l3_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_tm_partition(
@@ -5897,8 +12312,8 @@ bigip_analytics_dos_l7_report_get_displayed_measure(bigip_analytics_dos_l7_repor
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_dos_l7_report_get_drilldown(bigip_analytics_dos_l7_report object,
-                                            bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -5912,11 +12327,22 @@ static inline bigip_got bigip_analytics_dos_l7_report_get_file(bigip_analytics_d
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_format_text(bigip_analytics_dos_l7_report object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
-bigip_analytics_dos_l7_report_get_format(bigip_analytics_dos_l7_report object, const char **value,
+bigip_analytics_dos_l7_report_get_format(bigip_analytics_dos_l7_report object,
+                                         bigip_analytics_dos_l7_report_format *value,
                                          bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dos_l7_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_l7_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -5924,7 +12350,7 @@ bigip_analytics_dos_l7_report_get_limit(bigip_analytics_dos_l7_report object, in
                                         bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_dos_l7_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_dos_l7_report_get_measures(bigip_analytics_dos_l7_report object, bigip_texts *value,
                                            bigip_error **error) {
@@ -5932,9 +12358,9 @@ bigip_analytics_dos_l7_report_get_measures(bigip_analytics_dos_l7_report object,
 }
 /** order-by. */
 static inline bigip_got
-bigip_analytics_dos_l7_report_get_order_by(bigip_analytics_dos_l7_report object, bigip_texts *value,
+bigip_analytics_dos_l7_report_get_order_by(bigip_analytics_dos_l7_report object, const char **value,
                                            bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -5952,11 +12378,22 @@ static inline bigip_got bigip_analytics_dos_l7_report_get_smtp_config_override_n
     bigip_analytics_dos_l7_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_view_by_text(bigip_analytics_dos_l7_report object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
-bigip_analytics_dos_l7_report_get_view_by(bigip_analytics_dos_l7_report object, const char **value,
+bigip_analytics_dos_l7_report_get_view_by(bigip_analytics_dos_l7_report object,
+                                          bigip_analytics_dos_l7_report_view_by *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dos_l7_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_l7_report_view_by_from(text);
+    return got;
 }
 
 // analytics/dos-vis-attacks/report
@@ -6012,8 +12449,8 @@ static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_displayed_mea
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_dos_vis_attacks_report_get_drilldown(bigip_analytics_dos_vis_attacks_report object,
-                                                     bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_email_addresses(
@@ -6026,11 +12463,21 @@ bigip_analytics_dos_vis_attacks_report_get_file(bigip_analytics_dos_vis_attacks_
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got
-bigip_analytics_dos_vis_attacks_report_get_format(bigip_analytics_dos_vis_attacks_report object,
-                                                  const char **value, bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_format_text(
+    bigip_analytics_dos_vis_attacks_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_format(
+    bigip_analytics_dos_vis_attacks_report object,
+    bigip_analytics_dos_vis_attacks_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_dos_vis_attacks_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_vis_attacks_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -6038,7 +12485,8 @@ bigip_analytics_dos_vis_attacks_report_get_limit(bigip_analytics_dos_vis_attacks
                                                  int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_dos_vis_attacks_report_measures_from()` gives the value of each word.
+ */
 static inline bigip_got
 bigip_analytics_dos_vis_attacks_report_get_measures(bigip_analytics_dos_vis_attacks_report object,
                                                     bigip_texts *value, bigip_error **error) {
@@ -6047,8 +12495,8 @@ bigip_analytics_dos_vis_attacks_report_get_measures(bigip_analytics_dos_vis_atta
 /** order-by. */
 static inline bigip_got
 bigip_analytics_dos_vis_attacks_report_get_order_by(bigip_analytics_dos_vis_attacks_report object,
-                                                    bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -6067,11 +12515,21 @@ static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_smtp_config_o
     bigip_analytics_dos_vis_attacks_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got
-bigip_analytics_dos_vis_attacks_report_get_view_by(bigip_analytics_dos_vis_attacks_report object,
-                                                   const char **value, bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_view_by_text(
+    bigip_analytics_dos_vis_attacks_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_view_by(
+    bigip_analytics_dos_vis_attacks_report object,
+    bigip_analytics_dos_vis_attacks_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_dos_vis_attacks_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_vis_attacks_report_view_by_from(text);
+    return got;
 }
 
 // analytics/dos-vis-common/report
@@ -6129,8 +12587,8 @@ static inline bigip_got bigip_analytics_dos_vis_common_report_get_displayed_meas
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_dos_vis_common_report_get_drilldown(bigip_analytics_dos_vis_common_report object,
-                                                    bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_dos_vis_common_report_get_email_addresses(
@@ -6143,11 +12601,22 @@ bigip_analytics_dos_vis_common_report_get_file(bigip_analytics_dos_vis_common_re
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
+/** The word of `format`, also one that this version does not know. */
 static inline bigip_got
-bigip_analytics_dos_vis_common_report_get_format(bigip_analytics_dos_vis_common_report object,
-                                                 const char **value, bigip_error **error) {
+bigip_analytics_dos_vis_common_report_get_format_text(bigip_analytics_dos_vis_common_report object,
+                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_dos_vis_common_report_get_format(
+    bigip_analytics_dos_vis_common_report object,
+    bigip_analytics_dos_vis_common_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_dos_vis_common_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_vis_common_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -6155,7 +12624,8 @@ bigip_analytics_dos_vis_common_report_get_limit(bigip_analytics_dos_vis_common_r
                                                 int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_dos_vis_common_report_measures_from()` gives the value of each word.
+ */
 static inline bigip_got
 bigip_analytics_dos_vis_common_report_get_measures(bigip_analytics_dos_vis_common_report object,
                                                    bigip_texts *value, bigip_error **error) {
@@ -6164,8 +12634,8 @@ bigip_analytics_dos_vis_common_report_get_measures(bigip_analytics_dos_vis_commo
 /** order-by. */
 static inline bigip_got
 bigip_analytics_dos_vis_common_report_get_order_by(bigip_analytics_dos_vis_common_report object,
-                                                   bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -6184,11 +12654,22 @@ static inline bigip_got bigip_analytics_dos_vis_common_report_get_smtp_config_ov
     bigip_analytics_dos_vis_common_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
+/** The word of `view-by`, also one that this version does not know. */
 static inline bigip_got
-bigip_analytics_dos_vis_common_report_get_view_by(bigip_analytics_dos_vis_common_report object,
-                                                  const char **value, bigip_error **error) {
+bigip_analytics_dos_vis_common_report_get_view_by_text(bigip_analytics_dos_vis_common_report object,
+                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_dos_vis_common_report_get_view_by(
+    bigip_analytics_dos_vis_common_report object,
+    bigip_analytics_dos_vis_common_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_dos_vis_common_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_vis_common_report_view_by_from(text);
+    return got;
 }
 
 // analytics/dos-vis-vips/report
@@ -6245,8 +12726,8 @@ static inline bigip_got bigip_analytics_dos_vis_vips_report_get_displayed_measur
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_dos_vis_vips_report_get_drilldown(bigip_analytics_dos_vis_vips_report object,
-                                                  bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -6260,11 +12741,22 @@ bigip_analytics_dos_vis_vips_report_get_file(bigip_analytics_dos_vis_vips_report
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_format_text(bigip_analytics_dos_vis_vips_report object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_dos_vis_vips_report_get_format(bigip_analytics_dos_vis_vips_report object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                               bigip_analytics_dos_vis_vips_report_format *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_dos_vis_vips_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dos_vis_vips_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -6272,7 +12764,7 @@ bigip_analytics_dos_vis_vips_report_get_limit(bigip_analytics_dos_vis_vips_repor
                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_dos_vis_vips_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_dos_vis_vips_report_get_measures(bigip_analytics_dos_vis_vips_report object,
                                                  bigip_texts *value, bigip_error **error) {
@@ -6281,8 +12773,8 @@ bigip_analytics_dos_vis_vips_report_get_measures(bigip_analytics_dos_vis_vips_re
 /** order-by. */
 static inline bigip_got
 bigip_analytics_dos_vis_vips_report_get_order_by(bigip_analytics_dos_vis_vips_report object,
-                                                 bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -6312,8 +12804,8 @@ bigip_analytics_dos_vis_vips_report_get_view_by(bigip_analytics_dos_vis_vips_rep
 
 /** The kind `analytics/fw-nat/report`. */
 #define BIGIP_ANALYTICS_FW_NAT_REPORT_KIND "analytics/fw-nat/report"
-/** The access to `analytics/fw-nat/report`: `refer`. */
-#define BIGIP_ANALYTICS_FW_NAT_REPORT_ACCESS "refer"
+/** The access to `analytics/fw-nat/report`: `read`. */
+#define BIGIP_ANALYTICS_FW_NAT_REPORT_ACCESS "read"
 /** True, and the struct, if an object has the kind `analytics/fw-nat/report`. */
 static inline bool bigip_analytics_fw_nat_report_of(bigip_object any,
                                                     bigip_analytics_fw_nat_report *object) {
@@ -6332,6 +12824,65 @@ static inline bigip_got bigip_analytics_fw_nat_report_next(const bigip_view *vie
                                                            bigip_analytics_fw_nat_report *object,
                                                            bigip_error **error) {
     return bigip_model_next(view, "analytics/fw-nat/report", cursor, &object->object, error);
+}
+/** email-addresses. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_email_addresses(bigip_analytics_fw_nat_report object,
+                                                  bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "email-addresses", value, error);
+}
+/** file. */
+static inline bigip_got bigip_analytics_fw_nat_report_get_file(bigip_analytics_fw_nat_report object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_format_text(bigip_analytics_fw_nat_report object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_format(bigip_analytics_fw_nat_report object,
+                                         bigip_analytics_fw_nat_report_format *value,
+                                         bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_fw_nat_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_fw_nat_report_format_from(text);
+    return got;
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_limit(bigip_analytics_fw_nat_report object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "limit", value, error);
+}
+/** measures. `bigip_analytics_fw_nat_report_measures_from()` gives the value of each word. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_measures(bigip_analytics_fw_nat_report object, bigip_texts *value,
+                                           bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** range. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_range(bigip_analytics_fw_nat_report object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "range", value, error);
+}
+/** smtp-config-override. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_smtp_config_override(bigip_analytics_fw_nat_report object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "smtp-config-override", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_view_by(bigip_analytics_fw_nat_report object, const char **value,
+                                          bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/fw-nat/scheduled-report
@@ -6375,10 +12926,10 @@ static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_device_group
     bigip_analytics_fw_nat_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_first_time(
-    bigip_analytics_fw_nat_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_fw_nat_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_frequency_text(
@@ -6622,11 +13173,22 @@ bigip_analytics_gtm_wideip_report_get_file(bigip_analytics_gtm_wideip_report obj
                                            const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_format_text(bigip_analytics_gtm_wideip_report object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_gtm_wideip_report_get_format(bigip_analytics_gtm_wideip_report object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                             bigip_analytics_gtm_wideip_report_format *value,
+                                             bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_gtm_wideip_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_gtm_wideip_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -6634,11 +13196,11 @@ bigip_analytics_gtm_wideip_report_get_limit(bigip_analytics_gtm_wideip_report ob
                                             int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_gtm_wideip_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_gtm_wideip_report_get_measures(bigip_analytics_gtm_wideip_report object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                               bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -6833,9 +13395,9 @@ bigip_analytics_http_report_get_displayed_measure(bigip_analytics_http_report ob
 }
 /** drilldown. */
 static inline bigip_got
-bigip_analytics_http_report_get_drilldown(bigip_analytics_http_report object, bigip_texts *value,
+bigip_analytics_http_report_get_drilldown(bigip_analytics_http_report object, const char **value,
                                           bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -6849,18 +13411,29 @@ static inline bigip_got bigip_analytics_http_report_get_file(bigip_analytics_htt
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_http_report_get_format(bigip_analytics_http_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_http_report_get_format_text(bigip_analytics_http_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_http_report_get_format(bigip_analytics_http_report object,
+                                       bigip_analytics_http_report_format *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_http_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_http_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_http_report_get_limit(bigip_analytics_http_report object,
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_http_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_http_report_get_measures(bigip_analytics_http_report object,
                                                                  bigip_texts *value,
                                                                  bigip_error **error) {
@@ -6868,9 +13441,9 @@ static inline bigip_got bigip_analytics_http_report_get_measures(bigip_analytics
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_http_report_get_order_by(bigip_analytics_http_report object,
-                                                                 bigip_texts *value,
+                                                                 const char **value,
                                                                  bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_http_report_get_range(bigip_analytics_http_report object,
@@ -6889,11 +13462,22 @@ bigip_analytics_http_report_get_smtp_config_override_name(bigip_analytics_http_r
                                                           const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_http_report_get_view_by(bigip_analytics_http_report object,
-                                                                const char **value,
-                                                                bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_http_report_get_view_by_text(bigip_analytics_http_report object, const char **value,
+                                             bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_http_report_get_view_by(bigip_analytics_http_report object,
+                                        bigip_analytics_http_report_view_by *value,
+                                        bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_http_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_http_report_view_by_from(text);
+    return got;
 }
 
 // analytics/http/scheduled-report
@@ -6942,11 +13526,11 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_email_addresse
     bigip_analytics_http_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_http_scheduled_report_get_first_time(bigip_analytics_http_scheduled_report object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_http_scheduled_report_get_frequency_text(
@@ -6969,10 +13553,10 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_include_total(
     bigip_analytics_http_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_http_scheduled_report_get_last_failure_time(
-    bigip_analytics_http_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_http_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_http_scheduled_report_get_last_run_error_message(
@@ -6984,10 +13568,10 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_last_run_statu
     bigip_analytics_http_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_http_scheduled_report_get_last_sent_time(
-    bigip_analytics_http_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_http_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -6995,11 +13579,11 @@ bigip_analytics_http_scheduled_report_get_module_name(bigip_analytics_http_sched
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_http_scheduled_report_get_next_time(bigip_analytics_http_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -7116,11 +13700,21 @@ bigip_analytics_ip_intelligence_report_get_file(bigip_analytics_ip_intelligence_
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got
-bigip_analytics_ip_intelligence_report_get_format(bigip_analytics_ip_intelligence_report object,
-                                                  const char **value, bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_format_text(
+    bigip_analytics_ip_intelligence_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_format(
+    bigip_analytics_ip_intelligence_report object,
+    bigip_analytics_ip_intelligence_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_ip_intelligence_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_ip_intelligence_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -7128,11 +13722,12 @@ bigip_analytics_ip_intelligence_report_get_limit(bigip_analytics_ip_intelligence
                                                  int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_ip_intelligence_report_measures_from()` gives the value of each word.
+ */
 static inline bigip_got
 bigip_analytics_ip_intelligence_report_get_measures(bigip_analytics_ip_intelligence_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                                    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -7157,11 +13752,21 @@ static inline bigip_got bigip_analytics_ip_intelligence_report_get_smtp_config_o
     bigip_analytics_ip_intelligence_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got
-bigip_analytics_ip_intelligence_report_get_view_by(bigip_analytics_ip_intelligence_report object,
-                                                   const char **value, bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_view_by_text(
+    bigip_analytics_ip_intelligence_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_view_by(
+    bigip_analytics_ip_intelligence_report object,
+    bigip_analytics_ip_intelligence_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_ip_intelligence_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_ip_intelligence_report_view_by_from(text);
+    return got;
 }
 
 // analytics/ip-intelligence/scheduled-report
@@ -7210,11 +13815,10 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_ema
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_first_time(
-    bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_ip_intelligence_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_frequency_text(
@@ -7238,11 +13842,10 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_inc
     bigip_analytics_ip_intelligence_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_failure_time(
-    bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_ip_intelligence_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_run_error_message(
@@ -7256,11 +13859,10 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_las
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_sent_time(
-    bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_ip_intelligence_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_module_name(
@@ -7268,11 +13870,10 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_mod
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_next_time(
-    bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_ip_intelligence_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_tm_partition(
@@ -7391,11 +13992,22 @@ bigip_analytics_ip_layer_report_get_file(bigip_analytics_ip_layer_report object,
                                          bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_format_text(bigip_analytics_ip_layer_report object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_ip_layer_report_get_format(bigip_analytics_ip_layer_report object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                           bigip_analytics_ip_layer_report_format *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_ip_layer_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_ip_layer_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -7403,11 +14015,11 @@ bigip_analytics_ip_layer_report_get_limit(bigip_analytics_ip_layer_report object
                                           bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_ip_layer_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_ip_layer_report_get_measures(bigip_analytics_ip_layer_report object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                             bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -7484,10 +14096,10 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_email_addr
     bigip_analytics_ip_layer_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_first_time(
-    bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_ip_layer_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_frequency_text(
@@ -7510,10 +14122,10 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_include_to
     bigip_analytics_ip_layer_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_failure_time(
-    bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_ip_layer_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_run_error_message(
@@ -7525,20 +14137,20 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_run_s
     bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_sent_time(
-    bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_ip_layer_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_module_name(
     bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_next_time(
-    bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_ip_layer_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_tm_partition(
@@ -7652,11 +14264,22 @@ bigip_analytics_lsn_pool_report_get_file(bigip_analytics_lsn_pool_report object,
                                          bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_format_text(bigip_analytics_lsn_pool_report object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_lsn_pool_report_get_format(bigip_analytics_lsn_pool_report object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                           bigip_analytics_lsn_pool_report_format *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_lsn_pool_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_lsn_pool_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -7664,11 +14287,11 @@ bigip_analytics_lsn_pool_report_get_limit(bigip_analytics_lsn_pool_report object
                                           bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_lsn_pool_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_lsn_pool_report_get_measures(bigip_analytics_lsn_pool_report object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                             bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -7745,10 +14368,10 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_email_addr
     bigip_analytics_lsn_pool_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_first_time(
-    bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_lsn_pool_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_frequency_text(
@@ -7771,10 +14394,10 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_include_to
     bigip_analytics_lsn_pool_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_failure_time(
-    bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_lsn_pool_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_run_error_message(
@@ -7786,20 +14409,20 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_run_s
     bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_sent_time(
-    bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_lsn_pool_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_module_name(
     bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_next_time(
-    bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_lsn_pool_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_tm_partition(
@@ -7850,8 +14473,8 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_device_gro
 
 /** The kind `analytics/memory-per-process/report`. */
 #define BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_KIND "analytics/memory-per-process/report"
-/** The access to `analytics/memory-per-process/report`: `refer`. */
-#define BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ACCESS "refer"
+/** The access to `analytics/memory-per-process/report`: `read`. */
+#define BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ACCESS "read"
 /** True, and the struct, if an object has the kind `analytics/memory-per-process/report`. */
 static inline bool
 bigip_analytics_memory_per_process_report_of(bigip_object any,
@@ -7875,6 +14498,70 @@ bigip_analytics_memory_per_process_report_next(const bigip_view *view, size_t *c
                                                bigip_error **error) {
     return bigip_model_next(view, "analytics/memory-per-process/report", cursor, &object->object,
                             error);
+}
+/** email-addresses. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_email_addresses(
+    bigip_analytics_memory_per_process_report object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "email-addresses", value, error);
+}
+/** file. */
+static inline bigip_got
+bigip_analytics_memory_per_process_report_get_file(bigip_analytics_memory_per_process_report object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_format_text(
+    bigip_analytics_memory_per_process_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_format(
+    bigip_analytics_memory_per_process_report object,
+    bigip_analytics_memory_per_process_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_memory_per_process_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_memory_per_process_report_format_from(text);
+    return got;
+}
+/** limit. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_limit(
+    bigip_analytics_memory_per_process_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "limit", value, error);
+}
+/** measures. `bigip_analytics_memory_per_process_report_measures_from()` gives the value of each
+ * word. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_measures(
+    bigip_analytics_memory_per_process_report object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** range. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_range(
+    bigip_analytics_memory_per_process_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "range", value, error);
+}
+/** smtp-config-override. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_smtp_config_override(
+    bigip_analytics_memory_per_process_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "smtp-config-override", value, error);
+}
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_view_by_text(
+    bigip_analytics_memory_per_process_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_view_by(
+    bigip_analytics_memory_per_process_report object,
+    bigip_analytics_memory_per_process_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_memory_per_process_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_memory_per_process_report_view_by_from(text);
+    return got;
 }
 
 // analytics/memory/report
@@ -7929,8 +14616,8 @@ bigip_analytics_memory_report_get_displayed_measure(bigip_analytics_memory_repor
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_memory_report_get_drilldown(bigip_analytics_memory_report object,
-                                            bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -7944,11 +14631,22 @@ static inline bigip_got bigip_analytics_memory_report_get_file(bigip_analytics_m
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_memory_report_get_format_text(bigip_analytics_memory_report object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
-bigip_analytics_memory_report_get_format(bigip_analytics_memory_report object, const char **value,
+bigip_analytics_memory_report_get_format(bigip_analytics_memory_report object,
+                                         bigip_analytics_memory_report_format *value,
                                          bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_memory_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_memory_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -7964,9 +14662,9 @@ bigip_analytics_memory_report_get_measures(bigip_analytics_memory_report object,
 }
 /** order-by. */
 static inline bigip_got
-bigip_analytics_memory_report_get_order_by(bigip_analytics_memory_report object, bigip_texts *value,
+bigip_analytics_memory_report_get_order_by(bigip_analytics_memory_report object, const char **value,
                                            bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -8037,10 +14735,10 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_email_addres
     bigip_analytics_memory_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_first_time(
-    bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_frequency_text(
@@ -8063,10 +14761,10 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_include_tota
     bigip_analytics_memory_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_failure_time(
-    bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_run_error_message(
@@ -8078,20 +14776,20 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_run_sta
     bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_sent_time(
-    bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_module_name(
     bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_next_time(
-    bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_tm_partition(
@@ -8206,11 +14904,22 @@ bigip_analytics_network_report_get_file(bigip_analytics_network_report object, c
                                         bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_network_report_get_format_text(bigip_analytics_network_report object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
-bigip_analytics_network_report_get_format(bigip_analytics_network_report object, const char **value,
+bigip_analytics_network_report_get_format(bigip_analytics_network_report object,
+                                          bigip_analytics_network_report_format *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_network_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_network_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -8218,11 +14927,11 @@ bigip_analytics_network_report_get_limit(bigip_analytics_network_report object, 
                                          bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_network_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_network_report_get_measures(bigip_analytics_network_report object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                            bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -8246,11 +14955,22 @@ static inline bigip_got bigip_analytics_network_report_get_smtp_config_override_
     bigip_analytics_network_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_network_report_get_view_by_text(bigip_analytics_network_report object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_network_report_get_view_by(bigip_analytics_network_report object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                           bigip_analytics_network_report_view_by *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_network_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_network_report_view_by_from(text);
+    return got;
 }
 
 // analytics/network/scheduled-report
@@ -8299,10 +15019,10 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_email_addre
     bigip_analytics_network_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_first_time(
-    bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_network_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_frequency_text(
@@ -8325,10 +15045,10 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_include_tot
     bigip_analytics_network_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_last_failure_time(
-    bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_network_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_last_run_error_message(
@@ -8340,20 +15060,20 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_last_run_st
     bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_last_sent_time(
-    bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_network_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_module_name(
     bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_next_time(
-    bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_network_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_tm_partition(
@@ -8525,22 +15245,33 @@ static inline bigip_got bigip_analytics_pem_report_get_file(bigip_analytics_pem_
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_pem_report_get_format(bigip_analytics_pem_report object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_pem_report_get_format_text(bigip_analytics_pem_report object, const char **value,
+                                           bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_pem_report_get_format(bigip_analytics_pem_report object,
+                                      bigip_analytics_pem_report_format *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_pem_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_pem_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_pem_report_get_limit(bigip_analytics_pem_report object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_pem_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_pem_report_get_measures(bigip_analytics_pem_report object,
-                                                                const char **value,
+                                                                bigip_texts *value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_pem_report_get_order_by(bigip_analytics_pem_report object,
@@ -8565,11 +15296,22 @@ bigip_analytics_pem_report_get_smtp_config_override_name(bigip_analytics_pem_rep
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_pem_report_get_view_by(bigip_analytics_pem_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_pem_report_get_view_by_text(bigip_analytics_pem_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_pem_report_get_view_by(bigip_analytics_pem_report object,
+                                       bigip_analytics_pem_report_view_by *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_pem_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_pem_report_view_by_from(text);
+    return got;
 }
 
 // analytics/pem/scheduled-report
@@ -8617,11 +15359,11 @@ static inline bigip_got bigip_analytics_pem_scheduled_report_get_email_addresses
     bigip_analytics_pem_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_pem_scheduled_report_get_first_time(bigip_analytics_pem_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -8646,10 +15388,10 @@ bigip_analytics_pem_scheduled_report_get_include_total(bigip_analytics_pem_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_failure_time(
-    bigip_analytics_pem_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_pem_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_run_error_message(
@@ -8661,11 +15403,11 @@ static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_run_status
     bigip_analytics_pem_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_pem_scheduled_report_get_last_sent_time(bigip_analytics_pem_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -8673,11 +15415,11 @@ bigip_analytics_pem_scheduled_report_get_module_name(bigip_analytics_pem_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_pem_scheduled_report_get_next_time(bigip_analytics_pem_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -8796,11 +15538,22 @@ bigip_analytics_pool_traffic_report_get_file(bigip_analytics_pool_traffic_report
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_format_text(bigip_analytics_pool_traffic_report object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_pool_traffic_report_get_format(bigip_analytics_pool_traffic_report object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                               bigip_analytics_pool_traffic_report_format *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_pool_traffic_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_pool_traffic_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -8808,11 +15561,11 @@ bigip_analytics_pool_traffic_report_get_limit(bigip_analytics_pool_traffic_repor
                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_pool_traffic_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_pool_traffic_report_get_measures(bigip_analytics_pool_traffic_report object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                                 bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -8837,11 +15590,23 @@ static inline bigip_got bigip_analytics_pool_traffic_report_get_smtp_config_over
     bigip_analytics_pool_traffic_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_view_by_text(bigip_analytics_pool_traffic_report object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_pool_traffic_report_get_view_by(bigip_analytics_pool_traffic_report object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                                bigip_analytics_pool_traffic_report_view_by *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_pool_traffic_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_pool_traffic_report_view_by_from(text);
+    return got;
 }
 
 // analytics/pool-traffic/scheduled-report
@@ -8887,10 +15652,10 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_email_
     bigip_analytics_pool_traffic_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_first_time(
-    bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_pool_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_frequency_text(
@@ -8913,10 +15678,10 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_includ
     bigip_analytics_pool_traffic_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_failure_time(
-    bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_pool_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_run_error_message(
@@ -8928,20 +15693,20 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_r
     bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_sent_time(
-    bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_pool_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_module_name(
     bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_next_time(
-    bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_pool_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_tm_partition(
@@ -9196,11 +15961,22 @@ bigip_analytics_proc_cpu_report_get_file(bigip_analytics_proc_cpu_report object,
                                          bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_format_text(bigip_analytics_proc_cpu_report object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_proc_cpu_report_get_format(bigip_analytics_proc_cpu_report object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                           bigip_analytics_proc_cpu_report_format *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_proc_cpu_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_proc_cpu_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -9208,11 +15984,11 @@ bigip_analytics_proc_cpu_report_get_limit(bigip_analytics_proc_cpu_report object
                                           bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_proc_cpu_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_proc_cpu_report_get_measures(bigip_analytics_proc_cpu_report object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                             bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -9236,11 +16012,22 @@ static inline bigip_got bigip_analytics_proc_cpu_report_get_smtp_config_override
     bigip_analytics_proc_cpu_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_view_by_text(bigip_analytics_proc_cpu_report object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_proc_cpu_report_get_view_by(bigip_analytics_proc_cpu_report object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                            bigip_analytics_proc_cpu_report_view_by *value,
+                                            bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_proc_cpu_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_proc_cpu_report_view_by_from(text);
+    return got;
 }
 
 // analytics/proc-cpu/scheduled-report
@@ -9289,10 +16076,10 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_email_addr
     bigip_analytics_proc_cpu_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_first_time(
-    bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_proc_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_frequency_text(
@@ -9315,10 +16102,10 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_include_to
     bigip_analytics_proc_cpu_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_failure_time(
-    bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_proc_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_run_error_message(
@@ -9330,20 +16117,20 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_run_s
     bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_sent_time(
-    bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_proc_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_module_name(
     bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_next_time(
-    bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_proc_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_tm_partition(
@@ -9394,8 +16181,8 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_device_gro
 
 /** The kind `analytics/protocol-inspection/report`. */
 #define BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_KIND "analytics/protocol-inspection/report"
-/** The access to `analytics/protocol-inspection/report`: `refer`. */
-#define BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ACCESS "refer"
+/** The access to `analytics/protocol-inspection/report`: `read`. */
+#define BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ACCESS "read"
 /** True, and the struct, if an object has the kind `analytics/protocol-inspection/report`. */
 static inline bool
 bigip_analytics_protocol_inspection_report_of(bigip_object any,
@@ -9419,6 +16206,69 @@ bigip_analytics_protocol_inspection_report_next(const bigip_view *view, size_t *
                                                 bigip_error **error) {
     return bigip_model_next(view, "analytics/protocol-inspection/report", cursor, &object->object,
                             error);
+}
+/** email-addresses. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_email_addresses(
+    bigip_analytics_protocol_inspection_report object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "email-addresses", value, error);
+}
+/** file. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_file(
+    bigip_analytics_protocol_inspection_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_format_text(
+    bigip_analytics_protocol_inspection_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_format(
+    bigip_analytics_protocol_inspection_report object,
+    bigip_analytics_protocol_inspection_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_protocol_inspection_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_inspection_report_format_from(text);
+    return got;
+}
+/** limit. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_limit(
+    bigip_analytics_protocol_inspection_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "limit", value, error);
+}
+/** measures. `bigip_analytics_protocol_inspection_report_measures_from()` gives the value of each
+ * word. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_measures(
+    bigip_analytics_protocol_inspection_report object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** range. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_range(
+    bigip_analytics_protocol_inspection_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "range", value, error);
+}
+/** smtp-config-override. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_smtp_config_override(
+    bigip_analytics_protocol_inspection_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "smtp-config-override", value, error);
+}
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_view_by_text(
+    bigip_analytics_protocol_inspection_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_view_by(
+    bigip_analytics_protocol_inspection_report object,
+    bigip_analytics_protocol_inspection_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_protocol_inspection_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_inspection_report_view_by_from(text);
+    return got;
 }
 
 // analytics/protocol-security-http/report
@@ -9483,20 +16333,32 @@ static inline bigip_got bigip_analytics_protocol_security_http_report_get_file(
     bigip_analytics_protocol_security_http_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_format_text(
     bigip_analytics_protocol_security_http_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_format(
+    bigip_analytics_protocol_security_http_report object,
+    bigip_analytics_protocol_security_http_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_protocol_security_http_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_security_http_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_protocol_security_http_report_get_limit(
     bigip_analytics_protocol_security_http_report object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_protocol_security_http_report_measures_from()` gives the value of
+ * each word. */
 static inline bigip_got bigip_analytics_protocol_security_http_report_get_measures(
-    bigip_analytics_protocol_security_http_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+    bigip_analytics_protocol_security_http_report object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_protocol_security_http_report_get_order_by(
@@ -9519,10 +16381,21 @@ static inline bigip_got bigip_analytics_protocol_security_http_report_get_smtp_c
     bigip_analytics_protocol_security_http_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_view_by_text(
     bigip_analytics_protocol_security_http_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_view_by(
+    bigip_analytics_protocol_security_http_report object,
+    bigip_analytics_protocol_security_http_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_protocol_security_http_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_security_http_report_view_by_from(text);
+    return got;
 }
 
 // analytics/protocol-security-http/scheduled-report
@@ -9574,11 +16447,11 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_first_time(
-    bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
+    bigip_analytics_protocol_security_http_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_frequency_text(
@@ -9604,12 +16477,12 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_protocol_security_http_scheduled_report_get_last_failure_time(
-    bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
+    bigip_analytics_protocol_security_http_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -9624,11 +16497,11 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_last_sent_time(
-    bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
+    bigip_analytics_protocol_security_http_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_module_name(
@@ -9636,11 +16509,11 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_next_time(
-    bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
+    bigip_analytics_protocol_security_http_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_tm_partition(
@@ -9749,8 +16622,8 @@ static inline bigip_got bigip_analytics_protocol_security_report_get_displayed_m
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_protocol_security_report_get_drilldown(
-    bigip_analytics_protocol_security_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    bigip_analytics_protocol_security_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_protocol_security_report_get_email_addresses(
@@ -9763,11 +16636,21 @@ bigip_analytics_protocol_security_report_get_file(bigip_analytics_protocol_secur
                                                   const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got
-bigip_analytics_protocol_security_report_get_format(bigip_analytics_protocol_security_report object,
-                                                    const char **value, bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_security_report_get_format_text(
+    bigip_analytics_protocol_security_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_protocol_security_report_get_format(
+    bigip_analytics_protocol_security_report object,
+    bigip_analytics_protocol_security_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_protocol_security_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_security_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -9775,15 +16658,16 @@ bigip_analytics_protocol_security_report_get_limit(bigip_analytics_protocol_secu
                                                    int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_protocol_security_report_measures_from()` gives the value of each
+ * word. */
 static inline bigip_got bigip_analytics_protocol_security_report_get_measures(
     bigip_analytics_protocol_security_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_protocol_security_report_get_order_by(
-    bigip_analytics_protocol_security_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    bigip_analytics_protocol_security_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -9802,10 +16686,21 @@ static inline bigip_got bigip_analytics_protocol_security_report_get_smtp_config
     bigip_analytics_protocol_security_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_security_report_get_view_by_text(
     bigip_analytics_protocol_security_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_protocol_security_report_get_view_by(
+    bigip_analytics_protocol_security_report object,
+    bigip_analytics_protocol_security_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_protocol_security_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_security_report_view_by_from(text);
+    return got;
 }
 
 // analytics/protocol-security/scheduled-report
@@ -9855,11 +16750,10 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_e
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_first_time(
-    bigip_analytics_protocol_security_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_protocol_security_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_frequency_text(
@@ -9883,11 +16777,10 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_i
     bigip_analytics_protocol_security_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_failure_time(
-    bigip_analytics_protocol_security_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_protocol_security_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -9902,11 +16795,10 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_l
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_sent_time(
-    bigip_analytics_protocol_security_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_protocol_security_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_module_name(
@@ -9914,11 +16806,10 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_m
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_next_time(
-    bigip_analytics_protocol_security_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_protocol_security_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_tm_partition(
@@ -10020,9 +16911,9 @@ static inline bigip_got bigip_analytics_report_get_displayed_measure(bigip_analy
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_report_get_drilldown(bigip_analytics_report object,
-                                                             bigip_texts *value,
+                                                             const char **value,
                                                              bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_report_get_email_addresses(bigip_analytics_report object,
@@ -10035,17 +16926,28 @@ static inline bigip_got bigip_analytics_report_get_file(bigip_analytics_report o
                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_report_get_format_text(bigip_analytics_report object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got bigip_analytics_report_get_format(bigip_analytics_report object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                                          bigip_analytics_report_format *value,
+                                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_report_get_limit(bigip_analytics_report object,
                                                          int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_report_get_measures(bigip_analytics_report object,
                                                             bigip_texts *value,
                                                             bigip_error **error) {
@@ -10053,9 +16955,9 @@ static inline bigip_got bigip_analytics_report_get_measures(bigip_analytics_repo
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_report_get_order_by(bigip_analytics_report object,
-                                                            bigip_texts *value,
+                                                            const char **value,
                                                             bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_report_get_range(bigip_analytics_report object,
@@ -10073,11 +16975,21 @@ bigip_analytics_report_get_smtp_config_override_name(bigip_analytics_report obje
                                                      const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_report_get_view_by_text(bigip_analytics_report object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got bigip_analytics_report_get_view_by(bigip_analytics_report object,
-                                                           const char **value,
+                                                           bigip_analytics_report_view_by *value,
                                                            bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_report_view_by_from(text);
+    return got;
 }
 
 // analytics/sip-dos/report
@@ -10148,11 +17060,22 @@ bigip_analytics_sip_dos_report_get_file(bigip_analytics_sip_dos_report object, c
                                         bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_format_text(bigip_analytics_sip_dos_report object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
-bigip_analytics_sip_dos_report_get_format(bigip_analytics_sip_dos_report object, const char **value,
+bigip_analytics_sip_dos_report_get_format(bigip_analytics_sip_dos_report object,
+                                          bigip_analytics_sip_dos_report_format *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_sip_dos_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_sip_dos_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -10160,11 +17083,11 @@ bigip_analytics_sip_dos_report_get_limit(bigip_analytics_sip_dos_report object, 
                                          bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_sip_dos_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_sip_dos_report_get_measures(bigip_analytics_sip_dos_report object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                            bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -10188,11 +17111,22 @@ static inline bigip_got bigip_analytics_sip_dos_report_get_smtp_config_override_
     bigip_analytics_sip_dos_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_view_by_text(bigip_analytics_sip_dos_report object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_sip_dos_report_get_view_by(bigip_analytics_sip_dos_report object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                           bigip_analytics_sip_dos_report_view_by *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_sip_dos_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_sip_dos_report_view_by_from(text);
+    return got;
 }
 
 // analytics/sip-dos/scheduled-report
@@ -10241,10 +17175,10 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_email_addre
     bigip_analytics_sip_dos_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_first_time(
-    bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_sip_dos_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_frequency_text(
@@ -10267,10 +17201,10 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_include_tot
     bigip_analytics_sip_dos_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_failure_time(
-    bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_sip_dos_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_run_error_message(
@@ -10282,20 +17216,20 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_run_st
     bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_sent_time(
-    bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_sip_dos_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_module_name(
     bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_next_time(
-    bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_sip_dos_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_tm_partition(
@@ -10409,22 +17343,33 @@ static inline bigip_got bigip_analytics_sip_report_get_file(bigip_analytics_sip_
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_sip_report_get_format(bigip_analytics_sip_report object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_sip_report_get_format_text(bigip_analytics_sip_report object, const char **value,
+                                           bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_sip_report_get_format(bigip_analytics_sip_report object,
+                                      bigip_analytics_sip_report_format *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_sip_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_sip_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_sip_report_get_limit(bigip_analytics_sip_report object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_sip_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_sip_report_get_measures(bigip_analytics_sip_report object,
-                                                                const char **value,
+                                                                bigip_texts *value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_sip_report_get_order_by(bigip_analytics_sip_report object,
@@ -10449,11 +17394,22 @@ bigip_analytics_sip_report_get_smtp_config_override_name(bigip_analytics_sip_rep
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_sip_report_get_view_by(bigip_analytics_sip_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_sip_report_get_view_by_text(bigip_analytics_sip_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_sip_report_get_view_by(bigip_analytics_sip_report object,
+                                       bigip_analytics_sip_report_view_by *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_sip_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_sip_report_view_by_from(text);
+    return got;
 }
 
 // analytics/sip/scheduled-report
@@ -10501,11 +17457,11 @@ static inline bigip_got bigip_analytics_sip_scheduled_report_get_email_addresses
     bigip_analytics_sip_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_sip_scheduled_report_get_first_time(bigip_analytics_sip_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -10530,10 +17486,10 @@ bigip_analytics_sip_scheduled_report_get_include_total(bigip_analytics_sip_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_failure_time(
-    bigip_analytics_sip_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_sip_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_run_error_message(
@@ -10545,11 +17501,11 @@ static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_run_status
     bigip_analytics_sip_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_sip_scheduled_report_get_last_sent_time(bigip_analytics_sip_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -10557,11 +17513,11 @@ bigip_analytics_sip_scheduled_report_get_module_name(bigip_analytics_sip_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_sip_scheduled_report_get_next_time(bigip_analytics_sip_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -10616,8 +17572,8 @@ static inline bigip_got bigip_analytics_sip_scheduled_report_get_device_group_na
 /** The kind `analytics/ssl-orchestrator-service-virtual/report`. */
 #define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_KIND                               \
     "analytics/ssl-orchestrator-service-virtual/report"
-/** The access to `analytics/ssl-orchestrator-service-virtual/report`: `refer`. */
-#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ACCESS "refer"
+/** The access to `analytics/ssl-orchestrator-service-virtual/report`: `read`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `analytics/ssl-orchestrator-service-virtual/report`. */
 static inline bool bigip_analytics_ssl_orchestrator_service_virtual_report_of(
@@ -10640,6 +17596,67 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_
     bigip_analytics_ssl_orchestrator_service_virtual_report *object, bigip_error **error) {
     return bigip_model_next(view, "analytics/ssl-orchestrator-service-virtual/report", cursor,
                             &object->object, error);
+}
+/** email-addresses. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_email_addresses(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "email-addresses", value, error);
+}
+/** file. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_file(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_format_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_format(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object,
+    bigip_analytics_ssl_orchestrator_service_virtual_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_ssl_orchestrator_service_virtual_report_get_format_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_ssl_orchestrator_service_virtual_report_format_from(text);
+    return got;
+}
+/** limit. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_limit(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "limit", value, error);
+}
+/** measures. `bigip_analytics_ssl_orchestrator_service_virtual_report_measures_from()` gives the
+ * value of each word. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_measures(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** range. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_range(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "range", value, error);
+}
+/** smtp-config-override. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_report_get_smtp_config_override(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "smtp-config-override", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_view_by(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/ssl-orchestrator-service-virtual/scheduled-report
@@ -10689,12 +17706,12 @@ bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_device_gro
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_first_time(
-    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object, const char **value,
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -10814,11 +17831,21 @@ bigip_analytics_ssl_orchestrator_report_get_file(bigip_analytics_ssl_orchestrato
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got
-bigip_analytics_ssl_orchestrator_report_get_format(bigip_analytics_ssl_orchestrator_report object,
-                                                   const char **value, bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_format_text(
+    bigip_analytics_ssl_orchestrator_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_format(
+    bigip_analytics_ssl_orchestrator_report object,
+    bigip_analytics_ssl_orchestrator_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_ssl_orchestrator_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_ssl_orchestrator_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -10826,11 +17853,12 @@ bigip_analytics_ssl_orchestrator_report_get_limit(bigip_analytics_ssl_orchestrat
                                                   int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_ssl_orchestrator_report_measures_from()` gives the value of each
+ * word. */
 static inline bigip_got
 bigip_analytics_ssl_orchestrator_report_get_measures(bigip_analytics_ssl_orchestrator_report object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                                     bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -10855,11 +17883,21 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_smtp_config_
     bigip_analytics_ssl_orchestrator_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got
-bigip_analytics_ssl_orchestrator_report_get_view_by(bigip_analytics_ssl_orchestrator_report object,
-                                                    const char **value, bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_view_by_text(
+    bigip_analytics_ssl_orchestrator_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_view_by(
+    bigip_analytics_ssl_orchestrator_report object,
+    bigip_analytics_ssl_orchestrator_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_ssl_orchestrator_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_ssl_orchestrator_report_view_by_from(text);
+    return got;
 }
 
 // analytics/ssl-orchestrator/scheduled-report
@@ -10909,11 +17947,10 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_em
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_first_time(
-    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_ssl_orchestrator_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_frequency_text(
@@ -10937,11 +17974,10 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_in
     bigip_analytics_ssl_orchestrator_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_failure_time(
-    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_ssl_orchestrator_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -10956,11 +17992,10 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_la
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_sent_time(
-    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_ssl_orchestrator_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_module_name(
@@ -10968,11 +18003,10 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_mo
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_next_time(
-    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_ssl_orchestrator_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_tm_partition(
@@ -11080,8 +18114,8 @@ bigip_analytics_swg_blocked_report_get_displayed_measure(bigip_analytics_swg_blo
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_swg_blocked_report_get_drilldown(bigip_analytics_swg_blocked_report object,
-                                                 bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -11095,11 +18129,22 @@ bigip_analytics_swg_blocked_report_get_file(bigip_analytics_swg_blocked_report o
                                             const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_format_text(bigip_analytics_swg_blocked_report object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_swg_blocked_report_get_format(bigip_analytics_swg_blocked_report object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                              bigip_analytics_swg_blocked_report_format *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_swg_blocked_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_swg_blocked_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -11107,7 +18152,7 @@ bigip_analytics_swg_blocked_report_get_limit(bigip_analytics_swg_blocked_report 
                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_swg_blocked_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_swg_blocked_report_get_measures(bigip_analytics_swg_blocked_report object,
                                                 bigip_texts *value, bigip_error **error) {
@@ -11116,8 +18161,8 @@ bigip_analytics_swg_blocked_report_get_measures(bigip_analytics_swg_blocked_repo
 /** order-by. */
 static inline bigip_got
 bigip_analytics_swg_blocked_report_get_order_by(bigip_analytics_swg_blocked_report object,
-                                                bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -11135,11 +18180,22 @@ static inline bigip_got bigip_analytics_swg_blocked_report_get_smtp_config_overr
     bigip_analytics_swg_blocked_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_view_by_text(bigip_analytics_swg_blocked_report object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 /** view-by. */
 static inline bigip_got
 bigip_analytics_swg_blocked_report_get_view_by(bigip_analytics_swg_blocked_report object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "view-by", value, error);
+                                               bigip_analytics_swg_blocked_report_view_by *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_swg_blocked_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_swg_blocked_report_view_by_from(text);
+    return got;
 }
 
 // analytics/swg-blocked/scheduled-report
@@ -11185,10 +18241,10 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_email_a
     bigip_analytics_swg_blocked_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_first_time(
-    bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_swg_blocked_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_frequency_text(
@@ -11211,10 +18267,10 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_include
     bigip_analytics_swg_blocked_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_failure_time(
-    bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_swg_blocked_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_run_error_message(
@@ -11226,20 +18282,20 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_ru
     bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_sent_time(
-    bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_swg_blocked_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_module_name(
     bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_next_time(
-    bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_swg_blocked_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_tm_partition(
@@ -11338,9 +18394,9 @@ bigip_analytics_swg_report_get_displayed_measure(bigip_analytics_swg_report obje
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_swg_report_get_drilldown(bigip_analytics_swg_report object,
-                                                                 bigip_texts *value,
+                                                                 const char **value,
                                                                  bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -11354,18 +18410,29 @@ static inline bigip_got bigip_analytics_swg_report_get_file(bigip_analytics_swg_
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_swg_report_get_format(bigip_analytics_swg_report object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_swg_report_get_format_text(bigip_analytics_swg_report object, const char **value,
+                                           bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_swg_report_get_format(bigip_analytics_swg_report object,
+                                      bigip_analytics_swg_report_format *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_swg_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_swg_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_swg_report_get_limit(bigip_analytics_swg_report object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_swg_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_swg_report_get_measures(bigip_analytics_swg_report object,
                                                                 bigip_texts *value,
                                                                 bigip_error **error) {
@@ -11373,9 +18440,9 @@ static inline bigip_got bigip_analytics_swg_report_get_measures(bigip_analytics_
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_swg_report_get_order_by(bigip_analytics_swg_report object,
-                                                                bigip_texts *value,
+                                                                const char **value,
                                                                 bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_swg_report_get_range(bigip_analytics_swg_report object,
@@ -11394,11 +18461,22 @@ bigip_analytics_swg_report_get_smtp_config_override_name(bigip_analytics_swg_rep
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_swg_report_get_view_by(bigip_analytics_swg_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_swg_report_get_view_by_text(bigip_analytics_swg_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_swg_report_get_view_by(bigip_analytics_swg_report object,
+                                       bigip_analytics_swg_report_view_by *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_swg_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_swg_report_view_by_from(text);
+    return got;
 }
 
 // analytics/swg/scheduled-report
@@ -11446,11 +18524,11 @@ static inline bigip_got bigip_analytics_swg_scheduled_report_get_email_addresses
     bigip_analytics_swg_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_swg_scheduled_report_get_first_time(bigip_analytics_swg_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -11475,10 +18553,10 @@ bigip_analytics_swg_scheduled_report_get_include_total(bigip_analytics_swg_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_failure_time(
-    bigip_analytics_swg_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_swg_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_run_error_message(
@@ -11490,11 +18568,11 @@ static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_run_status
     bigip_analytics_swg_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_swg_scheduled_report_get_last_sent_time(bigip_analytics_swg_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -11502,11 +18580,11 @@ bigip_analytics_swg_scheduled_report_get_module_name(bigip_analytics_swg_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_swg_scheduled_report_get_next_time(bigip_analytics_swg_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -11611,8 +18689,8 @@ static inline bigip_got bigip_analytics_system_monitor_report_get_displayed_meas
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_system_monitor_report_get_drilldown(bigip_analytics_system_monitor_report object,
-                                                    bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_system_monitor_report_get_email_addresses(
@@ -11625,11 +18703,22 @@ bigip_analytics_system_monitor_report_get_file(bigip_analytics_system_monitor_re
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
+/** The word of `format`, also one that this version does not know. */
 static inline bigip_got
-bigip_analytics_system_monitor_report_get_format(bigip_analytics_system_monitor_report object,
-                                                 const char **value, bigip_error **error) {
+bigip_analytics_system_monitor_report_get_format_text(bigip_analytics_system_monitor_report object,
+                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_system_monitor_report_get_format(
+    bigip_analytics_system_monitor_report object,
+    bigip_analytics_system_monitor_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_system_monitor_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_system_monitor_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -11637,7 +18726,8 @@ bigip_analytics_system_monitor_report_get_limit(bigip_analytics_system_monitor_r
                                                 int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_system_monitor_report_measures_from()` gives the value of each word.
+ */
 static inline bigip_got
 bigip_analytics_system_monitor_report_get_measures(bigip_analytics_system_monitor_report object,
                                                    bigip_texts *value, bigip_error **error) {
@@ -11646,8 +18736,8 @@ bigip_analytics_system_monitor_report_get_measures(bigip_analytics_system_monito
 /** order-by. */
 static inline bigip_got
 bigip_analytics_system_monitor_report_get_order_by(bigip_analytics_system_monitor_report object,
-                                                   bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -11741,11 +18831,23 @@ bigip_analytics_tcp_analytics_report_get_file(bigip_analytics_tcp_analytics_repo
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_format_text(bigip_analytics_tcp_analytics_report object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_tcp_analytics_report_get_format(bigip_analytics_tcp_analytics_report object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                                bigip_analytics_tcp_analytics_report_format *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_tcp_analytics_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_tcp_analytics_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -11753,11 +18855,12 @@ bigip_analytics_tcp_analytics_report_get_limit(bigip_analytics_tcp_analytics_rep
                                                int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_tcp_analytics_report_measures_from()` gives the value of each word.
+ */
 static inline bigip_got
 bigip_analytics_tcp_analytics_report_get_measures(bigip_analytics_tcp_analytics_report object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                                  bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -11782,11 +18885,22 @@ static inline bigip_got bigip_analytics_tcp_analytics_report_get_smtp_config_ove
     bigip_analytics_tcp_analytics_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
+/** The word of `view-by`, also one that this version does not know. */
 static inline bigip_got
-bigip_analytics_tcp_analytics_report_get_view_by(bigip_analytics_tcp_analytics_report object,
-                                                 const char **value, bigip_error **error) {
+bigip_analytics_tcp_analytics_report_get_view_by_text(bigip_analytics_tcp_analytics_report object,
+                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_tcp_analytics_report_get_view_by(
+    bigip_analytics_tcp_analytics_report object,
+    bigip_analytics_tcp_analytics_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_tcp_analytics_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_tcp_analytics_report_view_by_from(text);
+    return got;
 }
 
 // analytics/tcp-analytics/scheduled-report
@@ -11835,11 +18949,10 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_email
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_first_time(
-    bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_tcp_analytics_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_frequency_text(
@@ -11863,11 +18976,10 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_inclu
     bigip_analytics_tcp_analytics_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_failure_time(
-    bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_tcp_analytics_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_run_error_message(
@@ -11881,11 +18993,10 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_sent_time(
-    bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_tcp_analytics_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_module_name(
@@ -11893,11 +19004,10 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_modul
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_next_time(
-    bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_tcp_analytics_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_tm_partition(
@@ -12000,9 +19110,9 @@ bigip_analytics_tcp_report_get_displayed_measure(bigip_analytics_tcp_report obje
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_tcp_report_get_drilldown(bigip_analytics_tcp_report object,
-                                                                 bigip_texts *value,
+                                                                 const char **value,
                                                                  bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -12016,18 +19126,29 @@ static inline bigip_got bigip_analytics_tcp_report_get_file(bigip_analytics_tcp_
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_tcp_report_get_format(bigip_analytics_tcp_report object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_tcp_report_get_format_text(bigip_analytics_tcp_report object, const char **value,
+                                           bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_tcp_report_get_format(bigip_analytics_tcp_report object,
+                                      bigip_analytics_tcp_report_format *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_tcp_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_tcp_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_tcp_report_get_limit(bigip_analytics_tcp_report object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_tcp_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_tcp_report_get_measures(bigip_analytics_tcp_report object,
                                                                 bigip_texts *value,
                                                                 bigip_error **error) {
@@ -12035,9 +19156,9 @@ static inline bigip_got bigip_analytics_tcp_report_get_measures(bigip_analytics_
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_tcp_report_get_order_by(bigip_analytics_tcp_report object,
-                                                                bigip_texts *value,
+                                                                const char **value,
                                                                 bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_tcp_report_get_range(bigip_analytics_tcp_report object,
@@ -12056,11 +19177,22 @@ bigip_analytics_tcp_report_get_smtp_config_override_name(bigip_analytics_tcp_rep
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_tcp_report_get_view_by(bigip_analytics_tcp_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_tcp_report_get_view_by_text(bigip_analytics_tcp_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_tcp_report_get_view_by(bigip_analytics_tcp_report object,
+                                       bigip_analytics_tcp_report_view_by *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_tcp_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_tcp_report_view_by_from(text);
+    return got;
 }
 
 // analytics/tcp/scheduled-report
@@ -12108,11 +19240,11 @@ static inline bigip_got bigip_analytics_tcp_scheduled_report_get_email_addresses
     bigip_analytics_tcp_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_tcp_scheduled_report_get_first_time(bigip_analytics_tcp_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -12137,10 +19269,10 @@ bigip_analytics_tcp_scheduled_report_get_include_total(bigip_analytics_tcp_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_failure_time(
-    bigip_analytics_tcp_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_tcp_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_run_error_message(
@@ -12152,11 +19284,11 @@ static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_run_status
     bigip_analytics_tcp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_tcp_scheduled_report_get_last_sent_time(bigip_analytics_tcp_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -12164,11 +19296,11 @@ bigip_analytics_tcp_scheduled_report_get_module_name(bigip_analytics_tcp_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_tcp_scheduled_report_get_next_time(bigip_analytics_tcp_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -12287,11 +19419,22 @@ bigip_analytics_tmm_dns_zone_report_get_file(bigip_analytics_tmm_dns_zone_report
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_format_text(bigip_analytics_tmm_dns_zone_report object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
 bigip_analytics_tmm_dns_zone_report_get_format(bigip_analytics_tmm_dns_zone_report object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+                                               bigip_analytics_tmm_dns_zone_report_format *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_tmm_dns_zone_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_tmm_dns_zone_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -12299,11 +19442,11 @@ bigip_analytics_tmm_dns_zone_report_get_limit(bigip_analytics_tmm_dns_zone_repor
                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_tmm_dns_zone_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_tmm_dns_zone_report_get_measures(bigip_analytics_tmm_dns_zone_report object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+                                                 bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got
@@ -12384,8 +19527,8 @@ static inline bigip_got bigip_analytics_traffic_classification_report_get_displa
 }
 /** drilldown. */
 static inline bigip_got bigip_analytics_traffic_classification_report_get_drilldown(
-    bigip_analytics_traffic_classification_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+    bigip_analytics_traffic_classification_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_traffic_classification_report_get_email_addresses(
@@ -12397,25 +19540,37 @@ static inline bigip_got bigip_analytics_traffic_classification_report_get_file(
     bigip_analytics_traffic_classification_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_format(
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_traffic_classification_report_get_format_text(
     bigip_analytics_traffic_classification_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got bigip_analytics_traffic_classification_report_get_format(
+    bigip_analytics_traffic_classification_report object,
+    bigip_analytics_traffic_classification_report_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_traffic_classification_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_traffic_classification_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_traffic_classification_report_get_limit(
     bigip_analytics_traffic_classification_report object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_traffic_classification_report_measures_from()` gives the value of
+ * each word. */
 static inline bigip_got bigip_analytics_traffic_classification_report_get_measures(
     bigip_analytics_traffic_classification_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_traffic_classification_report_get_order_by(
-    bigip_analytics_traffic_classification_report object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+    bigip_analytics_traffic_classification_report object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got bigip_analytics_traffic_classification_report_get_range(
@@ -12433,10 +19588,21 @@ static inline bigip_got bigip_analytics_traffic_classification_report_get_smtp_c
     bigip_analytics_traffic_classification_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_view_by(
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_traffic_classification_report_get_view_by_text(
     bigip_analytics_traffic_classification_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_traffic_classification_report_get_view_by(
+    bigip_analytics_traffic_classification_report object,
+    bigip_analytics_traffic_classification_report_view_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_traffic_classification_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_traffic_classification_report_view_by_from(text);
+    return got;
 }
 
 // analytics/traffic-classification/scheduled-report
@@ -12488,11 +19654,11 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_first_time(
-    bigip_analytics_traffic_classification_scheduled_report object, const char **value,
+    bigip_analytics_traffic_classification_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_frequency_text(
@@ -12518,12 +19684,12 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_traffic_classification_scheduled_report_get_last_failure_time(
-    bigip_analytics_traffic_classification_scheduled_report object, const char **value,
+    bigip_analytics_traffic_classification_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -12538,11 +19704,11 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_last_sent_time(
-    bigip_analytics_traffic_classification_scheduled_report object, const char **value,
+    bigip_analytics_traffic_classification_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_module_name(
@@ -12550,11 +19716,11 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_next_time(
-    bigip_analytics_traffic_classification_scheduled_report object, const char **value,
+    bigip_analytics_traffic_classification_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_tm_partition(
@@ -12677,22 +19843,33 @@ static inline bigip_got bigip_analytics_udp_report_get_file(bigip_analytics_udp_
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_udp_report_get_format(bigip_analytics_udp_report object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_udp_report_get_format_text(bigip_analytics_udp_report object, const char **value,
+                                           bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_udp_report_get_format(bigip_analytics_udp_report object,
+                                      bigip_analytics_udp_report_format *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_udp_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_udp_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_udp_report_get_limit(bigip_analytics_udp_report object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_udp_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_udp_report_get_measures(bigip_analytics_udp_report object,
-                                                                const char **value,
+                                                                bigip_texts *value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_udp_report_get_order_by(bigip_analytics_udp_report object,
@@ -12717,11 +19894,22 @@ bigip_analytics_udp_report_get_smtp_config_override_name(bigip_analytics_udp_rep
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_udp_report_get_view_by(bigip_analytics_udp_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_udp_report_get_view_by_text(bigip_analytics_udp_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_udp_report_get_view_by(bigip_analytics_udp_report object,
+                                       bigip_analytics_udp_report_view_by *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_udp_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_udp_report_view_by_from(text);
+    return got;
 }
 
 // analytics/udp/scheduled-report
@@ -12769,11 +19957,11 @@ static inline bigip_got bigip_analytics_udp_scheduled_report_get_email_addresses
     bigip_analytics_udp_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_udp_scheduled_report_get_first_time(bigip_analytics_udp_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -12798,10 +19986,10 @@ bigip_analytics_udp_scheduled_report_get_include_total(bigip_analytics_udp_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_failure_time(
-    bigip_analytics_udp_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_udp_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_run_error_message(
@@ -12813,11 +20001,11 @@ static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_run_status
     bigip_analytics_udp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_udp_scheduled_report_get_last_sent_time(bigip_analytics_udp_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -12825,11 +20013,11 @@ bigip_analytics_udp_scheduled_report_get_module_name(bigip_analytics_udp_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_udp_scheduled_report_get_next_time(bigip_analytics_udp_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -12988,22 +20176,33 @@ static inline bigip_got bigip_analytics_vcmp_report_get_file(bigip_analytics_vcm
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_vcmp_report_get_format(bigip_analytics_vcmp_report object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_vcmp_report_get_format_text(bigip_analytics_vcmp_report object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `csv-aggregated`. */
+static inline bigip_got
+bigip_analytics_vcmp_report_get_format(bigip_analytics_vcmp_report object,
+                                       bigip_analytics_vcmp_report_format *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_vcmp_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_vcmp_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got bigip_analytics_vcmp_report_get_limit(bigip_analytics_vcmp_report object,
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_vcmp_report_measures_from()` gives the value of each word. */
 static inline bigip_got bigip_analytics_vcmp_report_get_measures(bigip_analytics_vcmp_report object,
-                                                                 const char **value,
+                                                                 bigip_texts *value,
                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "measures", value, error);
+    return bigip_model_texts(object.object, "measures", value, error);
 }
 /** order-by. */
 static inline bigip_got bigip_analytics_vcmp_report_get_order_by(bigip_analytics_vcmp_report object,
@@ -13028,11 +20227,22 @@ bigip_analytics_vcmp_report_get_smtp_config_override_name(bigip_analytics_vcmp_r
                                                           const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
-/** view-by. */
-static inline bigip_got bigip_analytics_vcmp_report_get_view_by(bigip_analytics_vcmp_report object,
-                                                                const char **value,
-                                                                bigip_error **error) {
+/** The word of `view-by`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_vcmp_report_get_view_by_text(bigip_analytics_vcmp_report object, const char **value,
+                                             bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_vcmp_report_get_view_by(bigip_analytics_vcmp_report object,
+                                        bigip_analytics_vcmp_report_view_by *value,
+                                        bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_vcmp_report_get_view_by_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_vcmp_report_view_by_from(text);
+    return got;
 }
 
 // analytics/vcmp/scheduled-report
@@ -13081,11 +20291,11 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_email_addresse
     bigip_analytics_vcmp_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_vcmp_scheduled_report_get_first_time(bigip_analytics_vcmp_scheduled_report object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_frequency_text(
@@ -13108,10 +20318,10 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_include_total(
     bigip_analytics_vcmp_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_failure_time(
-    bigip_analytics_vcmp_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_vcmp_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_run_error_message(
@@ -13123,10 +20333,10 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_run_statu
     bigip_analytics_vcmp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_sent_time(
-    bigip_analytics_vcmp_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_vcmp_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -13134,11 +20344,11 @@ bigip_analytics_vcmp_scheduled_report_get_module_name(bigip_analytics_vcmp_sched
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_vcmp_scheduled_report_get_next_time(bigip_analytics_vcmp_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -13241,8 +20451,8 @@ bigip_analytics_virtual_report_get_displayed_measure(bigip_analytics_virtual_rep
 /** drilldown. */
 static inline bigip_got
 bigip_analytics_virtual_report_get_drilldown(bigip_analytics_virtual_report object,
-                                             bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "drilldown", value, error);
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "drilldown", value, error);
 }
 /** email-addresses. */
 static inline bigip_got
@@ -13256,11 +20466,22 @@ bigip_analytics_virtual_report_get_file(bigip_analytics_virtual_report object, c
                                         bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_virtual_report_get_format_text(bigip_analytics_virtual_report object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
 /** format. Default: `csv-aggregated`. */
 static inline bigip_got
-bigip_analytics_virtual_report_get_format(bigip_analytics_virtual_report object, const char **value,
+bigip_analytics_virtual_report_get_format(bigip_analytics_virtual_report object,
+                                          bigip_analytics_virtual_report_format *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "format", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_virtual_report_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_virtual_report_format_from(text);
+    return got;
 }
 /** limit. */
 static inline bigip_got
@@ -13268,7 +20489,7 @@ bigip_analytics_virtual_report_get_limit(bigip_analytics_virtual_report object, 
                                          bigip_error **error) {
     return bigip_model_integer(object.object, "limit", value, error);
 }
-/** measures. */
+/** measures. `bigip_analytics_virtual_report_measures_from()` gives the value of each word. */
 static inline bigip_got
 bigip_analytics_virtual_report_get_measures(bigip_analytics_virtual_report object,
                                             bigip_texts *value, bigip_error **error) {
@@ -13277,8 +20498,8 @@ bigip_analytics_virtual_report_get_measures(bigip_analytics_virtual_report objec
 /** order-by. */
 static inline bigip_got
 bigip_analytics_virtual_report_get_order_by(bigip_analytics_virtual_report object,
-                                            bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "order-by", value, error);
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-by", value, error);
 }
 /** range. */
 static inline bigip_got
@@ -13349,10 +20570,10 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_email_addre
     bigip_analytics_virtual_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_first_time(
-    bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_virtual_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_frequency_text(
@@ -13375,10 +20596,10 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_include_tot
     bigip_analytics_virtual_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_failure_time(
-    bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_virtual_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_run_error_message(
@@ -13390,20 +20611,20 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_run_st
     bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_sent_time(
-    bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_virtual_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_module_name(
     bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_next_time(
-    bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_virtual_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_tm_partition(

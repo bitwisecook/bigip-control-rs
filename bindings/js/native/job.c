@@ -27,7 +27,7 @@ enum {
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
-    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
 };
 
 /*
@@ -66,7 +66,7 @@ typedef struct {
     const char *digest;
     const char *actor;
     const char *reason;
-    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW has only a document. */
+    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW and OP_DO_CHANGES have only a document. */
     const char *document;
     const char *placement;
     /* OP_FIRST_CONTACT and OP_NETWORK */
@@ -95,7 +95,8 @@ static bool gives_text(int op) {
     switch (op) {
     case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_WORKLOAD_STATUS:
     case OP_READINESS: case OP_LICENSE: case OP_FIRST_CONTACT: case OP_NETWORK: case OP_SOFTWARE:
-    case OP_DO_EXTENSION: case OP_DO_PREVIEW: case OP_DO_TASK: case OP_REVIEW: return true;
+    case OP_DO_EXTENSION: case OP_DO_PREVIEW: case OP_DO_CHANGES: case OP_DO_TASK:
+    case OP_REVIEW: return true;
     default: return false;
     }
 }
@@ -178,6 +179,9 @@ static void execute(job *self) {
         break;
     case OP_DO_PREVIEW:
         self->result = bigip_device_onboarding_preview(subject, self->document, call, (char **)&self->out, error);
+        break;
+    case OP_DO_CHANGES:
+        self->result = bigip_device_onboarding_changes(subject, self->document, call, (char **)&self->out, error);
         break;
     case OP_DO_TASK:
         self->result = bigip_device_onboarding_task(subject, self->id, call, (char **)&self->out, error);

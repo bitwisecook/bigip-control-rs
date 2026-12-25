@@ -17,6 +17,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -244,34 +245,34 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
     /**
      * communities.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> communities() {
-        return readText("communities");
+    public Map<String, SnmpCommunities> communities() {
+        return readParts("communities", SnmpCommunities.class);
     }
 
     /**
      * traps.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> traps() {
-        return readText("traps");
+    public Map<String, SnmpTraps> traps() {
+        return readParts("traps", SnmpTraps.class);
     }
 
     /**
      * users.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> users() {
-        return readText("users");
+    public Map<String, SnmpUsers> users() {
+        return readParts("users", SnmpUsers.class);
     }
 
     /**

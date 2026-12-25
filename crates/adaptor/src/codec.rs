@@ -3,12 +3,16 @@
 //! change for its driver and decodes what the driver reads.
 
 pub mod archive;
+#[cfg(feature = "document-types")]
+pub(crate) mod as3;
 pub mod asm;
 pub(crate) mod blocks;
 pub mod declared;
 pub(crate) mod dns;
 mod exact;
 pub(crate) mod extensions;
+#[cfg(feature = "document-types")]
+mod fast;
 pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
@@ -57,10 +61,23 @@ const NO_FOLDER: [&str; 14] = [
     "sys/software/volume",
 ];
 
+/// The route of one AS3 tenant.
+pub(crate) const AS3_ROUTE: &str = "route:rest-as3-tenant:1";
+
+/// Whether the document of a unit has a token in place of a secret.
+pub(crate) fn is_protected(unit: &crate::port::Unit) -> bool {
+    #[cfg(feature = "document-types")]
+    if as3::is_protected(unit) {
+        return true;
+    }
+    declared::is_protected(unit)
+}
+
 /// True for a kind that only a service of the REST interface has.
 pub(crate) fn is_service_kind(kind: &bigip_object::Kind) -> bool {
     [
         declared::KIND,
+        bigip_planner::as3::KIND,
         bigip_planner::iapps_lx::KIND,
         bigip_planner::baseline::extensions::KIND,
         bigip_planner::baseline::onboarding::KIND,
@@ -123,6 +140,7 @@ fn in_folder(key: &bigip_object::ObjectRef) -> Option<&str> {
     if bigip_planner::baseline::step::is_step(&root.kind)
         || zonerunner::is_zonerunner(&root.kind)
         || root.kind.path() == bigip_planner::iapps_lx::KIND
+        || root.kind.path() == bigip_planner::as3::KIND
         || in_no_folder(std::slice::from_ref(&root.kind))
     {
         return None;
@@ -282,6 +300,51 @@ pub(crate) fn leave_unstated(input: &mut Input) {
         }
     }
     input.parts.iter_mut().for_each(leave_unstated);
+    leave_blocks(input);
+}
+
+/// Text leaves out a nested block, or a field in one, that has its default. A
+/// block that is not there is still a block, and a field without a known default
+/// is one that the text does not give.
+fn leave_blocks(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        if let Form::Block(kind) = &field.form
+            && !input.lists.contains_key(&*field.name)
+            && !input.blocks.contains_key(&*field.name)
+        {
+            let block = Input::new(kind.clone(), "");
+            input.blocks.insert((*field.name).into(), vec![block]);
+        }
+    }
+    let inherits = known.is_some_and(|known| known.get("defaults-from").is_some());
+    for block in input.blocks.values_mut().flatten() {
+        leave_members(block, inherits);
+    }
+}
+
+/// A profile without a value shows the value of its parent, which the text does
+/// not give, so there no default is certain.
+fn leave_members(block: &mut Input, inherits: bool) {
+    let known = crate::schema().get(&block.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let name = &*field.name;
+        let given = block.words.contains_key(name)
+            || block.lists.contains_key(name)
+            || block.blocks.contains_key(name);
+        let certain = field.omitted.is_some() && !inherits;
+        match &field.form {
+            _ if given => {}
+            Form::Block(kind) => {
+                let inner = Input::new(kind.clone(), "");
+                block.blocks.insert(name.into(), vec![inner]);
+            }
+            _ if !certain => _ = block.not_given.insert(name.into()),
+            _ => {}
+        }
+    }
+    let inner = block.blocks.values_mut().flatten();
+    inner.for_each(|block| leave_members(block, inherits));
 }
 
 /// Takes away the folder that the text reader puts before the bare name of an
@@ -304,8 +367,14 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
             names.into_iter().flatten().for_each(bare);
         }
     }
-    for part in &mut input.parts {
-        bare_names(part, folder);
+    // An entry of a list can have the name of another object.
+    let key = known.and_then(|known| known.get(known.key.as_deref()?));
+    if key.is_some_and(|field| in_no_folder(field.form.targets())) {
+        input.name.iter_mut().for_each(bare);
+    }
+    let blocks = input.blocks.values_mut().flatten();
+    for inner in input.parts.iter_mut().chain(blocks) {
+        bare_names(inner, folder);
     }
 }
 

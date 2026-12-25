@@ -11,10 +11,13 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * apm/policy/agent/endpoint-check-software/items.
  *
- * <p>Kind <code>apm/policy/agent/endpoint-check-software/items</code>. Access: refer.
+ * <p>Kind <code>apm/policy/agent/endpoint-check-software/items</code>. Access: read.
  */
 public final class PolicyAgentEndpointCheckSoftwareItem extends TypedObject
         implements Named<PolicyAgentEndpointCheckSoftwareItem> {
@@ -22,7 +25,7 @@ public final class PolicyAgentEndpointCheckSoftwareItem extends TypedObject
     public static final String KIND = "apm/policy/agent/endpoint-check-software/items";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,71 @@ public final class PolicyAgentEndpointCheckSoftwareItem extends TypedObject
      */
     public PolicyAgentEndpointCheckSoftwareItem(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * db-age.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong dbAge() {
+        return readInteger("db-age");
+    }
+
+    /**
+     * last-scan.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lastScan() {
+        return readInteger("last-scan");
+    }
+
+    /**
+     * platform.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> platform() {
+        return readText("platform");
+    }
+
+    /**
+     * product-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong productId() {
+        return readInteger("product-id");
+    }
+
+    /**
+     * state.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> state() {
+        return readText("state");
+    }
+
+    /**
+     * vendor-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong vendorId() {
+        return readInteger("vendor-id");
     }
 }

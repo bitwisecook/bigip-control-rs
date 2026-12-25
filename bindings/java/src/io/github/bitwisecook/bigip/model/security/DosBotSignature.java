@@ -165,12 +165,14 @@ public final class DosBotSignature extends TypedObject implements Named<DosBotSi
 
     /** The words of <code>risk</code>. */
     public enum Risk implements Word {
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
         /** <code>high</code>. */
         HIGH("high"),
         /** <code>low</code>. */
         LOW("low"),
-        /** <code>medium</code>. */
-        MEDIUM("medium"),
+        /** <code>na</code>. */
+        NA("na"),
         ;
 
         private final String text;

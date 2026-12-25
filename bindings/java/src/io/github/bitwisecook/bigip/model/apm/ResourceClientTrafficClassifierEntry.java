@@ -13,6 +13,8 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -121,6 +123,17 @@ public final class ResourceClientTrafficClassifierEntry extends TypedObject
     }
 
     /**
+     * interface.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Interface>> interface_() {
+        return readOpenWord("interface", Interface.values());
+    }
+
+    /**
      * protocol.
      *
      * @return the value, or empty when it is not set
@@ -162,5 +175,27 @@ public final class ResourceClientTrafficClassifierEntry extends TypedObject
      */
     public Optional<NumberOrWord> srcPort() {
         return readNumberOrWord("src-port");
+    }
+
+    /** The words of <code>interface</code>. */
+    public enum Interface implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>local</code>. */
+        LOCAL("local"),
+        /** <code>vpn</code>. */
+        VPN("vpn"),
+        ;
+
+        private final String text;
+
+        Interface(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

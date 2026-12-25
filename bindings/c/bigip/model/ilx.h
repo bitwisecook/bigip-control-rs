@@ -246,10 +246,20 @@ static inline bigip_got bigip_ilx_plugin_get_staged_directory(bigip_ilx_plugin o
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "staged-directory", value, error);
 }
-/** extensions. */
-static inline bigip_got bigip_ilx_plugin_get_extensions(bigip_ilx_plugin object, const char **value,
+/** extensions. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ilx_plugin_get_extensions(bigip_ilx_plugin object, const char *name,
+                                                        bigip_ilx_plugin_extension *part,
                                                         bigip_error **error) {
-    return bigip_model_text(object.object, "extensions", value, error);
+    return bigip_model_part(object.object, "extensions", "ilx/plugin/extensions", name,
+                            &part->object, error);
+}
+/** The next part of `extensions`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_ilx_plugin_next_extensions(bigip_ilx_plugin object, size_t *cursor,
+                                                         bigip_ilx_plugin_extension *part,
+                                                         bigip_error **error) {
+    return bigip_model_next_part(object.object, "extensions", "ilx/plugin/extensions", cursor,
+                                 &part->object, error);
 }
 
 // ilx/plugin/extensions

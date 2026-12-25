@@ -79,6 +79,33 @@ bigip_sys_application_apl_script_verification_status_from(const char *text) {
         text, bigip_sys_application_apl_script_verification_status_words, 2);
 }
 
+/** The words of `ignore-verification` of `sys/application/template`. */
+typedef enum bigip_sys_application_template_ignore_verification {
+    BIGIP_SYS_APPLICATION_TEMPLATE_IGNORE_VERIFICATION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SYS_APPLICATION_TEMPLATE_IGNORE_VERIFICATION_FALSE, /**< `false` */
+    BIGIP_SYS_APPLICATION_TEMPLATE_IGNORE_VERIFICATION_TRUE,  /**< `true` */
+} bigip_sys_application_template_ignore_verification;
+
+static const char *const bigip_sys_application_template_ignore_verification_words[] = {"false",
+                                                                                       "true"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SYS_APPLICATION_TEMPLATE_IGNORE_VERIFICATION_UNRECOGNISED. */
+static inline const char *bigip_sys_application_template_ignore_verification_text(
+    bigip_sys_application_template_ignore_verification value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_sys_application_template_ignore_verification_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SYS_APPLICATION_TEMPLATE_IGNORE_VERIFICATION_UNRECOGNISED. */
+static inline bigip_sys_application_template_ignore_verification
+bigip_sys_application_template_ignore_verification_from(const char *text) {
+    return (bigip_sys_application_template_ignore_verification)bigip_model_word(
+        text, bigip_sys_application_template_ignore_verification_words, 2);
+}
+
 /** The words of `bigd-action` of `sys/core`. */
 typedef enum bigip_sys_core_bigd_action {
     BIGIP_SYS_CORE_BIGD_ACTION_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -2097,6 +2124,7 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ALERTD,                   /**< `alertd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ALL,                      /**< `all` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_API_PROTECTION,           /**< `api-protection` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_APM_WEBSSO,               /**< `apm-websso` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_APMACL,                   /**< `apmacl` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ARP,                      /**< `arp` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_AUTHZ,                    /**< `authz` */
@@ -2114,7 +2142,6 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_BIGPIPE,                  /**< `bigpipe` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_BIGSTART,                 /**< `bigstart` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_BP,                       /**< `bp` */
-    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_KEYMGMTD,                 /**< `keymgmtd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CHECKCERT,                /**< `checkcert` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CHMAND,                   /**< `chmand` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CIFS,                     /**< `cifs` */
@@ -2125,6 +2152,8 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_COMMON_FPDD,              /**< `common-fpdd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CONFIG_DB,                /**< `config-db` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CONNAPI,                  /**< `connapi` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CONNECTOR,                /**< `connector` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CRYPTOD,                  /**< `cryptod` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CS,                       /**< `cs` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CSSD,                     /**< `cssd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CSYNCD,                   /**< `csyncd` */
@@ -2135,9 +2164,11 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DIAMETER,                 /**< `diameter` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DMON,                     /**< `dmon` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DOSPROTECT,               /**< `dosprotect` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DPI,                      /**< `dpi` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DUMMY,                    /**< `dummy` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DWBLD,                    /**< `dwbld` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DYNAD,                    /**< `dynad` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DYNCONFD,                 /**< `dynconfd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ECA,                      /**< `eca` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_EM_ADMIN,                 /**< `em-admin` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_EM_ALERT,                 /**< `em-alert` */
@@ -2153,13 +2184,16 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ERRDEFSD,                 /**< `errdefsd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_EVENTD,                   /**< `eventd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_EVROUTED,                 /**< `evrouted` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_F5_API_COM,               /**< `f5-api-com` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_FFLAG,                    /**< `fflag` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_FIPS,                     /**< `fips` */
-    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_FIREWALL_FQDN,            /**< `firewall-FQDN` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_FIREWALL_FQDN,            /**< `firewall-fqdn` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_FIREWALL_NAT,             /**< `firewall-nat` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_FIX,                      /**< `fix` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_FLOWSPECD,                /**< `flowspecd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_FTP,                      /**< `ftp` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_GET_DOSSIER,              /**< `get-dossier` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_GPA,                      /**< `gpa` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_GTMD,                     /**< `gtmd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_GTP,                      /**< `gtp` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_GUESTAGENTD,              /**< `guestagentd` */
@@ -2170,25 +2204,32 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HORNET_LIB,               /**< `hornet-lib` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HORNET_NEST,              /**< `hornet-nest` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HORNET_NEST_FLOW_MANAGER, /**< `hornet-nest-flow-manager` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HORNET_NEST_FLOW_MGR,     /**< `hornet-nest-flow-mgr` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HORNET_NEST_UPDATER,      /**< `hornet-nest-updater` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HORNET_NEURON_UPDATER,    /**< `hornet-neuron-updater` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HORNET_SERVER,            /**< `hornet-server` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HORNET_TEXT_CLIENT,       /**< `hornet-text-client` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HOSTAGENTD,               /**< `hostagentd` */
-    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HTTP,                     /**< `http` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HTCONNECTOR,              /**< `htconnector` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HTTP,                     /**< `http` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HWCTL,                    /**< `hwctl` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_HWPD,                     /**< `hwpd` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ICAP,                     /**< `icap` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ICR_EVENTD,               /**< `icr-eventd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ICRD,                     /**< `icrd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IMAP,                     /**< `imap` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IP,                       /**< `ip` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IPFIX,                    /**< `ipfix` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IPFIX_PROXY,              /**< `ipfix-proxy` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IPFIXIRULES,              /**< `ipfixirules` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IPREPD,                   /**< `iprepd` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IPS,                      /**< `ips` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IPSEC,                    /**< `ipsec` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IPSECALG,                 /**< `ipsecalg` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ISESSION,                 /**< `isession` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ISTATSD,                  /**< `istatsd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IVS,                      /**< `ivs` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_KEYMGMTD,                 /**< `keymgmtd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_LACPD,                    /**< `lacpd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_LAYER4,                   /**< `layer4` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_LIBHAL,                   /**< `libhal` */
@@ -2222,20 +2263,29 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_MDM,                      /**< `mdm` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_MGMT_ACLD,                /**< `mgmt-acld` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_MR,                       /**< `mr` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_MRFTRAP,                  /**< `mrftrap` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_MRMQTT,                   /**< `mrmqtt` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_MRSIP,                    /**< `mrsip` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_MSGBUSD,                  /**< `msgbusd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_MYSQLHAD,                 /**< `mysqlhad` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_NATSTATSD,                /**< `natstatsd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_NET,                      /**< `net` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_NETFLOW,                  /**< `netflow` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_NETWORK,                  /**< `network` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_NO_SOURCE,                /**< `no-source` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_OAUTH,                    /**< `oauth` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_OCSP_RESPONDER,           /**< `ocsp-responder` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PAA,                      /**< `paa` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PACKET_FILTER,            /**< `packet-filter` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PCCD,                     /**< `pccd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PCP,                      /**< `pcp` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PEM,                      /**< `pem` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PFMAND,                   /**< `pfmand` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PGADMIND,                 /**< `pgadmind` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PHONEHOME,                /**< `phonehome` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PKCS11D,                  /**< `pkcs11d` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PKTCLASS,                 /**< `pktclass` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PKTFILTER,                /**< `pktfilter` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_PLUGIN,                   /**< `plugin` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_POLICY,                   /**< `policy` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_POP3,                     /**< `pop3` */
@@ -2259,6 +2309,7 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_SCRIPTD,                  /**< `scriptd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_SCTP,                     /**< `sctp` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_SDMD,                     /**< `sdmd` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_SERVICE,                  /**< `service` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_SFLOW,                    /**< `sflow` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_SHELL,                    /**< `shell` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_SHMMAPD,                  /**< `shmmapd` */
@@ -2287,6 +2338,7 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_TCL_CHECKER,              /**< `tcl-checker` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_TCPDUMP,                  /**< `tcpdump` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_TFTP,                     /**< `tftp` */
+    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_TMA,                      /**< `tma` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_TMM,                      /**< `tmm` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_TMM_TCP,                  /**< `tmm-tcp` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_TMROUTED,                 /**< `tmrouted` */
@@ -2307,11 +2359,6 @@ typedef enum bigip_sys_log_config_filter_source {
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_XDB,                      /**< `xdb` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ZFD,                      /**< `zfd` */
     BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ZXFRD,                    /**< `zxfrd` */
-    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_GPA,                      /**< `gpa` */
-    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_CRYPTOD,                  /**< `cryptod` */
-    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_ICR_EVENTD,               /**< `icr-eventd` */
-    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_IPS,                      /**< `ips` */
-    BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_DPI,                      /**< `dpi` */
 } bigip_sys_log_config_filter_source;
 
 static const char *const bigip_sys_log_config_filter_source_words[] = {"accesscontrol",
@@ -2321,6 +2368,7 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "alertd",
                                                                        "all",
                                                                        "api-protection",
+                                                                       "apm-websso",
                                                                        "apmacl",
                                                                        "arp",
                                                                        "authz",
@@ -2338,7 +2386,6 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "bigpipe",
                                                                        "bigstart",
                                                                        "bp",
-                                                                       "keymgmtd",
                                                                        "checkcert",
                                                                        "chmand",
                                                                        "cifs",
@@ -2349,6 +2396,8 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "common-fpdd",
                                                                        "config-db",
                                                                        "connapi",
+                                                                       "connector",
+                                                                       "cryptod",
                                                                        "cs",
                                                                        "cssd",
                                                                        "csyncd",
@@ -2359,9 +2408,11 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "diameter",
                                                                        "dmon",
                                                                        "dosprotect",
+                                                                       "dpi",
                                                                        "dummy",
                                                                        "dwbld",
                                                                        "dynad",
+                                                                       "dynconfd",
                                                                        "eca",
                                                                        "em-admin",
                                                                        "em-alert",
@@ -2377,13 +2428,16 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "errdefsd",
                                                                        "eventd",
                                                                        "evrouted",
+                                                                       "f5-api-com",
                                                                        "fflag",
                                                                        "fips",
-                                                                       "firewall-FQDN",
+                                                                       "firewall-fqdn",
                                                                        "firewall-nat",
                                                                        "fix",
+                                                                       "flowspecd",
                                                                        "ftp",
                                                                        "get-dossier",
+                                                                       "gpa",
                                                                        "gtmd",
                                                                        "gtp",
                                                                        "guestagentd",
@@ -2394,25 +2448,32 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "hornet-lib",
                                                                        "hornet-nest",
                                                                        "hornet-nest-flow-manager",
+                                                                       "hornet-nest-flow-mgr",
                                                                        "hornet-nest-updater",
                                                                        "hornet-neuron-updater",
                                                                        "hornet-server",
                                                                        "hornet-text-client",
                                                                        "hostagentd",
-                                                                       "http",
                                                                        "htconnector",
+                                                                       "http",
                                                                        "hwctl",
                                                                        "hwpd",
+                                                                       "icap",
+                                                                       "icr-eventd",
                                                                        "icrd",
                                                                        "imap",
+                                                                       "ip",
                                                                        "ipfix",
                                                                        "ipfix-proxy",
                                                                        "ipfixirules",
                                                                        "iprepd",
+                                                                       "ips",
                                                                        "ipsec",
+                                                                       "ipsecalg",
                                                                        "isession",
                                                                        "istatsd",
                                                                        "ivs",
+                                                                       "keymgmtd",
                                                                        "lacpd",
                                                                        "layer4",
                                                                        "libhal",
@@ -2446,20 +2507,29 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "mdm",
                                                                        "mgmt-acld",
                                                                        "mr",
+                                                                       "mrftrap",
+                                                                       "mrmqtt",
                                                                        "mrsip",
                                                                        "msgbusd",
                                                                        "mysqlhad",
                                                                        "natstatsd",
                                                                        "net",
+                                                                       "netflow",
+                                                                       "network",
                                                                        "no-source",
+                                                                       "oauth",
+                                                                       "ocsp-responder",
+                                                                       "paa",
                                                                        "packet-filter",
                                                                        "pccd",
                                                                        "pcp",
                                                                        "pem",
                                                                        "pfmand",
                                                                        "pgadmind",
+                                                                       "phonehome",
                                                                        "pkcs11d",
                                                                        "pktclass",
+                                                                       "pktfilter",
                                                                        "plugin",
                                                                        "policy",
                                                                        "pop3",
@@ -2483,6 +2553,7 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "scriptd",
                                                                        "sctp",
                                                                        "sdmd",
+                                                                       "service",
                                                                        "sflow",
                                                                        "shell",
                                                                        "shmmapd",
@@ -2511,6 +2582,7 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "tcl-checker",
                                                                        "tcpdump",
                                                                        "tftp",
+                                                                       "tma",
                                                                        "tmm",
                                                                        "tmm-tcp",
                                                                        "tmrouted",
@@ -2530,17 +2602,12 @@ static const char *const bigip_sys_log_config_filter_source_words[] = {"accessco
                                                                        "xconfig",
                                                                        "xdb",
                                                                        "zfd",
-                                                                       "zxfrd",
-                                                                       "gpa",
-                                                                       "cryptod",
-                                                                       "icr-eventd",
-                                                                       "ips",
-                                                                       "dpi"};
+                                                                       "zxfrd"};
 
 /** The word of a value, or NULL for BIGIP_SYS_LOG_CONFIG_FILTER_SOURCE_UNRECOGNISED. */
 static inline const char *
 bigip_sys_log_config_filter_source_text(bigip_sys_log_config_filter_source value) {
-    return (int)value > 0 && (int)value <= 222
+    return (int)value > 0 && (int)value <= 242
                ? bigip_sys_log_config_filter_source_words[(int)value - 1]
                : NULL;
 }
@@ -2549,7 +2616,7 @@ bigip_sys_log_config_filter_source_text(bigip_sys_log_config_filter_source value
 static inline bigip_sys_log_config_filter_source
 bigip_sys_log_config_filter_source_from(const char *text) {
     return (bigip_sys_log_config_filter_source)bigip_model_word(
-        text, bigip_sys_log_config_filter_source_words, 222);
+        text, bigip_sys_log_config_filter_source_words, 242);
 }
 
 /** The words of `request-options` of `sys/management-dhcp`. */
@@ -4583,11 +4650,21 @@ bigip_sys_application_template_get_description(bigip_sys_application_template ob
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** ignore-verification. Default: `false`. */
-static inline bigip_got
-bigip_sys_application_template_get_ignore_verification(bigip_sys_application_template object,
-                                                       const char **value, bigip_error **error) {
+/** The word of `ignore-verification`, also one that this version does not know. */
+static inline bigip_got bigip_sys_application_template_get_ignore_verification_text(
+    bigip_sys_application_template object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "ignore-verification", value, error);
+}
+/** ignore-verification. Default: `false`. */
+static inline bigip_got bigip_sys_application_template_get_ignore_verification(
+    bigip_sys_application_template object,
+    bigip_sys_application_template_ignore_verification *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_sys_application_template_get_ignore_verification_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_sys_application_template_ignore_verification_from(text);
+    return got;
 }
 /** tm-partition. */
 static inline bigip_got
@@ -4670,11 +4747,22 @@ bigip_sys_application_template_get_verification_status(bigip_sys_application_tem
                                                        const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "verification-status", value, error);
 }
-/** actions. */
+/** actions. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_sys_application_template_get_actions(bigip_sys_application_template object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "actions", value, error);
+bigip_sys_application_template_get_actions(bigip_sys_application_template object, const char *name,
+                                           bigip_sys_application_template_action *part,
+                                           bigip_error **error) {
+    return bigip_model_part(object.object, "actions", "sys/application/template/actions", name,
+                            &part->object, error);
+}
+/** The next part of `actions`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_sys_application_template_next_actions(bigip_sys_application_template object, size_t *cursor,
+                                            bigip_sys_application_template_action *part,
+                                            bigip_error **error) {
+    return bigip_model_next_part(object.object, "actions", "sys/application/template/actions",
+                                 cursor, &part->object, error);
 }
 /** state. */
 static inline bigip_got
@@ -5544,11 +5632,17 @@ bigip_sys_crypto_ca_bundle_manager_get_update_now(bigip_sys_crypto_ca_bundle_man
                                                   bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "update-now", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_sys_crypto_ca_bundle_manager_get_updated_by(bigip_sys_crypto_ca_bundle_manager object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                  bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_sys_crypto_ca_bundle_manager_get_updated_by_name(bigip_sys_crypto_ca_bundle_manager object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** exclude-bundle. It gives the links, with the name of each target. bigip_links_count() counts
  * them. */
@@ -5735,11 +5829,22 @@ bigip_sys_crypto_cert_get_subject_alternative_name(bigip_sys_crypto_cert object,
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "subject-alternative-name", value, error);
 }
-/** cert-validators. */
-static inline bigip_got bigip_sys_crypto_cert_get_cert_validators(bigip_sys_crypto_cert object,
-                                                                  const char **value,
-                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "cert-validators", value, error);
+/** cert-validators. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_sys_crypto_cert_get_cert_validators(bigip_sys_crypto_cert object, const char *name,
+                                          bigip_sys_crypto_cert_cert_validator *part,
+                                          bigip_error **error) {
+    return bigip_model_part(object.object, "cert-validators", "sys/crypto/cert/cert-validators",
+                            name, &part->object, error);
+}
+/** The next part of `cert-validators`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_sys_crypto_cert_next_cert_validators(bigip_sys_crypto_cert object, size_t *cursor,
+                                           bigip_sys_crypto_cert_cert_validator *part,
+                                           bigip_error **error) {
+    return bigip_model_next_part(object.object, "cert-validators",
+                                 "sys/crypto/cert/cert-validators", cursor, &part->object, error);
 }
 /** fingerprint. */
 static inline bigip_got bigip_sys_crypto_cert_get_fingerprint(bigip_sys_crypto_cert object,
@@ -7864,6 +7969,27 @@ static inline bigip_got bigip_sys_db_get_description(bigip_sys_db object, const 
                                                      bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
+/** The value in the type that the range of the device gives. It fails for a secret, and if the
+ * source does not give the range, such as an SCF. Free it with bigip_variable_free(). */
+static inline bigip_result
+bigip_sys_db_get_typed_value(bigip_sys_db object, bigip_variable **variable, bigip_error **error) {
+    return bigip_view_variable(object.object.view, bigip_object_ref(object.object), variable,
+                               error);
+}
+/** The default of the device in its type. It fails, and you free it, as for the value. */
+static inline bigip_result bigip_sys_db_get_typed_default(bigip_sys_db object,
+                                                          bigip_variable **variable,
+                                                          bigip_error **error) {
+    return bigip_view_variable_default(object.object.view, bigip_object_ref(object.object),
+                                       variable, error);
+}
+/** The range alone, also for a secret: read it with bigip_variable_permits(). Free it with
+ * bigip_variable_free(). */
+static inline bigip_result bigip_sys_db_get_permits(bigip_sys_db object, bigip_variable **variable,
+                                                    bigip_error **error) {
+    return bigip_view_variable_range(object.object.view, bigip_object_ref(object.object), variable,
+                                     error);
+}
 
 /** True, and the edit, if the key has the kind `sys/db`. The edit borrows the transaction and the
  * key. */
@@ -8039,11 +8165,17 @@ bigip_sys_diags_ihealth_request_get_qkview_size(bigip_sys_diags_ihealth_request 
                                                 int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "qkview-size", value, error);
 }
-/** qkview-user. */
+/** qkview-user. The device sets it. */
 static inline bigip_got
 bigip_sys_diags_ihealth_request_get_qkview_user(bigip_sys_diags_ihealth_request object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "qkview-user", value, error);
+                                                bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "qkview-user", &target->object, error);
+}
+/** The full path that `qkview-user` gives. */
+static inline bigip_got
+bigip_sys_diags_ihealth_request_get_qkview_user_name(bigip_sys_diags_ihealth_request object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "qkview-user", value, error);
 }
 /** status. Default: `none`. */
 static inline bigip_got
@@ -8965,17 +9097,23 @@ bigip_sys_file_apache_ssl_cert_get_checksum(bigip_sys_file_apache_ssl_cert objec
                                             const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_sys_file_apache_ssl_cert_get_create_time(bigip_sys_file_apache_ssl_cert object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+bigip_sys_file_apache_ssl_cert_get_create_time(bigip_sys_file_apache_ssl_cert object, time_t *value,
+                                               bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_apache_ssl_cert_get_created_by(bigip_sys_file_apache_ssl_cert object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                              bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_sys_file_apache_ssl_cert_get_created_by_name(bigip_sys_file_apache_ssl_cert object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** email. */
 static inline bigip_got
@@ -9025,11 +9163,11 @@ bigip_sys_file_apache_ssl_cert_get_key_type(bigip_sys_file_apache_ssl_cert objec
                                             const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "key-type", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_sys_file_apache_ssl_cert_get_last_update_time(bigip_sys_file_apache_ssl_cert object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -9090,11 +9228,17 @@ bigip_sys_file_apache_ssl_cert_get_system_path(bigip_sys_file_apache_ssl_cert ob
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_apache_ssl_cert_get_updated_by(bigip_sys_file_apache_ssl_cert object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                              bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_sys_file_apache_ssl_cert_get_updated_by_name(bigip_sys_file_apache_ssl_cert object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** version. */
 static inline bigip_got
@@ -9193,16 +9337,20 @@ bigip_sys_file_browser_capabilities_db_get_checksum(bigip_sys_file_browser_capab
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_browser_capabilities_db_get_create_time(
-    bigip_sys_file_browser_capabilities_db object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+    bigip_sys_file_browser_capabilities_db object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
-static inline bigip_got
-bigip_sys_file_browser_capabilities_db_get_created_by(bigip_sys_file_browser_capabilities_db object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+/** created-by. The device sets it. */
+static inline bigip_got bigip_sys_file_browser_capabilities_db_get_created_by(
+    bigip_sys_file_browser_capabilities_db object, bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_sys_file_browser_capabilities_db_get_created_by_name(
+    bigip_sys_file_browser_capabilities_db object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -9210,10 +9358,10 @@ bigip_sys_file_browser_capabilities_db_get_is_dynamic(bigip_sys_file_browser_cap
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_browser_capabilities_db_get_last_update_time(
-    bigip_sys_file_browser_capabilities_db object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    bigip_sys_file_browser_capabilities_db object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -9254,11 +9402,15 @@ static inline bigip_got bigip_sys_file_browser_capabilities_db_get_system_path(
     bigip_sys_file_browser_capabilities_db object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
-static inline bigip_got
-bigip_sys_file_browser_capabilities_db_get_updated_by(bigip_sys_file_browser_capabilities_db object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+/** updated-by. The device sets it. */
+static inline bigip_got bigip_sys_file_browser_capabilities_db_get_updated_by(
+    bigip_sys_file_browser_capabilities_db object, bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_sys_file_browser_capabilities_db_get_updated_by_name(
+    bigip_sys_file_browser_capabilities_db object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -9330,17 +9482,23 @@ bigip_sys_file_dashboard_viewset_get_checksum(bigip_sys_file_dashboard_viewset o
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_sys_file_dashboard_viewset_get_create_time(bigip_sys_file_dashboard_viewset object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                 time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_dashboard_viewset_get_created_by(bigip_sys_file_dashboard_viewset object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                                bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_sys_file_dashboard_viewset_get_created_by_name(bigip_sys_file_dashboard_viewset object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -9348,11 +9506,11 @@ bigip_sys_file_dashboard_viewset_get_is_dynamic(bigip_sys_file_dashboard_viewset
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_sys_file_dashboard_viewset_get_last_update_time(bigip_sys_file_dashboard_viewset object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -9395,11 +9553,17 @@ bigip_sys_file_dashboard_viewset_get_system_path(bigip_sys_file_dashboard_viewse
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_dashboard_viewset_get_updated_by(bigip_sys_file_dashboard_viewset object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_sys_file_dashboard_viewset_get_updated_by_name(bigip_sys_file_dashboard_viewset object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // sys/file/data-group
@@ -9450,17 +9614,23 @@ static inline bigip_got bigip_sys_file_data_group_get_checksum(bigip_sys_file_da
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_data_group_get_create_time(bigip_sys_file_data_group object,
-                                                                  const char **value,
+                                                                  time_t *value,
                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got bigip_sys_file_data_group_get_created_by(bigip_sys_file_data_group object,
-                                                                 const char **value,
+                                                                 bigip_auth_user *target,
                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_sys_file_data_group_get_created_by_name(bigip_sys_file_data_group object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got bigip_sys_file_data_group_get_is_dynamic(bigip_sys_file_data_group object,
@@ -9468,11 +9638,11 @@ static inline bigip_got bigip_sys_file_data_group_get_is_dynamic(bigip_sys_file_
                                                                  bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_sys_file_data_group_get_last_update_time(bigip_sys_file_data_group object, const char **value,
+bigip_sys_file_data_group_get_last_update_time(bigip_sys_file_data_group object, time_t *value,
                                                bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_sys_file_data_group_get_mode(bigip_sys_file_data_group object,
@@ -9536,11 +9706,17 @@ static inline bigip_got bigip_sys_file_data_group_get_type(bigip_sys_file_data_g
         *value = bigip_sys_file_data_group_type_from(text);
     return got;
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got bigip_sys_file_data_group_get_updated_by(bigip_sys_file_data_group object,
-                                                                 const char **value,
+                                                                 bigip_auth_user *target,
                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_sys_file_data_group_get_updated_by_name(bigip_sys_file_data_group object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got bigip_sys_file_data_group_get_ca_file(bigip_sys_file_data_group object,
@@ -9626,17 +9802,22 @@ bigip_sys_file_device_capabilities_db_get_checksum(bigip_sys_file_device_capabil
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_sys_file_device_capabilities_db_get_create_time(bigip_sys_file_device_capabilities_db object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_device_capabilities_db_get_created_by(bigip_sys_file_device_capabilities_db object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                                     bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_sys_file_device_capabilities_db_get_created_by_name(
+    bigip_sys_file_device_capabilities_db object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -9644,10 +9825,10 @@ bigip_sys_file_device_capabilities_db_get_is_dynamic(bigip_sys_file_device_capab
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_device_capabilities_db_get_last_update_time(
-    bigip_sys_file_device_capabilities_db object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    bigip_sys_file_device_capabilities_db object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -9691,11 +9872,16 @@ bigip_sys_file_device_capabilities_db_get_system_path(bigip_sys_file_device_capa
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_device_capabilities_db_get_updated_by(bigip_sys_file_device_capabilities_db object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                     bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_sys_file_device_capabilities_db_get_updated_by_name(
+    bigip_sys_file_device_capabilities_db object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -9766,17 +9952,23 @@ bigip_sys_file_external_monitor_get_checksum(bigip_sys_file_external_monitor obj
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_sys_file_external_monitor_get_create_time(bigip_sys_file_external_monitor object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_external_monitor_get_created_by(bigip_sys_file_external_monitor object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                               bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_sys_file_external_monitor_get_created_by_name(bigip_sys_file_external_monitor object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -9784,11 +9976,11 @@ bigip_sys_file_external_monitor_get_is_dynamic(bigip_sys_file_external_monitor o
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_sys_file_external_monitor_get_last_update_time(bigip_sys_file_external_monitor object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -9831,11 +10023,17 @@ bigip_sys_file_external_monitor_get_system_path(bigip_sys_file_external_monitor 
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_external_monitor_get_updated_by(bigip_sys_file_external_monitor object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                               bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_sys_file_external_monitor_get_updated_by_name(bigip_sys_file_external_monitor object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -9903,17 +10101,22 @@ static inline bigip_got bigip_sys_file_ifile_get_checksum(bigip_sys_file_ifile o
                                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ifile_get_create_time(bigip_sys_file_ifile object,
-                                                             const char **value,
-                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                             time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got bigip_sys_file_ifile_get_created_by(bigip_sys_file_ifile object,
-                                                            const char **value,
+                                                            bigip_auth_user *target,
                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_sys_file_ifile_get_created_by_name(bigip_sys_file_ifile object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got bigip_sys_file_ifile_get_is_dynamic(bigip_sys_file_ifile object,
@@ -9921,11 +10124,11 @@ static inline bigip_got bigip_sys_file_ifile_get_is_dynamic(bigip_sys_file_ifile
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ifile_get_last_update_time(bigip_sys_file_ifile object,
-                                                                  const char **value,
+                                                                  time_t *value,
                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_sys_file_ifile_get_mode(bigip_sys_file_ifile object, int64_t *value,
@@ -9966,11 +10169,17 @@ static inline bigip_got bigip_sys_file_ifile_get_system_path(bigip_sys_file_ifil
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got bigip_sys_file_ifile_get_updated_by(bigip_sys_file_ifile object,
-                                                            const char **value,
+                                                            bigip_auth_user *target,
                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_sys_file_ifile_get_updated_by_name(bigip_sys_file_ifile object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got bigip_sys_file_ifile_get_ca_file(bigip_sys_file_ifile object,
@@ -10039,17 +10248,23 @@ static inline bigip_got bigip_sys_file_lwtunneltbl_get_checksum(bigip_sys_file_l
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_sys_file_lwtunneltbl_get_create_time(bigip_sys_file_lwtunneltbl object, const char **value,
+bigip_sys_file_lwtunneltbl_get_create_time(bigip_sys_file_lwtunneltbl object, time_t *value,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got bigip_sys_file_lwtunneltbl_get_created_by(bigip_sys_file_lwtunneltbl object,
-                                                                  const char **value,
+                                                                  bigip_auth_user *target,
                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_sys_file_lwtunneltbl_get_created_by_name(bigip_sys_file_lwtunneltbl object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got bigip_sys_file_lwtunneltbl_get_is_dynamic(bigip_sys_file_lwtunneltbl object,
@@ -10057,11 +10272,11 @@ static inline bigip_got bigip_sys_file_lwtunneltbl_get_is_dynamic(bigip_sys_file
                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_sys_file_lwtunneltbl_get_last_update_time(bigip_sys_file_lwtunneltbl object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+bigip_sys_file_lwtunneltbl_get_last_update_time(bigip_sys_file_lwtunneltbl object, time_t *value,
+                                                bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_sys_file_lwtunneltbl_get_mode(bigip_sys_file_lwtunneltbl object,
@@ -10103,11 +10318,17 @@ bigip_sys_file_lwtunneltbl_get_system_path(bigip_sys_file_lwtunneltbl object, co
                                            bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got bigip_sys_file_lwtunneltbl_get_updated_by(bigip_sys_file_lwtunneltbl object,
-                                                                  const char **value,
+                                                                  bigip_auth_user *target,
                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_sys_file_lwtunneltbl_get_updated_by_name(bigip_sys_file_lwtunneltbl object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got bigip_sys_file_lwtunneltbl_get_ca_file(bigip_sys_file_lwtunneltbl object,
@@ -10357,29 +10578,41 @@ static inline bigip_got bigip_sys_file_ssl_cert_get_checksum(bigip_sys_file_ssl_
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** Created. The device sets it. */
+/** Created. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_create_time(bigip_sys_file_ssl_cert object,
-                                                                const char **value,
+                                                                time_t *value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+    return bigip_model_time(object.object, "create-time", value, error);
 }
 /** Created by. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_created_by(bigip_sys_file_ssl_cert object,
-                                                               const char **value,
+                                                               bigip_auth_user *target,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
 }
-/** Last change. The device sets it. */
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_sys_file_ssl_cert_get_created_by_name(bigip_sys_file_ssl_cert object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
+}
+/** Last change. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_last_update_time(bigip_sys_file_ssl_cert object,
-                                                                     const char **value,
+                                                                     time_t *value,
                                                                      bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** Changed by. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_updated_by(bigip_sys_file_ssl_cert object,
-                                                               const char **value,
+                                                               bigip_auth_user *target,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_sys_file_ssl_cert_get_updated_by_name(bigip_sys_file_ssl_cert object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** Permissions of the file. Default: `0`. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_mode(bigip_sys_file_ssl_cert object,
@@ -10697,17 +10930,22 @@ static inline bigip_got bigip_sys_file_ssl_crl_get_checksum(bigip_sys_file_ssl_c
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_crl_get_create_time(bigip_sys_file_ssl_crl object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                               time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_crl_get_created_by(bigip_sys_file_ssl_crl object,
-                                                              const char **value,
+                                                              bigip_auth_user *target,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_sys_file_ssl_crl_get_created_by_name(bigip_sys_file_ssl_crl object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got bigip_sys_file_ssl_crl_get_is_dynamic(bigip_sys_file_ssl_crl object,
@@ -10715,11 +10953,11 @@ static inline bigip_got bigip_sys_file_ssl_crl_get_is_dynamic(bigip_sys_file_ssl
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_crl_get_last_update_time(bigip_sys_file_ssl_crl object,
-                                                                    const char **value,
+                                                                    time_t *value,
                                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_sys_file_ssl_crl_get_mode(bigip_sys_file_ssl_crl object,
@@ -10760,11 +10998,17 @@ static inline bigip_got bigip_sys_file_ssl_crl_get_system_path(bigip_sys_file_ss
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_crl_get_updated_by(bigip_sys_file_ssl_crl object,
-                                                              const char **value,
+                                                              bigip_auth_user *target,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_sys_file_ssl_crl_get_updated_by_name(bigip_sys_file_ssl_crl object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got bigip_sys_file_ssl_crl_get_ca_file(bigip_sys_file_ssl_crl object,
@@ -10845,17 +11089,22 @@ static inline bigip_got bigip_sys_file_ssl_csr_get_checksum(bigip_sys_file_ssl_c
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_csr_get_create_time(bigip_sys_file_ssl_csr object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                               time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_csr_get_created_by(bigip_sys_file_ssl_csr object,
-                                                              const char **value,
+                                                              bigip_auth_user *target,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_sys_file_ssl_csr_get_created_by_name(bigip_sys_file_ssl_csr object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** email. */
 static inline bigip_got bigip_sys_file_ssl_csr_get_email(bigip_sys_file_ssl_csr object,
@@ -10885,11 +11134,11 @@ static inline bigip_got bigip_sys_file_ssl_csr_get_key_type(bigip_sys_file_ssl_c
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "key-type", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_csr_get_last_update_time(bigip_sys_file_ssl_csr object,
-                                                                    const char **value,
+                                                                    time_t *value,
                                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_sys_file_ssl_csr_get_mode(bigip_sys_file_ssl_csr object,
@@ -10942,11 +11191,17 @@ static inline bigip_got bigip_sys_file_ssl_csr_get_system_path(bigip_sys_file_ss
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_csr_get_updated_by(bigip_sys_file_ssl_csr object,
-                                                              const char **value,
+                                                              bigip_auth_user *target,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_sys_file_ssl_csr_get_updated_by_name(bigip_sys_file_ssl_csr object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** version. */
 static inline bigip_got bigip_sys_file_ssl_csr_get_version(bigip_sys_file_ssl_csr object,
@@ -11041,17 +11296,22 @@ static inline bigip_got bigip_sys_file_ssl_key_get_checksum(bigip_sys_file_ssl_k
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_key_get_create_time(bigip_sys_file_ssl_key object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                               time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_key_get_created_by(bigip_sys_file_ssl_key object,
-                                                              const char **value,
+                                                              bigip_auth_user *target,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_sys_file_ssl_key_get_created_by_name(bigip_sys_file_ssl_key object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got bigip_sys_file_ssl_key_get_is_dynamic(bigip_sys_file_ssl_key object,
@@ -11059,11 +11319,11 @@ static inline bigip_got bigip_sys_file_ssl_key_get_is_dynamic(bigip_sys_file_ssl
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_key_get_last_update_time(bigip_sys_file_ssl_key object,
-                                                                    const char **value,
+                                                                    time_t *value,
                                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_sys_file_ssl_key_get_mode(bigip_sys_file_ssl_key object,
@@ -11110,11 +11370,17 @@ static inline bigip_got bigip_sys_file_ssl_key_get_source_path(bigip_sys_file_ss
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "source-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got bigip_sys_file_ssl_key_get_updated_by(bigip_sys_file_ssl_key object,
-                                                              const char **value,
+                                                              bigip_auth_user *target,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_sys_file_ssl_key_get_updated_by_name(bigip_sys_file_ssl_key object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // sys/file/ssl-key/acme-provider
@@ -11247,17 +11513,23 @@ bigip_sys_file_system_ssl_cert_get_checksum(bigip_sys_file_system_ssl_cert objec
                                             const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_sys_file_system_ssl_cert_get_create_time(bigip_sys_file_system_ssl_cert object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+bigip_sys_file_system_ssl_cert_get_create_time(bigip_sys_file_system_ssl_cert object, time_t *value,
+                                               bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_system_ssl_cert_get_created_by(bigip_sys_file_system_ssl_cert object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                              bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_sys_file_system_ssl_cert_get_created_by_name(bigip_sys_file_system_ssl_cert object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** email. */
 static inline bigip_got
@@ -11307,11 +11579,11 @@ bigip_sys_file_system_ssl_cert_get_key_type(bigip_sys_file_system_ssl_cert objec
                                             const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "key-type", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_sys_file_system_ssl_cert_get_last_update_time(bigip_sys_file_system_ssl_cert object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -11372,11 +11644,17 @@ bigip_sys_file_system_ssl_cert_get_system_path(bigip_sys_file_system_ssl_cert ob
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_system_ssl_cert_get_updated_by(bigip_sys_file_system_ssl_cert object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                              bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_sys_file_system_ssl_cert_get_updated_by_name(bigip_sys_file_system_ssl_cert object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** version. */
 static inline bigip_got
@@ -11455,17 +11733,23 @@ bigip_sys_file_system_ssl_key_get_checksum(bigip_sys_file_system_ssl_key object,
                                            bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_sys_file_system_ssl_key_get_create_time(bigip_sys_file_system_ssl_key object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+bigip_sys_file_system_ssl_key_get_create_time(bigip_sys_file_system_ssl_key object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_system_ssl_key_get_created_by(bigip_sys_file_system_ssl_key object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_sys_file_system_ssl_key_get_created_by_name(bigip_sys_file_system_ssl_key object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** curve-name. Default: `none`. */
 static inline bigip_got
@@ -11491,11 +11775,11 @@ bigip_sys_file_system_ssl_key_get_key_type(bigip_sys_file_system_ssl_key object,
                                            bigip_error **error) {
     return bigip_model_text(object.object, "key-type", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_sys_file_system_ssl_key_get_last_update_time(bigip_sys_file_system_ssl_key object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_sys_file_system_ssl_key_get_mode(bigip_sys_file_system_ssl_key object,
@@ -11551,11 +11835,17 @@ bigip_sys_file_system_ssl_key_get_system_path(bigip_sys_file_system_ssl_key obje
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_sys_file_system_ssl_key_get_updated_by(bigip_sys_file_system_ssl_key object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_sys_file_system_ssl_key_get_updated_by_name(bigip_sys_file_system_ssl_key object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // sys/fix-connection
@@ -12722,11 +13012,11 @@ bigip_sys_icall_handler_periodic_get_description(bigip_sys_icall_handler_periodi
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** first-occurrence. Default: `0`. */
+/** first-occurrence. Unit: seconds since 1970. Default: `0`. */
 static inline bigip_got
 bigip_sys_icall_handler_periodic_get_first_occurrence(bigip_sys_icall_handler_periodic object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-occurrence", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-occurrence", value, error);
 }
 /** interval. Default: `1`. */
 static inline bigip_got
@@ -12734,11 +13024,11 @@ bigip_sys_icall_handler_periodic_get_interval(bigip_sys_icall_handler_periodic o
                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "interval", value, error);
 }
-/** last-occurrence. Default: `-1`. */
+/** last-occurrence. Unit: seconds since 1970. Default: `-1`. */
 static inline bigip_got
 bigip_sys_icall_handler_periodic_get_last_occurrence(bigip_sys_icall_handler_periodic object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-occurrence", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-occurrence", value, error);
 }
 /** script. */
 static inline bigip_got
@@ -12845,11 +13135,22 @@ bigip_sys_icall_handler_perpetual_get_status(bigip_sys_icall_handler_perpetual o
         *value = bigip_sys_icall_handler_perpetual_status_from(text);
     return got;
 }
-/** subscriptions. */
-static inline bigip_got
-bigip_sys_icall_handler_perpetual_get_subscriptions(bigip_sys_icall_handler_perpetual object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "subscriptions", value, error);
+/** subscriptions. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_icall_handler_perpetual_get_subscriptions(
+    bigip_sys_icall_handler_perpetual object, const char *name,
+    bigip_sys_icall_handler_perpetual_subscription *part, bigip_error **error) {
+    return bigip_model_part(object.object, "subscriptions",
+                            "sys/icall/handler/perpetual/subscriptions", name, &part->object,
+                            error);
+}
+/** The next part of `subscriptions`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_sys_icall_handler_perpetual_next_subscriptions(
+    bigip_sys_icall_handler_perpetual object, size_t *cursor,
+    bigip_sys_icall_handler_perpetual_subscription *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "subscriptions",
+                                 "sys/icall/handler/perpetual/subscriptions", cursor, &part->object,
+                                 error);
 }
 
 // sys/icall/handler/perpetual/subscriptions
@@ -12946,11 +13247,22 @@ bigip_sys_icall_handler_triggered_get_status(bigip_sys_icall_handler_triggered o
         *value = bigip_sys_icall_handler_triggered_status_from(text);
     return got;
 }
-/** subscriptions. */
-static inline bigip_got
-bigip_sys_icall_handler_triggered_get_subscriptions(bigip_sys_icall_handler_triggered object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "subscriptions", value, error);
+/** subscriptions. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_icall_handler_triggered_get_subscriptions(
+    bigip_sys_icall_handler_triggered object, const char *name,
+    bigip_sys_icall_handler_triggered_subscription *part, bigip_error **error) {
+    return bigip_model_part(object.object, "subscriptions",
+                            "sys/icall/handler/triggered/subscriptions", name, &part->object,
+                            error);
+}
+/** The next part of `subscriptions`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_sys_icall_handler_triggered_next_subscriptions(
+    bigip_sys_icall_handler_triggered object, size_t *cursor,
+    bigip_sys_icall_handler_triggered_subscription *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "subscriptions",
+                                 "sys/icall/handler/triggered/subscriptions", cursor, &part->object,
+                                 error);
 }
 
 // sys/icall/handler/triggered/subscriptions
@@ -13771,8 +14083,14 @@ static inline bigip_got bigip_sys_log_config_destination_ipfix_get_template_retr
 }
 /** transport-profile. Default: `udp`. */
 static inline bigip_got bigip_sys_log_config_destination_ipfix_get_transport_profile(
+    bigip_sys_log_config_destination_ipfix object, bigip_ltm_profile_udp *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "transport-profile", &target->object, error);
+}
+/** The full path that `transport-profile` gives. */
+static inline bigip_got bigip_sys_log_config_destination_ipfix_get_transport_profile_name(
     bigip_sys_log_config_destination_ipfix object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "transport-profile", value, error);
+    return bigip_model_link_name(object.object, "transport-profile", value, error);
 }
 
 // sys/log-config/destination/local-database
@@ -14407,11 +14725,11 @@ static inline bigip_got bigip_sys_log_rotate_get_ilx_include(bigip_sys_log_rotat
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "ilx-include", value, error);
 }
-/** ilx-rotations. */
+/** ilx-rotations. Default: `10`. */
 static inline bigip_got bigip_sys_log_rotate_get_ilx_rotations(bigip_sys_log_rotate object,
-                                                               const char **value,
+                                                               int64_t *value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "ilx-rotations", value, error);
+    return bigip_model_integer(object.object, "ilx-rotations", value, error);
 }
 /** ilx-schedule. */
 static inline bigip_got bigip_sys_log_rotate_get_ilx_schedule(bigip_sys_log_rotate object,
@@ -15291,10 +15609,20 @@ static inline bigip_got bigip_sys_ntp_get_timezone(bigip_sys_ntp object, const c
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "timezone", value, error);
 }
-/** restrict. */
-static inline bigip_got bigip_sys_ntp_get_restrict(bigip_sys_ntp object, const char **value,
+/** restrict. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_ntp_get_restrict(bigip_sys_ntp object, const char *name,
+                                                   bigip_sys_ntp_restrict *part,
                                                    bigip_error **error) {
-    return bigip_model_text(object.object, "restrict", value, error);
+    return bigip_model_part(object.object, "restrict", "sys/ntp/restrict", name, &part->object,
+                            error);
+}
+/** The next part of `restrict`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_sys_ntp_next_restrict(bigip_sys_ntp object, size_t *cursor,
+                                                    bigip_sys_ntp_restrict *part,
+                                                    bigip_error **error) {
+    return bigip_model_next_part(object.object, "restrict", "sys/ntp/restrict", cursor,
+                                 &part->object, error);
 }
 
 // sys/ntp/restrict
@@ -17074,20 +17402,42 @@ static inline bigip_got bigip_sys_snmp_get_trap_source(bigip_sys_snmp object,
                                                        bigip_error **error) {
     return bigip_model_address(object.object, "trap-source", value, error);
 }
-/** communities. */
-static inline bigip_got bigip_sys_snmp_get_communities(bigip_sys_snmp object, const char **value,
+/** communities. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_snmp_get_communities(bigip_sys_snmp object, const char *name,
+                                                       bigip_sys_snmp_communities *part,
                                                        bigip_error **error) {
-    return bigip_model_text(object.object, "communities", value, error);
+    return bigip_model_part(object.object, "communities", "sys/snmp/communities", name,
+                            &part->object, error);
 }
-/** traps. */
-static inline bigip_got bigip_sys_snmp_get_traps(bigip_sys_snmp object, const char **value,
-                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "traps", value, error);
+/** The next part of `communities`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_sys_snmp_next_communities(bigip_sys_snmp object, size_t *cursor,
+                                                        bigip_sys_snmp_communities *part,
+                                                        bigip_error **error) {
+    return bigip_model_next_part(object.object, "communities", "sys/snmp/communities", cursor,
+                                 &part->object, error);
 }
-/** users. */
-static inline bigip_got bigip_sys_snmp_get_users(bigip_sys_snmp object, const char **value,
-                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "users", value, error);
+/** traps. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_snmp_get_traps(bigip_sys_snmp object, const char *name,
+                                                 bigip_sys_snmp_traps *part, bigip_error **error) {
+    return bigip_model_part(object.object, "traps", "sys/snmp/traps", name, &part->object, error);
+}
+/** The next part of `traps`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_snmp_next_traps(bigip_sys_snmp object, size_t *cursor,
+                                                  bigip_sys_snmp_traps *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "traps", "sys/snmp/traps", cursor, &part->object,
+                                 error);
+}
+/** users. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_snmp_get_users(bigip_sys_snmp object, const char *name,
+                                                 bigip_sys_snmp_users *part, bigip_error **error) {
+    return bigip_model_part(object.object, "users", "sys/snmp/users", name, &part->object, error);
+}
+/** The next part of `users`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_snmp_next_users(bigip_sys_snmp object, size_t *cursor,
+                                                  bigip_sys_snmp_users *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "users", "sys/snmp/users", cursor, &part->object,
+                                 error);
 }
 /** snmpv2. */
 static inline bigip_got bigip_sys_snmp_get_snmpv2(bigip_sys_snmp object, bool *value,

@@ -18,6 +18,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -625,12 +626,12 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
     /**
      * domain-groups.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> domainGroups() {
-        return readText("domain-groups");
+    public Map<String, ProfileAccessDomainGroup> domainGroups() {
+        return readParts("domain-groups", ProfileAccessDomainGroup.class);
     }
 
     /**
@@ -667,10 +668,12 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
 
     /** The words of <code>generation-action</code>. */
     public enum GenerationAction implements Word {
-        /** <code>increment</code>. */
-        INCREMENT("increment"),
         /** <code>noop</code>. */
         NOOP("noop"),
+        /** <code>increment</code>. */
+        INCREMENT("increment"),
+        /** <code>sync</code>. */
+        SYNC("sync"),
         ;
 
         private final String text;
@@ -734,6 +737,10 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         SWG_TRANSPARENT("swg-transparent"),
         /** <code>system-authentication</code>. */
         SYSTEM_AUTHENTICATION("system-authentication"),
+        /** <code>api-protection</code>. */
+        API_PROTECTION("api-protection"),
+        /** <code>ssl-orchestrator</code>. */
+        SSL_ORCHESTRATOR("ssl-orchestrator"),
         ;
 
         private final String text;
@@ -754,6 +761,10 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         HTTP("http"),
         /** <code>ip-address</code>. */
         IP_ADDRESS("ip-address"),
+        /** <code>credentials</code>. */
+        CREDENTIALS("credentials"),
+        /** <code>oauth-token</code>. */
+        OAUTH_TOKEN("oauth-token"),
         ;
 
         private final String text;

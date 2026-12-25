@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -132,12 +133,12 @@ public final class PolicyAgentEndpointCheckSoftware extends TypedObject
     /**
      * items.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> items() {
-        return readText("items");
+    public Map<String, PolicyAgentEndpointCheckSoftwareItem> items() {
+        return readParts("items", PolicyAgentEndpointCheckSoftwareItem.class);
     }
 
     /** The words of <code>check-list-type</code>. */

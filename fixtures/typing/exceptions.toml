@@ -125,7 +125,6 @@ reason = "F5's tmsh reference gives any string for the value."
   "single-logout-uri",
   "sso-uri",
 ]
-"apm/aaa/securid" = ["config-files"]
 "apm/aaa/tacacsplus" = ["secret"]
 "apm/configuration/captcha" = [
   "challenge-url",
@@ -168,10 +167,7 @@ reason = "F5's tmsh reference gives any string for the value."
   "scope-name",
   "scope-value",
 ]
-"apm/policy/agent/aaa-active-directory" = [
-  "query-filter",
-  "trusted-domains",
-]
+"apm/policy/agent/aaa-active-directory" = ["query-filter"]
 "apm/policy/agent/aaa-ldap" = [
   "filter",
   "search-dn",
@@ -240,7 +236,6 @@ reason = "F5's tmsh reference gives any string for the value."
   "application-uri",
   "host-replace-string",
   "host-search-strings",
-  "items",
   "proxy-host",
 ]
 "apm/resource/remote-desktop/citrix-client-bundle" = ["packages"]
@@ -412,7 +407,6 @@ reason = "F5's tmsh reference gives any string for the value."
   "user",
 ]
 "ltm/classification/urldb-file" = ["source-path"]
-"ltm/dns/hpke/profile" = ["aead"]
 "ltm/dns/tsig-key" = ["secret"]
 "ltm/message-routing/diameter/profile/session" = [
   "dest-host-rewrite",
@@ -962,570 +956,13 @@ reason = "F5's tmsh reference gives any string for the value."
 "wam/policy" = ["publish-comment"]
 
 [[exception]]
-reason = "The value is a time or a range of time."
-
-[exception.paths]
-"analytics/afm-sweeper/report" = ["range"]
-"analytics/afm-sweeper/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/application-security-anomalies/report" = ["range"]
-"analytics/application-security-anomalies/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/application-security-incidents/report" = ["range"]
-"analytics/application-security-network/report" = ["range"]
-"analytics/application-security-network/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/application-security/report" = ["range"]
-"analytics/application-security/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/asm-bypass/report" = ["range"]
-"analytics/asm-bypass/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/asm-cpu/report" = ["range"]
-"analytics/asm-cpu/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/asm-enforced-entities/report" = ["range"]
-"analytics/asm-learning-suggestions/report" = ["range"]
-"analytics/asm-memory/report" = ["range"]
-"analytics/asm-memory/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/asm-policy-changes/report" = ["range"]
-"analytics/asm-violation/report" = ["range"]
-"analytics/asm-violation/scheduled-report" = ["first-time"]
-"analytics/bot-defense-event/report" = ["range"]
-"analytics/cpu/report" = ["range"]
-"analytics/cpu/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/device-traffic/scheduled-report" = ["first-time"]
-"analytics/disk-info/report" = ["range"]
-"analytics/disk-info/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/dns-cache-resolver/report" = ["range"]
-"analytics/dns-dos/report" = ["range"]
-"analytics/dns-profile/report" = ["range"]
-"analytics/dns-protocol/report" = ["range"]
-"analytics/dns-protocol/scheduled-report" = ["first-time"]
-"analytics/dns/report" = ["range"]
-"analytics/dns/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/dos-l3/report" = ["range"]
-"analytics/dos-l3/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/dos-l7/report" = ["range"]
-"analytics/dos-vis-attacks/report" = ["range"]
-"analytics/dos-vis-common/report" = ["range"]
-"analytics/dos-vis-vips/report" = ["range"]
-"analytics/fw-nat/scheduled-report" = ["first-time"]
-"analytics/gtm-wideip/report" = ["range"]
-"analytics/http/report" = ["range"]
-"analytics/http/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/ip-intelligence/report" = ["range"]
-"analytics/ip-intelligence/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/ip-layer/report" = ["range"]
-"analytics/ip-layer/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/lsn-pool/report" = ["range"]
-"analytics/lsn-pool/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/memory/report" = ["range"]
-"analytics/memory/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/network/report" = ["range"]
-"analytics/network/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/pem/report" = ["range"]
-"analytics/pem/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/pool-traffic/report" = ["range"]
-"analytics/pool-traffic/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/proc-cpu/report" = ["range"]
-"analytics/proc-cpu/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/protocol-security-http/report" = ["range"]
-"analytics/protocol-security-http/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/protocol-security/report" = ["range"]
-"analytics/protocol-security/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/report" = ["range"]
-"analytics/sip-dos/report" = ["range"]
-"analytics/sip-dos/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/sip/report" = ["range"]
-"analytics/sip/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/ssl-orchestrator-service-virtual/scheduled-report" = ["first-time"]
-"analytics/ssl-orchestrator/report" = ["range"]
-"analytics/ssl-orchestrator/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/swg-blocked/report" = ["range"]
-"analytics/swg-blocked/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/swg/report" = ["range"]
-"analytics/swg/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/system-monitor/report" = ["range"]
-"analytics/tcp-analytics/report" = ["range"]
-"analytics/tcp-analytics/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/tcp/report" = ["range"]
-"analytics/tcp/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/tmm-dns-zone/report" = ["range"]
-"analytics/traffic-classification/report" = ["range"]
-"analytics/traffic-classification/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/udp/report" = ["range"]
-"analytics/udp/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/vcmp/report" = ["range"]
-"analytics/vcmp/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"analytics/virtual/report" = ["range"]
-"analytics/virtual/scheduled-report" = [
-  "first-time",
-  "last-failure-time",
-  "last-sent-time",
-  "next-time",
-]
-"apm/aaa/oauth-provider" = ["last-discovery-time"]
-"apm/client/image" = ["last-modified"]
-"apm/resource/address-space" = ["last-discovery-time"]
-"asm/action-items" = ["created-date-time"]
-"asm/certificates" = ["expiration-datetime"]
-"asm/events/bot-defense-events" = [
-  "previous-request-datetime",
-  "request-datetime",
-]
-"asm/events/bot-incidents" = [
-  "first-request-datetime",
-  "last-request-datetime",
-]
-"asm/events/brute-force-attacks" = [
-  "mitigation-end-time",
-  "mitigation-start-time",
-]
-"asm/events/incidents" = [
-  "first-request-datetime",
-  "last-request-datetime",
-]
-"asm/events/requests" = [
-  "request-datetime",
-  "response-datetime",
-]
-"asm/policies" = [
-  "created-datetime",
-  "version-datetime",
-  "version-last-change",
-]
-"asm/policies/action-items" = ["created-date-time"]
-"asm/policies/history-revisions" = [
-  "activated-at-datetime",
-  "active-until-datetime",
-  "version-datetime",
-]
-"asm/signature-sets" = ["filter/last-updated-value"]
-"asm/signature-statuses" = [
-  "load-time",
-  "timestamp",
-]
-"asm/tasks/api-protection-profile-config" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/apply-policy" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/apply-server-technologies" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/associate-idl-files-to-graphql-profile" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/associate-json-validation-files-to-json-profile" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/associate-xml-validation-files-to-xml-profile" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/bulk" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/check-signatures" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/check-threat-campaigns" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/export-data-protection" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/export-policy" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/export-policy-template" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/export-requests" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/export-signatures" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/export-suggestions" = [
-  "end-time",
-  "start-time",
-]
-"asm/tasks/export-to-file" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/get-vulnerability-assessment-subscriptions" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/import-certificate" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/import-data-protection" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/import-open-api" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/import-policy" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/import-policy-template" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/import-vulnerabilities" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/initiate-vulnerability-assessment" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/policy-diff" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/policy-merge" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/resolve-vulnerabilities" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/terminate-vulnerability-assessment" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/update-enforcer" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/update-signatures" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/tasks/update-threat-campaigns" = [
-  "end-time",
-  "execution-start-time",
-  "start-time",
-]
-"asm/threat-campaign-statuses" = [
-  "load-time",
-  "timestamp",
-]
-"asm/threat-campaigns" = [
-  "first-observed",
-  "last-observed",
-  "source-datetime",
-]
-"asm/violations" = ["deleted-datetime"]
-"cm/cert" = [
-  "create-time",
-  "last-update-time",
-]
-"cm/key" = [
-  "create-time",
-  "last-update-time",
-]
-"live-update/asm-attack-signatures/installations" = ["load-date-time"]
-"live-update/asm-attack-signatures/update-files" = ["create-date-time"]
-"live-update/behavioral-waf/installations" = ["load-date-time"]
-"live-update/behavioral-waf/update-files" = ["create-date-time"]
-"live-update/bot-signatures/installations" = ["load-date-time"]
-"live-update/bot-signatures/update-files" = ["create-date-time"]
-"live-update/browser-challenges/installations" = ["load-date-time"]
-"live-update/browser-challenges/update-files" = ["create-date-time"]
-"live-update/server-technologies/installations" = ["load-date-time"]
-"live-update/server-technologies/update-files" = ["create-date-time"]
-"ltm/classification/signature-definition" = [
-  "last-attempt-datetime",
-  "last-update-datetime",
-]
-"security/anti-fraud/engine-update" = [
-  "install-datetime",
-  "progress-status-datetime",
-]
-"security/anti-fraud/signatures-update" = [
-  "install-datetime",
-  "progress-status-datetime",
-]
-"security/cloud-services/connector" = [
-  "activation-time",
-  "expiration-time",
-]
-"security/datasync/background-tasks" = ["daily-start-time"]
-"security/protocol-inspection/signature" = ["last-updated"]
-"sys/clock" = ["time"]
-"sys/file/apache-ssl-cert" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/browser-capabilities-db" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/data-group" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/device-capabilities-db" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/external-monitor" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/ifile" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/lwtunneltbl" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/ssl-cert" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/ssl-crl" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/file/ssl-key" = [
-  "create-time",
-  "last-update-time",
-]
-"sys/icall/handler/periodic" = [
-  "first-occurrence",
-  "last-occurrence",
-]
-"sys/software/block-device-image" = ["last-modified"]
-"sys/software/image" = ["last-modified"]
-"wam/application" = ["roi-report-next-time"]
-"wam/policy" = ["published-on"]
-
-[[exception]]
 reason = "The value names a user, who can also be on a remote server."
 
 [exception.paths]
 "apm/aaa/http-connector-request" = ["username"]
 "apm/access-info" = ["logon-user"]
 "asm/events/requests" = ["username"]
-"asm/policies" = [
-  "creator-name",
-  "modifier-name",
-]
-"asm/policies/audit-logs" = ["username"]
-"asm/policies/history-revisions" = ["username"]
-"asm/signature-statuses" = ["updated-by"]
 "asm/tasks/import-open-api" = ["username"]
-"asm/threat-campaign-statuses" = ["updated-by"]
 "auth/cert-ldap" = [
   "bind-dn",
   "search-base-dn",
@@ -1536,10 +973,6 @@ reason = "The value names a user, who can also be on a remote server."
   "search-base-dn",
 ]
 "cm/add-to-trust" = ["username"]
-"cm/key" = [
-  "created-by",
-  "updated-by",
-]
 "gtm/monitor/firepass" = ["username"]
 "gtm/monitor/ftp" = ["username"]
 "gtm/monitor/http" = ["username"]
@@ -1561,10 +994,6 @@ reason = "The value names a user, who can also be on a remote server."
   "search-base-dn",
 ]
 "ltm/auth/ssl-cc-ldap" = ["admin-dn"]
-"ltm/classification/signature-definition" = [
-  "last-attempt-user",
-  "last-update-user",
-]
 "ltm/monitor/firepass" = ["username"]
 "ltm/monitor/ftp" = ["username"]
 "ltm/monitor/http" = ["username"]
@@ -1583,49 +1012,6 @@ reason = "The value names a user, who can also be on a remote server."
 "ltm/monitor/smb" = ["username"]
 "ltm/monitor/soap" = ["username"]
 "ltm/monitor/wmi" = ["username"]
-"security/anti-fraud/engine-update" = ["install-user"]
-"security/anti-fraud/signatures-update" = ["install-user"]
-"sys/diags/ihealth-request" = ["qkview-user"]
-"sys/file/apache-ssl-cert" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/browser-capabilities-db" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/data-group" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/device-capabilities-db" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/external-monitor" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/ifile" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/lwtunneltbl" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/ssl-cert" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/ssl-crl" = [
-  "created-by",
-  "updated-by",
-]
-"sys/file/ssl-key" = [
-  "created-by",
-  "updated-by",
-]
 
 [[exception]]
 reason = "The value is a secret, a key or the text of one."
@@ -1687,7 +1073,6 @@ reason = "The value is a secret, a key or the text of one."
 "ltm/profile/http" = ["encrypt-cookie-secret"]
 "ltm/profile/ntlm" = ["insert-cookie-passphrase"]
 "ltm/profile/sctp" = ["secret"]
-"security/ssh/profile" = ["auth-info"]
 "sys/crypto/key" = ["passphrase"]
 "sys/crypto/pkcs12" = [
   "key-passphrase",
@@ -1710,7 +1095,6 @@ reason = "The value is a URL or a part of one."
 "ilx/workspace" = ["from-uri"]
 "ltm/auth/ocsp-responder" = ["url"]
 "ltm/monitor/wmi" = ["url"]
-"ltm/profile/rewrite" = ["uri-rules"]
 "security/dos/autodos-file-object" = ["source-path"]
 "security/dos/l4bdos-file-object" = ["source-path"]
 "sys/crypto/cert" = ["from-url"]
@@ -1732,6 +1116,8 @@ reason = "The value is a URL or a part of one."
 "wam/ad-policy" = ["ads/url"]
 "wam/resource/concat-set" = ["url"]
 "wam/resource/url" = ["url"]
+"apm/profile/connectivity/client-policy" = ["oauth/done-uri"]
+"apm/profile/oauth" = ["client-registration-url"]
 
 [[exception]]
 reason = "The value is a checksum."
@@ -1773,6 +1159,8 @@ reason = "The value is a checksum."
 "sys/software/block-device-image" = ["checksum"]
 "sys/software/hotfix" = ["checksum"]
 "sys/software/image" = ["checksum"]
+"apm/epsec/epsec-package" = ["checksum"]
+"apm/policy/customization-group" = ["checksum"]
 
 [[exception]]
 reason = "The value is the name or the path of a file."
@@ -1852,11 +1240,7 @@ reason = "The value is the name or the path of a file."
 "gtm/datacenter" = ["location"]
 "gtm/monitor/ftp" = ["filename"]
 "gtm/monitor/scripted" = ["filename"]
-"ltm/auth/ocsp-responder" = [
-  "ca-path",
-  "va-file",
-  "verify-other",
-]
+"ltm/auth/ocsp-responder" = ["ca-path"]
 "ltm/classification/signature-version" = [
   "cec-filename",
   "conf-filename",
@@ -1872,7 +1256,6 @@ reason = "The value is the name or the path of a file."
   "qkview-filename",
   "tcpdump-filename",
 ]
-"vcmp/guest" = ["virtual-disk"]
 
 [[exception]]
 reason = "The value names devices that Enterprise Manager manages."
@@ -2325,3 +1708,247 @@ reason = "F5 writes the text of the signature data."
   "threat-actor-name",
 ]
 "asm/violations" = ["examples"]
+
+[[exception]]
+reason = "A lab device takes any text."
+
+[exception.paths]
+"apm/aaa/active-directory" = ["service-name"]
+"apm/aaa/http" = ["headers/value"]
+"apm/aaa/http-connector-request" = [
+  "method",
+  "request-body",
+  "request-headers",
+  "response-headers",
+  "url",
+]
+"apm/aaa/kerberos" = ["spn"]
+"apm/aaa/oauth-request" = ["headers/value"]
+"apm/aaa/okta-connector" = ["domain"]
+"apm/aaa/radius" = ["nas-identifier"]
+"apm/client-packaging" = [
+  "win-dialup/phonebook-entry",
+  "wm-ec/server",
+]
+"apm/oauth/oauth-client-app" = [
+  "software-id",
+  "software-version",
+]
+"apm/policy/agent/aaa-managed-endpoint-notification" = [
+  "message",
+  "message-title",
+]
+"apm/policy/agent/email" = [
+  "email-body",
+  "email-cc",
+  "email-from",
+  "email-rcpt",
+  "email-subject",
+]
+"apm/policy/agent/endpoint-check-machine-cert" = [
+  "issuer",
+  "store-name",
+  "subject-alt-name",
+]
+"apm/policy/agent/endpoint-windows-check-process" = ["expression"]
+"apm/policy/agent/endpoint-windows-protected-workspace" = ["server-group-name"]
+"apm/policy/agent/localdb" = ["user-name"]
+"apm/policy/agent/logon-page" = [
+  "selectvalues1",
+  "selectvalues2",
+  "selectvalues3",
+  "selectvalues4",
+  "selectvalues5",
+  "vmware-view-auth-label",
+  "vmware-view-domains",
+]
+"apm/policy/agent/proxy-select" = ["username"]
+"apm/profile/connectivity/client-policy" = [
+  "android-ec/mobilesafe-server",
+  "android-ep/mobilesafe-server",
+  "ios-ec/mobilesafe-server",
+  "ios-ep/mobilesafe-server",
+  "oauth/client-id",
+]
+"apm/resource/app-tunnel/apps" = [
+  "host",
+  "param",
+  "path",
+]
+"apm/resource/network-access/optimized-app" = ["host"]
+"apm/resource/portal-access/items" = [
+  "host",
+  "paths",
+]
+"apm/resource/remote-desktop/citrix" = ["host"]
+"apm/resource/remote-desktop/rdp" = ["host"]
+"apm/resource/remote-desktop/vmware-view" = ["host"]
+"apm/resource/webssh-resource" = ["host"]
+"apm/sso/basic" = [
+  "headers/hname",
+  "headers/hvalue",
+]
+"apm/sso/form-based" = [
+  "form-action",
+  "headers/hname",
+  "headers/hvalue",
+]
+"apm/sso/kerberos" = ["headers/hvalue"]
+"apm/sso/ntlmv1" = ["headers/hvalue"]
+"apm/sso/ntlmv2" = ["headers/hvalue"]
+"apm/sso/oauth-bearer" = [
+  "headers/hname",
+  "headers/hvalue",
+  "issuer",
+  "scope",
+  "subject",
+]
+"ltm/auth/crldp-server" = ["base-dn"]
+"ltm/auth/radius-server" = ["server"]
+"ltm/auth/ssl-cc-ldap" = [
+  "certmap-base",
+  "certmap-key",
+  "group-base",
+  "group-key",
+  "group-member-key",
+  "role-key",
+  "user-base",
+  "user-class",
+  "user-key",
+]
+"ltm/html-rule/tag-append-html" = [
+  "action/text",
+  "match/attribute-name",
+  "match/attribute-value",
+  "match/tag-name",
+]
+"ltm/html-rule/tag-prepend-html" = [
+  "action/text",
+  "match/attribute-name",
+  "match/attribute-value",
+  "match/tag-name",
+]
+"ltm/html-rule/tag-raise-event" = [
+  "match/attribute-name",
+  "match/attribute-value",
+  "match/tag-name",
+]
+"ltm/html-rule/tag-remove" = [
+  "match/attribute-name",
+  "match/attribute-value",
+  "match/tag-name",
+]
+"ltm/html-rule/tag-remove-attribute" = [
+  "action/attribute-name",
+  "match/tag-name",
+]
+"ltm/message-routing/mqtt/profile/session" = [
+  "clientid-prefix",
+  "proxy-topic-prefix",
+]
+"ltm/monitor/diameter" = [
+  "origin-realm",
+  "product-name",
+]
+"ltm/monitor/external" = ["args"]
+"ltm/monitor/firepass" = ["cipherlist"]
+"ltm/monitor/imap" = ["folder"]
+"ltm/monitor/ldap" = ["filter"]
+"ltm/monitor/mqtt" = ["clientid"]
+"ltm/monitor/mssql" = ["database"]
+"ltm/monitor/mysql" = ["database"]
+"ltm/monitor/nntp" = ["newsgroup"]
+"ltm/monitor/oracle" = ["database"]
+"ltm/monitor/postgresql" = ["database"]
+"ltm/monitor/real-server" = ["metrics"]
+"ltm/monitor/sasp" = ["service"]
+"ltm/monitor/smb" = [
+  "server",
+  "service",
+]
+"ltm/monitor/smtp" = ["domain"]
+"ltm/monitor/snmp-dca" = [
+  "community",
+  "cpu-coefficient",
+  "disk-coefficient",
+  "memory-coefficient",
+]
+"ltm/monitor/snmp-dca-base" = ["community"]
+"ltm/monitor/soap" = [
+  "namespace",
+  "parameter-name",
+  "parameter-value",
+  "return-value",
+]
+"ltm/monitor/wap" = [
+  "accounting-node",
+  "call-id",
+  "server-id",
+  "session-id",
+]
+"ltm/monitor/wmi" = [
+  "metrics",
+  "tm-command",
+]
+"ltm/node" = ["metadata/value"]
+"ltm/persistence/cookie" = ["cookie-name"]
+"ltm/pool" = ["metadata/value"]
+"ltm/profile/dhcpv4" = [
+  "relay-agent-id/suboptions/value1",
+  "relay-agent-id/suboptions/value2",
+]
+"ltm/profile/http" = [
+  "basic-auth-realm",
+  "explicit-proxy/bad-request-message",
+  "explicit-proxy/bad-response-message",
+  "explicit-proxy/connect-error-message",
+  "explicit-proxy/dns-error-message",
+  "fallback-host",
+]
+"ltm/profile/http2" = ["insert-header-name"]
+"ltm/profile/rewrite/uri-rules" = [
+  "client/host",
+  "client/scheme",
+  "server/host",
+  "server/scheme",
+]
+"ltm/profile/rtsp" = ["proxy-header"]
+"ltm/profile/sip" = ["community"]
+"ltm/profile/tcp" = ["tcp-options"]
+"ltm/rule" = ["metadata/value"]
+"ltm/snat" = ["metadata/value"]
+"ltm/virtual" = ["metadata/value"]
+"ltm/virtual-address" = ["metadata/value"]
+"security/bot-defense/profile" = [
+  "honeypot-page/body",
+  "honeypot-page/headers",
+]
+"security/bot-defense/profile/whitelist" = ["url"]
+
+[[exception]]
+reason = "The value names a session variable of the access policy."
+
+[exception.paths]
+"apm/ephemeral-auth/access-config" = ["user-ldap-dn-sess-var"]
+"apm/ephemeral-auth/radius-auth/profile" = ["radius-user-groups-sess-var"]
+"apm/kerberos/kerberos-auth" = ["group-sids-sess-var"]
+"apm/policy/agent/aaa-active-directory" = [
+  "group-names-sess-var",
+  "group-sids-sess-var",
+]
+"apm/policy/agent/aaa-saml" = ["force-authn-session-var"]
+"apm/policy/agent/kerberos" = ["group-sids-sess-var"]
+"apm/policy/agent/localdb" = ["entries/session-var"]
+"apm/policy/agent/logon-page" = [
+  "post-var-name1",
+  "post-var-name2",
+  "post-var-name3",
+  "post-var-name4",
+  "post-var-name5",
+  "sess-var-name1",
+  "sess-var-name2",
+  "sess-var-name3",
+  "sess-var-name4",
+  "sess-var-name5",
+]
+"apm/policy/agent/otp-verify" = ["otp-source"]

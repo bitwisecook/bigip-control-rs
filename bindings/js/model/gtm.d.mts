@@ -451,7 +451,7 @@ export class Listener extends $kinds.KindObject<
   /** vlans-enabled. */
   get vlansEnabled(): boolean | null;
   /** profiles. */
-  get profiles(): string | null;
+  get profiles(): $kinds.Parts<ListenerProfile>;
   /** rules. */
   get rules(): $kinds.Links<$ltm.Rule>;
   /** vlans. */
@@ -608,6 +608,8 @@ export class ListenerProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/listener/profiles";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Listener;
   /** context. Default: `all`. */
   get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
 }
@@ -3471,7 +3473,7 @@ export class ProberPool extends $kinds.KindObject<
     | $kinds.Word<"global-availability" | "round-robin">
     | null;
   /** members. */
-  get members(): string | null;
+  get members(): $kinds.Parts<ProberPoolMember>;
 }
 
 /**
@@ -3484,6 +3486,8 @@ export class ProberPoolMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/prober-pool/members";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ProberPool;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -3783,6 +3787,14 @@ export class ServerVirtualServer extends $kinds.KindObject<
   get translationAddress(): string | null;
   /** translation-port. Default: `0`. */
   get translationPort(): number | null;
+  /** from. */
+  get from(): readonly string[] | null;
+  /** min. */
+  get min(): number | null;
+  /** of. */
+  get of(): readonly string[] | null;
+  /** require. */
+  get require(): number | null;
 }
 
 /**

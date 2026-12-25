@@ -103,8 +103,8 @@ public final class SsoNtlmv2 extends TypedObject implements Named<SsoNtlmv2> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> externalAccessManagement() {
-        return readText("external-access-management");
+    public Optional<ValueOrText<ExternalAccessManagement>> externalAccessManagement() {
+        return readOpenWord("external-access-management", ExternalAccessManagement.values());
     }
 
     /**
@@ -228,6 +228,26 @@ public final class SsoNtlmv2 extends TypedObject implements Named<SsoNtlmv2> {
         private final String text;
 
         DomainSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>external-access-management</code>. */
+    public enum ExternalAccessManagement implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>oam</code>. */
+        OAM("oam"),
+        ;
+
+        private final String text;
+
+        ExternalAccessManagement(String text) {
             this.text = text;
         }
 

@@ -262,8 +262,8 @@ val BwcPriorityGroup.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.aut
     get() = tmPartitionLink().orElse(null)
 
 /** priority-classes. */
-val BwcPriorityGroup.priorityClasses: String?
-    get() = priorityClasses().orElse(null)
+val BwcPriorityGroup.priorityClasses: Map<String, BwcPriorityGroupPriorityClass>
+    get() = priorityClasses()
 
 /** description. */
 val BwcPriorityGroupPriorityClass.description: String?
@@ -533,11 +533,11 @@ val DnsResolver.prefetch: String?
     get() = prefetch().orElse(null)
 
 /** qname-minimisation. Default: `no`. */
-val DnsResolver.qnameMinimisation: String?
+val DnsResolver.qnameMinimisation: ValueOrText<DnsResolver.QnameMinimisation>?
     get() = qnameMinimisation().orElse(null)
 
 /** answer-default-zones. Default: `no`. */
-val DnsValidatingResolver.answerDefaultZones: String?
+val DnsValidatingResolver.answerDefaultZones: ValueOrText<DnsValidatingResolver.AnswerDefaultZones>?
     get() = answerDefaultZones().orElse(null)
 
 /** app-service. */
@@ -574,43 +574,48 @@ val DnsValidatingResolver.outboundMsgRetry: Long?
     get() = outboundMsgRetry().orNull()
 
 /** prefetch. Default: `no`. */
-val DnsValidatingResolver.prefetch: String?
+val DnsValidatingResolver.prefetch: ValueOrText<DnsValidatingResolver.Prefetch>?
     get() = prefetch().orElse(null)
 
 /** prefetch-key. Default: `yes`. */
-val DnsValidatingResolver.prefetchKey: String?
+val DnsValidatingResolver.prefetchKey: ValueOrText<DnsValidatingResolver.PrefetchKey>?
     get() = prefetchKey().orElse(null)
 
 /** qname-minimisation. Default: `no`. */
-val DnsValidatingResolver.qnameMinimisation: String?
+val DnsValidatingResolver.qnameMinimisation: ValueOrText<DnsValidatingResolver.QnameMinimisation>?
     get() = qnameMinimisation().orElse(null)
 
 /** randomize-query-name-case. Default: `yes`. */
-val DnsValidatingResolver.randomizeQueryNameCase: String?
+val DnsValidatingResolver.randomizeQueryNameCase:
+    ValueOrText<DnsValidatingResolver.RandomizeQueryNameCase>?
     get() = randomizeQueryNameCase().orElse(null)
 
 /** route-domain. */
-val DnsValidatingResolver.routeDomain: String?
+val DnsValidatingResolver.routeDomain: RouteDomain?
     get() = routeDomain().orElse(null)
+
+/** The link of [routeDomain], with the name of its target. It does not follow the link. */
+val DnsValidatingResolver.routeDomainLink: Link<RouteDomain>?
+    get() = routeDomainLink().orElse(null)
 
 /** trust-anchors. */
 val DnsValidatingResolver.trustAnchors: List<String>?
     get() = trustAnchors().orElse(null)
 
 /** use-ipv4. Default: `yes`. */
-val DnsValidatingResolver.useIpv4: String?
+val DnsValidatingResolver.useIpv4: ValueOrText<DnsValidatingResolver.UseIpv4>?
     get() = useIpv4().orElse(null)
 
 /** use-ipv6. Default: `yes`. */
-val DnsValidatingResolver.useIpv6: String?
+val DnsValidatingResolver.useIpv6: ValueOrText<DnsValidatingResolver.UseIpv6>?
     get() = useIpv6().orElse(null)
 
 /** use-tcp. Default: `yes`. */
-val DnsValidatingResolver.useTcp: String?
+val DnsValidatingResolver.useTcp: ValueOrText<DnsValidatingResolver.UseTcp>?
     get() = useTcp().orElse(null)
 
 /** use-udp. Default: `yes`. */
-val DnsValidatingResolver.useUdp: String?
+val DnsValidatingResolver.useUdp: ValueOrText<DnsValidatingResolver.UseUdp>?
     get() = useUdp().orElse(null)
 
 /** app-service. */
@@ -642,8 +647,8 @@ val FdbTunnel.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Parti
     get() = tmPartitionLink().orElse(null)
 
 /** records. */
-val FdbTunnel.records: String?
-    get() = records().orElse(null)
+val FdbTunnel.records: Map<String, FdbTunnelRecord>
+    get() = records()
 
 /** app-service. */
 val FdbTunnelRecord.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -1097,24 +1102,24 @@ val IpsecIkePeer.debugPayloads: String?
 val IpsecIkePeer.ipMacro: String?
     get() = ipMacro().orElse(null)
 
-/** ip4-dhcp. */
+/** ip4-dhcp. Default: `any6`. */
 val IpsecIkePeer.ip4Dhcp: Address?
     get() = ip4Dhcp().orElse(null)
 
-/** ip4-dns. */
+/** ip4-dns. Default: `any6`. */
 val IpsecIkePeer.ip4Dns: Address?
     get() = ip4Dns().orElse(null)
 
-/** ip6-dhcp. */
+/** ip6-dhcp. Default: `any6`. */
 val IpsecIkePeer.ip6Dhcp: Address?
     get() = ip6Dhcp().orElse(null)
 
-/** ip6-dns. */
+/** ip6-dns. Default: `any6`. */
 val IpsecIkePeer.ip6Dns: Address?
     get() = ip6Dns().orElse(null)
 
 /** is-access-ipsec. Default: `false`. */
-val IpsecIkePeer.isAccessIpsec: String?
+val IpsecIkePeer.isAccessIpsec: ValueOrText<IpsecIkePeer.IsAccessIpsec>?
     get() = isAccessIpsec().orElse(null)
 
 /** local-port. Default: `0`. */
@@ -1122,8 +1127,12 @@ val IpsecIkePeer.localPort: Long?
     get() = localPort().orNull()
 
 /** ocsp-cert-validator. */
-val IpsecIkePeer.ocspCertValidator: String?
+val IpsecIkePeer.ocspCertValidator: BigipObject?
     get() = ocspCertValidator().orElse(null)
+
+/** The link of [ocspCertValidator], with the name of its target. It does not follow the link. */
+val IpsecIkePeer.ocspCertValidatorLink: Link<BigipObject>?
+    get() = ocspCertValidatorLink().orElse(null)
 
 /** ocsp-ha-reauth. Unit: minutes. Default: `0`. */
 val IpsecIkePeer.ocspHaReauth: Long?
@@ -1141,7 +1150,7 @@ val IpsecIkePeer.ocspLifetime: Long?
 val IpsecIkePeer.ocspReauthFailOpen: Boolean?
     get() = ocspReauthFailOpen().orElse(null)
 
-/** peer-dynamic-ip. */
+/** peer-dynamic-ip. Default: `any6`. */
 val IpsecIkePeer.peerDynamicIp: Address?
     get() = peerDynamicIp().orElse(null)
 
@@ -1235,7 +1244,7 @@ val IpsecIpsecPolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.aut
     get() = tmPartitionLink().orElse(null)
 
 /** protocol. Default: `esp`. */
-val IpsecIpsecPolicy.protocol: String?
+val IpsecIpsecPolicy.protocol: ValueOrText<IpsecIpsecPolicy.Protocol>?
     get() = protocol().orElse(null)
 
 /** tunnel-local-address. */
@@ -1259,7 +1268,7 @@ val IpsecIpsecPolicy.ikePhase2PerfectForwardSecrecies: List<String>?
     get() = ikePhase2PerfectForwardSecrecies().orElse(null)
 
 /** is-access-ipsec. Default: `false`. */
-val IpsecIpsecPolicy.isAccessIpsec: String?
+val IpsecIpsecPolicy.isAccessIpsec: ValueOrText<IpsecIpsecPolicy.IsAccessIpsec>?
     get() = isAccessIpsec().orElse(null)
 
 /** dst-addr. */
@@ -1350,7 +1359,7 @@ val IpsecManualSecurityAssociation.spi: Long?
     get() = spi().orNull()
 
 /** action. Default: `protect`. */
-val IpsecTrafficSelector.action: String?
+val IpsecTrafficSelector.action: ValueOrText<IpsecTrafficSelector.Action>?
     get() = action().orElse(null)
 
 /** app-service. */
@@ -1411,7 +1420,7 @@ val IpsecTrafficSelector.sourcePort: Long?
     get() = sourcePort().orNull()
 
 /** is-access-ipsec. Default: `false`. */
-val IpsecTrafficSelector.isAccessIpsec: String?
+val IpsecTrafficSelector.isAccessIpsec: ValueOrText<IpsecTrafficSelector.IsAccessIpsec>?
     get() = isAccessIpsec().orElse(null)
 
 /** value. */
@@ -2061,8 +2070,17 @@ val RouteDomain.routingProtocol: List<String>?
     get() = routingProtocol().orElse(null)
 
 /** security-packet-filter-policy. */
-val RouteDomain.securityPacketFilterPolicy: String?
+val RouteDomain.securityPacketFilterPolicy:
+    io.github.bitwisecook.bigip.model.security.PacketFilterPolicy?
     get() = securityPacketFilterPolicy().orElse(null)
+
+/**
+ * The link of [securityPacketFilterPolicy], with the name of its target. It does not follow the
+ * link.
+ */
+val RouteDomain.securityPacketFilterPolicyLink:
+    Link<io.github.bitwisecook.bigip.model.security.PacketFilterPolicy>?
+    get() = securityPacketFilterPolicyLink().orElse(null)
 
 /** action. Default: `none`. */
 val RouteDomainFwActive.action: String?
@@ -2364,8 +2382,8 @@ val RouterAdvertisement.vlanLink: Link<Vlan>?
     get() = vlanLink().orElse(null)
 
 /** prefixes. */
-val RouterAdvertisement.prefixes: String?
-    get() = prefixes().orElse(null)
+val RouterAdvertisement.prefixes: Map<String, RouterAdvertisementPrefix>
+    get() = prefixes()
 
 /** app-service. */
 val RouterAdvertisementPrefix.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -2470,8 +2488,12 @@ val RoutingAsPath.entries: Map<String, RoutingAsPathEntry>
     get() = entries()
 
 /** route-domain. */
-val RoutingAsPath.routeDomain: String?
+val RoutingAsPath.routeDomain: RouteDomain?
     get() = routeDomain().orElse(null)
+
+/** The link of [routeDomain], with the name of its target. It does not follow the link. */
+val RoutingAsPath.routeDomainLink: Link<RouteDomain>?
+    get() = routeDomainLink().orElse(null)
 
 /** action. */
 val RoutingAsPathEntry.action: String?
@@ -2630,8 +2652,12 @@ val RoutingBgp.peerGroup: Map<String, RoutingBgpPeerGroup>
     get() = peerGroup()
 
 /** profile. */
-val RoutingBgp.profile: String?
+val RoutingBgp.profile: RoutingProfileBgp?
     get() = profile().orElse(null)
+
+/** The link of [profile], with the name of its target. It does not follow the link. */
+val RoutingBgp.profileLink: Link<RoutingProfileBgp>?
+    get() = profileLink().orElse(null)
 
 /** route-domain. */
 val RoutingBgp.routeDomain: RouteDomain?
@@ -2641,7 +2667,7 @@ val RoutingBgp.routeDomain: RouteDomain?
 val RoutingBgp.routeDomainLink: Link<RouteDomain>?
     get() = routeDomainLink().orElse(null)
 
-/** router-id. */
+/** router-id. Default: `any6`. */
 val RoutingBgp.routerId: Address?
     get() = routerId().orElse(null)
 
@@ -2810,7 +2836,7 @@ val RoutingBgpPeerGroup.enforceMultihop: Boolean?
     get() = enforceMultihop().orElse(null)
 
 /** fall-over. */
-val RoutingBgpPeerGroup.fallOver: String?
+val RoutingBgpPeerGroup.fallOver: ValueOrText<RoutingBgpPeerGroup.FallOver>?
     get() = fallOver().orElse(null)
 
 /** hold-time. */
@@ -2875,7 +2901,7 @@ val RoutingCommunityList.routeDomainLink: Link<RouteDomain>?
     get() = routeDomainLink().orElse(null)
 
 /** type. Default: `standard`. */
-val RoutingCommunityList.type: String?
+val RoutingCommunityList.type: ValueOrText<RoutingCommunityList.Type>?
     get() = type().orElse(null)
 
 /** action. */
@@ -2940,7 +2966,7 @@ val RoutingExtcommunityList.routeDomainLink: Link<RouteDomain>?
     get() = routeDomainLink().orElse(null)
 
 /** type. Default: `standard`. */
-val RoutingExtcommunityList.type: String?
+val RoutingExtcommunityList.type: ValueOrText<RoutingExtcommunityList.Type>?
     get() = type().orElse(null)
 
 /** action. */
@@ -3402,7 +3428,7 @@ val SfcChain.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Applicat
     get() = appServiceLink().orElse(null)
 
 /** chain-type. Default: `symmetric`. */
-val SfcChain.chainType: String?
+val SfcChain.chainType: ValueOrText<SfcChain.ChainType>?
     get() = chainType().orElse(null)
 
 /** description. */
@@ -3478,7 +3504,7 @@ val SfcHop.description: String?
     get() = description().orElse(null)
 
 /** hopkey. Default: `service-index`. */
-val SfcHop.hopkey: String?
+val SfcHop.hopkey: ValueOrText<SfcHop.Hopkey>?
     get() = hopkey().orElse(null)
 
 /** nexthop-endpoint-ip. Default: `any6`. */
@@ -3517,7 +3543,7 @@ val SfcSf.egressInterface: String?
 val SfcSf.ingressInterface: String?
     get() = ingressInterface().orElse(null)
 
-/** ip-address. */
+/** ip-address. Default: `any6`. */
 val SfcSf.ipAddress: Address?
     get() = ipAddress().orElse(null)
 
@@ -4066,11 +4092,11 @@ val TunnelsPpp.description: String?
     get() = description().orElse(null)
 
 /** ipcp. Default: `enabled`. */
-val TunnelsPpp.ipcp: String?
+val TunnelsPpp.ipcp: ValueOrText<TunnelsPpp.Ipcp>?
     get() = ipcp().orElse(null)
 
 /** ipv6cp. Default: `enabled`. */
-val TunnelsPpp.ipv6cp: String?
+val TunnelsPpp.ipv6cp: ValueOrText<TunnelsPpp.Ipv6cp>?
     get() = ipv6cp().orElse(null)
 
 /** lcp-echo-failure. Default: `4`. */
@@ -4474,8 +4500,8 @@ val Vlan.autoLasthop: Vlan.AutoLasthop?
 val Vlan.cmpHash: Vlan.CmpHash?
     get() = cmpHash().orElse(null)
 
-/** customer-tag. */
-val Vlan.customerTag: String?
+/** customer-tag. Default: `none`. */
+val Vlan.customerTag: NumberOrWord?
     get() = customerTag().orElse(null)
 
 /** dag-round-robin. Default: `disabled`. */
@@ -4543,8 +4569,8 @@ val Vlan.tag: NumberOrWord?
     get() = tag().orElse(null)
 
 /** interfaces. */
-val Vlan.interfaces: String?
-    get() = interfaces().orElse(null)
+val Vlan.interfaces: Map<String, VlanInterface>
+    get() = interfaces()
 
 /** dag-adjustment. Default: `xor-5mid-xor-5low`. */
 val Vlan.dagAdjustment: Vlan.DagAdjustment?
@@ -4619,7 +4645,7 @@ val VlanGroup.proxyExcludes: List<String>?
     get() = proxyExcludes().orElse(null)
 
 /** vwire-propagate-linkstatus. Default: `disabled`. */
-val VlanGroup.vwirePropagateLinkstatus: String?
+val VlanGroup.vwirePropagateLinkstatus: ValueOrText<VlanGroup.VwirePropagateLinkstatus>?
     get() = vwirePropagateLinkstatus().orElse(null)
 
 /** app-service. */
@@ -4659,8 +4685,8 @@ val Wccp.description: String?
     get() = description().orElse(null)
 
 /** services. */
-val Wccp.services: String?
-    get() = services().orElse(null)
+val Wccp.services: Map<String, WccpService>
+    get() = services()
 
 /** app-service. */
 val WccpService.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

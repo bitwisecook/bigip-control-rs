@@ -14,6 +14,7 @@ use bigip_object::{
     FieldState, Form, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
 };
 
+pub mod as3;
 pub mod baseline;
 pub mod iapps;
 pub mod iapps_lx;
@@ -450,38 +451,8 @@ pub fn plan_with(
     {
         return baseline::first_contact::plan(edits);
     }
-    if edits
-        .iter()
-        .any(|edit| edit.key().kind.path() == baseline::onboarding::KIND)
-    {
-        return baseline::onboarding::plan(baselines, edits);
-    }
-    if edits
-        .iter()
-        .any(|edit| edit.key().kind.path() == baseline::extensions::KIND)
-    {
-        return baseline::extensions::plan(baselines, edits);
-    }
-    if let Some(edit) = edits
-        .iter()
-        .find(|edit| edit.key().kind.path() == baseline::PROVISION)
-    {
-        return baseline::plan_provisioning(baselines, edits, edit);
-    }
-    if let Some(edit) = edits.iter().find(|edit| {
-        !edit.is_requirement()
-            && matches!(
-                edit.key().kind.path().as_str(),
-                iapps::SERVICE | iapps::TEMPLATE
-            )
-    }) {
-        return iapps::plan(baselines, edits, edit);
-    }
-    if let Some(edit) = edits
-        .iter()
-        .find(|edit| !edit.is_requirement() && edit.key().kind.path() == iapps_lx::KIND)
-    {
-        return iapps_lx::plan(baselines, edits, edit.key());
+    if let Some(plan) = plan_engine(baselines, edits) {
+        return plan;
     }
     let mut planner = Planner {
         baselines,
@@ -518,6 +489,50 @@ pub fn plan_with(
     check(baselines, edits, &mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
+}
+
+/// The plan of a kind that a service of the device owns, and not mcpd.
+fn plan_engine(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Option<Plan> {
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::onboarding::KIND)
+    {
+        return Some(baseline::onboarding::plan(baselines, edits));
+    }
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::extensions::KIND)
+    {
+        return Some(baseline::extensions::plan(baselines, edits));
+    }
+    if let Some(edit) = edits
+        .iter()
+        .find(|edit| edit.key().kind.path() == baseline::PROVISION)
+    {
+        return Some(baseline::plan_provisioning(baselines, edits, edit));
+    }
+    if let Some(edit) = edits.iter().find(|edit| {
+        !edit.is_requirement()
+            && matches!(
+                edit.key().kind.path().as_str(),
+                iapps::SERVICE | iapps::TEMPLATE
+            )
+    }) {
+        return Some(iapps::plan(baselines, edits, edit));
+    }
+    if edits
+        .iter()
+        .any(|edit| !edit.is_requirement() && edit.key().kind.path() == as3::KIND)
+    {
+        return Some(as3::plan(baselines, edits));
+    }
+    if let Some(edit) = edits
+        .iter()
+        .find(|edit| !edit.is_requirement() && edit.key().kind.path() == iapps_lx::KIND)
+    {
+        return Some(iapps_lx::plan(baselines, edits, edit.key()));
+    }
+    None
 }
 
 fn check(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], plan: &mut Plan) {
@@ -896,6 +911,31 @@ impl Planner<'_> {
         })
     }
 
+    /// The blocker for a change of a field that the catalogue marks as only
+    /// readable so far. `object` is the object or the part that has the field.
+    fn unproven(
+        &self,
+        object: &ObjectRef,
+        key: &ObjectRef,
+        path: &str,
+        field: &str,
+    ) -> Option<Problem> {
+        let known = self.schema?.get(&object.kind)?.get(field)?;
+        let why = if known.form.block().is_some() {
+            "has nested fields, which can be read but not changed yet"
+        } else if known.unproven_write {
+            "can be read, but no lab result shows yet that BIG-IP keeps a change of it"
+        } else {
+            return None;
+        };
+        Some(blocker(
+            Class::Unsupported,
+            "bigip.preview.unproven-write",
+            format!("{key} {path} {why}"),
+            key,
+        ))
+    }
+
     /// The blocker for a field with no value in the baseline. `object` is the
     /// object or the part that has the field.
     fn unread(
@@ -1043,6 +1083,9 @@ impl Planner<'_> {
                     .is_some_and(|known| rule_text::is_cleared(known, before)),
             },
         };
+        if !same && let Some(problem) = self.unproven(&object.key, key, &path.to_string(), &field) {
+            self.plan.blockers.push(problem);
+        }
         if !same {
             let inverse = self.inverse(key, path, object, &field, &before);
             self.plan.operations.push(Operation {
@@ -1117,6 +1160,9 @@ impl Planner<'_> {
             let problem = self.unread(target, path, target, field);
             self.plan.blockers.push(problem);
         }
+        if let Some(problem) = self.unproven(target, target, field, field) {
+            self.plan.blockers.push(problem);
+        }
         self.plan.operations.push(Operation {
             target: target.clone(),
             field: Some(field.clone()),
@@ -1155,6 +1201,9 @@ impl Planner<'_> {
         }
         let current = recorded;
         let same = current.is_some_and(|r| r == token);
+        if !same && let Some(problem) = self.unproven(&object.key, key, &path.to_string(), &field) {
+            self.plan.blockers.push(problem);
+        }
         if !same {
             if current.is_none() {
                 self.plan.irreversible.push(blocker(
@@ -1233,6 +1282,12 @@ impl Planner<'_> {
                     .map(|f| self.unread(key, &FieldPath::new([f.as_ref()]), key, f))
                     .collect();
                 self.plan.blockers.extend(unknown);
+                // A revert gives back only what the device had.
+                let unproven = fields.keys().filter(|_| !again);
+                let unproven: Vec<_> = unproven
+                    .filter_map(|name| self.unproven(key, key, name, name))
+                    .collect();
+                self.plan.blockers.extend(unproven);
                 let mut fields = fields.clone();
                 for (name, value) in &mut fields {
                     *value = self.list_of(&key.kind, name, value.clone());
@@ -1489,7 +1544,7 @@ fn names_object(text: &str, name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use bigip_object::Provenance;
+    use bigip_object::{Field, KindSchema, Provenance};
 
     use super::*;
 
@@ -1694,6 +1749,53 @@ mod tests {
             source.map_or(FieldState::Unset, FieldState::explicit),
         );
         (key, rule)
+    }
+
+    /// Each edit that writes a field with the mark is refused. An edit that
+    /// changes nothing is not, and a delete keeps its way back.
+    #[test]
+    fn a_field_with_an_unproven_write_can_only_be_read() {
+        let mut known = KindSchema::new("ltm/rule");
+        known.fields = vec![
+            Field::new("source", Form::Text).unproven_write(),
+            Field::new("description", Form::Text),
+        ];
+        let schema = Schema::new([known]);
+        let (key, rule) = rule(Some("old"));
+        let there = BTreeMap::from([(key.clone(), rule)]);
+        let mut absent = Observation::present("east-a", key.clone(), provenance(true));
+        absent.presence = Presence::Absent;
+        let absent = BTreeMap::from([(key.clone(), absent)]);
+        let path = FieldPath::new(["source"]);
+        let set = |value: &str| Edit::Set {
+            key: key.clone(),
+            path: path.clone(),
+            value: value.into(),
+        };
+        let fields = BTreeMap::from([("source".into(), "old".into())]);
+        let clear = Edit::Clear {
+            key: key.clone(),
+            path: path.clone(),
+        };
+        let add = Edit::Add {
+            key: key.clone(),
+            fields: fields.clone(),
+        };
+        let codes = |baselines, edit: &Edit| {
+            let plan = plan_with(baselines, std::slice::from_ref(edit), Some(&schema));
+            let codes = plan.blockers.iter().map(|b| b.code.clone());
+            codes.collect::<Vec<_>>()
+        };
+        for (baselines, edit) in [(&there, set("new")), (&there, clear), (&absent, add)] {
+            let expected = ["bigip.preview.unproven-write"];
+            assert_eq!(codes(baselines, &edit), expected, "{edit:?}");
+        }
+        assert_eq!(codes(&there, &set("old")), Vec::<String>::new());
+
+        let delete = Edit::Delete { key: key.clone() };
+        let plan = plan_with(&there, &[delete], Some(&schema));
+        assert_eq!(plan.blockers, []);
+        assert_eq!(plan.operations[0].inverse, Change::Create(fields));
     }
 
     #[test]

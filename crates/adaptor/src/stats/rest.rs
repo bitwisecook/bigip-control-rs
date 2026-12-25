@@ -228,7 +228,7 @@ fn no_record(problem: &Problem) -> bool {
 }
 
 /// The time in UTC, such as `2026-12-24T15:04:05Z`.
-fn utc(time: SystemTime) -> Option<String> {
+pub(crate) fn utc(time: SystemTime) -> Option<String> {
     let seconds = time.duration_since(UNIX_EPOCH).ok()?.as_secs();
     let (days, rest) = (seconds / 86_400, seconds % 86_400);
     // The calendar repeats each 400 years. Here a year starts in March, so

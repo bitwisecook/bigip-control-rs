@@ -1289,6 +1289,7 @@ mod sync_group {
             dns.fault("PATCH", "/mgmt/tm/transaction/", false);
             let error = prepared.commit(&call).unwrap_err();
             assert!(matches!(error, Error::InDoubt(_)), "{after}: {error:?}");
+            assert_ne!(error.problem().code, "bigip.estate.run", "{after}: {error}");
             let requests = ha.outside.requests.lock().unwrap().clone();
             let sent = ha.inverse_sends.load(SeqCst);
             if !ha.outside.done.load(SeqCst) {
@@ -1501,7 +1502,9 @@ mod sync_group {
         let prepared = tx.prepare(&call)?;
         let id = prepared.id().to_owned();
         ha.refusal.fault("PATCH", "/mgmt/tm/transaction/", false);
-        assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));
+        let error = prepared.commit(&call).unwrap_err();
+        assert!(matches!(error, Error::InDoubt(_)), "{error:?}");
+        assert_eq!(error.problem().code, "bigip.qualify.capability", "{error}");
         drop(tx);
         drop(estate);
         let reopened = connect(&directory.0, &ha, &peer, &dns)?;

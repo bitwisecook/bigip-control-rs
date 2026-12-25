@@ -1316,9 +1316,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPvaOffloadDynamicPriority(
-            ProfileFastl4.PvaOffloadDynamicPriority value) {
-        change("pva-offload-dynamic-priority", value);
+    public ProfileFastl4Edit setPvaOffloadDynamicPriority(boolean value) {
+        change("pva-offload-dynamic-priority", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1329,29 +1328,6 @@ public final class ProfileFastl4Edit extends Edit {
      */
     public ProfileFastl4Edit clearPvaOffloadDynamicPriority() {
         clearField("pva-offload-dynamic-priority");
-        return this;
-    }
-
-    /**
-     * Sets: pva-offload-dynamic-priority.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileFastl4Edit setPvaOffloadDynamicPriority(
-            ValueOrText<ProfileFastl4.PvaOffloadDynamicPriority> value) {
-        change("pva-offload-dynamic-priority", value);
-        return this;
-    }
-
-    /**
-     * Sets: pva-offload-dynamic-priority.
-     *
-     * @param value a word that this version does not have
-     * @return this edit
-     */
-    public ProfileFastl4Edit setPvaOffloadDynamicPriority(String value) {
-        change("pva-offload-dynamic-priority", value);
         return this;
     }
 

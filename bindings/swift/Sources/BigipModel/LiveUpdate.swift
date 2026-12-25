@@ -55,9 +55,9 @@ extension LiveUpdate {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// load-date-time.
-        public var loadDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        /// load-date-time. Unit: seconds since 1970. The device sets it.
+        public var loadDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-date-time") }
         }
 
         /// status.
@@ -81,9 +81,9 @@ extension LiveUpdate {
             self.observation = observation
         }
 
-        /// create-date-time.
-        public var createDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        /// create-date-time. Unit: seconds since 1970. The device sets it.
+        public var createDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-date-time") }
         }
 
         /// filename.
@@ -142,9 +142,9 @@ extension LiveUpdate {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// load-date-time.
-        public var loadDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        /// load-date-time. Unit: seconds since 1970. The device sets it.
+        public var loadDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-date-time") }
         }
 
         /// status.
@@ -168,9 +168,9 @@ extension LiveUpdate {
             self.observation = observation
         }
 
-        /// create-date-time.
-        public var createDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        /// create-date-time. Unit: seconds since 1970. The device sets it.
+        public var createDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-date-time") }
         }
 
         /// filename.
@@ -229,9 +229,9 @@ extension LiveUpdate {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// load-date-time.
-        public var loadDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        /// load-date-time. Unit: seconds since 1970. The device sets it.
+        public var loadDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-date-time") }
         }
 
         /// status.
@@ -255,9 +255,9 @@ extension LiveUpdate {
             self.observation = observation
         }
 
-        /// create-date-time.
-        public var createDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        /// create-date-time. Unit: seconds since 1970. The device sets it.
+        public var createDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-date-time") }
         }
 
         /// filename.
@@ -316,9 +316,9 @@ extension LiveUpdate {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// load-date-time.
-        public var loadDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        /// load-date-time. Unit: seconds since 1970. The device sets it.
+        public var loadDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-date-time") }
         }
 
         /// status.
@@ -342,9 +342,9 @@ extension LiveUpdate {
             self.observation = observation
         }
 
-        /// create-date-time.
-        public var createDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        /// create-date-time. Unit: seconds since 1970. The device sets it.
+        public var createDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-date-time") }
         }
 
         /// filename.
@@ -435,9 +435,9 @@ extension LiveUpdate {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// load-date-time.
-        public var loadDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        /// load-date-time. Unit: seconds since 1970. The device sets it.
+        public var loadDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-date-time") }
         }
 
         /// status.
@@ -461,9 +461,9 @@ extension LiveUpdate {
             self.observation = observation
         }
 
-        /// create-date-time.
-        public var createDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        /// create-date-time. Unit: seconds since 1970. The device sets it.
+        public var createDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-date-time") }
         }
 
         /// filename.

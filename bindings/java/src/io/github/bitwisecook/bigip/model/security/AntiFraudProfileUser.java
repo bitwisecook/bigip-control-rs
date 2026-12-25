@@ -11,7 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Optional;
+import java.util.Map;
 
 /**
  * security/anti-fraud/profile/users.
@@ -39,11 +39,11 @@ public final class AntiFraudProfileUser extends TypedObject implements Named<Ant
     /**
      * modes.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> modes() {
-        return readText("modes");
+    public Map<String, AntiFraudProfileUserMode> modes() {
+        return readParts("modes", AntiFraudProfileUserMode.class);
     }
 }

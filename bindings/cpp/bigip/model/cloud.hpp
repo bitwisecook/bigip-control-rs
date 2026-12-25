@@ -143,17 +143,21 @@ class LtmVirtualServers : public ::bigip::model::Typed<LtmVirtualServers> {
 /**
  * cloud/services/iapp.
  *
- * Kind `cloud/services/iapp`. Access: refer.
+ * Kind `cloud/services/iapp`. Access: read.
  */
 class ServicesIapp : public ::bigip::model::Typed<ServicesIapp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/services/iapp";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ServicesIapp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ServicesIapp>(::std::move(view), observation) {}
+    /** items. */
+    ::std::optional<::std::vector<::std::string>> items() const { return list_<::std::string>("items"); }
+    /** last-update-micros. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
 };
 
 } // namespace bigip::model::cloud

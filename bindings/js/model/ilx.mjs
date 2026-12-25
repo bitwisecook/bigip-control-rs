@@ -40,7 +40,7 @@ export const {
     ["pluginId", "plugin-id", "integer"],
     ["revision", "revision", "integer"],
     ["stagedDirectory", "staged-directory", "text"],
-    ["extensions", "extensions", "structure"],
+    ["extensions", "extensions", "parts", { to: ["ilx/plugin/extensions"], fixed: true }],
   ]],
   ["PluginExtension", "ilx/plugin/extensions", "read", [
     ["allowedRouteDomains", "allowed-route-domains", "text"],

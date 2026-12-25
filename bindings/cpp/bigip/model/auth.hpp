@@ -559,7 +559,9 @@ class RemoteRole : public ::bigip::model::Typed<RemoteRole> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** role-info. */
-    ::std::optional<::std::string> role_info() const { return text_("role-info"); }
+    ::bigip::model::Parts<::bigip::model::auth::RemoteRoleRoleInfo> role_info() const {
+        return parts_<::bigip::model::auth::RemoteRoleRoleInfo>("role-info", "auth/remote-role/role-info");
+    }
 };
 
 /** The words of `console` of `auth/remote-role/role-info`. A field gives them as a bigip::model::Word. */

@@ -111,3 +111,32 @@ def test_a_report_has_the_options_of_each_of_its_commands(tmp_path: Path) -> Non
     assert found["order-by"].is_list
     assert found["order-by"].members["sort-type"].words == ["asc", "desc"]
     assert found["format"].words == ["csv", "pdf"]
+
+
+def test_a_list_without_its_last_brace_ends_at_the_next_option_of_its_owner():
+    syntax = """
+         subnet-masks [none | add | delete | modify |
+           replace-all-with] {
+           name [string] {
+              options:
+                subnet [IPv4/IPv6 address]
+           }
+         urls-for-stat-collection [add | delete]
+         }
+"""
+    text = reference.closed_lists(syntax)
+    lines = text.splitlines()
+    owner = next(i for i, line in enumerate(lines) if "urls-for" in line)
+    assert lines[owner - 1] == "}"
+
+
+def test_an_option_before_the_first_entry_does_not_end_the_list():
+    syntax = """
+        headers [add | delete | modify | | replace-all-with] {
+        location-specific [true | false]
+        [name] {
+            hname [[URL] | none]
+            }
+        }
+"""
+    assert reference.closed_lists(syntax) == "\n".join(syntax.splitlines())

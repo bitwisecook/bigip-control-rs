@@ -40,6 +40,7 @@ form for the members.
 import argparse
 import json
 import re
+import shlex
 import tomllib
 from collections import Counter, defaultdict
 from collections.abc import Collection
@@ -307,6 +308,9 @@ def reference_facts(
 
     def walk(kind: str, options: dict[str, Option], above: str) -> None:
         for name, option in options.items():
+            if PLACEHOLDER.search(name):
+                continue
+            name = RENAMED.get(name, name.replace("_", "-"))
             if name in COMMAND_ONLY or not above and kebab(camel(name)) in PLAIN_NAMES:
                 continue
             path = f"{above}{name}"
@@ -336,7 +340,7 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
         if form in ("open", "closed"):
             found[place]["closed"] = form == "closed"
             if targets:
-                found[place]["keywords"] = targets.split()
+                found[place]["keywords"] = shlex.split(targets)
             continue
         if form in ("unit", "default", "rest"):
             found[place][form] = targets
@@ -344,6 +348,9 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
         if form in ("reviewed", "device"):
             found[place][form] = True
             continue
+        if form == "mention":
+            found[place]["mention"] = "true"
+            form = "link"
         found[place]["form"] = form
         if items:
             found[place]["items"] = items
@@ -355,6 +362,8 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
 def shape_facts(shapes: set[str], kinds: set[str]) -> dict:
     """The form that the texts of a property show."""
     shapes = shapes - {"none", "empty"}
+    if shapes == {"date-time"}:
+        return {"form": "time"}
     # The path of an address in a web page can be the name of a folder.
     if shapes == {"path"} and len(kinds) == 1 and kinds != {"sys/folder"}:
         return {"form": "link", "to": sorted(kinds)}
@@ -365,7 +374,13 @@ def shape_facts(shapes: set[str], kinds: set[str]) -> dict:
     return {}
 
 
-INTEGER_OR_WORD = {"integer", "word", "switch"}
+# A page that names what stands at a place, not a property.
+PLACEHOLDER = re.compile(r"_(spec|aspect|name)$")
+# The name that a page has for a property of another name.
+RENAMED = {"dslite_tunnel": "dslite"}
+# The adaptor reads the entries of these with code of its own.
+OWN_READER = re.compile(r"ltm/policy[#/]|ltm/virtual#profiles$|gtm/(server|pool/\w+)#")
+INTEGER_OR_WORD = {"integer", "word", "switch", "any"}
 
 
 def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dict:
@@ -430,6 +445,17 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
         kept = [word for word in facts["keywords"] if word.lower() not in same]
         facts["keywords"] = kept + sorted(words - {*kept})
     return facts
+
+
+def check_words(place: str, facts: dict, stated: dict) -> None:
+    """Two words without a bar between them on a page look like one word."""
+    known = stated.get("keywords", [])
+    for word in facts.get("keywords", []):
+        if re.search(r"\s", word) and word not in known:
+            raise SystemExit(
+                f"{place}: {word!r} has a space. Give its words in type-facts.tsv, "
+                "in quotation marks if BIG-IP has a word with a space."
+            )
 
 
 def lines_of(part: str, record: str, name: str, facts: dict) -> list[str]:
@@ -578,7 +604,8 @@ def with_default(facts: dict, default: object) -> dict:
         return unread
     if facts.get("closed") and text not in facts["keywords"]:
         return unread
-    if facts["form"] not in ("text", "integer", "flag"):
+    is_word = text in facts.get("keywords", [])
+    if facts["form"] not in ("text", "integer", "flag") and not is_word:
         return unread
     return facts | {"default": text}
 
@@ -751,7 +778,11 @@ def main() -> None:
         rest = ours.get("rest") or rests.get(place, camel(name))
         if known.get("reviewed") == "true":
             block = facts if facts["form"] in ("block", "blocks") else None
-            facts = changed(known, facts) if ours.get("reviewed") and not block else {}
+            facts = (
+                changed(place, known, facts)
+                if ours.get("reviewed") and not block
+                else {}
+            )
             # The form of a reviewed field is in the pack that reviews it.
             facts.pop("form", None)
             if not block and not facts:
@@ -764,7 +795,7 @@ def main() -> None:
             if not (known or block or ours.get("reviewed")) and kind in reviewed:
                 left.append(place)
                 continue
-            facts = {} if block else changed(known, facts)
+            facts = {} if block else changed(place, known, facts)
             # The kinds in type-facts.tsv win over the one in F5's REST reference.
             if known.get("to") and ours.get("to"):
                 facts["to"] = ours["to"]
@@ -774,17 +805,17 @@ def main() -> None:
                     facts["unstated"] = "unread"
                 else:
                     facts = with_default(facts, default)
-                if ours.get("device"):
-                    facts["device"] = "true"
                 if kind in reviewed:
                     facts["reviewed"] = "true"
+            if ours.get("device") and known.get("device") != "true":
+                facts["device"] = "true"
             if (
                 default := stated.get(place, {}).get("default")
             ) and "default" not in known:
                 facts["default"] = default
                 facts.pop("unstated", None)
         else:
-            block = facts
+            block = facts | ({"device": "true"} if ours.get("device") else {})
         new = block or facts
         if (
             not known
@@ -811,6 +842,7 @@ def main() -> None:
         lines = [HEADER.format(module=module, origin=origin)]
         for (place, record), facts in sorted(records.items()):
             rest = facts.pop("rest", None)
+            check_words(place, facts, stated.get(place, {}))
             forms[record, facts.get("form", "words only")] += 1
             lines += lines_of("model", record, place, facts)
             if rest:
@@ -821,12 +853,19 @@ def main() -> None:
     print(f"left for a review\t\t{len(left)}")
 
 
-def changed(known: dict[str, str], facts: dict) -> dict:
+def changed(place: str, known: dict[str, str], facts: dict) -> dict:
     """The facts that add to those of the catalogue. Two that disagree stop its
     build, so a fact there stays."""
     if not known:
         return dict(facts)
     form = known.get("form", "text")
+    if (
+        form == "structure"
+        and not OWN_READER.match(place)
+        and facts["form"] in {"parts", "links", "list"}
+    ):
+        # The REST tables of F5 give only that the reply is an array.
+        form = "text"
     if form not in ("text", facts["form"]):
         return {}
     new = {

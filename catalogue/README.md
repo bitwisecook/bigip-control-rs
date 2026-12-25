@@ -22,15 +22,22 @@ change which routes are available and the shapes of the fields.
 - `tmm-opcodes.json` names the iRule bytecode instructions. It is a table of
   the profiler, not a part of the catalogue.
 - `capabilities.toml` is the capability part: the operations that have
-  evidence of a live write.
+  evidence of a live write. A deployment through AS3 (`deploy@VERSION` or
+  `deploy-application@VERSION`) gets a record only together with
+  `restore@VERSION` and `remove@VERSION` for the same build, and only after two
+  or more changes of a tenant that exists.
 - `ltm-adaptor.toml` adds reviewed facts of the adaptor to the LTM pack.
 - `lists.toml` names the fields that hold a list of words, such as the content
   types that a profile compresses.
+- `times.toml` names the fields that hold a point in time.
+- `accounts.toml` names the fields that say which account did something.
 - `statistics.toml` is the tmstat part. For each kind with statistics, it
   gives the rows: the REST route, the tmsh command and the tmctl table, with
   the key columns that join a row to an object. For each statistic, it gives
   the sort, the unit, the merge rule and the name in each driver, with a scale
   where a driver gives another unit.
+- `statistics-lab.toml` has the same for the kinds whose REST rows a lab device
+  showed. `tools/collect-statistics.py` writes it.
 - `errors.toml` is the error part: the retry class of each native step, the
   class of each HTTP status, and each error code with its class, advice and
   message template. `tools/check-errors.py` checks it against the code.

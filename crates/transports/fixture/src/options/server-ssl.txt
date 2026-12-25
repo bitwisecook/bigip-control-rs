@@ -19,3 +19,16 @@ server-name serverName none
 untrusted-cert-response-control untrustedCertResponseControl drop
 c3d-cert-extension-includes c3dCertExtensionIncludes -
 c3d-cert-extension-custom-oids c3dCertExtensionCustomOids -
+c3d-ca-cert c3dCaCert -
+c3d-ca-key c3dCaKey -
+c3d-cache-forged-cert c3dCacheForgedCert -
+c3d-override-cert-start-date c3dOverrideCertStartDate -
+log-publisher logPublisher -
+log-ssl-c3d-events logSslC3dEvents -
+log-ssl-client-authentication-events logSslClientAuthenticationEvents -
+log-ssl-forward-proxy-events logSslForwardProxyEvents -
+log-ssl-handshake-events logSslHandshakeEvents -
+revoked-cert-status-response-control revokedCertStatusResponseControl -
+ssl-c3d sslC3d -
+ssl-forward-proxy-verified-handshake sslForwardProxyVerifiedHandshake -
+unknown-cert-status-response-control unknownCertStatusResponseControl -

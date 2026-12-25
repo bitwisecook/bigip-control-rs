@@ -1,0 +1,15 @@
+{
+  "name": "shop",
+  "partition": "Store",
+  "resources": [
+    {
+      "kind": "tm:ltm:virtual",
+      "properties": { "name": "https", "destination": "192.0.2.1:443", "pool": "web" }
+    },
+    { "kind": "tm:ltm:unknown", "properties": { "name": "web" } },
+    {
+      "kind": "tm:ltm:pool",
+      "properties": { "name": "web", "members": [{ "name": "192.0.2.9:80" }] }
+    }
+  ]
+}

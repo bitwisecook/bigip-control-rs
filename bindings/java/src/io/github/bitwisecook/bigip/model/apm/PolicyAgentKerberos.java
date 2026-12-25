@@ -102,8 +102,8 @@ public final class PolicyAgentKerberos extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> requestBasedAuth() {
-        return readText("request-based-auth");
+    public Optional<Boolean> requestBasedAuth() {
+        return readFlag("request-based-auth");
     }
 
     /**
@@ -135,8 +135,8 @@ public final class PolicyAgentKerberos extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> extractGroupSids() {
-        return readText("extract-group-sids");
+    public Optional<Boolean> extractGroupSids() {
+        return readFlag("extract-group-sids");
     }
 
     /**

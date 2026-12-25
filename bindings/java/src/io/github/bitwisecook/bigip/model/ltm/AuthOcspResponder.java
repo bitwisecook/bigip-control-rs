@@ -264,12 +264,23 @@ public final class AuthOcspResponder extends TypedObject implements Named<AuthOc
     /**
      * sign-other.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signOther() {
-        return readText("sign-other");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> signOther() {
+        return signOtherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #signOther}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> signOtherLink() {
+        return readLink("sign-other", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -330,12 +341,23 @@ public final class AuthOcspResponder extends TypedObject implements Named<AuthOc
     /**
      * va-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vaFile() {
-        return readText("va-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> vaFile() {
+        return vaFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #vaFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> vaFileLink() {
+        return readLink("va-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -374,12 +396,23 @@ public final class AuthOcspResponder extends TypedObject implements Named<AuthOc
     /**
      * verify-other.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> verifyOther() {
-        return readText("verify-other");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> verifyOther() {
+        return verifyOtherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #verifyOther}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> verifyOtherLink() {
+        return readLink("verify-other", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**

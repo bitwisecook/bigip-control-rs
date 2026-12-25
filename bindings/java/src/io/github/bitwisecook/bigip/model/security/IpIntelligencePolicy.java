@@ -168,6 +168,8 @@ public final class IpIntelligencePolicy extends TypedObject implements Named<IpI
         NO("no"),
         /** <code>yes</code>. */
         YES("yes"),
+        /** <code>limited</code>. */
+        LIMITED("limited"),
         ;
 
         private final String text;

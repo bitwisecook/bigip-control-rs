@@ -4,10 +4,11 @@
 //! The links by the catalogue name of a field, for the bindings of the other
 //! languages, which find the field out when they run.
 
-use bigip_adaptor::{codec::rest::is_subcollection, field::NOT_PROVIDED};
+use bigip_adaptor::{codec::rest::is_subcollection, field::NOT_PROVIDED, variable};
 use bigip_call::{Class, Error, Problem};
 use bigip_object::{
-    FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Reason, Value, View,
+    FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Reason, Value,
+    ValueRange, VariableValue, View,
 };
 
 use super::link::{self, Any, Links, User, broken, name_of};
@@ -180,6 +181,40 @@ pub fn find<'v>(view: &'v View, key: &ObjectRef) -> Result<Option<Object<'v>>, E
     ))
 }
 
+/// The object with a full path and one of some kinds, such as the target of a
+/// link in a document. `ltm/monitor/*` is each kind of monitor, and an empty
+/// list is each kind.
+///
+/// # Errors
+/// `bigip.view.not-loaded` if the load did not read a kind that the object can
+/// have, or `bigip.view.not-found` if the source does not have the object.
+pub fn named<'v>(view: &'v View, kinds: &[&str], path: &str) -> Result<Object<'v>, Error> {
+    let is_wanted = |kind: &str| {
+        let mut own = kinds.iter();
+        kinds.is_empty()
+            || own.any(|one| match one.strip_suffix('*') {
+                Some(family) => kind.starts_with(family),
+                None => kind == *one,
+            })
+    };
+    let mut objects = view.objects();
+    let found =
+        objects.find(|object| object.name() == Some(path) && is_wanted(&object.kind().path()));
+    if let Some(object) = found {
+        return Ok(object);
+    }
+    let (open, single): (Vec<&str>, Vec<&str>) = kinds.iter().partition(|one| one.ends_with('*'));
+    for kind in &single {
+        find(view, &ObjectRef::new(*kind, path))?;
+    }
+    let one = kinds.first().copied().unwrap_or("object");
+    if single.is_empty() || !open.is_empty() {
+        return Err(not_loaded(one, path, "the load did not read it"));
+    }
+    let text = format!("{} {path}: the source does not have it", kinds.join(" or "));
+    Err(Problem::new(Class::NotFound, "bigip.view.not-found", text).into())
+}
+
 /// Whether a key belongs to a certificate.
 ///
 /// # Errors
@@ -188,6 +223,30 @@ pub fn find<'v>(view: &'v View, key: &ObjectRef) -> Result<Option<Object<'v>>, E
 pub fn is_pair(certificate: Object<'_>, key: Object<'_>) -> Result<bool, Error> {
     let certificate = read(certificate)?;
     Ok(bigip_adaptor::tls::is_pair(certificate, read(key)?)?)
+}
+
+/// The value of a database variable in its own type.
+///
+/// # Errors
+/// The source does not give the value or its range, or the value is a secret.
+pub fn typed_value(variable: Object<'_>) -> Result<VariableValue, Error> {
+    Ok(variable::value(read(variable)?)?)
+}
+
+/// The default of a database variable in its own type.
+///
+/// # Errors
+/// As for [`typed_value`].
+pub fn typed_default(variable: Object<'_>) -> Result<VariableValue, Error> {
+    Ok(variable::default_value(read(variable)?)?)
+}
+
+/// The values that the device permits for a database variable, also for a secret.
+///
+/// # Errors
+/// The source does not give the range.
+pub fn permits(variable: Object<'_>) -> Result<ValueRange, Error> {
+    Ok(variable::range(read(variable)?)?)
 }
 
 pub(super) fn read(object: Object<'_>) -> Result<&Observation, Error> {

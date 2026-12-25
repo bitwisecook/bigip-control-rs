@@ -22,6 +22,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -677,7 +678,7 @@ class Listener(Object):
     def vlans_enabled(self) -> bool | None:
         """vlans-enabled."""
     @property
-    def profiles(self) -> str | None:
+    def profiles(self) -> Mapping[str, ListenerProfile]:
         """profiles."""
     @property
     def rules(self) -> Links[_ltm.Rule]:
@@ -4715,7 +4716,7 @@ class ProberPool(Object):
     def load_balancing_mode(self) -> ProberPoolLoadBalancingMode | None:
         """load-balancing-mode. Default: ``global-availability``."""
     @property
-    def members(self) -> str | None:
+    def members(self) -> Mapping[str, ProberPoolMember]:
         """members."""
 
 class ProberPoolMemberLinks(ObjectLinks):
@@ -5156,6 +5157,18 @@ class ServerVirtualServer(Object):
     @property
     def translation_port(self) -> int | None:
         """translation-port. Default: ``0``."""
+    @property
+    def from_(self) -> tuple[str, ...] | None:
+        """from."""
+    @property
+    def min(self) -> int | None:
+        """min."""
+    @property
+    def of(self) -> tuple[str, ...] | None:
+        """of."""
+    @property
+    def require(self) -> int | None:
+        """require."""
 
 class TopologyLinks(ObjectLinks):
     """The state of each link of a ``gtm/topology``."""

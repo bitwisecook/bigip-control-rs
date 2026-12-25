@@ -6,7 +6,8 @@
 
 from typing import Any, Literal, NotRequired, TypedDict
 
-from bigip_control import FieldState, Key, Observation
+from bigip_control import FieldState, Key, Observation, View
+from bigip_control.errors import BigipError
 
 def __getattr__(name: str) -> Any: ...
 
@@ -37,6 +38,8 @@ class Node:
     def parts(self, kind: str) -> list[tuple[str, Node]]: ...
     def users(self) -> tuple[list[tuple[Node, str]], bool]: ...
     def is_pair(self, key: Node) -> bool: ...
+    def variable(self, default: bool) -> tuple[str, bool | int | str | None]: ...
+    def permits(self) -> tuple[str, list[str], int | None, int | None, str]: ...
 
 Shape = Literal[
     "text", "integer", "integer-or-word", "flag", "switch", "words", "time", "address", "endpoint",
@@ -63,4 +66,25 @@ def interface_class(kind: str) -> tuple[str, str] | None: ...
 def interface_module(
     module: str,
 ) -> list[tuple[str, str, str, str, str | None, list[InterfaceField]]]: ...
+class DocumentMember(TypedDict):
+    name: str
+    id: str
+    doc: str
+    word_class: NotRequired[str]
+    words: NotRequired[list[tuple[str, str]]]
+
+class DocumentClass(TypedDict):
+    name: str
+    id: str
+    doc: str
+    above: str | None
+    others: Literal["objects", "entries"] | None
+    native: list[Literal["object", "native_objects", "view"]]
+    members: list[DocumentMember]
+
+def document_module(engine: str) -> list[DocumentClass]: ...
+def document_natives(
+    engine: str, document: str
+) -> tuple[View, dict[str, list[Key[Any] | BigipError]]]: ...
+def view_named(view: View, kinds: list[str], path: str) -> Any: ...
 def member_name(pool: Key[Any], name: str) -> str: ...

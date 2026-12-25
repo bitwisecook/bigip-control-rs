@@ -1355,11 +1355,9 @@ impl<'v> Listener<'v> {
     }
 
     /// profiles.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn profiles(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("profiles")
+    #[must_use]
+    pub fn profiles(&self) -> BTreeMap<&'v str, ListenerProfile<'v>> {
+        self.0.parts()
     }
 
     /// rules.
@@ -9982,11 +9980,9 @@ impl<'v> ProberPool<'v> {
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, ProberPoolMember<'v>> {
+        self.0.parts()
     }
 }
 
@@ -10906,6 +10902,38 @@ impl<'v> ServerVirtualServer<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn translation_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("translation-port")
+    }
+
+    /// from.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn from(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("from")
+    }
+
+    /// min.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn min(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("min")
+    }
+
+    /// of.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn of(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("of")
+    }
+
+    /// require.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn require(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("require")
     }
 }
 

@@ -649,11 +649,9 @@ impl<'v> Policy<'v> {
     }
 
     /// nodes.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn nodes(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("nodes")
+    #[must_use]
+    pub fn nodes(&self) -> BTreeMap<&'v str, PolicyNodes<'v>> {
+        self.0.parts()
     }
 }
 
@@ -666,19 +664,15 @@ read_kind! {
 
 impl<'v> PolicyNodes<'v> {
     /// invalidations.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn invalidations(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("invalidations")
+    #[must_use]
+    pub fn invalidations(&self) -> BTreeMap<&'v str, PolicyNodesInvalidations<'v>> {
+        self.0.parts()
     }
 
     /// matching.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn matching(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("matching")
+    #[must_use]
+    pub fn matching(&self) -> BTreeMap<&'v str, PolicyNodesMatching<'v>> {
+        self.0.parts()
     }
 
     /// proxy.
@@ -698,19 +692,15 @@ impl<'v> PolicyNodes<'v> {
     }
 
     /// substitutions.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn substitutions(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("substitutions")
+    #[must_use]
+    pub fn substitutions(&self) -> BTreeMap<&'v str, PolicyNodesSubstitutions<'v>> {
+        self.0.parts()
     }
 
     /// variation.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn variation(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("variation")
+    #[must_use]
+    pub fn variation(&self) -> BTreeMap<&'v str, PolicyNodesVariation<'v>> {
+        self.0.parts()
     }
 
     /// always-proxy.
@@ -1848,11 +1838,9 @@ impl<'v> PolicyNodesInvalidations<'v> {
     }
 
     /// cache-content.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn cache_content(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cache-content")
+    #[must_use]
+    pub fn cache_content(&self) -> BTreeMap<&'v str, PolicyNodesInvalidationsCacheContent<'v>> {
+        self.0.parts()
     }
 
     /// request.

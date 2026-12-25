@@ -30,7 +30,7 @@
         state {state words 1 {} {configured provisioned deployed} 1 {}}
         sym_unit_key {sym-unit-key secret 1 {} {} 0 {}}
         traffic_profile {traffic-profile link 1 vcmp/traffic-profile {} 0 {}}
-        virtual_disk {virtual-disk text 1 {} {} 0 {}}
+        virtual_disk {virtual-disk link 1 vcmp/virtual-disk {} 0 {}}
         vlans {vlans links 1 net/vlan {} 0 {}}
     }}
     HealthHaStatus {refer {

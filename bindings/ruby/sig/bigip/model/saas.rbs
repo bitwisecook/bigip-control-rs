@@ -78,7 +78,8 @@ module BigIP
         def encryption_key: () -> String?
 
         # gui-advanced.
-        def gui_advanced: () -> String?
+        def gui_advanced: () -> bool?
+        def gui_advanced?: () -> bool
 
         # hostname.
         def hostname: () -> String?
@@ -277,7 +278,8 @@ module BigIP
         def description: () -> String?
 
         # gui-advanced.
-        def gui_advanced: () -> String?
+        def gui_advanced: () -> bool?
+        def gui_advanced?: () -> bool
 
         # irules.
         def irules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
@@ -636,6 +638,9 @@ module BigIP
         # endpoint.
         def endpoint: () -> String?
 
+        # flow-label.
+        def flow_label: () -> (:account_creation | :add_to_cart | :checkout | :flight_search | :gift_card_validation | :login | :login_mfa | :logout | :money_transfer | :order_submit | :password_reset | :payment_billing | :product_search | :profile_update | :profile_view | :room_search | :token_refresh | :undefined | String)?
+
         # get.
         def get: () -> bool?
         def get?: () -> bool
@@ -649,6 +654,10 @@ module BigIP
         # post.
         def post: () -> bool?
         def post?: () -> bool
+
+        # put.
+        def put: () -> bool?
+        def put?: () -> bool
       end
 
       # The state of each link of a <tt>saas/bd/profile/mobile-protected-endpoints</tt>.
@@ -678,6 +687,9 @@ module BigIP
 
         # endpoint.
         def endpoint: () -> String?
+
+        # flow-label.
+        def flow_label: () -> (:account_creation | :add_to_cart | :checkout | :flight_search | :gift_card_validation | :login | :login_mfa | :logout | :money_transfer | :order_submit | :password_reset | :payment_billing | :product_search | :profile_update | :profile_view | :room_search | :token_refresh | :undefined | String)?
 
         # get-document.
         def get_document: () -> bool?
@@ -780,7 +792,8 @@ module BigIP
         def description: () -> String?
 
         # gui-advanced.
-        def gui_advanced: () -> String?
+        def gui_advanced: () -> bool?
+        def gui_advanced?: () -> bool
 
         # irules.
         def irules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]

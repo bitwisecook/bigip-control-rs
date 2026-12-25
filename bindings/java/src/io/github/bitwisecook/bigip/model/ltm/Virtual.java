@@ -15,10 +15,12 @@ import io.github.bitwisecook.bigip.model.LinkOrWord;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -112,8 +114,8 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipProtocol() {
-        return readText("ip-protocol");
+    public Optional<ValueOrText<IpProtocol>> ipProtocol() {
+        return readOpenWord("ip-protocol", IpProtocol.values());
     }
 
     /**
@@ -476,8 +478,8 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rateLimit() {
-        return readText("rate-limit");
+    public Optional<NumberOrWord> rateLimit() {
+        return readNumberOrWord("rate-limit");
     }
 
     /**
@@ -772,8 +774,8 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mobileAppTunnel() {
-        return readText("mobile-app-tunnel");
+    public Optional<Boolean> mobileAppTunnel() {
+        return readFlag("mobile-app-tunnel");
     }
 
     /**
@@ -1037,25 +1039,25 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
     }
 
     /**
-     * creation-time. The device sets it.
+     * creation-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> creationTime() {
-        return readText("creation-time");
+    public Optional<Instant> creationTime() {
+        return readTime("creation-time");
     }
 
     /**
-     * last-modified-time. The device sets it.
+     * last-modified-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastModifiedTime() {
-        return readText("last-modified-time");
+    public Optional<Instant> lastModifiedTime() {
+        return readTime("last-modified-time");
     }
 
     /** The words of <code>auto-lasthop</code>. */
@@ -1072,6 +1074,26 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
         private final String text;
 
         AutoLasthop(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ip-protocol</code>. */
+    public enum IpProtocol implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        ;
+
+        private final String text;
+
+        IpProtocol(String text) {
             this.text = text;
         }
 

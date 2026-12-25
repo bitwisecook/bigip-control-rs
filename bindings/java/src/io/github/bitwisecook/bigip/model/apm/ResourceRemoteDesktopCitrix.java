@@ -84,8 +84,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoLaunch() {
-        return readText("auto-launch");
+    public Optional<Boolean> autoLaunch() {
+        return readFlag("auto-launch");
     }
 
     /**
@@ -106,8 +106,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> brokerAuth() {
-        return readText("broker-auth");
+    public Optional<ValueOrText<BrokerAuth>> brokerAuth() {
+        return readOpenWord("broker-auth", BrokerAuth.values());
     }
 
     /**
@@ -318,6 +318,30 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      */
     public Optional<ValueOrText<UsernameSource>> usernameSource() {
         return readOpenWord("username-source", UsernameSource.values());
+    }
+
+    /** The words of <code>broker-auth</code>. */
+    public enum BrokerAuth implements Word {
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>anonymous</code>. */
+        ANONYMOUS("anonymous"),
+        /** <code>kerberos</code>. */
+        KERBEROS("kerberos"),
+        /** <code>smartcard</code>. */
+        SMARTCARD("smartcard"),
+        ;
+
+        private final String text;
+
+        BrokerAuth(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>domain-source</code>. */

@@ -17,26 +17,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-connections-age evicted-connections total-bytes-in total-bytes-out} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {context-type eviction-reason client-ip policy-name context-name} 1 {}}
     }}
     AfmSweeperScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -57,29 +57,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {rejected-requests total-attacks total-violations} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {anomaly-type application policy virtual} 1 {}}
     }}
     ApplicationSecurityAnomaliesScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -90,45 +90,45 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {rejected-requests total-attacks total-violations} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {anomaly-type application policy virtual} 1 {}}
     }}
     ApplicationSecurityNetworkReport {read {
         device {device text 1 {} {} 0 {}}
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {events throughput tps} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {application virtual request-type policy} 1 {}}
     }}
     ApplicationSecurityNetworkScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -139,29 +139,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {requests occurrences} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code} 1 {}}
     }}
     ApplicationSecurityScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -172,29 +172,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {backlog-messages http-requests transactions-bypass} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {slot memory} 1 {}}
     }}
     AsmBypassScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -205,29 +205,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {bd-cpu-utilization tmm-cpu-utilization} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {virtual slot} 1 {}}
     }}
     AsmCpuScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -238,13 +238,13 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {enforced-entities-count not-enforced-entities-count} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
@@ -254,13 +254,13 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {accepted-suggestions-count ignored-suggestions-count pending-high-score-suggestions-count pending-low-score-suggestions-count} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
@@ -270,13 +270,13 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {bd-memory-utilization tmm-memory-util bd-swap-size total-swap-size} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
@@ -284,15 +284,15 @@
     AsmMemoryScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -303,37 +303,35 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} policy-changes-count 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {policy user} 1 {}}
     }}
     AsmViolationReport {read {
         device {device text 1 {} {} 0 {}}
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {occurrences requests} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {application attack-type microservice policy protocol request-type severity violation violation-rating virtual virus} 1 {}}
     }}
     AsmViolationScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -344,57 +342,71 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} occurrences 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {bot-category bot-classification implied-mitigation-action micro-service-type mobile-app-emulation-mode mobile-app-jailbroken mobile-app-version mobile-is-human-behavior profile virtual micro-service-name mobile-app-name} 1 {}}
     }}
-    CpuPerVipReport {refer {
+    CpuPerVipReport {read {
+        email_addresses {email-addresses texts 1 {} {} 0 {}}
+        file {file text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
+        limit {limit text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-1min avg-5min avg-5sec} 0 {}}
+        range {range text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {slot virtual} 1 {}}
     }}
     CpuReport {read {
         device {device text 1 {} {} 0 {}}
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {cpu-usage io stolen} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {slot cpu} 1 {}}
     }}
     CpuScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
-    DeviceTrafficReport {refer {
+    DeviceTrafficReport {read {
+        email_addresses {email-addresses texts 1 {} {} 0 {}}
+        file {file text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
+        limit {limit text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-client-concurrent-connections avg-server-concurrent-connections client-bits-in client-bits-out client-connections client-packets-in client-packets-out max-client-concurrent-connections max-server-concurrent-connections requests server-bits-in server-bits-out server-connections server-packets-in server-packets-out} 0 {}}
+        range {range text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {cpu-num slot-id} 1 {}}
     }}
     DeviceTrafficScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -405,13 +417,13 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {total-ios read-operations read-merged write-operations write-merged read-bytes write-bytes max-read-latency average-read-latency} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
@@ -419,15 +431,15 @@
     DiskInfoScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -441,9 +453,9 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {hit-ratio rpz-rewrite} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
@@ -473,13 +485,13 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {average-a-reqs average-aaaa-reqs average-any-reqs average-cname-reqs average-dns64fails average-dns64reqs average-dns64trans average-drops average-fast-dns-allowed average-fast-dns-drops average-fast-dns-queries average-fast-dns-resp-ne average-fast-dns-resp-nx average-fast-dns-resp-rf average-fast-dns-resp-tc average-fast-dns-responses average-hdr-aa average-hdr-ad average-hdr-ra average-hdr-tc average-hints average-hit-ratio average-hw-inspected average-improperly-formatted average-invalid-authority average-malformed average-mx-reqs average-naptr-reqs average-ns-reqs average-other-reqs average-ptr-reqs average-queries average-r-noerror average-r-nxdomain average-r-refused average-r-servfail average-rejects average-responses average-soa-reqs average-srv-reqs average-success-queries average-todns average-txt-reqs} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {name vs-name} 1 {}}
     }}
     DnsProtocolReport {read {
         device {device text 1 {} {} 0 {}}
@@ -499,13 +511,21 @@
     }}
     DnsProtocolScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
     }}
-    DnsRpzReport {refer {
+    DnsRpzReport {read {
+        email_addresses {email-addresses texts 1 {} {} 0 {}}
+        file {file text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
+        limit {limit text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {queries rpz-queries} 0 {}}
+        range {range text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     DnsReport {read {
         device {device text 1 {} {} 0 {}}
@@ -515,26 +535,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {attacks-count packets packets-per-second} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {activity-type application attack-id client-ip country country-code dns-transaction-outcome dos-profile mitigation query-type suspected-ip trigger vector virtual domain-name} 1 {}}
     }}
     DnsScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -548,26 +568,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {allowed-requests allowed-requests-per-second attacks-count dropped-requests dropped-requests-per-second total-requests total-requests-per-second} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {action activity-type application attack-id category client-ip country country-code dest-country dest-country-code dos-profile mitigation server-ip suspected-ip trigger vector virtual vlan vlan-group} 1 {}}
     }}
     DosL3ScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -578,70 +598,78 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {activity-type application attack-id behavioral-signature browser client-ip client-subnet country country-code device-id dos-profile http-method http-transaction-outcome mitigation os pool-member response-code suspected-ip trigger url user-agent vector virtual} 1 {}}
     }}
     DosVisAttacksReport {read {
         device {device text 1 {} {} 0 {}}
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {event-start event-end total-blocked concurrent-ips severity} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {attack-id event-idx protocol virtual dos-profile trigger vector mitigation} 1 {}}
     }}
     DosVisCommonReport {read {
         device {device text 1 {} {} 0 {}}
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {attacks-count average-tps dns-hits-count http-transactions network-allowed-requests network-allowed-requests-per-second network-dropped-requests network-dropped-requests-per-second network-total-requests network-total-requests-per-second packets-per-second sip-hits-count sip-requests-per-sec} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {activity-type application attack-id client-ip country country-code dos-profile mitigation protocol suspected-ip trigger vector virtual} 1 {}}
     }}
     DosVisVipsReport {read {
         device {device text 1 {} {} 0 {}}
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-abandoned-conns avg-client-in-pps avg-client-in-throughput avg-client-out-pps avg-client-out-throughput avg-client-side-concurrent-conns avg-expired-conns avg-failed-conns avg-new-client-conns avg-new-server-conns avg-server-in-pps avg-server-in-throughput avg-server-latency avg-server-latency-health avg-server-out-pps avg-server-out-throughput avg-server-side-concurrent-conns avg-throughput-health concurrent-attacking-ips concurrent-blocked-ips concurrent-conns-health concurrent-ips max-concurrent-attacks max-concurrent-attacks-overtime max-concurrent-client-conns max-concurrent-server-conns special-concurrent-ips-for-all-vips total-abandoned-conns total-client-in-bytes total-client-out-bytes total-expired-conns total-failed-conns total-health total-new-client-conns total-new-server-conns total-server-in-bytes total-server-out-bytes} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
-    FwNatReport {refer {
+    FwNatReport {read {
+        email_addresses {email-addresses texts 1 {} {} 0 {}}
+        file {file text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
+        limit {limit text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-source-translation-requests avg-source-translation-request-failures avg-destination-translation-requests avg-destination-translation-request-failures avg-active-translations avg-backup-pool-translations avg-log-attempts avg-log-failures avg-active-port-blocks avg-port-block-allocations avg-port-block-deallocations avg-zombie-port-blocks-created avg-zombie-port-blocks-deleted avg-active-clients-reached-limit avg-clients-reached-limit avg-pcp-request avg-pcp-response avg-pcp-error} 0 {}}
+        range {range text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     FwNatScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -675,9 +703,9 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {alternate cname-resolutions dropped fallback preferred requests resolutions return-from-dns return-to-dns} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
@@ -704,29 +732,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {activity-type application attack-id behavioral-signature browser client-ip client-subnet country country-code device-id dos-profile http-method http-transaction-outcome mitigation os pool-member response-code suspected-ip trigger url user-agent vector virtual} 1 {}}
     }}
     HttpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -740,26 +768,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {count-class request-count} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {actions context-type hit-type policy protocol source-ip vlan class-name context-name} 1 {}}
     }}
     IpIntelligenceScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -773,9 +801,9 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {transmitted-pkts received-pkts dropped-pkts err-invalid-len err-memory err-retransmitted err-protocol err-options err-checksum received-frags received_dropped_frags transmitted-frags transmitted-dropped-frags reassembled-frags reassembled-dropped-frags} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
@@ -784,15 +812,15 @@
     IpLayerScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -806,9 +834,9 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {active-translations translation-request translation-failure translation-from-backup active-pb pb-allocations pb-freed zombie-block-created zombie-block-deleted active-pb-clients-reached-limit pb-client-reached-limit pcp-requests pcp-responses pcp-errors log-attempts log-failures} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
@@ -817,34 +845,42 @@
     LsnPoolScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
-    MemoryPerProcessReport {refer {
+    MemoryPerProcessReport {read {
+        email_addresses {email-addresses texts 1 {} {} 0 {}}
+        file {file text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
+        limit {limit text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {rss vsz} 0 {}}
+        range {range text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {pid slot proc-name} 1 {}}
     }}
     MemoryReport {read {
         device {device text 1 {} {} 0 {}}
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
         measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
@@ -852,15 +888,15 @@
     MemoryScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -874,26 +910,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {acl-matches errors} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {l3l4-errors-error-reason l3l4-errors-network-protocol l3l4-errors-action l3l4-errors-source-ip l3l4-errors-destination-ip l3l4-errors-vlan acl-enforced-application acl-enforced-destination-ip acl-enforced-destination-port acl-enforced-policy acl-enforced-rule acl-enforced-rule-action acl-enforced-rule-context acl-enforced-rule-context-type acl-enforced-self-ip acl-enforced-server-ip acl-enforced-source-ip acl-enforced-source-port acl-enforced-translation-pool acl-enforced-translation-type acl-enforced-vlan acl-mgmt-application acl-mgmt-destination-ip acl-mgmt-destination-port acl-mgmt-rule acl-mgmt-rule-action acl-mgmt-rule-context acl-mgmt-source-ip acl-mgmt-source-port acl-staged-application acl-staged-destination-ip acl-staged-destination-port acl-staged-policy acl-staged-rule acl-staged-rule-action acl-staged-rule-context acl-staged-rule-context-type acl-staged-self-ip acl-staged-server-ip acl-staged-source-ip acl-staged-source-port acl-staged-translation-pool acl-staged-translation-type acl-staged-vlan} 1 {}}
     }}
     NetworkScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -914,26 +950,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {hitcount total-bytes-in total-bytes-out total-flows-opened total-flows-closed total-subscribers-login total-subscribers-logout avg-distinct-apps avg-distinct-categories} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {application category url-category policy service action tower subscribers ip-list device-os called-station calling-station subscriber-type subscriber-name device-name user-name} 1 {}}
     }}
     PemScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -947,26 +983,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {max-server-concurrent-connections server-bits-in server-bits-out server-concurrent-connections server-connections server-packets-in server-packets-out} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {pool-address pool-name} 1 {}}
     }}
     PoolTrafficScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -999,32 +1035,40 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} cpu-usage 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {blade-num process-id process-name} 1 {}}
     }}
     ProcCpuScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
-    ProtocolInspectionReport {refer {
+    ProtocolInspectionReport {read {
+        email_addresses {email-addresses texts 1 {} {} 0 {}}
+        file {file text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
+        limit {limit text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {dest-ip-count last-updated occurrences source-ip-count virtual-count} 0 {}}
+        range {range text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {accuracy action attack-type dest-ip dest-port inspection-id perfimpact profile protocol reference risk service source-country src-ip subscriber support-id virtual vlan inspection-name} 1 {}}
     }}
     ProtocolSecurityHttpReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1034,26 +1078,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {occurrences requests} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {action application client-ip url violation virtual} 1 {}}
     }}
     ProtocolSecurityHttpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1064,29 +1108,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {requests occurrences} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {application virtual-server ip violation request-type protocol-type} 1 {}}
     }}
     ProtocolSecurityScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1097,16 +1141,16 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {activity-type application attack-id behavioral-signature browser client-ip client-subnet country country-code device-id dos-profile http-method http-transaction-outcome mitigation os pool-member response-code suspected-ip trigger url user-agent vector virtual} 1 {}}
     }}
     SipDosReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1116,26 +1160,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {attacks-count requests-count requests-per-sec} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {activity-type application attack-id callee caller client-ip country country-code dos-profile mitigation sip-method sip-transaction-outcome suspected-ip trigger vector virtual vlan} 1 {}}
     }}
     SipDosScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1149,36 +1193,44 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {attacks-count requests-count requests-per-sec} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {activity-type application attack-id callee caller client-ip country country-code dos-profile mitigation sip-method sip-transaction-outcome suspected-ip trigger vector virtual vlan} 1 {}}
     }}
     SipScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
-    SslOrchestratorServiceVirtualReport {refer {
+    SslOrchestratorServiceVirtualReport {read {
+        email_addresses {email-addresses texts 1 {} {} 0 {}}
+        file {file text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
+        limit {limit text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-server-side-concurrent-conns max-server-side-concurrent-conns server-side-bits-in server-side-bits-out server-side-conns} 0 {}}
+        range {range text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     SslOrchestratorServiceVirtualScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -1192,26 +1244,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {client-bytes-in client-bytes-in-per-sec client-bytes-out client-bytes-per-sec duration hits-count hits-count-per-sec server-bytes-in server-bytes-in-per-sec server-bytes-out server-bytes-out-per-sec} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {application application-family client-cipher-version decryption-status dest-country ip-reputation policy-action server-cipher-version service-path site-ip traffic-type url-category virtual client-cipher-name server-cipher-name} 1 {}}
     }}
     SslOrchestratorScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1222,29 +1274,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} blocked-count 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {ssl_bypass client_ip url category url_filter filter_policy security-category username host-name} 1 {}}
     }}
     SwgBlockedScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1255,29 +1307,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} request-count 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {action ssl_bypass client_ip url category url_filter filter_policy username host-name} 1 {}}
     }}
     SwgScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1288,13 +1340,13 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-concurrent-connections avg-cpu avg-memory avg-throughput concurrent-connections-health cpu-health max-concurrent-connections max-cpu max-memory max-throughput memory-health throughput-health} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
@@ -1307,26 +1359,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-connection-goodput-received avg-connection-goodput-sent connections-closed connections-length-mean connections-opened delaystate-3whs delaystate-app delaystate-closing delaystate-cwnd delaystate-nagle delaystate-ratepace delaystate-retx delaystate-rwnd delaystate-sndbuf delaystate-waitforack goodput-received goodput-sent max-connection-goodput-received max-connection-goodput-sent min-connection-goodput-received min-connection-goodput-sent packet-loss-rate packets-lost packets-received packets-sent rtt-avg rtt-max rtt-min rttvar-mean} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {application city-postcode continent-code country-region nexthop remote-address request-side subnet user-key virtual} 1 {}}
     }}
     TcpAnalyticsScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1337,29 +1389,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-abandoned-connections total-rst-packets total-malformed-segments total-oo-segs total-rx-cookie total-rxbadcookies total-hw-cookies total-syncacheover total-txrexmits total-sndpack} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {virtual tcp} 1 {}}
     }}
     TcpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1373,9 +1425,9 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {a-queries aaaa-queries any-queries axfr-queries cname-queries ixfr-queries mx-queries ns-queries other-queries queries responses soa-queries srv-queries tsig-bad-key tsig-bad-sig tsig-bad-time tsig-missing tsig-not-required tsig-verified txt-queries} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
@@ -1386,29 +1438,29 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {average-throughput average-throughput-in average-throughput-out flows total-bytes total-bytes-in total-bytes-out} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {application application-category destination-country destination-ip destination-port profiles risk source-country source-ip url-category virtual action-name user-name} 1 {}}
     }}
     TrafficClassificationScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1422,26 +1474,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-received-datagrams total-malformed-datagrams total-icmp-unreachable total-bad-sum-datagrams total-no-sum-datagrams total-transmitted-datagrams} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {virtual udp} 1 {}}
     }}
     UdpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1459,26 +1511,26 @@
         drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures text 1 {} {} 0 {}}
+        measures {measures texts 1 {} {network-bytes-in network-bytes-out network-average-in-throughput network-average-out-throughput average-guest-cpu-usage diskio-bytes-read diskio-bytes-written diskio-requests-read diskio-requests-written average-process-cpu-usage traffic-client-new-connections traffic-client-avg-connections traffic-client-packets-in traffic-client-packets-out traffic-client-bytes-in traffic-client-bytes-out traffic-server-new-connections traffic-server-avg-connections traffic-server-packets-in traffic-server-packets-out traffic-server-bytes-in traffic-server-bytes-out total-assisted-connections current-assisted-connections hardware-syncookies-generated hardware-syncookies-detected hw-accel-client-packets-in hw-accel-client-packets-out hw-accel-client-bytes-in hw-accel-client-bytes-out hw-accel-client-max-connections hw-accel-client-new-connections hw-accel-client-current-connections hw-accel-server-packets-in hw-accel-server-packets-out hw-accel-server-bytes-in hw-accel-server-bytes-out hw-accel-server-max-connections hw-accel-server-new-connections hw-accel-server-current-connections tmm-total-ram tmm-used-ram tmm-free-ram other-total-ram other-used-ram other-free-ram system-total-ram system-used-ram system-free-ram swap-total-ram swap-used-ram swap-free-ram} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by text 1 {} {} 0 {}}
+        view_by {view-by words 1 {} {guest slot interface process-name} 1 {}}
     }}
     VcmpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1489,13 +1541,13 @@
         device_group {device-group text 1 {} {} 0 {}}
         device_list {device-list text 1 {} {} 0 {}}
         displayed_measure {displayed-measure text 1 {} {} 0 {}}
-        drilldown {drilldown texts 1 {} {} 0 {}}
+        drilldown {drilldown text 1 {} {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        format {format text 1 {} {} 0 {}}
+        format {format words 1 {} {csv-aggregated csv-time-series pdf} 1 {}}
         limit {limit integer 1 {} {} 0 {}}
-        measures {measures texts 1 {} {} 0 {}}
-        order_by {order-by texts 1 {} {} 0 {}}
+        measures {measures texts 1 {} {total-client-packets-in total-client-packets-out total-server-packets-in total-server-packets-out total-client-bits-in total-client-bits-out total-server-bits-in total-server-bits-out total-client-conns avg-client-concurrent-conns max-client-concurrent-conns total-server-conns avg-server-concurrent-conns max-server-concurrent-conns total-syncookies total-syncookies-accepts total-syncookies-rejects total-hw-syncookies total-hw-syncookies-accepts} 0 {}}
+        order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
@@ -1503,15 +1555,15 @@
     VirtualScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}

@@ -57,7 +57,7 @@ module BigIP
         def location_specific?: () -> bool
 
         # padata. Default: <tt>none</tt>.
-        def padata: () -> String?
+        def padata: () -> (:none | :aes128_cts_hmac_sha1_96 | :aes256_cts_hmac_sha1_96 | :des_cbc_crc | :des_cbc_md4 | :des_cbc_md5 | :des_cbc_raw | :des_hmac_sha1 | :des3_cbc_env | :des3_cbc_raw | :des3_cbc_sha | :des3_cbc_sha1 | :dsa_sha1_cms | :md5_rsa_cms | :rc2_cbc_env | :rc4_hmac | :rc4_hmac_exp | String)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -72,10 +72,12 @@ module BigIP
         def timeout: () -> Integer?
 
         # use-pool. Default: <tt>enabled</tt>.
-        def use_pool: () -> String?
+        def use_pool: () -> bool?
+        def use_pool?: () -> bool
 
         # kdc-validation. Default: <tt>disabled</tt>.
-        def kdc_validation: () -> String?
+        def kdc_validation: () -> bool?
+        def kdc_validation?: () -> bool
 
         # keytab-file-obj.
         def keytab_file_obj: () -> String?
@@ -418,7 +420,7 @@ module BigIP
         def start_uri: () -> String?
 
         # success-match-type. Default: <tt>url</tt>.
-        def success_match_type: () -> (:url | :cookie | :exact_cookie | String)?
+        def success_match_type: () -> (:url | :cookie | :exact_cookie | :string | String)?
 
         # success-match-value.
         def success_match_value: () -> String?
@@ -453,7 +455,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # auth. Default: <tt>none</tt>.
-        def auth: () -> String?
+        def auth: () -> (:none | :basic | :bearer | :custom | String)?
 
         # method.
         def method_value: () -> String?
@@ -465,7 +467,7 @@ module BigIP
         def request_headers: () -> String?
 
         # response-action. Default: <tt>ignore</tt>.
-        def response_action: () -> String?
+        def response_action: () -> (:ignore | :parse | :save | String)?
 
         # response-headers.
         def response_headers: () -> String?
@@ -512,7 +514,7 @@ module BigIP
         def ssl_profile: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
 
         # target-vs.
-        def target_vs: () -> String?
+        def target_vs: () -> (::BigIP::Model::Ltm::Virtual)?
 
         # timeout. Default: <tt>5</tt>.
         def timeout: () -> Integer?
@@ -523,6 +525,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def dns_resolver: () -> ::BigIP::Model::Link[::BigIP::Model::Net::DnsResolver]
         def ssl_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
+        def target_vs: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # apm/aaa/kerberos.
@@ -558,7 +561,7 @@ module BigIP
         def spn: () -> String?
 
         # spn-format. Default: <tt>host-based-service</tt>.
-        def spn_format: () -> String?
+        def spn_format: () -> (:host_based_service | :krb5_nt_principal_name | String)?
       end
 
       # The state of each link of a <tt>apm/aaa/kerberos</tt>.
@@ -587,14 +590,14 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -617,8 +620,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -631,7 +634,9 @@ module BigIP
       # The state of each link of a <tt>apm/aaa/kerberos-keytab-file</tt>.
       class AaaKerberosKeytabFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -798,7 +803,7 @@ module BigIP
         def transport_security_mode: () -> (:cert | :open | :simple | String)?
 
         # accessgates.
-        def accessgates: () -> String?
+        def accessgates: () -> Hash[String, ::BigIP::Model::Apm::AaaOamAccessgate]
       end
 
       # The state of each link of a <tt>apm/aaa/oam</tt>.
@@ -847,7 +852,8 @@ module BigIP
         def `type`: () -> (:custom | :f5 | :facebook | :google | :ping | :azure_ad | :azure_ad_b2c | :ms_identity_platform2 | :okta | String)?
 
         # allow-self-signed-jwk-cert. Default: <tt>yes</tt>.
-        def allow_self_signed_jwk_cert: () -> String?
+        def allow_self_signed_jwk_cert: () -> bool?
+        def allow_self_signed_jwk_cert?: () -> bool
 
         # auto-jwt-config-name.
         def auto_jwt_config_name: () -> (::BigIP::Model::Apm::OauthJwtConfig)?
@@ -861,8 +867,8 @@ module BigIP
         # introspect. Default: <tt>undefined</tt>.
         def introspect: () -> String?
 
-        # last-discovery-time.
-        def last_discovery_time: () -> String?
+        # last-discovery-time. Unit: seconds since 1970. The device sets it.
+        def last_discovery_time: () -> Time?
 
         # manual-jwt-config-name.
         def manual_jwt_config_name: () -> (::BigIP::Model::Apm::OauthJwtConfig)?
@@ -922,7 +928,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type. Default: <tt>scope-data-request</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:scope_data_request | :token_revocation_request | String)?
 
         # uri.
         def uri: () -> String?
@@ -984,10 +990,10 @@ module BigIP
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
 
         # client-jwe-key.
-        def client_jwe_key: () -> String?
+        def client_jwe_key: () -> (::BigIP::Model::Apm::OauthJwkConfig)?
 
         # route-domain.
-        def route_domain: () -> String?
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
       end
 
       # The state of each link of a <tt>apm/aaa/oauth-server</tt>.
@@ -999,6 +1005,8 @@ module BigIP
         def provider_name: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::AaaOauthProvider]
         def resource_serverssl_profile_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
+        def client_jwe_key: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::OauthJwkConfig]
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
       end
 
       # apm/aaa/ocsp.
@@ -1137,12 +1145,13 @@ module BigIP
         def domain: () -> String?
 
         # transport.
-        def transport: () -> String?
+        def transport: () -> (::BigIP::Model::Apm::AaaHttpConnectorTransport)?
       end
 
       # The state of each link of a <tt>apm/aaa/okta-connector</tt>.
       class AaaOktaConnectorLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def transport: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::AaaHttpConnectorTransport]
       end
 
       # apm/aaa/ping-access-properties-file.
@@ -1164,14 +1173,14 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -1194,14 +1203,16 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>apm/aaa/ping-access-properties-file</tt>.
       class AaaPingAccessPropertiesFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # apm/aaa/radius.
@@ -1252,7 +1263,7 @@ module BigIP
         def pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # radius-charset. Default: <tt>cp1252</tt>.
-        def radius_charset: () -> String?
+        def radius_charset: () -> (:cp1252 | :utf8 | String)?
 
         # retries. Default: <tt>3</tt>.
         def retries: () -> Integer?
@@ -1394,10 +1405,10 @@ module BigIP
         def sp_certificate: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # sp-decryption-cert.
-        def sp_decryption_cert: () -> String?
+        def sp_decryption_cert: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # sp-decryption-key.
-        def sp_decryption_key: () -> String?
+        def sp_decryption_key: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # sp-host.
         def sp_host: () -> String?
@@ -1432,6 +1443,8 @@ module BigIP
         def metadata_signkey: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def sp_certificate: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def sp_decryption_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def sp_decryption_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
         def sp_signkey: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
         def default_attribute_consuming_service: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::SamlAttributeConsumingService]
       end
@@ -1544,7 +1557,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # secondary-idp-certificate.
-        def secondary_idp_certificate: () -> String?
+        def secondary_idp_certificate: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # serverssl-profile-name.
         def serverssl_profile_name: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
@@ -1554,7 +1567,7 @@ module BigIP
         def sign_artifact_resolution_rq?: () -> bool
 
         # signature-type. Default: <tt>rsa-sha1</tt>.
-        def signature_type: () -> String?
+        def signature_type: () -> (:rsa_sha1 | :rsa_sha384 | :rsa_sha512 | String)?
 
         # single-logout-binding. Default: <tt>http-post</tt>.
         def single_logout_binding: () -> String?
@@ -1589,6 +1602,7 @@ module BigIP
         def idp_certificate: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def metadata_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def secondary_idp_certificate: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def serverssl_profile_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
       end
 
@@ -1619,7 +1633,7 @@ module BigIP
         def source_ip: () -> ::BigIP::Address?
 
         # config-files.
-        def config_files: () -> String?
+        def config_files: () -> Hash[String, ::BigIP::Model::Apm::AaaSecuridConfigFile]
       end
 
       # The state of each link of a <tt>apm/aaa/securid</tt>.
@@ -1691,7 +1705,8 @@ module BigIP
         def service: () -> (:none | :arap | :connection | :firewall | :ppp | :shell | :slip | :system | :tty_daemon | String)?
 
         # use-pool. Default: <tt>enabled</tt>.
-        def use_pool: () -> String?
+        def use_pool: () -> bool?
+        def use_pool?: () -> bool
       end
 
       # The state of each link of a <tt>apm/aaa/tacacsplus</tt>.
@@ -1809,7 +1824,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # default-action. Default: <tt>block</tt>.
-        def default_action: () -> String?
+        def default_action: () -> (:block | :allow | String)?
 
         # description.
         def description: () -> String?
@@ -2031,10 +2046,10 @@ module BigIP
         def description: () -> String?
 
         # ephemeral-auth-auth-config.
-        def ephemeral_auth_auth_config: () -> String?
+        def ephemeral_auth_auth_config: () -> (::BigIP::Model::Apm::EphemeralAuthAuthConfig)?
 
         # ephemeral-auth-ssh-security-config.
-        def ephemeral_auth_ssh_security_config: () -> String?
+        def ephemeral_auth_ssh_security_config: () -> (::BigIP::Model::Apm::EphemeralAuthSshSecurityConfig)?
 
         # max-length. Default: <tt>9</tt>.
         def max_length: () -> Integer?
@@ -2064,6 +2079,8 @@ module BigIP
       # The state of each link of a <tt>apm/ephemeral-auth/access-config</tt>.
       class EphemeralAuthAccessConfigLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def ephemeral_auth_auth_config: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::EphemeralAuthAuthConfig]
+        def ephemeral_auth_ssh_security_config: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::EphemeralAuthSshSecurityConfig]
       end
 
       # apm/ephemeral-auth/auth-config.
@@ -2083,16 +2100,19 @@ module BigIP
         def description: () -> String?
 
         # enforce-ldap-auth. Default: <tt>true</tt>.
-        def enforce_ldap_auth: () -> String?
+        def enforce_ldap_auth: () -> bool?
+        def enforce_ldap_auth?: () -> bool
 
         # enforce-radius-auth. Default: <tt>false</tt>.
-        def enforce_radius_auth: () -> String?
+        def enforce_radius_auth: () -> bool?
+        def enforce_radius_auth?: () -> bool
 
         # expiry. Default: <tt>5</tt>.
         def expiry: () -> Integer?
 
         # one-time-usage. Default: <tt>false</tt>.
-        def one_time_usage: () -> String?
+        def one_time_usage: () -> bool?
+        def one_time_usage?: () -> bool
       end
 
       # The state of each link of a <tt>apm/ephemeral-auth/auth-config</tt>.
@@ -2152,10 +2172,10 @@ module BigIP
         def description: () -> String?
 
         # nas-ip. Default: <tt>any6</tt>.
-        def nas_ip: () -> String?
+        def nas_ip: () -> ::BigIP::Address?
 
         # vendor-name. Default: <tt>cisco</tt>.
-        def vendor_name: () -> String?
+        def vendor_name: () -> (:cisco | :bluecoat | :f5 | :juniper | :paloalto | String)?
       end
 
       # The state of each link of a <tt>apm/ephemeral-auth/radius-auth/client</tt>.
@@ -2165,10 +2185,16 @@ module BigIP
 
       # apm/ephemeral-auth/radius-auth/client/host-groups.
       #
-      # Kind <tt>apm/ephemeral-auth/radius-auth/client/host-groups</tt>. Access: refer.
+      # Kind <tt>apm/ephemeral-auth/radius-auth/client/host-groups</tt>. Access: read.
       class EphemeralAuthRadiusAuthClientHostGroup < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # host-group.
+        def host_group: () -> String?
+
+        # privilege-level.
+        def privilege_level: () -> Integer?
       end
 
       # apm/ephemeral-auth/radius-auth/profile.
@@ -2200,7 +2226,8 @@ module BigIP
         def description: () -> String?
 
         # enable-radius-attributes.
-        def enable_radius_attributes: () -> String?
+        def enable_radius_attributes: () -> bool?
+        def enable_radius_attributes?: () -> bool
 
         # radius-user-groups-sess-var.
         def radius_user_groups_sess_var: () -> String?
@@ -2261,17 +2288,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # device-group.
         def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -2294,8 +2321,8 @@ module BigIP
         # system-package. Default: <tt>false</tt>.
         def system_package: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # version.
         def version: () -> String?
@@ -2307,8 +2334,10 @@ module BigIP
       # The state of each link of a <tt>apm/epsec/epsec-package</tt>.
       class EpsecEpsecPackageLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # apm/epsec/software-status.
@@ -2341,13 +2370,14 @@ module BigIP
         def links: () -> KerberosKerberosAuthLinks
 
         # aaa-kerberos-server.
-        def aaa_kerberos_server: () -> String?
+        def aaa_kerberos_server: () -> (::BigIP::Model::Apm::AaaKerberos)?
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # extract-group-sids. Default: <tt>false</tt>.
-        def extract_group_sids: () -> String?
+        def extract_group_sids: () -> bool?
+        def extract_group_sids?: () -> bool
 
         # group-sids-sess-var.
         def group_sids_sess_var: () -> String?
@@ -2358,6 +2388,7 @@ module BigIP
 
       # The state of each link of a <tt>apm/kerberos/kerberos-auth</tt>.
       class KerberosKerberosAuthLinks < ::BigIP::Model::ObjectLinks
+        def aaa_kerberos_server: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::AaaKerberos]
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -2531,7 +2562,8 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # auto-generated. Default: <tt>false</tt>.
-        def auto_generated: () -> String?
+        def auto_generated: () -> bool?
+        def auto_generated?: () -> bool
 
         # cert.
         def cert: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -2549,22 +2581,23 @@ module BigIP
         def cert_thumbprint_sha256: () -> String?
 
         # content-encryption-algorithm. Default: <tt>a128gcm</tt>.
-        def content_encryption_algorithm: () -> String?
+        def content_encryption_algorithm: () -> (:a128gcm | :a128cbc_hs256 | :a192cbc_hs384 | :a256cbc_hs512 | :a256gcm | String)?
 
         # curve.
         def curve: () -> String?
 
         # include-x5c. Default: <tt>no</tt>.
-        def include_x5c: () -> String?
+        def include_x5c: () -> bool?
+        def include_x5c?: () -> bool
 
         # jwk-config.
         def jwk_config: () -> String?
 
         # jwt-type. Default: <tt>jws</tt>.
-        def jwt_type: () -> String?
+        def jwt_type: () -> (:jws | :jwe | String)?
 
         # key-encryption-algorithm. Default: <tt>rsa-oaep</tt>.
-        def key_encryption_algorithm: () -> String?
+        def key_encryption_algorithm: () -> (:rsa_oaep | :a128kw | :a256kw | :dir | :ecdh_es_a128kw | :ecdh_es_a256kw | :rsa1_5 | String)?
 
         # key-id.
         def key_id: () -> String?
@@ -2580,6 +2613,9 @@ module BigIP
 
         # public-exponent.
         def public_exponent: () -> String?
+
+        # shared-secret-enc-format.
+        def shared_secret_enc_format: () -> (:base64url | :none | String)?
 
         # use-client-secret.
         def use_client_secret: () -> bool?
@@ -2724,7 +2760,7 @@ module BigIP
         def claim_name: () -> String?
 
         # claim-type. Default: <tt>string</tt>.
-        def claim_type: () -> String?
+        def claim_type: () -> (:string | :boolean | :custom | :number | String)?
 
         # claim-value.
         def claim_value: () -> String?
@@ -2844,9 +2880,16 @@ module BigIP
         # audience.
         def audience: () -> Array[String]?
 
+        # client-secret-auth-location.
+        def client_secret_auth_location: () -> (:body | :header | :header_and_body | String)?
+
         # generate-jwt-refresh-token.
         def generate_jwt_refresh_token: () -> bool?
         def generate_jwt_refresh_token?: () -> bool
+
+        # grant-client-credentials.
+        def grant_client_credentials: () -> bool?
+        def grant_client_credentials?: () -> bool
 
         # id-token-claims.
         def id_token_claims: () -> Hash[String, ::BigIP::Model::Apm::OauthOauthClientAppIdTokenClaim]
@@ -3106,7 +3149,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type. Default: <tt>access-policy</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:access_policy | :api_protection | :api_protection_macro | :api_protection_subroutine | :api_protection_subroutine_macro | :macro | :per_rq_policy | :per_rq_policy_macro | :ssl_orchestrator_policy | :ssl_orchestrator_policy_macro | :subroutine | :subroutine_macro | String)?
       end
 
       # The state of each link of a <tt>apm/policy/access-policy</tt>.
@@ -3164,7 +3207,7 @@ module BigIP
         def clear_tm_partition: () -> self
 
         # type. Default: <tt>access-policy</tt>.
-        def `type=`: ((String | ::BigIP::Model::later) value) -> void
+        def `type=`: ((:access_policy | :api_protection | :api_protection_macro | :api_protection_subroutine | :api_protection_subroutine_macro | :macro | :per_rq_policy | :per_rq_policy_macro | :ssl_orchestrator_policy | :ssl_orchestrator_policy_macro | :subroutine | :subroutine_macro | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>type</tt> its default.
         def clear_type: () -> self
       end
@@ -3190,7 +3233,8 @@ module BigIP
         def fetch_nested_groups?: () -> bool
 
         # fetch-primary-group. Default: <tt>false</tt>.
-        def fetch_primary_group: () -> String?
+        def fetch_primary_group: () -> bool?
+        def fetch_primary_group?: () -> bool
 
         # hints. Default: <tt>false</tt>.
         def hints: () -> bool?
@@ -3203,7 +3247,8 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # pwd-complexity-check. Default: <tt>false</tt>.
-        def pwd_complexity_check: () -> String?
+        def pwd_complexity_check: () -> bool?
+        def pwd_complexity_check?: () -> bool
 
         # pwd-expiry-warn-days. Default: <tt>0</tt>.
         def pwd_expiry_warn_days: () -> Integer?
@@ -3225,7 +3270,7 @@ module BigIP
         def trusted_domains: () -> String?
 
         # type. Default: <tt>last</tt>.
-        def `type`: () -> (:query | :auth | :last | String)?
+        def `type`: () -> (:last | :query | :auth | :group_sid_resolver | String)?
 
         # upn. Default: <tt>false</tt>.
         def upn: () -> bool?
@@ -3445,7 +3490,8 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # pwd-complexity-check. Default: <tt>false</tt>.
-        def pwd_complexity_check: () -> String?
+        def pwd_complexity_check: () -> bool?
+        def pwd_complexity_check?: () -> bool
 
         # search-dn.
         def search_dn: () -> String?
@@ -3573,25 +3619,30 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # apps-info. Default: <tt>false</tt>.
-        def apps_info: () -> String?
+        def apps_info: () -> bool?
+        def apps_info?: () -> bool
 
         # location-info. Default: <tt>false</tt>.
-        def location_info: () -> String?
+        def location_info: () -> bool?
+        def location_info?: () -> bool
 
         # network-info. Default: <tt>false</tt>.
-        def network_info: () -> String?
+        def network_info: () -> bool?
+        def network_info?: () -> bool
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # security-info. Default: <tt>false</tt>.
-        def security_info: () -> String?
+        def security_info: () -> bool?
+        def security_info?: () -> bool
 
         # server.
         def server: () -> String?
 
         # user-info. Default: <tt>false</tt>.
-        def user_info: () -> String?
+        def user_info: () -> bool?
+        def user_info?: () -> bool
       end
 
       # The state of each link of a <tt>apm/policy/agent/aaa-managed-endpoint-query</tt>.
@@ -3643,7 +3694,7 @@ module BigIP
         def auth_redirect_request: () -> (::BigIP::Model::Apm::AaaOauthRequest)?
 
         # grant-type. Default: <tt>authorization-code</tt>.
-        def grant_type: () -> String?
+        def grant_type: () -> (:authorization_code | :password | String)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -3676,13 +3727,14 @@ module BigIP
         def jwt_provider_list: () -> String?
 
         # openid-connect. Default: <tt>disabled</tt>.
-        def openid_connect: () -> String?
+        def openid_connect: () -> bool?
+        def openid_connect?: () -> bool
 
         # openid-flow-type. Default: <tt>code</tt>.
-        def openid_flow_type: () -> String?
+        def openid_flow_type: () -> (:code | :hybrid | String)?
 
         # openid-hybrid-response-type. Default: <tt>code-idtoken</tt>.
-        def openid_hybrid_response_type: () -> String?
+        def openid_hybrid_response_type: () -> (:code_idtoken | :code_idtoken_token | :code_token | String)?
 
         # openid-userinfo-request.
         def openid_userinfo_request: () -> String?
@@ -3691,10 +3743,11 @@ module BigIP
         def response: () -> String?
 
         # token-validation-mode. Default: <tt>external</tt>.
-        def token_validation_mode: () -> String?
+        def token_validation_mode: () -> (:external | :internal | String)?
 
         # using-dynamic-server. Default: <tt>disabled</tt>.
-        def using_dynamic_server: () -> String?
+        def using_dynamic_server: () -> bool?
+        def using_dynamic_server?: () -> bool
       end
 
       # The state of each link of a <tt>apm/policy/agent/aaa-oauth</tt>.
@@ -3786,19 +3839,21 @@ module BigIP
         def links: () -> PolicyAgentAaaRsaAaLinks
 
         # answer-complexity-check. Default: <tt>true</tt>.
-        def answer_complexity_check: () -> String?
+        def answer_complexity_check: () -> bool?
+        def answer_complexity_check?: () -> bool
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # device-auth-option. Default: <tt>nobind</tt>.
-        def device_auth_option: () -> String?
+        def device_auth_option: () -> (:nobind | :bind | :last | :none | String)?
 
         # device-auth-option-remember-me. Default: <tt>false</tt>.
-        def device_auth_option_remember_me: () -> String?
+        def device_auth_option_remember_me: () -> bool?
+        def device_auth_option_remember_me?: () -> bool
 
         # enroll-action. Default: <tt>collect</tt>.
-        def enroll_action: () -> String?
+        def enroll_action: () -> (:collect | :last | :nocollect | String)?
 
         # enrollment-max-risk-score. Default: <tt>1000</tt>.
         def enrollment_max_risk_score: () -> Integer?
@@ -3807,16 +3862,17 @@ module BigIP
         def max_logon_attempt: () -> Integer?
 
         # noresponse-challenge-action. Default: <tt>deny</tt>.
-        def noresponse_challenge_action: () -> String?
+        def noresponse_challenge_action: () -> (:deny | :allow | :last | String)?
 
         # noresponse-enroll-action. Default: <tt>allow</tt>.
-        def noresponse_enroll_action: () -> String?
+        def noresponse_enroll_action: () -> (:allow | :deny | :last | String)?
 
         # noresponse-logon-action. Default: <tt>deny</tt>.
-        def noresponse_logon_action: () -> String?
+        def noresponse_logon_action: () -> (:deny | :allow | :last | String)?
 
         # out-of-band-phone. Default: <tt>false</tt>.
-        def out_of_band_phone: () -> String?
+        def out_of_band_phone: () -> bool?
+        def out_of_band_phone?: () -> bool
 
         # out-of-band-phone-delay. Default: <tt>5</tt>.
         def out_of_band_phone_delay: () -> Integer?
@@ -3834,7 +3890,8 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # security-question. Default: <tt>true</tt>.
-        def security_question: () -> String?
+        def security_question: () -> bool?
+        def security_question?: () -> bool
 
         # security-question-challenge-num. Default: <tt>1</tt>.
         def security_question_challenge_num: () -> Integer?
@@ -3852,19 +3909,23 @@ module BigIP
         def security_question_min_answer_len: () -> Integer?
 
         # security-question-rotate-on-error. Default: <tt>true</tt>.
-        def security_question_rotate_on_error: () -> String?
+        def security_question_rotate_on_error: () -> bool?
+        def security_question_rotate_on_error?: () -> bool
 
         # server.
         def server: () -> String?
 
         # show-extended-error. Default: <tt>false</tt>.
-        def show_extended_error: () -> String?
+        def show_extended_error: () -> bool?
+        def show_extended_error?: () -> bool
 
         # user-enrollment. Default: <tt>false</tt>.
-        def user_enrollment: () -> String?
+        def user_enrollment: () -> bool?
+        def user_enrollment?: () -> bool
 
         # username-case-senstive. Default: <tt>false</tt>.
-        def username_case_senstive: () -> String?
+        def username_case_senstive: () -> bool?
+        def username_case_senstive?: () -> bool
       end
 
       # The state of each link of a <tt>apm/policy/agent/aaa-rsa-aa</tt>.
@@ -3899,7 +3960,7 @@ module BigIP
         def attribute_consuming_service: () -> (::BigIP::Model::Apm::SamlAttributeConsumingService)?
 
         # force-authn. Default: <tt>use-aaa-server-setting</tt>.
-        def force_authn: () -> String?
+        def force_authn: () -> (:use_aaa_server_setting | :disable | :enable | :session_var_setting | String)?
 
         # force-authn-session-var.
         def force_authn_session_var: () -> String?
@@ -4040,13 +4101,12 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # enable-blacklist. Default: <tt>enabled</tt>.
-        def enable_blacklist: () -> String?
+        def enable_blacklist: () -> bool?
+        def enable_blacklist?: () -> bool
 
         # enable-whitelist. Default: <tt>disabled</tt>.
-        def enable_whitelist: () -> String?
-
-        # rate-limiting-configs.
-        def rate_limiting_configs: () -> Array[String]?
+        def enable_whitelist: () -> bool?
+        def enable_whitelist?: () -> bool
 
         # response.
         def response: () -> String?
@@ -4094,7 +4154,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # filter-name.
-        def filter_name: () -> String?
+        def filter_name: () -> (::BigIP::Model::Apm::ApplicationFilter)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4103,6 +4163,7 @@ module BigIP
       # The state of each link of a <tt>apm/policy/agent/application-filter-lookup</tt>.
       class PolicyAgentApplicationFilterLookupLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def filter_name: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::ApplicationFilter]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -4143,22 +4204,22 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # input. Default: <tt>sni</tt>.
-        def input: () -> String?
+        def input: () -> (:sni | :http_connect_host | :http_uri | :subject_cn | String)?
 
         # lookup-type. Default: <tt>custom-first</tt>.
-        def lookup_type: () -> String?
+        def lookup_type: () -> (:custom_first | :all | :custom_only | :standard | String)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # reset-on-failure. Default: <tt>enable</tt>.
-        def reset_on_failure: () -> String?
+        def reset_on_failure: () -> (:enable | :disable | String)?
 
         # safe-search. Default: <tt>enable</tt>.
-        def safe_search: () -> String?
+        def safe_search: () -> (:enable | :disable | String)?
 
         # type. Default: <tt>standard</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:standard | :branch_only | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/category-lookup</tt>.
@@ -4178,21 +4239,23 @@ module BigIP
         def links: () -> PolicyAgentClientInformationLinks
 
         # allow-unsigned-client-info. Default: <tt>false</tt>.
-        def allow_unsigned_client_info: () -> String?
+        def allow_unsigned_client_info: () -> bool?
+        def allow_unsigned_client_info?: () -> bool
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # certificate-file.
-        def certificate_file: () -> String?
+        def certificate_file: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # type. Default: <tt>standard</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:standard | :check_data | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/client-information</tt>.
       class PolicyAgentClientInformationLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def certificate_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
       # apm/policy/agent/decision-box.
@@ -4215,7 +4278,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type. Default: <tt>decision-box</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:decision_box | :confirm_box | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/decision-box</tt>.
@@ -4280,13 +4343,14 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # smtp-config-name.
-        def smtp_config_name: () -> String?
+        def smtp_config_name: () -> (::BigIP::Model::Sys::SmtpServer)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/email</tt>.
       class PolicyAgentEmailLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def smtp_config_name: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # apm/policy/agent/ending-abort.
@@ -4460,7 +4524,8 @@ module BigIP
         def subject_alt_name: () -> String?
 
         # subject-match-fqdn. Default: <tt>false</tt>.
-        def subject_match_fqdn: () -> String?
+        def subject_match_fqdn: () -> bool?
+        def subject_match_fqdn?: () -> bool
       end
 
       # The state of each link of a <tt>apm/policy/agent/endpoint-check-machine-cert</tt>.
@@ -4502,7 +4567,7 @@ module BigIP
         def `type`: () -> (:antivirus | :firewall | :patch_management | :antispyware | :peer_to_peer | :hard_disk_encryption | :health_agent | String)?
 
         # items.
-        def items: () -> String?
+        def items: () -> Hash[String, ::BigIP::Model::Apm::PolicyAgentEndpointCheckSoftwareItem]
       end
 
       # The state of each link of a <tt>apm/policy/agent/endpoint-check-software</tt>.
@@ -4513,10 +4578,28 @@ module BigIP
 
       # apm/policy/agent/endpoint-check-software/items.
       #
-      # Kind <tt>apm/policy/agent/endpoint-check-software/items</tt>. Access: refer.
+      # Kind <tt>apm/policy/agent/endpoint-check-software/items</tt>. Access: read.
       class PolicyAgentEndpointCheckSoftwareItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # db-age.
+        def db_age: () -> Integer?
+
+        # last-scan.
+        def last_scan: () -> Integer?
+
+        # platform.
+        def platform: () -> String?
+
+        # product-id.
+        def product_id: () -> Integer?
+
+        # state.
+        def state: () -> String?
+
+        # vendor-id.
+        def vendor_id: () -> Integer?
       end
 
       # apm/policy/agent/endpoint-linux-check-file.
@@ -4687,7 +4770,8 @@ module BigIP
         def empty_recycle_bin?: () -> bool
 
         # empty-temp-folder. Default: <tt>false</tt>.
-        def empty_temp_folder: () -> String?
+        def empty_temp_folder: () -> bool?
+        def empty_temp_folder?: () -> bool
 
         # idle-timeout. Default: <tt>0</tt>.
         def idle_timeout: () -> Integer?
@@ -4696,7 +4780,8 @@ module BigIP
         def idle_timeout_screen_lock: () -> Integer?
 
         # monitor-webtop. Default: <tt>false</tt>.
-        def monitor_webtop: () -> (:enable | :disable | :false | String)?
+        def monitor_webtop: () -> bool?
+        def monitor_webtop?: () -> bool
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4876,7 +4961,8 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # clean-memory-on-exit. Default: <tt>false</tt>.
-        def clean_memory_on_exit: () -> String?
+        def clean_memory_on_exit: () -> bool?
+        def clean_memory_on_exit?: () -> bool
 
         # close-google-desktop-search. Default: <tt>true</tt>.
         def close_google_desktop_search: () -> bool?
@@ -4889,13 +4975,16 @@ module BigIP
         def server_group_name: () -> String?
 
         # storage-location-selection. Default: <tt>false</tt>.
-        def storage_location_selection: () -> String?
+        def storage_location_selection: () -> bool?
+        def storage_location_selection?: () -> bool
 
         # storage-password-protection. Default: <tt>true</tt>.
-        def storage_password_protection: () -> String?
+        def storage_password_protection: () -> bool?
+        def storage_password_protection?: () -> bool
 
         # storage-persistence. Default: <tt>false</tt>.
-        def storage_persistence: () -> String?
+        def storage_persistence: () -> bool?
+        def storage_persistence?: () -> bool
 
         # usb-flash-access. Default: <tt>none</tt>.
         def usb_flash_access: () -> (:all | :ironkey | :none | String)?
@@ -4921,7 +5010,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # event-name. Default: <tt>ssl-client-hello</tt>.
-        def event_name: () -> String?
+        def event_name: () -> (:ssl_client_hello | :ssl_cert_available | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/event-wait</tt>.
@@ -4973,12 +5062,13 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # request-name.
-        def request_name: () -> String?
+        def request_name: () -> (::BigIP::Model::Apm::AaaHttpConnectorRequest)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/http-connector</tt>.
       class PolicyAgentHttpConnectorLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def request_name: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::AaaHttpConnectorRequest]
       end
 
       # apm/policy/agent/http-header-modify.
@@ -5018,10 +5108,10 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # input. Default: <tt>client</tt>.
-        def input: () -> String?
+        def input: () -> (:client | :server | String)?
 
         # reset-on-failure. Default: <tt>enable</tt>.
-        def reset_on_failure: () -> String?
+        def reset_on_failure: () -> (:enable | :disable | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/ip-geolocation-lookup</tt>.
@@ -5043,10 +5133,10 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # input. Default: <tt>client</tt>.
-        def input: () -> String?
+        def input: () -> (:client | :server | String)?
 
         # reset-on-failure. Default: <tt>enable</tt>.
-        def reset_on_failure: () -> String?
+        def reset_on_failure: () -> (:enable | :disable | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/ip-reputation-lookup</tt>.
@@ -5074,7 +5164,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # expect-data. Default: <tt>http</tt>.
-        def expect_data: () -> String?
+        def expect_data: () -> (:http | :client_accepted | :ssl_cert_available | :ssl_client_hello | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/irule-event</tt>.
@@ -5103,13 +5193,15 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # request-based-auth. Default: <tt>true</tt>.
-        def request_based_auth: () -> String?
+        def request_based_auth: () -> bool?
+        def request_based_auth?: () -> bool
 
         # server.
         def server: () -> (::BigIP::Model::Apm::AaaKerberos)?
 
         # extract-group-sids. Default: <tt>false</tt>.
-        def extract_group_sids: () -> String?
+        def extract_group_sids: () -> bool?
+        def extract_group_sids?: () -> bool
 
         # group-sids-sess-var.
         def group_sids_sess_var: () -> String?
@@ -5152,7 +5244,8 @@ module BigIP
         def links: () -> PolicyAgentLocaldbLinks
 
         # allow-create-user. Default: <tt>false</tt>.
-        def allow_create_user: () -> String?
+        def allow_create_user: () -> bool?
+        def allow_create_user?: () -> bool
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -5223,7 +5316,7 @@ module BigIP
         def basic_auth_realm: () -> String?
 
         # citrix-client-auth-type. Default: <tt>domain-only</tt>.
-        def citrix_client_auth_type: () -> String?
+        def citrix_client_auth_type: () -> (:domain_only | :otp_challenge | :two_factor | String)?
 
         # clean-sess-var1. Default: <tt>false</tt>.
         def clean_sess_var1: () -> bool?
@@ -5269,19 +5362,19 @@ module BigIP
         def field_modifiable5?: () -> bool
 
         # field-type2. Default: <tt>password</tt>.
-        def field_type2: () -> String?
+        def field_type2: () -> (:password | :checkbox | :none | :button | :radio | :select | :text | String)?
 
         # field-type3. Default: <tt>none</tt>.
-        def field_type3: () -> (:checkbox | :none | String)?
+        def field_type3: () -> (:none | :checkbox | :button | :password | :radio | :select | :text | String)?
 
         # field-type4. Default: <tt>none</tt>.
-        def field_type4: () -> (:checkbox | :none | String)?
+        def field_type4: () -> (:none | :checkbox | :button | :password | :radio | :select | :text | String)?
 
         # field-type5. Default: <tt>none</tt>.
-        def field_type5: () -> (:checkbox | :none | String)?
+        def field_type5: () -> (:none | :checkbox | :button | :password | :radio | :select | :text | String)?
 
         # fieldtype1. Default: <tt>text</tt>.
-        def fieldtype1: () -> String?
+        def fieldtype1: () -> (:text | :checkbox | :none | :button | :password | :radio | :select | String)?
 
         # http-401-auth-level. Default: <tt>none</tt>.
         def http_401_auth_level: () -> (:basic | :basic_negotiate | :negotiate | :none | String)?
@@ -5339,7 +5432,7 @@ module BigIP
         def split_username?: () -> bool
 
         # type. Default: <tt>form-based</tt>.
-        def `type`: () -> (:n401 | :form_based | String)?
+        def `type`: () -> (:form_based | :n401 | :n407 | :citrix | :vmware_view | String)?
 
         # vmware-view-auth-label.
         def vmware_view_auth_label: () -> String?
@@ -5348,10 +5441,10 @@ module BigIP
         def vmware_view_domains: () -> String?
 
         # vmware-view-logon-screen. Default: <tt>windows-password</tt>.
-        def vmware_view_logon_screen: () -> String?
+        def vmware_view_logon_screen: () -> (:windows_password | :cert_auth | :disclaimer | :radius | :rsa_securid | String)?
 
         # aaa-kerberos-server.
-        def aaa_kerberos_server: () -> String?
+        def aaa_kerberos_server: () -> (::BigIP::Model::Apm::AaaKerberos)?
 
         # session-var-name1.
         def session_var_name1: () -> (Integer | :none | String)?
@@ -5375,6 +5468,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def aaa_kerberos_server: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::AaaKerberos]
       end
 
       # apm/policy/agent/message-box.
@@ -5495,7 +5589,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # connector.
-        def connector: () -> String?
+        def connector: () -> (::BigIP::Model::Apm::AaaOktaConnector)?
 
         # customization-group.
         def customization_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
@@ -5504,6 +5598,7 @@ module BigIP
       # The state of each link of a <tt>apm/policy/agent/okta-mfa</tt>.
       class PolicyAgentOktaMfaLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def connector: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::AaaOktaConnector]
         def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
       end
 
@@ -5611,7 +5706,7 @@ module BigIP
         def pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # upstream-proxy-mode. Default: <tt>explicit</tt>.
-        def upstream_proxy_mode: () -> String?
+        def upstream_proxy_mode: () -> (:explicit | :explicit_no_uri_rewrite | :transparent | String)?
 
         # username.
         def username: () -> String?
@@ -5666,7 +5761,7 @@ module BigIP
         def rules: () -> Array[String]?
 
         # type. Default: <tt>general</tt>.
-        def `type`: () -> (:acls | :general | :resources | :webtop_and_webtop_links | String)?
+        def `type`: () -> (:general | :acls | :resources | :webtop_and_webtop_links | :ad_group_mapping | :bwc_policy | :ldap_group_mapping | :pool | :rdg_policy | :swg | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/resource-assign</tt>.
@@ -5695,21 +5790,22 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # excluded-content-types.
-        def excluded_content_types: () -> Array[String]?
+        def excluded_content_types: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::SwgContentType]
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # reset-on-failure. Default: <tt>enable</tt>.
-        def reset_on_failure: () -> String?
+        def reset_on_failure: () -> (:enable | :disable | String)?
 
         # type. Default: <tt>response-analytics</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:response_analytics | :request_analytics | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/response-analytics</tt>.
       class PolicyAgentResponseAnalyticsLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def excluded_content_types: () -> Array[::BigIP::Model::Link[::BigIP::Model::Apm::SwgContentType]]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -5784,7 +5880,7 @@ module BigIP
         def links: () -> PolicyAgentServerCertResponseControlLinks
 
         # action. Default: <tt>ignore</tt>.
-        def action: () -> String?
+        def action: () -> (Integer | :ignore | :mask | String)?
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -5828,12 +5924,13 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # connector-profile.
-        def connector_profile: () -> String?
+        def connector_profile: () -> (::BigIP::Model::Ltm::ProfileConnector)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/service-connect</tt>.
       class PolicyAgentServiceConnectLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def connector_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileConnector]
       end
 
       # apm/policy/agent/session-check.
@@ -5889,7 +5986,7 @@ module BigIP
         def links: () -> PolicyAgentSslBypassSetLinks
 
         # action. Default: <tt>bypass</tt>.
-        def action: () -> String?
+        def action: () -> (:bypass | :intercept | :ip_based_bypass | String)?
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -5898,10 +5995,11 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # bypass-on-ssl-client-hello. Default: <tt>false</tt>.
-        def bypass_on_ssl_client_hello: () -> String?
+        def bypass_on_ssl_client_hello: () -> bool?
+        def bypass_on_ssl_client_hello?: () -> bool
 
         # incomplete-action. Default: <tt>default</tt>.
-        def incomplete_action: () -> String?
+        def incomplete_action: () -> (:default | :allow | :deny | String)?
       end
 
       # The state of each link of a <tt>apm/policy/agent/ssl-bypass-set</tt>.
@@ -5999,7 +6097,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # filter-name.
-        def filter_name: () -> String?
+        def filter_name: () -> (::BigIP::Model::Apm::UrlFilter)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -6008,6 +6106,7 @@ module BigIP
       # The state of each link of a <tt>apm/policy/agent/url-filter-lookup</tt>.
       class PolicyAgentUrlFilterLookupLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def filter_name: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::UrlFilter]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -6028,10 +6127,10 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type. Default: <tt>general</tt>.
-        def `type`: () -> (:citrix_smart_access | :general | :intranet_webtop | :sso_cred_mapping | :virtual_keyboard | String)?
+        def `type`: () -> (:general | :citrix_smart_access | :intranet_webtop | :sso_cred_mapping | :virtual_keyboard | :assign_credentials | :vmware_view_policy | String)?
 
         # variables.
-        def variables: () -> Array[String]?
+        def variables: () -> String?
       end
 
       # The state of each link of a <tt>apm/policy/agent/variable-assign</tt>.
@@ -6059,14 +6158,14 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -6084,13 +6183,13 @@ module BigIP
         def size: () -> Integer?
 
         # type. Default: <tt>logon</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:logon | :aaa_f5_mfa_device_registration | :aaa_f5_mfa_user_verification | :decision_box | :message_box | :oauth_authz | :oauth_authz_client_app | :oauth_authz_scope | :okta_mfa | :resource_app_tunnel | :resource_network_access | :resource_portal_access | :resource_remote_desktop | :resource_saml | :resource_webssh | :resource_webtop_link | :resource_webtop_section | :secure_access_client | :webtop | String)?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # templates.
-        def templates: () -> String?
+        def templates: () -> Hash[String, ::BigIP::Model::Apm::PolicyCustomizationGroupTemplate]
 
         # source.
         def source: () -> (::BigIP::Model::Apm::PolicyCustomizationSource)?
@@ -6099,7 +6198,9 @@ module BigIP
       # The state of each link of a <tt>apm/policy/customization-group</tt>.
       class PolicyCustomizationGroupLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def source: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationSource]
       end
 
@@ -6215,17 +6316,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # extension.
         def extension: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -6248,14 +6349,16 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>apm/policy/image-file</tt>.
       class PolicyImageFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # apm/policy/policy-item.
@@ -6277,7 +6380,7 @@ module BigIP
         def color: () -> Integer?
 
         # Item type. Default: <tt>action</tt>.
-        def item_type: () -> String?
+        def item_type: () -> (:action | :last | :macro_call | :terminal_out | String)?
 
         # Agents.
         def agents: () -> ::BigIP::Model::Links[::BigIP::Model::KindObject]
@@ -6286,7 +6389,8 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # loop. Default: <tt>false</tt>.
-        def loop: () -> String?
+        def loop: () -> bool?
+        def loop?: () -> bool
 
         # macro.
         def macro: () -> String?
@@ -6321,7 +6425,7 @@ module BigIP
         def clear_color: () -> self
 
         # Item type. Default: <tt>action</tt>.
-        def item_type=: ((String | ::BigIP::Model::later) value) -> void
+        def item_type=: ((:action | :last | :macro_call | :terminal_out | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>item-type</tt> its default.
         def clear_item_type: () -> self
 
@@ -6336,7 +6440,7 @@ module BigIP
         def clear_app_service: () -> self
 
         # loop. Default: <tt>false</tt>.
-        def loop=: ((String | ::BigIP::Model::later) value) -> void
+        def loop=: ((bool | ::BigIP::Model::later) value) -> void
         # Gives <tt>loop</tt> its default.
         def clear_loop: () -> self
 
@@ -6370,13 +6474,15 @@ module BigIP
         def access_profile: () -> String?
 
         # created-by-psync-mgr.
-        def created_by_psync_mgr: () -> String?
+        def created_by_psync_mgr: () -> bool?
+        def created_by_psync_mgr?: () -> bool
 
         # device-group.
         def device_group: () -> String?
 
         # has-location-specific.
-        def has_location_specific: () -> String?
+        def has_location_specific: () -> bool?
+        def has_location_specific?: () -> bool
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -6422,14 +6528,14 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -6446,14 +6552,16 @@ module BigIP
         # size.
         def size: () -> Integer?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>apm/policy/psync-data-file</tt>.
       class PolicyPsyncDataFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # apm/policy/psync-dynamic-resource.
@@ -6529,7 +6637,7 @@ module BigIP
         def sync_number: () -> Integer?
 
         # sync-status. Default: <tt>not-initiated</tt>.
-        def sync_status: () -> String?
+        def sync_status: () -> (:not_initiated | :aborted | :completed | :create_failed_on_target | :initiated | :invalid | :pending_creation_on_target | :pending_location_specific_updates | :success_secondary | :sync_blob_arrived_on_target | :user_changes_failed | String)?
 
         # update-time.
         def update_time: () -> String?
@@ -6554,8 +6662,8 @@ module BigIP
         # access-profile.
         def access_profile: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -6572,8 +6680,8 @@ module BigIP
         # target-device.
         def target_device: () -> String?
 
-        # update-time.
-        def update_time: () -> String?
+        # update-time. Unit: seconds since 1970. The device sets it.
+        def update_time: () -> Time?
       end
 
       # The state of each link of a <tt>apm/policy/psync-status</tt>.
@@ -6653,7 +6761,7 @@ module BigIP
         def general_ui_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # generation-action. Default: <tt>noop</tt>.
-        def generation_action: () -> (:increment | :noop | String)?
+        def generation_action: () -> (:noop | :increment | :sync | String)?
 
         # httponly-cookie. Default: <tt>false</tt>.
         def httponly_cookie: () -> bool?
@@ -6714,17 +6822,17 @@ module BigIP
         def sso_name: () -> (::BigIP::Model::KindObject)?
 
         # type. Default: <tt>all</tt>.
-        def `type`: () -> (:all | :identity_service | :ltm_apm | :oauth_resource_server | :rdg_rap | :ssl_vpn | :sso | :swg_explicit | :swg_transparent | :system_authentication | String)?
+        def `type`: () -> (:all | :identity_service | :ltm_apm | :oauth_resource_server | :rdg_rap | :ssl_vpn | :sso | :swg_explicit | :swg_transparent | :system_authentication | :api_protection | :ssl_orchestrator | String)?
 
         # use-http-503-on-error. Default: <tt>false</tt>.
         def use_http_503_on_error: () -> bool?
         def use_http_503_on_error?: () -> bool
 
         # user-identity-method. Default: <tt>http</tt>.
-        def user_identity_method: () -> (:http | :ip_address | String)?
+        def user_identity_method: () -> (:http | :ip_address | :credentials | :oauth_token | String)?
 
         # domain-groups.
-        def domain_groups: () -> String?
+        def domain_groups: () -> Hash[String, ::BigIP::Model::Apm::ProfileAccessDomainGroup]
 
         # log-settings.
         def log_settings: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::LogSetting]
@@ -6834,7 +6942,7 @@ module BigIP
         def clear_general_ui_group: () -> self
 
         # generation-action. Default: <tt>noop</tt>.
-        def generation_action=: ((:increment | :noop | String | ::BigIP::Model::later) value) -> void
+        def generation_action=: ((:noop | :increment | :sync | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>generation-action</tt> its default.
         def clear_generation_action: () -> self
 
@@ -6929,7 +7037,7 @@ module BigIP
         def clear_sso_name: () -> self
 
         # type. Default: <tt>all</tt>.
-        def `type=`: ((:all | :identity_service | :ltm_apm | :oauth_resource_server | :rdg_rap | :ssl_vpn | :sso | :swg_explicit | :swg_transparent | :system_authentication | String | ::BigIP::Model::later) value) -> void
+        def `type=`: ((:all | :identity_service | :ltm_apm | :oauth_resource_server | :rdg_rap | :ssl_vpn | :sso | :swg_explicit | :swg_transparent | :system_authentication | :api_protection | :ssl_orchestrator | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>type</tt> its default.
         def clear_type: () -> self
 
@@ -6939,14 +7047,9 @@ module BigIP
         def clear_use_http_503_on_error: () -> self
 
         # user-identity-method. Default: <tt>http</tt>.
-        def user_identity_method=: ((:http | :ip_address | String | ::BigIP::Model::later) value) -> void
+        def user_identity_method=: ((:http | :ip_address | :credentials | :oauth_token | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>user-identity-method</tt> its default.
         def clear_user_identity_method: () -> self
-
-        # domain-groups.
-        def domain_groups=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>domain-groups</tt> its default.
-        def clear_domain_groups: () -> self
 
         # log-settings.
         def log_settings=: ((Array[::BigIP::Model::Apm::LogSetting | ::BigIP::Key | String] | ::BigIP::Model::later) value) -> void
@@ -6956,10 +7059,29 @@ module BigIP
 
       # apm/profile/access/domain-groups.
       #
-      # Kind <tt>apm/profile/access/domain-groups</tt>. Access: refer.
+      # Kind <tt>apm/profile/access/domain-groups</tt>. Access: read.
       class ProfileAccessDomainGroup < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # httponly-cookie.
+        def httponly_cookie: () -> bool?
+        def httponly_cookie?: () -> bool
+
+        # persistent-cookie.
+        def persistent_cookie: () -> bool?
+        def persistent_cookie?: () -> bool
+
+        # samesite-cookie.
+        def samesite_cookie: () -> bool?
+        def samesite_cookie?: () -> bool
+
+        # samesite-cookie-attr-value.
+        def samesite_cookie_attr_value: () -> (:lax | :none | :strict | String)?
+
+        # secure-cookie.
+        def secure_cookie: () -> bool?
+        def secure_cookie?: () -> bool
       end
 
       # apm/profile/connectivity.
@@ -7009,7 +7131,7 @@ module BigIP
         def compress_ingress?: () -> bool
 
         # compress-preferred-method. Default: <tt>zlib</tt>.
-        def compress_preferred_method: () -> String?
+        def compress_preferred_method: () -> (:zlib | :deflate | :gzip | String)?
 
         # compression. Default: <tt>enabled</tt>.
         def compression: () -> bool?
@@ -7031,7 +7153,7 @@ module BigIP
         def description: () -> String?
 
         # fec-name.
-        def fec_name: () -> String?
+        def fec_name: () -> (::BigIP::Model::Net::TunnelsFec)?
 
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> bool?
@@ -7044,13 +7166,14 @@ module BigIP
         def tunnel_name: () -> (::BigIP::Model::Net::TunnelsTunnel)?
 
         # client-policy.
-        def client_policy: () -> String?
+        def client_policy: () -> Hash[String, ::BigIP::Model::Apm::ProfileConnectivityClientPolicy]
 
         # allow-tls-fallback.
-        def allow_tls_fallback: () -> String?
+        def allow_tls_fallback: () -> bool?
+        def allow_tls_fallback?: () -> bool
 
         # apm-clients-log-level.
-        def apm_clients_log_level: () -> String?
+        def apm_clients_log_level: () -> (:debug | :error | :trace | :warning | String)?
 
         # from.
         def from: () -> String?
@@ -7065,6 +7188,7 @@ module BigIP
         def citrix_client_bundle: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::ResourceRemoteDesktopCitrixClientBundle]
         def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::ProfileConnectivity]
+        def fec_name: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsFec]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def tunnel_name: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]
       end
@@ -7077,7 +7201,8 @@ module BigIP
         ACCESS: String
 
         # location-specific.
-        def location_specific: () -> String?
+        def location_specific: () -> bool?
+        def location_specific?: () -> bool
       end
 
       # apm/profile/eca.
@@ -7267,22 +7392,46 @@ module BigIP
         def client_registration_url: () -> String?
 
         # dynamic-client-auth-type-cert.
-        def dynamic_client_auth_type_cert: () -> String?
+        def dynamic_client_auth_type_cert: () -> bool?
+        def dynamic_client_auth_type_cert?: () -> bool
 
         # dynamic-client-auth-type-none.
-        def dynamic_client_auth_type_none: () -> String?
+        def dynamic_client_auth_type_none: () -> bool?
+        def dynamic_client_auth_type_none?: () -> bool
+
+        # dynamic-client-auth-type-secret.
+        def dynamic_client_auth_type_secret: () -> bool?
+        def dynamic_client_auth_type_secret?: () -> bool
+
+        # dynamic-client-grant-client-credential.
+        def dynamic_client_grant_client_credential: () -> bool?
+        def dynamic_client_grant_client_credential?: () -> bool
 
         # dynamic-client-grant-code.
-        def dynamic_client_grant_code: () -> String?
+        def dynamic_client_grant_code: () -> bool?
+        def dynamic_client_grant_code?: () -> bool
+
+        # dynamic-client-grant-password.
+        def dynamic_client_grant_password: () -> bool?
+        def dynamic_client_grant_password?: () -> bool
+
+        # dynamic-client-grant-token.
+        def dynamic_client_grant_token: () -> bool?
+        def dynamic_client_grant_token?: () -> bool
 
         # dynamic-client-openid-connect.
-        def dynamic_client_openid_connect: () -> String?
+        def dynamic_client_openid_connect: () -> bool?
+        def dynamic_client_openid_connect?: () -> bool
 
         # dynamic-client-registration.
-        def dynamic_client_registration: () -> String?
+        def dynamic_client_registration: () -> bool?
+        def dynamic_client_registration?: () -> bool
 
         # dynamic-client-scopes.
         def dynamic_client_scopes: () -> Hash[String, ::BigIP::Model::Apm::ProfileOauthDynamicClientScope]
+
+        # dynamic-client-secret-auth-location.
+        def dynamic_client_secret_auth_location: () -> (:body | :header | :header_and_body | String)?
 
         # dynamic-client-secret-expires-in.
         def dynamic_client_secret_expires_in: () -> Integer?
@@ -7499,7 +7648,8 @@ module BigIP
         def serverssl_profile: () -> String?
 
         # use-https. Default: <tt>true</tt>.
-        def use_https: () -> String?
+        def use_https: () -> bool?
+        def use_https?: () -> bool
       end
 
       # The state of each link of a <tt>apm/profile/ping-access</tt>.
@@ -7793,8 +7943,8 @@ module BigIP
         # ipv6.
         def ipv6: () -> Array[::BigIP::Network | String]?
 
-        # last-discovery-time.
-        def last_discovery_time: () -> String?
+        # last-discovery-time. Unit: seconds since 1970. The device sets it.
+        def last_discovery_time: () -> Time?
 
         # max-response-size. Default: <tt>131072</tt>.
         def max_response_size: () -> Integer?
@@ -7803,7 +7953,7 @@ module BigIP
         def trusted_ca_bundle: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # type. Default: <tt>custom</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:custom | :microsoft | :zoom | String)?
       end
 
       # The state of each link of a <tt>apm/resource/address-space</tt>.
@@ -7833,7 +7983,7 @@ module BigIP
         def application_launch_warning?: () -> bool
 
         # customization-group.
-        def customization_group: () -> String?
+        def customization_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # description.
         def description: () -> String?
@@ -7849,24 +7999,76 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type. Default: <tt>app-tunnel</tt>.
-        def `type`: () -> (:app_tunnel | :last | :network_access | :remote_desktop | :web_application | String)?
+        def `type`: () -> (:app_tunnel | :last | :network_access | :remote_desktop | :web_application | :saml | :webssh | String)?
 
         # apps.
-        def apps: () -> String?
+        def apps: () -> Hash[String, ::BigIP::Model::Apm::ResourceAppTunnelApp]
       end
 
       # The state of each link of a <tt>apm/resource/app-tunnel</tt>.
       class ResourceAppTunnelLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # apm/resource/app-tunnel/apps.
       #
-      # Kind <tt>apm/resource/app-tunnel/apps</tt>. Access: refer.
+      # Kind <tt>apm/resource/app-tunnel/apps</tt>. Access: read.
       class ResourceAppTunnelApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # compression-adaptive.
+        def compression_adaptive: () -> String?
+
+        # compression-bzip2.
+        def compression_bzip2: () -> String?
+
+        # compression-deflate.
+        def compression_deflate: () -> String?
+
+        # compression-lzo.
+        def compression_lzo: () -> String?
+
+        # compression-null.
+        def compression_null: () -> String?
+
+        # deflate-level.
+        def deflate_level: () -> Integer?
+
+        # description.
+        def description: () -> String?
+
+        # host.
+        def host: () -> String?
+
+        # ip.
+        def ip: () -> ::BigIP::Address?
+
+        # local-ip.
+        def local_ip: () -> ::BigIP::Address?
+
+        # log.
+        def log: () -> (:config | :none | :packet | :summary | :verbose | String)?
+
+        # order.
+        def order: () -> Integer?
+
+        # os-type.
+        def os_type: () -> (:android | :ios | :mac | :unix | :windows | String)?
+
+        # param.
+        def param: () -> String?
+
+        # path.
+        def path: () -> String?
+
+        # port-range.
+        def port_range: () -> String?
+
+        # protocol.
+        def protocol: () -> (:exch_comm | :exch_imap | :exch_ldap | :exch_mtax400 | :exch_nntp | :exch_pop3 | :exch_smtp | :ftp | :http | :https | :ica | :icasr | :imap | :ldap | :msfs | :msrpc | :none | :pop | :rdp | :smtp | :ssh | :telnet | :vnc | String)?
       end
 
       # apm/resource/client-rate-class.
@@ -7938,7 +8140,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # entries.
-        def entries: () -> String?
+        def entries: () -> Hash[String, ::BigIP::Model::Apm::ResourceClientTrafficClassifierEntry]
       end
 
       # The state of each link of a <tt>apm/resource/client-traffic-classifier</tt>.
@@ -7971,6 +8173,9 @@ module BigIP
 
         # dst-port.
         def dst_port: () -> (Integer | :none | String)?
+
+        # interface.
+        def `interface`: () -> (:all | :local | :vpn | String)?
 
         # protocol.
         def protocol: () -> (Integer | :none | String)?
@@ -8153,7 +8358,8 @@ module BigIP
         def client_traffic_classifier: () -> (::BigIP::Model::Apm::ResourceClientTrafficClassifier)?
 
         # client-tray-icon. Default: <tt>true</tt>.
-        def client_tray_icon: () -> String?
+        def client_tray_icon: () -> bool?
+        def client_tray_icon?: () -> bool
 
         # compression. Default: <tt>none</tt>.
         def compression: () -> (:gzip | :none | String)?
@@ -8165,13 +8371,15 @@ module BigIP
         def description: () -> String?
 
         # dns-enforce-search-order. Default: <tt>true</tt>.
-        def dns_enforce_search_order: () -> String?
+        def dns_enforce_search_order: () -> bool?
+        def dns_enforce_search_order?: () -> bool
 
         # dns-primary.
         def dns_primary: () -> ::BigIP::Address?
 
         # dns-register-connection.
-        def dns_register_connection: () -> String?
+        def dns_register_connection: () -> bool?
+        def dns_register_connection?: () -> bool
 
         # dns-secondary.
         def dns_secondary: () -> ::BigIP::Address?
@@ -8180,7 +8388,8 @@ module BigIP
         def dns_suffix: () -> String?
 
         # dns-use-dns-suffix-for-registration.
-        def dns_use_dns_suffix_for_registration: () -> String?
+        def dns_use_dns_suffix_for_registration: () -> bool?
+        def dns_use_dns_suffix_for_registration?: () -> bool
 
         # drive-mapping.
         def drive_mapping: () -> Array[String]?
@@ -8240,7 +8449,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # preserve-source-port-strict. Default: <tt>none</tt>.
-        def preserve_source_port_strict: () -> String?
+        def preserve_source_port_strict: () -> (:none | :all | String)?
 
         # provide-client-cert. Default: <tt>true</tt>.
         def provide_client_cert: () -> bool?
@@ -8251,7 +8460,7 @@ module BigIP
         def proxy_arp?: () -> bool
 
         # snat. Default: <tt>automap</tt>.
-        def snat: () -> String?
+        def snat: () -> (:automap | :none | String)?
 
         # snatpool.
         def snatpool: () -> (::BigIP::Model::Ltm::Snatpool)?
@@ -8271,7 +8480,7 @@ module BigIP
         def sync_with_active_directory?: () -> bool
 
         # type. Default: <tt>network-access</tt>.
-        def `type`: () -> (:app_tunnel | :last | :network_access | :remote_desktop | :web_application | String)?
+        def `type`: () -> (:network_access | :app_tunnel | :last | :remote_desktop | :web_application | :saml | :webssh | String)?
 
         # wins-primary.
         def wins_primary: () -> ::BigIP::Address?
@@ -8280,7 +8489,7 @@ module BigIP
         def wins_secondary: () -> ::BigIP::Address?
 
         # optimized-app.
-        def optimized_app: () -> String?
+        def optimized_app: () -> Hash[String, ::BigIP::Model::Apm::ResourceNetworkAccessOptimizedApp]
 
         # address-space-exclude.
         def address_space_exclude: () -> Hash[String, ::BigIP::Model::Apm::ResourceNetworkAccessAddressSpaceExclude]
@@ -8318,10 +8527,37 @@ module BigIP
 
       # apm/resource/network-access/optimized-app.
       #
-      # Kind <tt>apm/resource/network-access/optimized-app</tt>. Access: refer.
+      # Kind <tt>apm/resource/network-access/optimized-app</tt>. Access: read.
       class ResourceNetworkAccessOptimizedApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # compression-adaptive.
+        def compression_adaptive: () -> String?
+
+        # compression-bzip2.
+        def compression_bzip2: () -> String?
+
+        # compression-deflate.
+        def compression_deflate: () -> String?
+
+        # compression-lzo.
+        def compression_lzo: () -> String?
+
+        # compression-null.
+        def compression_null: () -> String?
+
+        # deflate-level.
+        def deflate_level: () -> Integer?
+
+        # host.
+        def host: () -> String?
+
+        # port-range.
+        def port_range: () -> String?
+
+        # subnet.
+        def subnet: () -> String?
       end
 
       # apm/resource/portal-access.
@@ -8368,14 +8604,15 @@ module BigIP
         def html_patching?: () -> bool
 
         # java-patching. Default: <tt>false</tt>.
-        def java_patching: () -> String?
+        def java_patching: () -> bool?
+        def java_patching?: () -> bool
 
         # javascript-patching. Default: <tt>true</tt>.
         def javascript_patching: () -> bool?
         def javascript_patching?: () -> bool
 
         # link-type. Default: <tt>uri</tt>.
-        def link_type: () -> String?
+        def link_type: () -> (:uri | :hosted_content | String)?
 
         # location-specific. Default: <tt>true</tt>.
         def location_specific: () -> bool?
@@ -8409,10 +8646,11 @@ module BigIP
         def scheme_patching?: () -> bool
 
         # items.
-        def items: () -> String?
+        def items: () -> Hash[String, ::BigIP::Model::Apm::ResourcePortalAccessItem]
 
         # ephemeral-auth. Default: <tt>false</tt>.
-        def ephemeral_auth: () -> String?
+        def ephemeral_auth: () -> bool?
+        def ephemeral_auth?: () -> bool
       end
 
       # The state of each link of a <tt>apm/resource/portal-access</tt>.
@@ -8424,10 +8662,63 @@ module BigIP
 
       # apm/resource/portal-access/items.
       #
-      # Kind <tt>apm/resource/portal-access/items</tt>. Access: refer.
+      # Kind <tt>apm/resource/portal-access/items</tt>. Access: read.
       class ResourcePortalAccessItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ResourcePortalAccessItemLinks
+
+        # client-caching-type.
+        def client_caching_type: () -> (:cache_all | :default | :no_cache | String)?
+
+        # compression-type.
+        def compression_type: () -> (:gzip | :none | String)?
+
+        # home-tab.
+        def home_tab: () -> bool?
+        def home_tab?: () -> bool
+
+        # host.
+        def host: () -> String?
+
+        # link-type.
+        def link_type: () -> (:hosted_content | :uri | String)?
+
+        # log.
+        def log: () -> (:config | :none | :packet | :summary | :verbose | String)?
+
+        # order.
+        def order: () -> Integer?
+
+        # paths.
+        def paths: () -> String?
+
+        # port.
+        def port: () -> Integer?
+
+        # scheme.
+        def scheme: () -> (:any | :http | :https | String)?
+
+        # session-timeout.
+        def session_timeout: () -> bool?
+        def session_timeout?: () -> bool
+
+        # session-update.
+        def session_update: () -> bool?
+        def session_update?: () -> bool
+
+        # sso.
+        def sso: () -> (::BigIP::Model::KindObject)?
+
+        # subnet.
+        def subnet: () -> String?
+      end
+
+      # The state of each link of a <tt>apm/resource/portal-access/items</tt>.
+      class ResourcePortalAccessItemLinks < ::BigIP::Model::ObjectLinks
+        def sso: () -> ::BigIP::Model::Link[::BigIP::Model::KindObject]
       end
 
       # apm/resource/remote-desktop/citrix.
@@ -8447,14 +8738,15 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # auto-launch. Default: <tt>disabled</tt>.
-        def auto_launch: () -> String?
+        def auto_launch: () -> bool?
+        def auto_launch?: () -> bool
 
         # auto-logon. Default: <tt>disabled</tt>.
         def auto_logon: () -> bool?
         def auto_logon?: () -> bool
 
         # broker-auth. Default: <tt>password</tt>.
-        def broker_auth: () -> String?
+        def broker_auth: () -> (:password | :anonymous | :kerberos | :smartcard | String)?
 
         # custom-parameters.
         def custom_parameters: () -> String?
@@ -8744,16 +9036,17 @@ module BigIP
         def redirect_sound: () -> String?
 
         # server-type. Default: <tt>rdsh</tt>.
-        def server_type: () -> String?
+        def server_type: () -> (:rdsh | :rdweb | String)?
 
         # sso-config-name.
-        def sso_config_name: () -> String?
+        def sso_config_name: () -> (::BigIP::Model::KindObject)?
 
         # terminal-type. Default: <tt>none</tt>.
         def terminal_type: () -> String?
 
         # user-defined-dst. Default: <tt>disabled</tt>.
-        def user_defined_dst: () -> String?
+        def user_defined_dst: () -> bool?
+        def user_defined_dst?: () -> bool
 
         # username-source. Default: <tt>session.logon.last.username</tt>.
         def username_source: () -> (:session_logon_last_username | :none | String)?
@@ -8780,6 +9073,7 @@ module BigIP
         def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def sso_config_name: () -> ::BigIP::Model::Link[::BigIP::Model::KindObject]
       end
 
       # apm/resource/remote-desktop/vmware-view.
@@ -8803,7 +9097,7 @@ module BigIP
         def auto_logon?: () -> bool
 
         # broker-auth. Default: <tt>password</tt>.
-        def broker_auth: () -> String?
+        def broker_auth: () -> (:password | :saml | String)?
 
         # customization-group.
         def customization_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
@@ -8882,7 +9176,8 @@ module BigIP
         def description: () -> String?
 
         # location-specific. Default: <tt>false</tt>.
-        def location_specific: () -> String?
+        def location_specific: () -> bool?
+        def location_specific?: () -> bool
 
         # max-size. Default: <tt>0</tt>.
         def max_size: () -> Integer?
@@ -8891,7 +9186,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # files.
-        def files: () -> String?
+        def files: () -> Hash[String, ::BigIP::Model::Apm::ResourceSandboxFile]
       end
 
       # The state of each link of a <tt>apm/resource/sandbox</tt>.
@@ -8920,6 +9215,13 @@ module BigIP
 
         # local-path.
         def local_path: () -> String?
+
+        # location-specific.
+        def location_specific: () -> bool?
+        def location_specific?: () -> bool
+
+        # secure-level.
+        def secure_level: () -> (:policy | :public | :session | String)?
       end
 
       # apm/resource/webssh-resource.
@@ -8945,25 +9247,28 @@ module BigIP
         def host: () -> String?
 
         # ip. Default: <tt>any6</tt>.
-        def ip: () -> String?
+        def ip: () -> ::BigIP::Address?
 
         # location-specific. Default: <tt>true</tt>.
-        def location_specific: () -> String?
+        def location_specific: () -> bool?
+        def location_specific?: () -> bool
 
         # port. Default: <tt>0</tt>.
         def port: () -> Integer?
 
         # pua-auth-name.
-        def pua_auth_name: () -> String?
+        def pua_auth_name: () -> (::BigIP::Model::Apm::EphemeralAuthAuthConfig)?
 
         # publish-on-webtop. Default: <tt>true</tt>.
-        def publish_on_webtop: () -> String?
+        def publish_on_webtop: () -> bool?
+        def publish_on_webtop?: () -> bool
       end
 
       # The state of each link of a <tt>apm/resource/webssh-resource</tt>.
       class ResourceWebsshResourceLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
+        def pua_auth_name: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::EphemeralAuthAuthConfig]
       end
 
       # apm/resource/webtop.
@@ -8986,10 +9291,10 @@ module BigIP
         def description: () -> String?
 
         # fallback-section-initial-state. Default: <tt>expanded</tt>.
-        def fallback_section_initial_state: () -> String?
+        def fallback_section_initial_state: () -> (:expanded | :collapsed | String)?
 
         # link-type. Default: <tt>uri</tt>.
-        def link_type: () -> String?
+        def link_type: () -> (:uri | :hosted_content | String)?
 
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> bool?
@@ -9009,10 +9314,12 @@ module BigIP
         def sandbox_file: () -> String?
 
         # show-search. Default: <tt>true</tt>.
-        def show_search: () -> String?
+        def show_search: () -> bool?
+        def show_search?: () -> bool
 
         # show-url-entry-field. Default: <tt>true</tt>.
-        def show_url_entry_field: () -> String?
+        def show_url_entry_field: () -> bool?
+        def show_url_entry_field?: () -> bool
 
         # warn-when-closed. Default: <tt>true</tt>.
         def warn_when_closed: () -> bool?
@@ -9052,7 +9359,7 @@ module BigIP
         def description: () -> String?
 
         # link-type. Default: <tt>uri</tt>.
-        def link_type: () -> String?
+        def link_type: () -> (:uri | :hosted_content | String)?
 
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> bool?
@@ -9065,7 +9372,8 @@ module BigIP
         def sandbox_file: () -> String?
 
         # ephemeral-auth. Default: <tt>false</tt>.
-        def ephemeral_auth: () -> String?
+        def ephemeral_auth: () -> bool?
+        def ephemeral_auth?: () -> bool
       end
 
       # The state of each link of a <tt>apm/resource/webtop-link</tt>.
@@ -9098,13 +9406,13 @@ module BigIP
         def display_order: () -> Integer?
 
         # initial-state. Default: <tt>expanded</tt>.
-        def initial_state: () -> String?
+        def initial_state: () -> (:expanded | :collapsed | String)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # sort-resources. Default: <tt>by-priority</tt>.
-        def sort_resources: () -> String?
+        def sort_resources: () -> (:by_priority | :alphabetically | String)?
       end
 
       # The state of each link of a <tt>apm/resource/webtop-section</tt>.
@@ -9312,7 +9620,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # external-access-management. Default: <tt>none</tt>.
-        def external_access_management: () -> String?
+        def external_access_management: () -> (:none | :oam | String)?
 
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> bool?
@@ -9390,7 +9698,8 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # passthru. Default: <tt>false</tt>.
-        def passthru: () -> String?
+        def passthru: () -> bool?
+        def passthru?: () -> bool
 
         # password-source. Default: <tt>session.sso.token.last.password</tt>.
         def password_source: () -> (:session_sso_token_last_password | :none | String)?
@@ -9448,10 +9757,11 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # passthrough-mode. Default: <tt>false</tt>.
-        def passthrough_mode: () -> String?
+        def passthrough_mode: () -> bool?
+        def passthrough_mode?: () -> bool
 
         # forms.
-        def forms: () -> String?
+        def forms: () -> Hash[String, ::BigIP::Model::Apm::SsoFormBasedv2Form]
       end
 
       # The state of each link of a <tt>apm/sso/form-basedv2</tt>.
@@ -9468,8 +9778,49 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # id-type.
+        def id_type: () -> (:action | :id | :inputs | :name | :order | String)?
+
+        # request-method.
+        def request_method: () -> (:get | :post | String)?
+
+        # request-negative.
+        def request_negative: () -> bool?
+        def request_negative?: () -> bool
+
+        # request-prefix.
+        def request_prefix: () -> bool?
+        def request_prefix?: () -> bool
+
+        # request-type.
+        def request_type: () -> (:cookie | :header | :uri | String)?
+
         # request-value.
         def request_value: () -> String?
+
+        # submit-autodetect.
+        def submit_autodetect: () -> bool?
+        def submit_autodetect?: () -> bool
+
+        # submit-javascript-type.
+        def submit_javascript_type: () -> (:auto | :custom | :extra | String)?
+
+        # submit-method.
+        def submit_method: () -> (:get | :post | String)?
+
+        # submit-negative.
+        def submit_negative: () -> bool?
+        def submit_negative?: () -> bool
+
+        # submit-prefix.
+        def submit_prefix: () -> bool?
+        def submit_prefix?: () -> bool
+
+        # submit-type.
+        def submit_type: () -> (:cookie | :header | :uri | String)?
+
+        # success-match-type.
+        def success_match_type: () -> (:cookie | :none | :url | String)?
       end
 
       # apm/sso/kerberos.
@@ -9557,7 +9908,7 @@ module BigIP
         def domain_source: () -> (:session_logon_last_domain | :none | String)?
 
         # external-access-management. Default: <tt>none</tt>.
-        def external_access_management: () -> String?
+        def external_access_management: () -> (:none | :oam | String)?
 
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> bool?
@@ -9614,7 +9965,7 @@ module BigIP
         def domain_source: () -> (:session_logon_last_domain | :none | String)?
 
         # external-access-management. Default: <tt>none</tt>.
-        def external_access_management: () -> String?
+        def external_access_management: () -> (:none | :oam | String)?
 
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> bool?
@@ -9678,16 +10029,18 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # apm-log-config.
-        def apm_log_config: () -> String?
+        def apm_log_config: () -> (::BigIP::Model::Apm::LogSetting)?
 
         # audience.
         def audience: () -> Array[String]?
 
         # enable-token-cache. Default: <tt>true</tt>.
-        def enable_token_cache: () -> String?
+        def enable_token_cache: () -> bool?
+        def enable_token_cache?: () -> bool
 
         # ignore-expired-cert. Default: <tt>false</tt>.
-        def ignore_expired_cert: () -> String?
+        def ignore_expired_cert: () -> bool?
+        def ignore_expired_cert?: () -> bool
 
         # issuer.
         def issuer: () -> String?
@@ -9699,13 +10052,14 @@ module BigIP
         def jwt_provider_list: () -> String?
 
         # jwt-type. Default: <tt>jws</tt>.
-        def jwt_type: () -> String?
+        def jwt_type: () -> (:jws | :jwe | String)?
 
         # scope.
         def scope: () -> String?
 
         # send-token-always. Default: <tt>true</tt>.
-        def send_token_always: () -> String?
+        def send_token_always: () -> bool?
+        def send_token_always?: () -> bool
 
         # send-token-on-400. Default: <tt>false</tt>.
         def send_token_on_400: () -> String?
@@ -9717,16 +10071,16 @@ module BigIP
         def send_token_on_403: () -> String?
 
         # signing-key.
-        def signing_key: () -> String?
+        def signing_key: () -> (::BigIP::Model::Apm::OauthJwkConfig)?
 
         # subject.
         def subject: () -> String?
 
         # token-source. Default: <tt>passthrough</tt>.
-        def token_source: () -> String?
+        def token_source: () -> (:passthrough | :generate | String)?
 
         # token-validation-mode. Default: <tt>external</tt>.
-        def token_validation_mode: () -> String?
+        def token_validation_mode: () -> (:external | :internal | String)?
       end
 
       # The state of each link of a <tt>apm/sso/oauth-bearer</tt>.
@@ -9734,6 +10088,8 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def oauth_server: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::AaaOauthServer]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def apm_log_config: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::LogSetting]
+        def signing_key: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::OauthJwkConfig]
       end
 
       # apm/sso/oauth-bearer/jwt-access-token-claims.
@@ -9832,7 +10188,7 @@ module BigIP
         def sso_service_binding: () -> String?
 
         # subject-type. Default: <tt>email-address</tt>.
-        def subject_type: () -> (:email_address | :kerberos | :transient | :entity | :persistent | :unspecified | :x509_subject | String)?
+        def subject_type: () -> (:email_address | :kerberos | :transient | :entity | :persistent | :unspecified | :x509_subject | :win_domain_qualified_name | String)?
 
         # subject-value.
         def subject_value: () -> String?
@@ -10051,7 +10407,7 @@ module BigIP
         def sp_certificate: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # sp-encryption-certificate.
-        def sp_encryption_certificate: () -> String?
+        def sp_encryption_certificate: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # want-assertion-encrypted. Default: <tt>false</tt>.
         def want_assertion_encrypted: () -> bool?
@@ -10087,6 +10443,7 @@ module BigIP
         def metadata_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def sp_certificate: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def sp_encryption_certificate: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
       # apm/swg-content-type.
@@ -10167,7 +10524,7 @@ module BigIP
         def links: () -> UrlFilterLinks
 
         # allowed-categories.
-        def allowed_categories: () -> Array[String]?
+        def allowed_categories: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::ClassificationCategory]
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -10176,7 +10533,7 @@ module BigIP
         def blocked_categories: () -> Array[String]?
 
         # confirmed-categories.
-        def confirmed_categories: () -> Array[String]?
+        def confirmed_categories: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::ClassificationCategory]
 
         # description.
         def description: () -> String?
@@ -10199,7 +10556,9 @@ module BigIP
 
       # The state of each link of a <tt>apm/url-filter</tt>.
       class UrlFilterLinks < ::BigIP::Model::ObjectLinks
+        def allowed_categories: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::ClassificationCategory]]
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def confirmed_categories: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::ClassificationCategory]]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
     end

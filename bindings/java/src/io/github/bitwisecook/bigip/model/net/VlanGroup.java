@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
@@ -204,8 +205,8 @@ public final class VlanGroup extends TypedObject implements Named<VlanGroup> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vwirePropagateLinkstatus() {
-        return readText("vwire-propagate-linkstatus");
+    public Optional<ValueOrText<VwirePropagateLinkstatus>> vwirePropagateLinkstatus() {
+        return readOpenWord("vwire-propagate-linkstatus", VwirePropagateLinkstatus.values());
     }
 
     /** The words of <code>auto-lasthop</code>. */
@@ -247,6 +248,26 @@ public final class VlanGroup extends TypedObject implements Named<VlanGroup> {
         private final String text;
 
         Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>vwire-propagate-linkstatus</code>. */
+    public enum VwirePropagateLinkstatus implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        ;
+
+        private final String text;
+
+        VwirePropagateLinkstatus(String text) {
             this.text = text;
         }
 

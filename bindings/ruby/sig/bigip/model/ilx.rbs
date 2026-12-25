@@ -94,7 +94,7 @@ module BigIP
         def staged_directory: () -> String?
 
         # extensions.
-        def extensions: () -> String?
+        def extensions: () -> Hash[String, ::BigIP::Model::Ilx::PluginExtension]
       end
 
       # The state of each link of a <tt>ilx/plugin</tt>.

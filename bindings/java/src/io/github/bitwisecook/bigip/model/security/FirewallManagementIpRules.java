@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -62,11 +63,11 @@ public final class FirewallManagementIpRules extends TypedObject
     /**
      * rules.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rules() {
-        return readText("rules");
+    public Map<String, FirewallManagementIpRulesRules> rules() {
+        return readParts("rules", FirewallManagementIpRulesRules.class);
     }
 }

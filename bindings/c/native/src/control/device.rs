@@ -300,6 +300,38 @@ pub unsafe extern "C" fn bigip_device_onboarding_preview(
     })
 }
 
+/// Shows the values of now and after for each native field that the document
+/// sets, as JSON. Free the text with `bigip_text_free`.
+///
+/// # Safety
+/// The document is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_changes(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable document.
+    let document = unsafe { text_in(document, "DO declaration") };
+    json_out(out, error, || {
+        // The error of the parser can show a part of a secret.
+        let document: serde_json::Value = serde_json::from_str(document?)
+            .map_err(|_| invalid("expected a JSON Declarative Onboarding declaration"))?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let changes = wait(
+            call,
+            || None,
+            move |call| device.onboarding_changes(call, &document),
+        )?;
+        Ok(onboarding::changes(&changes))
+    })
+}
+
 /// Reads the result of one Declarative Onboarding task as JSON. Free the text
 /// with `bigip_text_free`.
 ///

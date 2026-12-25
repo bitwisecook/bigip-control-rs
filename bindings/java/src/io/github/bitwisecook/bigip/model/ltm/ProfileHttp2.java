@@ -237,8 +237,8 @@ public final class ProfileHttp2 extends TypedObject implements Named<ProfileHttp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> includeContentLength() {
-        return readText("include-content-length");
+    public Optional<Boolean> includeContentLength() {
+        return readFlag("include-content-length");
     }
 
     /** The words of <code>activation-modes</code>. */

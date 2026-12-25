@@ -183,6 +183,34 @@ impl Scope<'_> {
         let _ = writeln!(self.body, "val {owner}.{name}: {result} get() = {value}");
     }
 
+    /// The typed value of a database variable, which no field has.
+    fn variable(&mut self, read: &str) {
+        let value = format!("{}?", self.model("VariableValue"));
+        let range = self.model("VariableRange");
+        for (name, result, call, doc) in [
+            (
+                "typedValue",
+                &value,
+                "typedValue().orElse(null)",
+                "The value in its own type, or null for no value. [value] is the text of the device. It throws for a secret, and if the source does not give the range, such as an SCF.",
+            ),
+            (
+                "typedDefault",
+                &value,
+                "typedDefault().orElse(null)",
+                "The default of the device in its own type, or null for no value. It throws as [typedValue] does.",
+            ),
+            (
+                "permits",
+                &range,
+                "permits()",
+                "The values that the device permits, also for a secret.",
+            ),
+        ] {
+            self.val(read, name, result, call, doc);
+        }
+    }
+
     /// A `val` for each getter of a read class. An empty `Optional` is null.
     fn read(&mut self, kind: &Kind) {
         let read = self.class(kind, "");
@@ -250,7 +278,7 @@ impl Scope<'_> {
                     format!("{}<{to}>", self.model("LinkOrWord"))
                 }
                 Shape::Words | Shape::List(_) => self.words_or_list(kind, &read, field),
-                Shape::Text => "String".into(),
+                Shape::Text | Shape::Target => "String".into(),
                 Shape::Flag | Shape::Switch(..) => "Boolean".into(),
                 Shape::IntegerOrWord => self.model("NumberOrWord"),
                 Shape::Address => self.model("Address"),
@@ -260,6 +288,9 @@ impl Scope<'_> {
             };
             let value = format!("{method}().orElse(null)");
             self.val(&read, &name, &format!("{simple}?"), &value, &doc);
+        }
+        if &*kind.id == "sys/db" {
+            self.variable(&read);
         }
         if &*kind.id == "ltm/pool/members" {
             let endpoint = format!("{}?", self.model("Endpoint"));
@@ -356,7 +387,9 @@ impl Scope<'_> {
                 self.own("io.github.bitwisecook.bigip.secret.SecretToken")
             } else {
                 match shape {
-                    Shape::Text | Shape::Parts | Shape::Attachments => "String".into(),
+                    Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => {
+                        "String".into()
+                    }
                     Shape::Integer => "Long".into(),
                     Shape::Flag | Shape::Switch(..) => "Boolean".into(),
                     Shape::IntegerOrWord => self.model("NumberOrWord"),

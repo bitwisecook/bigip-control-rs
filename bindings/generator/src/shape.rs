@@ -9,7 +9,7 @@ use bigip_object::Item;
 use crate::{Field, Form, Kind, Language, Module, class_name};
 
 /// The unit of a field that holds a point in time.
-const SINCE_1970: &str = "seconds since 1970";
+pub(crate) const SINCE_1970: &str = "seconds since 1970";
 
 /// The shape of the value of a field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,6 +35,9 @@ pub enum Shape {
     Endpoint,
     /// An address and a prefix.
     Network,
+    /// Where a monitor sends its probes: an address and a port, and each can be
+    /// `*`. No language has a type for it yet, so it is text.
+    Target,
     /// A link to one object.
     Link,
     /// A link to one object, or a word in its place, such as `automap`.
@@ -66,6 +69,7 @@ impl Shape {
             Self::Address => "address",
             Self::Endpoint => "endpoint",
             Self::Network => "network",
+            Self::Target => "target",
             Self::Link => "link",
             Self::LinkOrWord => "link-or-word",
             Self::Links => "links",
@@ -109,6 +113,7 @@ impl Field {
             Form::Address => Shape::Address,
             Form::Endpoint => Shape::Endpoint,
             Form::Network => Shape::Network,
+            Form::Target => Shape::Target,
             Form::Monitors => Shape::Monitors,
             Form::Link if words.known.iter().any(|word| **word != *"none") => Shape::LinkOrWord,
             Form::Link => Shape::Link,

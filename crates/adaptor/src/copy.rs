@@ -831,13 +831,13 @@ impl<X: HttpExchange> AsmCodec<X> {
             Ok(self.driver().get(call, &path)?["isModified"].as_bool() == Some(true))
         };
         self.task(call, crate::codec::asm::APPLY_PATH, &link)?;
-        let start = std::time::Instant::now();
+        let start = bigip_call::clock::Instant::now();
         while !modified()? {
             if start.elapsed() >= SETTLE {
                 return Ok(());
             }
             call.check()?;
-            std::thread::sleep(std::time::Duration::from_secs(1));
+            bigip_call::clock::sleep(std::time::Duration::from_secs(1))?;
         }
         self.task(call, crate::codec::asm::APPLY_PATH, &link)?;
         Ok(())

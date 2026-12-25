@@ -1408,8 +1408,8 @@ extension Gtm {
         }
 
         /// profiles.
-        public var profiles: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("profiles") }
+        public var profiles: BigipModel.Parts<BigipModel.Gtm.ListenerProfile> {
+            get throws(BigipErrors.BigipError) { try _parts("profiles") }
         }
 
         /// rules.
@@ -9664,8 +9664,8 @@ extension Gtm {
         }
 
         /// members.
-        public var members: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("members") }
+        public var members: BigipModel.Parts<BigipModel.Gtm.ProberPoolMember> {
+            get throws(BigipErrors.BigipError) { try _parts("members") }
         }
 
         /// The words of `load-balancing-mode`.
@@ -10555,6 +10555,26 @@ extension Gtm {
         /// translation-port. Default: `0`.
         public var translationPort: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("translation-port") }
+        }
+
+        /// from.
+        public var from: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("from") }
+        }
+
+        /// min.
+        public var min: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min") }
+        }
+
+        /// of.
+        public var of: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("of") }
+        }
+
+        /// require.
+        public var require: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("require") }
         }
     }
 

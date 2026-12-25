@@ -238,6 +238,13 @@ impl NativeFixture {
         self.0.virtual_profiles(virtual_server)
     }
 
+    /// Makes one later request fail, such as `PATCH` on a path that starts with
+    /// `/mgmt/tm/ltm/pool`. With `lose_reply` the device applies it and the reply
+    /// is lost. If not, the connection fails before the request.
+    pub fn fault(&self, method: &str, path: &str, lose_reply: bool) {
+        self.0.fault(method, path, lose_reply);
+    }
+
     /// The number of commits that the device applied.
     #[wasm_bindgen(getter)]
     #[must_use]
