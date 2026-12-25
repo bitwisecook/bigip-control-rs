@@ -1581,7 +1581,7 @@ fn waf_sync(preview: &Preview) -> Option<&Problem> {
 
 /// How long a template can wait before it runs, with a margin of 30 s. On
 /// 21.1.0.4 a template still ran after a wait of 55 s, and never after 62 s or more.
-const TEMPLATE_QUEUE: Duration = Duration::from_secs(90);
+pub(crate) const TEMPLATE_QUEUE: Duration = Duration::from_secs(90);
 
 /// How long a request of an iApps LX block can still take effect. This value is
 /// provisional: no test has a processor that is slow.
