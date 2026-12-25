@@ -24,6 +24,7 @@ Start at the highest layer that gives the output for your task:
 | [Traffic and application releases](application.md) | Blue/green and canary stages, checks of the initial state, decisions, telemetry and fixture rollback |
 | [Profiling and diagnostics](profiling.md) | Timing, replay, line and branch attribution, disassembly, connection and packet data |
 | [Hosts and execution](hosts-and-execution.md) | CLI, language coverage, editor workflows, worker and persistence boundaries |
+| [Upgrade to v4](upgrade-to-v4.md) | What a program for `bigip-control-v3` must change |
 
 ## Which execution paths are available?
 
