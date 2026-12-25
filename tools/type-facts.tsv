@@ -945,6 +945,7 @@ apm/aaa/http-connector-request#response-action	open	ignore parse save
 apm/aaa/http-connector-request#transport	link	apm/aaa/http-connector-transport
 apm/aaa/http-connector-transport#dns-resolver	link	net/dns-resolver
 apm/aaa/http-connector-transport#ssl-profile	link	ltm/profile/server-ssl
+apm/aaa/http-connector-transport#target-vs	link	ltm/virtual
 apm/aaa/kerberos#keytab-file-obj	link	apm/aaa/kerberos-keytab-file
 apm/aaa/kerberos#spn-format	open	host-based-service krb5-nt-principal-name
 apm/aaa/ldap#serverssl-profile	link	ltm/profile/server-ssl
@@ -952,6 +953,7 @@ apm/aaa/oam#access-server-port	text
 apm/aaa/oauth-provider#allow-self-signed-jwk-cert	closed	yes no
 apm/aaa/oauth-provider#auto-jwt-config-name	link	apm/oauth/jwt-config
 apm/aaa/oauth-provider#ignore-expired-cert	open	true false
+apm/aaa/oauth-provider#introspect	open	supported unsupported
 apm/aaa/oauth-provider#last-discovery-time	device	
 apm/aaa/oauth-provider#last-discovery-time	time	
 apm/aaa/oauth-provider#manual-jwt-config-name	link	apm/oauth/jwt-config
@@ -982,6 +984,7 @@ apm/aaa/saml-idp-connector#idp-certificate	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#secondary-idp-certificate	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#signature-type	open	rsa-sha1 rsa-sha384 rsa-sha512
+apm/aaa/saml-idp-connector#single-logout-binding	open	http-post
 apm/aaa/tacacsplus#use-pool	closed	enabled disabled
 apm/application#default-action	open	block allow
 apm/client-packaging#mac-ec/auto-launch	closed	true false
@@ -1014,6 +1017,7 @@ apm/ephemeral-auth/access-config#ephemeral-auth-ssh-security-config	link	apm/eph
 apm/ephemeral-auth/auth-config#enforce-ldap-auth	closed	true false
 apm/ephemeral-auth/auth-config#enforce-radius-auth	closed	true false
 apm/ephemeral-auth/auth-config#one-time-usage	closed	true false
+apm/ephemeral-auth/radius-auth/client#nas-ip	address	
 apm/ephemeral-auth/radius-auth/client#vendor-name	open	cisco bluecoat f5 juniper paloalto
 apm/ephemeral-auth/radius-auth/client/host-groups#host-group	text	
 apm/ephemeral-auth/radius-auth/client/host-groups#privilege-level	integer	
@@ -1026,6 +1030,7 @@ apm/epsec/epsec-package#device-group	link	cm/device-group
 apm/kerberos/kerberos-auth#aaa-kerberos-server	link	apm/aaa/kerberos
 apm/kerberos/kerberos-auth#extract-group-sids	closed	true false
 apm/log-setting#access/enabled	closed	true false
+apm/log-setting#access/type	open	access ssl-orchestrator
 apm/log-setting#url-filters/enabled	closed	true false
 apm/log-setting#url-filters/filter/log-confimed-url	closed	true false
 apm/ntlm/ntlm-auth#machine-account-name	link	apm/ntlm/machine-account
@@ -1185,6 +1190,10 @@ apm/policy/psync-data#psync-data-file	link	apm/policy/psync-data-file
 apm/policy/psync-dynamic-resource#access-profile	link	apm/profile/access
 apm/policy/psync-history#psync-data-file	link	apm/policy/psync-data-file
 apm/policy/psync-history#sync-status	open	not-initiated aborted completed create-failed-on-target initiated invalid pending-creation-on-target pending-location-specific-updates success-secondary sync-blob-arrived-on-target user-changes-failed
+apm/policy/psync-status#create-time	device	
+apm/policy/psync-status#create-time	time	
+apm/policy/psync-status#update-time	device	
+apm/policy/psync-status#update-time	time	
 apm/profile/access#cpc-inspection-enabled	closed	true false
 apm/profile/access#cpc-log-level	open	critical error trace warning
 apm/profile/access#enforce-policy	closed	true false
@@ -1247,6 +1256,7 @@ apm/report/custom-report-field#report-name	link	apm/report/custom-report
 apm/resource/address-space#last-discovery-time	device	
 apm/resource/address-space#last-discovery-time	time	
 apm/resource/address-space#type	open	custom microsoft zoom
+apm/resource/app-tunnel#customization-group	link	apm/policy/customization-group
 apm/resource/app-tunnel#type	open	app-tunnel last network-access remote-desktop web-application saml webssh
 apm/resource/app-tunnel/apps#compression-adaptive	open	true
 apm/resource/app-tunnel/apps#compression-bzip2	open	true
@@ -1317,6 +1327,8 @@ apm/resource/remote-desktop/vmware-view#sso-saml-resource	link	apm/sso/saml-reso
 apm/resource/sandbox#location-specific	closed	true false
 apm/resource/sandbox/files#location-specific	closed	true false
 apm/resource/sandbox/files#secure-level	open	policy public session
+apm/resource/webssh-resource#ip	address	
+apm/resource/webssh-resource#ip	open	any6
 apm/resource/webssh-resource#location-specific	closed	true false
 apm/resource/webssh-resource#pua-auth-name	link	apm/ephemeral-auth/auth-config
 apm/resource/webssh-resource#publish-on-webtop	closed	true false
@@ -1384,9 +1396,12 @@ apm/sso/saml#metadata-signkey	link	sys/file/ssl-key
 apm/sso/saml#subject-type	open	email-address kerberos transient entity persistent unspecified x509-subject win-domain-qualified-name
 apm/sso/saml-resource#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-automation#sso-config-saml	link	apm/sso/saml
+apm/sso/saml-sp-connector#assertion-consumer-services/is-default	closed	true false
 apm/sso/saml-sp-connector#metadata-cert	link	sys/file/ssl-cert
+apm/sso/saml-sp-connector#single-logout-binding	open	http-post
 apm/sso/saml-sp-connector#sp-certificate	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-encryption-certificate	link	sys/file/ssl-cert
+apm/url-filter#allowed-categories	links	ltm/classification/category
 apm/url-filter#confirmed-categories	links	ltm/classification/category
 asm/action-items#created-date-time	device	
 asm/action-items#created-date-time	time	

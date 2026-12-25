@@ -7315,7 +7315,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "security/device-id/attribute#collect"
-facts = { form = "list", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+facts = { form = "list", keywords = ["enabled", "disabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
