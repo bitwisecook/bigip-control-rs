@@ -268,12 +268,23 @@ public final class Guest extends TypedObject implements Named<Guest> {
     /**
      * virtual-disk.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> virtualDisk() {
-        return readText("virtual-disk");
+    public Optional<VirtualDisk> virtualDisk() {
+        return virtualDiskLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #virtualDisk}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<VirtualDisk>> virtualDiskLink() {
+        return readLink("virtual-disk", VirtualDisk.class);
     }
 
     /**

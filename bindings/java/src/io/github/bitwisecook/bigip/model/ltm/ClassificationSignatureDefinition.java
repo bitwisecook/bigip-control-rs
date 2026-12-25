@@ -96,14 +96,26 @@ public final class ClassificationSignatureDefinition extends TypedObject
     }
 
     /**
-     * last-update-user.
+     * last-update-user. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastUpdateUser() {
-        return readText("last-update-user");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> lastUpdateUser() {
+        return lastUpdateUserLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #lastUpdateUser}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> lastUpdateUserLink() {
+        return readLink("last-update-user", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**

@@ -207,7 +207,16 @@ impl<'v> Guest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_disk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn virtual_disk(&self) -> Result<Option<VirtualDisk<'v>>, Error> {
+        self.0.link("virtual-disk")
+    }
+
+    /// The full path of the target of [`virtual_disk`](Self::virtual_disk), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_disk_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-disk")
     }
 

@@ -27,6 +27,17 @@ impl Run {
         pool::run(move || run.status()).await
     }
 
+    /// The temporary files of an AS3 deployment.
+    ///
+    /// # Errors
+    /// As [`blocking::Run::temporary_files`].
+    pub async fn temporary_files(
+        &self,
+    ) -> Result<Vec<bigip_planner::as3::files::TemporaryFile>, Error> {
+        let run = self.0.clone();
+        pool::run(move || run.temporary_files()).await
+    }
+
     /// Continues the run until it has an outcome or is in doubt.
     ///
     /// # Errors

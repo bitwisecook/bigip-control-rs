@@ -51,6 +51,7 @@ pub struct Native {
 /// What a walk through a document finds.
 #[derive(Default)]
 struct Found {
+    secrets: Vec<String>,
     links: Vec<Link>,
     natives: Vec<Native>,
 }
@@ -238,6 +239,12 @@ impl Schema {
         self.walk(&self.root, document).natives
     }
 
+    /// The JSON pointer of each value that the types mark as a secret.
+    #[must_use]
+    pub fn secrets(&self, document: &Value) -> Vec<String> {
+        self.walk(&self.root, document).secrets
+    }
+
     fn walk(&self, root: &Shape, document: &Value) -> Found {
         let mut found = Found::default();
         let mut place = Place {
@@ -250,6 +257,13 @@ impl Schema {
     }
 
     fn follow(&self, shape: &Shape, value: &Value, place: &mut Place<'_>, found: &mut Found) {
+        if shape.secret {
+            let path = place.path();
+            // Each alternative of a choice can have the mark too.
+            if found.secrets.last() != Some(&path) {
+                found.secrets.push(path);
+            }
+        }
         if let Some(link) = &shape.link {
             let number;
             let (name, by) = match value {

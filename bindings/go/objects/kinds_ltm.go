@@ -6,6 +6,8 @@
 package objects
 
 import (
+	"time"
+
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
@@ -213,12 +215,32 @@ type LTMAuthLDAPSSL string
 const (
 	LTMAuthLDAPSSLDisabled LTMAuthLDAPSSL = "disabled"
 	LTMAuthLDAPSSLEnabled  LTMAuthLDAPSSL = "enabled"
+	LTMAuthLDAPSSLStartTLS LTMAuthLDAPSSL = "start-tls"
 )
 
 // Known is true for a word that the catalogue has.
 func (word LTMAuthLDAPSSL) Known() bool {
 	switch word {
-	case LTMAuthLDAPSSLDisabled, LTMAuthLDAPSSLEnabled:
+	case LTMAuthLDAPSSLDisabled, LTMAuthLDAPSSLEnabled, LTMAuthLDAPSSLStartTLS:
+		return true
+	}
+	return false
+}
+
+// LTMAuthLDAPReferrals is a word of the method Referrals of [LTMAuthLDAP]. A device of a later version
+// can give another word.
+type LTMAuthLDAPReferrals string
+
+// The words that the catalogue has.
+const (
+	LTMAuthLDAPReferralsYes LTMAuthLDAPReferrals = "yes"
+	LTMAuthLDAPReferralsNo  LTMAuthLDAPReferrals = "no"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMAuthLDAPReferrals) Known() bool {
+	switch word {
+	case LTMAuthLDAPReferralsYes, LTMAuthLDAPReferralsNo:
 		return true
 	}
 	return false
@@ -261,7 +283,7 @@ func (o LTMAuthLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind
 func (o LTMAuthLDAP) CheckHostAttr() (bool, error) { return flag(o.node, "check-host-attr") }
 
 // CheckRolesGroup returns check-roles-group. check-roles-group. Default: disabled.
-func (o LTMAuthLDAP) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
+func (o LTMAuthLDAP) CheckRolesGroup() (bool, error) { return flag(o.node, "check-roles-group") }
 
 // Debug returns debug. debug. Default: disabled.
 func (o LTMAuthLDAP) Debug() (bool, error) { return flag(o.node, "debug") }
@@ -370,7 +392,9 @@ func (o LTMAuthLDAP) GroupMemberAttr() (string, error) { return text(o.node, "gr
 func (o LTMAuthLDAP) Include() (string, error) { return text(o.node, "include") }
 
 // Referrals returns referrals. referrals. Default: yes.
-func (o LTMAuthLDAP) Referrals() (string, error) { return text(o.node, "referrals") }
+func (o LTMAuthLDAP) Referrals() (LTMAuthLDAPReferrals, error) {
+	return word[LTMAuthLDAPReferrals](o.node, "referrals")
+}
 
 // LTMAuthOCSPResponderCertIDDigest is a word of the method CertIDDigest of [LTMAuthOCSPResponder]. A device of a later version
 // can give another word.
@@ -504,8 +528,13 @@ func (o LTMAuthOCSPResponder) SignKeyPassPhrase() (string, error) {
 	return text(o.node, "sign-key-pass-phrase")
 }
 
-// SignOther returns sign-other. sign-other.
-func (o LTMAuthOCSPResponder) SignOther() (string, error) { return text(o.node, "sign-other") }
+// SignOtherLink returns the link of [LTMAuthOCSPResponder.SignOther] with its state.
+func (o LTMAuthOCSPResponder) SignOtherLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "sign-other")
+}
+
+// SignOther follows the link sign-other. sign-other.
+func (o LTMAuthOCSPResponder) SignOther() (SysFileSSLCert, error) { return o.SignOtherLink().Get() }
 
 // SignerLink returns the link of [LTMAuthOCSPResponder.Signer] with its state.
 func (o LTMAuthOCSPResponder) SignerLink() Link[SysFileSSLCert] {
@@ -524,8 +553,13 @@ func (o LTMAuthOCSPResponder) TrustOther() (bool, error) { return flag(o.node, "
 // URL returns url. url.
 func (o LTMAuthOCSPResponder) URL() (string, error) { return text(o.node, "url") }
 
-// VaFile returns va-file. va-file.
-func (o LTMAuthOCSPResponder) VaFile() (string, error) { return text(o.node, "va-file") }
+// VaFileLink returns the link of [LTMAuthOCSPResponder.VaFile] with its state.
+func (o LTMAuthOCSPResponder) VaFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "va-file")
+}
+
+// VaFile follows the link va-file. va-file.
+func (o LTMAuthOCSPResponder) VaFile() (SysFileSSLCert, error) { return o.VaFileLink().Get() }
 
 // ValidityPeriod returns validity-period. validity-period. Default: 300.
 func (o LTMAuthOCSPResponder) ValidityPeriod() (int64, error) {
@@ -538,8 +572,13 @@ func (o LTMAuthOCSPResponder) Verify() (bool, error) { return flag(o.node, "veri
 // VerifyCert returns verify-cert. verify-cert. Default: enabled.
 func (o LTMAuthOCSPResponder) VerifyCert() (bool, error) { return flag(o.node, "verify-cert") }
 
-// VerifyOther returns verify-other. verify-other.
-func (o LTMAuthOCSPResponder) VerifyOther() (string, error) { return text(o.node, "verify-other") }
+// VerifyOtherLink returns the link of [LTMAuthOCSPResponder.VerifyOther] with its state.
+func (o LTMAuthOCSPResponder) VerifyOtherLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "verify-other")
+}
+
+// VerifyOther follows the link verify-other. verify-other.
+func (o LTMAuthOCSPResponder) VerifyOther() (SysFileSSLCert, error) { return o.VerifyOtherLink().Get() }
 
 // VerifySig returns verify-sig. verify-sig. Default: enabled.
 func (o LTMAuthOCSPResponder) VerifySig() (bool, error) { return flag(o.node, "verify-sig") }
@@ -1448,7 +1487,7 @@ func (o LTMClassificationApplication) Predefined() (string, error) { return text
 func (o LTMClassificationApplication) Risk() (int64, error) { return integer(o.node, "risk") }
 
 // Status returns status. status. Default: enabled.
-func (o LTMClassificationApplication) Status() (string, error) { return text(o.node, "status") }
+func (o LTMClassificationApplication) Status() (bool, error) { return flag(o.node, "status") }
 
 // LTMClassificationAutoUpdateSettingsAutoUpdateInterval is a word of the method AutoUpdateInterval of [LTMClassificationAutoUpdateSettings]. A device of a later version
 // can give another word.
@@ -1808,9 +1847,14 @@ func (o LTMClassificationSignatureDefinition) LastUpdateDatetime() (string, erro
 	return text(o.node, "last-update-datetime")
 }
 
-// LastUpdateUser returns last-update-user. last-update-user.
-func (o LTMClassificationSignatureDefinition) LastUpdateUser() (string, error) {
-	return text(o.node, "last-update-user")
+// LastUpdateUserLink returns the link of [LTMClassificationSignatureDefinition.LastUpdateUser] with its state.
+func (o LTMClassificationSignatureDefinition) LastUpdateUserLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "last-update-user")
+}
+
+// LastUpdateUser follows the link last-update-user. last-update-user. The device sets it.
+func (o LTMClassificationSignatureDefinition) LastUpdateUser() (AuthUser, error) {
+	return o.LastUpdateUserLink().Get()
 }
 
 // Message returns message. message.
@@ -2296,18 +2340,25 @@ func (o LTMClassificationUrldbFile) CachePath() (string, error) { return text(o.
 // Checksum returns checksum. checksum.
 func (o LTMClassificationUrldbFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o LTMClassificationUrldbFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationUrldbFile) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
+}
 
-// CreatedBy returns created-by. created-by.
-func (o LTMClassificationUrldbFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [LTMClassificationUrldbFile.CreatedBy] with its state.
+func (o LTMClassificationUrldbFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o LTMClassificationUrldbFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o LTMClassificationUrldbFile) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o LTMClassificationUrldbFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationUrldbFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -2335,8 +2386,13 @@ func (o LTMClassificationUrldbFile) SourcePath() (string, error) { return text(o
 // SystemPath returns system-path. system-path.
 func (o LTMClassificationUrldbFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o LTMClassificationUrldbFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [LTMClassificationUrldbFile.UpdatedBy] with its state.
+func (o LTMClassificationUrldbFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o LTMClassificationUrldbFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [LTMClassificationUrldbFile.CAFile] with its state.
 func (o LTMClassificationUrldbFile) CAFileLink() Link[SysFileSSLCert] {
@@ -3087,8 +3143,8 @@ func (o LTMDNSCacheResolver) OutboundMsgRetry() (int64, error) {
 func (o LTMDNSCacheResolver) Prefetch() (bool, error) { return flag(o.node, "prefetch") }
 
 // QnameMinimisation returns qname-minimisation. qname-minimisation. Default: no.
-func (o LTMDNSCacheResolver) QnameMinimisation() (string, error) {
-	return text(o.node, "qname-minimisation")
+func (o LTMDNSCacheResolver) QnameMinimisation() (bool, error) {
+	return flag(o.node, "qname-minimisation")
 }
 
 // LTMDNSCacheTransparentRrsetRotate is a word of the method RrsetRotate of [LTMDNSCacheTransparent]. A device of a later version
@@ -3379,8 +3435,8 @@ func (o LTMDNSCacheValidatingResolver) OutboundMsgRetry() (int64, error) {
 func (o LTMDNSCacheValidatingResolver) Prefetch() (bool, error) { return flag(o.node, "prefetch") }
 
 // QnameMinimisation returns qname-minimisation. qname-minimisation. Default: no.
-func (o LTMDNSCacheValidatingResolver) QnameMinimisation() (string, error) {
-	return text(o.node, "qname-minimisation")
+func (o LTMDNSCacheValidatingResolver) QnameMinimisation() (bool, error) {
+	return flag(o.node, "qname-minimisation")
 }
 
 // LTMDNSDNSExpressDB is an object of the kind ltm/dns/dns-express-db.
@@ -3864,12 +3920,13 @@ const (
 	LTMDNSTSIGKeyAlgorithmHmacmd5    LTMDNSTSIGKeyAlgorithm = "hmacmd5"
 	LTMDNSTSIGKeyAlgorithmHmacsha1   LTMDNSTSIGKeyAlgorithm = "hmacsha1"
 	LTMDNSTSIGKeyAlgorithmHmacsha256 LTMDNSTSIGKeyAlgorithm = "hmacsha256"
+	LTMDNSTSIGKeyAlgorithmHmacsha512 LTMDNSTSIGKeyAlgorithm = "hmacsha512"
 )
 
 // Known is true for a word that the catalogue has.
 func (word LTMDNSTSIGKeyAlgorithm) Known() bool {
 	switch word {
-	case LTMDNSTSIGKeyAlgorithmHmacmd5, LTMDNSTSIGKeyAlgorithmHmacsha1, LTMDNSTSIGKeyAlgorithmHmacsha256:
+	case LTMDNSTSIGKeyAlgorithmHmacmd5, LTMDNSTSIGKeyAlgorithmHmacsha1, LTMDNSTSIGKeyAlgorithmHmacsha256, LTMDNSTSIGKeyAlgorithmHmacsha512:
 		return true
 	}
 	return false
@@ -5092,9 +5149,14 @@ func (o LTMMessageRoutingDiameterProfileRouter) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// DictionaryName returns dictionary-name. dictionary-name.
-func (o LTMMessageRoutingDiameterProfileRouter) DictionaryName() (string, error) {
-	return text(o.node, "dictionary-name")
+// DictionaryNameLink returns the link of [LTMMessageRoutingDiameterProfileRouter.DictionaryName] with its state.
+func (o LTMMessageRoutingDiameterProfileRouter) DictionaryNameLink() Link[LTMDataGroupInternal] {
+	return linkOf[LTMDataGroupInternal](o.node, "dictionary-name")
+}
+
+// DictionaryName follows the link dictionary-name. dictionary-name.
+func (o LTMMessageRoutingDiameterProfileRouter) DictionaryName() (LTMDataGroupInternal, error) {
+	return o.DictionaryNameLink().Get()
 }
 
 // HaMessageSweeperInterval returns ha-message-sweeper-interval. ha-message-sweeper-interval.
@@ -5133,9 +5195,7 @@ func (o LTMMessageRoutingDiameterProfileRouter) MaxRetries() (int64, error) {
 }
 
 // Mirror returns mirror. mirror.
-func (o LTMMessageRoutingDiameterProfileRouter) Mirror() (string, error) {
-	return text(o.node, "mirror")
-}
+func (o LTMMessageRoutingDiameterProfileRouter) Mirror() (bool, error) { return flag(o.node, "mirror") }
 
 // Mirrored returns mirrored. mirrored.
 func (o LTMMessageRoutingDiameterProfileRouter) Mirrored() (bool, error) {
@@ -6134,7 +6194,7 @@ func (o LTMMessageRoutingGenericRouter) MaxRetries() (int64, error) {
 }
 
 // Mirror returns mirror. mirror.
-func (o LTMMessageRoutingGenericRouter) Mirror() (string, error) { return text(o.node, "mirror") }
+func (o LTMMessageRoutingGenericRouter) Mirror() (bool, error) { return flag(o.node, "mirror") }
 
 // Mirrored returns mirrored. mirrored.
 func (o LTMMessageRoutingGenericRouter) Mirrored() (bool, error) { return flag(o.node, "mirrored") }
@@ -6532,8 +6592,8 @@ func (o LTMMessageRoutingMqttProfileSession) KeepaliveInt() (int64, error) {
 }
 
 // PeeredSessionMode returns peered-session-mode. peered-session-mode.
-func (o LTMMessageRoutingMqttProfileSession) PeeredSessionMode() (string, error) {
-	return text(o.node, "peered-session-mode")
+func (o LTMMessageRoutingMqttProfileSession) PeeredSessionMode() (bool, error) {
+	return flag(o.node, "peered-session-mode")
 }
 
 // ProxyTopicPrefix returns proxy-topic-prefix. proxy-topic-prefix.
@@ -6983,13 +7043,13 @@ func (o LTMMessageRoutingSIPProfileRouter) MirroredMessageSweeperInterval() (int
 }
 
 // NonregisterSubscriberCallout returns nonregister-subscriber-callout. nonregister-subscriber-callout.
-func (o LTMMessageRoutingSIPProfileRouter) NonregisterSubscriberCallout() (string, error) {
-	return text(o.node, "nonregister-subscriber-callout")
+func (o LTMMessageRoutingSIPProfileRouter) NonregisterSubscriberCallout() (bool, error) {
+	return flag(o.node, "nonregister-subscriber-callout")
 }
 
 // NonregisterSubscriberListener returns nonregister-subscriber-listener. nonregister-subscriber-listener.
-func (o LTMMessageRoutingSIPProfileRouter) NonregisterSubscriberListener() (string, error) {
-	return text(o.node, "nonregister-subscriber-listener")
+func (o LTMMessageRoutingSIPProfileRouter) NonregisterSubscriberListener() (bool, error) {
+	return flag(o.node, "nonregister-subscriber-listener")
 }
 
 // NonregisteredSubscriberCallout returns nonregistered-subscriber-callout. nonregistered-subscriber-callout.
@@ -9112,7 +9172,7 @@ func (o LTMMonitorMqtt) AppService() (SysApplicationService, error) { return o.A
 func (o LTMMonitorMqtt) Clientid() (string, error) { return text(o.node, "clientid") }
 
 // Debug returns debug. debug.
-func (o LTMMonitorMqtt) Debug() (string, error) { return text(o.node, "debug") }
+func (o LTMMonitorMqtt) Debug() (bool, error) { return flag(o.node, "debug") }
 
 // DefaultsFromLink returns the link of [LTMMonitorMqtt.DefaultsFrom] with its state.
 func (o LTMMonitorMqtt) DefaultsFromLink() Link[LTMMonitorMqtt] {
@@ -9137,8 +9197,13 @@ func (o LTMMonitorMqtt) ManualResume() (bool, error) { return flag(o.node, "manu
 // MqttVersion returns mqtt-version. mqtt-version.
 func (o LTMMonitorMqtt) MqttVersion() (string, error) { return text(o.node, "mqtt-version") }
 
-// SNATPool returns snat-pool. snat-pool.
-func (o LTMMonitorMqtt) SNATPool() (string, error) { return text(o.node, "snat-pool") }
+// SNATPoolLink returns the link of [LTMMonitorMqtt.SNATPool] with its state.
+func (o LTMMonitorMqtt) SNATPoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "snat-pool")
+}
+
+// SNATPool follows the link snat-pool. snat-pool.
+func (o LTMMonitorMqtt) SNATPool() (LTMSnatpool, error) { return o.SNATPoolLink().Get() }
 
 // TimeUntilUp returns time-until-up. time-until-up.
 func (o LTMMonitorMqtt) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
@@ -10768,14 +10833,16 @@ type LTMMonitorSoapParameterType string
 
 // The words that the catalogue has.
 const (
-	LTMMonitorSoapParameterTypeBool LTMMonitorSoapParameterType = "bool"
-	LTMMonitorSoapParameterTypeLong LTMMonitorSoapParameterType = "long"
+	LTMMonitorSoapParameterTypeBool   LTMMonitorSoapParameterType = "bool"
+	LTMMonitorSoapParameterTypeLong   LTMMonitorSoapParameterType = "long"
+	LTMMonitorSoapParameterTypeInt    LTMMonitorSoapParameterType = "int"
+	LTMMonitorSoapParameterTypeString LTMMonitorSoapParameterType = "string"
 )
 
 // Known is true for a word that the catalogue has.
 func (word LTMMonitorSoapParameterType) Known() bool {
 	switch word {
-	case LTMMonitorSoapParameterTypeBool, LTMMonitorSoapParameterTypeLong:
+	case LTMMonitorSoapParameterTypeBool, LTMMonitorSoapParameterTypeLong, LTMMonitorSoapParameterTypeInt, LTMMonitorSoapParameterTypeString:
 		return true
 	}
 	return false
@@ -10811,12 +10878,15 @@ const (
 	LTMMonitorSoapReturnTypeDouble LTMMonitorSoapReturnType = "double"
 	LTMMonitorSoapReturnTypeLong   LTMMonitorSoapReturnType = "long"
 	LTMMonitorSoapReturnTypeShort  LTMMonitorSoapReturnType = "short"
+	LTMMonitorSoapReturnTypeFloat  LTMMonitorSoapReturnType = "float"
+	LTMMonitorSoapReturnTypeInt    LTMMonitorSoapReturnType = "int"
+	LTMMonitorSoapReturnTypeString LTMMonitorSoapReturnType = "string"
 )
 
 // Known is true for a word that the catalogue has.
 func (word LTMMonitorSoapReturnType) Known() bool {
 	switch word {
-	case LTMMonitorSoapReturnTypeBool, LTMMonitorSoapReturnTypeChar, LTMMonitorSoapReturnTypeDouble, LTMMonitorSoapReturnTypeLong, LTMMonitorSoapReturnTypeShort:
+	case LTMMonitorSoapReturnTypeBool, LTMMonitorSoapReturnTypeChar, LTMMonitorSoapReturnTypeDouble, LTMMonitorSoapReturnTypeLong, LTMMonitorSoapReturnTypeShort, LTMMonitorSoapReturnTypeFloat, LTMMonitorSoapReturnTypeInt, LTMMonitorSoapReturnTypeString:
 		return true
 	}
 	return false
@@ -11653,7 +11723,7 @@ func (o LTMNAT) AppServiceLink() Link[SysApplicationService] {
 func (o LTMNAT) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ARP returns arp. arp. Default: enabled.
-func (o LTMNAT) ARP() (string, error) { return text(o.node, "arp") }
+func (o LTMNAT) ARP() (bool, error) { return flag(o.node, "arp") }
 
 // AutoLasthop returns auto-lasthop. auto-lasthop. Default: default.
 func (o LTMNAT) AutoLasthop() (LTMNATAutoLasthop, error) {
@@ -11823,7 +11893,7 @@ func (o LTMNode) ConnectionLimit() (int64, error) { return integer(o.node, "conn
 func (o LTMNode) Description() (string, error) { return text(o.node, "description") }
 
 // RateLimit returns rate-limit. Connection rate limit. Default: disabled.
-func (o LTMNode) RateLimit() (string, error) { return text(o.node, "rate-limit") }
+func (o LTMNode) RateLimit() (Number, error) { return number(o.node, "rate-limit") }
 
 // DynamicRatio returns dynamic-ratio. Dynamic ratio. Default: 1.
 func (o LTMNode) DynamicRatio() (int64, error) { return integer(o.node, "dynamic-ratio") }
@@ -11929,8 +11999,8 @@ func (e LTMNodeEdit) ClearDescription() LTMNodeEdit {
 }
 
 // SetRateLimit sets rate-limit. Connection rate limit. Default: disabled.
-func (e LTMNodeEdit) SetRateLimit(value string) LTMNodeEdit {
-	e.set("rate-limit", native.Text(value))
+func (e LTMNodeEdit) SetRateLimit(value Number) LTMNodeEdit {
+	e.number("rate-limit", value)
 	return e
 }
 
@@ -13271,8 +13341,8 @@ func (o LTMPolicy) DraftCopy() (LTMPolicy, error) { return o.DraftCopyLink().Get
 // Hints returns hints. hints. Default: 0.
 func (o LTMPolicy) Hints() (string, error) { return text(o.node, "hints") }
 
-// LastModified returns last-modified. last-modified.
-func (o LTMPolicy) LastModified() (string, error) { return text(o.node, "last-modified") }
+// LastModified returns last-modified. last-modified. Unit: seconds since 1970. The device sets it.
+func (o LTMPolicy) LastModified() (time.Time, error) { return moment(o.node, "last-modified") }
 
 // Legacy returns legacy. legacy.
 func (o LTMPolicy) Legacy() (bool, error) { return flag(o.node, "legacy") }
@@ -13312,6 +13382,26 @@ func (o LTMPolicy) Rules() (Parts[LTMPolicyRule], error) {
 	return partsOf[LTMPolicyRule](o.node, "rules")
 }
 
+// LTMPolicyStrategyStrategy is a word of the method Strategy of [LTMPolicyStrategy]. A device of a later version
+// can give another word.
+type LTMPolicyStrategyStrategy string
+
+// The words that the catalogue has.
+const (
+	LTMPolicyStrategyStrategyFirstMatch LTMPolicyStrategyStrategy = "first-match"
+	LTMPolicyStrategyStrategyAllMatch   LTMPolicyStrategyStrategy = "all-match"
+	LTMPolicyStrategyStrategyBestMatch  LTMPolicyStrategyStrategy = "best-match"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMPolicyStrategyStrategy) Known() bool {
+	switch word {
+	case LTMPolicyStrategyStrategyFirstMatch, LTMPolicyStrategyStrategyAllMatch, LTMPolicyStrategyStrategyBestMatch:
+		return true
+	}
+	return false
+}
+
 // LTMPolicyStrategy is an object of the kind ltm/policy-strategy.
 //
 // ltm/policy-strategy.
@@ -13347,10 +13437,14 @@ func (o LTMPolicyStrategy) TmPartitionLink() Link[AuthPartition] {
 func (o LTMPolicyStrategy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Strategy returns strategy. strategy. Default: first-match.
-func (o LTMPolicyStrategy) Strategy() (string, error) { return text(o.node, "strategy") }
+func (o LTMPolicyStrategy) Strategy() (LTMPolicyStrategyStrategy, error) {
+	return word[LTMPolicyStrategyStrategy](o.node, "strategy")
+}
 
-// Operands returns operands. operands.
-func (o LTMPolicyStrategy) Operands() (string, error) { return text(o.node, "operands") }
+// Operands returns the parts operands. operands.
+func (o LTMPolicyStrategy) Operands() (Parts[LTMPolicyStrategyOperand], error) {
+	return partsOf[LTMPolicyStrategyOperand](o.node, "operands")
+}
 
 // LTMPolicyStrategyOperand is an object of the kind ltm/policy-strategy/operands.
 //
@@ -13876,10 +13970,10 @@ func (o LTMPolicyRuleAction) TmName() (string, error) { return text(o.node, "tm-
 func (o LTMPolicyRuleAction) Netmask() (string, error) { return text(o.node, "netmask") }
 
 // Nexthop returns nexthop. nexthop.
-func (o LTMPolicyRuleAction) Nexthop() (string, error) { return text(o.node, "nexthop") }
+func (o LTMPolicyRuleAction) Nexthop() (model.Address, error) { return address(o.node, "nexthop") }
 
 // Node returns node. node.
-func (o LTMPolicyRuleAction) Node() (string, error) { return text(o.node, "node") }
+func (o LTMPolicyRuleAction) Node() (model.Address, error) { return address(o.node, "node") }
 
 // Offset returns offset. offset.
 func (o LTMPolicyRuleAction) Offset() (int64, error) { return integer(o.node, "offset") }
@@ -15037,7 +15131,7 @@ func (o LTMPoolMember) ConnectionLimit() (int64, error) { return integer(o.node,
 func (o LTMPoolMember) Description() (string, error) { return text(o.node, "description") }
 
 // RateLimit returns rate-limit. Connection rate limit. Default: disabled.
-func (o LTMPoolMember) RateLimit() (string, error) { return text(o.node, "rate-limit") }
+func (o LTMPoolMember) RateLimit() (Number, error) { return number(o.node, "rate-limit") }
 
 // PriorityGroup returns priority-group. Priority group. Default: 0.
 func (o LTMPoolMember) PriorityGroup() (int64, error) { return integer(o.node, "priority-group") }
@@ -15146,8 +15240,8 @@ func (e LTMPoolMemberEdit) ClearDescription() LTMPoolMemberEdit {
 }
 
 // SetRateLimit sets rate-limit. Connection rate limit. Default: disabled.
-func (e LTMPoolMemberEdit) SetRateLimit(value string) LTMPoolMemberEdit {
-	e.set("rate-limit", native.Text(value))
+func (e LTMPoolMemberEdit) SetRateLimit(value Number) LTMPoolMemberEdit {
+	e.number("rate-limit", value)
 	return e
 }
 
@@ -15556,11 +15650,35 @@ func (o LTMProfileAnalytics) SMTPConfigLink() Link[SysSMTPServer] {
 // SMTPConfig follows the link smtp-config. smtp-config.
 func (o LTMProfileAnalytics) SMTPConfig() (SysSMTPServer, error) { return o.SMTPConfigLink().Get() }
 
-// Alerts returns alerts. alerts.
-func (o LTMProfileAnalytics) Alerts() (string, error) { return text(o.node, "alerts") }
+// Alerts returns the parts alerts. alerts.
+func (o LTMProfileAnalytics) Alerts() (Parts[LTMProfileAnalyticsAlert], error) {
+	return partsOf[LTMProfileAnalyticsAlert](o.node, "alerts")
+}
 
-// TrafficCapture returns traffic-capture. traffic-capture.
-func (o LTMProfileAnalytics) TrafficCapture() (string, error) { return text(o.node, "traffic-capture") }
+// TrafficCapture returns the parts traffic-capture. traffic-capture.
+func (o LTMProfileAnalytics) TrafficCapture() (Parts[LTMProfileAnalyticsTrafficCapture], error) {
+	return partsOf[LTMProfileAnalyticsTrafficCapture](o.node, "traffic-capture")
+}
+
+// CountriesForStatCollection returns countries-for-stat-collection. countries-for-stat-collection.
+func (o LTMProfileAnalytics) CountriesForStatCollection() ([]string, error) {
+	return list(o.node, "countries-for-stat-collection", asWord[string])
+}
+
+// IPsForStatCollection returns ips-for-stat-collection. ips-for-stat-collection.
+func (o LTMProfileAnalytics) IPsForStatCollection() ([]string, error) {
+	return list(o.node, "ips-for-stat-collection", asWord[string])
+}
+
+// SubnetsForStatCollection returns subnets-for-stat-collection. subnets-for-stat-collection.
+func (o LTMProfileAnalytics) SubnetsForStatCollection() ([]string, error) {
+	return list(o.node, "subnets-for-stat-collection", asWord[string])
+}
+
+// URLsForStatCollection returns urls-for-stat-collection. urls-for-stat-collection.
+func (o LTMProfileAnalytics) URLsForStatCollection() ([]string, error) {
+	return list(o.node, "urls-for-stat-collection", asWord[string])
+}
 
 // LTMProfileAnalyticsAlertGranularity is a word of the method Granularity of [LTMProfileAnalyticsAlert]. A device of a later version
 // can give another word.
@@ -15978,8 +16096,8 @@ func (o LTMProfileCertificateAuthority) Description() (string, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o LTMProfileCertificateAuthority) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o LTMProfileCertificateAuthority) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // TmPartitionLink returns the link of [LTMProfileCertificateAuthority.TmPartition] with its state.
@@ -15993,9 +16111,7 @@ func (o LTMProfileCertificateAuthority) TmPartition() (AuthPartition, error) {
 }
 
 // UpdateCRL returns update-crl. update-crl.
-func (o LTMProfileCertificateAuthority) UpdateCRL() (string, error) {
-	return text(o.node, "update-crl")
-}
+func (o LTMProfileCertificateAuthority) UpdateCRL() (bool, error) { return flag(o.node, "update-crl") }
 
 // LTMProfileClassificationAppDetection is a word of the method AppDetection of [LTMProfileClassification]. A device of a later version
 // can give another word.
@@ -16016,6 +16132,25 @@ func (word LTMProfileClassificationAppDetection) Known() bool {
 	return false
 }
 
+// LTMProfileClassificationAvrStatCollect is a word of the method AvrStatCollect of [LTMProfileClassification]. A device of a later version
+// can give another word.
+type LTMProfileClassificationAvrStatCollect string
+
+// The words that the catalogue has.
+const (
+	LTMProfileClassificationAvrStatCollectOn  LTMProfileClassificationAvrStatCollect = "on"
+	LTMProfileClassificationAvrStatCollectOff LTMProfileClassificationAvrStatCollect = "off"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileClassificationAvrStatCollect) Known() bool {
+	switch word {
+	case LTMProfileClassificationAvrStatCollectOn, LTMProfileClassificationAvrStatCollectOff:
+		return true
+	}
+	return false
+}
+
 // LTMProfileClassificationIruleEvent is a word of the method IruleEvent of [LTMProfileClassification]. A device of a later version
 // can give another word.
 type LTMProfileClassificationIruleEvent string
@@ -16030,6 +16165,25 @@ const (
 func (word LTMProfileClassificationIruleEvent) Known() bool {
 	switch word {
 	case LTMProfileClassificationIruleEventOn, LTMProfileClassificationIruleEventOff:
+		return true
+	}
+	return false
+}
+
+// LTMProfileClassificationLogUnclassifiedDomain is a word of the method LogUnclassifiedDomain of [LTMProfileClassification]. A device of a later version
+// can give another word.
+type LTMProfileClassificationLogUnclassifiedDomain string
+
+// The words that the catalogue has.
+const (
+	LTMProfileClassificationLogUnclassifiedDomainOn  LTMProfileClassificationLogUnclassifiedDomain = "on"
+	LTMProfileClassificationLogUnclassifiedDomainOff LTMProfileClassificationLogUnclassifiedDomain = "off"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileClassificationLogUnclassifiedDomain) Known() bool {
+	switch word {
+	case LTMProfileClassificationLogUnclassifiedDomainOn, LTMProfileClassificationLogUnclassifiedDomainOff:
 		return true
 	}
 	return false
@@ -16088,8 +16242,8 @@ func (o LTMProfileClassification) AvrPublisher() (SysLogConfigPublisher, error) 
 }
 
 // AvrStatCollect returns avr-stat-collect. avr-stat-collect. Default: off.
-func (o LTMProfileClassification) AvrStatCollect() (string, error) {
-	return text(o.node, "avr-stat-collect")
+func (o LTMProfileClassification) AvrStatCollect() (LTMProfileClassificationAvrStatCollect, error) {
+	return word[LTMProfileClassificationAvrStatCollect](o.node, "avr-stat-collect")
 }
 
 // DefaultsFromLink returns the link of [LTMProfileClassification.DefaultsFrom] with its state.
@@ -16121,8 +16275,8 @@ func (o LTMProfileClassification) LogPublisher() (SysLogConfigPublisher, error) 
 }
 
 // LogUnclassifiedDomain returns log-unclassified-domain. log-unclassified-domain. Default: off.
-func (o LTMProfileClassification) LogUnclassifiedDomain() (string, error) {
-	return text(o.node, "log-unclassified-domain")
+func (o LTMProfileClassification) LogUnclassifiedDomain() (LTMProfileClassificationLogUnclassifiedDomain, error) {
+	return word[LTMProfileClassificationLogUnclassifiedDomain](o.node, "log-unclassified-domain")
 }
 
 // TmPartitionLink returns the link of [LTMProfileClassification.TmPartition] with its state.
@@ -16626,13 +16780,13 @@ func (o LTMProfileClientSSL) HandshakeTimeout() (string, error) {
 }
 
 // InheritCACertkeychain returns inherit-ca-certkeychain. CA key chain comes from the parent. The device sets it.
-func (o LTMProfileClientSSL) InheritCACertkeychain() (string, error) {
-	return text(o.node, "inherit-ca-certkeychain")
+func (o LTMProfileClientSSL) InheritCACertkeychain() (bool, error) {
+	return flag(o.node, "inherit-ca-certkeychain")
 }
 
 // InheritCertkeychain returns inherit-certkeychain. Key chain comes from the parent. Default: false. The device sets it.
-func (o LTMProfileClientSSL) InheritCertkeychain() (string, error) {
-	return text(o.node, "inherit-certkeychain")
+func (o LTMProfileClientSSL) InheritCertkeychain() (bool, error) {
+	return flag(o.node, "inherit-certkeychain")
 }
 
 // LogPublisherLink returns the link of [LTMProfileClientSSL.LogPublisher] with its state.
@@ -16933,14 +17087,10 @@ func (o LTMProfileClientSSL) C3dClientFallbackCert() (SysFileSSLCert, error) {
 }
 
 // C3dOCSPLink returns the link of [LTMProfileClientSSL.C3dOCSP] with its state.
-func (o LTMProfileClientSSL) C3dOCSPLink() Link[SysCryptoCertValidatorOCSP] {
-	return linkOf[SysCryptoCertValidatorOCSP](o.node, "c3d-ocsp")
-}
+func (o LTMProfileClientSSL) C3dOCSPLink() Link[Object] { return linkOf[Object](o.node, "c3d-ocsp") }
 
 // C3dOCSP follows the link c3d-ocsp. c3d-ocsp.
-func (o LTMProfileClientSSL) C3dOCSP() (SysCryptoCertValidatorOCSP, error) {
-	return o.C3dOCSPLink().Get()
-}
+func (o LTMProfileClientSSL) C3dOCSP() (Object, error) { return o.C3dOCSPLink().Get() }
 
 // CertKeyChain returns the parts cert-key-chain. cert-key-chain.
 func (o LTMProfileClientSSL) CertKeyChain() (Parts[LTMProfileClientSSLCertKeyChain], error) {
@@ -17906,8 +18056,8 @@ func (e LTMProfileClientSSLEdit) ClearC3dClientFallbackCert() LTMProfileClientSS
 }
 
 // SetC3dOCSP sets c3d-ocsp. c3d-ocsp.
-func (e LTMProfileClientSSLEdit) SetC3dOCSP(target Named[SysCryptoCertValidatorOCSP]) LTMProfileClientSSLEdit {
-	linkTo(e.edit, "c3d-ocsp", target)
+func (e LTMProfileClientSSLEdit) SetC3dOCSP(target Target) LTMProfileClientSSLEdit {
+	e.link("c3d-ocsp", target, "ltm/profile/ocsp-stapling-params", "sys/crypto/cert-validator/ocsp")
 	return e
 }
 
@@ -18843,12 +18993,13 @@ type LTMProfileFasthttpUncleanShutdown string
 const (
 	LTMProfileFasthttpUncleanShutdownDisabled LTMProfileFasthttpUncleanShutdown = "disabled"
 	LTMProfileFasthttpUncleanShutdownEnabled  LTMProfileFasthttpUncleanShutdown = "enabled"
+	LTMProfileFasthttpUncleanShutdownFast     LTMProfileFasthttpUncleanShutdown = "fast"
 )
 
 // Known is true for a word that the catalogue has.
 func (word LTMProfileFasthttpUncleanShutdown) Known() bool {
 	switch word {
-	case LTMProfileFasthttpUncleanShutdownDisabled, LTMProfileFasthttpUncleanShutdownEnabled:
+	case LTMProfileFasthttpUncleanShutdownDisabled, LTMProfileFasthttpUncleanShutdownEnabled, LTMProfileFasthttpUncleanShutdownFast:
 		return true
 	}
 	return false
@@ -19007,12 +19158,13 @@ const (
 	LTMProfileFastl4IPDfModePreserve LTMProfileFastl4IPDfMode = "preserve"
 	LTMProfileFastl4IPDfModeSet      LTMProfileFastl4IPDfMode = "set"
 	LTMProfileFastl4IPDfModeClear    LTMProfileFastl4IPDfMode = "clear"
+	LTMProfileFastl4IPDfModePmtu     LTMProfileFastl4IPDfMode = "pmtu"
 )
 
 // Known is true for a word that the catalogue has.
 func (word LTMProfileFastl4IPDfMode) Known() bool {
 	switch word {
-	case LTMProfileFastl4IPDfModePreserve, LTMProfileFastl4IPDfModeSet, LTMProfileFastl4IPDfModeClear:
+	case LTMProfileFastl4IPDfModePreserve, LTMProfileFastl4IPDfModeSet, LTMProfileFastl4IPDfModeClear, LTMProfileFastl4IPDfModePmtu:
 		return true
 	}
 	return false
@@ -19196,25 +19348,6 @@ func (word LTMProfileFastl4OtherPvaWhentoOffload) Known() bool {
 	return false
 }
 
-// LTMProfileFastl4PvaOffloadDynamicPriority is a word of the method PvaOffloadDynamicPriority of [LTMProfileFastl4]. A device of a later version
-// can give another word.
-type LTMProfileFastl4PvaOffloadDynamicPriority string
-
-// The words that the catalogue has.
-const (
-	LTMProfileFastl4PvaOffloadDynamicPriorityEnable  LTMProfileFastl4PvaOffloadDynamicPriority = "enable"
-	LTMProfileFastl4PvaOffloadDynamicPriorityDisable LTMProfileFastl4PvaOffloadDynamicPriority = "disable"
-)
-
-// Known is true for a word that the catalogue has.
-func (word LTMProfileFastl4PvaOffloadDynamicPriority) Known() bool {
-	switch word {
-	case LTMProfileFastl4PvaOffloadDynamicPriorityEnable, LTMProfileFastl4PvaOffloadDynamicPriorityDisable:
-		return true
-	}
-	return false
-}
-
 // LTMProfileFastl4PvaOffloadInitialPriority is a word of the method PvaOffloadInitialPriority of [LTMProfileFastl4]. A device of a later version
 // can give another word.
 type LTMProfileFastl4PvaOffloadInitialPriority string
@@ -19224,12 +19357,13 @@ const (
 	LTMProfileFastl4PvaOffloadInitialPriorityLow    LTMProfileFastl4PvaOffloadInitialPriority = "low"
 	LTMProfileFastl4PvaOffloadInitialPriorityMedium LTMProfileFastl4PvaOffloadInitialPriority = "medium"
 	LTMProfileFastl4PvaOffloadInitialPriorityHigh   LTMProfileFastl4PvaOffloadInitialPriority = "high"
+	LTMProfileFastl4PvaOffloadInitialPriorityNone   LTMProfileFastl4PvaOffloadInitialPriority = "none"
 )
 
 // Known is true for a word that the catalogue has.
 func (word LTMProfileFastl4PvaOffloadInitialPriority) Known() bool {
 	switch word {
-	case LTMProfileFastl4PvaOffloadInitialPriorityLow, LTMProfileFastl4PvaOffloadInitialPriorityMedium, LTMProfileFastl4PvaOffloadInitialPriorityHigh:
+	case LTMProfileFastl4PvaOffloadInitialPriorityLow, LTMProfileFastl4PvaOffloadInitialPriorityMedium, LTMProfileFastl4PvaOffloadInitialPriorityHigh, LTMProfileFastl4PvaOffloadInitialPriorityNone:
 		return true
 	}
 	return false
@@ -19547,8 +19681,8 @@ func (o LTMProfileFastl4) OtherPvaWhentoOffload() (LTMProfileFastl4OtherPvaWhent
 }
 
 // PvaOffloadDynamicPriority returns pva-offload-dynamic-priority. pva-offload-dynamic-priority.
-func (o LTMProfileFastl4) PvaOffloadDynamicPriority() (LTMProfileFastl4PvaOffloadDynamicPriority, error) {
-	return word[LTMProfileFastl4PvaOffloadDynamicPriority](o.node, "pva-offload-dynamic-priority")
+func (o LTMProfileFastl4) PvaOffloadDynamicPriority() (bool, error) {
+	return flag(o.node, "pva-offload-dynamic-priority")
 }
 
 // PvaOffloadInitialPriority returns pva-offload-initial-priority. pva-offload-initial-priority.
@@ -20229,8 +20363,8 @@ func (e LTMProfileFastl4Edit) ClearOtherPvaWhentoOffload() LTMProfileFastl4Edit 
 }
 
 // SetPvaOffloadDynamicPriority sets pva-offload-dynamic-priority. pva-offload-dynamic-priority.
-func (e LTMProfileFastl4Edit) SetPvaOffloadDynamicPriority(value LTMProfileFastl4PvaOffloadDynamicPriority) LTMProfileFastl4Edit {
-	e.set("pva-offload-dynamic-priority", native.Text(string(value)))
+func (e LTMProfileFastl4Edit) SetPvaOffloadDynamicPriority(value bool) LTMProfileFastl4Edit {
+	e.toggle("pva-offload-dynamic-priority", value, "enabled", "disabled")
 	return e
 }
 
@@ -20324,6 +20458,25 @@ func (e LTMProfileFastl4Edit) ClearTCPPvaWhentoOffload() LTMProfileFastl4Edit {
 	return e
 }
 
+// LTMProfileFixErrorAction is a word of the method ErrorAction of [LTMProfileFix]. A device of a later version
+// can give another word.
+type LTMProfileFixErrorAction string
+
+// The words that the catalogue has.
+const (
+	LTMProfileFixErrorActionDontForward    LTMProfileFixErrorAction = "dont-forward"
+	LTMProfileFixErrorActionDropConnection LTMProfileFixErrorAction = "drop-connection"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileFixErrorAction) Known() bool {
+	switch word {
+	case LTMProfileFixErrorActionDontForward, LTMProfileFixErrorActionDropConnection:
+		return true
+	}
+	return false
+}
+
 // LTMProfileFix is an object of the kind ltm/profile/fix.
 //
 // ltm/profile/fix.
@@ -20360,7 +20513,9 @@ func (o LTMProfileFix) DefaultsFrom() (LTMProfileFix, error) { return o.Defaults
 func (o LTMProfileFix) Description() (string, error) { return text(o.node, "description") }
 
 // ErrorAction returns error-action. error-action. Default: dont-forward.
-func (o LTMProfileFix) ErrorAction() (string, error) { return text(o.node, "error-action") }
+func (o LTMProfileFix) ErrorAction() (LTMProfileFixErrorAction, error) {
+	return word[LTMProfileFixErrorAction](o.node, "error-action")
+}
 
 // FullLogonParsing returns full-logon-parsing. full-logon-parsing. Default: true.
 func (o LTMProfileFix) FullLogonParsing() (bool, error) { return flag(o.node, "full-logon-parsing") }
@@ -20473,7 +20628,7 @@ func (o LTMProfileFTP) InheritParentProfile() (bool, error) {
 }
 
 // InheritVLANList returns inherit-vlan-list. inherit-vlan-list. Default: disabled.
-func (o LTMProfileFTP) InheritVLANList() (string, error) { return text(o.node, "inherit-vlan-list") }
+func (o LTMProfileFTP) InheritVLANList() (bool, error) { return flag(o.node, "inherit-vlan-list") }
 
 // LogProfileLink returns the link of [LTMProfileFTP.LogProfile] with its state.
 func (o LTMProfileFTP) LogProfileLink() Link[LTMAlgLogProfile] {
@@ -20751,6 +20906,49 @@ func (word LTMProfileHTTPRedirectRewrite) Known() bool {
 	return false
 }
 
+// LTMProfileHTTPRequestChunking is a word of the method RequestChunking of [LTMProfileHTTP]. A device of a later version
+// can give another word.
+type LTMProfileHTTPRequestChunking string
+
+// The words that the catalogue has.
+const (
+	LTMProfileHTTPRequestChunkingPreserve  LTMProfileHTTPRequestChunking = "preserve"
+	LTMProfileHTTPRequestChunkingRechunk   LTMProfileHTTPRequestChunking = "rechunk"
+	LTMProfileHTTPRequestChunkingSustain   LTMProfileHTTPRequestChunking = "sustain"
+	LTMProfileHTTPRequestChunkingSelective LTMProfileHTTPRequestChunking = "selective"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileHTTPRequestChunking) Known() bool {
+	switch word {
+	case LTMProfileHTTPRequestChunkingPreserve, LTMProfileHTTPRequestChunkingRechunk, LTMProfileHTTPRequestChunkingSustain, LTMProfileHTTPRequestChunkingSelective:
+		return true
+	}
+	return false
+}
+
+// LTMProfileHTTPResponseChunking is a word of the method ResponseChunking of [LTMProfileHTTP]. A device of a later version
+// can give another word.
+type LTMProfileHTTPResponseChunking string
+
+// The words that the catalogue has.
+const (
+	LTMProfileHTTPResponseChunkingPreserve  LTMProfileHTTPResponseChunking = "preserve"
+	LTMProfileHTTPResponseChunkingRechunk   LTMProfileHTTPResponseChunking = "rechunk"
+	LTMProfileHTTPResponseChunkingSustain   LTMProfileHTTPResponseChunking = "sustain"
+	LTMProfileHTTPResponseChunkingUnchunk   LTMProfileHTTPResponseChunking = "unchunk"
+	LTMProfileHTTPResponseChunkingSelective LTMProfileHTTPResponseChunking = "selective"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileHTTPResponseChunking) Known() bool {
+	switch word {
+	case LTMProfileHTTPResponseChunkingPreserve, LTMProfileHTTPResponseChunkingRechunk, LTMProfileHTTPResponseChunkingSustain, LTMProfileHTTPResponseChunkingUnchunk, LTMProfileHTTPResponseChunkingSelective:
+		return true
+	}
+	return false
+}
+
 // LTMProfileHTTPViaRequest is a word of the method ViaRequest of [LTMProfileHTTP]. A device of a later version
 // can give another word.
 type LTMProfileHTTPViaRequest string
@@ -20891,10 +21089,14 @@ func (o LTMProfileHTTP) RedirectRewrite() (LTMProfileHTTPRedirectRewrite, error)
 }
 
 // RequestChunking returns request-chunking. request-chunking. Default: preserve.
-func (o LTMProfileHTTP) RequestChunking() (string, error) { return text(o.node, "request-chunking") }
+func (o LTMProfileHTTP) RequestChunking() (LTMProfileHTTPRequestChunking, error) {
+	return word[LTMProfileHTTPRequestChunking](o.node, "request-chunking")
+}
 
 // ResponseChunking returns response-chunking. response-chunking. Default: preserve.
-func (o LTMProfileHTTP) ResponseChunking() (string, error) { return text(o.node, "response-chunking") }
+func (o LTMProfileHTTP) ResponseChunking() (LTMProfileHTTPResponseChunking, error) {
+	return word[LTMProfileHTTPResponseChunking](o.node, "response-chunking")
+}
 
 // ResponseHeadersPermitted returns response-headers-permitted. response-headers-permitted.
 func (o LTMProfileHTTP) ResponseHeadersPermitted() ([]string, error) {
@@ -21154,8 +21356,8 @@ func (e LTMProfileHTTPEdit) ClearRedirectRewrite() LTMProfileHTTPEdit {
 }
 
 // SetRequestChunking sets request-chunking. request-chunking. Default: preserve.
-func (e LTMProfileHTTPEdit) SetRequestChunking(value string) LTMProfileHTTPEdit {
-	e.set("request-chunking", native.Text(value))
+func (e LTMProfileHTTPEdit) SetRequestChunking(value LTMProfileHTTPRequestChunking) LTMProfileHTTPEdit {
+	e.set("request-chunking", native.Text(string(value)))
 	return e
 }
 
@@ -21166,8 +21368,8 @@ func (e LTMProfileHTTPEdit) ClearRequestChunking() LTMProfileHTTPEdit {
 }
 
 // SetResponseChunking sets response-chunking. response-chunking. Default: preserve.
-func (e LTMProfileHTTPEdit) SetResponseChunking(value string) LTMProfileHTTPEdit {
-	e.set("response-chunking", native.Text(value))
+func (e LTMProfileHTTPEdit) SetResponseChunking(value LTMProfileHTTPResponseChunking) LTMProfileHTTPEdit {
+	e.set("response-chunking", native.Text(string(value)))
 	return e
 }
 
@@ -21710,8 +21912,8 @@ func (o LTMProfileHTTPProxyConnect) AppService() (SysApplicationService, error) 
 }
 
 // DefaultState returns default-state. default-state. Default: enabled.
-func (o LTMProfileHTTPProxyConnect) DefaultState() (string, error) {
-	return text(o.node, "default-state")
+func (o LTMProfileHTTPProxyConnect) DefaultState() (bool, error) {
+	return flag(o.node, "default-state")
 }
 
 // DefaultsFromLink returns the link of [LTMProfileHTTPProxyConnect.DefaultsFrom] with its state.
@@ -21843,8 +22045,8 @@ func (o LTMProfileHttp2) ReceiveWindow() (int64, error) { return integer(o.node,
 func (o LTMProfileHttp2) WriteSize() (int64, error) { return integer(o.node, "write-size") }
 
 // IncludeContentLength returns include-content-length. include-content-length.
-func (o LTMProfileHttp2) IncludeContentLength() (string, error) {
-	return text(o.node, "include-content-length")
+func (o LTMProfileHttp2) IncludeContentLength() (bool, error) {
+	return flag(o.node, "include-content-length")
 }
 
 // LTMProfileHttp2Edit changes one ltm/profile/http2 in a transaction. A Set method sets a field, and a
@@ -22026,8 +22228,8 @@ func (e LTMProfileHttp2Edit) ClearWriteSize() LTMProfileHttp2Edit {
 }
 
 // SetIncludeContentLength sets include-content-length. include-content-length.
-func (e LTMProfileHttp2Edit) SetIncludeContentLength(value string) LTMProfileHttp2Edit {
-	e.set("include-content-length", native.Text(value))
+func (e LTMProfileHttp2Edit) SetIncludeContentLength(value bool) LTMProfileHttp2Edit {
+	e.toggle("include-content-length", value, "enabled", "disabled")
 	return e
 }
 
@@ -22338,6 +22540,26 @@ func (o LTMProfileIMAP) DefaultsFrom() (LTMProfileIMAP, error) { return o.Defaul
 // Description returns description. description.
 func (o LTMProfileIMAP) Description() (string, error) { return text(o.node, "description") }
 
+// LTMProfileIpotherIPTTLMode is a word of the method IPTTLMode of [LTMProfileIpother]. A device of a later version
+// can give another word.
+type LTMProfileIpotherIPTTLMode string
+
+// The words that the catalogue has.
+const (
+	LTMProfileIpotherIPTTLModePreserve LTMProfileIpotherIPTTLMode = "preserve"
+	LTMProfileIpotherIPTTLModeProxy    LTMProfileIpotherIPTTLMode = "proxy"
+	LTMProfileIpotherIPTTLModeSet      LTMProfileIpotherIPTTLMode = "set"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileIpotherIPTTLMode) Known() bool {
+	switch word {
+	case LTMProfileIpotherIPTTLModePreserve, LTMProfileIpotherIPTTLModeProxy, LTMProfileIpotherIPTTLModeSet:
+		return true
+	}
+	return false
+}
+
 // LTMProfileIpother is an object of the kind ltm/profile/ipother.
 //
 // ltm/profile/ipother.
@@ -22389,7 +22611,9 @@ func (o LTMProfileIpother) TmPartitionLink() Link[AuthPartition] {
 func (o LTMProfileIpother) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // IPTTLMode returns ip-ttl-mode. ip-ttl-mode.
-func (o LTMProfileIpother) IPTTLMode() (string, error) { return text(o.node, "ip-ttl-mode") }
+func (o LTMProfileIpother) IPTTLMode() (LTMProfileIpotherIPTTLMode, error) {
+	return word[LTMProfileIpotherIPTTLMode](o.node, "ip-ttl-mode")
+}
 
 // IPTTLV4 returns ip-ttl-v4. ip-ttl-v4.
 func (o LTMProfileIpother) IPTTLV4() (int64, error) { return integer(o.node, "ip-ttl-v4") }
@@ -22999,7 +23223,7 @@ func (o LTMProfileMssql) WritePool() (LTMPool, error) { return o.WritePoolLink()
 //
 // ltm/profile/nat-stats.
 //
-// Kind ltm/profile/nat-stats. Access: refer.
+// Kind ltm/profile/nat-stats. Access: read.
 type LTMProfileNATStats struct{ node }
 
 // KindLTMProfileNATStats is the kind of [LTMProfileNATStats], for a load.
@@ -23011,6 +23235,29 @@ func (LTMProfileNATStats) Kind() string { return KindLTMProfileNATStats }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileNATStats) Ref() Ref[LTMProfileNATStats] {
 	return Ref[LTMProfileNATStats]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMProfileNATStats) Description() (string, error) { return text(o.node, "description") }
+
+// LTMProfileNetflowNetflowVersion is a word of the method NetflowVersion of [LTMProfileNetflow]. A device of a later version
+// can give another word.
+type LTMProfileNetflowNetflowVersion string
+
+// The words that the catalogue has.
+const (
+	LTMProfileNetflowNetflowVersionVersion5      LTMProfileNetflowNetflowVersion = "version-5"
+	LTMProfileNetflowNetflowVersionEitherVersion LTMProfileNetflowNetflowVersion = "either-version"
+	LTMProfileNetflowNetflowVersionVersion9      LTMProfileNetflowNetflowVersion = "version-9"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileNetflowNetflowVersion) Known() bool {
+	switch word {
+	case LTMProfileNetflowNetflowVersionVersion5, LTMProfileNetflowNetflowVersionEitherVersion, LTMProfileNetflowNetflowVersionVersion9:
+		return true
+	}
+	return false
 }
 
 // LTMProfileNetflow is an object of the kind ltm/profile/netflow.
@@ -23053,7 +23300,9 @@ func (o LTMProfileNetflow) DefaultsFrom() (LTMProfileNetflow, error) {
 func (o LTMProfileNetflow) Description() (string, error) { return text(o.node, "description") }
 
 // NetflowVersion returns netflow-version. netflow-version. Default: version-5.
-func (o LTMProfileNetflow) NetflowVersion() (string, error) { return text(o.node, "netflow-version") }
+func (o LTMProfileNetflow) NetflowVersion() (LTMProfileNetflowNetflowVersion, error) {
+	return word[LTMProfileNetflowNetflowVersion](o.node, "netflow-version")
+}
 
 // TmPartitionLink returns the link of [LTMProfileNetflow.TmPartition] with its state.
 func (o LTMProfileNetflow) TmPartitionLink() Link[AuthPartition] {
@@ -23173,6 +23422,25 @@ func (o LTMProfileOCSP) MaxAge() (int64, error) { return integer(o.node, "max-ag
 // Nonce returns nonce. nonce.
 func (o LTMProfileOCSP) Nonce() (bool, error) { return flag(o.node, "nonce") }
 
+// LTMProfileOCSPStaplingParamsSignHash is a word of the method SignHash of [LTMProfileOCSPStaplingParams]. A device of a later version
+// can give another word.
+type LTMProfileOCSPStaplingParamsSignHash string
+
+// The words that the catalogue has.
+const (
+	LTMProfileOCSPStaplingParamsSignHashSha256 LTMProfileOCSPStaplingParamsSignHash = "sha256"
+	LTMProfileOCSPStaplingParamsSignHashSha1   LTMProfileOCSPStaplingParamsSignHash = "sha1"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileOCSPStaplingParamsSignHash) Known() bool {
+	switch word {
+	case LTMProfileOCSPStaplingParamsSignHashSha256, LTMProfileOCSPStaplingParamsSignHashSha1:
+		return true
+	}
+	return false
+}
+
 // LTMProfileOCSPStaplingParams is an object of the kind ltm/profile/ocsp-stapling-params.
 //
 // ltm/profile/ocsp-stapling-params.
@@ -23207,8 +23475,8 @@ func (o LTMProfileOCSPStaplingParams) CacheErrorTimeout() (int64, error) {
 }
 
 // CacheTimeout returns cache-timeout. cache-timeout. Default: -1.
-func (o LTMProfileOCSPStaplingParams) CacheTimeout() (string, error) {
-	return text(o.node, "cache-timeout")
+func (o LTMProfileOCSPStaplingParams) CacheTimeout() (Number, error) {
+	return number(o.node, "cache-timeout")
 }
 
 // ClockSkew returns clock-skew. clock-skew. Default: 300.
@@ -23257,7 +23525,9 @@ func (o LTMProfileOCSPStaplingParams) ResponderURL() (string, error) {
 }
 
 // SignHash returns sign-hash. sign-hash. Default: sha256.
-func (o LTMProfileOCSPStaplingParams) SignHash() (string, error) { return text(o.node, "sign-hash") }
+func (o LTMProfileOCSPStaplingParams) SignHash() (LTMProfileOCSPStaplingParamsSignHash, error) {
+	return word[LTMProfileOCSPStaplingParamsSignHash](o.node, "sign-hash")
+}
 
 // SignerCertLink returns the link of [LTMProfileOCSPStaplingParams.SignerCert] with its state.
 func (o LTMProfileOCSPStaplingParams) SignerCertLink() Link[SysFileSSLCert] {
@@ -23290,8 +23560,8 @@ func (o LTMProfileOCSPStaplingParams) StatusAge() (int64, error) {
 }
 
 // StrictRespCertCheck returns strict-resp-cert-check. strict-resp-cert-check. Default: disabled.
-func (o LTMProfileOCSPStaplingParams) StrictRespCertCheck() (string, error) {
-	return text(o.node, "strict-resp-cert-check")
+func (o LTMProfileOCSPStaplingParams) StrictRespCertCheck() (bool, error) {
+	return flag(o.node, "strict-resp-cert-check")
 }
 
 // Timeout returns timeout. timeout. Default: 8.
@@ -24068,6 +24338,94 @@ func (o LTMProfileRequestAdapt) ServiceDownAction() (LTMProfileRequestAdaptServi
 // Timeout returns timeout. timeout. Default: 0.
 func (o LTMProfileRequestAdapt) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
+// LTMProfileRequestLogRequestLogErrorProtocol is a word of the method RequestLogErrorProtocol of [LTMProfileRequestLog]. A device of a later version
+// can give another word.
+type LTMProfileRequestLogRequestLogErrorProtocol string
+
+// The words that the catalogue has.
+const (
+	LTMProfileRequestLogRequestLogErrorProtocolMdsUDP LTMProfileRequestLogRequestLogErrorProtocol = "mds-udp"
+	LTMProfileRequestLogRequestLogErrorProtocolTCP    LTMProfileRequestLogRequestLogErrorProtocol = "TCP"
+	LTMProfileRequestLogRequestLogErrorProtocolUDP    LTMProfileRequestLogRequestLogErrorProtocol = "UDP"
+	LTMProfileRequestLogRequestLogErrorProtocolNone   LTMProfileRequestLogRequestLogErrorProtocol = "none"
+	LTMProfileRequestLogRequestLogErrorProtocolMdsTCP LTMProfileRequestLogRequestLogErrorProtocol = "mds-tcp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileRequestLogRequestLogErrorProtocol) Known() bool {
+	switch word {
+	case LTMProfileRequestLogRequestLogErrorProtocolMdsUDP, LTMProfileRequestLogRequestLogErrorProtocolTCP, LTMProfileRequestLogRequestLogErrorProtocolUDP, LTMProfileRequestLogRequestLogErrorProtocolNone, LTMProfileRequestLogRequestLogErrorProtocolMdsTCP:
+		return true
+	}
+	return false
+}
+
+// LTMProfileRequestLogRequestLogProtocol is a word of the method RequestLogProtocol of [LTMProfileRequestLog]. A device of a later version
+// can give another word.
+type LTMProfileRequestLogRequestLogProtocol string
+
+// The words that the catalogue has.
+const (
+	LTMProfileRequestLogRequestLogProtocolMdsUDP LTMProfileRequestLogRequestLogProtocol = "mds-udp"
+	LTMProfileRequestLogRequestLogProtocolTCP    LTMProfileRequestLogRequestLogProtocol = "TCP"
+	LTMProfileRequestLogRequestLogProtocolUDP    LTMProfileRequestLogRequestLogProtocol = "UDP"
+	LTMProfileRequestLogRequestLogProtocolNone   LTMProfileRequestLogRequestLogProtocol = "none"
+	LTMProfileRequestLogRequestLogProtocolMdsTCP LTMProfileRequestLogRequestLogProtocol = "mds-tcp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileRequestLogRequestLogProtocol) Known() bool {
+	switch word {
+	case LTMProfileRequestLogRequestLogProtocolMdsUDP, LTMProfileRequestLogRequestLogProtocolTCP, LTMProfileRequestLogRequestLogProtocolUDP, LTMProfileRequestLogRequestLogProtocolNone, LTMProfileRequestLogRequestLogProtocolMdsTCP:
+		return true
+	}
+	return false
+}
+
+// LTMProfileRequestLogResponseLogErrorProtocol is a word of the method ResponseLogErrorProtocol of [LTMProfileRequestLog]. A device of a later version
+// can give another word.
+type LTMProfileRequestLogResponseLogErrorProtocol string
+
+// The words that the catalogue has.
+const (
+	LTMProfileRequestLogResponseLogErrorProtocolMdsUDP LTMProfileRequestLogResponseLogErrorProtocol = "mds-udp"
+	LTMProfileRequestLogResponseLogErrorProtocolTCP    LTMProfileRequestLogResponseLogErrorProtocol = "TCP"
+	LTMProfileRequestLogResponseLogErrorProtocolUDP    LTMProfileRequestLogResponseLogErrorProtocol = "UDP"
+	LTMProfileRequestLogResponseLogErrorProtocolNone   LTMProfileRequestLogResponseLogErrorProtocol = "none"
+	LTMProfileRequestLogResponseLogErrorProtocolMdsTCP LTMProfileRequestLogResponseLogErrorProtocol = "mds-tcp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileRequestLogResponseLogErrorProtocol) Known() bool {
+	switch word {
+	case LTMProfileRequestLogResponseLogErrorProtocolMdsUDP, LTMProfileRequestLogResponseLogErrorProtocolTCP, LTMProfileRequestLogResponseLogErrorProtocolUDP, LTMProfileRequestLogResponseLogErrorProtocolNone, LTMProfileRequestLogResponseLogErrorProtocolMdsTCP:
+		return true
+	}
+	return false
+}
+
+// LTMProfileRequestLogResponseLogProtocol is a word of the method ResponseLogProtocol of [LTMProfileRequestLog]. A device of a later version
+// can give another word.
+type LTMProfileRequestLogResponseLogProtocol string
+
+// The words that the catalogue has.
+const (
+	LTMProfileRequestLogResponseLogProtocolMdsUDP LTMProfileRequestLogResponseLogProtocol = "mds-udp"
+	LTMProfileRequestLogResponseLogProtocolTCP    LTMProfileRequestLogResponseLogProtocol = "TCP"
+	LTMProfileRequestLogResponseLogProtocolUDP    LTMProfileRequestLogResponseLogProtocol = "UDP"
+	LTMProfileRequestLogResponseLogProtocolNone   LTMProfileRequestLogResponseLogProtocol = "none"
+	LTMProfileRequestLogResponseLogProtocolMdsTCP LTMProfileRequestLogResponseLogProtocol = "mds-tcp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileRequestLogResponseLogProtocol) Known() bool {
+	switch word {
+	case LTMProfileRequestLogResponseLogProtocolMdsUDP, LTMProfileRequestLogResponseLogProtocolTCP, LTMProfileRequestLogResponseLogProtocolUDP, LTMProfileRequestLogResponseLogProtocolNone, LTMProfileRequestLogResponseLogProtocolMdsTCP:
+		return true
+	}
+	return false
+}
+
 // LTMProfileRequestLog is an object of the kind ltm/profile/request-log.
 //
 // ltm/profile/request-log.
@@ -24110,18 +24468,18 @@ func (o LTMProfileRequestLog) DefaultsFrom() (LTMProfileRequestLog, error) {
 func (o LTMProfileRequestLog) Description() (string, error) { return text(o.node, "description") }
 
 // LogRequestLoggingErrors returns log-request-logging-errors. log-request-logging-errors. Default: no.
-func (o LTMProfileRequestLog) LogRequestLoggingErrors() (string, error) {
-	return text(o.node, "log-request-logging-errors")
+func (o LTMProfileRequestLog) LogRequestLoggingErrors() (bool, error) {
+	return flag(o.node, "log-request-logging-errors")
 }
 
 // LogResponseByDefault returns log-response-by-default. log-response-by-default. Default: yes.
-func (o LTMProfileRequestLog) LogResponseByDefault() (string, error) {
-	return text(o.node, "log-response-by-default")
+func (o LTMProfileRequestLog) LogResponseByDefault() (bool, error) {
+	return flag(o.node, "log-response-by-default")
 }
 
 // LogResponseLoggingErrors returns log-response-logging-errors. log-response-logging-errors. Default: disabled.
-func (o LTMProfileRequestLog) LogResponseLoggingErrors() (string, error) {
-	return text(o.node, "log-response-logging-errors")
+func (o LTMProfileRequestLog) LogResponseLoggingErrors() (bool, error) {
+	return flag(o.node, "log-response-logging-errors")
 }
 
 // TmPartitionLink returns the link of [LTMProfileRequestLog.TmPartition] with its state.
@@ -24133,13 +24491,13 @@ func (o LTMProfileRequestLog) TmPartitionLink() Link[AuthPartition] {
 func (o LTMProfileRequestLog) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // ProxyCloseOnError returns proxy-close-on-error. proxy-close-on-error. Default: no.
-func (o LTMProfileRequestLog) ProxyCloseOnError() (string, error) {
-	return text(o.node, "proxy-close-on-error")
+func (o LTMProfileRequestLog) ProxyCloseOnError() (bool, error) {
+	return flag(o.node, "proxy-close-on-error")
 }
 
 // ProxyRespondOnLoggingError returns proxy-respond-on-logging-error. proxy-respond-on-logging-error. Default: no.
-func (o LTMProfileRequestLog) ProxyRespondOnLoggingError() (string, error) {
-	return text(o.node, "proxy-respond-on-logging-error")
+func (o LTMProfileRequestLog) ProxyRespondOnLoggingError() (bool, error) {
+	return flag(o.node, "proxy-respond-on-logging-error")
 }
 
 // ProxyResponse returns proxy-response. proxy-response.
@@ -24156,8 +24514,8 @@ func (o LTMProfileRequestLog) RequestLogErrorPool() (LTMPool, error) {
 }
 
 // RequestLogErrorProtocol returns request-log-error-protocol. request-log-error-protocol. Default: mds-udp.
-func (o LTMProfileRequestLog) RequestLogErrorProtocol() (string, error) {
-	return text(o.node, "request-log-error-protocol")
+func (o LTMProfileRequestLog) RequestLogErrorProtocol() (LTMProfileRequestLogRequestLogErrorProtocol, error) {
+	return word[LTMProfileRequestLogRequestLogErrorProtocol](o.node, "request-log-error-protocol")
 }
 
 // RequestLogErrorTemplate returns request-log-error-template. request-log-error-template.
@@ -24174,8 +24532,8 @@ func (o LTMProfileRequestLog) RequestLogPoolLink() Link[LTMPool] {
 func (o LTMProfileRequestLog) RequestLogPool() (LTMPool, error) { return o.RequestLogPoolLink().Get() }
 
 // RequestLogProtocol returns request-log-protocol. request-log-protocol. Default: mds-udp.
-func (o LTMProfileRequestLog) RequestLogProtocol() (string, error) {
-	return text(o.node, "request-log-protocol")
+func (o LTMProfileRequestLog) RequestLogProtocol() (LTMProfileRequestLogRequestLogProtocol, error) {
+	return word[LTMProfileRequestLogRequestLogProtocol](o.node, "request-log-protocol")
 }
 
 // RequestLogTemplate returns request-log-template. request-log-template.
@@ -24197,8 +24555,8 @@ func (o LTMProfileRequestLog) ResponseLogErrorPool() (LTMPool, error) {
 }
 
 // ResponseLogErrorProtocol returns response-log-error-protocol. response-log-error-protocol. Default: mds-udp.
-func (o LTMProfileRequestLog) ResponseLogErrorProtocol() (string, error) {
-	return text(o.node, "response-log-error-protocol")
+func (o LTMProfileRequestLog) ResponseLogErrorProtocol() (LTMProfileRequestLogResponseLogErrorProtocol, error) {
+	return word[LTMProfileRequestLogResponseLogErrorProtocol](o.node, "response-log-error-protocol")
 }
 
 // ResponseLogErrorTemplate returns response-log-error-template. response-log-error-template.
@@ -24217,8 +24575,8 @@ func (o LTMProfileRequestLog) ResponseLogPool() (LTMPool, error) {
 }
 
 // ResponseLogProtocol returns response-log-protocol. response-log-protocol. Default: mds-udp.
-func (o LTMProfileRequestLog) ResponseLogProtocol() (string, error) {
-	return text(o.node, "response-log-protocol")
+func (o LTMProfileRequestLog) ResponseLogProtocol() (LTMProfileRequestLogResponseLogProtocol, error) {
+	return word[LTMProfileRequestLogResponseLogProtocol](o.node, "response-log-protocol")
 }
 
 // ResponseLogTemplate returns response-log-template. response-log-template.
@@ -24483,8 +24841,10 @@ func (o LTMProfileRewrite) RewriteMode() (LTMProfileRewriteRewriteMode, error) {
 // SplitTunneling returns split-tunneling. split-tunneling. Default: false.
 func (o LTMProfileRewrite) SplitTunneling() (bool, error) { return flag(o.node, "split-tunneling") }
 
-// URIRules returns uri-rules. uri-rules.
-func (o LTMProfileRewrite) URIRules() (string, error) { return text(o.node, "uri-rules") }
+// URIRules returns the parts uri-rules. uri-rules.
+func (o LTMProfileRewrite) URIRules() (Parts[LTMProfileRewriteURIRule], error) {
+	return partsOf[LTMProfileRewriteURIRule](o.node, "uri-rules")
+}
 
 // LTMProfileRewriteURIRuleType is a word of the method Type of [LTMProfileRewriteURIRule]. A device of a later version
 // can give another word.
@@ -24675,8 +25035,8 @@ func (o LTMProfileSCTP) AppServiceLink() Link[SysApplicationService] {
 func (o LTMProfileSCTP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ClientSideMultihoming returns client-side-multihoming. client-side-multihoming. Default: disabled.
-func (o LTMProfileSCTP) ClientSideMultihoming() (string, error) {
-	return text(o.node, "client-side-multihoming")
+func (o LTMProfileSCTP) ClientSideMultihoming() (bool, error) {
+	return flag(o.node, "client-side-multihoming")
 }
 
 // CookieExpiration returns cookie-expiration. cookie-expiration. Default: 60.
@@ -24777,8 +25137,8 @@ func (o LTMProfileSCTP) SendMaxRetries() (int64, error) { return integer(o.node,
 func (o LTMProfileSCTP) SendPartial() (bool, error) { return flag(o.node, "send-partial") }
 
 // ServerSideMultihoming returns server-side-multihoming. server-side-multihoming. Default: disabled.
-func (o LTMProfileSCTP) ServerSideMultihoming() (string, error) {
-	return text(o.node, "server-side-multihoming")
+func (o LTMProfileSCTP) ServerSideMultihoming() (bool, error) {
+	return flag(o.node, "server-side-multihoming")
 }
 
 // TCPShutdown returns tcp-shutdown. tcp-shutdown.
@@ -25017,6 +25377,140 @@ const (
 func (word LTMProfileServerSSLSSLSignHash) Known() bool {
 	switch word {
 	case LTMProfileServerSSLSSLSignHashAny, LTMProfileServerSSLSSLSignHashSha1, LTMProfileServerSSLSSLSignHashSha256, LTMProfileServerSSLSSLSignHashSha384:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLLogSSLC3dEvents is a word of the method LogSSLC3dEvents of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLLogSSLC3dEvents string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLLogSSLC3dEventsAlert  LTMProfileServerSSLLogSSLC3dEvents = "alert"
+	LTMProfileServerSSLLogSSLC3dEventsCrit   LTMProfileServerSSLLogSSLC3dEvents = "crit"
+	LTMProfileServerSSLLogSSLC3dEventsDebug  LTMProfileServerSSLLogSSLC3dEvents = "debug"
+	LTMProfileServerSSLLogSSLC3dEventsEmerg  LTMProfileServerSSLLogSSLC3dEvents = "emerg"
+	LTMProfileServerSSLLogSSLC3dEventsErr    LTMProfileServerSSLLogSSLC3dEvents = "err"
+	LTMProfileServerSSLLogSSLC3dEventsInfo   LTMProfileServerSSLLogSSLC3dEvents = "info"
+	LTMProfileServerSSLLogSSLC3dEventsNotice LTMProfileServerSSLLogSSLC3dEvents = "notice"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLLogSSLC3dEvents) Known() bool {
+	switch word {
+	case LTMProfileServerSSLLogSSLC3dEventsAlert, LTMProfileServerSSLLogSSLC3dEventsCrit, LTMProfileServerSSLLogSSLC3dEventsDebug, LTMProfileServerSSLLogSSLC3dEventsEmerg, LTMProfileServerSSLLogSSLC3dEventsErr, LTMProfileServerSSLLogSSLC3dEventsInfo, LTMProfileServerSSLLogSSLC3dEventsNotice:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLLogSSLClientAuthenticationEvents is a word of the method LogSSLClientAuthenticationEvents of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLLogSSLClientAuthenticationEvents string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLLogSSLClientAuthenticationEventsAlert  LTMProfileServerSSLLogSSLClientAuthenticationEvents = "alert"
+	LTMProfileServerSSLLogSSLClientAuthenticationEventsCrit   LTMProfileServerSSLLogSSLClientAuthenticationEvents = "crit"
+	LTMProfileServerSSLLogSSLClientAuthenticationEventsDebug  LTMProfileServerSSLLogSSLClientAuthenticationEvents = "debug"
+	LTMProfileServerSSLLogSSLClientAuthenticationEventsEmerg  LTMProfileServerSSLLogSSLClientAuthenticationEvents = "emerg"
+	LTMProfileServerSSLLogSSLClientAuthenticationEventsErr    LTMProfileServerSSLLogSSLClientAuthenticationEvents = "err"
+	LTMProfileServerSSLLogSSLClientAuthenticationEventsInfo   LTMProfileServerSSLLogSSLClientAuthenticationEvents = "info"
+	LTMProfileServerSSLLogSSLClientAuthenticationEventsNotice LTMProfileServerSSLLogSSLClientAuthenticationEvents = "notice"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLLogSSLClientAuthenticationEvents) Known() bool {
+	switch word {
+	case LTMProfileServerSSLLogSSLClientAuthenticationEventsAlert, LTMProfileServerSSLLogSSLClientAuthenticationEventsCrit, LTMProfileServerSSLLogSSLClientAuthenticationEventsDebug, LTMProfileServerSSLLogSSLClientAuthenticationEventsEmerg, LTMProfileServerSSLLogSSLClientAuthenticationEventsErr, LTMProfileServerSSLLogSSLClientAuthenticationEventsInfo, LTMProfileServerSSLLogSSLClientAuthenticationEventsNotice:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLLogSSLForwardProxyEvents is a word of the method LogSSLForwardProxyEvents of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLLogSSLForwardProxyEvents string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLLogSSLForwardProxyEventsAlert  LTMProfileServerSSLLogSSLForwardProxyEvents = "alert"
+	LTMProfileServerSSLLogSSLForwardProxyEventsCrit   LTMProfileServerSSLLogSSLForwardProxyEvents = "crit"
+	LTMProfileServerSSLLogSSLForwardProxyEventsDebug  LTMProfileServerSSLLogSSLForwardProxyEvents = "debug"
+	LTMProfileServerSSLLogSSLForwardProxyEventsEmerg  LTMProfileServerSSLLogSSLForwardProxyEvents = "emerg"
+	LTMProfileServerSSLLogSSLForwardProxyEventsErr    LTMProfileServerSSLLogSSLForwardProxyEvents = "err"
+	LTMProfileServerSSLLogSSLForwardProxyEventsInfo   LTMProfileServerSSLLogSSLForwardProxyEvents = "info"
+	LTMProfileServerSSLLogSSLForwardProxyEventsNotice LTMProfileServerSSLLogSSLForwardProxyEvents = "notice"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLLogSSLForwardProxyEvents) Known() bool {
+	switch word {
+	case LTMProfileServerSSLLogSSLForwardProxyEventsAlert, LTMProfileServerSSLLogSSLForwardProxyEventsCrit, LTMProfileServerSSLLogSSLForwardProxyEventsDebug, LTMProfileServerSSLLogSSLForwardProxyEventsEmerg, LTMProfileServerSSLLogSSLForwardProxyEventsErr, LTMProfileServerSSLLogSSLForwardProxyEventsInfo, LTMProfileServerSSLLogSSLForwardProxyEventsNotice:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLLogSSLHandshakeEvents is a word of the method LogSSLHandshakeEvents of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLLogSSLHandshakeEvents string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLLogSSLHandshakeEventsAlert  LTMProfileServerSSLLogSSLHandshakeEvents = "alert"
+	LTMProfileServerSSLLogSSLHandshakeEventsCrit   LTMProfileServerSSLLogSSLHandshakeEvents = "crit"
+	LTMProfileServerSSLLogSSLHandshakeEventsDebug  LTMProfileServerSSLLogSSLHandshakeEvents = "debug"
+	LTMProfileServerSSLLogSSLHandshakeEventsEmerg  LTMProfileServerSSLLogSSLHandshakeEvents = "emerg"
+	LTMProfileServerSSLLogSSLHandshakeEventsErr    LTMProfileServerSSLLogSSLHandshakeEvents = "err"
+	LTMProfileServerSSLLogSSLHandshakeEventsInfo   LTMProfileServerSSLLogSSLHandshakeEvents = "info"
+	LTMProfileServerSSLLogSSLHandshakeEventsNotice LTMProfileServerSSLLogSSLHandshakeEvents = "notice"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLLogSSLHandshakeEvents) Known() bool {
+	switch word {
+	case LTMProfileServerSSLLogSSLHandshakeEventsAlert, LTMProfileServerSSLLogSSLHandshakeEventsCrit, LTMProfileServerSSLLogSSLHandshakeEventsDebug, LTMProfileServerSSLLogSSLHandshakeEventsEmerg, LTMProfileServerSSLLogSSLHandshakeEventsErr, LTMProfileServerSSLLogSSLHandshakeEventsInfo, LTMProfileServerSSLLogSSLHandshakeEventsNotice:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLRevokedCertStatusResponseControl is a word of the method RevokedCertStatusResponseControl of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLRevokedCertStatusResponseControl string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLRevokedCertStatusResponseControlIgnore LTMProfileServerSSLRevokedCertStatusResponseControl = "ignore"
+	LTMProfileServerSSLRevokedCertStatusResponseControlMask   LTMProfileServerSSLRevokedCertStatusResponseControl = "mask"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLRevokedCertStatusResponseControl) Known() bool {
+	switch word {
+	case LTMProfileServerSSLRevokedCertStatusResponseControlIgnore, LTMProfileServerSSLRevokedCertStatusResponseControlMask:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLUnknownCertStatusResponseControl is a word of the method UnknownCertStatusResponseControl of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLUnknownCertStatusResponseControl string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLUnknownCertStatusResponseControlDrop LTMProfileServerSSLUnknownCertStatusResponseControl = "drop"
+	LTMProfileServerSSLUnknownCertStatusResponseControlMask LTMProfileServerSSLUnknownCertStatusResponseControl = "mask"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLUnknownCertStatusResponseControl) Known() bool {
+	switch word {
+	case LTMProfileServerSSLUnknownCertStatusResponseControlDrop, LTMProfileServerSSLUnknownCertStatusResponseControlMask:
 		return true
 	}
 	return false
@@ -25287,6 +25781,80 @@ func (o LTMProfileServerSSL) StrictResume() (bool, error) { return flag(o.node, 
 
 // UncleanShutdown returns unclean-shutdown. unclean-shutdown.
 func (o LTMProfileServerSSL) UncleanShutdown() (bool, error) { return flag(o.node, "unclean-shutdown") }
+
+// C3dCACertLink returns the link of [LTMProfileServerSSL.C3dCACert] with its state.
+func (o LTMProfileServerSSL) C3dCACertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "c3d-ca-cert")
+}
+
+// C3dCACert follows the link c3d-ca-cert. c3d-ca-cert.
+func (o LTMProfileServerSSL) C3dCACert() (SysFileSSLCert, error) { return o.C3dCACertLink().Get() }
+
+// C3dCAKeyLink returns the link of [LTMProfileServerSSL.C3dCAKey] with its state.
+func (o LTMProfileServerSSL) C3dCAKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "c3d-ca-key")
+}
+
+// C3dCAKey follows the link c3d-ca-key. c3d-ca-key.
+func (o LTMProfileServerSSL) C3dCAKey() (SysFileSSLKey, error) { return o.C3dCAKeyLink().Get() }
+
+// C3dCacheForgedCert returns c3d-cache-forged-cert. c3d-cache-forged-cert.
+func (o LTMProfileServerSSL) C3dCacheForgedCert() (bool, error) {
+	return flag(o.node, "c3d-cache-forged-cert")
+}
+
+// C3dOverrideCertStartDate returns c3d-override-cert-start-date. c3d-override-cert-start-date.
+func (o LTMProfileServerSSL) C3dOverrideCertStartDate() (bool, error) {
+	return flag(o.node, "c3d-override-cert-start-date")
+}
+
+// LogPublisherLink returns the link of [LTMProfileServerSSL.LogPublisher] with its state.
+func (o LTMProfileServerSSL) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o LTMProfileServerSSL) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// LogSSLC3dEvents returns log-ssl-c3d-events. log-ssl-c3d-events.
+func (o LTMProfileServerSSL) LogSSLC3dEvents() (LTMProfileServerSSLLogSSLC3dEvents, error) {
+	return word[LTMProfileServerSSLLogSSLC3dEvents](o.node, "log-ssl-c3d-events")
+}
+
+// LogSSLClientAuthenticationEvents returns log-ssl-client-authentication-events. log-ssl-client-authentication-events.
+func (o LTMProfileServerSSL) LogSSLClientAuthenticationEvents() (LTMProfileServerSSLLogSSLClientAuthenticationEvents, error) {
+	return word[LTMProfileServerSSLLogSSLClientAuthenticationEvents](o.node, "log-ssl-client-authentication-events")
+}
+
+// LogSSLForwardProxyEvents returns log-ssl-forward-proxy-events. log-ssl-forward-proxy-events.
+func (o LTMProfileServerSSL) LogSSLForwardProxyEvents() (LTMProfileServerSSLLogSSLForwardProxyEvents, error) {
+	return word[LTMProfileServerSSLLogSSLForwardProxyEvents](o.node, "log-ssl-forward-proxy-events")
+}
+
+// LogSSLHandshakeEvents returns log-ssl-handshake-events. log-ssl-handshake-events.
+func (o LTMProfileServerSSL) LogSSLHandshakeEvents() (LTMProfileServerSSLLogSSLHandshakeEvents, error) {
+	return word[LTMProfileServerSSLLogSSLHandshakeEvents](o.node, "log-ssl-handshake-events")
+}
+
+// RevokedCertStatusResponseControl returns revoked-cert-status-response-control. revoked-cert-status-response-control.
+func (o LTMProfileServerSSL) RevokedCertStatusResponseControl() (LTMProfileServerSSLRevokedCertStatusResponseControl, error) {
+	return word[LTMProfileServerSSLRevokedCertStatusResponseControl](o.node, "revoked-cert-status-response-control")
+}
+
+// SSLC3d returns ssl-c3d. ssl-c3d.
+func (o LTMProfileServerSSL) SSLC3d() (bool, error) { return flag(o.node, "ssl-c3d") }
+
+// SSLForwardProxyVerifiedHandshake returns ssl-forward-proxy-verified-handshake. ssl-forward-proxy-verified-handshake.
+func (o LTMProfileServerSSL) SSLForwardProxyVerifiedHandshake() (bool, error) {
+	return flag(o.node, "ssl-forward-proxy-verified-handshake")
+}
+
+// UnknownCertStatusResponseControl returns unknown-cert-status-response-control. unknown-cert-status-response-control.
+func (o LTMProfileServerSSL) UnknownCertStatusResponseControl() (LTMProfileServerSSLUnknownCertStatusResponseControl, error) {
+	return word[LTMProfileServerSSLUnknownCertStatusResponseControl](o.node, "unknown-cert-status-response-control")
+}
 
 // LTMProfileServerSSLEdit changes one ltm/profile/server-ssl in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -25898,6 +26466,185 @@ func (e LTMProfileServerSSLEdit) ClearUncleanShutdown() LTMProfileServerSSLEdit 
 	return e
 }
 
+// SetC3dCACert sets c3d-ca-cert. c3d-ca-cert.
+func (e LTMProfileServerSSLEdit) SetC3dCACert(target Named[SysFileSSLCert]) LTMProfileServerSSLEdit {
+	linkTo(e.edit, "c3d-ca-cert", target)
+	return e
+}
+
+// ClearC3dCACert gives c3d-ca-cert its default.
+func (e LTMProfileServerSSLEdit) ClearC3dCACert() LTMProfileServerSSLEdit {
+	e.clear("c3d-ca-cert")
+	return e
+}
+
+// SetC3dCAKey sets c3d-ca-key. c3d-ca-key.
+func (e LTMProfileServerSSLEdit) SetC3dCAKey(target Named[SysFileSSLKey]) LTMProfileServerSSLEdit {
+	linkTo(e.edit, "c3d-ca-key", target)
+	return e
+}
+
+// ClearC3dCAKey gives c3d-ca-key its default.
+func (e LTMProfileServerSSLEdit) ClearC3dCAKey() LTMProfileServerSSLEdit {
+	e.clear("c3d-ca-key")
+	return e
+}
+
+// SetC3dCacheForgedCert sets c3d-cache-forged-cert. c3d-cache-forged-cert.
+func (e LTMProfileServerSSLEdit) SetC3dCacheForgedCert(value bool) LTMProfileServerSSLEdit {
+	e.toggle("c3d-cache-forged-cert", value, "enabled", "disabled")
+	return e
+}
+
+// ClearC3dCacheForgedCert gives c3d-cache-forged-cert its default.
+func (e LTMProfileServerSSLEdit) ClearC3dCacheForgedCert() LTMProfileServerSSLEdit {
+	e.clear("c3d-cache-forged-cert")
+	return e
+}
+
+// SetC3dOverrideCertStartDate sets c3d-override-cert-start-date. c3d-override-cert-start-date.
+func (e LTMProfileServerSSLEdit) SetC3dOverrideCertStartDate(value bool) LTMProfileServerSSLEdit {
+	e.toggle("c3d-override-cert-start-date", value, "enabled", "disabled")
+	return e
+}
+
+// ClearC3dOverrideCertStartDate gives c3d-override-cert-start-date its default.
+func (e LTMProfileServerSSLEdit) ClearC3dOverrideCertStartDate() LTMProfileServerSSLEdit {
+	e.clear("c3d-override-cert-start-date")
+	return e
+}
+
+// SetLogPublisher sets log-publisher. log-publisher.
+func (e LTMProfileServerSSLEdit) SetLogPublisher(target Named[SysLogConfigPublisher]) LTMProfileServerSSLEdit {
+	linkTo(e.edit, "log-publisher", target)
+	return e
+}
+
+// ClearLogPublisher gives log-publisher its default.
+func (e LTMProfileServerSSLEdit) ClearLogPublisher() LTMProfileServerSSLEdit {
+	e.clear("log-publisher")
+	return e
+}
+
+// SetLogSSLC3dEvents sets log-ssl-c3d-events. log-ssl-c3d-events.
+func (e LTMProfileServerSSLEdit) SetLogSSLC3dEvents(value LTMProfileServerSSLLogSSLC3dEvents) LTMProfileServerSSLEdit {
+	e.set("log-ssl-c3d-events", native.Text(string(value)))
+	return e
+}
+
+// ClearLogSSLC3dEvents gives log-ssl-c3d-events its default.
+func (e LTMProfileServerSSLEdit) ClearLogSSLC3dEvents() LTMProfileServerSSLEdit {
+	e.clear("log-ssl-c3d-events")
+	return e
+}
+
+// SetLogSSLClientAuthenticationEvents sets log-ssl-client-authentication-events. log-ssl-client-authentication-events.
+func (e LTMProfileServerSSLEdit) SetLogSSLClientAuthenticationEvents(value LTMProfileServerSSLLogSSLClientAuthenticationEvents) LTMProfileServerSSLEdit {
+	e.set("log-ssl-client-authentication-events", native.Text(string(value)))
+	return e
+}
+
+// ClearLogSSLClientAuthenticationEvents gives log-ssl-client-authentication-events its default.
+func (e LTMProfileServerSSLEdit) ClearLogSSLClientAuthenticationEvents() LTMProfileServerSSLEdit {
+	e.clear("log-ssl-client-authentication-events")
+	return e
+}
+
+// SetLogSSLForwardProxyEvents sets log-ssl-forward-proxy-events. log-ssl-forward-proxy-events.
+func (e LTMProfileServerSSLEdit) SetLogSSLForwardProxyEvents(value LTMProfileServerSSLLogSSLForwardProxyEvents) LTMProfileServerSSLEdit {
+	e.set("log-ssl-forward-proxy-events", native.Text(string(value)))
+	return e
+}
+
+// ClearLogSSLForwardProxyEvents gives log-ssl-forward-proxy-events its default.
+func (e LTMProfileServerSSLEdit) ClearLogSSLForwardProxyEvents() LTMProfileServerSSLEdit {
+	e.clear("log-ssl-forward-proxy-events")
+	return e
+}
+
+// SetLogSSLHandshakeEvents sets log-ssl-handshake-events. log-ssl-handshake-events.
+func (e LTMProfileServerSSLEdit) SetLogSSLHandshakeEvents(value LTMProfileServerSSLLogSSLHandshakeEvents) LTMProfileServerSSLEdit {
+	e.set("log-ssl-handshake-events", native.Text(string(value)))
+	return e
+}
+
+// ClearLogSSLHandshakeEvents gives log-ssl-handshake-events its default.
+func (e LTMProfileServerSSLEdit) ClearLogSSLHandshakeEvents() LTMProfileServerSSLEdit {
+	e.clear("log-ssl-handshake-events")
+	return e
+}
+
+// SetRevokedCertStatusResponseControl sets revoked-cert-status-response-control. revoked-cert-status-response-control.
+func (e LTMProfileServerSSLEdit) SetRevokedCertStatusResponseControl(value LTMProfileServerSSLRevokedCertStatusResponseControl) LTMProfileServerSSLEdit {
+	e.set("revoked-cert-status-response-control", native.Text(string(value)))
+	return e
+}
+
+// ClearRevokedCertStatusResponseControl gives revoked-cert-status-response-control its default.
+func (e LTMProfileServerSSLEdit) ClearRevokedCertStatusResponseControl() LTMProfileServerSSLEdit {
+	e.clear("revoked-cert-status-response-control")
+	return e
+}
+
+// SetSSLC3d sets ssl-c3d. ssl-c3d.
+func (e LTMProfileServerSSLEdit) SetSSLC3d(value bool) LTMProfileServerSSLEdit {
+	e.toggle("ssl-c3d", value, "enabled", "disabled")
+	return e
+}
+
+// ClearSSLC3d gives ssl-c3d its default.
+func (e LTMProfileServerSSLEdit) ClearSSLC3d() LTMProfileServerSSLEdit {
+	e.clear("ssl-c3d")
+	return e
+}
+
+// SetSSLForwardProxyVerifiedHandshake sets ssl-forward-proxy-verified-handshake. ssl-forward-proxy-verified-handshake.
+func (e LTMProfileServerSSLEdit) SetSSLForwardProxyVerifiedHandshake(value bool) LTMProfileServerSSLEdit {
+	e.toggle("ssl-forward-proxy-verified-handshake", value, "enabled", "disabled")
+	return e
+}
+
+// ClearSSLForwardProxyVerifiedHandshake gives ssl-forward-proxy-verified-handshake its default.
+func (e LTMProfileServerSSLEdit) ClearSSLForwardProxyVerifiedHandshake() LTMProfileServerSSLEdit {
+	e.clear("ssl-forward-proxy-verified-handshake")
+	return e
+}
+
+// SetUnknownCertStatusResponseControl sets unknown-cert-status-response-control. unknown-cert-status-response-control.
+func (e LTMProfileServerSSLEdit) SetUnknownCertStatusResponseControl(value LTMProfileServerSSLUnknownCertStatusResponseControl) LTMProfileServerSSLEdit {
+	e.set("unknown-cert-status-response-control", native.Text(string(value)))
+	return e
+}
+
+// ClearUnknownCertStatusResponseControl gives unknown-cert-status-response-control its default.
+func (e LTMProfileServerSSLEdit) ClearUnknownCertStatusResponseControl() LTMProfileServerSSLEdit {
+	e.clear("unknown-cert-status-response-control")
+	return e
+}
+
+// LTMProfileServiceType is a word of the method Type of [LTMProfileService]. A device of a later version
+// can give another word.
+type LTMProfileServiceType string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServiceTypeInline             LTMProfileServiceType = "inline"
+	LTMProfileServiceTypeCaptivePortal      LTMProfileServiceType = "captive-portal"
+	LTMProfileServiceTypeICAP               LTMProfileServiceType = "icap"
+	LTMProfileServiceTypeInlineHTTP         LTMProfileServiceType = "inline-http"
+	LTMProfileServiceTypeInlineHTTPExplicit LTMProfileServiceType = "inline-http-explicit"
+	LTMProfileServiceTypeTap                LTMProfileServiceType = "tap"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServiceType) Known() bool {
+	switch word {
+	case LTMProfileServiceTypeInline, LTMProfileServiceTypeCaptivePortal, LTMProfileServiceTypeICAP, LTMProfileServiceTypeInlineHTTP, LTMProfileServiceTypeInlineHTTPExplicit, LTMProfileServiceTypeTap:
+		return true
+	}
+	return false
+}
+
 // LTMProfileService is an object of the kind ltm/profile/service.
 //
 // ltm/profile/service.
@@ -25925,7 +26672,9 @@ func (o LTMProfileService) AppService() (SysApplicationService, error) {
 }
 
 // Type returns type. type. Default: inline.
-func (o LTMProfileService) Type() (string, error) { return text(o.node, "type") }
+func (o LTMProfileService) Type() (LTMProfileServiceType, error) {
+	return word[LTMProfileServiceType](o.node, "type")
+}
 
 // LTMProfileSIPRTPProxyStyle is a word of the method RTPProxyStyle of [LTMProfileSIP]. A device of a later version
 // can give another word.
@@ -26301,6 +27050,25 @@ func (o LTMProfileSocks) TunnelName() (NetTunnelsTunnel, error) { return o.Tunne
 // Ipv6 returns ipv6. ipv6.
 func (o LTMProfileSocks) Ipv6() (bool, error) { return flag(o.node, "ipv6") }
 
+// LTMProfileSplitsessionclientSessionLookupType is a word of the method SessionLookupType of [LTMProfileSplitsessionclient]. A device of a later version
+// can give another word.
+type LTMProfileSplitsessionclientSessionLookupType string
+
+// The words that the catalogue has.
+const (
+	LTMProfileSplitsessionclientSessionLookupTypeHTTPHeader  LTMProfileSplitsessionclientSessionLookupType = "http-header"
+	LTMProfileSplitsessionclientSessionLookupTypeSessionFlow LTMProfileSplitsessionclientSessionLookupType = "session-flow"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileSplitsessionclientSessionLookupType) Known() bool {
+	switch word {
+	case LTMProfileSplitsessionclientSessionLookupTypeHTTPHeader, LTMProfileSplitsessionclientSessionLookupTypeSessionFlow:
+		return true
+	}
+	return false
+}
+
 // LTMProfileSplitsessionclient is an object of the kind ltm/profile/splitsessionclient.
 //
 // ltm/profile/splitsessionclient.
@@ -26368,11 +27136,30 @@ func (o LTMProfileSplitsessionclient) HTTPHeader() (string, error) {
 }
 
 // LocalPeer returns local-peer. local-peer.
-func (o LTMProfileSplitsessionclient) LocalPeer() (string, error) { return text(o.node, "local-peer") }
+func (o LTMProfileSplitsessionclient) LocalPeer() (bool, error) { return flag(o.node, "local-peer") }
 
 // SessionLookupType returns session-lookup-type. session-lookup-type.
-func (o LTMProfileSplitsessionclient) SessionLookupType() (string, error) {
-	return text(o.node, "session-lookup-type")
+func (o LTMProfileSplitsessionclient) SessionLookupType() (LTMProfileSplitsessionclientSessionLookupType, error) {
+	return word[LTMProfileSplitsessionclientSessionLookupType](o.node, "session-lookup-type")
+}
+
+// LTMProfileSplitsessionserverSessionLookupType is a word of the method SessionLookupType of [LTMProfileSplitsessionserver]. A device of a later version
+// can give another word.
+type LTMProfileSplitsessionserverSessionLookupType string
+
+// The words that the catalogue has.
+const (
+	LTMProfileSplitsessionserverSessionLookupTypeHTTPHeader  LTMProfileSplitsessionserverSessionLookupType = "http-header"
+	LTMProfileSplitsessionserverSessionLookupTypeSessionFlow LTMProfileSplitsessionserverSessionLookupType = "session-flow"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileSplitsessionserverSessionLookupType) Known() bool {
+	switch word {
+	case LTMProfileSplitsessionserverSessionLookupTypeHTTPHeader, LTMProfileSplitsessionserverSessionLookupTypeSessionFlow:
+		return true
+	}
+	return false
 }
 
 // LTMProfileSplitsessionserver is an object of the kind ltm/profile/splitsessionserver.
@@ -26444,11 +27231,11 @@ func (o LTMProfileSplitsessionserver) HTTPHeader() (string, error) {
 }
 
 // LocalPeer returns local-peer. local-peer.
-func (o LTMProfileSplitsessionserver) LocalPeer() (string, error) { return text(o.node, "local-peer") }
+func (o LTMProfileSplitsessionserver) LocalPeer() (bool, error) { return flag(o.node, "local-peer") }
 
 // SessionLookupType returns session-lookup-type. session-lookup-type.
-func (o LTMProfileSplitsessionserver) SessionLookupType() (string, error) {
-	return text(o.node, "session-lookup-type")
+func (o LTMProfileSplitsessionserver) SessionLookupType() (LTMProfileSplitsessionserverSessionLookupType, error) {
+	return word[LTMProfileSplitsessionserverSessionLookupType](o.node, "session-lookup-type")
 }
 
 // SplitsessionclientLink returns the link of [LTMProfileSplitsessionserver.Splitsessionclient] with its state.
@@ -29939,7 +30726,7 @@ func (o LTMRuleProfiler) RuleFilter() ([]string, error) {
 }
 
 // State returns state. state. Default: disabled.
-func (o LTMRuleProfiler) State() (string, error) { return text(o.node, "state") }
+func (o LTMRuleProfiler) State() (bool, error) { return flag(o.node, "state") }
 
 // VsFilter returns vs-filter. vs-filter.
 func (o LTMRuleProfiler) VsFilter() ([]string, error) {
@@ -30339,18 +31126,23 @@ func (o LTMTacdbCustomdbFile) CachePath() (string, error) { return text(o.node, 
 // Checksum returns checksum. checksum.
 func (o LTMTacdbCustomdbFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o LTMTacdbCustomdbFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbCustomdbFile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o LTMTacdbCustomdbFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [LTMTacdbCustomdbFile.CreatedBy] with its state.
+func (o LTMTacdbCustomdbFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o LTMTacdbCustomdbFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o LTMTacdbCustomdbFile) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o LTMTacdbCustomdbFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbCustomdbFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -30376,8 +31168,13 @@ func (o LTMTacdbCustomdbFile) SourcePath() (string, error) { return text(o.node,
 // SystemPath returns system-path. system-path.
 func (o LTMTacdbCustomdbFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o LTMTacdbCustomdbFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [LTMTacdbCustomdbFile.UpdatedBy] with its state.
+func (o LTMTacdbCustomdbFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o LTMTacdbCustomdbFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [LTMTacdbCustomdbFile.CAFile] with its state.
 func (o LTMTacdbCustomdbFile) CAFileLink() Link[SysFileSSLCert] {
@@ -30463,18 +31260,23 @@ func (o LTMTacdbLicenseddbFile) CachePath() (string, error) { return text(o.node
 // Checksum returns checksum. checksum.
 func (o LTMTacdbLicenseddbFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o LTMTacdbLicenseddbFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbLicenseddbFile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o LTMTacdbLicenseddbFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [LTMTacdbLicenseddbFile.CreatedBy] with its state.
+func (o LTMTacdbLicenseddbFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o LTMTacdbLicenseddbFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o LTMTacdbLicenseddbFile) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o LTMTacdbLicenseddbFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbLicenseddbFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -30502,8 +31304,13 @@ func (o LTMTacdbLicenseddbFile) SourcePath() (string, error) { return text(o.nod
 // SystemPath returns system-path. system-path.
 func (o LTMTacdbLicenseddbFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o LTMTacdbLicenseddbFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [LTMTacdbLicenseddbFile.UpdatedBy] with its state.
+func (o LTMTacdbLicenseddbFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o LTMTacdbLicenseddbFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // LTMTacdbQuery is an object of the kind ltm/tacdb/query.
 //
@@ -30650,9 +31457,14 @@ func (o LTMTrafficMatchingCriteria) DestinationPortList() (NetPortList, error) {
 // Protocol returns protocol. protocol. Default: any.
 func (o LTMTrafficMatchingCriteria) Protocol() (string, error) { return text(o.node, "protocol") }
 
-// RouteDomain returns route-domain. route-domain. Default: any.
-func (o LTMTrafficMatchingCriteria) RouteDomain() (string, error) {
-	return text(o.node, "route-domain")
+// RouteDomainLink returns the link of [LTMTrafficMatchingCriteria.RouteDomain] with its state.
+func (o LTMTrafficMatchingCriteria) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain returns route-domain. route-domain.
+func (o LTMTrafficMatchingCriteria) RouteDomain() (LinkOrWord[NetRouteDomain], error) {
+	return linkOrWord[NetRouteDomain](o.node, "route-domain")
 }
 
 // SourceAddressInline returns source-address-inline. source-address-inline.
@@ -30742,6 +31554,25 @@ const (
 func (word LTMVirtualAutoLasthop) Known() bool {
 	switch word {
 	case LTMVirtualAutoLasthopDefault, LTMVirtualAutoLasthopEnabled, LTMVirtualAutoLasthopDisabled:
+		return true
+	}
+	return false
+}
+
+// LTMVirtualIPProtocol is a word of the method IPProtocol of [LTMVirtual]. A device of a later version
+// can give another word.
+type LTMVirtualIPProtocol string
+
+// The words that the catalogue has.
+const (
+	LTMVirtualIPProtocolAny LTMVirtualIPProtocol = "any"
+	LTMVirtualIPProtocolTCP LTMVirtualIPProtocol = "tcp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMVirtualIPProtocol) Known() bool {
+	switch word {
+	case LTMVirtualIPProtocolAny, LTMVirtualIPProtocolTCP:
 		return true
 	}
 	return false
@@ -30885,7 +31716,9 @@ func (o LTMVirtual) Destination() (model.Destination, error) {
 func (o LTMVirtual) CmpEnabled() (bool, error) { return flag(o.node, "cmp-enabled") }
 
 // IPProtocol returns ip-protocol. Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: any.
-func (o LTMVirtual) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
+func (o LTMVirtual) IPProtocol() (LTMVirtualIPProtocol, error) {
+	return word[LTMVirtualIPProtocol](o.node, "ip-protocol")
+}
 
 // ConnectionLimit returns connection-limit. Connection limit. Maximum concurrent connections handled by this listener. Default: 0.
 func (o LTMVirtual) ConnectionLimit() (int64, error) { return integer(o.node, "connection-limit") }
@@ -31004,7 +31837,7 @@ func (o LTMVirtual) RateClassLink() Link[NetRateShapingClass] {
 func (o LTMVirtual) RateClass() (NetRateShapingClass, error) { return o.RateClassLink().Get() }
 
 // RateLimit returns rate-limit. Connection rate limit. Maximum accepted connection rate per second. Default: disabled.
-func (o LTMVirtual) RateLimit() (string, error) { return text(o.node, "rate-limit") }
+func (o LTMVirtual) RateLimit() (Number, error) { return number(o.node, "rate-limit") }
 
 // RateLimitDstMask returns rate-limit-dst-mask. Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: 0.
 func (o LTMVirtual) RateLimitDstMask() (int64, error) { return integer(o.node, "rate-limit-dst-mask") }
@@ -31097,7 +31930,7 @@ func (o LTMVirtual) IPIntelligencePolicy() (SecurityIPIntelligencePolicy, error)
 }
 
 // MobileAppTunnel returns mobile-app-tunnel. mobile-app-tunnel. Deprecated since version 13.1. Default: disabled.
-func (o LTMVirtual) MobileAppTunnel() (string, error) { return text(o.node, "mobile-app-tunnel") }
+func (o LTMVirtual) MobileAppTunnel() (bool, error) { return flag(o.node, "mobile-app-tunnel") }
 
 // TmPartitionLink returns the link of [LTMVirtual.TmPartition] with its state.
 func (o LTMVirtual) TmPartitionLink() Link[AuthPartition] {
@@ -31270,8 +32103,8 @@ func (e LTMVirtualEdit) ClearCmpEnabled() LTMVirtualEdit {
 }
 
 // SetIPProtocol sets ip-protocol. Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: any.
-func (e LTMVirtualEdit) SetIPProtocol(value string) LTMVirtualEdit {
-	e.set("ip-protocol", native.Text(value))
+func (e LTMVirtualEdit) SetIPProtocol(value LTMVirtualIPProtocol) LTMVirtualEdit {
+	e.set("ip-protocol", native.Text(string(value)))
 	return e
 }
 
@@ -31534,8 +32367,8 @@ func (e LTMVirtualEdit) ClearRateClass() LTMVirtualEdit {
 }
 
 // SetRateLimit sets rate-limit. Connection rate limit. Maximum accepted connection rate per second. Default: disabled.
-func (e LTMVirtualEdit) SetRateLimit(value string) LTMVirtualEdit {
-	e.set("rate-limit", native.Text(value))
+func (e LTMVirtualEdit) SetRateLimit(value Number) LTMVirtualEdit {
+	e.number("rate-limit", value)
 	return e
 }
 
@@ -31774,8 +32607,8 @@ func (e LTMVirtualEdit) ClearIPIntelligencePolicy() LTMVirtualEdit {
 }
 
 // SetMobileAppTunnel sets mobile-app-tunnel. mobile-app-tunnel. Deprecated since version 13.1. Default: disabled.
-func (e LTMVirtualEdit) SetMobileAppTunnel(value string) LTMVirtualEdit {
-	e.set("mobile-app-tunnel", native.Text(value))
+func (e LTMVirtualEdit) SetMobileAppTunnel(value bool) LTMVirtualEdit {
+	e.toggle("mobile-app-tunnel", value, "enabled", "disabled")
 	return e
 }
 

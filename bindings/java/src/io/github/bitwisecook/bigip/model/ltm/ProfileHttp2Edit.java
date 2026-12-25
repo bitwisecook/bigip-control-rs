@@ -344,8 +344,8 @@ public final class ProfileHttp2Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttp2Edit setIncludeContentLength(String value) {
-        change("include-content-length", value);
+    public ProfileHttp2Edit setIncludeContentLength(boolean value) {
+        change("include-content-length", value ? "enabled" : "disabled");
         return this;
     }
 

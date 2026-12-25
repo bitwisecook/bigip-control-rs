@@ -322,7 +322,7 @@ export class Policy extends $kinds.KindObject<
   /** transactional. Default: `disabled`. */
   get transactional(): boolean | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): $kinds.Parts<PolicyRule>;
 }
 
 /**
@@ -335,6 +335,8 @@ export class PolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "pem/policy/rules";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -370,7 +372,7 @@ export class PolicyRule extends $kinds.KindObject<
   /** tcp-optimization-uplink. */
   get tcpOptimizationUplink(): string | null;
   /** flow-info-filters. */
-  get flowInfoFilters(): string | null;
+  get flowInfoFilters(): $kinds.Parts<PolicyRuleFlowInfoFilter>;
 }
 
 /**
@@ -383,6 +385,8 @@ export class PolicyRuleFlowInfoFilter extends $kinds.KindObject<
 > {
   static readonly KIND: "pem/policy/rules/flow-info-filters";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyRule;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */

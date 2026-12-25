@@ -309,8 +309,8 @@ val Policy.transactional: Boolean?
     get() = transactional().orElse(null)
 
 /** rules. */
-val Policy.rules: String?
-    get() = rules().orElse(null)
+val Policy.rules: Map<String, PolicyRule>
+    get() = rules()
 
 /** app-service. */
 val PolicyRule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -381,8 +381,8 @@ val PolicyRule.tcpOptimizationUplink: String?
     get() = tcpOptimizationUplink().orElse(null)
 
 /** flow-info-filters. */
-val PolicyRule.flowInfoFilters: String?
-    get() = flowInfoFilters().orElse(null)
+val PolicyRule.flowInfoFilters: Map<String, PolicyRuleFlowInfoFilter>
+    get() = flowInfoFilters()
 
 /** app-service. */
 val PolicyRuleFlowInfoFilter.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

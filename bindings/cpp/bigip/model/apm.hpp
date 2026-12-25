@@ -20,7 +20,8 @@ class Server;
 } // namespace bigip::model::api_protection
 namespace bigip::model::auth {
 class Partition;
-}
+class User;
+} // namespace bigip::model::auth
 namespace bigip::model::cm {
 class DeviceGroup;
 }
@@ -956,12 +957,14 @@ class AaaKerberosKeytabFile : public ::bigip::model::Typed<AaaKerberosKeytabFile
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
     /** mode. Default: `0`. */
@@ -978,8 +981,10 @@ class AaaKerberosKeytabFile : public ::bigip::model::Typed<AaaKerberosKeytabFile
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -1154,7 +1159,9 @@ class AaaOam : public ::bigip::model::Typed<AaaOam> {
         return word_<AaaOamTransportSecurityMode>("transport-security-mode");
     }
     /** accessgates. */
-    ::std::optional<::std::string> accessgates() const { return text_("accessgates"); }
+    ::bigip::model::Parts<::bigip::model::apm::AaaOamAccessgate> accessgates() const {
+        return parts_<::bigip::model::apm::AaaOamAccessgate>("accessgates", "apm/aaa/oam/accessgates");
+    }
 };
 
 /**
@@ -1584,12 +1591,14 @@ class AaaPingAccessPropertiesFile : public ::bigip::model::Typed<AaaPingAccessPr
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
     /** mode. Default: `0`. */
@@ -1606,8 +1615,10 @@ class AaaPingAccessPropertiesFile : public ::bigip::model::Typed<AaaPingAccessPr
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /** The words of `mode` of `apm/aaa/radius`. A field gives them as a bigip::model::Word. */
@@ -2109,7 +2120,9 @@ class AaaSecurid : public ::bigip::model::Typed<AaaSecurid> {
     /** source-ip. */
     ::std::optional<::bigip::Address> source_ip() const { return address_("source-ip"); }
     /** config-files. */
-    ::std::optional<::std::string> config_files() const { return text_("config-files"); }
+    ::bigip::model::Parts<::bigip::model::apm::AaaSecuridConfigFile> config_files() const {
+        return parts_<::bigip::model::apm::AaaSecuridConfigFile>("config-files", "apm/aaa/securid/config-files");
+    }
 };
 
 /**
@@ -2924,16 +2937,18 @@ class EpsecEpsecPackage : public ::bigip::model::Typed<EpsecEpsecPackage> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** device-group. */
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
     /** mode. Default: `0`. */
@@ -2950,8 +2965,10 @@ class EpsecEpsecPackage : public ::bigip::model::Typed<EpsecEpsecPackage> {
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** system-package. Default: `false`. */
     ::std::optional<::std::string> system_package() const { return text_("system-package"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
     /** server. */
@@ -5803,7 +5820,10 @@ class PolicyAgentEndpointCheckSoftware : public ::bigip::model::Typed<PolicyAgen
         return word_<PolicyAgentEndpointCheckSoftwareType>("type");
     }
     /** items. */
-    ::std::optional<::std::string> items() const { return text_("items"); }
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentEndpointCheckSoftwareItem> items() const {
+        return parts_<::bigip::model::apm::PolicyAgentEndpointCheckSoftwareItem>(
+            "items", "apm/policy/agent/endpoint-check-software/items");
+    }
 };
 
 /**
@@ -7706,12 +7726,14 @@ class PolicyCustomizationGroup : public ::bigip::model::Typed<PolicyCustomizatio
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
     /** mode. Default: `0`. */
@@ -7728,10 +7750,15 @@ class PolicyCustomizationGroup : public ::bigip::model::Typed<PolicyCustomizatio
     ::std::optional<::bigip::model::Word<PolicyCustomizationGroupType>> type() const {
         return word_<PolicyCustomizationGroupType>("type");
     }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** templates. */
-    ::std::optional<::std::string> templates() const { return text_("templates"); }
+    ::bigip::model::Parts<::bigip::model::apm::PolicyCustomizationGroupTemplate> templates() const {
+        return parts_<::bigip::model::apm::PolicyCustomizationGroupTemplate>(
+            "templates", "apm/policy/customization-group/templates");
+    }
     /** source. */
     ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationSource> source() const {
         return link_<::bigip::model::apm::PolicyCustomizationSource>("source");
@@ -7860,14 +7887,16 @@ class PolicyImageFile : public ::bigip::model::Typed<PolicyImageFile> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** extension. */
     ::std::optional<::std::string> extension() const { return text_("extension"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
     /** mode. Default: `0`. */
@@ -7884,8 +7913,10 @@ class PolicyImageFile : public ::bigip::model::Typed<PolicyImageFile> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /** The words of `item-type` of `apm/policy/policy-item`. A field gives them as a bigip::model::Word. */
@@ -8198,12 +8229,14 @@ class PolicyPsyncDataFile : public ::bigip::model::Typed<PolicyPsyncDataFile> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
     /** mode. Default: `0`. */
@@ -8216,8 +8249,10 @@ class PolicyPsyncDataFile : public ::bigip::model::Typed<PolicyPsyncDataFile> {
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /**
@@ -8581,7 +8616,10 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
         return word_<ProfileAccessUserIdentityMethod>("user-identity-method");
     }
     /** domain-groups. */
-    ::std::optional<::std::string> domain_groups() const { return text_("domain-groups"); }
+    ::bigip::model::Parts<::bigip::model::apm::ProfileAccessDomainGroup> domain_groups() const {
+        return parts_<::bigip::model::apm::ProfileAccessDomainGroup>("domain-groups",
+                                                                     "apm/profile/access/domain-groups");
+    }
     /** log-settings. */
     ::bigip::model::Links<::bigip::model::apm::LogSetting> log_settings() const {
         return links_<::bigip::model::apm::LogSetting>("log-settings");
@@ -8994,16 +9032,6 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
         unset_("user-identity-method");
         return *this;
     }
-    /** domain-groups. */
-    ProfileAccessEdit &domain_groups(::std::string_view value) {
-        assign_("domain-groups", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `domain-groups` back its default. */
-    ProfileAccessEdit &clear_domain_groups() {
-        unset_("domain-groups");
-        return *this;
-    }
     /** log-settings. */
     ProfileAccessEdit &
     log_settings(const ::std::vector<::bigip::model::Named<::bigip::model::apm::LogSetting>> &targets) {
@@ -9164,7 +9192,10 @@ class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
         return link_<::bigip::model::net::TunnelsTunnel>("tunnel-name");
     }
     /** client-policy. */
-    ::std::optional<::std::string> client_policy() const { return text_("client-policy"); }
+    ::bigip::model::Parts<::bigip::model::apm::ProfileConnectivityClientPolicy> client_policy() const {
+        return parts_<::bigip::model::apm::ProfileConnectivityClientPolicy>("client-policy",
+                                                                            "apm/profile/connectivity/client-policy");
+    }
     /** allow-tls-fallback. */
     ::std::optional<bool> allow_tls_fallback() const { return flag_("allow-tls-fallback"); }
     /** apm-clients-log-level. */
@@ -10142,7 +10173,9 @@ class ResourceAppTunnel : public ::bigip::model::Typed<ResourceAppTunnel> {
         return word_<ResourceAppTunnelType>("type");
     }
     /** apps. */
-    ::std::optional<::std::string> apps() const { return text_("apps"); }
+    ::bigip::model::Parts<::bigip::model::apm::ResourceAppTunnelApp> apps() const {
+        return parts_<::bigip::model::apm::ResourceAppTunnelApp>("apps", "apm/resource/app-tunnel/apps");
+    }
 };
 
 /** The words of `log` of `apm/resource/app-tunnel/apps`. A field gives them as a bigip::model::Word. */
@@ -10356,7 +10389,10 @@ class ResourceClientTrafficClassifier : public ::bigip::model::Typed<ResourceCli
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** entries. */
-    ::std::optional<::std::string> entries() const { return text_("entries"); }
+    ::bigip::model::Parts<::bigip::model::apm::ResourceClientTrafficClassifierEntry> entries() const {
+        return parts_<::bigip::model::apm::ResourceClientTrafficClassifierEntry>(
+            "entries", "apm/resource/client-traffic-classifier/entries");
+    }
 };
 
 /** The words of `interface` of `apm/resource/client-traffic-classifier/entries`. A field gives them as a
@@ -10748,7 +10784,10 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
     /** wins-secondary. */
     ::std::optional<::bigip::Address> wins_secondary() const { return address_("wins-secondary"); }
     /** optimized-app. */
-    ::std::optional<::std::string> optimized_app() const { return text_("optimized-app"); }
+    ::bigip::model::Parts<::bigip::model::apm::ResourceNetworkAccessOptimizedApp> optimized_app() const {
+        return parts_<::bigip::model::apm::ResourceNetworkAccessOptimizedApp>(
+            "optimized-app", "apm/resource/network-access/optimized-app");
+    }
     /** address-space-exclude. */
     ::bigip::model::Parts<::bigip::model::apm::ResourceNetworkAccessAddressSpaceExclude> address_space_exclude() const {
         return parts_<::bigip::model::apm::ResourceNetworkAccessAddressSpaceExclude>(
@@ -10920,7 +10959,9 @@ class ResourcePortalAccess : public ::bigip::model::Typed<ResourcePortalAccess> 
     /** scheme-patching. Default: `false`. */
     ::std::optional<bool> scheme_patching() const { return flag_("scheme-patching"); }
     /** items. */
-    ::std::optional<::std::string> items() const { return text_("items"); }
+    ::bigip::model::Parts<::bigip::model::apm::ResourcePortalAccessItem> items() const {
+        return parts_<::bigip::model::apm::ResourcePortalAccessItem>("items", "apm/resource/portal-access/items");
+    }
     /** ephemeral-auth. Default: `false`. */
     ::std::optional<bool> ephemeral_auth() const { return flag_("ephemeral-auth"); }
 };
@@ -11598,7 +11639,9 @@ class ResourceSandbox : public ::bigip::model::Typed<ResourceSandbox> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** files. */
-    ::std::optional<::std::string> files() const { return text_("files"); }
+    ::bigip::model::Parts<::bigip::model::apm::ResourceSandboxFile> files() const {
+        return parts_<::bigip::model::apm::ResourceSandboxFile>("files", "apm/resource/sandbox/files");
+    }
 };
 
 /** The words of `file-type` of `apm/resource/sandbox/files`. A field gives them as a bigip::model::Word. */
@@ -12369,7 +12412,9 @@ class SsoFormBasedv2 : public ::bigip::model::Typed<SsoFormBasedv2> {
     /** passthrough-mode. Default: `false`. */
     ::std::optional<bool> passthrough_mode() const { return flag_("passthrough-mode"); }
     /** forms. */
-    ::std::optional<::std::string> forms() const { return text_("forms"); }
+    ::bigip::model::Parts<::bigip::model::apm::SsoFormBasedv2Form> forms() const {
+        return parts_<::bigip::model::apm::SsoFormBasedv2Form>("forms", "apm/sso/form-basedv2/forms");
+    }
 };
 
 /** The words of `id-type` of `apm/sso/form-basedv2/forms`. A field gives them as a bigip::model::Word. */

@@ -338,7 +338,7 @@ class Policy(Object):
     def state(self) -> str | None:
         """state."""
     @property
-    def nodes(self) -> str | None:
+    def nodes(self) -> Mapping[str, PolicyNodes]:
         """nodes."""
 
 class PolicyNodesArgDirection(Word):
@@ -607,10 +607,10 @@ class PolicyNodes(Object):
     def links(self) -> PolicyNodesLinks:
         """Each link of the object with its state."""
     @property
-    def invalidations(self) -> str | None:
+    def invalidations(self) -> Mapping[str, PolicyNodesInvalidations]:
         """invalidations."""
     @property
-    def matching(self) -> str | None:
+    def matching(self) -> Mapping[str, PolicyNodesMatching]:
         """matching."""
     @property
     def proxy(self) -> str | None:
@@ -619,10 +619,10 @@ class PolicyNodes(Object):
     def proxy_override(self) -> str | None:
         """proxy-override."""
     @property
-    def substitutions(self) -> str | None:
+    def substitutions(self) -> Mapping[str, PolicyNodesSubstitutions]:
         """substitutions."""
     @property
-    def variation(self) -> str | None:
+    def variation(self) -> Mapping[str, PolicyNodesVariation]:
         """variation."""
     @property
     def always_proxy(self) -> bool | None:
@@ -942,7 +942,7 @@ class PolicyNodesInvalidations(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def cache_content(self) -> str | None:
+    def cache_content(self) -> Mapping[str, PolicyNodesInvalidationsCacheContent]:
         """cache-content."""
     @property
     def request(self) -> str | None:

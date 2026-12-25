@@ -16,7 +16,8 @@
 
 namespace bigip::model::auth {
 class Partition;
-}
+class User;
+} // namespace bigip::model::auth
 namespace bigip::model::sys {
 class ApplicationService;
 class HaGroup;
@@ -124,10 +125,12 @@ class Cert : public ::bigip::model::Typed<Cert> {
     ::std::optional<::std::string> certificate_text() const { return text_("certificate-text"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** email. */
     ::std::optional<::std::string> email() const { return text_("email"); }
     /** expiration-date. */
@@ -144,8 +147,8 @@ class Cert : public ::bigip::model::Typed<Cert> {
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
     /** key-type. Default: `rsa-private`. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -166,8 +169,10 @@ class Cert : public ::bigip::model::Typed<Cert> {
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
 };
@@ -394,7 +399,9 @@ class DeviceGroup : public ::bigip::model::Typed<DeviceGroup> {
     /** type. Default: `sync-only`. */
     ::std::optional<::bigip::model::Word<DeviceGroupType>> type() const { return word_<DeviceGroupType>("type"); }
     /** devices. */
-    ::std::optional<::std::string> devices() const { return text_("devices"); }
+    ::bigip::model::Parts<::bigip::model::cm::DeviceGroupDevice> devices() const {
+        return parts_<::bigip::model::cm::DeviceGroupDevice>("devices", "cm/device-group/devices");
+    }
 };
 
 /**
@@ -479,18 +486,20 @@ class KeyObject : public ::bigip::model::Typed<KeyObject> {
     ::std::optional<::std::string> certificate_text() const { return text_("certificate-text"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
     /** key-size. */
     ::std::optional<::std::int64_t> key_size() const { return integer_("key-size"); }
     /** key-type. Default: `rsa-private`. */
     ::std::optional<::bigip::model::Word<KeyKeyType>> key_type() const { return word_<KeyKeyType>("key-type"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -509,8 +518,10 @@ class KeyObject : public ::bigip::model::Typed<KeyObject> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /**

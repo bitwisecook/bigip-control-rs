@@ -1186,13 +1186,14 @@ const (
 	AnalyticsApplicationSecurityReportViewByURL                   AnalyticsApplicationSecurityReportViewBy = "url"
 	AnalyticsApplicationSecurityReportViewByVirus                 AnalyticsApplicationSecurityReportViewBy = "virus"
 	AnalyticsApplicationSecurityReportViewByUsername              AnalyticsApplicationSecurityReportViewBy = "username"
-	AnalyticsApplicationSecurityReportViewByPolicyResponseCode    AnalyticsApplicationSecurityReportViewBy = "policy response-code"
+	AnalyticsApplicationSecurityReportViewByPolicy                AnalyticsApplicationSecurityReportViewBy = "policy"
+	AnalyticsApplicationSecurityReportViewByResponseCode          AnalyticsApplicationSecurityReportViewBy = "response-code"
 )
 
 // Known is true for a word that the catalogue has.
 func (word AnalyticsApplicationSecurityReportViewBy) Known() bool {
 	switch word {
-	case AnalyticsApplicationSecurityReportViewByApplication, AnalyticsApplicationSecurityReportViewByVirtual, AnalyticsApplicationSecurityReportViewByRequestType, AnalyticsApplicationSecurityReportViewBySeverity, AnalyticsApplicationSecurityReportViewByRating, AnalyticsApplicationSecurityReportViewByAttackType, AnalyticsApplicationSecurityReportViewByIPAddressIntelligence, AnalyticsApplicationSecurityReportViewByIP, AnalyticsApplicationSecurityReportViewByViolation, AnalyticsApplicationSecurityReportViewByCountry, AnalyticsApplicationSecurityReportViewByMethod, AnalyticsApplicationSecurityReportViewByProtocol, AnalyticsApplicationSecurityReportViewBySessionID, AnalyticsApplicationSecurityReportViewByURL, AnalyticsApplicationSecurityReportViewByVirus, AnalyticsApplicationSecurityReportViewByUsername, AnalyticsApplicationSecurityReportViewByPolicyResponseCode:
+	case AnalyticsApplicationSecurityReportViewByApplication, AnalyticsApplicationSecurityReportViewByVirtual, AnalyticsApplicationSecurityReportViewByRequestType, AnalyticsApplicationSecurityReportViewBySeverity, AnalyticsApplicationSecurityReportViewByRating, AnalyticsApplicationSecurityReportViewByAttackType, AnalyticsApplicationSecurityReportViewByIPAddressIntelligence, AnalyticsApplicationSecurityReportViewByIP, AnalyticsApplicationSecurityReportViewByViolation, AnalyticsApplicationSecurityReportViewByCountry, AnalyticsApplicationSecurityReportViewByMethod, AnalyticsApplicationSecurityReportViewByProtocol, AnalyticsApplicationSecurityReportViewBySessionID, AnalyticsApplicationSecurityReportViewByURL, AnalyticsApplicationSecurityReportViewByVirus, AnalyticsApplicationSecurityReportViewByUsername, AnalyticsApplicationSecurityReportViewByPolicy, AnalyticsApplicationSecurityReportViewByResponseCode:
 		return true
 	}
 	return false

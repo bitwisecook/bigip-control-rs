@@ -664,8 +664,8 @@ val Listener.vlansEnabled: Boolean?
     get() = vlansEnabled().orElse(null)
 
 /** profiles. */
-val Listener.profiles: String?
-    get() = profiles().orElse(null)
+val Listener.profiles: Map<String, ListenerProfile>
+    get() = profiles()
 
 /** rules. */
 val Listener.rules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
@@ -4262,8 +4262,8 @@ val ProberPool.loadBalancingMode: ProberPool.LoadBalancingMode?
     get() = loadBalancingMode().orElse(null)
 
 /** members. */
-val ProberPool.members: String?
-    get() = members().orElse(null)
+val ProberPool.members: Map<String, ProberPoolMember>
+    get() = members()
 
 /** app-service. */
 val ProberPoolMember.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4648,6 +4648,22 @@ val ServerVirtualServer.translationAddress: Address?
 /** translation-port. Default: `0`. */
 val ServerVirtualServer.translationPort: Long?
     get() = translationPort().orNull()
+
+/** from. */
+val ServerVirtualServer.from: List<String>?
+    get() = from().orElse(null)
+
+/** min. */
+val ServerVirtualServer.min: Long?
+    get() = min().orNull()
+
+/** of. */
+val ServerVirtualServer.of: List<String>?
+    get() = of().orElse(null)
+
+/** require. */
+val ServerVirtualServer.require: Long?
+    get() = require().orNull()
 
 /** app-service. */
 val Topology.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

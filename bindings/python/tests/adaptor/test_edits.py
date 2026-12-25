@@ -58,10 +58,11 @@ components:
 
     def test_the_inputs_of_an_iapp_give_a_warning(self) -> None:
         class Iapp(Exchange):
-            """A device with no iApp service, and a folder for it."""
+            """A device with no iApp service and no AS3, and a folder for it."""
 
             def send(self, request: Request) -> Response:
-                status = 404 if "/application/service/" in request.target else 200
+                absent = any(part in request.target for part in ("/application/service/", "appsvcs"))
+                status = 404 if absent else 200
                 return Response(status, (), b'{"fullPath":"/P"}')
 
         device = Adaptor.open({"east-a": RestDriver(Connection.exchange(Iapp()))}).device("east-a")

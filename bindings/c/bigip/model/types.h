@@ -8063,7 +8063,7 @@ typedef struct bigip_ltm_profile_mssql {
 /**
  * ltm/profile/nat-stats.
  *
- * Kind `ltm/profile/nat-stats`. Access: refer.
+ * Kind `ltm/profile/nat-stats`. Access: read.
  */
 typedef struct bigip_ltm_profile_nat_stats {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -10322,7 +10322,7 @@ typedef struct bigip_security_anti_fraud_profile {
 /**
  * security/anti-fraud/profile/rules.
  *
- * Kind `security/anti-fraud/profile/rules`. Access: refer.
+ * Kind `security/anti-fraud/profile/rules`. Access: read.
  */
 typedef struct bigip_security_anti_fraud_profile_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -10331,7 +10331,7 @@ typedef struct bigip_security_anti_fraud_profile_rule {
 /**
  * security/anti-fraud/profile/urls.
  *
- * Kind `security/anti-fraud/profile/urls`. Access: refer.
+ * Kind `security/anti-fraud/profile/urls`. Access: read.
  */
 typedef struct bigip_security_anti_fraud_profile_url {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11096,7 +11096,7 @@ typedef struct bigip_security_firewall_config_change_log {
 /**
  * security/firewall/config-entity-id.
  *
- * Kind `security/firewall/config-entity-id`. Access: refer.
+ * Kind `security/firewall/config-entity-id`. Access: read.
  */
 typedef struct bigip_security_firewall_config_entity_id {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11384,7 +11384,7 @@ typedef struct bigip_security_flowspec_route_injector_profile_neighbor {
 /**
  * security/flowspec-route-injector/profile/rules.
  *
- * Kind `security/flowspec-route-injector/profile/rules`. Access: refer.
+ * Kind `security/flowspec-route-injector/profile/rules`. Access: read.
  */
 typedef struct bigip_security_flowspec_route_injector_profile_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11870,7 +11870,7 @@ typedef struct bigip_security_protected_servers_netflow_tmc_stat {
 /**
  * security/protected-servers/traffic-matching-criteria.
  *
- * Kind `security/protected-servers/traffic-matching-criteria`. Access: refer.
+ * Kind `security/protected-servers/traffic-matching-criteria`. Access: read.
  */
 typedef struct bigip_security_protected_servers_traffic_matching_criteria {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11915,7 +11915,7 @@ typedef struct bigip_security_protocol_inspection_common_config {
 /**
  * security/protocol-inspection/common-config-compliance-meta.
  *
- * Kind `security/protocol-inspection/common-config-compliance-meta`. Access: refer.
+ * Kind `security/protocol-inspection/common-config-compliance-meta`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_common_config_compliance_meta {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11924,7 +11924,7 @@ typedef struct bigip_security_protocol_inspection_common_config_compliance_meta 
 /**
  * security/protocol-inspection/common-config-service-meta.
  *
- * Kind `security/protocol-inspection/common-config-service-meta`. Access: refer.
+ * Kind `security/protocol-inspection/common-config-service-meta`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_common_config_service_meta {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -12014,7 +12014,7 @@ typedef struct bigip_security_protocol_inspection_service {
 /**
  * security/protocol-inspection/service-config-enums.
  *
- * Kind `security/protocol-inspection/service-config-enums`. Access: refer.
+ * Kind `security/protocol-inspection/service-config-enums`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_service_config_enums {
     bigip_object object; /**< The object, for the functions of each kind. */

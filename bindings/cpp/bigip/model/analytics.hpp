@@ -830,14 +830,15 @@ enum class ApplicationSecurityReportViewBy {
     url,                     /**< `url` */
     virus,                   /**< `virus` */
     username,                /**< `username` */
-    policy_response_code,    /**< `policy response-code` */
+    policy,                  /**< `policy` */
+    response_code,           /**< `response-code` */
     unrecognised             /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 17> catalogue_words(ApplicationSecurityReportViewBy) noexcept {
+constexpr ::std::array<::std::string_view, 18> catalogue_words(ApplicationSecurityReportViewBy) noexcept {
     return {{"application", "virtual", "request-type", "severity", "rating", "attack-type", "ip-address-intelligence",
-             "ip", "violation", "country", "method", "protocol", "session-id", "url", "virus", "username",
-             "policy response-code"}};
+             "ip", "violation", "country", "method", "protocol", "session-id", "url", "virus", "username", "policy",
+             "response-code"}};
 }
 
 /**

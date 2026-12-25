@@ -89,7 +89,9 @@ mod tests {
         assert!(blocks.contains(&vlan), "{blocks:?}");
         assert_eq!(
             reply["links"],
-            json!([{"path": "/Common/self/vlan", "name": "internal", "target":
+            json!([{"path": "/Common/internal/interfaces/0/name", "name": "1.1", "target":
+                {"in": "device", "path": "1.1", "kinds": ["net/interface"]}},
+                {"path": "/Common/self/vlan", "name": "internal", "target":
                 {"in": "document", "path": "/Common/internal", "class": "VLAN", "expected": true}}])
         );
         assert_eq!(

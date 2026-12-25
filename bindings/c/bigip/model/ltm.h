@@ -44,18 +44,40 @@ typedef enum bigip_ltm_auth_ldap_ssl {
     BIGIP_LTM_AUTH_LDAP_SSL_UNRECOGNISED = 0, /**< A word that this version does not know. */
     BIGIP_LTM_AUTH_LDAP_SSL_DISABLED,         /**< `disabled` */
     BIGIP_LTM_AUTH_LDAP_SSL_ENABLED,          /**< `enabled` */
+    BIGIP_LTM_AUTH_LDAP_SSL_START_TLS,        /**< `start-tls` */
 } bigip_ltm_auth_ldap_ssl;
 
-static const char *const bigip_ltm_auth_ldap_ssl_words[] = {"disabled", "enabled"};
+static const char *const bigip_ltm_auth_ldap_ssl_words[] = {"disabled", "enabled", "start-tls"};
 
 /** The word of a value, or NULL for BIGIP_LTM_AUTH_LDAP_SSL_UNRECOGNISED. */
 static inline const char *bigip_ltm_auth_ldap_ssl_text(bigip_ltm_auth_ldap_ssl value) {
-    return (int)value > 0 && (int)value <= 2 ? bigip_ltm_auth_ldap_ssl_words[(int)value - 1] : NULL;
+    return (int)value > 0 && (int)value <= 3 ? bigip_ltm_auth_ldap_ssl_words[(int)value - 1] : NULL;
 }
 
 /** The value of a word, or BIGIP_LTM_AUTH_LDAP_SSL_UNRECOGNISED. */
 static inline bigip_ltm_auth_ldap_ssl bigip_ltm_auth_ldap_ssl_from(const char *text) {
-    return (bigip_ltm_auth_ldap_ssl)bigip_model_word(text, bigip_ltm_auth_ldap_ssl_words, 2);
+    return (bigip_ltm_auth_ldap_ssl)bigip_model_word(text, bigip_ltm_auth_ldap_ssl_words, 3);
+}
+
+/** The words of `referrals` of `ltm/auth/ldap`. */
+typedef enum bigip_ltm_auth_ldap_referrals {
+    BIGIP_LTM_AUTH_LDAP_REFERRALS_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_LTM_AUTH_LDAP_REFERRALS_YES,              /**< `yes` */
+    BIGIP_LTM_AUTH_LDAP_REFERRALS_NO,               /**< `no` */
+} bigip_ltm_auth_ldap_referrals;
+
+static const char *const bigip_ltm_auth_ldap_referrals_words[] = {"yes", "no"};
+
+/** The word of a value, or NULL for BIGIP_LTM_AUTH_LDAP_REFERRALS_UNRECOGNISED. */
+static inline const char *bigip_ltm_auth_ldap_referrals_text(bigip_ltm_auth_ldap_referrals value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_ltm_auth_ldap_referrals_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_AUTH_LDAP_REFERRALS_UNRECOGNISED. */
+static inline bigip_ltm_auth_ldap_referrals bigip_ltm_auth_ldap_referrals_from(const char *text) {
+    return (bigip_ltm_auth_ldap_referrals)bigip_model_word(text,
+                                                           bigip_ltm_auth_ldap_referrals_words, 2);
 }
 
 /** The words of `cert-id-digest` of `ltm/auth/ocsp-responder`. */
@@ -743,15 +765,16 @@ typedef enum bigip_ltm_dns_tsig_key_algorithm {
     BIGIP_LTM_DNS_TSIG_KEY_ALGORITHM_HMACMD5,    /**< `hmacmd5` */
     BIGIP_LTM_DNS_TSIG_KEY_ALGORITHM_HMACSHA1,   /**< `hmacsha1` */
     BIGIP_LTM_DNS_TSIG_KEY_ALGORITHM_HMACSHA256, /**< `hmacsha256` */
+    BIGIP_LTM_DNS_TSIG_KEY_ALGORITHM_HMACSHA512, /**< `hmacsha512` */
 } bigip_ltm_dns_tsig_key_algorithm;
 
 static const char *const bigip_ltm_dns_tsig_key_algorithm_words[] = {"hmacmd5", "hmacsha1",
-                                                                     "hmacsha256"};
+                                                                     "hmacsha256", "hmacsha512"};
 
 /** The word of a value, or NULL for BIGIP_LTM_DNS_TSIG_KEY_ALGORITHM_UNRECOGNISED. */
 static inline const char *
 bigip_ltm_dns_tsig_key_algorithm_text(bigip_ltm_dns_tsig_key_algorithm value) {
-    return (int)value > 0 && (int)value <= 3
+    return (int)value > 0 && (int)value <= 4
                ? bigip_ltm_dns_tsig_key_algorithm_words[(int)value - 1]
                : NULL;
 }
@@ -760,7 +783,7 @@ bigip_ltm_dns_tsig_key_algorithm_text(bigip_ltm_dns_tsig_key_algorithm value) {
 static inline bigip_ltm_dns_tsig_key_algorithm
 bigip_ltm_dns_tsig_key_algorithm_from(const char *text) {
     return (bigip_ltm_dns_tsig_key_algorithm)bigip_model_word(
-        text, bigip_ltm_dns_tsig_key_algorithm_words, 3);
+        text, bigip_ltm_dns_tsig_key_algorithm_words, 4);
 }
 
 /** The words of `dns-express-notify-action` of `ltm/dns/zone`. */
@@ -2091,17 +2114,20 @@ bigip_ltm_monitor_snmp_dca_agent_type_from(const char *text) {
 /** The words of `parameter-type` of `ltm/monitor/soap`. */
 typedef enum bigip_ltm_monitor_soap_parameter_type {
     BIGIP_LTM_MONITOR_SOAP_PARAMETER_TYPE_UNRECOGNISED =
-        0,                                      /**< A word that this version does not know. */
-    BIGIP_LTM_MONITOR_SOAP_PARAMETER_TYPE_BOOL, /**< `bool` */
-    BIGIP_LTM_MONITOR_SOAP_PARAMETER_TYPE_LONG, /**< `long` */
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_LTM_MONITOR_SOAP_PARAMETER_TYPE_BOOL,   /**< `bool` */
+    BIGIP_LTM_MONITOR_SOAP_PARAMETER_TYPE_LONG,   /**< `long` */
+    BIGIP_LTM_MONITOR_SOAP_PARAMETER_TYPE_INT,    /**< `int` */
+    BIGIP_LTM_MONITOR_SOAP_PARAMETER_TYPE_STRING, /**< `string` */
 } bigip_ltm_monitor_soap_parameter_type;
 
-static const char *const bigip_ltm_monitor_soap_parameter_type_words[] = {"bool", "long"};
+static const char *const bigip_ltm_monitor_soap_parameter_type_words[] = {"bool", "long", "int",
+                                                                          "string"};
 
 /** The word of a value, or NULL for BIGIP_LTM_MONITOR_SOAP_PARAMETER_TYPE_UNRECOGNISED. */
 static inline const char *
 bigip_ltm_monitor_soap_parameter_type_text(bigip_ltm_monitor_soap_parameter_type value) {
-    return (int)value > 0 && (int)value <= 2
+    return (int)value > 0 && (int)value <= 4
                ? bigip_ltm_monitor_soap_parameter_type_words[(int)value - 1]
                : NULL;
 }
@@ -2110,7 +2136,7 @@ bigip_ltm_monitor_soap_parameter_type_text(bigip_ltm_monitor_soap_parameter_type
 static inline bigip_ltm_monitor_soap_parameter_type
 bigip_ltm_monitor_soap_parameter_type_from(const char *text) {
     return (bigip_ltm_monitor_soap_parameter_type)bigip_model_word(
-        text, bigip_ltm_monitor_soap_parameter_type_words, 2);
+        text, bigip_ltm_monitor_soap_parameter_type_words, 4);
 }
 
 /** The words of `protocol` of `ltm/monitor/soap`. */
@@ -2146,15 +2172,18 @@ typedef enum bigip_ltm_monitor_soap_return_type {
     BIGIP_LTM_MONITOR_SOAP_RETURN_TYPE_DOUBLE, /**< `double` */
     BIGIP_LTM_MONITOR_SOAP_RETURN_TYPE_LONG,   /**< `long` */
     BIGIP_LTM_MONITOR_SOAP_RETURN_TYPE_SHORT,  /**< `short` */
+    BIGIP_LTM_MONITOR_SOAP_RETURN_TYPE_FLOAT,  /**< `float` */
+    BIGIP_LTM_MONITOR_SOAP_RETURN_TYPE_INT,    /**< `int` */
+    BIGIP_LTM_MONITOR_SOAP_RETURN_TYPE_STRING, /**< `string` */
 } bigip_ltm_monitor_soap_return_type;
 
-static const char *const bigip_ltm_monitor_soap_return_type_words[] = {"bool", "char", "double",
-                                                                       "long", "short"};
+static const char *const bigip_ltm_monitor_soap_return_type_words[] = {
+    "bool", "char", "double", "long", "short", "float", "int", "string"};
 
 /** The word of a value, or NULL for BIGIP_LTM_MONITOR_SOAP_RETURN_TYPE_UNRECOGNISED. */
 static inline const char *
 bigip_ltm_monitor_soap_return_type_text(bigip_ltm_monitor_soap_return_type value) {
-    return (int)value > 0 && (int)value <= 5
+    return (int)value > 0 && (int)value <= 8
                ? bigip_ltm_monitor_soap_return_type_words[(int)value - 1]
                : NULL;
 }
@@ -2163,7 +2192,7 @@ bigip_ltm_monitor_soap_return_type_text(bigip_ltm_monitor_soap_return_type value
 static inline bigip_ltm_monitor_soap_return_type
 bigip_ltm_monitor_soap_return_type_from(const char *text) {
     return (bigip_ltm_monitor_soap_return_type)bigip_model_word(
-        text, bigip_ltm_monitor_soap_return_type_words, 5);
+        text, bigip_ltm_monitor_soap_return_type_words, 8);
 }
 
 /** The words of `adaptive-divergence-type` of `ltm/monitor/tcp`. */
@@ -2552,6 +2581,33 @@ static inline bigip_ltm_persistence_universal_method
 bigip_ltm_persistence_universal_method_from(const char *text) {
     return (bigip_ltm_persistence_universal_method)bigip_model_word(
         text, bigip_ltm_persistence_universal_method_words, 4);
+}
+
+/** The words of `strategy` of `ltm/policy-strategy`. */
+typedef enum bigip_ltm_policy_strategy_strategy {
+    BIGIP_LTM_POLICY_STRATEGY_STRATEGY_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_LTM_POLICY_STRATEGY_STRATEGY_FIRST_MATCH, /**< `first-match` */
+    BIGIP_LTM_POLICY_STRATEGY_STRATEGY_ALL_MATCH,   /**< `all-match` */
+    BIGIP_LTM_POLICY_STRATEGY_STRATEGY_BEST_MATCH,  /**< `best-match` */
+} bigip_ltm_policy_strategy_strategy;
+
+static const char *const bigip_ltm_policy_strategy_strategy_words[] = {"first-match", "all-match",
+                                                                       "best-match"};
+
+/** The word of a value, or NULL for BIGIP_LTM_POLICY_STRATEGY_STRATEGY_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_policy_strategy_strategy_text(bigip_ltm_policy_strategy_strategy value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_policy_strategy_strategy_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_POLICY_STRATEGY_STRATEGY_UNRECOGNISED. */
+static inline bigip_ltm_policy_strategy_strategy
+bigip_ltm_policy_strategy_strategy_from(const char *text) {
+    return (bigip_ltm_policy_strategy_strategy)bigip_model_word(
+        text, bigip_ltm_policy_strategy_strategy_words, 3);
 }
 
 /** The words of `load-balancing-mode` of `ltm/pool`. */
@@ -3133,6 +3189,32 @@ bigip_ltm_profile_classification_app_detection_from(const char *text) {
         text, bigip_ltm_profile_classification_app_detection_words, 2);
 }
 
+/** The words of `avr-stat-collect` of `ltm/profile/classification`. */
+typedef enum bigip_ltm_profile_classification_avr_stat_collect {
+    BIGIP_LTM_PROFILE_CLASSIFICATION_AVR_STAT_COLLECT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_CLASSIFICATION_AVR_STAT_COLLECT_ON,  /**< `on` */
+    BIGIP_LTM_PROFILE_CLASSIFICATION_AVR_STAT_COLLECT_OFF, /**< `off` */
+} bigip_ltm_profile_classification_avr_stat_collect;
+
+static const char *const bigip_ltm_profile_classification_avr_stat_collect_words[] = {"on", "off"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_CLASSIFICATION_AVR_STAT_COLLECT_UNRECOGNISED.
+ */
+static inline const char *bigip_ltm_profile_classification_avr_stat_collect_text(
+    bigip_ltm_profile_classification_avr_stat_collect value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_classification_avr_stat_collect_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_CLASSIFICATION_AVR_STAT_COLLECT_UNRECOGNISED. */
+static inline bigip_ltm_profile_classification_avr_stat_collect
+bigip_ltm_profile_classification_avr_stat_collect_from(const char *text) {
+    return (bigip_ltm_profile_classification_avr_stat_collect)bigip_model_word(
+        text, bigip_ltm_profile_classification_avr_stat_collect_words, 2);
+}
+
 /** The words of `irule-event` of `ltm/profile/classification`. */
 typedef enum bigip_ltm_profile_classification_irule_event {
     BIGIP_LTM_PROFILE_CLASSIFICATION_IRULE_EVENT_UNRECOGNISED =
@@ -3156,6 +3238,34 @@ static inline bigip_ltm_profile_classification_irule_event
 bigip_ltm_profile_classification_irule_event_from(const char *text) {
     return (bigip_ltm_profile_classification_irule_event)bigip_model_word(
         text, bigip_ltm_profile_classification_irule_event_words, 2);
+}
+
+/** The words of `log-unclassified-domain` of `ltm/profile/classification`. */
+typedef enum bigip_ltm_profile_classification_log_unclassified_domain {
+    BIGIP_LTM_PROFILE_CLASSIFICATION_LOG_UNCLASSIFIED_DOMAIN_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_CLASSIFICATION_LOG_UNCLASSIFIED_DOMAIN_ON,  /**< `on` */
+    BIGIP_LTM_PROFILE_CLASSIFICATION_LOG_UNCLASSIFIED_DOMAIN_OFF, /**< `off` */
+} bigip_ltm_profile_classification_log_unclassified_domain;
+
+static const char *const bigip_ltm_profile_classification_log_unclassified_domain_words[] = {"on",
+                                                                                             "off"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_CLASSIFICATION_LOG_UNCLASSIFIED_DOMAIN_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_classification_log_unclassified_domain_text(
+    bigip_ltm_profile_classification_log_unclassified_domain value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_classification_log_unclassified_domain_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_CLASSIFICATION_LOG_UNCLASSIFIED_DOMAIN_UNRECOGNISED.
+ */
+static inline bigip_ltm_profile_classification_log_unclassified_domain
+bigip_ltm_profile_classification_log_unclassified_domain_from(const char *text) {
+    return (bigip_ltm_profile_classification_log_unclassified_domain)bigip_model_word(
+        text, bigip_ltm_profile_classification_log_unclassified_domain_words, 2);
 }
 
 /** The words of `urlcat` of `ltm/profile/classification`. */
@@ -3766,15 +3876,16 @@ typedef enum bigip_ltm_profile_fasthttp_unclean_shutdown {
         0, /**< A word that this version does not know. */
     BIGIP_LTM_PROFILE_FASTHTTP_UNCLEAN_SHUTDOWN_DISABLED, /**< `disabled` */
     BIGIP_LTM_PROFILE_FASTHTTP_UNCLEAN_SHUTDOWN_ENABLED,  /**< `enabled` */
+    BIGIP_LTM_PROFILE_FASTHTTP_UNCLEAN_SHUTDOWN_FAST,     /**< `fast` */
 } bigip_ltm_profile_fasthttp_unclean_shutdown;
 
 static const char *const bigip_ltm_profile_fasthttp_unclean_shutdown_words[] = {"disabled",
-                                                                                "enabled"};
+                                                                                "enabled", "fast"};
 
 /** The word of a value, or NULL for BIGIP_LTM_PROFILE_FASTHTTP_UNCLEAN_SHUTDOWN_UNRECOGNISED. */
 static inline const char *bigip_ltm_profile_fasthttp_unclean_shutdown_text(
     bigip_ltm_profile_fasthttp_unclean_shutdown value) {
-    return (int)value > 0 && (int)value <= 2
+    return (int)value > 0 && (int)value <= 3
                ? bigip_ltm_profile_fasthttp_unclean_shutdown_words[(int)value - 1]
                : NULL;
 }
@@ -3783,7 +3894,7 @@ static inline const char *bigip_ltm_profile_fasthttp_unclean_shutdown_text(
 static inline bigip_ltm_profile_fasthttp_unclean_shutdown
 bigip_ltm_profile_fasthttp_unclean_shutdown_from(const char *text) {
     return (bigip_ltm_profile_fasthttp_unclean_shutdown)bigip_model_word(
-        text, bigip_ltm_profile_fasthttp_unclean_shutdown_words, 2);
+        text, bigip_ltm_profile_fasthttp_unclean_shutdown_words, 3);
 }
 
 /** The words of `ip-df-mode` of `ltm/profile/fastl4`. */
@@ -3793,14 +3904,16 @@ typedef enum bigip_ltm_profile_fastl4_ip_df_mode {
     BIGIP_LTM_PROFILE_FASTL4_IP_DF_MODE_PRESERVE, /**< `preserve` */
     BIGIP_LTM_PROFILE_FASTL4_IP_DF_MODE_SET,      /**< `set` */
     BIGIP_LTM_PROFILE_FASTL4_IP_DF_MODE_CLEAR,    /**< `clear` */
+    BIGIP_LTM_PROFILE_FASTL4_IP_DF_MODE_PMTU,     /**< `pmtu` */
 } bigip_ltm_profile_fastl4_ip_df_mode;
 
-static const char *const bigip_ltm_profile_fastl4_ip_df_mode_words[] = {"preserve", "set", "clear"};
+static const char *const bigip_ltm_profile_fastl4_ip_df_mode_words[] = {"preserve", "set", "clear",
+                                                                        "pmtu"};
 
 /** The word of a value, or NULL for BIGIP_LTM_PROFILE_FASTL4_IP_DF_MODE_UNRECOGNISED. */
 static inline const char *
 bigip_ltm_profile_fastl4_ip_df_mode_text(bigip_ltm_profile_fastl4_ip_df_mode value) {
-    return (int)value > 0 && (int)value <= 3
+    return (int)value > 0 && (int)value <= 4
                ? bigip_ltm_profile_fastl4_ip_df_mode_words[(int)value - 1]
                : NULL;
 }
@@ -3809,7 +3922,7 @@ bigip_ltm_profile_fastl4_ip_df_mode_text(bigip_ltm_profile_fastl4_ip_df_mode val
 static inline bigip_ltm_profile_fastl4_ip_df_mode
 bigip_ltm_profile_fastl4_ip_df_mode_from(const char *text) {
     return (bigip_ltm_profile_fastl4_ip_df_mode)bigip_model_word(
-        text, bigip_ltm_profile_fastl4_ip_df_mode_words, 3);
+        text, bigip_ltm_profile_fastl4_ip_df_mode_words, 4);
 }
 
 /** The words of `ip-ttl-mode` of `ltm/profile/fastl4`. */
@@ -4063,33 +4176,6 @@ bigip_ltm_profile_fastl4_other_pva_whento_offload_from(const char *text) {
         text, bigip_ltm_profile_fastl4_other_pva_whento_offload_words, 2);
 }
 
-/** The words of `pva-offload-dynamic-priority` of `ltm/profile/fastl4`. */
-typedef enum bigip_ltm_profile_fastl4_pva_offload_dynamic_priority {
-    BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_DYNAMIC_PRIORITY_UNRECOGNISED =
-        0, /**< A word that this version does not know. */
-    BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_DYNAMIC_PRIORITY_ENABLE,  /**< `enable` */
-    BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_DYNAMIC_PRIORITY_DISABLE, /**< `disable` */
-} bigip_ltm_profile_fastl4_pva_offload_dynamic_priority;
-
-static const char *const bigip_ltm_profile_fastl4_pva_offload_dynamic_priority_words[] = {
-    "enable", "disable"};
-
-/** The word of a value, or NULL for
- * BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_DYNAMIC_PRIORITY_UNRECOGNISED. */
-static inline const char *bigip_ltm_profile_fastl4_pva_offload_dynamic_priority_text(
-    bigip_ltm_profile_fastl4_pva_offload_dynamic_priority value) {
-    return (int)value > 0 && (int)value <= 2
-               ? bigip_ltm_profile_fastl4_pva_offload_dynamic_priority_words[(int)value - 1]
-               : NULL;
-}
-
-/** The value of a word, or BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_DYNAMIC_PRIORITY_UNRECOGNISED. */
-static inline bigip_ltm_profile_fastl4_pva_offload_dynamic_priority
-bigip_ltm_profile_fastl4_pva_offload_dynamic_priority_from(const char *text) {
-    return (bigip_ltm_profile_fastl4_pva_offload_dynamic_priority)bigip_model_word(
-        text, bigip_ltm_profile_fastl4_pva_offload_dynamic_priority_words, 2);
-}
-
 /** The words of `pva-offload-initial-priority` of `ltm/profile/fastl4`. */
 typedef enum bigip_ltm_profile_fastl4_pva_offload_initial_priority {
     BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_INITIAL_PRIORITY_UNRECOGNISED =
@@ -4097,16 +4183,17 @@ typedef enum bigip_ltm_profile_fastl4_pva_offload_initial_priority {
     BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_INITIAL_PRIORITY_LOW,    /**< `low` */
     BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_INITIAL_PRIORITY_MEDIUM, /**< `medium` */
     BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_INITIAL_PRIORITY_HIGH,   /**< `high` */
+    BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_INITIAL_PRIORITY_NONE,   /**< `none` */
 } bigip_ltm_profile_fastl4_pva_offload_initial_priority;
 
 static const char *const bigip_ltm_profile_fastl4_pva_offload_initial_priority_words[] = {
-    "low", "medium", "high"};
+    "low", "medium", "high", "none"};
 
 /** The word of a value, or NULL for
  * BIGIP_LTM_PROFILE_FASTL4_PVA_OFFLOAD_INITIAL_PRIORITY_UNRECOGNISED. */
 static inline const char *bigip_ltm_profile_fastl4_pva_offload_initial_priority_text(
     bigip_ltm_profile_fastl4_pva_offload_initial_priority value) {
-    return (int)value > 0 && (int)value <= 3
+    return (int)value > 0 && (int)value <= 4
                ? bigip_ltm_profile_fastl4_pva_offload_initial_priority_words[(int)value - 1]
                : NULL;
 }
@@ -4115,7 +4202,7 @@ static inline const char *bigip_ltm_profile_fastl4_pva_offload_initial_priority_
 static inline bigip_ltm_profile_fastl4_pva_offload_initial_priority
 bigip_ltm_profile_fastl4_pva_offload_initial_priority_from(const char *text) {
     return (bigip_ltm_profile_fastl4_pva_offload_initial_priority)bigip_model_word(
-        text, bigip_ltm_profile_fastl4_pva_offload_initial_priority_words, 3);
+        text, bigip_ltm_profile_fastl4_pva_offload_initial_priority_words, 4);
 }
 
 /** The words of `syn-cookie-dsr-flow-reset-by` of `ltm/profile/fastl4`. */
@@ -4210,6 +4297,32 @@ typedef struct bigip_ltm_profile_fastl4_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_ltm_profile_fastl4_edit;
 
+/** The words of `error-action` of `ltm/profile/fix`. */
+typedef enum bigip_ltm_profile_fix_error_action {
+    BIGIP_LTM_PROFILE_FIX_ERROR_ACTION_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_FIX_ERROR_ACTION_DONT_FORWARD, /**< `dont-forward` */
+    BIGIP_LTM_PROFILE_FIX_ERROR_ACTION_DROP_CONNECTION, /**< `drop-connection` */
+} bigip_ltm_profile_fix_error_action;
+
+static const char *const bigip_ltm_profile_fix_error_action_words[] = {"dont-forward",
+                                                                       "drop-connection"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_FIX_ERROR_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_profile_fix_error_action_text(bigip_ltm_profile_fix_error_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_fix_error_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_FIX_ERROR_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_profile_fix_error_action
+bigip_ltm_profile_fix_error_action_from(const char *text) {
+    return (bigip_ltm_profile_fix_error_action)bigip_model_word(
+        text, bigip_ltm_profile_fix_error_action_words, 2);
+}
+
 /** The words of `ftps-mode` of `ltm/profile/ftp`. */
 typedef enum bigip_ltm_profile_ftp_ftps_mode {
     BIGIP_LTM_PROFILE_FTP_FTPS_MODE_UNRECOGNISED =
@@ -4288,6 +4401,63 @@ static inline bigip_ltm_profile_http_redirect_rewrite
 bigip_ltm_profile_http_redirect_rewrite_from(const char *text) {
     return (bigip_ltm_profile_http_redirect_rewrite)bigip_model_word(
         text, bigip_ltm_profile_http_redirect_rewrite_words, 4);
+}
+
+/** The words of `request-chunking` of `ltm/profile/http`. */
+typedef enum bigip_ltm_profile_http_request_chunking {
+    BIGIP_LTM_PROFILE_HTTP_REQUEST_CHUNKING_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_HTTP_REQUEST_CHUNKING_PRESERVE,  /**< `preserve` */
+    BIGIP_LTM_PROFILE_HTTP_REQUEST_CHUNKING_RECHUNK,   /**< `rechunk` */
+    BIGIP_LTM_PROFILE_HTTP_REQUEST_CHUNKING_SUSTAIN,   /**< `sustain` */
+    BIGIP_LTM_PROFILE_HTTP_REQUEST_CHUNKING_SELECTIVE, /**< `selective` */
+} bigip_ltm_profile_http_request_chunking;
+
+static const char *const bigip_ltm_profile_http_request_chunking_words[] = {"preserve", "rechunk",
+                                                                            "sustain", "selective"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_HTTP_REQUEST_CHUNKING_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_profile_http_request_chunking_text(bigip_ltm_profile_http_request_chunking value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_ltm_profile_http_request_chunking_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_HTTP_REQUEST_CHUNKING_UNRECOGNISED. */
+static inline bigip_ltm_profile_http_request_chunking
+bigip_ltm_profile_http_request_chunking_from(const char *text) {
+    return (bigip_ltm_profile_http_request_chunking)bigip_model_word(
+        text, bigip_ltm_profile_http_request_chunking_words, 4);
+}
+
+/** The words of `response-chunking` of `ltm/profile/http`. */
+typedef enum bigip_ltm_profile_http_response_chunking {
+    BIGIP_LTM_PROFILE_HTTP_RESPONSE_CHUNKING_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_HTTP_RESPONSE_CHUNKING_PRESERVE,  /**< `preserve` */
+    BIGIP_LTM_PROFILE_HTTP_RESPONSE_CHUNKING_RECHUNK,   /**< `rechunk` */
+    BIGIP_LTM_PROFILE_HTTP_RESPONSE_CHUNKING_SUSTAIN,   /**< `sustain` */
+    BIGIP_LTM_PROFILE_HTTP_RESPONSE_CHUNKING_UNCHUNK,   /**< `unchunk` */
+    BIGIP_LTM_PROFILE_HTTP_RESPONSE_CHUNKING_SELECTIVE, /**< `selective` */
+} bigip_ltm_profile_http_response_chunking;
+
+static const char *const bigip_ltm_profile_http_response_chunking_words[] = {
+    "preserve", "rechunk", "sustain", "unchunk", "selective"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_HTTP_RESPONSE_CHUNKING_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_profile_http_response_chunking_text(bigip_ltm_profile_http_response_chunking value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_ltm_profile_http_response_chunking_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_HTTP_RESPONSE_CHUNKING_UNRECOGNISED. */
+static inline bigip_ltm_profile_http_response_chunking
+bigip_ltm_profile_http_response_chunking_from(const char *text) {
+    return (bigip_ltm_profile_http_response_chunking)bigip_model_word(
+        text, bigip_ltm_profile_http_response_chunking_words, 5);
 }
 
 /** The words of `via-request` of `ltm/profile/http`. */
@@ -4440,6 +4610,33 @@ bigip_ltm_profile_imap_activation_mode_from(const char *text) {
         text, bigip_ltm_profile_imap_activation_mode_words, 3);
 }
 
+/** The words of `ip-ttl-mode` of `ltm/profile/ipother`. */
+typedef enum bigip_ltm_profile_ipother_ip_ttl_mode {
+    BIGIP_LTM_PROFILE_IPOTHER_IP_TTL_MODE_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_IPOTHER_IP_TTL_MODE_PRESERVE, /**< `preserve` */
+    BIGIP_LTM_PROFILE_IPOTHER_IP_TTL_MODE_PROXY,    /**< `proxy` */
+    BIGIP_LTM_PROFILE_IPOTHER_IP_TTL_MODE_SET,      /**< `set` */
+} bigip_ltm_profile_ipother_ip_ttl_mode;
+
+static const char *const bigip_ltm_profile_ipother_ip_ttl_mode_words[] = {"preserve", "proxy",
+                                                                          "set"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_IPOTHER_IP_TTL_MODE_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_profile_ipother_ip_ttl_mode_text(bigip_ltm_profile_ipother_ip_ttl_mode value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_profile_ipother_ip_ttl_mode_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_IPOTHER_IP_TTL_MODE_UNRECOGNISED. */
+static inline bigip_ltm_profile_ipother_ip_ttl_mode
+bigip_ltm_profile_ipother_ip_ttl_mode_from(const char *text) {
+    return (bigip_ltm_profile_ipother_ip_ttl_mode)bigip_model_word(
+        text, bigip_ltm_profile_ipother_ip_ttl_mode_words, 3);
+}
+
 /** The words of `priority-1` of `ltm/profile/mr-ratelimit-action`. */
 typedef enum bigip_ltm_profile_mr_ratelimit_action_priority_1 {
     BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_PRIORITY_1_UNRECOGNISED =
@@ -4584,6 +4781,60 @@ bigip_ltm_profile_mr_ratelimit_action_priority_4_from(const char *text) {
         text, bigip_ltm_profile_mr_ratelimit_action_priority_4_words, 10);
 }
 
+/** The words of `netflow-version` of `ltm/profile/netflow`. */
+typedef enum bigip_ltm_profile_netflow_netflow_version {
+    BIGIP_LTM_PROFILE_NETFLOW_NETFLOW_VERSION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_NETFLOW_NETFLOW_VERSION_VERSION_5,      /**< `version-5` */
+    BIGIP_LTM_PROFILE_NETFLOW_NETFLOW_VERSION_EITHER_VERSION, /**< `either-version` */
+    BIGIP_LTM_PROFILE_NETFLOW_NETFLOW_VERSION_VERSION_9,      /**< `version-9` */
+} bigip_ltm_profile_netflow_netflow_version;
+
+static const char *const bigip_ltm_profile_netflow_netflow_version_words[] = {
+    "version-5", "either-version", "version-9"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_NETFLOW_NETFLOW_VERSION_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_profile_netflow_netflow_version_text(bigip_ltm_profile_netflow_netflow_version value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_profile_netflow_netflow_version_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_NETFLOW_NETFLOW_VERSION_UNRECOGNISED. */
+static inline bigip_ltm_profile_netflow_netflow_version
+bigip_ltm_profile_netflow_netflow_version_from(const char *text) {
+    return (bigip_ltm_profile_netflow_netflow_version)bigip_model_word(
+        text, bigip_ltm_profile_netflow_netflow_version_words, 3);
+}
+
+/** The words of `sign-hash` of `ltm/profile/ocsp-stapling-params`. */
+typedef enum bigip_ltm_profile_ocsp_stapling_params_sign_hash {
+    BIGIP_LTM_PROFILE_OCSP_STAPLING_PARAMS_SIGN_HASH_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_OCSP_STAPLING_PARAMS_SIGN_HASH_SHA256, /**< `sha256` */
+    BIGIP_LTM_PROFILE_OCSP_STAPLING_PARAMS_SIGN_HASH_SHA1,   /**< `sha1` */
+} bigip_ltm_profile_ocsp_stapling_params_sign_hash;
+
+static const char *const bigip_ltm_profile_ocsp_stapling_params_sign_hash_words[] = {"sha256",
+                                                                                     "sha1"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_OCSP_STAPLING_PARAMS_SIGN_HASH_UNRECOGNISED.
+ */
+static inline const char *bigip_ltm_profile_ocsp_stapling_params_sign_hash_text(
+    bigip_ltm_profile_ocsp_stapling_params_sign_hash value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_ocsp_stapling_params_sign_hash_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_OCSP_STAPLING_PARAMS_SIGN_HASH_UNRECOGNISED. */
+static inline bigip_ltm_profile_ocsp_stapling_params_sign_hash
+bigip_ltm_profile_ocsp_stapling_params_sign_hash_from(const char *text) {
+    return (bigip_ltm_profile_ocsp_stapling_params_sign_hash)bigip_model_word(
+        text, bigip_ltm_profile_ocsp_stapling_params_sign_hash_words, 2);
+}
+
 /** The words of `limit-type` of `ltm/profile/one-connect`. */
 typedef enum bigip_ltm_profile_one_connect_limit_type {
     BIGIP_LTM_PROFILE_ONE_CONNECT_LIMIT_TYPE_UNRECOGNISED =
@@ -4669,6 +4920,128 @@ static inline bigip_ltm_profile_request_adapt_service_down_action
 bigip_ltm_profile_request_adapt_service_down_action_from(const char *text) {
     return (bigip_ltm_profile_request_adapt_service_down_action)bigip_model_word(
         text, bigip_ltm_profile_request_adapt_service_down_action_words, 3);
+}
+
+/** The words of `request-log-error-protocol` of `ltm/profile/request-log`. */
+typedef enum bigip_ltm_profile_request_log_request_log_error_protocol {
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_ERROR_PROTOCOL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_ERROR_PROTOCOL_MDS_UDP, /**< `mds-udp` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_ERROR_PROTOCOL_TCP,     /**< `TCP` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_ERROR_PROTOCOL_UDP,     /**< `UDP` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_ERROR_PROTOCOL_NONE,    /**< `none` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_ERROR_PROTOCOL_MDS_TCP, /**< `mds-tcp` */
+} bigip_ltm_profile_request_log_request_log_error_protocol;
+
+static const char *const bigip_ltm_profile_request_log_request_log_error_protocol_words[] = {
+    "mds-udp", "TCP", "UDP", "none", "mds-tcp"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_ERROR_PROTOCOL_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_request_log_request_log_error_protocol_text(
+    bigip_ltm_profile_request_log_request_log_error_protocol value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_ltm_profile_request_log_request_log_error_protocol_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_ERROR_PROTOCOL_UNRECOGNISED.
+ */
+static inline bigip_ltm_profile_request_log_request_log_error_protocol
+bigip_ltm_profile_request_log_request_log_error_protocol_from(const char *text) {
+    return (bigip_ltm_profile_request_log_request_log_error_protocol)bigip_model_word(
+        text, bigip_ltm_profile_request_log_request_log_error_protocol_words, 5);
+}
+
+/** The words of `request-log-protocol` of `ltm/profile/request-log`. */
+typedef enum bigip_ltm_profile_request_log_request_log_protocol {
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_PROTOCOL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_PROTOCOL_MDS_UDP, /**< `mds-udp` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_PROTOCOL_TCP,     /**< `TCP` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_PROTOCOL_UDP,     /**< `UDP` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_PROTOCOL_NONE,    /**< `none` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_PROTOCOL_MDS_TCP, /**< `mds-tcp` */
+} bigip_ltm_profile_request_log_request_log_protocol;
+
+static const char *const bigip_ltm_profile_request_log_request_log_protocol_words[] = {
+    "mds-udp", "TCP", "UDP", "none", "mds-tcp"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_PROTOCOL_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_request_log_request_log_protocol_text(
+    bigip_ltm_profile_request_log_request_log_protocol value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_ltm_profile_request_log_request_log_protocol_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_REQUEST_LOG_REQUEST_LOG_PROTOCOL_UNRECOGNISED. */
+static inline bigip_ltm_profile_request_log_request_log_protocol
+bigip_ltm_profile_request_log_request_log_protocol_from(const char *text) {
+    return (bigip_ltm_profile_request_log_request_log_protocol)bigip_model_word(
+        text, bigip_ltm_profile_request_log_request_log_protocol_words, 5);
+}
+
+/** The words of `response-log-error-protocol` of `ltm/profile/request-log`. */
+typedef enum bigip_ltm_profile_request_log_response_log_error_protocol {
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_ERROR_PROTOCOL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_ERROR_PROTOCOL_MDS_UDP, /**< `mds-udp` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_ERROR_PROTOCOL_TCP,     /**< `TCP` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_ERROR_PROTOCOL_UDP,     /**< `UDP` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_ERROR_PROTOCOL_NONE,    /**< `none` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_ERROR_PROTOCOL_MDS_TCP, /**< `mds-tcp` */
+} bigip_ltm_profile_request_log_response_log_error_protocol;
+
+static const char *const bigip_ltm_profile_request_log_response_log_error_protocol_words[] = {
+    "mds-udp", "TCP", "UDP", "none", "mds-tcp"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_ERROR_PROTOCOL_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_request_log_response_log_error_protocol_text(
+    bigip_ltm_profile_request_log_response_log_error_protocol value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_ltm_profile_request_log_response_log_error_protocol_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_ERROR_PROTOCOL_UNRECOGNISED.
+ */
+static inline bigip_ltm_profile_request_log_response_log_error_protocol
+bigip_ltm_profile_request_log_response_log_error_protocol_from(const char *text) {
+    return (bigip_ltm_profile_request_log_response_log_error_protocol)bigip_model_word(
+        text, bigip_ltm_profile_request_log_response_log_error_protocol_words, 5);
+}
+
+/** The words of `response-log-protocol` of `ltm/profile/request-log`. */
+typedef enum bigip_ltm_profile_request_log_response_log_protocol {
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_PROTOCOL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_PROTOCOL_MDS_UDP, /**< `mds-udp` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_PROTOCOL_TCP,     /**< `TCP` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_PROTOCOL_UDP,     /**< `UDP` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_PROTOCOL_NONE,    /**< `none` */
+    BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_PROTOCOL_MDS_TCP, /**< `mds-tcp` */
+} bigip_ltm_profile_request_log_response_log_protocol;
+
+static const char *const bigip_ltm_profile_request_log_response_log_protocol_words[] = {
+    "mds-udp", "TCP", "UDP", "none", "mds-tcp"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_PROTOCOL_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_request_log_response_log_protocol_text(
+    bigip_ltm_profile_request_log_response_log_protocol value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_ltm_profile_request_log_response_log_protocol_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_REQUEST_LOG_RESPONSE_LOG_PROTOCOL_UNRECOGNISED. */
+static inline bigip_ltm_profile_request_log_response_log_protocol
+bigip_ltm_profile_request_log_response_log_protocol_from(const char *text) {
+    return (bigip_ltm_profile_request_log_response_log_protocol)bigip_model_word(
+        text, bigip_ltm_profile_request_log_response_log_protocol_words, 5);
 }
 
 /** The words of `service-down-action` of `ltm/profile/response-adapt`. */
@@ -5022,10 +5395,226 @@ bigip_ltm_profile_server_ssl_ssl_sign_hash_from(const char *text) {
         text, bigip_ltm_profile_server_ssl_ssl_sign_hash_words, 4);
 }
 
+/** The words of `log-ssl-c3d-events` of `ltm/profile/server-ssl`. */
+typedef enum bigip_ltm_profile_server_ssl_log_ssl_c3d_events {
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_ALERT,  /**< `alert` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_CRIT,   /**< `crit` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_DEBUG,  /**< `debug` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_EMERG,  /**< `emerg` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_ERR,    /**< `err` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_INFO,   /**< `info` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_NOTICE, /**< `notice` */
+} bigip_ltm_profile_server_ssl_log_ssl_c3d_events;
+
+static const char *const bigip_ltm_profile_server_ssl_log_ssl_c3d_events_words[] = {
+    "alert", "crit", "debug", "emerg", "err", "info", "notice"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_UNRECOGNISED.
+ */
+static inline const char *bigip_ltm_profile_server_ssl_log_ssl_c3d_events_text(
+    bigip_ltm_profile_server_ssl_log_ssl_c3d_events value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_ltm_profile_server_ssl_log_ssl_c3d_events_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_C3D_EVENTS_UNRECOGNISED. */
+static inline bigip_ltm_profile_server_ssl_log_ssl_c3d_events
+bigip_ltm_profile_server_ssl_log_ssl_c3d_events_from(const char *text) {
+    return (bigip_ltm_profile_server_ssl_log_ssl_c3d_events)bigip_model_word(
+        text, bigip_ltm_profile_server_ssl_log_ssl_c3d_events_words, 7);
+}
+
+/** The words of `log-ssl-client-authentication-events` of `ltm/profile/server-ssl`. */
+typedef enum bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events {
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_ALERT,  /**< `alert` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_CRIT,   /**< `crit` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_DEBUG,  /**< `debug` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_EMERG,  /**< `emerg` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_ERR,    /**< `err` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_INFO,   /**< `info` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_NOTICE, /**< `notice` */
+} bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events;
+
+static const char *const bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events_words[] =
+    {"alert", "crit", "debug", "emerg", "err", "info", "notice"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events_text(
+    bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_CLIENT_AUTHENTICATION_EVENTS_UNRECOGNISED. */
+static inline bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events
+bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events_from(const char *text) {
+    return (bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events)bigip_model_word(
+        text, bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events_words, 7);
+}
+
+/** The words of `log-ssl-forward-proxy-events` of `ltm/profile/server-ssl`. */
+typedef enum bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events {
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_ALERT,  /**< `alert` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_CRIT,   /**< `crit` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_DEBUG,  /**< `debug` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_EMERG,  /**< `emerg` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_ERR,    /**< `err` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_INFO,   /**< `info` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_NOTICE, /**< `notice` */
+} bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events;
+
+static const char *const bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events_words[] = {
+    "alert", "crit", "debug", "emerg", "err", "info", "notice"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events_text(
+    bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_FORWARD_PROXY_EVENTS_UNRECOGNISED.
+ */
+static inline bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events
+bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events_from(const char *text) {
+    return (bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events)bigip_model_word(
+        text, bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events_words, 7);
+}
+
+/** The words of `log-ssl-handshake-events` of `ltm/profile/server-ssl`. */
+typedef enum bigip_ltm_profile_server_ssl_log_ssl_handshake_events {
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_ALERT,  /**< `alert` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_CRIT,   /**< `crit` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_DEBUG,  /**< `debug` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_EMERG,  /**< `emerg` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_ERR,    /**< `err` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_INFO,   /**< `info` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_NOTICE, /**< `notice` */
+} bigip_ltm_profile_server_ssl_log_ssl_handshake_events;
+
+static const char *const bigip_ltm_profile_server_ssl_log_ssl_handshake_events_words[] = {
+    "alert", "crit", "debug", "emerg", "err", "info", "notice"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_server_ssl_log_ssl_handshake_events_text(
+    bigip_ltm_profile_server_ssl_log_ssl_handshake_events value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_ltm_profile_server_ssl_log_ssl_handshake_events_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_SERVER_SSL_LOG_SSL_HANDSHAKE_EVENTS_UNRECOGNISED. */
+static inline bigip_ltm_profile_server_ssl_log_ssl_handshake_events
+bigip_ltm_profile_server_ssl_log_ssl_handshake_events_from(const char *text) {
+    return (bigip_ltm_profile_server_ssl_log_ssl_handshake_events)bigip_model_word(
+        text, bigip_ltm_profile_server_ssl_log_ssl_handshake_events_words, 7);
+}
+
+/** The words of `revoked-cert-status-response-control` of `ltm/profile/server-ssl`. */
+typedef enum bigip_ltm_profile_server_ssl_revoked_cert_status_response_control {
+    BIGIP_LTM_PROFILE_SERVER_SSL_REVOKED_CERT_STATUS_RESPONSE_CONTROL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SERVER_SSL_REVOKED_CERT_STATUS_RESPONSE_CONTROL_IGNORE, /**< `ignore` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_REVOKED_CERT_STATUS_RESPONSE_CONTROL_MASK,   /**< `mask` */
+} bigip_ltm_profile_server_ssl_revoked_cert_status_response_control;
+
+static const char *const bigip_ltm_profile_server_ssl_revoked_cert_status_response_control_words[] =
+    {"ignore", "mask"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_SERVER_SSL_REVOKED_CERT_STATUS_RESPONSE_CONTROL_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_server_ssl_revoked_cert_status_response_control_text(
+    bigip_ltm_profile_server_ssl_revoked_cert_status_response_control value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_server_ssl_revoked_cert_status_response_control_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_SERVER_SSL_REVOKED_CERT_STATUS_RESPONSE_CONTROL_UNRECOGNISED. */
+static inline bigip_ltm_profile_server_ssl_revoked_cert_status_response_control
+bigip_ltm_profile_server_ssl_revoked_cert_status_response_control_from(const char *text) {
+    return (bigip_ltm_profile_server_ssl_revoked_cert_status_response_control)bigip_model_word(
+        text, bigip_ltm_profile_server_ssl_revoked_cert_status_response_control_words, 2);
+}
+
+/** The words of `unknown-cert-status-response-control` of `ltm/profile/server-ssl`. */
+typedef enum bigip_ltm_profile_server_ssl_unknown_cert_status_response_control {
+    BIGIP_LTM_PROFILE_SERVER_SSL_UNKNOWN_CERT_STATUS_RESPONSE_CONTROL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SERVER_SSL_UNKNOWN_CERT_STATUS_RESPONSE_CONTROL_DROP, /**< `drop` */
+    BIGIP_LTM_PROFILE_SERVER_SSL_UNKNOWN_CERT_STATUS_RESPONSE_CONTROL_MASK, /**< `mask` */
+} bigip_ltm_profile_server_ssl_unknown_cert_status_response_control;
+
+static const char *const bigip_ltm_profile_server_ssl_unknown_cert_status_response_control_words[] =
+    {"drop", "mask"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_SERVER_SSL_UNKNOWN_CERT_STATUS_RESPONSE_CONTROL_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_server_ssl_unknown_cert_status_response_control_text(
+    bigip_ltm_profile_server_ssl_unknown_cert_status_response_control value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_server_ssl_unknown_cert_status_response_control_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_SERVER_SSL_UNKNOWN_CERT_STATUS_RESPONSE_CONTROL_UNRECOGNISED. */
+static inline bigip_ltm_profile_server_ssl_unknown_cert_status_response_control
+bigip_ltm_profile_server_ssl_unknown_cert_status_response_control_from(const char *text) {
+    return (bigip_ltm_profile_server_ssl_unknown_cert_status_response_control)bigip_model_word(
+        text, bigip_ltm_profile_server_ssl_unknown_cert_status_response_control_words, 2);
+}
+
 /** The changes to one `ltm/profile/server-ssl` in a transaction. */
 typedef struct bigip_ltm_profile_server_ssl_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_ltm_profile_server_ssl_edit;
+
+/** The words of `type` of `ltm/profile/service`. */
+typedef enum bigip_ltm_profile_service_type {
+    BIGIP_LTM_PROFILE_SERVICE_TYPE_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SERVICE_TYPE_INLINE,           /**< `inline` */
+    BIGIP_LTM_PROFILE_SERVICE_TYPE_CAPTIVE_PORTAL,   /**< `captive-portal` */
+    BIGIP_LTM_PROFILE_SERVICE_TYPE_ICAP,             /**< `icap` */
+    BIGIP_LTM_PROFILE_SERVICE_TYPE_INLINE_HTTP,      /**< `inline-http` */
+    BIGIP_LTM_PROFILE_SERVICE_TYPE_INLINE_HTTP_EXPLICIT, /**< `inline-http-explicit` */
+    BIGIP_LTM_PROFILE_SERVICE_TYPE_TAP,                  /**< `tap` */
+} bigip_ltm_profile_service_type;
+
+static const char *const bigip_ltm_profile_service_type_words[] = {
+    "inline", "captive-portal", "icap", "inline-http", "inline-http-explicit", "tap"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_SERVICE_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_profile_service_type_text(bigip_ltm_profile_service_type value) {
+    return (int)value > 0 && (int)value <= 6 ? bigip_ltm_profile_service_type_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_SERVICE_TYPE_UNRECOGNISED. */
+static inline bigip_ltm_profile_service_type bigip_ltm_profile_service_type_from(const char *text) {
+    return (bigip_ltm_profile_service_type)bigip_model_word(
+        text, bigip_ltm_profile_service_type_words, 6);
+}
 
 /** The words of `rtp-proxy-style` of `ltm/profile/sip`. */
 typedef enum bigip_ltm_profile_sip_rtp_proxy_style {
@@ -5134,6 +5723,62 @@ static inline bigip_ltm_profile_socks_protocol_versions
 bigip_ltm_profile_socks_protocol_versions_from(const char *text) {
     return (bigip_ltm_profile_socks_protocol_versions)bigip_model_word(
         text, bigip_ltm_profile_socks_protocol_versions_words, 3);
+}
+
+/** The words of `session-lookup-type` of `ltm/profile/splitsessionclient`. */
+typedef enum bigip_ltm_profile_splitsessionclient_session_lookup_type {
+    BIGIP_LTM_PROFILE_SPLITSESSIONCLIENT_SESSION_LOOKUP_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SPLITSESSIONCLIENT_SESSION_LOOKUP_TYPE_HTTP_HEADER,  /**< `http-header` */
+    BIGIP_LTM_PROFILE_SPLITSESSIONCLIENT_SESSION_LOOKUP_TYPE_SESSION_FLOW, /**< `session-flow` */
+} bigip_ltm_profile_splitsessionclient_session_lookup_type;
+
+static const char *const bigip_ltm_profile_splitsessionclient_session_lookup_type_words[] = {
+    "http-header", "session-flow"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_SPLITSESSIONCLIENT_SESSION_LOOKUP_TYPE_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_splitsessionclient_session_lookup_type_text(
+    bigip_ltm_profile_splitsessionclient_session_lookup_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_splitsessionclient_session_lookup_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_SPLITSESSIONCLIENT_SESSION_LOOKUP_TYPE_UNRECOGNISED.
+ */
+static inline bigip_ltm_profile_splitsessionclient_session_lookup_type
+bigip_ltm_profile_splitsessionclient_session_lookup_type_from(const char *text) {
+    return (bigip_ltm_profile_splitsessionclient_session_lookup_type)bigip_model_word(
+        text, bigip_ltm_profile_splitsessionclient_session_lookup_type_words, 2);
+}
+
+/** The words of `session-lookup-type` of `ltm/profile/splitsessionserver`. */
+typedef enum bigip_ltm_profile_splitsessionserver_session_lookup_type {
+    BIGIP_LTM_PROFILE_SPLITSESSIONSERVER_SESSION_LOOKUP_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_SPLITSESSIONSERVER_SESSION_LOOKUP_TYPE_HTTP_HEADER,  /**< `http-header` */
+    BIGIP_LTM_PROFILE_SPLITSESSIONSERVER_SESSION_LOOKUP_TYPE_SESSION_FLOW, /**< `session-flow` */
+} bigip_ltm_profile_splitsessionserver_session_lookup_type;
+
+static const char *const bigip_ltm_profile_splitsessionserver_session_lookup_type_words[] = {
+    "http-header", "session-flow"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_SPLITSESSIONSERVER_SESSION_LOOKUP_TYPE_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_splitsessionserver_session_lookup_type_text(
+    bigip_ltm_profile_splitsessionserver_session_lookup_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_splitsessionserver_session_lookup_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_SPLITSESSIONSERVER_SESSION_LOOKUP_TYPE_UNRECOGNISED.
+ */
+static inline bigip_ltm_profile_splitsessionserver_session_lookup_type
+bigip_ltm_profile_splitsessionserver_session_lookup_type_from(const char *text) {
+    return (bigip_ltm_profile_splitsessionserver_session_lookup_type)bigip_model_word(
+        text, bigip_ltm_profile_splitsessionserver_session_lookup_type_words, 2);
 }
 
 /** The words of `chunking` of `ltm/profile/stream`. */
@@ -5656,6 +6301,27 @@ bigip_ltm_virtual_auto_lasthop_text(bigip_ltm_virtual_auto_lasthop value) {
 static inline bigip_ltm_virtual_auto_lasthop bigip_ltm_virtual_auto_lasthop_from(const char *text) {
     return (bigip_ltm_virtual_auto_lasthop)bigip_model_word(
         text, bigip_ltm_virtual_auto_lasthop_words, 3);
+}
+
+/** The words of `ip-protocol` of `ltm/virtual`. */
+typedef enum bigip_ltm_virtual_ip_protocol {
+    BIGIP_LTM_VIRTUAL_IP_PROTOCOL_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_LTM_VIRTUAL_IP_PROTOCOL_ANY,              /**< `any` */
+    BIGIP_LTM_VIRTUAL_IP_PROTOCOL_TCP,              /**< `tcp` */
+} bigip_ltm_virtual_ip_protocol;
+
+static const char *const bigip_ltm_virtual_ip_protocol_words[] = {"any", "tcp"};
+
+/** The word of a value, or NULL for BIGIP_LTM_VIRTUAL_IP_PROTOCOL_UNRECOGNISED. */
+static inline const char *bigip_ltm_virtual_ip_protocol_text(bigip_ltm_virtual_ip_protocol value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_ltm_virtual_ip_protocol_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_VIRTUAL_IP_PROTOCOL_UNRECOGNISED. */
+static inline bigip_ltm_virtual_ip_protocol bigip_ltm_virtual_ip_protocol_from(const char *text) {
+    return (bigip_ltm_virtual_ip_protocol)bigip_model_word(text,
+                                                           bigip_ltm_virtual_ip_protocol_words, 2);
 }
 
 /** The words of `mask` of `ltm/virtual`. */
@@ -6220,9 +6886,9 @@ static inline bigip_got bigip_ltm_auth_ldap_get_check_host_attr(bigip_ltm_auth_l
 }
 /** check-roles-group. Default: `disabled`. */
 static inline bigip_got bigip_ltm_auth_ldap_get_check_roles_group(bigip_ltm_auth_ldap object,
-                                                                  const char **value,
+                                                                  bool *value,
                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "check-roles-group", value, error);
+    return bigip_model_flag(object.object, "check-roles-group", value, error);
 }
 /** debug. Default: `disabled`. */
 static inline bigip_got bigip_ltm_auth_ldap_get_debug(bigip_ltm_auth_ldap object, bool *value,
@@ -6414,10 +7080,21 @@ static inline bigip_got bigip_ltm_auth_ldap_get_include(bigip_ltm_auth_ldap obje
                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "include", value, error);
 }
+/** The word of `referrals`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_auth_ldap_get_referrals_text(bigip_ltm_auth_ldap object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "referrals", value, error);
+}
 /** referrals. Default: `yes`. */
 static inline bigip_got bigip_ltm_auth_ldap_get_referrals(bigip_ltm_auth_ldap object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "referrals", value, error);
+                                                          bigip_ltm_auth_ldap_referrals *value,
+                                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_auth_ldap_get_referrals_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_auth_ldap_referrals_from(text);
+    return got;
 }
 
 // ltm/auth/ocsp-responder
@@ -6591,8 +7268,14 @@ bigip_ltm_auth_ocsp_responder_get_sign_key_pass_phrase(bigip_ltm_auth_ocsp_respo
 /** sign-other. */
 static inline bigip_got
 bigip_ltm_auth_ocsp_responder_get_sign_other(bigip_ltm_auth_ocsp_responder object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "sign-other", value, error);
+                                             bigip_sys_file_ssl_cert *target, bigip_error **error) {
+    return bigip_model_link(object.object, "sign-other", &target->object, error);
+}
+/** The full path that `sign-other` gives. */
+static inline bigip_got
+bigip_ltm_auth_ocsp_responder_get_sign_other_name(bigip_ltm_auth_ocsp_responder object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "sign-other", value, error);
 }
 /** signer. */
 static inline bigip_got
@@ -6626,9 +7309,15 @@ static inline bigip_got bigip_ltm_auth_ocsp_responder_get_url(bigip_ltm_auth_ocs
 }
 /** va-file. */
 static inline bigip_got
-bigip_ltm_auth_ocsp_responder_get_va_file(bigip_ltm_auth_ocsp_responder object, const char **value,
-                                          bigip_error **error) {
-    return bigip_model_text(object.object, "va-file", value, error);
+bigip_ltm_auth_ocsp_responder_get_va_file(bigip_ltm_auth_ocsp_responder object,
+                                          bigip_sys_file_ssl_cert *target, bigip_error **error) {
+    return bigip_model_link(object.object, "va-file", &target->object, error);
+}
+/** The full path that `va-file` gives. */
+static inline bigip_got
+bigip_ltm_auth_ocsp_responder_get_va_file_name(bigip_ltm_auth_ocsp_responder object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "va-file", value, error);
 }
 /** validity-period. Default: `300`. */
 static inline bigip_got
@@ -6649,10 +7338,15 @@ bigip_ltm_auth_ocsp_responder_get_verify_cert(bigip_ltm_auth_ocsp_responder obje
     return bigip_model_flag(object.object, "verify-cert", value, error);
 }
 /** verify-other. */
+static inline bigip_got bigip_ltm_auth_ocsp_responder_get_verify_other(
+    bigip_ltm_auth_ocsp_responder object, bigip_sys_file_ssl_cert *target, bigip_error **error) {
+    return bigip_model_link(object.object, "verify-other", &target->object, error);
+}
+/** The full path that `verify-other` gives. */
 static inline bigip_got
-bigip_ltm_auth_ocsp_responder_get_verify_other(bigip_ltm_auth_ocsp_responder object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "verify-other", value, error);
+bigip_ltm_auth_ocsp_responder_get_verify_other_name(bigip_ltm_auth_ocsp_responder object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "verify-other", value, error);
 }
 /** verify-sig. Default: `enabled`. */
 static inline bigip_got
@@ -7896,8 +8590,8 @@ bigip_ltm_classification_application_get_risk(bigip_ltm_classification_applicati
 /** status. Default: `enabled`. */
 static inline bigip_got
 bigip_ltm_classification_application_get_status(bigip_ltm_classification_application object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "status", value, error);
+                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "status", value, error);
 }
 
 // ltm/classification/auto-update/settings
@@ -8278,10 +8972,16 @@ static inline bigip_got bigip_ltm_classification_signature_definition_get_last_u
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-update-datetime", value, error);
 }
-/** last-update-user. */
+/** last-update-user. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_update_user(
+    bigip_ltm_classification_signature_definition object, bigip_auth_user *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "last-update-user", &target->object, error);
+}
+/** The full path that `last-update-user` gives. */
+static inline bigip_got bigip_ltm_classification_signature_definition_get_last_update_user_name(
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-user", value, error);
+    return bigip_model_link_name(object.object, "last-update-user", value, error);
 }
 /** message. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_message(
@@ -8963,17 +9663,23 @@ bigip_ltm_classification_urldb_file_get_checksum(bigip_ltm_classification_urldb_
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_classification_urldb_file_get_create_time(bigip_ltm_classification_urldb_file object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_classification_urldb_file_get_created_by(bigip_ltm_classification_urldb_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                                   bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_ltm_classification_urldb_file_get_created_by_name(bigip_ltm_classification_urldb_file object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -8981,11 +9687,11 @@ bigip_ltm_classification_urldb_file_get_is_dynamic(bigip_ltm_classification_urld
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_classification_urldb_file_get_last_update_time(bigip_ltm_classification_urldb_file object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -9027,11 +9733,17 @@ bigip_ltm_classification_urldb_file_get_system_path(bigip_ltm_classification_url
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_classification_urldb_file_get_updated_by(bigip_ltm_classification_urldb_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                   bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_ltm_classification_urldb_file_get_updated_by_name(bigip_ltm_classification_urldb_file object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -10081,8 +10793,8 @@ bigip_ltm_dns_cache_resolver_get_prefetch(bigip_ltm_dns_cache_resolver object, b
 /** qname-minimisation. Default: `no`. */
 static inline bigip_got
 bigip_ltm_dns_cache_resolver_get_qname_minimisation(bigip_ltm_dns_cache_resolver object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "qname-minimisation", value, error);
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "qname-minimisation", value, error);
 }
 
 // ltm/dns/cache/transparent
@@ -10422,8 +11134,8 @@ bigip_ltm_dns_cache_validating_resolver_get_prefetch(bigip_ltm_dns_cache_validat
 }
 /** qname-minimisation. Default: `no`. */
 static inline bigip_got bigip_ltm_dns_cache_validating_resolver_get_qname_minimisation(
-    bigip_ltm_dns_cache_validating_resolver object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "qname-minimisation", value, error);
+    bigip_ltm_dns_cache_validating_resolver object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "qname-minimisation", value, error);
 }
 
 // ltm/dns/dns-express-db
@@ -12648,9 +13360,15 @@ static inline bigip_got bigip_ltm_message_routing_diameter_profile_router_get_de
 }
 /** dictionary-name. */
 static inline bigip_got bigip_ltm_message_routing_diameter_profile_router_get_dictionary_name(
+    bigip_ltm_message_routing_diameter_profile_router object, bigip_ltm_data_group_internal *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "dictionary-name", &target->object, error);
+}
+/** The full path that `dictionary-name` gives. */
+static inline bigip_got bigip_ltm_message_routing_diameter_profile_router_get_dictionary_name_name(
     bigip_ltm_message_routing_diameter_profile_router object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "dictionary-name", value, error);
+    return bigip_model_link_name(object.object, "dictionary-name", value, error);
 }
 /** ha-message-sweeper-interval. */
 static inline bigip_got
@@ -12692,9 +13410,8 @@ static inline bigip_got bigip_ltm_message_routing_diameter_profile_router_get_ma
 }
 /** mirror. */
 static inline bigip_got bigip_ltm_message_routing_diameter_profile_router_get_mirror(
-    bigip_ltm_message_routing_diameter_profile_router object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "mirror", value, error);
+    bigip_ltm_message_routing_diameter_profile_router object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mirror", value, error);
 }
 /** mirrored. */
 static inline bigip_got bigip_ltm_message_routing_diameter_profile_router_get_mirrored(
@@ -13863,8 +14580,8 @@ static inline bigip_got bigip_ltm_message_routing_generic_router_get_max_retries
 /** mirror. */
 static inline bigip_got
 bigip_ltm_message_routing_generic_router_get_mirror(bigip_ltm_message_routing_generic_router object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "mirror", value, error);
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mirror", value, error);
 }
 /** mirrored. */
 static inline bigip_got bigip_ltm_message_routing_generic_router_get_mirrored(
@@ -14368,9 +15085,8 @@ static inline bigip_got bigip_ltm_message_routing_mqtt_profile_session_get_keepa
 }
 /** peered-session-mode. */
 static inline bigip_got bigip_ltm_message_routing_mqtt_profile_session_get_peered_session_mode(
-    bigip_ltm_message_routing_mqtt_profile_session object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "peered-session-mode", value, error);
+    bigip_ltm_message_routing_mqtt_profile_session object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "peered-session-mode", value, error);
 }
 /** proxy-topic-prefix. */
 static inline bigip_got bigip_ltm_message_routing_mqtt_profile_session_get_proxy_topic_prefix(
@@ -14880,14 +15596,14 @@ bigip_ltm_message_routing_sip_profile_router_get_mirrored_message_sweeper_interv
 /** nonregister-subscriber-callout. */
 static inline bigip_got
 bigip_ltm_message_routing_sip_profile_router_get_nonregister_subscriber_callout(
-    bigip_ltm_message_routing_sip_profile_router object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "nonregister-subscriber-callout", value, error);
+    bigip_ltm_message_routing_sip_profile_router object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "nonregister-subscriber-callout", value, error);
 }
 /** nonregister-subscriber-listener. */
 static inline bigip_got
 bigip_ltm_message_routing_sip_profile_router_get_nonregister_subscriber_listener(
-    bigip_ltm_message_routing_sip_profile_router object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "nonregister-subscriber-listener", value, error);
+    bigip_ltm_message_routing_sip_profile_router object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "nonregister-subscriber-listener", value, error);
 }
 /** nonregistered-subscriber-callout. */
 static inline bigip_got
@@ -17783,9 +18499,9 @@ static inline bigip_got bigip_ltm_monitor_mqtt_get_clientid(bigip_ltm_monitor_mq
     return bigip_model_text(object.object, "clientid", value, error);
 }
 /** debug. */
-static inline bigip_got bigip_ltm_monitor_mqtt_get_debug(bigip_ltm_monitor_mqtt object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "debug", value, error);
+static inline bigip_got bigip_ltm_monitor_mqtt_get_debug(bigip_ltm_monitor_mqtt object, bool *value,
+                                                         bigip_error **error) {
+    return bigip_model_flag(object.object, "debug", value, error);
 }
 /** defaults-from. */
 static inline bigip_got bigip_ltm_monitor_mqtt_get_defaults_from(bigip_ltm_monitor_mqtt object,
@@ -17829,9 +18545,15 @@ static inline bigip_got bigip_ltm_monitor_mqtt_get_mqtt_version(bigip_ltm_monito
 }
 /** snat-pool. */
 static inline bigip_got bigip_ltm_monitor_mqtt_get_snat_pool(bigip_ltm_monitor_mqtt object,
-                                                             const char **value,
+                                                             bigip_ltm_snatpool *target,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "snat-pool", value, error);
+    return bigip_model_link(object.object, "snat-pool", &target->object, error);
+}
+/** The full path that `snat-pool` gives. */
+static inline bigip_got bigip_ltm_monitor_mqtt_get_snat_pool_name(bigip_ltm_monitor_mqtt object,
+                                                                  const char **value,
+                                                                  bigip_error **error) {
+    return bigip_model_link_name(object.object, "snat-pool", value, error);
 }
 /** time-until-up. */
 static inline bigip_got bigip_ltm_monitor_mqtt_get_time_until_up(bigip_ltm_monitor_mqtt object,
@@ -21573,9 +22295,9 @@ static inline bigip_got bigip_ltm_nat_get_app_service_name(bigip_ltm_nat object,
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** arp. Default: `enabled`. */
-static inline bigip_got bigip_ltm_nat_get_arp(bigip_ltm_nat object, const char **value,
+static inline bigip_got bigip_ltm_nat_get_arp(bigip_ltm_nat object, bool *value,
                                               bigip_error **error) {
-    return bigip_model_text(object.object, "arp", value, error);
+    return bigip_model_flag(object.object, "arp", value, error);
 }
 /** The word of `auto-lasthop`, also one that this version does not know. */
 static inline bigip_got
@@ -21754,9 +22476,10 @@ static inline bigip_got bigip_ltm_node_get_description(bigip_ltm_node object, co
     return bigip_model_text(object.object, "description", value, error);
 }
 /** Connection rate limit. Default: `disabled`. */
-static inline bigip_got bigip_ltm_node_get_rate_limit(bigip_ltm_node object, const char **value,
+static inline bigip_got bigip_ltm_node_get_rate_limit(bigip_ltm_node object,
+                                                      bigip_number_or_word *value,
                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "rate-limit", value, error);
+    return bigip_model_integer_or_word(object.object, "rate-limit", value, error);
 }
 /** Dynamic ratio. Default: `1`. */
 static inline bigip_got bigip_ltm_node_get_dynamic_ratio(bigip_ltm_node object, int64_t *value,
@@ -21921,9 +22644,15 @@ static inline bigip_result bigip_ltm_node_clear_description(bigip_ltm_node_edit 
     return bigip_model_clear(&edit.edit, "description", error);
 }
 /** Sets `rate-limit`. */
-static inline bigip_result bigip_ltm_node_set_rate_limit(bigip_ltm_node_edit edit,
-                                                         const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "rate-limit", value, error);
+static inline bigip_result bigip_ltm_node_set_rate_limit(bigip_ltm_node_edit edit, int64_t value,
+                                                         bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "rate-limit", value, error);
+}
+/** Sets `rate-limit`. It takes a word in place of the number. */
+static inline bigip_result bigip_ltm_node_set_rate_limit_word(bigip_ltm_node_edit edit,
+                                                              const char *word,
+                                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rate-limit", word, error);
 }
 /** Gives `rate-limit` back its default. */
 static inline bigip_result bigip_ltm_node_clear_rate_limit(bigip_ltm_node_edit edit,
@@ -23604,11 +24333,10 @@ static inline bigip_got bigip_ltm_policy_get_hints(bigip_ltm_policy object, cons
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "hints", value, error);
 }
-/** last-modified. */
-static inline bigip_got bigip_ltm_policy_get_last_modified(bigip_ltm_policy object,
-                                                           const char **value,
+/** last-modified. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_ltm_policy_get_last_modified(bigip_ltm_policy object, time_t *value,
                                                            bigip_error **error) {
-    return bigip_model_text(object.object, "last-modified", value, error);
+    return bigip_model_time(object.object, "last-modified", value, error);
 }
 /** legacy. */
 static inline bigip_got bigip_ltm_policy_get_legacy(bigip_ltm_policy object, bool *value,
@@ -23723,17 +24451,39 @@ bigip_ltm_policy_strategy_get_tm_partition_name(bigip_ltm_policy_strategy object
                                                 const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** strategy. Default: `first-match`. */
-static inline bigip_got bigip_ltm_policy_strategy_get_strategy(bigip_ltm_policy_strategy object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `strategy`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_policy_strategy_get_strategy_text(bigip_ltm_policy_strategy object, const char **value,
+                                            bigip_error **error) {
     return bigip_model_text(object.object, "strategy", value, error);
 }
-/** operands. */
-static inline bigip_got bigip_ltm_policy_strategy_get_operands(bigip_ltm_policy_strategy object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "operands", value, error);
+/** strategy. Default: `first-match`. */
+static inline bigip_got
+bigip_ltm_policy_strategy_get_strategy(bigip_ltm_policy_strategy object,
+                                       bigip_ltm_policy_strategy_strategy *value,
+                                       bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_policy_strategy_get_strategy_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_policy_strategy_strategy_from(text);
+    return got;
+}
+/** operands. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_policy_strategy_get_operands(bigip_ltm_policy_strategy object, const char *name,
+                                       bigip_ltm_policy_strategy_operand *part,
+                                       bigip_error **error) {
+    return bigip_model_part(object.object, "operands", "ltm/policy-strategy/operands", name,
+                            &part->object, error);
+}
+/** The next part of `operands`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_ltm_policy_strategy_next_operands(bigip_ltm_policy_strategy object, size_t *cursor,
+                                        bigip_ltm_policy_strategy_operand *part,
+                                        bigip_error **error) {
+    return bigip_model_next_part(object.object, "operands", "ltm/policy-strategy/operands", cursor,
+                                 &part->object, error);
 }
 
 // ltm/policy-strategy/operands
@@ -24615,15 +25365,15 @@ bigip_ltm_policy_rule_action_get_netmask(bigip_ltm_policy_rule_action object, co
 }
 /** nexthop. */
 static inline bigip_got
-bigip_ltm_policy_rule_action_get_nexthop(bigip_ltm_policy_rule_action object, const char **value,
-                                         bigip_error **error) {
-    return bigip_model_text(object.object, "nexthop", value, error);
+bigip_ltm_policy_rule_action_get_nexthop(bigip_ltm_policy_rule_action object,
+                                         const bigip_endpoint **value, bigip_error **error) {
+    return bigip_model_address(object.object, "nexthop", value, error);
 }
 /** node. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_node(bigip_ltm_policy_rule_action object,
-                                                              const char **value,
+                                                              const bigip_endpoint **value,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "node", value, error);
+    return bigip_model_address(object.object, "node", value, error);
 }
 /** offset. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_offset(bigip_ltm_policy_rule_action object,
@@ -26195,9 +26945,9 @@ static inline bigip_got bigip_ltm_pool_member_get_description(bigip_ltm_pool_mem
 }
 /** Connection rate limit. Default: `disabled`. */
 static inline bigip_got bigip_ltm_pool_member_get_rate_limit(bigip_ltm_pool_member object,
-                                                             const char **value,
+                                                             bigip_number_or_word *value,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "rate-limit", value, error);
+    return bigip_model_integer_or_word(object.object, "rate-limit", value, error);
 }
 /** Priority group. Default: `0`. */
 static inline bigip_got bigip_ltm_pool_member_get_priority_group(bigip_ltm_pool_member object,
@@ -26381,9 +27131,15 @@ static inline bigip_result bigip_ltm_pool_member_clear_description(bigip_ltm_poo
 }
 /** Sets `rate-limit`. */
 static inline bigip_result bigip_ltm_pool_member_set_rate_limit(bigip_ltm_pool_member_edit edit,
-                                                                const char *value,
+                                                                int64_t value,
                                                                 bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "rate-limit", value, error);
+    return bigip_model_set_integer(&edit.edit, "rate-limit", value, error);
+}
+/** Sets `rate-limit`. It takes a word in place of the number. */
+static inline bigip_result
+bigip_ltm_pool_member_set_rate_limit_word(bigip_ltm_pool_member_edit edit, const char *word,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rate-limit", word, error);
 }
 /** Gives `rate-limit` back its default. */
 static inline bigip_result bigip_ltm_pool_member_clear_rate_limit(bigip_ltm_pool_member_edit edit,
@@ -26862,17 +27618,60 @@ bigip_ltm_profile_analytics_get_smtp_config_name(bigip_ltm_profile_analytics obj
                                                  const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config", value, error);
 }
-/** alerts. */
-static inline bigip_got bigip_ltm_profile_analytics_get_alerts(bigip_ltm_profile_analytics object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "alerts", value, error);
-}
-/** traffic-capture. */
+/** alerts. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_ltm_profile_analytics_get_traffic_capture(bigip_ltm_profile_analytics object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "traffic-capture", value, error);
+bigip_ltm_profile_analytics_get_alerts(bigip_ltm_profile_analytics object, const char *name,
+                                       bigip_ltm_profile_analytics_alert *part,
+                                       bigip_error **error) {
+    return bigip_model_part(object.object, "alerts", "ltm/profile/analytics/alerts", name,
+                            &part->object, error);
+}
+/** The next part of `alerts`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_ltm_profile_analytics_next_alerts(bigip_ltm_profile_analytics object, size_t *cursor,
+                                        bigip_ltm_profile_analytics_alert *part,
+                                        bigip_error **error) {
+    return bigip_model_next_part(object.object, "alerts", "ltm/profile/analytics/alerts", cursor,
+                                 &part->object, error);
+}
+/** traffic-capture. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_profile_analytics_get_traffic_capture(
+    bigip_ltm_profile_analytics object, const char *name,
+    bigip_ltm_profile_analytics_traffic_capture *part, bigip_error **error) {
+    return bigip_model_part(object.object, "traffic-capture",
+                            "ltm/profile/analytics/traffic-capture", name, &part->object, error);
+}
+/** The next part of `traffic-capture`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_ltm_profile_analytics_next_traffic_capture(bigip_ltm_profile_analytics object, size_t *cursor,
+                                                 bigip_ltm_profile_analytics_traffic_capture *part,
+                                                 bigip_error **error) {
+    return bigip_model_next_part(object.object, "traffic-capture",
+                                 "ltm/profile/analytics/traffic-capture", cursor, &part->object,
+                                 error);
+}
+/** countries-for-stat-collection. */
+static inline bigip_got bigip_ltm_profile_analytics_get_countries_for_stat_collection(
+    bigip_ltm_profile_analytics object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "countries-for-stat-collection", value, error);
+}
+/** ips-for-stat-collection. */
+static inline bigip_got
+bigip_ltm_profile_analytics_get_ips_for_stat_collection(bigip_ltm_profile_analytics object,
+                                                        bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "ips-for-stat-collection", value, error);
+}
+/** subnets-for-stat-collection. */
+static inline bigip_got bigip_ltm_profile_analytics_get_subnets_for_stat_collection(
+    bigip_ltm_profile_analytics object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "subnets-for-stat-collection", value, error);
+}
+/** urls-for-stat-collection. */
+static inline bigip_got
+bigip_ltm_profile_analytics_get_urls_for_stat_collection(bigip_ltm_profile_analytics object,
+                                                         bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "urls-for-stat-collection", value, error);
 }
 
 // ltm/profile/analytics/alerts
@@ -27229,8 +28028,8 @@ static inline bigip_got bigip_ltm_profile_certificate_authority_get_description(
 }
 /** location-specific. Default: `false`. */
 static inline bigip_got bigip_ltm_profile_certificate_authority_get_location_specific(
-    bigip_ltm_profile_certificate_authority object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "location-specific", value, error);
+    bigip_ltm_profile_certificate_authority object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "location-specific", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_ltm_profile_certificate_authority_get_tm_partition(
@@ -27245,8 +28044,8 @@ static inline bigip_got bigip_ltm_profile_certificate_authority_get_tm_partition
 }
 /** update-crl. */
 static inline bigip_got bigip_ltm_profile_certificate_authority_get_update_crl(
-    bigip_ltm_profile_certificate_authority object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "update-crl", value, error);
+    bigip_ltm_profile_certificate_authority object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "update-crl", value, error);
 }
 
 // ltm/profile/classification
@@ -27306,11 +28105,21 @@ bigip_ltm_profile_classification_get_avr_publisher_name(bigip_ltm_profile_classi
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "avr-publisher", value, error);
 }
-/** avr-stat-collect. Default: `off`. */
-static inline bigip_got
-bigip_ltm_profile_classification_get_avr_stat_collect(bigip_ltm_profile_classification object,
-                                                      const char **value, bigip_error **error) {
+/** The word of `avr-stat-collect`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_classification_get_avr_stat_collect_text(
+    bigip_ltm_profile_classification object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "avr-stat-collect", value, error);
+}
+/** avr-stat-collect. Default: `off`. */
+static inline bigip_got bigip_ltm_profile_classification_get_avr_stat_collect(
+    bigip_ltm_profile_classification object,
+    bigip_ltm_profile_classification_avr_stat_collect *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_classification_get_avr_stat_collect_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_classification_avr_stat_collect_from(text);
+    return got;
 }
 /** defaults-from. */
 static inline bigip_got
@@ -27361,10 +28170,21 @@ bigip_ltm_profile_classification_get_log_publisher_name(bigip_ltm_profile_classi
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "log-publisher", value, error);
 }
-/** log-unclassified-domain. Default: `off`. */
-static inline bigip_got bigip_ltm_profile_classification_get_log_unclassified_domain(
+/** The word of `log-unclassified-domain`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_classification_get_log_unclassified_domain_text(
     bigip_ltm_profile_classification object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "log-unclassified-domain", value, error);
+}
+/** log-unclassified-domain. Default: `off`. */
+static inline bigip_got bigip_ltm_profile_classification_get_log_unclassified_domain(
+    bigip_ltm_profile_classification object,
+    bigip_ltm_profile_classification_log_unclassified_domain *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_classification_get_log_unclassified_domain_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_classification_log_unclassified_domain_from(text);
+    return got;
 }
 /** tm-partition. */
 static inline bigip_got bigip_ltm_profile_classification_get_tm_partition(
@@ -27768,14 +28588,14 @@ bigip_ltm_profile_client_ssl_get_handshake_timeout(bigip_ltm_profile_client_ssl 
 /** CA key chain comes from the parent. The device sets it. */
 static inline bigip_got
 bigip_ltm_profile_client_ssl_get_inherit_ca_certkeychain(bigip_ltm_profile_client_ssl object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "inherit-ca-certkeychain", value, error);
+                                                         bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "inherit-ca-certkeychain", value, error);
 }
 /** Key chain comes from the parent. Default: `false`. The device sets it. */
 static inline bigip_got
 bigip_ltm_profile_client_ssl_get_inherit_certkeychain(bigip_ltm_profile_client_ssl object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "inherit-certkeychain", value, error);
+                                                      bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "inherit-certkeychain", value, error);
 }
 /** Log publisher. */
 static inline bigip_got
@@ -28244,10 +29064,9 @@ static inline bigip_got bigip_ltm_profile_client_ssl_get_c3d_client_fallback_cer
 }
 /** c3d-ocsp. */
 static inline bigip_got
-bigip_ltm_profile_client_ssl_get_c3d_ocsp(bigip_ltm_profile_client_ssl object,
-                                          bigip_sys_crypto_cert_validator_ocsp *target,
+bigip_ltm_profile_client_ssl_get_c3d_ocsp(bigip_ltm_profile_client_ssl object, bigip_object *target,
                                           bigip_error **error) {
-    return bigip_model_link(object.object, "c3d-ocsp", &target->object, error);
+    return bigip_model_link(object.object, "c3d-ocsp", target, error);
 }
 /** The full path that `c3d-ocsp` gives. */
 static inline bigip_got
@@ -31069,21 +31888,11 @@ static inline bigip_got bigip_ltm_profile_fastl4_get_other_pva_whento_offload(
         *value = bigip_ltm_profile_fastl4_other_pva_whento_offload_from(text);
     return got;
 }
-/** The word of `pva-offload-dynamic-priority`, also one that this version does not know. */
-static inline bigip_got bigip_ltm_profile_fastl4_get_pva_offload_dynamic_priority_text(
-    bigip_ltm_profile_fastl4 object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "pva-offload-dynamic-priority", value, error);
-}
 /** pva-offload-dynamic-priority. */
-static inline bigip_got bigip_ltm_profile_fastl4_get_pva_offload_dynamic_priority(
-    bigip_ltm_profile_fastl4 object, bigip_ltm_profile_fastl4_pva_offload_dynamic_priority *value,
-    bigip_error **error) {
-    const char *text = NULL;
-    const bigip_got got =
-        bigip_ltm_profile_fastl4_get_pva_offload_dynamic_priority_text(object, &text, error);
-    if (got == BIGIP_GOT_VALUE)
-        *value = bigip_ltm_profile_fastl4_pva_offload_dynamic_priority_from(text);
-    return got;
+static inline bigip_got
+bigip_ltm_profile_fastl4_get_pva_offload_dynamic_priority(bigip_ltm_profile_fastl4 object,
+                                                          bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "pva-offload-dynamic-priority", value, error);
 }
 /** The word of `pva-offload-initial-priority`, also one that this version does not know. */
 static inline bigip_got bigip_ltm_profile_fastl4_get_pva_offload_initial_priority_text(
@@ -31917,17 +32726,11 @@ bigip_ltm_profile_fastl4_clear_other_pva_whento_offload(bigip_ltm_profile_fastl4
     return bigip_model_clear(&edit.edit, "other-pva-whento-offload", error);
 }
 /** Sets `pva-offload-dynamic-priority`. */
-static inline bigip_result bigip_ltm_profile_fastl4_set_pva_offload_dynamic_priority(
-    bigip_ltm_profile_fastl4_edit edit, bigip_ltm_profile_fastl4_pva_offload_dynamic_priority value,
-    bigip_error **error) {
-    return bigip_model_set_word(&edit.edit, "pva-offload-dynamic-priority",
-                                bigip_ltm_profile_fastl4_pva_offload_dynamic_priority_text(value),
-                                error);
-}
-/** Sets `pva-offload-dynamic-priority`. The word can be one that this version does not know. */
-static inline bigip_result bigip_ltm_profile_fastl4_set_pva_offload_dynamic_priority_text(
-    bigip_ltm_profile_fastl4_edit edit, const char *word, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "pva-offload-dynamic-priority", word, error);
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_pva_offload_dynamic_priority(bigip_ltm_profile_fastl4_edit edit,
+                                                          bool value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "pva-offload-dynamic-priority",
+                                value ? "enabled" : "disabled", error);
 }
 /** Gives `pva-offload-dynamic-priority` back its default. */
 static inline bigip_result
@@ -32088,11 +32891,20 @@ static inline bigip_got bigip_ltm_profile_fix_get_description(bigip_ltm_profile_
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** error-action. Default: `dont-forward`. */
-static inline bigip_got bigip_ltm_profile_fix_get_error_action(bigip_ltm_profile_fix object,
-                                                               const char **value,
-                                                               bigip_error **error) {
+/** The word of `error-action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_fix_get_error_action_text(bigip_ltm_profile_fix object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
     return bigip_model_text(object.object, "error-action", value, error);
+}
+/** error-action. Default: `dont-forward`. */
+static inline bigip_got bigip_ltm_profile_fix_get_error_action(
+    bigip_ltm_profile_fix object, bigip_ltm_profile_fix_error_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_fix_get_error_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_fix_error_action_from(text);
+    return got;
 }
 /** full-logon-parsing. Default: `true`. */
 static inline bigip_got bigip_ltm_profile_fix_get_full_logon_parsing(bigip_ltm_profile_fix object,
@@ -32225,9 +33037,9 @@ bigip_ltm_profile_ftp_get_inherit_parent_profile(bigip_ltm_profile_ftp object, b
 }
 /** inherit-vlan-list. Default: `disabled`. */
 static inline bigip_got bigip_ltm_profile_ftp_get_inherit_vlan_list(bigip_ltm_profile_ftp object,
-                                                                    const char **value,
+                                                                    bool *value,
                                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "inherit-vlan-list", value, error);
+    return bigip_model_flag(object.object, "inherit-vlan-list", value, error);
 }
 /** log-profile. */
 static inline bigip_got bigip_ltm_profile_ftp_get_log_profile(bigip_ltm_profile_ftp object,
@@ -32759,17 +33571,39 @@ bigip_ltm_profile_http_get_redirect_rewrite(bigip_ltm_profile_http object,
         *value = bigip_ltm_profile_http_redirect_rewrite_from(text);
     return got;
 }
-/** request-chunking. Default: `preserve`. */
-static inline bigip_got bigip_ltm_profile_http_get_request_chunking(bigip_ltm_profile_http object,
-                                                                    const char **value,
-                                                                    bigip_error **error) {
+/** The word of `request-chunking`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_profile_http_get_request_chunking_text(bigip_ltm_profile_http object, const char **value,
+                                                 bigip_error **error) {
     return bigip_model_text(object.object, "request-chunking", value, error);
 }
-/** response-chunking. Default: `preserve`. */
-static inline bigip_got bigip_ltm_profile_http_get_response_chunking(bigip_ltm_profile_http object,
-                                                                     const char **value,
-                                                                     bigip_error **error) {
+/** request-chunking. Default: `preserve`. */
+static inline bigip_got
+bigip_ltm_profile_http_get_request_chunking(bigip_ltm_profile_http object,
+                                            bigip_ltm_profile_http_request_chunking *value,
+                                            bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_http_get_request_chunking_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_http_request_chunking_from(text);
+    return got;
+}
+/** The word of `response-chunking`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_profile_http_get_response_chunking_text(bigip_ltm_profile_http object, const char **value,
+                                                  bigip_error **error) {
     return bigip_model_text(object.object, "response-chunking", value, error);
+}
+/** response-chunking. Default: `preserve`. */
+static inline bigip_got
+bigip_ltm_profile_http_get_response_chunking(bigip_ltm_profile_http object,
+                                             bigip_ltm_profile_http_response_chunking *value,
+                                             bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_http_get_response_chunking_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_http_response_chunking_from(text);
+    return got;
 }
 /** response-headers-permitted. */
 static inline bigip_got
@@ -33054,9 +33888,17 @@ bigip_ltm_profile_http_clear_redirect_rewrite(bigip_ltm_profile_http_edit edit,
 }
 /** Sets `request-chunking`. */
 static inline bigip_result
-bigip_ltm_profile_http_set_request_chunking(bigip_ltm_profile_http_edit edit, const char *value,
+bigip_ltm_profile_http_set_request_chunking(bigip_ltm_profile_http_edit edit,
+                                            bigip_ltm_profile_http_request_chunking value,
                                             bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "request-chunking", value, error);
+    return bigip_model_set_word(&edit.edit, "request-chunking",
+                                bigip_ltm_profile_http_request_chunking_text(value), error);
+}
+/** Sets `request-chunking`. The word can be one that this version does not know. */
+static inline bigip_result
+bigip_ltm_profile_http_set_request_chunking_text(bigip_ltm_profile_http_edit edit, const char *word,
+                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "request-chunking", word, error);
 }
 /** Gives `request-chunking` back its default. */
 static inline bigip_result
@@ -33066,9 +33908,17 @@ bigip_ltm_profile_http_clear_request_chunking(bigip_ltm_profile_http_edit edit,
 }
 /** Sets `response-chunking`. */
 static inline bigip_result
-bigip_ltm_profile_http_set_response_chunking(bigip_ltm_profile_http_edit edit, const char *value,
+bigip_ltm_profile_http_set_response_chunking(bigip_ltm_profile_http_edit edit,
+                                             bigip_ltm_profile_http_response_chunking value,
                                              bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "response-chunking", value, error);
+    return bigip_model_set_word(&edit.edit, "response-chunking",
+                                bigip_ltm_profile_http_response_chunking_text(value), error);
+}
+/** Sets `response-chunking`. The word can be one that this version does not know. */
+static inline bigip_result
+bigip_ltm_profile_http_set_response_chunking_text(bigip_ltm_profile_http_edit edit,
+                                                  const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "response-chunking", word, error);
 }
 /** Gives `response-chunking` back its default. */
 static inline bigip_result
@@ -33661,8 +34511,8 @@ static inline bigip_got bigip_ltm_profile_http_proxy_connect_get_app_service_nam
 /** default-state. Default: `enabled`. */
 static inline bigip_got
 bigip_ltm_profile_http_proxy_connect_get_default_state(bigip_ltm_profile_http_proxy_connect object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "default-state", value, error);
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "default-state", value, error);
 }
 /** defaults-from. */
 static inline bigip_got
@@ -33823,9 +34673,9 @@ static inline bigip_got bigip_ltm_profile_http2_get_write_size(bigip_ltm_profile
 }
 /** include-content-length. */
 static inline bigip_got
-bigip_ltm_profile_http2_get_include_content_length(bigip_ltm_profile_http2 object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "include-content-length", value, error);
+bigip_ltm_profile_http2_get_include_content_length(bigip_ltm_profile_http2 object, bool *value,
+                                                   bigip_error **error) {
+    return bigip_model_flag(object.object, "include-content-length", value, error);
 }
 
 /** True, and the edit, if the key has the kind `ltm/profile/http2`. The edit borrows the
@@ -34002,9 +34852,10 @@ bigip_ltm_profile_http2_clear_write_size(bigip_ltm_profile_http2_edit edit, bigi
 }
 /** Sets `include-content-length`. */
 static inline bigip_result
-bigip_ltm_profile_http2_set_include_content_length(bigip_ltm_profile_http2_edit edit,
-                                                   const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "include-content-length", value, error);
+bigip_ltm_profile_http2_set_include_content_length(bigip_ltm_profile_http2_edit edit, bool value,
+                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "include-content-length",
+                                value ? "enabled" : "disabled", error);
 }
 /** Gives `include-content-length` back its default. */
 static inline bigip_result
@@ -34538,11 +35389,22 @@ bigip_ltm_profile_ipother_get_tm_partition_name(bigip_ltm_profile_ipother object
                                                 const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** ip-ttl-mode. */
-static inline bigip_got bigip_ltm_profile_ipother_get_ip_ttl_mode(bigip_ltm_profile_ipother object,
-                                                                  const char **value,
-                                                                  bigip_error **error) {
+/** The word of `ip-ttl-mode`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_profile_ipother_get_ip_ttl_mode_text(bigip_ltm_profile_ipother object, const char **value,
+                                               bigip_error **error) {
     return bigip_model_text(object.object, "ip-ttl-mode", value, error);
+}
+/** ip-ttl-mode. */
+static inline bigip_got
+bigip_ltm_profile_ipother_get_ip_ttl_mode(bigip_ltm_profile_ipother object,
+                                          bigip_ltm_profile_ipother_ip_ttl_mode *value,
+                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_ipother_get_ip_ttl_mode_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_ipother_ip_ttl_mode_from(text);
+    return got;
 }
 /** ip-ttl-v4. */
 static inline bigip_got bigip_ltm_profile_ipother_get_ip_ttl_v4(bigip_ltm_profile_ipother object,
@@ -35338,8 +36200,8 @@ static inline bigip_got bigip_ltm_profile_mssql_get_write_pool_name(bigip_ltm_pr
 
 /** The kind `ltm/profile/nat-stats`. */
 #define BIGIP_LTM_PROFILE_NAT_STATS_KIND "ltm/profile/nat-stats"
-/** The access to `ltm/profile/nat-stats`: `refer`. */
-#define BIGIP_LTM_PROFILE_NAT_STATS_ACCESS "refer"
+/** The access to `ltm/profile/nat-stats`: `read`. */
+#define BIGIP_LTM_PROFILE_NAT_STATS_ACCESS "read"
 /** True, and the struct, if an object has the kind `ltm/profile/nat-stats`. */
 static inline bool bigip_ltm_profile_nat_stats_of(bigip_object any,
                                                   bigip_ltm_profile_nat_stats *object) {
@@ -35358,6 +36220,12 @@ static inline bigip_got bigip_ltm_profile_nat_stats_next(const bigip_view *view,
                                                          bigip_ltm_profile_nat_stats *object,
                                                          bigip_error **error) {
     return bigip_model_next(view, "ltm/profile/nat-stats", cursor, &object->object, error);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_profile_nat_stats_get_description(bigip_ltm_profile_nat_stats object, const char **value,
+                                            bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 
 // ltm/profile/netflow
@@ -35413,11 +36281,22 @@ static inline bigip_got bigip_ltm_profile_netflow_get_description(bigip_ltm_prof
                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
+/** The word of `netflow-version`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_profile_netflow_get_netflow_version_text(bigip_ltm_profile_netflow object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "netflow-version", value, error);
+}
 /** netflow-version. Default: `version-5`. */
 static inline bigip_got
-bigip_ltm_profile_netflow_get_netflow_version(bigip_ltm_profile_netflow object, const char **value,
+bigip_ltm_profile_netflow_get_netflow_version(bigip_ltm_profile_netflow object,
+                                              bigip_ltm_profile_netflow_netflow_version *value,
                                               bigip_error **error) {
-    return bigip_model_text(object.object, "netflow-version", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_netflow_get_netflow_version_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_netflow_netflow_version_from(text);
+    return got;
 }
 /** tm-partition. */
 static inline bigip_got bigip_ltm_profile_netflow_get_tm_partition(bigip_ltm_profile_netflow object,
@@ -35655,8 +36534,9 @@ static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_cache_error_t
 }
 /** cache-timeout. Default: `-1`. */
 static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_cache_timeout(
-    bigip_ltm_profile_ocsp_stapling_params object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "cache-timeout", value, error);
+    bigip_ltm_profile_ocsp_stapling_params object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "cache-timeout", value, error);
 }
 /** clock-skew. Default: `300`. */
 static inline bigip_got
@@ -35706,11 +36586,21 @@ static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_responder_url
     bigip_ltm_profile_ocsp_stapling_params object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "responder-url", value, error);
 }
-/** sign-hash. Default: `sha256`. */
-static inline bigip_got
-bigip_ltm_profile_ocsp_stapling_params_get_sign_hash(bigip_ltm_profile_ocsp_stapling_params object,
-                                                     const char **value, bigip_error **error) {
+/** The word of `sign-hash`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_sign_hash_text(
+    bigip_ltm_profile_ocsp_stapling_params object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "sign-hash", value, error);
+}
+/** sign-hash. Default: `sha256`. */
+static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_sign_hash(
+    bigip_ltm_profile_ocsp_stapling_params object,
+    bigip_ltm_profile_ocsp_stapling_params_sign_hash *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_ocsp_stapling_params_get_sign_hash_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_ocsp_stapling_params_sign_hash_from(text);
+    return got;
 }
 /** signer-cert. */
 static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_signer_cert(
@@ -35748,8 +36638,8 @@ bigip_ltm_profile_ocsp_stapling_params_get_status_age(bigip_ltm_profile_ocsp_sta
 }
 /** strict-resp-cert-check. Default: `disabled`. */
 static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_strict_resp_cert_check(
-    bigip_ltm_profile_ocsp_stapling_params object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "strict-resp-cert-check", value, error);
+    bigip_ltm_profile_ocsp_stapling_params object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "strict-resp-cert-check", value, error);
 }
 /** timeout. Default: `8`. */
 static inline bigip_got
@@ -36830,20 +37720,22 @@ bigip_ltm_profile_request_log_get_description(bigip_ltm_profile_request_log obje
     return bigip_model_text(object.object, "description", value, error);
 }
 /** log-request-logging-errors. Default: `no`. */
-static inline bigip_got bigip_ltm_profile_request_log_get_log_request_logging_errors(
-    bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "log-request-logging-errors", value, error);
+static inline bigip_got
+bigip_ltm_profile_request_log_get_log_request_logging_errors(bigip_ltm_profile_request_log object,
+                                                             bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "log-request-logging-errors", value, error);
 }
 /** log-response-by-default. Default: `yes`. */
 static inline bigip_got
 bigip_ltm_profile_request_log_get_log_response_by_default(bigip_ltm_profile_request_log object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "log-response-by-default", value, error);
+                                                          bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "log-response-by-default", value, error);
 }
 /** log-response-logging-errors. Default: `disabled`. */
-static inline bigip_got bigip_ltm_profile_request_log_get_log_response_logging_errors(
-    bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "log-response-logging-errors", value, error);
+static inline bigip_got
+bigip_ltm_profile_request_log_get_log_response_logging_errors(bigip_ltm_profile_request_log object,
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "log-response-logging-errors", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -36860,13 +37752,13 @@ bigip_ltm_profile_request_log_get_tm_partition_name(bigip_ltm_profile_request_lo
 /** proxy-close-on-error. Default: `no`. */
 static inline bigip_got
 bigip_ltm_profile_request_log_get_proxy_close_on_error(bigip_ltm_profile_request_log object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "proxy-close-on-error", value, error);
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "proxy-close-on-error", value, error);
 }
 /** proxy-respond-on-logging-error. Default: `no`. */
 static inline bigip_got bigip_ltm_profile_request_log_get_proxy_respond_on_logging_error(
-    bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "proxy-respond-on-logging-error", value, error);
+    bigip_ltm_profile_request_log object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "proxy-respond-on-logging-error", value, error);
 }
 /** proxy-response. */
 static inline bigip_got
@@ -36884,10 +37776,21 @@ static inline bigip_got bigip_ltm_profile_request_log_get_request_log_error_pool
     bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "request-log-error-pool", value, error);
 }
-/** request-log-error-protocol. Default: `mds-udp`. */
-static inline bigip_got bigip_ltm_profile_request_log_get_request_log_error_protocol(
+/** The word of `request-log-error-protocol`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_request_log_get_request_log_error_protocol_text(
     bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "request-log-error-protocol", value, error);
+}
+/** request-log-error-protocol. Default: `mds-udp`. */
+static inline bigip_got bigip_ltm_profile_request_log_get_request_log_error_protocol(
+    bigip_ltm_profile_request_log object,
+    bigip_ltm_profile_request_log_request_log_error_protocol *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_request_log_get_request_log_error_protocol_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_request_log_request_log_error_protocol_from(text);
+    return got;
 }
 /** request-log-error-template. */
 static inline bigip_got bigip_ltm_profile_request_log_get_request_log_error_template(
@@ -36906,11 +37809,21 @@ bigip_ltm_profile_request_log_get_request_log_pool_name(bigip_ltm_profile_reques
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "request-log-pool", value, error);
 }
-/** request-log-protocol. Default: `mds-udp`. */
-static inline bigip_got
-bigip_ltm_profile_request_log_get_request_log_protocol(bigip_ltm_profile_request_log object,
-                                                       const char **value, bigip_error **error) {
+/** The word of `request-log-protocol`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_request_log_get_request_log_protocol_text(
+    bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "request-log-protocol", value, error);
+}
+/** request-log-protocol. Default: `mds-udp`. */
+static inline bigip_got bigip_ltm_profile_request_log_get_request_log_protocol(
+    bigip_ltm_profile_request_log object, bigip_ltm_profile_request_log_request_log_protocol *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_request_log_get_request_log_protocol_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_request_log_request_log_protocol_from(text);
+    return got;
 }
 /** request-log-template. */
 static inline bigip_got
@@ -36934,10 +37847,21 @@ static inline bigip_got bigip_ltm_profile_request_log_get_response_log_error_poo
     bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "response-log-error-pool", value, error);
 }
-/** response-log-error-protocol. Default: `mds-udp`. */
-static inline bigip_got bigip_ltm_profile_request_log_get_response_log_error_protocol(
+/** The word of `response-log-error-protocol`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_request_log_get_response_log_error_protocol_text(
     bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "response-log-error-protocol", value, error);
+}
+/** response-log-error-protocol. Default: `mds-udp`. */
+static inline bigip_got bigip_ltm_profile_request_log_get_response_log_error_protocol(
+    bigip_ltm_profile_request_log object,
+    bigip_ltm_profile_request_log_response_log_error_protocol *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_request_log_get_response_log_error_protocol_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_request_log_response_log_error_protocol_from(text);
+    return got;
 }
 /** response-log-error-template. */
 static inline bigip_got bigip_ltm_profile_request_log_get_response_log_error_template(
@@ -36956,11 +37880,21 @@ bigip_ltm_profile_request_log_get_response_log_pool_name(bigip_ltm_profile_reque
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "response-log-pool", value, error);
 }
-/** response-log-protocol. Default: `mds-udp`. */
-static inline bigip_got
-bigip_ltm_profile_request_log_get_response_log_protocol(bigip_ltm_profile_request_log object,
-                                                        const char **value, bigip_error **error) {
+/** The word of `response-log-protocol`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_request_log_get_response_log_protocol_text(
+    bigip_ltm_profile_request_log object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "response-log-protocol", value, error);
+}
+/** response-log-protocol. Default: `mds-udp`. */
+static inline bigip_got bigip_ltm_profile_request_log_get_response_log_protocol(
+    bigip_ltm_profile_request_log object,
+    bigip_ltm_profile_request_log_response_log_protocol *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_request_log_get_response_log_protocol_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_request_log_response_log_protocol_from(text);
+    return got;
 }
 /** response-log-template. */
 static inline bigip_got
@@ -37272,11 +38206,22 @@ bigip_ltm_profile_rewrite_get_split_tunneling(bigip_ltm_profile_rewrite object, 
                                               bigip_error **error) {
     return bigip_model_flag(object.object, "split-tunneling", value, error);
 }
-/** uri-rules. */
-static inline bigip_got bigip_ltm_profile_rewrite_get_uri_rules(bigip_ltm_profile_rewrite object,
-                                                                const char **value,
-                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "uri-rules", value, error);
+/** uri-rules. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_get_uri_rules(bigip_ltm_profile_rewrite object, const char *name,
+                                        bigip_ltm_profile_rewrite_uri_rule *part,
+                                        bigip_error **error) {
+    return bigip_model_part(object.object, "uri-rules", "ltm/profile/rewrite/uri-rules", name,
+                            &part->object, error);
+}
+/** The next part of `uri-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_ltm_profile_rewrite_next_uri_rules(bigip_ltm_profile_rewrite object, size_t *cursor,
+                                         bigip_ltm_profile_rewrite_uri_rule *part,
+                                         bigip_error **error) {
+    return bigip_model_next_part(object.object, "uri-rules", "ltm/profile/rewrite/uri-rules",
+                                 cursor, &part->object, error);
 }
 
 // ltm/profile/rewrite/uri-rules
@@ -37516,9 +38461,9 @@ static inline bigip_got bigip_ltm_profile_sctp_get_app_service_name(bigip_ltm_pr
 }
 /** client-side-multihoming. Default: `disabled`. */
 static inline bigip_got
-bigip_ltm_profile_sctp_get_client_side_multihoming(bigip_ltm_profile_sctp object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "client-side-multihoming", value, error);
+bigip_ltm_profile_sctp_get_client_side_multihoming(bigip_ltm_profile_sctp object, bool *value,
+                                                   bigip_error **error) {
+    return bigip_model_flag(object.object, "client-side-multihoming", value, error);
 }
 /** cookie-expiration. Default: `60`. */
 static inline bigip_got bigip_ltm_profile_sctp_get_cookie_expiration(bigip_ltm_profile_sctp object,
@@ -37678,9 +38623,9 @@ static inline bigip_got bigip_ltm_profile_sctp_get_send_partial(bigip_ltm_profil
 }
 /** server-side-multihoming. Default: `disabled`. */
 static inline bigip_got
-bigip_ltm_profile_sctp_get_server_side_multihoming(bigip_ltm_profile_sctp object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "server-side-multihoming", value, error);
+bigip_ltm_profile_sctp_get_server_side_multihoming(bigip_ltm_profile_sctp object, bool *value,
+                                                   bigip_error **error) {
+    return bigip_model_flag(object.object, "server-side-multihoming", value, error);
 }
 /** tcp-shutdown. */
 static inline bigip_got bigip_ltm_profile_sctp_get_tcp_shutdown(bigip_ltm_profile_sctp object,
@@ -38280,6 +39225,166 @@ static inline bigip_got
 bigip_ltm_profile_server_ssl_get_unclean_shutdown(bigip_ltm_profile_server_ssl object, bool *value,
                                                   bigip_error **error) {
     return bigip_model_flag(object.object, "unclean-shutdown", value, error);
+}
+/** c3d-ca-cert. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_ca_cert(bigip_ltm_profile_server_ssl object,
+                                             bigip_sys_file_ssl_cert *target, bigip_error **error) {
+    return bigip_model_link(object.object, "c3d-ca-cert", &target->object, error);
+}
+/** The full path that `c3d-ca-cert` gives. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_ca_cert_name(bigip_ltm_profile_server_ssl object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "c3d-ca-cert", value, error);
+}
+/** c3d-ca-key. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_ca_key(bigip_ltm_profile_server_ssl object,
+                                            bigip_sys_file_ssl_key *target, bigip_error **error) {
+    return bigip_model_link(object.object, "c3d-ca-key", &target->object, error);
+}
+/** The full path that `c3d-ca-key` gives. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_ca_key_name(bigip_ltm_profile_server_ssl object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "c3d-ca-key", value, error);
+}
+/** c3d-cache-forged-cert. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_cache_forged_cert(bigip_ltm_profile_server_ssl object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "c3d-cache-forged-cert", value, error);
+}
+/** c3d-override-cert-start-date. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_override_cert_start_date(bigip_ltm_profile_server_ssl object,
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "c3d-override-cert-start-date", value, error);
+}
+/** log-publisher. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_log_publisher(bigip_ltm_profile_server_ssl object,
+                                               bigip_sys_log_config_publisher *target,
+                                               bigip_error **error) {
+    return bigip_model_link(object.object, "log-publisher", &target->object, error);
+}
+/** The full path that `log-publisher` gives. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_log_publisher_name(bigip_ltm_profile_server_ssl object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "log-publisher", value, error);
+}
+/** The word of `log-ssl-c3d-events`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_log_ssl_c3d_events_text(bigip_ltm_profile_server_ssl object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "log-ssl-c3d-events", value, error);
+}
+/** log-ssl-c3d-events. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_log_ssl_c3d_events(
+    bigip_ltm_profile_server_ssl object, bigip_ltm_profile_server_ssl_log_ssl_c3d_events *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_server_ssl_get_log_ssl_c3d_events_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_server_ssl_log_ssl_c3d_events_from(text);
+    return got;
+}
+/** The word of `log-ssl-client-authentication-events`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_log_ssl_client_authentication_events_text(
+    bigip_ltm_profile_server_ssl object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "log-ssl-client-authentication-events", value, error);
+}
+/** log-ssl-client-authentication-events. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_log_ssl_client_authentication_events(
+    bigip_ltm_profile_server_ssl object,
+    bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_server_ssl_get_log_ssl_client_authentication_events_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events_from(text);
+    return got;
+}
+/** The word of `log-ssl-forward-proxy-events`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_log_ssl_forward_proxy_events_text(
+    bigip_ltm_profile_server_ssl object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "log-ssl-forward-proxy-events", value, error);
+}
+/** log-ssl-forward-proxy-events. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_log_ssl_forward_proxy_events(
+    bigip_ltm_profile_server_ssl object,
+    bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_server_ssl_get_log_ssl_forward_proxy_events_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events_from(text);
+    return got;
+}
+/** The word of `log-ssl-handshake-events`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_log_ssl_handshake_events_text(
+    bigip_ltm_profile_server_ssl object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "log-ssl-handshake-events", value, error);
+}
+/** log-ssl-handshake-events. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_log_ssl_handshake_events(
+    bigip_ltm_profile_server_ssl object,
+    bigip_ltm_profile_server_ssl_log_ssl_handshake_events *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_server_ssl_get_log_ssl_handshake_events_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_server_ssl_log_ssl_handshake_events_from(text);
+    return got;
+}
+/** The word of `revoked-cert-status-response-control`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_revoked_cert_status_response_control_text(
+    bigip_ltm_profile_server_ssl object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "revoked-cert-status-response-control", value, error);
+}
+/** revoked-cert-status-response-control. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_revoked_cert_status_response_control(
+    bigip_ltm_profile_server_ssl object,
+    bigip_ltm_profile_server_ssl_revoked_cert_status_response_control *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_server_ssl_get_revoked_cert_status_response_control_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_server_ssl_revoked_cert_status_response_control_from(text);
+    return got;
+}
+/** ssl-c3d. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_ssl_c3d(bigip_ltm_profile_server_ssl object, bool *value,
+                                         bigip_error **error) {
+    return bigip_model_flag(object.object, "ssl-c3d", value, error);
+}
+/** ssl-forward-proxy-verified-handshake. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_ssl_forward_proxy_verified_handshake(
+    bigip_ltm_profile_server_ssl object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "ssl-forward-proxy-verified-handshake", value, error);
+}
+/** The word of `unknown-cert-status-response-control`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_unknown_cert_status_response_control_text(
+    bigip_ltm_profile_server_ssl object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "unknown-cert-status-response-control", value, error);
+}
+/** unknown-cert-status-response-control. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_unknown_cert_status_response_control(
+    bigip_ltm_profile_server_ssl object,
+    bigip_ltm_profile_server_ssl_unknown_cert_status_response_control *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_server_ssl_get_unknown_cert_status_response_control_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_server_ssl_unknown_cert_status_response_control_from(text);
+    return got;
 }
 
 /** True, and the edit, if the key has the kind `ltm/profile/server-ssl`. The edit borrows the
@@ -38960,6 +40065,205 @@ bigip_ltm_profile_server_ssl_clear_unclean_shutdown(bigip_ltm_profile_server_ssl
                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "unclean-shutdown", error);
 }
+/** Sets `c3d-ca-cert`. Give the full path of the target. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_c3d_ca_cert(bigip_ltm_profile_server_ssl_edit edit,
+                                             const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "c3d-ca-cert", value, error);
+}
+/** Gives `c3d-ca-cert` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_c3d_ca_cert(bigip_ltm_profile_server_ssl_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "c3d-ca-cert", error);
+}
+/** Sets `c3d-ca-key`. Give the full path of the target. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_c3d_ca_key(bigip_ltm_profile_server_ssl_edit edit,
+                                            const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "c3d-ca-key", value, error);
+}
+/** Gives `c3d-ca-key` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_c3d_ca_key(bigip_ltm_profile_server_ssl_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "c3d-ca-key", error);
+}
+/** Sets `c3d-cache-forged-cert`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_c3d_cache_forged_cert(bigip_ltm_profile_server_ssl_edit edit,
+                                                       bool value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "c3d-cache-forged-cert", value ? "enabled" : "disabled",
+                                error);
+}
+/** Gives `c3d-cache-forged-cert` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_c3d_cache_forged_cert(bigip_ltm_profile_server_ssl_edit edit,
+                                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "c3d-cache-forged-cert", error);
+}
+/** Sets `c3d-override-cert-start-date`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_c3d_override_cert_start_date(
+    bigip_ltm_profile_server_ssl_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "c3d-override-cert-start-date",
+                                value ? "enabled" : "disabled", error);
+}
+/** Gives `c3d-override-cert-start-date` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_c3d_override_cert_start_date(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "c3d-override-cert-start-date", error);
+}
+/** Sets `log-publisher`. Give the full path of the target. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_log_publisher(bigip_ltm_profile_server_ssl_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "log-publisher", value, error);
+}
+/** Gives `log-publisher` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_log_publisher(bigip_ltm_profile_server_ssl_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "log-publisher", error);
+}
+/** Sets `log-ssl-c3d-events`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_log_ssl_c3d_events(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_ltm_profile_server_ssl_log_ssl_c3d_events value,
+    bigip_error **error) {
+    return bigip_model_set_word(&edit.edit, "log-ssl-c3d-events",
+                                bigip_ltm_profile_server_ssl_log_ssl_c3d_events_text(value), error);
+}
+/** Sets `log-ssl-c3d-events`. The word can be one that this version does not know. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_log_ssl_c3d_events_text(bigip_ltm_profile_server_ssl_edit edit,
+                                                         const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "log-ssl-c3d-events", word, error);
+}
+/** Gives `log-ssl-c3d-events` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_log_ssl_c3d_events(bigip_ltm_profile_server_ssl_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "log-ssl-c3d-events", error);
+}
+/** Sets `log-ssl-client-authentication-events`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_log_ssl_client_authentication_events(
+    bigip_ltm_profile_server_ssl_edit edit,
+    bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events value, bigip_error **error) {
+    return bigip_model_set_word(
+        &edit.edit, "log-ssl-client-authentication-events",
+        bigip_ltm_profile_server_ssl_log_ssl_client_authentication_events_text(value), error);
+}
+/** Sets `log-ssl-client-authentication-events`. The word can be one that this version does not
+ * know. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_log_ssl_client_authentication_events_text(
+    bigip_ltm_profile_server_ssl_edit edit, const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "log-ssl-client-authentication-events", word, error);
+}
+/** Gives `log-ssl-client-authentication-events` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_log_ssl_client_authentication_events(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "log-ssl-client-authentication-events", error);
+}
+/** Sets `log-ssl-forward-proxy-events`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_log_ssl_forward_proxy_events(
+    bigip_ltm_profile_server_ssl_edit edit,
+    bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events value, bigip_error **error) {
+    return bigip_model_set_word(
+        &edit.edit, "log-ssl-forward-proxy-events",
+        bigip_ltm_profile_server_ssl_log_ssl_forward_proxy_events_text(value), error);
+}
+/** Sets `log-ssl-forward-proxy-events`. The word can be one that this version does not know. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_log_ssl_forward_proxy_events_text(
+    bigip_ltm_profile_server_ssl_edit edit, const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "log-ssl-forward-proxy-events", word, error);
+}
+/** Gives `log-ssl-forward-proxy-events` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_log_ssl_forward_proxy_events(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "log-ssl-forward-proxy-events", error);
+}
+/** Sets `log-ssl-handshake-events`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_log_ssl_handshake_events(
+    bigip_ltm_profile_server_ssl_edit edit,
+    bigip_ltm_profile_server_ssl_log_ssl_handshake_events value, bigip_error **error) {
+    return bigip_model_set_word(&edit.edit, "log-ssl-handshake-events",
+                                bigip_ltm_profile_server_ssl_log_ssl_handshake_events_text(value),
+                                error);
+}
+/** Sets `log-ssl-handshake-events`. The word can be one that this version does not know. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_log_ssl_handshake_events_text(
+    bigip_ltm_profile_server_ssl_edit edit, const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "log-ssl-handshake-events", word, error);
+}
+/** Gives `log-ssl-handshake-events` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_log_ssl_handshake_events(bigip_ltm_profile_server_ssl_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "log-ssl-handshake-events", error);
+}
+/** Sets `revoked-cert-status-response-control`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_revoked_cert_status_response_control(
+    bigip_ltm_profile_server_ssl_edit edit,
+    bigip_ltm_profile_server_ssl_revoked_cert_status_response_control value, bigip_error **error) {
+    return bigip_model_set_word(
+        &edit.edit, "revoked-cert-status-response-control",
+        bigip_ltm_profile_server_ssl_revoked_cert_status_response_control_text(value), error);
+}
+/** Sets `revoked-cert-status-response-control`. The word can be one that this version does not
+ * know. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_revoked_cert_status_response_control_text(
+    bigip_ltm_profile_server_ssl_edit edit, const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "revoked-cert-status-response-control", word, error);
+}
+/** Gives `revoked-cert-status-response-control` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_revoked_cert_status_response_control(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "revoked-cert-status-response-control", error);
+}
+/** Sets `ssl-c3d`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_ssl_c3d(bigip_ltm_profile_server_ssl_edit edit, bool value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ssl-c3d", value ? "enabled" : "disabled", error);
+}
+/** Gives `ssl-c3d` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_ssl_c3d(bigip_ltm_profile_server_ssl_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ssl-c3d", error);
+}
+/** Sets `ssl-forward-proxy-verified-handshake`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_ssl_forward_proxy_verified_handshake(
+    bigip_ltm_profile_server_ssl_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ssl-forward-proxy-verified-handshake",
+                                value ? "enabled" : "disabled", error);
+}
+/** Gives `ssl-forward-proxy-verified-handshake` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_ssl_forward_proxy_verified_handshake(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ssl-forward-proxy-verified-handshake", error);
+}
+/** Sets `unknown-cert-status-response-control`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_unknown_cert_status_response_control(
+    bigip_ltm_profile_server_ssl_edit edit,
+    bigip_ltm_profile_server_ssl_unknown_cert_status_response_control value, bigip_error **error) {
+    return bigip_model_set_word(
+        &edit.edit, "unknown-cert-status-response-control",
+        bigip_ltm_profile_server_ssl_unknown_cert_status_response_control_text(value), error);
+}
+/** Sets `unknown-cert-status-response-control`. The word can be one that this version does not
+ * know. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_unknown_cert_status_response_control_text(
+    bigip_ltm_profile_server_ssl_edit edit, const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "unknown-cert-status-response-control", word, error);
+}
+/** Gives `unknown-cert-status-response-control` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_unknown_cert_status_response_control(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "unknown-cert-status-response-control", error);
+}
 
 // ltm/profile/service
 
@@ -38997,11 +40301,21 @@ bigip_ltm_profile_service_get_app_service_name(bigip_ltm_profile_service object,
                                                bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_service_get_type_text(bigip_ltm_profile_service object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
 /** type. Default: `inline`. */
 static inline bigip_got bigip_ltm_profile_service_get_type(bigip_ltm_profile_service object,
-                                                           const char **value,
+                                                           bigip_ltm_profile_service_type *value,
                                                            bigip_error **error) {
-    return bigip_model_text(object.object, "type", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_service_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_service_type_from(text);
+    return got;
 }
 
 // ltm/profile/sip
@@ -39575,13 +40889,24 @@ bigip_ltm_profile_splitsessionclient_get_http_header(bigip_ltm_profile_splitsess
 /** local-peer. */
 static inline bigip_got
 bigip_ltm_profile_splitsessionclient_get_local_peer(bigip_ltm_profile_splitsessionclient object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "local-peer", value, error);
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "local-peer", value, error);
+}
+/** The word of `session-lookup-type`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_splitsessionclient_get_session_lookup_type_text(
+    bigip_ltm_profile_splitsessionclient object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "session-lookup-type", value, error);
 }
 /** session-lookup-type. */
 static inline bigip_got bigip_ltm_profile_splitsessionclient_get_session_lookup_type(
-    bigip_ltm_profile_splitsessionclient object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "session-lookup-type", value, error);
+    bigip_ltm_profile_splitsessionclient object,
+    bigip_ltm_profile_splitsessionclient_session_lookup_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_splitsessionclient_get_session_lookup_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_splitsessionclient_session_lookup_type_from(text);
+    return got;
 }
 
 // ltm/profile/splitsessionserver
@@ -39676,13 +41001,24 @@ bigip_ltm_profile_splitsessionserver_get_http_header(bigip_ltm_profile_splitsess
 /** local-peer. */
 static inline bigip_got
 bigip_ltm_profile_splitsessionserver_get_local_peer(bigip_ltm_profile_splitsessionserver object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "local-peer", value, error);
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "local-peer", value, error);
+}
+/** The word of `session-lookup-type`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_splitsessionserver_get_session_lookup_type_text(
+    bigip_ltm_profile_splitsessionserver object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "session-lookup-type", value, error);
 }
 /** session-lookup-type. */
 static inline bigip_got bigip_ltm_profile_splitsessionserver_get_session_lookup_type(
-    bigip_ltm_profile_splitsessionserver object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "session-lookup-type", value, error);
+    bigip_ltm_profile_splitsessionserver object,
+    bigip_ltm_profile_splitsessionserver_session_lookup_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_splitsessionserver_get_session_lookup_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_splitsessionserver_session_lookup_type_from(text);
+    return got;
 }
 /** splitsessionclient. */
 static inline bigip_got bigip_ltm_profile_splitsessionserver_get_splitsessionclient(
@@ -43668,8 +45004,8 @@ static inline bigip_got bigip_ltm_rule_profiler_get_rule_filter(bigip_ltm_rule_p
 }
 /** state. Default: `disabled`. */
 static inline bigip_got bigip_ltm_rule_profiler_get_state(bigip_ltm_rule_profiler object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "state", value, error);
+                                                          bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "state", value, error);
 }
 /** vs-filter. */
 static inline bigip_got bigip_ltm_rule_profiler_get_vs_filter(bigip_ltm_rule_profiler object,
@@ -44185,17 +45521,23 @@ bigip_ltm_tacdb_customdb_file_get_checksum(bigip_ltm_tacdb_customdb_file object,
                                            bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_ltm_tacdb_customdb_file_get_create_time(bigip_ltm_tacdb_customdb_file object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+bigip_ltm_tacdb_customdb_file_get_create_time(bigip_ltm_tacdb_customdb_file object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_customdb_file_get_created_by(bigip_ltm_tacdb_customdb_file object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_ltm_tacdb_customdb_file_get_created_by_name(bigip_ltm_tacdb_customdb_file object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -44203,11 +45545,11 @@ bigip_ltm_tacdb_customdb_file_get_is_dynamic(bigip_ltm_tacdb_customdb_file objec
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_customdb_file_get_last_update_time(bigip_ltm_tacdb_customdb_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_ltm_tacdb_customdb_file_get_mode(bigip_ltm_tacdb_customdb_file object,
@@ -44251,11 +45593,17 @@ bigip_ltm_tacdb_customdb_file_get_system_path(bigip_ltm_tacdb_customdb_file obje
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_customdb_file_get_updated_by(bigip_ltm_tacdb_customdb_file object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_ltm_tacdb_customdb_file_get_updated_by_name(bigip_ltm_tacdb_customdb_file object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -44382,17 +45730,23 @@ bigip_ltm_tacdb_licenseddb_file_get_checksum(bigip_ltm_tacdb_licenseddb_file obj
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_licenseddb_file_get_create_time(bigip_ltm_tacdb_licenseddb_file object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_licenseddb_file_get_created_by(bigip_ltm_tacdb_licenseddb_file object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                               bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_ltm_tacdb_licenseddb_file_get_created_by_name(bigip_ltm_tacdb_licenseddb_file object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -44400,11 +45754,11 @@ bigip_ltm_tacdb_licenseddb_file_get_is_dynamic(bigip_ltm_tacdb_licenseddb_file o
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_licenseddb_file_get_last_update_time(bigip_ltm_tacdb_licenseddb_file object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -44447,11 +45801,17 @@ bigip_ltm_tacdb_licenseddb_file_get_system_path(bigip_ltm_tacdb_licenseddb_file 
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_licenseddb_file_get_updated_by(bigip_ltm_tacdb_licenseddb_file object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                               bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_ltm_tacdb_licenseddb_file_get_updated_by_name(bigip_ltm_tacdb_licenseddb_file object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // ltm/tacdb/query
@@ -44665,11 +46025,17 @@ bigip_ltm_traffic_matching_criteria_get_protocol(bigip_ltm_traffic_matching_crit
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "protocol", value, error);
 }
-/** route-domain. Default: `any`. */
+/** route-domain. It gives BIGIP_GOT_WORD for a word in place of the link. */
 static inline bigip_got
 bigip_ltm_traffic_matching_criteria_get_route_domain(bigip_ltm_traffic_matching_criteria object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "route-domain", value, error);
+                                                     bigip_net_route_domain *target,
+                                                     bigip_error **error) {
+    return bigip_model_link_or_word(object.object, "route-domain", &target->object, error);
+}
+/** The full path that `route-domain` gives, or the word in its place. */
+static inline bigip_got bigip_ltm_traffic_matching_criteria_get_route_domain_name(
+    bigip_ltm_traffic_matching_criteria object, const char **value, bigip_error **error) {
+    return bigip_model_link_or_word_name(object.object, "route-domain", value, error);
 }
 /** source-address-inline. */
 static inline bigip_got bigip_ltm_traffic_matching_criteria_get_source_address_inline(
@@ -44828,10 +46194,21 @@ static inline bigip_got bigip_ltm_virtual_get_cmp_enabled(bigip_ltm_virtual obje
                                                           bigip_error **error) {
     return bigip_model_flag(object.object, "cmp-enabled", value, error);
 }
+/** The word of `ip-protocol`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_virtual_get_ip_protocol_text(bigip_ltm_virtual object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "ip-protocol", value, error);
+}
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
 static inline bigip_got bigip_ltm_virtual_get_ip_protocol(bigip_ltm_virtual object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "ip-protocol", value, error);
+                                                          bigip_ltm_virtual_ip_protocol *value,
+                                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_virtual_get_ip_protocol_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_virtual_ip_protocol_from(text);
+    return got;
 }
 /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
 static inline bigip_got bigip_ltm_virtual_get_connection_limit(bigip_ltm_virtual object,
@@ -45043,8 +46420,9 @@ static inline bigip_got bigip_ltm_virtual_get_rate_class_name(bigip_ltm_virtual 
 }
 /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
 static inline bigip_got bigip_ltm_virtual_get_rate_limit(bigip_ltm_virtual object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "rate-limit", value, error);
+                                                         bigip_number_or_word *value,
+                                                         bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "rate-limit", value, error);
 }
 /** Rate limit destination mask. Destination prefix length used for address-based rate-limit
  * buckets. The value 0 means the full address. Default: `0`. */
@@ -45223,9 +46601,8 @@ static inline bigip_got bigip_ltm_virtual_get_ip_intelligence_policy_name(bigip_
 }
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
 static inline bigip_got bigip_ltm_virtual_get_mobile_app_tunnel(bigip_ltm_virtual object,
-                                                                const char **value,
-                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "mobile-app-tunnel", value, error);
+                                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mobile-app-tunnel", value, error);
 }
 /** tm-partition. Administrative partition indicated by this property. */
 static inline bigip_got bigip_ltm_virtual_get_tm_partition(bigip_ltm_virtual object,
@@ -45506,9 +46883,16 @@ static inline bigip_result bigip_ltm_virtual_clear_cmp_enabled(bigip_ltm_virtual
 }
 /** Sets `ip-protocol`. */
 static inline bigip_result bigip_ltm_virtual_set_ip_protocol(bigip_ltm_virtual_edit edit,
-                                                             const char *value,
+                                                             bigip_ltm_virtual_ip_protocol value,
                                                              bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "ip-protocol", value, error);
+    return bigip_model_set_word(&edit.edit, "ip-protocol",
+                                bigip_ltm_virtual_ip_protocol_text(value), error);
+}
+/** Sets `ip-protocol`. The word can be one that this version does not know. */
+static inline bigip_result bigip_ltm_virtual_set_ip_protocol_text(bigip_ltm_virtual_edit edit,
+                                                                  const char *word,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-protocol", word, error);
 }
 /** Gives `ip-protocol` back its default. */
 static inline bigip_result bigip_ltm_virtual_clear_ip_protocol(bigip_ltm_virtual_edit edit,
@@ -45757,9 +47141,14 @@ static inline bigip_result bigip_ltm_virtual_clear_rate_class(bigip_ltm_virtual_
 }
 /** Sets `rate-limit`. */
 static inline bigip_result bigip_ltm_virtual_set_rate_limit(bigip_ltm_virtual_edit edit,
-                                                            const char *value,
-                                                            bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "rate-limit", value, error);
+                                                            int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "rate-limit", value, error);
+}
+/** Sets `rate-limit`. It takes a word in place of the number. */
+static inline bigip_result bigip_ltm_virtual_set_rate_limit_word(bigip_ltm_virtual_edit edit,
+                                                                 const char *word,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rate-limit", word, error);
 }
 /** Gives `rate-limit` back its default. */
 static inline bigip_result bigip_ltm_virtual_clear_rate_limit(bigip_ltm_virtual_edit edit,
@@ -45976,9 +47365,10 @@ bigip_ltm_virtual_clear_ip_intelligence_policy(bigip_ltm_virtual_edit edit, bigi
 }
 /** Sets `mobile-app-tunnel`. */
 static inline bigip_result bigip_ltm_virtual_set_mobile_app_tunnel(bigip_ltm_virtual_edit edit,
-                                                                   const char *value,
+                                                                   bool value,
                                                                    bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "mobile-app-tunnel", value, error);
+    return bigip_model_set_text(&edit.edit, "mobile-app-tunnel", value ? "enabled" : "disabled",
+                                error);
 }
 /** Gives `mobile-app-tunnel` back its default. */
 static inline bigip_result bigip_ltm_virtual_clear_mobile_app_tunnel(bigip_ltm_virtual_edit edit,

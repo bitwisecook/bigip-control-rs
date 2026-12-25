@@ -549,6 +549,24 @@ facts = { class = "denied", advice = "never", template = "{reason}, so the SDK e
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.as3.busy"
+facts = { class = "conflict", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.unsupported"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.attempt.not-sent"
 facts = { class = "unavailable", advice = "after-delay", template = "the attempt has no receipt" }
 
@@ -939,8 +957,20 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.fast.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.fast.unsupported"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.fence.lost-race"
-facts = { class = "conflict", advice = "refresh", template = "an attempt of a different run committed the fence" }
+facts = { class = "conflict", advice = "refresh", template = "another run changed the object first, so this run changed nothing" }
 
 [[record]]
 part = "errors"
@@ -1215,6 +1245,18 @@ facts = { class = "not-found", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.as3"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.as3-unchecked"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.changed"
 facts = { class = "any", advice = "never", template = "the baseline changed after the preview" }
 
@@ -1335,6 +1377,12 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.unproven-write"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.vlans"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1451,6 +1499,12 @@ part = "errors"
 record = "code"
 id = "bigip.rest.no-kind"
 facts = { class = "unsupported", advice = "never", template = "the device does not have this kind of object, because of its version or its modules" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rest.token-limit"
+facts = { class = "exhausted", advice = "after-delay", template = "the account has the maximum number of login tokens on the device. Close other sessions of this account, or try again after their tokens end" }
 
 [[record]]
 part = "errors"

@@ -74,8 +74,8 @@ public final class Nat extends TypedObject implements Named<Nat> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> arp() {
-        return readText("arp");
+    public Optional<Boolean> arp() {
+        return readFlag("arp");
     }
 
     /**

@@ -218,7 +218,7 @@ export class Policy extends $kinds.KindObject<
   /** state. */
   get state(): string | null;
   /** nodes. */
-  get nodes(): string | null;
+  get nodes(): $kinds.Parts<PolicyNodes>;
 }
 
 /**
@@ -231,18 +231,20 @@ export class PolicyNodes extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** invalidations. */
-  get invalidations(): string | null;
+  get invalidations(): $kinds.Parts<PolicyNodesInvalidations>;
   /** matching. */
-  get matching(): string | null;
+  get matching(): $kinds.Parts<PolicyNodesMatching>;
   /** proxy. */
   get proxy(): string | null;
   /** proxy-override. */
   get proxyOverride(): string | null;
   /** substitutions. */
-  get substitutions(): string | null;
+  get substitutions(): $kinds.Parts<PolicyNodesSubstitutions>;
   /** variation. */
-  get variation(): string | null;
+  get variation(): $kinds.Parts<PolicyNodesVariation>;
   /** always-proxy. */
   get alwaysProxy(): boolean | null;
   /** app-service. */
@@ -486,6 +488,8 @@ export class PolicyNodesInvalidations extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/invalidations";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodes;
   /** active. */
   get active(): boolean | null;
   /** app-service. */
@@ -497,7 +501,7 @@ export class PolicyNodesInvalidations extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** cache-content. */
-  get cacheContent(): string | null;
+  get cacheContent(): $kinds.Parts<PolicyNodesInvalidationsCacheContent>;
   /** request. */
   get request(): string | null;
 }
@@ -512,6 +516,8 @@ export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/invalidations/cache-content";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodesInvalidations;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -596,6 +602,8 @@ export class PolicyNodesMatching extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/matching";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodes;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -680,6 +688,8 @@ export class PolicyNodesSubstitutions extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/substitutions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodes;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -732,6 +742,8 @@ export class PolicyNodesVariation extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/variation";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodes;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */

@@ -637,12 +637,8 @@ fn load_accepts_every_catalogued_kind_and_a_generic_object_shows_its_fields() {
         }
     ));
     let known = schema.get(&Kind::new("net/vlan")).unwrap();
-    assert!(
-        known
-            .fields
-            .iter()
-            .all(|f| !matches!(f.form, Form::Parts(_)))
-    );
+    let interfaces = Form::Parts(Kind::new("net/vlan/interfaces"));
+    assert_eq!(known.get("interfaces").unwrap().form, interfaces);
 }
 
 #[test]

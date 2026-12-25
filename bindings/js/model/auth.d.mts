@@ -426,7 +426,7 @@ export class RemoteRole extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** role-info. */
-  get roleInfo(): string | null;
+  get roleInfo(): $kinds.Parts<RemoteRoleRoleInfo>;
 }
 
 /**
@@ -439,6 +439,8 @@ export class RemoteRoleRoleInfo extends $kinds.KindObject<
 > {
   static readonly KIND: "auth/remote-role/role-info";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): RemoteRole;
   /** attribute. */
   get attribute(): string | null;
   /** console. */

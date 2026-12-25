@@ -210,7 +210,11 @@ impl Names<'_> {
                 continue;
             };
             let items: Vec<_> = items.iter().map(|item| self.part(&part, item)).collect();
-            if matches!(&*rest, "pools" | "records" | ssl::PROPERTY) {
+            let is_field = known.is_some_and(|known| {
+                let mut fields = known.fields.iter();
+                fields.any(|field| *field.rest == *rest && matches!(field.form, Form::Parts(_)))
+            });
+            if !is_field && matches!(&*rest, "pools" | "records" | ssl::PROPERTY) {
                 reply.insert(rest, items.into());
                 continue;
             }

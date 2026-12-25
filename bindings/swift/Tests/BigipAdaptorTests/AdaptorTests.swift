@@ -492,10 +492,11 @@ final class Counter: Sendable {
     }
 
     @Test func theInputsOfAnIappGiveAWarning() async throws {
-        // A device with no iApp service, and a folder for it.
+        // A device with no iApp service and no AS3, and a folder for it.
         let connection = try Connection.exchange { request in
-            Response(
-                status: request.target.contains("/application/service/") ? 404 : 200,
+            let absent = ["/application/service/", "appsvcs"].contains { request.target.contains($0) }
+            return Response(
+                status: absent ? 404 : 200,
                 headers: [Header("Content-Type", "application/json")], body: Array(#"{"fullPath":"/P"}"#.utf8))
         }
         let adaptor = try await Adaptor.open(["east-a": try RestDriver(connection)])

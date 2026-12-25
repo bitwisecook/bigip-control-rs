@@ -80,8 +80,8 @@ public final class LogStorageField extends TypedObject implements Named<LogStora
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hidden() {
-        return readText("hidden");
+    public Optional<Boolean> hidden() {
+        return readFlag("hidden");
     }
 
     /**

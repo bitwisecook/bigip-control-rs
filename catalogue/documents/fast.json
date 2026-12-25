@@ -2,7 +2,7 @@
  "document": "fast",
  "version": "1.26.0",
  "source": "https://github.com/F5Networks/f5-appsvcs-templates/tree/e10544fe21f66a8f6519ba7885c3a829d8b6282f",
- "sha256": "6b031aa413af263d25daf3b17689630f3ef948c0a0d5ec2837919c049dcd12f0",
+ "sha256": "353784077fd5342d0998069ca54309282e05953b04b5dbc4cb899d5055ec22b6",
  "license": "Apache-2.0",
  "root": {
   "type": "choice",
@@ -4498,10 +4498,6 @@
   "http_wideip_parameters": {
    "type": "block",
    "properties": {
-    ".": {
-     "type": "text",
-     "conditional": true
-    },
     "acceleration_profile_name": {
      "type": "text",
      "link": {
@@ -8933,10 +8929,6 @@
   "microsoft_iis_wideip_parameters": {
    "type": "block",
    "properties": {
-    ".": {
-     "type": "text",
-     "conditional": true
-    },
     "acceleration_profile_name": {
      "type": "text",
      "link": {

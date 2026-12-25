@@ -507,7 +507,8 @@ export class ApplicationSecurityReport extends $kinds.KindObject<
       | "url"
       | "virus"
       | "username"
-      | "policy response-code"
+      | "policy"
+      | "response-code"
     >
     | null;
 }

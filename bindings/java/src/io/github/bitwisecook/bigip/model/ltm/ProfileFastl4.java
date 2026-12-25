@@ -666,8 +666,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<ValueOrText<PvaOffloadDynamicPriority>> pvaOffloadDynamicPriority() {
-        return readOpenWord("pva-offload-dynamic-priority", PvaOffloadDynamicPriority.values());
+    public Optional<Boolean> pvaOffloadDynamicPriority() {
+        return readFlag("pva-offload-dynamic-priority");
     }
 
     /**
@@ -755,6 +755,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
         SET("set"),
         /** <code>clear</code>. */
         CLEAR("clear"),
+        /** <code>pmtu</code>. */
+        PMTU("pmtu"),
         ;
 
         private final String text;
@@ -971,26 +973,6 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
         }
     }
 
-    /** The words of <code>pva-offload-dynamic-priority</code>. */
-    public enum PvaOffloadDynamicPriority implements Word {
-        /** <code>enable</code>. */
-        ENABLE("enable"),
-        /** <code>disable</code>. */
-        DISABLE("disable"),
-        ;
-
-        private final String text;
-
-        PvaOffloadDynamicPriority(String text) {
-            this.text = text;
-        }
-
-        @Override
-        public String text() {
-            return text;
-        }
-    }
-
     /** The words of <code>pva-offload-initial-priority</code>. */
     public enum PvaOffloadInitialPriority implements Word {
         /** <code>low</code>. */
@@ -999,6 +981,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
         MEDIUM("medium"),
         /** <code>high</code>. */
         HIGH("high"),
+        /** <code>none</code>. */
+        NONE("none"),
         ;
 
         private final String text;

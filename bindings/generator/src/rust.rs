@@ -230,7 +230,9 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
             (None, Item::Text) => plain("Vec<Cow<'v, str>>", "list"),
             (None, item) => plain(&format!("Vec<OrKeyword<'v, {}>>", item_type(item)), "items"),
         },
-        Shape::Attachments | Shape::Parts | Shape::Text => plain("Cow<'v, str>", "text"),
+        Shape::Attachments | Shape::Parts | Shape::Text | Shape::Target => {
+            plain("Cow<'v, str>", "text")
+        }
     }
 }
 
@@ -293,9 +295,13 @@ fn write_form(form: Form) -> (&'static str, &'static str) {
             "paths: impl IntoIterator<Item = impl AsRef<str>>",
             "links(paths)",
         ),
-        Form::Parts | Form::List | Form::Text | Form::Monitors | Form::Code | Form::Structure => {
-            ("value: impl Into<Box<str>>", "Value::Text(value.into())")
-        }
+        Form::Parts
+        | Form::List
+        | Form::Text
+        | Form::Target
+        | Form::Monitors
+        | Form::Code
+        | Form::Structure => ("value: impl Into<Box<str>>", "Value::Text(value.into())"),
     }
 }
 

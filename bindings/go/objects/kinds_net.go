@@ -210,9 +210,9 @@ func (o NetBwcPriorityGroup) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o NetBwcPriorityGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// PriorityClasses returns priority-classes. priority-classes.
-func (o NetBwcPriorityGroup) PriorityClasses() (string, error) {
-	return text(o.node, "priority-classes")
+// PriorityClasses returns the parts priority-classes. priority-classes.
+func (o NetBwcPriorityGroup) PriorityClasses() (Parts[NetBwcPriorityGroupPriorityClass], error) {
+	return partsOf[NetBwcPriorityGroupPriorityClass](o.node, "priority-classes")
 }
 
 // NetBwcPriorityGroupPriorityClass is an object of the kind net/bwc/priority-group/priority-classes.
@@ -1103,8 +1103,10 @@ func (o NetFdbTunnel) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o NetFdbTunnel) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// Records returns records. records.
-func (o NetFdbTunnel) Records() (string, error) { return text(o.node, "records") }
+// Records returns the parts records. records.
+func (o NetFdbTunnel) Records() (Parts[NetFdbTunnelRecord], error) {
+	return partsOf[NetFdbTunnelRecord](o.node, "records")
+}
 
 // NetFdbTunnelRecord is an object of the kind net/fdb/tunnel/records.
 //
@@ -4430,8 +4432,10 @@ func (o NetRouterAdvertisement) VLANLink() Link[NetVLAN] { return linkOf[NetVLAN
 // VLAN follows the link vlan. vlan.
 func (o NetRouterAdvertisement) VLAN() (NetVLAN, error) { return o.VLANLink().Get() }
 
-// Prefixes returns prefixes. prefixes.
-func (o NetRouterAdvertisement) Prefixes() (string, error) { return text(o.node, "prefixes") }
+// Prefixes returns the parts prefixes. prefixes.
+func (o NetRouterAdvertisement) Prefixes() (Parts[NetRouterAdvertisementPrefix], error) {
+	return partsOf[NetRouterAdvertisementPrefix](o.node, "prefixes")
+}
 
 // NetRouterAdvertisementPrefix is an object of the kind net/router-advertisement/prefixes.
 //
@@ -8250,8 +8254,10 @@ func (o NetVLAN) SyncacheThreshold() (int64, error) { return integer(o.node, "sy
 // Tag returns tag. tag. Default: 0.
 func (o NetVLAN) Tag() (Number, error) { return number(o.node, "tag") }
 
-// Interfaces returns interfaces. interfaces.
-func (o NetVLAN) Interfaces() (string, error) { return text(o.node, "interfaces") }
+// Interfaces returns the parts interfaces. interfaces.
+func (o NetVLAN) Interfaces() (Parts[NetVLANInterface], error) {
+	return partsOf[NetVLANInterface](o.node, "interfaces")
+}
 
 // DagAdjustment returns dag-adjustment. dag-adjustment. Default: xor-5mid-xor-5low.
 func (o NetVLAN) DagAdjustment() (NetVLANDagAdjustment, error) {
@@ -8503,8 +8509,10 @@ func (o NetWccp) CacheTimeout() (int64, error) { return integer(o.node, "cache-t
 // Description returns description. description.
 func (o NetWccp) Description() (string, error) { return text(o.node, "description") }
 
-// Services returns services. services.
-func (o NetWccp) Services() (string, error) { return text(o.node, "services") }
+// Services returns the parts services. services.
+func (o NetWccp) Services() (Parts[NetWccpService], error) {
+	return partsOf[NetWccpService](o.node, "services")
+}
 
 // NetWccpServiceHashFields is a word of the method HashFields of [NetWccpService]. A device of a later version
 // can give another word.

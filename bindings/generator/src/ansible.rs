@@ -24,7 +24,7 @@
 
 use std::fmt::Write as _;
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Shape};
 use serde_yaml_ng::{Mapping, Value};
 
 use crate::hosts::{self, Scope};
@@ -175,12 +175,17 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
                 )
             }
             Form::Links | Form::List => (Type::List, Some(Type::Str), Vec::new(), None),
+            // Ansible and the library both read a number in a text.
+            Form::Integer if field.shape() == Shape::IntegerOrWord => {
+                (Type::Str, None, Vec::new(), None)
+            }
             Form::Integer => (Type::Int, None, Vec::new(), None),
             Form::Flag => (Type::Bool, None, Vec::new(), None),
             Form::Text
             | Form::Address
             | Form::Endpoint
             | Form::Network
+            | Form::Target
             | Form::Link
             | Form::Monitors
             | Form::Code

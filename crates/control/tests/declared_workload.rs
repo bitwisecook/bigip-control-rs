@@ -103,6 +103,9 @@ struct Exchange(Arc<Mutex<Appliance>>);
 
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(reply) = bigip_transport_fixture::without_as3(request) {
+            return Ok(reply);
+        }
         let failure = self.0.lock().unwrap().failure;
         let Some(failure) = failure.filter(|_| request.method != "GET") else {
             return self.answer(request);
@@ -805,6 +808,9 @@ impl HttpExchange for ProtectedExchange {
     }
 
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(reply) = bigip_transport_fixture::without_as3(request) {
+            return Ok(reply);
+        }
         let mut appliance = self.appliance.lock().unwrap();
         let reply = |status, body: Json| {
             Ok(HttpReply {

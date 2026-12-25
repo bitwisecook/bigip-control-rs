@@ -2963,11 +2963,21 @@ bigip_net_bwc_priority_group_get_tm_partition_name(bigip_net_bwc_priority_group 
                                                    const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** priority-classes. */
-static inline bigip_got
-bigip_net_bwc_priority_group_get_priority_classes(bigip_net_bwc_priority_group object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "priority-classes", value, error);
+/** priority-classes. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_bwc_priority_group_get_priority_classes(
+    bigip_net_bwc_priority_group object, const char *name,
+    bigip_net_bwc_priority_group_priority_class *part, bigip_error **error) {
+    return bigip_model_part(object.object, "priority-classes",
+                            "net/bwc/priority-group/priority-classes", name, &part->object, error);
+}
+/** The next part of `priority-classes`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_net_bwc_priority_group_next_priority_classes(
+    bigip_net_bwc_priority_group object, size_t *cursor,
+    bigip_net_bwc_priority_group_priority_class *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "priority-classes",
+                                 "net/bwc/priority-group/priority-classes", cursor, &part->object,
+                                 error);
 }
 
 // net/bwc/priority-group/priority-classes
@@ -4016,10 +4026,22 @@ static inline bigip_got bigip_net_fdb_tunnel_get_tm_partition_name(bigip_net_fdb
                                                                    bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** records. */
+/** records. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_net_fdb_tunnel_get_records(bigip_net_fdb_tunnel object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "records", value, error);
+                                                         const char *name,
+                                                         bigip_net_fdb_tunnel_record *part,
+                                                         bigip_error **error) {
+    return bigip_model_part(object.object, "records", "net/fdb/tunnel/records", name, &part->object,
+                            error);
+}
+/** The next part of `records`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_fdb_tunnel_next_records(bigip_net_fdb_tunnel object,
+                                                          size_t *cursor,
+                                                          bigip_net_fdb_tunnel_record *part,
+                                                          bigip_error **error) {
+    return bigip_model_next_part(object.object, "records", "net/fdb/tunnel/records", cursor,
+                                 &part->object, error);
 }
 
 // net/fdb/tunnel/records
@@ -7944,11 +7966,22 @@ bigip_net_router_advertisement_get_vlan_name(bigip_net_router_advertisement obje
                                              const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "vlan", value, error);
 }
-/** prefixes. */
+/** prefixes. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_net_router_advertisement_get_prefixes(bigip_net_router_advertisement object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "prefixes", value, error);
+bigip_net_router_advertisement_get_prefixes(bigip_net_router_advertisement object, const char *name,
+                                            bigip_net_router_advertisement_prefix *part,
+                                            bigip_error **error) {
+    return bigip_model_part(object.object, "prefixes", "net/router-advertisement/prefixes", name,
+                            &part->object, error);
+}
+/** The next part of `prefixes`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_net_router_advertisement_next_prefixes(bigip_net_router_advertisement object, size_t *cursor,
+                                             bigip_net_router_advertisement_prefix *part,
+                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "prefixes", "net/router-advertisement/prefixes",
+                                 cursor, &part->object, error);
 }
 
 // net/router-advertisement/prefixes
@@ -12751,10 +12784,20 @@ static inline bigip_got bigip_net_vlan_get_tag(bigip_net_vlan object, bigip_numb
                                                bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "tag", value, error);
 }
-/** interfaces. */
-static inline bigip_got bigip_net_vlan_get_interfaces(bigip_net_vlan object, const char **value,
+/** interfaces. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_vlan_get_interfaces(bigip_net_vlan object, const char *name,
+                                                      bigip_net_vlan_interface *part,
                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "interfaces", value, error);
+    return bigip_model_part(object.object, "interfaces", "net/vlan/interfaces", name, &part->object,
+                            error);
+}
+/** The next part of `interfaces`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_vlan_next_interfaces(bigip_net_vlan object, size_t *cursor,
+                                                       bigip_net_vlan_interface *part,
+                                                       bigip_error **error) {
+    return bigip_model_next_part(object.object, "interfaces", "net/vlan/interfaces", cursor,
+                                 &part->object, error);
 }
 /** The word of `dag-adjustment`, also one that this version does not know. */
 static inline bigip_got bigip_net_vlan_get_dag_adjustment_text(bigip_net_vlan object,
@@ -13068,10 +13111,20 @@ static inline bigip_got bigip_net_wccp_get_description(bigip_net_wccp object, co
                                                        bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** services. */
-static inline bigip_got bigip_net_wccp_get_services(bigip_net_wccp object, const char **value,
+/** services. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_wccp_get_services(bigip_net_wccp object, const char *name,
+                                                    bigip_net_wccp_service *part,
                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "services", value, error);
+    return bigip_model_part(object.object, "services", "net/wccp/services", name, &part->object,
+                            error);
+}
+/** The next part of `services`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_wccp_next_services(bigip_net_wccp object, size_t *cursor,
+                                                     bigip_net_wccp_service *part,
+                                                     bigip_error **error) {
+    return bigip_model_next_part(object.object, "services", "net/wccp/services", cursor,
+                                 &part->object, error);
 }
 
 // net/wccp/services

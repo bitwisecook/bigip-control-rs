@@ -260,6 +260,7 @@ test("a declared workload commits through the journal in both entries", { skip }
           } } } } });
         }
         if (method === "GET" && target === "/mgmt/tm/sys/folder/~P") return reply(200, { fullPath: "/P" });
+        if (method === "GET" && target.startsWith("/mgmt/tm/sys/folder/~Common~appsvcs")) return reply(404, { code: 404 });
         if (method === "GET" && target === collection) {
           return reply(200, posts === 0 ? [] : [{ name: "shop", partition: "P" }]);
         }
@@ -295,10 +296,10 @@ test("a declared workload commits through the journal in both entries", { skip }
 });
 
 test("the inputs of an iApp give a warning", { skip }, async () => {
-  // A device with no iApp service, and a folder for it.
+  // A device with no iApp service and no AS3, and a folder for it.
   const exchange = {
     send: async ({ target }) => ({
-      status: target.includes("/application/service/") ? 404 : 200,
+      status: /application\/service\/|appsvcs/.test(target) ? 404 : 200,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fullPath: "/P" }),
     }),

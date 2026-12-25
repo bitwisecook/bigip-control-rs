@@ -1193,10 +1193,18 @@ static inline bigip_got bigip_pem_policy_get_transactional(bigip_pem_policy obje
                                                            bigip_error **error) {
     return bigip_model_flag(object.object, "transactional", value, error);
 }
-/** rules. */
-static inline bigip_got bigip_pem_policy_get_rules(bigip_pem_policy object, const char **value,
+/** rules. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_policy_get_rules(bigip_pem_policy object, const char *name,
+                                                   bigip_pem_policy_rule *part,
                                                    bigip_error **error) {
-    return bigip_model_text(object.object, "rules", value, error);
+    return bigip_model_part(object.object, "rules", "pem/policy/rules", name, &part->object, error);
+}
+/** The next part of `rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_policy_next_rules(bigip_pem_policy object, size_t *cursor,
+                                                    bigip_pem_policy_rule *part,
+                                                    bigip_error **error) {
+    return bigip_model_next_part(object.object, "rules", "pem/policy/rules", cursor, &part->object,
+                                 error);
 }
 
 // pem/policy/rules
@@ -1308,11 +1316,23 @@ bigip_pem_policy_rule_get_tcp_optimization_uplink(bigip_pem_policy_rule object, 
                                                   bigip_error **error) {
     return bigip_model_text(object.object, "tcp-optimization-uplink", value, error);
 }
-/** flow-info-filters. */
-static inline bigip_got bigip_pem_policy_rule_get_flow_info_filters(bigip_pem_policy_rule object,
-                                                                    const char **value,
-                                                                    bigip_error **error) {
-    return bigip_model_text(object.object, "flow-info-filters", value, error);
+/** flow-info-filters. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_pem_policy_rule_get_flow_info_filters(bigip_pem_policy_rule object, const char *name,
+                                            bigip_pem_policy_rule_flow_info_filter *part,
+                                            bigip_error **error) {
+    return bigip_model_part(object.object, "flow-info-filters",
+                            "pem/policy/rules/flow-info-filters", name, &part->object, error);
+}
+/** The next part of `flow-info-filters`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got
+bigip_pem_policy_rule_next_flow_info_filters(bigip_pem_policy_rule object, size_t *cursor,
+                                             bigip_pem_policy_rule_flow_info_filter *part,
+                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "flow-info-filters",
+                                 "pem/policy/rules/flow-info-filters", cursor, &part->object,
+                                 error);
 }
 
 // pem/policy/rules/flow-info-filters

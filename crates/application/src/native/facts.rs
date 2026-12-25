@@ -80,7 +80,10 @@ pub enum WordFacts {
 
 fn writable(known: &KindSchema) -> impl Iterator<Item = &Field> {
     let entries = known.fields.iter();
-    entries.filter(|field| !field.device && !matches!(field.form, Form::Parts(_)))
+    entries.filter(|field| {
+        let is_nested = matches!(field.form, Form::Parts(_)) || field.form.block().is_some();
+        !field.device && !is_nested
+    })
 }
 
 /// What a component of a kind can state, or `None` for a kind that a document

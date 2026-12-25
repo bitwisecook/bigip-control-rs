@@ -294,7 +294,7 @@ module BigIP
         def verification_status: () -> String?
 
         # actions.
-        def actions: () -> String?
+        def actions: () -> Hash[String, ::BigIP::Model::Sys::ApplicationTemplateAction]
 
         # state.
         def state: () -> String?
@@ -654,8 +654,8 @@ module BigIP
         def update_now: () -> bool?
         def update_now?: () -> bool
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # exclude-bundle.
         def exclude_bundle: () -> ::BigIP::Model::Links[::BigIP::Model::Sys::FileSslCert]
@@ -675,6 +675,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def trusted_ca_bundle: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def exclude_bundle: () -> Array[::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]]
         def include_bundle: () -> Array[::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]]
       end
@@ -738,7 +739,7 @@ module BigIP
         def subject_alternative_name: () -> String?
 
         # cert-validators.
-        def cert_validators: () -> String?
+        def cert_validators: () -> Hash[String, ::BigIP::Model::Sys::CryptoCertCertValidator]
 
         # fingerprint.
         def fingerprint: () -> String?
@@ -1603,6 +1604,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DiagsIhealthRequestLinks
+
         # error. Default: <tt>none</tt>.
         def error: () -> String?
 
@@ -1630,8 +1634,8 @@ module BigIP
         # qkview-size.
         def qkview_size: () -> Integer?
 
-        # qkview-user.
-        def qkview_user: () -> String?
+        # qkview-user. The device sets it.
+        def qkview_user: () -> (::BigIP::Model::Auth::User)?
 
         # status. Default: <tt>none</tt>.
         def status: () -> String?
@@ -1647,6 +1651,11 @@ module BigIP
 
         # type. Default: <tt>none</tt>.
         def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>sys/diags/ihealth-request</tt>.
+      class DiagsIhealthRequestLinks < ::BigIP::Model::ObjectLinks
+        def qkview_user: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # sys/diags/ihealth-result.
@@ -2052,11 +2061,11 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # email.
         def email: () -> String?
@@ -2082,8 +2091,8 @@ module BigIP
         # key-type. Default: <tt>rsa-private</tt>.
         def key_type: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2112,8 +2121,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # version.
         def version: () -> Integer?
@@ -2132,7 +2141,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/apache-ssl-cert</tt>.
       class FileApacheSslCertLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -2163,17 +2174,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2193,8 +2204,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -2207,7 +2218,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/browser-capabilities-db</tt>.
       class FileBrowserCapabilitiesDbLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -2230,17 +2243,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2260,14 +2273,16 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>sys/file/dashboard-viewset</tt>.
       class FileDashboardViewsetLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # sys/file/data-group.
@@ -2289,17 +2304,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2325,8 +2340,8 @@ module BigIP
         # type.
         def `type`: () -> (:integer | :ip | :string | String)?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -2345,7 +2360,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/data-group</tt>.
       class FileDataGroupLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -2368,17 +2385,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2398,8 +2415,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -2412,7 +2429,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/device-capabilities-db</tt>.
       class FileDeviceCapabilitiesDbLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -2435,17 +2454,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2465,8 +2484,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -2479,7 +2498,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/external-monitor</tt>.
       class FileExternalMonitorLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -2502,17 +2523,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2532,8 +2553,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -2546,7 +2567,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/ifile</tt>.
       class FileIfileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -2569,17 +2592,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2599,8 +2622,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -2613,7 +2636,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/lwtunneltbl</tt>.
       class FileLwtunneltblLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -2712,17 +2737,17 @@ module BigIP
         # Checksum of the file. The device sets it.
         def checksum: () -> String?
 
-        # Created. The device sets it.
-        def create_time: () -> String?
+        # Created. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
         # Created by. The device sets it.
-        def created_by: () -> String?
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # Last change. The device sets it.
-        def last_update_time: () -> String?
+        # Last change. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # Changed by. The device sets it.
-        def updated_by: () -> String?
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # Permissions of the file. Default: <tt>0</tt>. The device sets it.
         def mode: () -> Integer?
@@ -2747,6 +2772,8 @@ module BigIP
       class FileSslCertLinks < ::BigIP::Model::ObjectLinks
         def issuer_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def cert_validators: () -> Array[::BigIP::Model::Link[::BigIP::Model::Sys::CryptoCertValidatorOcsp]]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
@@ -2882,17 +2909,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -2912,8 +2939,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -2926,7 +2953,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/ssl-crl</tt>.
       class FileSslCrlLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -2955,11 +2984,11 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # email.
         def email: () -> String?
@@ -2976,8 +3005,8 @@ module BigIP
         # key-type. Default: <tt>rsa-private</tt>.
         def key_type: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -3003,8 +3032,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # version.
         def version: () -> Integer?
@@ -3013,7 +3042,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/ssl-csr</tt>.
       class FileSslCsrLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # sys/file/ssl-key.
@@ -3050,17 +3081,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -3083,14 +3114,16 @@ module BigIP
         # source-path.
         def source_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>sys/file/ssl-key</tt>.
       class FileSslKeyLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # sys/file/ssl-key/acme-provider.
@@ -3147,11 +3180,11 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # email.
         def email: () -> String?
@@ -3177,8 +3210,8 @@ module BigIP
         # key-type. Default: <tt>rsa-private</tt>.
         def key_type: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -3207,8 +3240,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # version.
         def version: () -> Integer?
@@ -3220,7 +3253,9 @@ module BigIP
       # The state of each link of a <tt>sys/file/system-ssl-cert</tt>.
       class FileSystemSslCertLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # sys/file/system-ssl-cert/bundle-certificates.
@@ -3250,11 +3285,11 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # curve-name. Default: <tt>none</tt>.
         def curve_name: () -> String?
@@ -3268,8 +3303,8 @@ module BigIP
         # key-type. Default: <tt>rsa-private</tt>.
         def key_type: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -3295,14 +3330,16 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>sys/file/system-ssl-key</tt>.
       class FileSystemSslKeyLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # sys/fix-connection.
@@ -3828,7 +3865,7 @@ module BigIP
         def status: () -> (:active | :inactive | :suspend | String)?
 
         # subscriptions.
-        def subscriptions: () -> String?
+        def subscriptions: () -> Hash[String, ::BigIP::Model::Sys::IcallHandlerPerpetualSubscription]
       end
 
       # The state of each link of a <tt>sys/icall/handler/perpetual</tt>.
@@ -3871,7 +3908,7 @@ module BigIP
         def status: () -> (:active | :inactive | String)?
 
         # subscriptions.
-        def subscriptions: () -> String?
+        def subscriptions: () -> Hash[String, ::BigIP::Model::Sys::IcallHandlerTriggeredSubscription]
       end
 
       # The state of each link of a <tt>sys/icall/handler/triggered</tt>.
@@ -4850,7 +4887,7 @@ module BigIP
         def timezone: () -> String?
 
         # restrict.
-        def restrict: () -> String?
+        def restrict: () -> Hash[String, ::BigIP::Model::Sys::NtpRestrict]
       end
 
       # sys/ntp/restrict.
@@ -5528,13 +5565,13 @@ module BigIP
         def trap_source: () -> ::BigIP::Address?
 
         # communities.
-        def communities: () -> String?
+        def communities: () -> Hash[String, ::BigIP::Model::Sys::SnmpCommunities]
 
         # traps.
-        def traps: () -> String?
+        def traps: () -> Hash[String, ::BigIP::Model::Sys::SnmpTraps]
 
         # users.
-        def users: () -> String?
+        def users: () -> Hash[String, ::BigIP::Model::Sys::SnmpUsers]
 
         # snmpv2.
         def snmpv2: () -> bool?

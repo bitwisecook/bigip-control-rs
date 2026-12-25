@@ -536,7 +536,7 @@ module BigIP
         def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> (:application | :virtual | :request_type | :severity | :rating | :attack_type | :ip_address_intelligence | :ip | :violation | :country | :method | :protocol | :session_id | :url | :virus | :username | :policy_response_code | String)?
+        def view_by: () -> (:application | :virtual | :request_type | :severity | :rating | :attack_type | :ip_address_intelligence | :ip | :violation | :country | :method | :protocol | :session_id | :url | :virus | :username | :policy | :response_code | String)?
       end
 
       # The state of each link of a <tt>analytics/application-security/report</tt>.

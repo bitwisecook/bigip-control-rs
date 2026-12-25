@@ -381,8 +381,8 @@ public final class DnsCacheResolver extends TypedObject implements Named<DnsCach
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> qnameMinimisation() {
-        return readText("qname-minimisation");
+    public Optional<Boolean> qnameMinimisation() {
+        return readFlag("qname-minimisation");
     }
 
     /** The words of <code>rrset-rotate</code>. */

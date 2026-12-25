@@ -333,11 +333,9 @@ impl<'v> BwcPriorityGroup<'v> {
     }
 
     /// priority-classes.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn priority_classes(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("priority-classes")
+    #[must_use]
+    pub fn priority_classes(&self) -> BTreeMap<&'v str, BwcPriorityGroupPriorityClass<'v>> {
+        self.0.parts()
     }
 }
 
@@ -1364,11 +1362,9 @@ impl<'v> FdbTunnel<'v> {
     }
 
     /// records.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn records(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("records")
+    #[must_use]
+    pub fn records(&self) -> BTreeMap<&'v str, FdbTunnelRecord<'v>> {
+        self.0.parts()
     }
 }
 
@@ -5689,11 +5685,9 @@ impl<'v> RouterAdvertisement<'v> {
     }
 
     /// prefixes.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn prefixes(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("prefixes")
+    #[must_use]
+    pub fn prefixes(&self) -> BTreeMap<&'v str, RouterAdvertisementPrefix<'v>> {
+        self.0.parts()
     }
 }
 
@@ -10932,11 +10926,9 @@ impl<'v> Vlan<'v> {
     }
 
     /// interfaces.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn interfaces(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("interfaces")
+    #[must_use]
+    pub fn interfaces(&self) -> BTreeMap<&'v str, VlanInterface<'v>> {
+        self.0.parts()
     }
 
     /// dag-adjustment. Default: `xor-5mid-xor-5low`.
@@ -11310,11 +11302,9 @@ impl<'v> Wccp<'v> {
     }
 
     /// services.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn services(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("services")
+    #[must_use]
+    pub fn services(&self) -> BTreeMap<&'v str, WccpService<'v>> {
+        self.0.parts()
     }
 }
 

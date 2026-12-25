@@ -276,7 +276,7 @@ export class ApplicationTemplate extends $kinds.KindObject<
   /** verification-status. Default: `none`. The device sets it. */
   get verificationStatus(): string | null;
   /** actions. */
-  get actions(): string | null;
+  get actions(): $kinds.Parts<ApplicationTemplateAction>;
   /** state. */
   get state(): string | null;
 }
@@ -291,6 +291,8 @@ export class ApplicationTemplateAction extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/application/template/actions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ApplicationTemplate;
   /** html-help. */
   get htmlHelp(): string | null;
   /** implementation. */
@@ -621,8 +623,10 @@ export class CryptoCaBundleManager extends $kinds.KindObject<
   get updateInterval(): number | null;
   /** update-now. Default: `no`. */
   get updateNow(): boolean | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** exclude-bundle. */
   get excludeBundle(): $kinds.Links<FileSslCert>;
   /** include-bundle. */
@@ -686,7 +690,7 @@ export class CryptoCert extends $kinds.KindObject<
   /** subject-alternative-name. */
   get subjectAlternativeName(): string | null;
   /** cert-validators. */
-  get certValidators(): string | null;
+  get certValidators(): $kinds.Parts<CryptoCertCertValidator>;
   /** fingerprint. */
   get fingerprint(): string | null;
 }
@@ -851,6 +855,8 @@ export class CryptoCertCertValidator extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/crypto/cert/cert-validators";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): CryptoCert;
 }
 
 /**
@@ -1625,8 +1631,10 @@ export class DiagsIhealthRequest extends $kinds.KindObject<
   get qkviewFilename(): string | null;
   /** qkview-size. */
   get qkviewSize(): number | null;
-  /** qkview-user. */
-  get qkviewUser(): string | null;
+  /** qkview-user. The device sets it. */
+  get qkviewUser(): $auth.User | null;
+  /** The full path that `qkviewUser` gives, also if the load did not read the object. */
+  get qkviewUserName(): string | null;
   /** status. Default: `none`. */
   get status(): string | null;
   /** tcpdump-date. */
@@ -2005,10 +2013,12 @@ export class FileApacheSslCert extends $kinds.KindObject<
   get certificateKeySize(): number | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** email. */
   get email(): string | null;
   /** not-after. */
@@ -2025,8 +2035,8 @@ export class FileApacheSslCert extends $kinds.KindObject<
   get issuer(): string | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2047,8 +2057,10 @@ export class FileApacheSslCert extends $kinds.KindObject<
   get subjectAlternativeName(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** version. */
   get version(): number | null;
   /** bundle-certificates. The device sets it. */
@@ -2091,14 +2103,16 @@ export class FileBrowserCapabilitiesDb extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2113,8 +2127,10 @@ export class FileBrowserCapabilitiesDb extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -2141,14 +2157,16 @@ export class FileDashboardViewset extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2163,8 +2181,10 @@ export class FileDashboardViewset extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -2185,14 +2205,16 @@ export class FileDataGroup extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2211,8 +2233,10 @@ export class FileDataGroup extends $kinds.KindObject<
   get systemPath(): string | null;
   /** type. */
   get type(): $kinds.Word<"integer" | "ip" | "string"> | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -2243,14 +2267,16 @@ export class FileDeviceCapabilitiesDb extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2265,8 +2291,10 @@ export class FileDeviceCapabilitiesDb extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -2293,14 +2321,16 @@ export class FileExternalMonitor extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2315,8 +2345,10 @@ export class FileExternalMonitor extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -2343,14 +2375,16 @@ export class FileIfile extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2365,8 +2399,10 @@ export class FileIfile extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -2393,14 +2429,16 @@ export class FileLwtunneltbl extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2415,8 +2453,10 @@ export class FileLwtunneltbl extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -2497,14 +2537,18 @@ export class FileSslCert extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** Checksum of the file. The device sets it. */
   get checksum(): string | null;
-  /** Created. The device sets it. */
-  get createTime(): string | null;
+  /** Created. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
   /** Created by. The device sets it. */
-  get createdBy(): string | null;
-  /** Last change. The device sets it. */
-  get lastUpdateTime(): string | null;
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
+  /** Last change. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** Changed by. The device sets it. */
-  get updatedBy(): string | null;
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** Permissions of the file. Default: `0`. The device sets it. */
   get mode(): number | null;
   /** Revision of the file. Default: `0`. The device sets it. */
@@ -2644,14 +2688,16 @@ export class FileSslCrl extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2666,8 +2712,10 @@ export class FileSslCrl extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -2702,10 +2750,12 @@ export class FileSslCsr extends $kinds.KindObject<
   get challengePassword(): never;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** email. */
   get email(): string | null;
   /** is-dynamic. Default: `false`. */
@@ -2716,8 +2766,8 @@ export class FileSslCsr extends $kinds.KindObject<
   get keySize(): number | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2736,8 +2786,10 @@ export class FileSslCsr extends $kinds.KindObject<
   get subjectAlternativeName(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** version. */
   get version(): number | null;
 }
@@ -2770,14 +2822,16 @@ export class FileSslKey extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2798,8 +2852,10 @@ export class FileSslKey extends $kinds.KindObject<
   get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -2869,10 +2925,12 @@ export class FileSystemSslCert extends $kinds.KindObject<
   get certificateKeySize(): number | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** email. */
   get email(): string | null;
   /** not-after. */
@@ -2889,8 +2947,8 @@ export class FileSystemSslCert extends $kinds.KindObject<
   get issuer(): string | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2911,8 +2969,10 @@ export class FileSystemSslCert extends $kinds.KindObject<
   get subjectAlternativeName(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** version. */
   get version(): number | null;
   /** bundle-certificates. The device sets it. */
@@ -2949,10 +3009,12 @@ export class FileSystemSslKey extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** curve-name. Default: `none`. */
   get curveName(): string | null;
   /** is-dynamic. Default: `false`. */
@@ -2961,8 +3023,8 @@ export class FileSystemSslKey extends $kinds.KindObject<
   get keySize(): number | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -2985,8 +3047,10 @@ export class FileSystemSslKey extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -3474,7 +3538,7 @@ export class IcallHandlerPerpetual extends $kinds.KindObject<
   /** status. Default: `active`. */
   get status(): $kinds.Word<"active" | "inactive" | "suspend"> | null;
   /** subscriptions. */
-  get subscriptions(): string | null;
+  get subscriptions(): $kinds.Parts<IcallHandlerPerpetualSubscription>;
 }
 
 /**
@@ -3487,6 +3551,8 @@ export class IcallHandlerPerpetualSubscription extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/icall/handler/perpetual/subscriptions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): IcallHandlerPerpetual;
   /** event-name. */
   get eventName(): string | null;
 }
@@ -3514,7 +3580,7 @@ export class IcallHandlerTriggered extends $kinds.KindObject<
   /** status. Default: `active`. */
   get status(): $kinds.Word<"active" | "inactive"> | null;
   /** subscriptions. */
-  get subscriptions(): string | null;
+  get subscriptions(): $kinds.Parts<IcallHandlerTriggeredSubscription>;
 }
 
 /**
@@ -3527,6 +3593,8 @@ export class IcallHandlerTriggeredSubscription extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/icall/handler/triggered/subscriptions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): IcallHandlerTriggered;
   /** event-name. */
   get eventName(): string | null;
 }
@@ -4164,7 +4232,7 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "f5-api-com"
       | "fflag"
       | "fips"
-      | "firewall-FQDN"
+      | "firewall-fqdn"
       | "firewall-nat"
       | "fix"
       | "flowspecd"
@@ -4735,7 +4803,7 @@ export class Ntp extends $kinds.KindObject<
   /** timezone. */
   get timezone(): string | null;
   /** restrict. */
-  get restrict(): string | null;
+  get restrict(): $kinds.Parts<NtpRestrict>;
 }
 
 /**
@@ -4748,6 +4816,8 @@ export class NtpRestrict extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/ntp/restrict";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Ntp;
   /** address. */
   get address(): string | null;
   /** default-entry. */
@@ -5401,11 +5471,11 @@ export class Snmp extends $kinds.KindObject<
   /** trap-source. */
   get trapSource(): string | null;
   /** communities. */
-  get communities(): string | null;
+  get communities(): $kinds.Parts<SnmpCommunities>;
   /** traps. */
-  get traps(): string | null;
+  get traps(): $kinds.Parts<SnmpTraps>;
   /** users. */
-  get users(): string | null;
+  get users(): $kinds.Parts<SnmpUsers>;
   /** snmpv2. */
   get snmpv2(): boolean | null;
 }
@@ -5420,6 +5490,8 @@ export class SnmpCommunities extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/snmp/communities";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Snmp;
   /** access. */
   get accessValue(): $kinds.Word<"ro" | "rw"> | null;
   /**
@@ -5448,6 +5520,8 @@ export class SnmpTraps extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/snmp/traps";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Snmp;
   /**
    * auth-password.
    *
@@ -5512,6 +5586,8 @@ export class SnmpUsers extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/snmp/users";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Snmp;
   /** access. */
   get accessValue(): $kinds.Word<"ro" | "rw"> | null;
   /**

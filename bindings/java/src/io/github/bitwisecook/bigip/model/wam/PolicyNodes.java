@@ -16,6 +16,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -45,23 +46,23 @@ public final class PolicyNodes extends TypedObject implements Named<PolicyNodes>
     /**
      * invalidations.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> invalidations() {
-        return readText("invalidations");
+    public Map<String, PolicyNodesInvalidations> invalidations() {
+        return readParts("invalidations", PolicyNodesInvalidations.class);
     }
 
     /**
      * matching.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> matching() {
-        return readText("matching");
+    public Map<String, PolicyNodesMatching> matching() {
+        return readParts("matching", PolicyNodesMatching.class);
     }
 
     /**
@@ -89,23 +90,23 @@ public final class PolicyNodes extends TypedObject implements Named<PolicyNodes>
     /**
      * substitutions.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> substitutions() {
-        return readText("substitutions");
+    public Map<String, PolicyNodesSubstitutions> substitutions() {
+        return readParts("substitutions", PolicyNodesSubstitutions.class);
     }
 
     /**
      * variation.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> variation() {
-        return readText("variation");
+    public Map<String, PolicyNodesVariation> variation() {
+        return readParts("variation", PolicyNodesVariation.class);
     }
 
     /**

@@ -480,8 +480,10 @@ func (o WamPolicy) PublishedOn() (string, error) { return text(o.node, "publishe
 // State returns state. state.
 func (o WamPolicy) State() (string, error) { return text(o.node, "state") }
 
-// Nodes returns nodes. nodes.
-func (o WamPolicy) Nodes() (string, error) { return text(o.node, "nodes") }
+// Nodes returns the parts nodes. nodes.
+func (o WamPolicy) Nodes() (Parts[WamPolicyNodes], error) {
+	return partsOf[WamPolicyNodes](o.node, "nodes")
+}
 
 // WamPolicyNodesArgDirection is a word of the method ArgDirection of [WamPolicyNodes]. A device of a later version
 // can give another word.
@@ -1213,11 +1215,15 @@ func (WamPolicyNodes) Kind() string { return KindWamPolicyNodes }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o WamPolicyNodes) Ref() Ref[WamPolicyNodes] { return Ref[WamPolicyNodes]{o.NativeKey()} }
 
-// Invalidations returns invalidations. invalidations.
-func (o WamPolicyNodes) Invalidations() (string, error) { return text(o.node, "invalidations") }
+// Invalidations returns the parts invalidations. invalidations.
+func (o WamPolicyNodes) Invalidations() (Parts[WamPolicyNodesInvalidations], error) {
+	return partsOf[WamPolicyNodesInvalidations](o.node, "invalidations")
+}
 
-// Matching returns matching. matching.
-func (o WamPolicyNodes) Matching() (string, error) { return text(o.node, "matching") }
+// Matching returns the parts matching. matching.
+func (o WamPolicyNodes) Matching() (Parts[WamPolicyNodesMatching], error) {
+	return partsOf[WamPolicyNodesMatching](o.node, "matching")
+}
 
 // Proxy returns proxy. proxy.
 func (o WamPolicyNodes) Proxy() (string, error) { return text(o.node, "proxy") }
@@ -1225,11 +1231,15 @@ func (o WamPolicyNodes) Proxy() (string, error) { return text(o.node, "proxy") }
 // ProxyOverride returns proxy-override. proxy-override.
 func (o WamPolicyNodes) ProxyOverride() (string, error) { return text(o.node, "proxy-override") }
 
-// Substitutions returns substitutions. substitutions.
-func (o WamPolicyNodes) Substitutions() (string, error) { return text(o.node, "substitutions") }
+// Substitutions returns the parts substitutions. substitutions.
+func (o WamPolicyNodes) Substitutions() (Parts[WamPolicyNodesSubstitutions], error) {
+	return partsOf[WamPolicyNodesSubstitutions](o.node, "substitutions")
+}
 
-// Variation returns variation. variation.
-func (o WamPolicyNodes) Variation() (string, error) { return text(o.node, "variation") }
+// Variation returns the parts variation. variation.
+func (o WamPolicyNodes) Variation() (Parts[WamPolicyNodesVariation], error) {
+	return partsOf[WamPolicyNodesVariation](o.node, "variation")
+}
 
 // AlwaysProxy returns always-proxy. always-proxy.
 func (o WamPolicyNodes) AlwaysProxy() (bool, error) { return flag(o.node, "always-proxy") }
@@ -1692,9 +1702,9 @@ func (o WamPolicyNodesInvalidations) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// CacheContent returns cache-content. cache-content.
-func (o WamPolicyNodesInvalidations) CacheContent() (string, error) {
-	return text(o.node, "cache-content")
+// CacheContent returns the parts cache-content. cache-content.
+func (o WamPolicyNodesInvalidations) CacheContent() (Parts[WamPolicyNodesInvalidationsCacheContent], error) {
+	return partsOf[WamPolicyNodesInvalidationsCacheContent](o.node, "cache-content")
 }
 
 // Request returns request. request.

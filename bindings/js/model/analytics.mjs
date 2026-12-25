@@ -258,7 +258,7 @@ export const {
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
     ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
-    ["viewBy", "view-by", "text", { words: ["application", "virtual", "request-type", "severity", "rating", "attack-type", "ip-address-intelligence", "ip", "violation", "country", "method", "protocol", "session-id", "url", "virus", "username", "policy response-code"] }],
+    ["viewBy", "view-by", "text", { words: ["application", "virtual", "request-type", "severity", "rating", "attack-type", "ip-address-intelligence", "ip", "violation", "country", "method", "protocol", "session-id", "url", "virus", "username", "policy", "response-code"] }],
   ]],
   ["ApplicationSecurityScheduledReport", "analytics/application-security/scheduled-report", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

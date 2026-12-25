@@ -1505,11 +1505,21 @@ static inline bigip_got bigip_auth_remote_role_get_description(bigip_auth_remote
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** role-info. */
+/** role-info. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_auth_remote_role_get_role_info(bigip_auth_remote_role object,
-                                                             const char **value,
+                                                             const char *name,
+                                                             bigip_auth_remote_role_role_info *part,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "role-info", value, error);
+    return bigip_model_part(object.object, "role-info", "auth/remote-role/role-info", name,
+                            &part->object, error);
+}
+/** The next part of `role-info`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_auth_remote_role_next_role_info(bigip_auth_remote_role object, size_t *cursor,
+                                      bigip_auth_remote_role_role_info *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "role-info", "auth/remote-role/role-info", cursor,
+                                 &part->object, error);
 }
 
 // auth/remote-role/role-info

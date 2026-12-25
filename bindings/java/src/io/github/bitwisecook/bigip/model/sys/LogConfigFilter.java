@@ -302,8 +302,8 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
         FFLAG("fflag"),
         /** <code>fips</code>. */
         FIPS("fips"),
-        /** <code>firewall-FQDN</code>. */
-        FIREWALL_FQDN("firewall-FQDN"),
+        /** <code>firewall-fqdn</code>. */
+        FIREWALL_FQDN("firewall-fqdn"),
         /** <code>firewall-nat</code>. */
         FIREWALL_NAT("firewall-nat"),
         /** <code>fix</code>. */

@@ -966,6 +966,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/aaa/oam#accessgates"
+facts = { to = ["apm/aaa/oam/accessgates"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/aaa/oam#action"
 facts = { keywords = ["config-accessgate", "noop"], closed = true }
 
@@ -1928,6 +1934,12 @@ part = "model"
 record = "field"
 id = "apm/aaa/saml-idp-connector#want-detached-signature"
 facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/securid#config-files"
+facts = { to = ["apm/aaa/securid/config-files"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -5748,6 +5760,12 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/policy/agent/endpoint-check-software#items"
+facts = { to = ["apm/policy/agent/endpoint-check-software/items"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/policy/agent/endpoint-check-software#type"
 facts = { keywords = ["antivirus", "firewall", "patch-management", "antispyware", "peer-to-peer", "hard-disk-encryption", "health-agent"], closed = true }
 
@@ -7290,6 +7308,12 @@ facts = { name = "source" }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/policy/customization-group#templates"
+facts = { to = ["apm/policy/customization-group/templates"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/policy/customization-group#type"
 facts = { keywords = ["logon", "aaa-f5-mfa-device-registration", "aaa-f5-mfa-user-verification", "decision-box", "message-box", "oauth-authz", "oauth-authz-client-app", "oauth-authz-scope", "okta-mfa", "resource-app-tunnel", "resource-network-access", "resource-portal-access", "resource-remote-desktop", "resource-saml", "resource-webssh", "resource-webtop-link", "resource-webtop-section", "secure-access-client", "webtop"] }
 
@@ -7572,6 +7596,12 @@ facts = { to = ["apm/profile/access"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/profile/access#domain-groups"
+facts = { to = ["apm/profile/access/domain-groups"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/profile/access#domain-mode"
 facts = { keywords = ["single-domain", "multi-domain"], closed = true }
 
@@ -7832,6 +7862,12 @@ part = "model"
 record = "field"
 id = "apm/profile/connectivity#citrix-client-bundle"
 facts = { to = ["apm/resource/remote-desktop/citrix-client-bundle"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/connectivity#client-policy"
+facts = { to = ["apm/profile/connectivity/client-policy"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -9690,6 +9726,12 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/resource/app-tunnel#apps"
+facts = { to = ["apm/resource/app-tunnel/apps"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/resource/app-tunnel#location-specific"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -9924,8 +9966,14 @@ facts = { keywords = ["best-effort", "controlled-load", "guaranteed"], closed = 
 [[record]]
 part = "model"
 record = "field"
+id = "apm/resource/client-traffic-classifier#entries"
+facts = { to = ["apm/resource/client-traffic-classifier/entries"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/resource/client-traffic-classifier#location-specific"
-facts = { closed = true, keywords = ["true", "false"] }
+facts = { keywords = ["true", "false"], closed = true }
 
 [[record]]
 part = "model"
@@ -10446,6 +10494,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/resource/network-access#optimized-app"
+facts = { to = ["apm/resource/network-access/optimized-app"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/resource/network-access#preserve-source-port-strict"
 facts = { keywords = ["none", "all"] }
 
@@ -10658,6 +10712,12 @@ part = "model"
 record = "field"
 id = "apm/resource/portal-access#html-patching"
 facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/portal-access#items"
+facts = { to = ["apm/resource/portal-access/items"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -11318,6 +11378,12 @@ part = "model"
 record = "field"
 id = "apm/resource/remote-desktop/vmware-view#username-source"
 facts = { keywords = ["session.logon.last.username", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/sandbox#files"
+facts = { to = ["apm/resource/sandbox/files"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -12116,6 +12182,12 @@ part = "model"
 record = "field"
 id = "apm/sso/form-basedv2#apm-log-config"
 facts = { to = ["apm/log-setting"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/sso/form-basedv2#forms"
+facts = { to = ["apm/sso/form-basedv2/forms"], form = "parts" }
 
 [[record]]
 part = "model"

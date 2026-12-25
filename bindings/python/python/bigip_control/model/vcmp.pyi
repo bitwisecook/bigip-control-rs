@@ -65,6 +65,9 @@ class GuestLinks(ObjectLinks):
     def traffic_profile(self) -> Link[TrafficProfile]:
         """traffic-profile."""
     @property
+    def virtual_disk(self) -> Link[VirtualDisk]:
+        """virtual-disk."""
+    @property
     def vlans(self) -> tuple[Link[_net.Vlan], ...]:
         """vlans."""
 
@@ -132,7 +135,7 @@ class Guest(Object):
     def traffic_profile(self) -> TrafficProfile | None:
         """traffic-profile."""
     @property
-    def virtual_disk(self) -> str | None:
+    def virtual_disk(self) -> VirtualDisk | None:
         """virtual-disk."""
     @property
     def vlans(self) -> Links[_net.Vlan]:

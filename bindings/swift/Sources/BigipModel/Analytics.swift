@@ -1659,8 +1659,10 @@ extension Analytics {
             case virus
             /// `username`
             case username
-            /// `policy response-code`
-            case policyResponseCode
+            /// `policy`
+            case policy
+            /// `response-code`
+            case responseCode
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -1682,7 +1684,8 @@ extension Analytics {
                 case "url": self = .url
                 case "virus": self = .virus
                 case "username": self = .username
-                case "policy response-code": self = .policyResponseCode
+                case "policy": self = .policy
+                case "response-code": self = .responseCode
                 default: self = .unrecognised(text)
                 }
             }
@@ -1705,7 +1708,8 @@ extension Analytics {
                 case .url: "url"
                 case .virus: "virus"
                 case .username: "username"
-                case .policyResponseCode: "policy response-code"
+                case .policy: "policy"
+                case .responseCode: "response-code"
                 case .unrecognised(let text): text
                 }
             }

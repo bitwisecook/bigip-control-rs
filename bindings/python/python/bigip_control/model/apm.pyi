@@ -721,8 +721,14 @@ class AaaKerberosKeytabFileLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[_sys.FileSslCert]:
         """ca-file."""
@@ -746,14 +752,14 @@ class AaaKerberosKeytabFile(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def local_path(self) -> str | None:
         """local-path."""
@@ -776,8 +782,8 @@ class AaaKerberosKeytabFile(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> _sys.FileSslCert | None:
         """ca-file."""
@@ -975,7 +981,7 @@ class AaaOam(Object):
     def transport_security_mode(self) -> AaaOamTransportSecurityMode | None:
         """transport-security-mode. Default: ``open``."""
     @property
-    def accessgates(self) -> str | None:
+    def accessgates(self) -> Mapping[str, AaaOamAccessgate]:
         """accessgates."""
 
 class AaaOamAccessgate(Object):
@@ -1414,8 +1420,14 @@ class AaaPingAccessPropertiesFileLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class AaaPingAccessPropertiesFile(Object):
     """apm/aaa/ping-access-properties-file.
@@ -1436,14 +1448,14 @@ class AaaPingAccessPropertiesFile(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def local_path(self) -> str | None:
         """local-path."""
@@ -1466,8 +1478,8 @@ class AaaPingAccessPropertiesFile(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class AaaRadiusMode(Word):
     """The words of ``AaaRadius.mode``."""
@@ -2008,7 +2020,7 @@ class AaaSecurid(Object):
     def source_ip(self) -> addresses.Address | None:
         """source-ip."""
     @property
-    def config_files(self) -> str | None:
+    def config_files(self) -> Mapping[str, AaaSecuridConfigFile]:
         """config-files."""
 
 class AaaSecuridConfigFile(Object):
@@ -2786,11 +2798,17 @@ class EpsecEpsecPackageLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def device_group(self) -> Link[_cm.DeviceGroup]:
         """device-group."""
     @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class EpsecEpsecPackage(Object):
     """apm/epsec/epsec-package.
@@ -2811,17 +2829,17 @@ class EpsecEpsecPackage(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def local_path(self) -> str | None:
         """local-path."""
@@ -2844,8 +2862,8 @@ class EpsecEpsecPackage(Object):
     def system_package(self) -> str | None:
         """system-package. Default: ``false``."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def version(self) -> str | None:
         """version."""
@@ -5602,7 +5620,7 @@ class PolicyAgentEndpointCheckSoftware(Object):
     def type(self) -> PolicyAgentEndpointCheckSoftwareType | None:
         """type. Default: ``antivirus``."""
     @property
-    def items(self) -> str | None:
+    def items(self) -> Mapping[str, PolicyAgentEndpointCheckSoftwareItem]:
         """items."""
 
 class PolicyAgentEndpointCheckSoftwareItem(Object):
@@ -7523,8 +7541,14 @@ class PolicyCustomizationGroupLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def source(self) -> Link[PolicyCustomizationSource]:
         """source."""
@@ -7548,14 +7572,14 @@ class PolicyCustomizationGroup(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def local_path(self) -> str | None:
         """local-path."""
@@ -7575,10 +7599,10 @@ class PolicyCustomizationGroup(Object):
     def type(self) -> PolicyCustomizationGroupType | None:
         """type. Default: ``logon``."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
-    def templates(self) -> str | None:
+    def templates(self) -> Mapping[str, PolicyCustomizationGroupTemplate]:
         """templates."""
     @property
     def source(self) -> PolicyCustomizationSource | None:
@@ -7687,8 +7711,14 @@ class PolicyImageFileLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class PolicyImageFile(Object):
     """apm/policy/image-file.
@@ -7709,17 +7739,17 @@ class PolicyImageFile(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def extension(self) -> str | None:
         """extension."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def local_path(self) -> str | None:
         """local-path."""
@@ -7742,8 +7772,8 @@ class PolicyImageFile(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class PolicyPolicyItemItemType(Word):
     """The words of ``PolicyPolicyItem.item_type``."""
@@ -7925,8 +7955,14 @@ class PolicyPsyncDataFileLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class PolicyPsyncDataFile(Object):
     """apm/policy/psync-data-file.
@@ -7947,14 +7983,14 @@ class PolicyPsyncDataFile(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def local_path(self) -> str | None:
         """local-path."""
@@ -7971,8 +8007,8 @@ class PolicyPsyncDataFile(Object):
     def size(self) -> int | None:
         """size."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class PolicyPsyncDynamicResourceLinks(ObjectLinks):
     """The state of each link of a ``apm/policy/psync-dynamic-resource``."""
@@ -8346,7 +8382,7 @@ class ProfileAccess(Object):
     def user_identity_method(self) -> ProfileAccessUserIdentityMethod | None:
         """user-identity-method. Default: ``http``."""
     @property
-    def domain_groups(self) -> str | None:
+    def domain_groups(self) -> Mapping[str, ProfileAccessDomainGroup]:
         """domain-groups."""
     @property
     def log_settings(self) -> Links[LogSetting]:
@@ -8615,12 +8651,6 @@ class ProfileAccessEdit(Edit):
     ) -> None: ...
     def clear_user_identity_method(self) -> None: ...
     @property
-    def domain_groups(self) -> str | None:
-        """domain-groups."""
-    @domain_groups.setter
-    def domain_groups(self, value: str) -> None: ...
-    def clear_domain_groups(self) -> None: ...
-    @property
     def log_settings(self) -> list[str] | None:
         """log-settings."""
     @log_settings.setter
@@ -8778,7 +8808,7 @@ class ProfileConnectivity(Object):
     def tunnel_name(self) -> _net.TunnelsTunnel | None:
         """tunnel-name."""
     @property
-    def client_policy(self) -> str | None:
+    def client_policy(self) -> Mapping[str, ProfileConnectivityClientPolicy]:
         """client-policy."""
     @property
     def allow_tls_fallback(self) -> bool | None:
@@ -9736,7 +9766,7 @@ class ResourceAppTunnel(Object):
     def type(self) -> ResourceAppTunnelType | None:
         """type. Default: ``app-tunnel``."""
     @property
-    def apps(self) -> str | None:
+    def apps(self) -> Mapping[str, ResourceAppTunnelApp]:
         """apps."""
 
 class ResourceAppTunnelAppLog(Word):
@@ -9935,7 +9965,7 @@ class ResourceClientTrafficClassifier(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def entries(self) -> str | None:
+    def entries(self) -> Mapping[str, ResourceClientTrafficClassifierEntry]:
         """entries."""
 
 class ResourceClientTrafficClassifierEntryInterface(Word):
@@ -10335,7 +10365,7 @@ class ResourceNetworkAccess(Object):
     def wins_secondary(self) -> addresses.Address | None:
         """wins-secondary."""
     @property
-    def optimized_app(self) -> str | None:
+    def optimized_app(self) -> Mapping[str, ResourceNetworkAccessOptimizedApp]:
         """optimized-app."""
     @property
     def address_space_exclude(
@@ -10495,7 +10525,7 @@ class ResourcePortalAccess(Object):
     def scheme_patching(self) -> bool | None:
         """scheme-patching. Default: ``false``."""
     @property
-    def items(self) -> str | None:
+    def items(self) -> Mapping[str, ResourcePortalAccessItem]:
         """items."""
     @property
     def ephemeral_auth(self) -> bool | None:
@@ -11169,7 +11199,7 @@ class ResourceSandbox(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def files(self) -> str | None:
+    def files(self) -> Mapping[str, ResourceSandboxFile]:
         """files."""
 
 class ResourceSandboxFileFileType(Word):
@@ -11902,7 +11932,7 @@ class SsoFormBasedv2(Object):
     def passthrough_mode(self) -> bool | None:
         """passthrough-mode. Default: ``false``."""
     @property
-    def forms(self) -> str | None:
+    def forms(self) -> Mapping[str, SsoFormBasedv2Form]:
         """forms."""
 
 class SsoFormBasedv2FormIdType(Word):

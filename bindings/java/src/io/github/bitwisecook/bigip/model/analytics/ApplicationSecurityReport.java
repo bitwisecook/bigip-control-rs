@@ -287,8 +287,10 @@ public final class ApplicationSecurityReport extends TypedObject
         VIRUS("virus"),
         /** <code>username</code>. */
         USERNAME("username"),
-        /** <code>policy response-code</code>. */
-        POLICY_RESPONSE_CODE("policy response-code"),
+        /** <code>policy</code>. */
+        POLICY("policy"),
+        /** <code>response-code</code>. */
+        RESPONSE_CODE("response-code"),
         /** A word that this version does not know. The observation of the object has its text. */
         UNRECOGNISED("");
 

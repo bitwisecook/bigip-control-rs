@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -152,14 +153,14 @@ public final class Policy extends TypedObject implements Named<Policy> {
     }
 
     /**
-     * last-modified.
+     * last-modified. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastModified() {
-        return readText("last-modified");
+    public Optional<Instant> lastModified() {
+        return readTime("last-modified");
     }
 
     /**

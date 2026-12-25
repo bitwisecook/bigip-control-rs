@@ -47,8 +47,8 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
     }
 
     /**
@@ -93,8 +93,8 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipProtocol() {
-        return readText("ip-protocol");
+    public Optional<ValueOrText<IpProtocol>> ipProtocol() {
+        return readOpenWord("ip-protocol", IpProtocol.values());
     }
 
     /**
@@ -305,6 +305,60 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
      */
     public Optional<ValueOrText<Uuid>> uuid() {
         return readOpenWord("uuid", Uuid.values());
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>accept</code>. */
+        ACCEPT("accept"),
+        /** <code>accept-decisively</code>. */
+        ACCEPT_DECISIVELY("accept-decisively"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>reject</code>. */
+        REJECT("reject"),
+        ;
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ip-protocol</code>. */
+    public enum IpProtocol implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>igmp</code>. */
+        IGMP("igmp"),
+        /** <code>ospf</code>. */
+        OSPF("ospf"),
+        /** <code>pim</code>. */
+        PIM("pim"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>udp</code>. */
+        UDP("udp"),
+        ;
+
+        private final String text;
+
+        IpProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>status</code>. */

@@ -160,7 +160,9 @@ class Guest : public ::bigip::model::Typed<Guest> {
         return link_<::bigip::model::vcmp::TrafficProfile>("traffic-profile");
     }
     /** virtual-disk. */
-    ::std::optional<::std::string> virtual_disk() const { return text_("virtual-disk"); }
+    ::bigip::model::Link<::bigip::model::vcmp::VirtualDisk> virtual_disk() const {
+        return link_<::bigip::model::vcmp::VirtualDisk>("virtual-disk");
+    }
     /** vlans. */
     ::bigip::model::Links<::bigip::model::net::Vlan> vlans() const {
         return links_<::bigip::model::net::Vlan>("vlans");

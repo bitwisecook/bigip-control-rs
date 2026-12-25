@@ -398,7 +398,9 @@ impl Unit {
             || self.each().any(|unit| {
                 matches!(
                     unit.route.as_str(),
-                    crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+                    crate::codec::iapps::ROUTE
+                        | crate::codec::iapps_lx::ROUTE
+                        | crate::codec::AS3_ROUTE
                 )
             })
     }
@@ -513,6 +515,14 @@ impl Unit {
     /// UUID, so the readback names it.
     #[must_use]
     pub fn engine_instance(&self, readback: &Evidence) -> Option<EngineInstance> {
+        if self.route == crate::codec::AS3_ROUTE {
+            let request = self.operations.first();
+            let request = request.and_then(bigip_planner::as3::of_operation)?;
+            return Some(match request.action {
+                bigip_planner::as3::Action::Remove => EngineInstance::Removed(self.key.clone()),
+                _ => EngineInstance::Made(self.key.clone()),
+            });
+        }
         if !matches!(
             self.route.as_str(),
             crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
@@ -1167,6 +1177,19 @@ pub enum Receipt {
         /// True once the submission was sent, or possibly sent.
         sent: bool,
     },
+    /// A request for an AS3 tenant.
+    As3 {
+        /// The task, when the reply gave it.
+        task: Option<String>,
+        /// The member and the running build before the request.
+        device: Option<DeviceIdentity>,
+        /// The request may have been sent.
+        sent: bool,
+        /// What was there before, if the deployment has temporary files.
+        before: Option<bigip_planner::as3::files::FilesBefore>,
+        /// The temporary files, after the request had a result.
+        files: Vec<bigip_planner::as3::files::TemporaryFile>,
+    },
     /// A WAF bulk task.
     WafBulk {
         /// The ID of the task, empty until the device gives it.
@@ -1256,6 +1279,7 @@ impl Receipt {
             | Self::LxInputUpdate { sent, .. }
             | Self::Provisioning { sent, .. }
             | Self::Onboarding { sent, .. }
+            | Self::As3 { sent, .. }
             | Self::WafBulk { sent, .. }
             | Self::Apply { sent, .. }
             | Self::Merge { sent, .. }
@@ -1328,6 +1352,7 @@ impl Receipt {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
                 "device": device, "before": before, "sent": sent,
             }}),
+            Self::As3 { .. } => as3_receipt_json(self),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
                 owner,
@@ -1436,6 +1461,7 @@ impl Receipt {
             },
             "provisioning" => read_provisioning_receipt(body)?,
             "onboarding" => read_onboarding_receipt(body)?,
+            "as3" => read_as3_receipt(body)?,
             "waf_bulk" => Self::WafBulk {
                 task: body["task"].as_str()?.to_owned(),
                 sent: sent("sent")?,
@@ -1463,6 +1489,32 @@ impl Receipt {
             _ => return None,
         })
     }
+}
+
+fn as3_receipt_json(receipt: &Receipt) -> Json {
+    let Receipt::As3 {
+        task,
+        device,
+        sent,
+        before,
+        files,
+    } = receipt
+    else {
+        return Json::Null;
+    };
+    json!({"as3": {
+        "task": task, "device": device, "sent": sent, "before": before, "files": files,
+    }})
+}
+
+fn read_as3_receipt(body: &Json) -> Option<Receipt> {
+    Some(Receipt::As3 {
+        task: body["task"].as_str().map(str::to_owned),
+        device: read_appliance_identity(&body["device"]),
+        sent: body["sent"].as_bool()?,
+        before: serde_json::from_value(body["before"].clone()).ok()?,
+        files: serde_json::from_value(body["files"].clone()).ok()?,
+    })
 }
 
 fn read_provisioning_receipt(body: &Json) -> Option<Receipt> {
@@ -1597,8 +1649,8 @@ pub fn next_check() -> SystemTime {
     SystemTime::now() + IN_DOUBT_CHECK
 }
 
-/// A change of the instances of a workload engine: a classic iApp service or
-/// an iApps LX block.
+/// A change of the instances of a workload engine: a classic iApp service, an
+/// iApps LX block or an AS3 tenant.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EngineInstance {
     /// The engine made this instance.
@@ -2359,6 +2411,42 @@ pub trait Transactions: Send + Sync {
         ))
     }
 
+    /// Compares a request for an AS3 tenant with the device. AS3 keeps a record of
+    /// each comparison, so this is not only a read.
+    ///
+    /// # Errors
+    /// `unsupported` for a route that does not reach AS3, or the refusal of AS3.
+    fn compare_tenant(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+        _action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.preview.opaque",
+            "no driver of this device reaches AS3",
+        ))
+    }
+
+    /// Renders a template of FAST. The device makes no application, and the
+    /// request has no secret.
+    ///
+    /// # Errors
+    /// `unsupported` for a route that does not reach FAST, or the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        _call: &Call,
+        _request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.fast.unsupported",
+            "no driver of this device reaches FAST",
+        ))
+    }
+
     /// Stages content by digest. Idempotent.
     ///
     /// # Errors
@@ -2378,6 +2466,20 @@ pub trait Transactions: Send + Sync {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome;
+
+    /// Removes the temporary files that an attempt with this outcome left on the
+    /// device. It gives the receipt with what it did, or `None` if there is
+    /// nothing to do. It never changes the outcome.
+    fn tidy(
+        &self,
+        _call: &Call,
+        _unit: &Unit,
+        _attempt: &str,
+        _receipt: &Receipt,
+        _outcome: &Outcome,
+    ) -> Option<Receipt> {
+        None
+    }
 
     /// Finds the outcome of an attempt. It never sends a change.
     fn resolve(

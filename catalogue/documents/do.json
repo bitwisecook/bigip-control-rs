@@ -1807,7 +1807,7 @@
        "multiplierMitigationPercentage": {
         "type": "text",
         "default": "inherited-default",
-        "field": "security/dos/device-config#dos-device-vector/multiplier_mitigation_percentage"
+        "field": "security/dos/device-config#dos-device-vector/multiplier-mitigation-percentage"
        },
        "perDstIpDetectionPps": {
         "type": "choice",

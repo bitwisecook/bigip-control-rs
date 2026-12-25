@@ -39,6 +39,17 @@ public final class FirewallPolicy extends TypedObject implements Named<FirewallP
     }
 
     /**
+     * Description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
      * Rules.
      *
      * @return each part by its name, in order
@@ -93,17 +104,6 @@ public final class FirewallPolicy extends TypedObject implements Named<FirewallP
      */
     public Optional<Link<FirewallPolicy>> copyFromLink() {
         return readLink("copy-from", FirewallPolicy.class);
-    }
-
-    /**
-     * description.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> description() {
-        return readText("description");
     }
 
     /**

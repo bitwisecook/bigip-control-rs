@@ -587,12 +587,12 @@ typedef enum bigip_analytics_application_security_report_view_by {
     BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_COUNTRY,                 /**< `country` */
     BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_METHOD,                  /**< `method` */
     BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_PROTOCOL,                /**< `protocol` */
-    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_SESSION_ID,           /**< `session-id` */
-    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_URL,                  /**< `url` */
-    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_VIRUS,                /**< `virus` */
-    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_USERNAME,             /**< `username` */
-    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_POLICY_RESPONSE_CODE, /**< `policy
-                                                                                 response-code` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_SESSION_ID,    /**< `session-id` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_URL,           /**< `url` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_VIRUS,         /**< `virus` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_USERNAME,      /**< `username` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_POLICY,        /**< `policy` */
+    BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_RESPONSE_CODE, /**< `response-code` */
 } bigip_analytics_application_security_report_view_by;
 
 static const char *const bigip_analytics_application_security_report_view_by_words[] = {
@@ -612,13 +612,14 @@ static const char *const bigip_analytics_application_security_report_view_by_wor
     "url",
     "virus",
     "username",
-    "policy response-code"};
+    "policy",
+    "response-code"};
 
 /** The word of a value, or NULL for
  * BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_VIEW_BY_UNRECOGNISED. */
 static inline const char *bigip_analytics_application_security_report_view_by_text(
     bigip_analytics_application_security_report_view_by value) {
-    return (int)value > 0 && (int)value <= 17
+    return (int)value > 0 && (int)value <= 18
                ? bigip_analytics_application_security_report_view_by_words[(int)value - 1]
                : NULL;
 }
@@ -627,7 +628,7 @@ static inline const char *bigip_analytics_application_security_report_view_by_te
 static inline bigip_analytics_application_security_report_view_by
 bigip_analytics_application_security_report_view_by_from(const char *text) {
     return (bigip_analytics_application_security_report_view_by)bigip_model_word(
-        text, bigip_analytics_application_security_report_view_by_words, 17);
+        text, bigip_analytics_application_security_report_view_by_words, 18);
 }
 
 /** The words of `frequency` of `analytics/application-security/scheduled-report`. */

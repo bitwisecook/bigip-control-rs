@@ -261,8 +261,8 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nonregisterSubscriberCallout() {
-        return readText("nonregister-subscriber-callout");
+    public Optional<Boolean> nonregisterSubscriberCallout() {
+        return readFlag("nonregister-subscriber-callout");
     }
 
     /**
@@ -272,8 +272,8 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nonregisterSubscriberListener() {
-        return readText("nonregister-subscriber-listener");
+    public Optional<Boolean> nonregisterSubscriberListener() {
+        return readFlag("nonregister-subscriber-listener");
     }
 
     /**

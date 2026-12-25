@@ -49,7 +49,7 @@ export type GuestSpec<S extends $.Scope = $.Scope> = {
   /** traffic-profile. */
   readonly "traffic-profile"?: $.Link<S, "vcmp/traffic-profile">;
   /** virtual-disk. */
-  readonly "virtual-disk"?: $.Value<S, string>;
+  readonly "virtual-disk"?: $.Link<S, "vcmp/virtual-disk">;
   /** vlans. */
   readonly "vlans"?: $.Links<S, "net/vlan">;
 };
@@ -58,6 +58,7 @@ export type GuestSpec<S extends $.Scope = $.Scope> = {
 export type GuestUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "traffic-profile"?: $.NameOf<S, "vcmp/traffic-profile">;
+  readonly "virtual-disk"?: $.NameOf<S, "vcmp/virtual-disk">;
   readonly "vlans"?: $.Names<S, "net/vlan">;
 };
 

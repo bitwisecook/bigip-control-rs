@@ -117,8 +117,8 @@ public final class AuthLdap extends TypedObject implements Named<AuthLdap> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> checkRolesGroup() {
-        return readText("check-roles-group");
+    public Optional<Boolean> checkRolesGroup() {
+        return readFlag("check-roles-group");
     }
 
     /**
@@ -459,8 +459,8 @@ public final class AuthLdap extends TypedObject implements Named<AuthLdap> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> referrals() {
-        return readText("referrals");
+    public Optional<ValueOrText<Referrals>> referrals() {
+        return readOpenWord("referrals", Referrals.values());
     }
 
     /** The words of <code>scope</code>. */
@@ -492,11 +492,33 @@ public final class AuthLdap extends TypedObject implements Named<AuthLdap> {
         DISABLED("disabled"),
         /** <code>enabled</code>. */
         ENABLED("enabled"),
+        /** <code>start-tls</code>. */
+        START_TLS("start-tls"),
         ;
 
         private final String text;
 
         Ssl(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>referrals</code>. */
+    public enum Referrals implements Word {
+        /** <code>yes</code>. */
+        YES("yes"),
+        /** <code>no</code>. */
+        NO("no"),
+        ;
+
+        private final String text;
+
+        Referrals(String text) {
             this.text = text;
         }
 

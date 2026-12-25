@@ -16,7 +16,8 @@
 
 namespace bigip::model::auth {
 class Partition;
-}
+class User;
+} // namespace bigip::model::auth
 namespace bigip::model::cm {
 class DeviceGroup;
 class DeviceObject;
@@ -618,7 +619,9 @@ class ApplicationTemplate : public ::bigip::model::Typed<ApplicationTemplate> {
     /** verification-status. Default: `none`. The device sets it. */
     ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
     /** actions. */
-    ::std::optional<::std::string> actions() const { return text_("actions"); }
+    ::bigip::model::Parts<::bigip::model::sys::ApplicationTemplateAction> actions() const {
+        return parts_<::bigip::model::sys::ApplicationTemplateAction>("actions", "sys/application/template/actions");
+    }
     /** state. */
     ::std::optional<::std::string> state() const { return text_("state"); }
 };
@@ -1075,8 +1078,10 @@ class CryptoCaBundleManager : public ::bigip::model::Typed<CryptoCaBundleManager
     ::std::optional<::std::int64_t> update_interval() const { return integer_("update-interval"); }
     /** update-now. Default: `no`. */
     ::std::optional<bool> update_now() const { return flag_("update-now"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** exclude-bundle. */
     ::bigip::model::Links<::bigip::model::sys::FileSslCert> exclude_bundle() const {
         return links_<::bigip::model::sys::FileSslCert>("exclude-bundle");
@@ -1173,7 +1178,10 @@ class CryptoCert : public ::bigip::model::Typed<CryptoCert> {
     /** subject-alternative-name. */
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
     /** cert-validators. */
-    ::std::optional<::std::string> cert_validators() const { return text_("cert-validators"); }
+    ::bigip::model::Parts<::bigip::model::sys::CryptoCertCertValidator> cert_validators() const {
+        return parts_<::bigip::model::sys::CryptoCertCertValidator>("cert-validators",
+                                                                    "sys/crypto/cert/cert-validators");
+    }
     /** fingerprint. */
     ::std::optional<::std::string> fingerprint() const { return text_("fingerprint"); }
 };
@@ -2605,8 +2613,10 @@ class DiagsIhealthRequest : public ::bigip::model::Typed<DiagsIhealthRequest> {
     ::std::optional<::std::string> qkview_filename() const { return text_("qkview-filename"); }
     /** qkview-size. */
     ::std::optional<::std::int64_t> qkview_size() const { return integer_("qkview-size"); }
-    /** qkview-user. */
-    ::std::optional<::std::string> qkview_user() const { return text_("qkview-user"); }
+    /** qkview-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> qkview_user() const {
+        return link_<::bigip::model::auth::User>("qkview-user");
+    }
     /** status. Default: `none`. */
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** tcpdump-date. */
@@ -3062,10 +3072,12 @@ class FileApacheSslCert : public ::bigip::model::Typed<FileApacheSslCert> {
     ::std::optional<::std::int64_t> certificate_key_size() const { return integer_("certificate-key-size"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** email. */
     ::std::optional<::std::string> email() const { return text_("email"); }
     /** not-after. */
@@ -3082,8 +3094,8 @@ class FileApacheSslCert : public ::bigip::model::Typed<FileApacheSslCert> {
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
     /** key-type. Default: `rsa-private`. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3104,8 +3116,10 @@ class FileApacheSslCert : public ::bigip::model::Typed<FileApacheSslCert> {
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
     /** bundle-certificates. The device sets it. */
@@ -3156,14 +3170,16 @@ class FileBrowserCapabilitiesDb : public ::bigip::model::Typed<FileBrowserCapabi
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3178,8 +3194,10 @@ class FileBrowserCapabilitiesDb : public ::bigip::model::Typed<FileBrowserCapabi
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -3210,14 +3228,16 @@ class FileDashboardViewset : public ::bigip::model::Typed<FileDashboardViewset> 
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3232,8 +3252,10 @@ class FileDashboardViewset : public ::bigip::model::Typed<FileDashboardViewset> 
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /** The words of `type` of `sys/file/data-group`. A field gives them as a bigip::model::Word. */
@@ -3270,14 +3292,16 @@ class FileDataGroup : public ::bigip::model::Typed<FileDataGroup> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3296,8 +3320,10 @@ class FileDataGroup : public ::bigip::model::Typed<FileDataGroup> {
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
     /** type. */
     ::std::optional<::bigip::model::Word<FileDataGroupType>> type() const { return word_<FileDataGroupType>("type"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -3332,14 +3358,16 @@ class FileDeviceCapabilitiesDb : public ::bigip::model::Typed<FileDeviceCapabili
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3354,8 +3382,10 @@ class FileDeviceCapabilitiesDb : public ::bigip::model::Typed<FileDeviceCapabili
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -3386,14 +3416,16 @@ class FileExternalMonitor : public ::bigip::model::Typed<FileExternalMonitor> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3408,8 +3440,10 @@ class FileExternalMonitor : public ::bigip::model::Typed<FileExternalMonitor> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -3440,14 +3474,16 @@ class FileIfile : public ::bigip::model::Typed<FileIfile> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3462,8 +3498,10 @@ class FileIfile : public ::bigip::model::Typed<FileIfile> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -3494,14 +3532,16 @@ class FileLwtunneltbl : public ::bigip::model::Typed<FileLwtunneltbl> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3516,8 +3556,10 @@ class FileLwtunneltbl : public ::bigip::model::Typed<FileLwtunneltbl> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -3640,14 +3682,18 @@ class FileSslCert : public ::bigip::model::Typed<FileSslCert> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** Checksum of the file. The device sets it. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** Created. The device sets it. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
+    /** Created. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
     /** Created by. The device sets it. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** Last change. The device sets it. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** Last change. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** Changed by. The device sets it. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** Permissions of the file. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** Revision of the file. Default: `0`. The device sets it. */
@@ -3884,14 +3930,16 @@ class FileSslCrl : public ::bigip::model::Typed<FileSslCrl> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3906,8 +3954,10 @@ class FileSslCrl : public ::bigip::model::Typed<FileSslCrl> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -3942,10 +3992,12 @@ class FileSslCsr : public ::bigip::model::Typed<FileSslCsr> {
     ::std::optional<::std::string> challenge_password() const { return text_("challenge-password"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** email. */
     ::std::optional<::std::string> email() const { return text_("email"); }
     /** is-dynamic. Default: `false`. */
@@ -3956,8 +4008,8 @@ class FileSslCsr : public ::bigip::model::Typed<FileSslCsr> {
     ::std::optional<::std::int64_t> key_size() const { return integer_("key-size"); }
     /** key-type. Default: `rsa-private`. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -3976,8 +4028,10 @@ class FileSslCsr : public ::bigip::model::Typed<FileSslCsr> {
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
 };
@@ -4027,14 +4081,16 @@ class FileSslKey : public ::bigip::model::Typed<FileSslKey> {
     }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -4051,8 +4107,10 @@ class FileSslKey : public ::bigip::model::Typed<FileSslKey> {
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /**
@@ -4159,10 +4217,12 @@ class FileSystemSslCert : public ::bigip::model::Typed<FileSystemSslCert> {
     ::std::optional<::std::int64_t> certificate_key_size() const { return integer_("certificate-key-size"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** email. */
     ::std::optional<::std::string> email() const { return text_("email"); }
     /** not-after. */
@@ -4179,8 +4239,8 @@ class FileSystemSslCert : public ::bigip::model::Typed<FileSystemSslCert> {
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
     /** key-type. Default: `rsa-private`. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -4201,8 +4261,10 @@ class FileSystemSslCert : public ::bigip::model::Typed<FileSystemSslCert> {
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
     /** bundle-certificates. The device sets it. */
@@ -4247,10 +4309,12 @@ class FileSystemSslKey : public ::bigip::model::Typed<FileSystemSslKey> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** curve-name. Default: `none`. */
     ::std::optional<::std::string> curve_name() const { return text_("curve-name"); }
     /** is-dynamic. Default: `false`. */
@@ -4259,8 +4323,8 @@ class FileSystemSslKey : public ::bigip::model::Typed<FileSystemSslKey> {
     ::std::optional<::std::int64_t> key_size() const { return integer_("key-size"); }
     /** key-type. Default: `rsa-private`. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -4279,8 +4343,10 @@ class FileSystemSslKey : public ::bigip::model::Typed<FileSystemSslKey> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /**
@@ -5034,7 +5100,10 @@ class IcallHandlerPerpetual : public ::bigip::model::Typed<IcallHandlerPerpetual
         return word_<IcallHandlerPerpetualStatus>("status");
     }
     /** subscriptions. */
-    ::std::optional<::std::string> subscriptions() const { return text_("subscriptions"); }
+    ::bigip::model::Parts<::bigip::model::sys::IcallHandlerPerpetualSubscription> subscriptions() const {
+        return parts_<::bigip::model::sys::IcallHandlerPerpetualSubscription>(
+            "subscriptions", "sys/icall/handler/perpetual/subscriptions");
+    }
 };
 
 /**
@@ -5095,7 +5164,10 @@ class IcallHandlerTriggered : public ::bigip::model::Typed<IcallHandlerTriggered
         return word_<IcallHandlerTriggeredStatus>("status");
     }
     /** subscriptions. */
-    ::std::optional<::std::string> subscriptions() const { return text_("subscriptions"); }
+    ::bigip::model::Parts<::bigip::model::sys::IcallHandlerTriggeredSubscription> subscriptions() const {
+        return parts_<::bigip::model::sys::IcallHandlerTriggeredSubscription>(
+            "subscriptions", "sys/icall/handler/triggered/subscriptions");
+    }
 };
 
 /**
@@ -5925,7 +5997,7 @@ enum class LogConfigFilterSource {
     f5_api_com,               /**< `f5-api-com` */
     fflag,                    /**< `fflag` */
     fips,                     /**< `fips` */
-    firewall_fqdn,            /**< `firewall-FQDN` */
+    firewall_fqdn,            /**< `firewall-fqdn` */
     firewall_nat,             /**< `firewall-nat` */
     fix,                      /**< `fix` */
     flowspecd,                /**< `flowspecd` */
@@ -6171,7 +6243,7 @@ constexpr ::std::array<::std::string_view, 242> catalogue_words(LogConfigFilterS
              "f5-api-com",
              "fflag",
              "fips",
-             "firewall-FQDN",
+             "firewall-fqdn",
              "firewall-nat",
              "fix",
              "flowspecd",
@@ -6927,7 +6999,9 @@ class Ntp : public ::bigip::model::Typed<Ntp> {
     /** timezone. */
     ::std::optional<::std::string> timezone() const { return text_("timezone"); }
     /** restrict. */
-    ::std::optional<::std::string> restrict() const { return text_("restrict"); }
+    ::bigip::model::Parts<::bigip::model::sys::NtpRestrict> restrict() const {
+        return parts_<::bigip::model::sys::NtpRestrict>("restrict", "sys/ntp/restrict");
+    }
 };
 
 /** The words of `default-entry` of `sys/ntp/restrict`. A field gives them as a bigip::model::Word. */
@@ -7982,11 +8056,17 @@ class Snmp : public ::bigip::model::Typed<Snmp> {
     /** trap-source. */
     ::std::optional<::bigip::Address> trap_source() const { return address_("trap-source"); }
     /** communities. */
-    ::std::optional<::std::string> communities() const { return text_("communities"); }
+    ::bigip::model::Parts<::bigip::model::sys::SnmpCommunities> communities() const {
+        return parts_<::bigip::model::sys::SnmpCommunities>("communities", "sys/snmp/communities");
+    }
     /** traps. */
-    ::std::optional<::std::string> traps() const { return text_("traps"); }
+    ::bigip::model::Parts<::bigip::model::sys::SnmpTraps> traps() const {
+        return parts_<::bigip::model::sys::SnmpTraps>("traps", "sys/snmp/traps");
+    }
     /** users. */
-    ::std::optional<::std::string> users() const { return text_("users"); }
+    ::bigip::model::Parts<::bigip::model::sys::SnmpUsers> users() const {
+        return parts_<::bigip::model::sys::SnmpUsers>("users", "sys/snmp/users");
+    }
     /** snmpv2. */
     ::std::optional<bool> snmpv2() const { return flag_("snmpv2"); }
 };

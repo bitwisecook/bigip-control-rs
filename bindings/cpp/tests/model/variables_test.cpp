@@ -20,10 +20,7 @@ using bigip::model::VariableValue;
 using Db = bigip::model::sys::Db;
 
 static void each_value_has_its_own_type(const bigip::View &view) {
-    struct Case {
-        const char *name;
-        VariableValue value, initial;
-    };
+    struct Case { const char *name; VariableValue value, initial; };
     const Case cases[] = {
         {"lab.switch", true, false},
         {"lab.color", std::string("green"), std::string("blue")},
@@ -53,7 +50,7 @@ static void a_secret_gives_only_its_range(const bigip::View &view) {
     assert(secret.permits().type == VariableRange::Type::text);
     bool refused = false;
     try {
-        (void)secret.typed_value();
+        (void) secret.typed_value();
     } catch (const bigip::error &error) {
         refused = std::string(error.message()).find("hunter2") == std::string::npos;
     }

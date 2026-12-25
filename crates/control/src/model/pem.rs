@@ -694,11 +694,9 @@ impl<'v> Policy<'v> {
     }
 
     /// rules.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rules")
+    #[must_use]
+    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRule<'v>> {
+        self.0.parts()
     }
 }
 
@@ -849,11 +847,9 @@ impl<'v> PolicyRule<'v> {
     }
 
     /// flow-info-filters.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn flow_info_filters(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("flow-info-filters")
+    #[must_use]
+    pub fn flow_info_filters(&self) -> BTreeMap<&'v str, PolicyRuleFlowInfoFilter<'v>> {
+        self.0.parts()
     }
 }
 

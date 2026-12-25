@@ -15,15 +15,12 @@ static bigip_sys_db named(const bigip_view *view, const char *name) {
 }
 
 static void each_value_and_default_has_its_own_type(const bigip_view *view) {
-    static const struct {
-        const char *name;
-        bigip_variable_type value, initial;
-        const char *text;
-    } cases[] = {{"lab.switch", BIGIP_VARIABLE_FLAG, BIGIP_VARIABLE_FLAG, "enable"},
-                 {"lab.color", BIGIP_VARIABLE_WORD, BIGIP_VARIABLE_WORD, "green"},
-                 {"lab.count", BIGIP_VARIABLE_OUTSIDE, BIGIP_VARIABLE_NUMBER, "17"},
-                 {"lab.large", BIGIP_VARIABLE_NUMBER, BIGIP_VARIABLE_LARGE_NUMBER, "7"},
-                 {"lab.address", BIGIP_VARIABLE_ADDRESS, BIGIP_VARIABLE_UNSET, "192.0.2.1%2"}};
+    static const struct { const char *name; bigip_variable_type value, initial; const char *text; } cases[] = {
+        {"lab.switch", BIGIP_VARIABLE_FLAG, BIGIP_VARIABLE_FLAG, "enable"},
+        {"lab.color", BIGIP_VARIABLE_WORD, BIGIP_VARIABLE_WORD, "green"},
+        {"lab.count", BIGIP_VARIABLE_OUTSIDE, BIGIP_VARIABLE_NUMBER, "17"},
+        {"lab.large", BIGIP_VARIABLE_NUMBER, BIGIP_VARIABLE_LARGE_NUMBER, "7"},
+        {"lab.address", BIGIP_VARIABLE_ADDRESS, BIGIP_VARIABLE_UNSET, "192.0.2.1%2"}};
     for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
         const bigip_sys_db variable = named(view, cases[i].name);
         bigip_variable *found = NULL;

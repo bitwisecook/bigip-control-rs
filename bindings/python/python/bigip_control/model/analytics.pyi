@@ -682,7 +682,8 @@ class ApplicationSecurityReportViewBy(Word):
     URL = "url"
     VIRUS = "virus"
     USERNAME = "username"
-    POLICY_RESPONSE_CODE = "policy response-code"
+    POLICY = "policy"
+    RESPONSE_CODE = "response-code"
 
 class ApplicationSecurityReportLinks(ObjectLinks):
     """The state of each link of a ``analytics/application-security/report``."""

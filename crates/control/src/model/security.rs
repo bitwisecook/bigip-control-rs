@@ -208,11 +208,21 @@ impl<'v> AntiFraudEngineUpdate<'v> {
         self.0.text("install-datetime")
     }
 
-    /// install-user.
+    /// install-user. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn install_user(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn install_user(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("install-user")
+    }
+
+    /// The full path of the target of [`install_user`](Self::install_user), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn install_user_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("install-user")
     }
 
@@ -547,11 +557,9 @@ impl<'v> AntiFraudProfile<'v> {
     }
 
     /// users.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn users(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("users")
+    #[must_use]
+    pub fn users(&self) -> BTreeMap<&'v str, AntiFraudProfileUser<'v>> {
+        self.0.parts()
     }
 
     /// dummy-alert-html-maximum-length.
@@ -634,15 +642,255 @@ words! {
 read_kind! {
     /// security/anti-fraud/profile/rules.
     ///
-    /// Kind `security/anti-fraud/profile/rules`. Access: refer.
-    AntiFraudProfileRule, "security/anti-fraud/profile/rules", Refer
+    /// Kind `security/anti-fraud/profile/rules`. Access: read.
+    AntiFraudProfileRule, "security/anti-fraud/profile/rules", Read
+}
+
+impl<'v> AntiFraudProfileRule<'v> {
+    /// action. Default: `web-service`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("action")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// duration. Default: `1440`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn duration(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("duration")
+    }
+
+    /// enforce-policy. Default: `time-limited`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforce_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("enforce-policy")
+    }
+
+    /// min-score.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn min_score(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("min-score")
+    }
+
+    /// payload. Default: `username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn payload(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("payload")
+    }
+
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-ltm")]
+    pub fn pool(&self) -> Result<Option<super::ltm::Pool<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// publisher.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("publisher")
+    }
+
+    /// The full path of the target of [`publisher`](Self::publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("publisher")
+    }
+
+    /// url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
 }
 
 read_kind! {
     /// security/anti-fraud/profile/urls.
     ///
-    /// Kind `security/anti-fraud/profile/urls`. Access: refer.
-    AntiFraudProfileUrl, "security/anti-fraud/profile/urls", Refer
+    /// Kind `security/anti-fraud/profile/urls`. Access: read.
+    AntiFraudProfileUrl, "security/anti-fraud/profile/urls", Read
+}
+
+impl<'v> AntiFraudProfileUrl<'v> {
+    /// name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// include-query-string. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_query_string(
+        &self,
+    ) -> Result<Option<AntiFraudProfileUrlIncludeQueryString>, Error> {
+        self.0.word("include-query-string")
+    }
+
+    /// inject-javascript. Default: `enabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inject_javascript(&self) -> Result<Option<AntiFraudProfileUrlInjectJavascript>, Error> {
+        self.0.word("inject-javascript")
+    }
+
+    /// mobilesafe-encryption. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobilesafe_encryption(
+        &self,
+    ) -> Result<Option<AntiFraudProfileUrlMobilesafeEncryption>, Error> {
+        self.0.word("mobilesafe-encryption")
+    }
+
+    /// priority.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("priority")
+    }
+
+    /// type. Default: `explicit`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<AntiFraudProfileUrlType>, Error> {
+        self.0.word("type")
+    }
+
+    /// before-load-function.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn before_load_function(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("before-load-function")
+    }
+
+    /// destination-urls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination_urls(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("destination-urls")
+    }
+
+    /// fallback-to-base-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fallback_to_base_url(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("fallback-to-base-url")
+    }
+}
+
+words! {
+    /// The words of `include-query-string` of `security/anti-fraud/profile/urls`.
+    AntiFraudProfileUrlIncludeQueryString {
+        Enabled = "enabled",
+        Disabled = "disabled",
+    }
+}
+
+words! {
+    /// The words of `inject-javascript` of `security/anti-fraud/profile/urls`.
+    AntiFraudProfileUrlInjectJavascript {
+        Enabled = "enabled",
+        Disabled = "disabled",
+    }
+}
+
+words! {
+    /// The words of `mobilesafe-encryption` of `security/anti-fraud/profile/urls`.
+    AntiFraudProfileUrlMobilesafeEncryption {
+        Enabled = "enabled",
+        Disabled = "disabled",
+    }
+}
+
+words! {
+    /// The words of `type` of `security/anti-fraud/profile/urls`.
+    AntiFraudProfileUrlType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
 }
 
 read_kind! {
@@ -654,11 +902,9 @@ read_kind! {
 
 impl<'v> AntiFraudProfileUser<'v> {
     /// modes.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn modes(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("modes")
+    #[must_use]
+    pub fn modes(&self) -> BTreeMap<&'v str, AntiFraudProfileUserMode<'v>> {
+        self.0.parts()
     }
 }
 
@@ -735,11 +981,21 @@ impl<'v> AntiFraudSignaturesUpdate<'v> {
         self.0.text("install-datetime")
     }
 
-    /// install-user.
+    /// install-user. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn install_user(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn install_user(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("install-user")
+    }
+
+    /// The full path of the target of [`install_user`](Self::install_user), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn install_user_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("install-user")
     }
 
@@ -1181,8 +1437,8 @@ impl<'v> BotDefenseAsmProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn inject_javascript(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("inject-javascript")
+    pub fn inject_javascript(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inject-javascript")
     }
 
     /// tm-partition.
@@ -1207,32 +1463,32 @@ impl<'v> BotDefenseAsmProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn send_brute_force_challenge(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("send-brute-force-challenge")
+    pub fn send_brute_force_challenge(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("send-brute-force-challenge")
     }
 
     /// send-javascript-challenge. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn send_javascript_challenge(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("send-javascript-challenge")
+    pub fn send_javascript_challenge(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("send-javascript-challenge")
     }
 
     /// send-javascript-efoxy. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn send_javascript_efoxy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("send-javascript-efoxy")
+    pub fn send_javascript_efoxy(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("send-javascript-efoxy")
     }
 
     /// send-javascript-fingerprint. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn send_javascript_fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("send-javascript-fingerprint")
+    pub fn send_javascript_fingerprint(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("send-javascript-fingerprint")
     }
 
     /// clientside-in-use.
@@ -1397,8 +1653,8 @@ impl<'v> BotDefenseProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow_browser_access(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-browser-access")
+    pub fn allow_browser_access(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-browser-access")
     }
 
     /// anomaly-category-overrides.
@@ -1445,8 +1701,10 @@ impl<'v> BotDefenseProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn browser_mitigation_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("browser-mitigation-action")
+    pub fn browser_mitigation_action(
+        &self,
+    ) -> Result<Option<BotDefenseProfileBrowserMitigationAction>, Error> {
+        self.0.word("browser-mitigation-action")
     }
 
     /// class-overrides.
@@ -1554,7 +1812,17 @@ impl<'v> BotDefenseProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn redirect_to_pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn redirect_to_pool_name(&self) -> Result<Option<super::ltm::Pool<'v>>, Error> {
+        self.0.link("redirect-to-pool-name")
+    }
+
+    /// The full path of the target of [`redirect_to_pool_name`](Self::redirect_to_pool_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn redirect_to_pool_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("redirect-to-pool-name")
     }
 
@@ -1612,6 +1880,16 @@ impl<'v> BotDefenseProfile<'v> {
     #[must_use]
     pub fn whitelist(&self) -> BTreeMap<&'v str, BotDefenseProfileWhitelist<'v>> {
         self.0.parts()
+    }
+}
+
+words! {
+    /// The words of `browser-mitigation-action` of `security/bot-defense/profile`.
+    BotDefenseProfileBrowserMitigationAction {
+        Block = "block",
+        HoneypotPage = "honeypot-page",
+        RedirectToPool = "redirect-to-pool",
+        TcpReset = "tcp-reset",
     }
 }
 
@@ -1758,6 +2036,24 @@ impl<'v> BotDefenseProfileMicroService<'v> {
         self.0.word("action")
     }
 
+    /// allow-browser-access.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_browser_access(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-browser-access")
+    }
+
+    /// browser-mitigation-action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn browser_mitigation_action(
+        &self,
+    ) -> Result<Option<BotDefenseProfileMicroServiceBrowserMitigationAction>, Error> {
+        self.0.word("browser-mitigation-action")
+    }
+
     /// class-overrides.
     #[must_use]
     pub fn class_overrides(
@@ -1858,6 +2154,17 @@ words! {
         TcpReset = "tcp-reset",
         RedirectToPool = "redirect-to-pool",
         HoneypotPage = "honeypot-page",
+    }
+}
+
+words! {
+    /// The words of `browser-mitigation-action` of `security/bot-defense/profile/micro-services`.
+    BotDefenseProfileMicroServiceBrowserMitigationAction {
+        Block = "block",
+        HoneypotPage = "honeypot-page",
+        None = "none",
+        RedirectToPool = "redirect-to-pool",
+        TcpReset = "tcp-reset",
     }
 }
 
@@ -2512,8 +2819,8 @@ impl<'v> CloudServicesEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("compression")
+    pub fn compression(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("compression")
     }
 
     /// description.
@@ -2528,7 +2835,17 @@ impl<'v> CloudServicesEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dns_resolver(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-net")]
+    pub fn dns_resolver(&self) -> Result<Option<super::net::DnsResolver<'v>>, Error> {
+        self.0.link("dns-resolver")
+    }
+
+    /// The full path of the target of [`dns_resolver`](Self::dns_resolver), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn dns_resolver_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dns-resolver")
     }
 
@@ -2560,7 +2877,17 @@ impl<'v> CloudServicesEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ssl_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn ssl_profile(&self) -> Result<Option<super::ltm::ProfileServerSsl<'v>>, Error> {
+        self.0.link("ssl-profile")
+    }
+
+    /// The full path of the target of [`ssl_profile`](Self::ssl_profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ssl_profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ssl-profile")
     }
 }
@@ -3082,28 +3409,38 @@ impl<'v> DatasyncUpdateFile<'v> {
         self.0.text("cache-path")
     }
 
-    /// create-time.
+    /// create-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-time")
+    pub fn create_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-time")
     }
 
-    /// created-by.
+    /// created-by. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn created_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn created_by(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("created-by")
+    }
+
+    /// The full path of the target of [`created_by`](Self::created_by), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn created_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("created-by")
     }
 
-    /// last-update-time.
+    /// last-update-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_update_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-update-time")
+    pub fn last_update_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-update-time")
     }
 
     /// mode. Default: `0`.
@@ -3180,11 +3517,21 @@ impl<'v> DatasyncUpdateFile<'v> {
         self.0.text("source-path")
     }
 
-    /// updated-by.
+    /// updated-by. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn updated_by(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("updated-by")
+    }
+
+    /// The full path of the target of [`updated_by`](Self::updated_by), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn updated_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("updated-by")
     }
 }
@@ -3428,8 +3775,8 @@ impl<'v> DnsProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn query_type_inclusion(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("query-type-inclusion")
+    pub fn query_type_inclusion(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("query-type-inclusion")
     }
 }
 
@@ -3716,9 +4063,10 @@ impl<'v> DosBotSignature<'v> {
 words! {
     /// The words of `risk` of `security/dos/bot-signature`.
     DosBotSignatureRisk {
+        Medium = "medium",
         High = "high",
         Low = "low",
-        Medium = "medium",
+        Na = "na",
     }
 }
 
@@ -4475,8 +4823,8 @@ impl<'v> DosProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn threshold_sensitivity(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("threshold-sensitivity")
+    pub fn threshold_sensitivity(&self) -> Result<Option<DosProfileThresholdSensitivity>, Error> {
+        self.0.word("threshold-sensitivity")
     }
 
     /// whitelist.
@@ -4497,35 +4845,27 @@ impl<'v> DosProfile<'v> {
     }
 
     /// application.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn application(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("application")
+    #[must_use]
+    pub fn application(&self) -> BTreeMap<&'v str, DosProfileApplication<'v>> {
+        self.0.parts()
     }
 
     /// dos-network.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn dos_network(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("dos-network")
+    #[must_use]
+    pub fn dos_network(&self) -> BTreeMap<&'v str, DosProfileDosNetwork<'v>> {
+        self.0.parts()
     }
 
     /// protocol-dns.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn protocol_dns(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("protocol-dns")
+    #[must_use]
+    pub fn protocol_dns(&self) -> BTreeMap<&'v str, DosProfileProtocolDns<'v>> {
+        self.0.parts()
     }
 
     /// protocol-sip.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn protocol_sip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("protocol-sip")
+    #[must_use]
+    pub fn protocol_sip(&self) -> BTreeMap<&'v str, DosProfileProtocolSip<'v>> {
+        self.0.parts()
     }
 
     /// creation-time.
@@ -4564,6 +4904,15 @@ impl<'v> DosProfile<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn modify_user(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("modify-user")
+    }
+}
+
+words! {
+    /// The words of `threshold-sensitivity` of `security/dos/profile`.
+    DosProfileThresholdSensitivity {
+        Medium = "medium",
+        High = "high",
+        Low = "low",
     }
 }
 
@@ -4830,6 +5179,39 @@ impl<'v> DosProfileProtocolDns<'v> {
     pub fn prot_err_attack_detection(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("prot-err-attack-detection")
     }
+
+    /// dns-security.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dns_security(&self) -> Result<Option<DnsProfile<'v>>, Error> {
+        self.0.link("dns-security")
+    }
+
+    /// The full path of the target of [`dns_security`](Self::dns_security), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn dns_security_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dns-security")
+    }
+
+    /// multiplier-mitigation-percentage.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multiplier_mitigation_percentage(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("multiplier-mitigation-percentage")
+    }
+
+    /// use-from-dns-profile.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_from_dns_profile(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("use-from-dns-profile")
+    }
 }
 
 read_kind! {
@@ -5044,8 +5426,18 @@ impl<'v> FirewallConfigChangeLog<'v> {
 read_kind! {
     /// security/firewall/config-entity-id.
     ///
-    /// Kind `security/firewall/config-entity-id`. Access: refer.
-    FirewallConfigEntityId, "security/firewall/config-entity-id", Refer
+    /// Kind `security/firewall/config-entity-id`. Access: read.
+    FirewallConfigEntityId, "security/firewall/config-entity-id", Read
+}
+
+impl FirewallConfigEntityId<'_> {
+    /// entity-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_id(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("entity-id")
+    }
 }
 
 read_kind! {
@@ -5404,11 +5796,9 @@ impl<'v> FirewallManagementIpRules<'v> {
     }
 
     /// rules.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rules")
+    #[must_use]
+    pub fn rules(&self) -> BTreeMap<&'v str, FirewallManagementIpRulesRules<'v>> {
+        self.0.parts()
     }
 }
 
@@ -5661,6 +6051,14 @@ read_kind! {
 }
 
 impl<'v> FirewallPolicy<'v> {
+    /// Description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
     /// Rules.
     #[must_use]
     pub fn rules(&self) -> BTreeMap<&'v str, FirewallPolicyRule<'v>> {
@@ -5702,14 +6100,6 @@ impl<'v> FirewallPolicy<'v> {
         self.0.text("copy-from")
     }
 
-    /// description.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("description")
-    }
-
     /// tm-partition.
     ///
     /// # Errors
@@ -5736,6 +6126,20 @@ edit_kind! {
 }
 
 impl FirewallPolicyEdit<'_> {
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
     /// Rules.
     pub fn rules(&mut self) -> PartsEdit<'_, FirewallPolicyRuleEdit<'_>> {
         self.0.parts("rules")
@@ -5769,20 +6173,6 @@ impl FirewallPolicyEdit<'_> {
         self
     }
 
-    /// Sets `description`.
-    ///
-    /// description.
-    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("description", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `description`.
-    pub fn clear_description(&mut self) -> &mut Self {
-        self.0.clear("description");
-        self
-    }
-
     /// Sets `tm-partition`.
     ///
     /// tm-partition.
@@ -5806,6 +6196,14 @@ read_kind! {
 }
 
 impl<'v> FirewallPolicyRule<'v> {
+    /// Description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
     /// Source address lists.
     ///
     /// # Errors
@@ -5818,8 +6216,8 @@ impl<'v> FirewallPolicyRule<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("action")
+    pub fn action(&self) -> Result<Option<FirewallPolicyRuleAction>, Error> {
+        self.0.word("action")
     }
 
     /// app-service.
@@ -5838,14 +6236,6 @@ impl<'v> FirewallPolicyRule<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
-    }
-
-    /// description.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("description")
     }
 
     /// ip-protocol.
@@ -5986,6 +6376,17 @@ impl<'v> FirewallPolicyRule<'v> {
 }
 
 words! {
+    /// The words of `action` of `security/firewall/policy/rules`.
+    FirewallPolicyRuleAction {
+        None = "none",
+        Accept = "accept",
+        AcceptDecisively = "accept-decisively",
+        Drop = "drop",
+        Reject = "reject",
+    }
+}
+
+words! {
     /// The words of `status` of `security/firewall/policy/rules`.
     FirewallPolicyRuleStatus {
         Disabled = "disabled",
@@ -6001,6 +6402,20 @@ edit_kind! {
 }
 
 impl FirewallPolicyRuleEdit<'_> {
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
     /// Sets `source-address-lists`.
     ///
     /// Source address lists.
@@ -6021,8 +6436,9 @@ impl FirewallPolicyRuleEdit<'_> {
     /// Sets `action`.
     ///
     /// action. Default: `none`.
-    pub fn set_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("action", Value::Text(value.into()));
+    pub fn set_action(&mut self, value: impl Into<FirewallPolicyRuleAction>) -> &mut Self {
+        self.0
+            .set("action", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -6043,20 +6459,6 @@ impl FirewallPolicyRuleEdit<'_> {
     /// Clears `app-service`.
     pub fn clear_app_service(&mut self) -> &mut Self {
         self.0.clear("app-service");
-        self
-    }
-
-    /// Sets `description`.
-    ///
-    /// description.
-    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("description", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `description`.
-    pub fn clear_description(&mut self) -> &mut Self {
-        self.0.clear("description");
         self
     }
 
@@ -6392,11 +6794,9 @@ impl<'v> FirewallRuleList<'v> {
     }
 
     /// rules.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rules")
+    #[must_use]
+    pub fn rules(&self) -> BTreeMap<&'v str, FirewallRuleListRule<'v>> {
+        self.0.parts()
     }
 }
 
@@ -6412,8 +6812,8 @@ impl<'v> FirewallRuleListRule<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("action")
+    pub fn action(&self) -> Result<Option<FirewallRuleListRuleAction>, Error> {
+        self.0.word("action")
     }
 
     /// app-service.
@@ -6446,8 +6846,8 @@ impl<'v> FirewallRuleListRule<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ip_protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ip-protocol")
+    pub fn ip_protocol(&self) -> Result<Option<FirewallRuleListRuleIpProtocol>, Error> {
+        self.0.word("ip-protocol")
     }
 
     /// irule.
@@ -6609,6 +7009,29 @@ impl<'v> FirewallRuleListRule<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn uuid(&self) -> Result<Option<FirewallRuleListRuleUuid>, Error> {
         self.0.word("uuid")
+    }
+}
+
+words! {
+    /// The words of `action` of `security/firewall/rule-list/rules`.
+    FirewallRuleListRuleAction {
+        None = "none",
+        Accept = "accept",
+        AcceptDecisively = "accept-decisively",
+        Drop = "drop",
+        Reject = "reject",
+    }
+}
+
+words! {
+    /// The words of `ip-protocol` of `security/firewall/rule-list/rules`.
+    FirewallRuleListRuleIpProtocol {
+        Any = "any",
+        Igmp = "igmp",
+        Ospf = "ospf",
+        Pim = "pim",
+        Tcp = "tcp",
+        Udp = "udp",
     }
 }
 
@@ -7126,8 +7549,18 @@ impl FlowspecRouteInjectorProfileNeighbor<'_> {
 read_kind! {
     /// security/flowspec-route-injector/profile/rules.
     ///
-    /// Kind `security/flowspec-route-injector/profile/rules`. Access: refer.
-    FlowspecRouteInjectorProfileRule, "security/flowspec-route-injector/profile/rules", Refer
+    /// Kind `security/flowspec-route-injector/profile/rules`. Access: read.
+    FlowspecRouteInjectorProfileRule, "security/flowspec-route-injector/profile/rules", Read
+}
+
+impl FlowspecRouteInjectorProfileRule<'_> {
+    /// remove-config-upon-expiry.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remove_config_upon_expiry(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("remove-config-upon-expiry")
+    }
 }
 
 read_kind! {
@@ -7658,6 +8091,7 @@ words! {
     IpIntelligencePolicyDefaultLogBlacklistHitOnly {
         No = "no",
         Yes = "yes",
+        Limited = "limited",
     }
 }
 
@@ -7858,35 +8292,27 @@ impl<'v> LogProfile<'v> {
     }
 
     /// application.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn application(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("application")
+    #[must_use]
+    pub fn application(&self) -> BTreeMap<&'v str, LogProfileApplication<'v>> {
+        self.0.parts()
     }
 
     /// network.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn network(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("network")
+    #[must_use]
+    pub fn network(&self) -> BTreeMap<&'v str, LogProfileNetwork<'v>> {
+        self.0.parts()
     }
 
     /// protocol-dns.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn protocol_dns(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("protocol-dns")
+    #[must_use]
+    pub fn protocol_dns(&self) -> BTreeMap<&'v str, LogProfileProtocolDns<'v>> {
+        self.0.parts()
     }
 
     /// protocol-sip.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn protocol_sip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("protocol-sip")
+    #[must_use]
+    pub fn protocol_sip(&self) -> BTreeMap<&'v str, LogProfileProtocolSip<'v>> {
+        self.0.parts()
     }
 
     /// antifraud.
@@ -8040,24 +8466,24 @@ impl<'v> LogProfileApplication<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn maximum_header_size(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("maximum-header-size")
+    pub fn maximum_header_size(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("maximum-header-size")
     }
 
     /// maximum-query-size. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn maximum_query_size(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("maximum-query-size")
+    pub fn maximum_query_size(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("maximum-query-size")
     }
 
     /// maximum-request-size. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn maximum_request_size(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("maximum-request-size")
+    pub fn maximum_request_size(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("maximum-request-size")
     }
 
     /// protocol. Default: `tcp`.
@@ -8096,32 +8522,34 @@ impl<'v> LogProfileApplication<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn filter_gui_config_level(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("filter-gui-config-level")
+    pub fn filter_gui_config_level(
+        &self,
+    ) -> Result<Option<LogProfileApplicationFilterGuiConfigLevel>, Error> {
+        self.0.word("filter-gui-config-level")
     }
 
     /// gui-config-level.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn gui_config_level(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("gui-config-level")
+    pub fn gui_config_level(&self) -> Result<Option<LogProfileApplicationGuiConfigLevel>, Error> {
+        self.0.word("gui-config-level")
     }
 
     /// logger-type.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn logger_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("logger-type")
+    pub fn logger_type(&self) -> Result<Option<LogProfileApplicationLoggerType>, Error> {
+        self.0.word("logger-type")
     }
 
     /// report-challenge-failure-messages.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn report_challenge_failure_messages(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("report-challenge-failure-messages")
+    pub fn report_challenge_failure_messages(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("report-challenge-failure-messages")
     }
 }
 
@@ -8173,6 +8601,9 @@ words! {
         Remote = "remote",
         Splunk = "splunk",
         Arcsight = "arcsight",
+        Bigiq = "bigiq",
+        Grpc = "grpc",
+        SplunkExtended = "splunk-extended",
     }
 }
 
@@ -8182,6 +8613,30 @@ words! {
         None = "none",
         Illegal = "illegal",
         All = "all",
+    }
+}
+
+words! {
+    /// The words of `filter-gui-config-level` of `security/log/profile/application`.
+    LogProfileApplicationFilterGuiConfigLevel {
+        Advanced = "advanced",
+        Basic = "basic",
+    }
+}
+
+words! {
+    /// The words of `gui-config-level` of `security/log/profile/application`.
+    LogProfileApplicationGuiConfigLevel {
+        Advanced = "advanced",
+        Basic = "basic",
+    }
+}
+
+words! {
+    /// The words of `logger-type` of `security/log/profile/application`.
+    LogProfileApplicationLoggerType {
+        Local = "local",
+        Remote = "remote",
     }
 }
 
@@ -8447,8 +8902,8 @@ impl<'v> LogStorageField<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn hidden(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("hidden")
+    pub fn hidden(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("hidden")
     }
 
     /// id.
@@ -8603,11 +9058,9 @@ impl<'v> NatPolicy<'v> {
     }
 
     /// rules.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rules")
+    #[must_use]
+    pub fn rules(&self) -> BTreeMap<&'v str, NatPolicyRule<'v>> {
+        self.0.parts()
     }
 }
 
@@ -8852,6 +9305,24 @@ impl<'v> NatSourceTranslation<'v> {
         self.0.items("exclude-addresses")
     }
 
+    /// nat-stats-profile.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-ltm")]
+    pub fn nat_stats_profile(&self) -> Result<Option<super::ltm::ProfileNatStats<'v>>, Error> {
+        self.0.link("nat-stats-profile")
+    }
+
+    /// The full path of the target of [`nat_stats_profile`](Self::nat_stats_profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn nat_stats_profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("nat-stats-profile")
+    }
+
     /// proxy-arp.
     ///
     /// # Errors
@@ -9087,8 +9558,138 @@ read_kind! {
 read_kind! {
     /// security/protected-servers/traffic-matching-criteria.
     ///
-    /// Kind `security/protected-servers/traffic-matching-criteria`. Access: refer.
-    ProtectedServersTrafficMatchingCriteria, "security/protected-servers/traffic-matching-criteria", Refer
+    /// Kind `security/protected-servers/traffic-matching-criteria`. Access: read.
+    ProtectedServersTrafficMatchingCriteria, "security/protected-servers/traffic-matching-criteria", Read
+}
+
+impl<'v> ProtectedServersTrafficMatchingCriteria<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// destination-address-inline.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination_address_inline(&self) -> Result<Option<Address>, Error> {
+        self.0.address("destination-address-inline")
+    }
+
+    /// destination-address-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination_address_list(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("destination-address-list")
+    }
+
+    /// The full path of the target of [`destination_address_list`](Self::destination_address_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn destination_address_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("destination-address-list")
+    }
+
+    /// destination-port-inline.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination_port_inline(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("destination-port-inline")
+    }
+
+    /// destination-port-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination_port_list(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("destination-port-list")
+    }
+
+    /// The full path of the target of [`destination_port_list`](Self::destination_port_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn destination_port_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("destination-port-list")
+    }
+
+    /// route-domain.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-net")]
+    pub fn route_domain(
+        &self,
+    ) -> Result<Option<OrKeyword<'v, super::net::RouteDomain<'v>>>, Error> {
+        self.0.link_or("route-domain")
+    }
+
+    /// The full path of the target of [`route_domain`](Self::route_domain), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn route_domain_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("route-domain")
+    }
+
+    /// source-address-inline.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_inline(&self) -> Result<Option<Address>, Error> {
+        self.0.address("source-address-inline")
+    }
+
+    /// source-address-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_list(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("source-address-list")
+    }
+
+    /// The full path of the target of [`source_address_list`](Self::source_address_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn source_address_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-address-list")
+    }
+
+    /// source-port-inline.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_port_inline(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("source-port-inline")
+    }
+
+    /// source-port-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_port_list(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("source-port-list")
+    }
+
+    /// The full path of the target of [`source_port_list`](Self::source_port_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn source_port_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-port-list")
+    }
 }
 
 read_kind! {
@@ -9210,15 +9811,67 @@ impl<'v> ProtocolInspectionCommonConfig<'v> {
 read_kind! {
     /// security/protocol-inspection/common-config-compliance-meta.
     ///
-    /// Kind `security/protocol-inspection/common-config-compliance-meta`. Access: refer.
-    ProtocolInspectionCommonConfigComplianceMeta, "security/protocol-inspection/common-config-compliance-meta", Refer
+    /// Kind `security/protocol-inspection/common-config-compliance-meta`. Access: read.
+    ProtocolInspectionCommonConfigComplianceMeta, "security/protocol-inspection/common-config-compliance-meta", Read
+}
+
+impl<'v> ProtocolInspectionCommonConfigComplianceMeta<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("id")
+    }
 }
 
 read_kind! {
     /// security/protocol-inspection/common-config-service-meta.
     ///
-    /// Kind `security/protocol-inspection/common-config-service-meta`. Access: refer.
-    ProtocolInspectionCommonConfigServiceMeta, "security/protocol-inspection/common-config-service-meta", Refer
+    /// Kind `security/protocol-inspection/common-config-service-meta`. Access: read.
+    ProtocolInspectionCommonConfigServiceMeta, "security/protocol-inspection/common-config-service-meta", Read
+}
+
+impl<'v> ProtocolInspectionCommonConfigServiceMeta<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("id")
+    }
+
+    /// service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("service")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
 }
 
 read_kind! {
@@ -9480,8 +10133,10 @@ impl<'v> ProtocolInspectionProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn common_config_merge_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("common-config-merge-type")
+    pub fn common_config_merge_type(
+        &self,
+    ) -> Result<Option<ProtocolInspectionProfileCommonConfigMergeType>, Error> {
+        self.0.word("common-config-merge-type")
     }
 
     /// compliance-enable.
@@ -9519,14 +10174,6 @@ impl<'v> ProtocolInspectionProfile<'v> {
         self.0.text("description")
     }
 
-    /// services.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn services(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("services")
-    }
-
     /// signature-enable.
     ///
     /// # Errors
@@ -9537,6 +10184,14 @@ impl<'v> ProtocolInspectionProfile<'v> {
         self.0.word("signature-enable")
     }
 
+    /// staging-confidence.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn staging_confidence(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("staging-confidence")
+    }
+
     /// staging-period.
     ///
     /// # Errors
@@ -9544,45 +10199,69 @@ impl<'v> ProtocolInspectionProfile<'v> {
     pub fn staging_period(&self) -> Result<Option<i64>, Error> {
         self.0.integer("staging-period")
     }
+
+    /// system-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn system_enable(&self) -> Result<Option<ProtocolInspectionProfileSystemEnable>, Error> {
+        self.0.word("system-enable")
+    }
 }
 
 words! {
     /// The words of `auto-add-new-inspections` of `security/protocol-inspection/profile`.
     ProtocolInspectionProfileAutoAddNewInspections {
-        True = "true",
-        False = "false",
+        On = "on",
+        Off = "off",
     }
 }
 
 words! {
     /// The words of `auto-publish-suggestion` of `security/protocol-inspection/profile`.
     ProtocolInspectionProfileAutoPublishSuggestion {
-        True = "true",
-        False = "false",
+        On = "on",
+        Off = "off",
     }
 }
 
 words! {
     /// The words of `avr-stat-collect` of `security/protocol-inspection/profile`.
     ProtocolInspectionProfileAvrStatCollect {
-        True = "true",
-        False = "false",
+        On = "on",
+        Off = "off",
+    }
+}
+
+words! {
+    /// The words of `common-config-merge-type` of `security/protocol-inspection/profile`.
+    ProtocolInspectionProfileCommonConfigMergeType {
+        Merge = "merge",
+        Replace = "replace",
     }
 }
 
 words! {
     /// The words of `compliance-enable` of `security/protocol-inspection/profile`.
     ProtocolInspectionProfileComplianceEnable {
-        True = "true",
-        False = "false",
+        On = "on",
+        Off = "off",
     }
 }
 
 words! {
     /// The words of `signature-enable` of `security/protocol-inspection/profile`.
     ProtocolInspectionProfileSignatureEnable {
-        True = "true",
-        False = "false",
+        On = "on",
+        Off = "off",
+    }
+}
+
+words! {
+    /// The words of `system-enable` of `security/protocol-inspection/profile`.
+    ProtocolInspectionProfileSystemEnable {
+        On = "on",
+        Off = "off",
     }
 }
 
@@ -9629,8 +10308,18 @@ impl<'v> ProtocolInspectionService<'v> {
 read_kind! {
     /// security/protocol-inspection/service-config-enums.
     ///
-    /// Kind `security/protocol-inspection/service-config-enums`. Access: refer.
-    ProtocolInspectionServiceConfigEnums, "security/protocol-inspection/service-config-enums", Refer
+    /// Kind `security/protocol-inspection/service-config-enums`. Access: read.
+    ProtocolInspectionServiceConfigEnums, "security/protocol-inspection/service-config-enums", Read
+}
+
+impl<'v> ProtocolInspectionServiceConfigEnums<'v> {
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
 }
 
 read_kind! {
@@ -9818,6 +10507,14 @@ impl<'v> ProtocolInspectionSignature<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn sig(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("sig")
+    }
+
+    /// subscription.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscription(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("subscription")
     }
 
     /// systems.
@@ -10424,19 +11121,15 @@ impl<'v> SshProfile<'v> {
     }
 
     /// auth-info.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn auth_info(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auth-info")
+    #[must_use]
+    pub fn auth_info(&self) -> BTreeMap<&'v str, SshProfileAuthInfo<'v>> {
+        self.0.parts()
     }
 
     /// rules.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rules")
+    #[must_use]
+    pub fn rules(&self) -> BTreeMap<&'v str, SshProfileRule<'v>> {
+        self.0.parts()
     }
 
     /// lang-env-tolerance.
@@ -10539,8 +11232,8 @@ impl<'v> SshProfileRule<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn log(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("log")
+    pub fn log(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("log")
     }
 }
 
@@ -10585,6 +11278,14 @@ read_kind! {
 }
 
 impl<'v> Zone<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
     /// vlans.
     ///
     /// # Errors

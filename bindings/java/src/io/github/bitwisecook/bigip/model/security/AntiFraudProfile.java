@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -396,12 +397,12 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
     /**
      * users.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> users() {
-        return readText("users");
+    public Map<String, AntiFraudProfileUser> users() {
+        return readParts("users", AntiFraudProfileUser.class);
     }
 
     /**

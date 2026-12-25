@@ -62,7 +62,9 @@ if __name__ == "__main__":
     verify(command, COMPLETE, "5 16 9\n")
     verify(command, dict(COMPLETE, interval=0), "0 16 9\n")
     verify(command, {key: value for key, value in COMPLETE.items() if key != "timeout"}, None)
-    verify(command, dict(COMPLETE, timeout="16"), None)
+    # REST gives some numbers as text.
+    verify(command, dict(COMPLETE, timeout="16"), "5 16 9\n")
+    verify(command, dict(COMPLETE, timeout="sixteen"), None)
     verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None)
     # The catalogue gives these fields as integers, which hold 64 bits with a sign.
     verify(command, dict(COMPLETE, interval=1 << 63), None)

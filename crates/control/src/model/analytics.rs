@@ -1498,7 +1498,8 @@ words! {
         Url = "url",
         Virus = "virus",
         Username = "username",
-        PolicyResponseCode = "policy response-code",
+        Policy = "policy",
+        ResponseCode = "response-code",
     }
 }
 

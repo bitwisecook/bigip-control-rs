@@ -6,6 +6,8 @@
 package objects
 
 import (
+	"time"
+
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
@@ -110,11 +112,14 @@ func (o CmCert) CertificateText() (string, error) { return text(o.node, "certifi
 // Checksum returns checksum. checksum.
 func (o CmCert) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o CmCert) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o CmCert) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o CmCert) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [CmCert.CreatedBy] with its state.
+func (o CmCert) CreatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "created-by") }
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o CmCert) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // Email returns email. email.
 func (o CmCert) Email() (string, error) { return text(o.node, "email") }
@@ -140,8 +145,8 @@ func (o CmCert) Issuer() (string, error) { return text(o.node, "issuer") }
 // KeyType returns key-type. key-type. Default: rsa-private.
 func (o CmCert) KeyType() (string, error) { return text(o.node, "key-type") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o CmCert) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o CmCert) LastUpdateTime() (time.Time, error) { return moment(o.node, "last-update-time") }
 
 // Mode returns mode. mode. Default: 0.
 func (o CmCert) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -177,8 +182,11 @@ func (o CmCert) SubjectAlternativeName() (string, error) {
 // SystemPath returns system-path. system-path.
 func (o CmCert) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o CmCert) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [CmCert.UpdatedBy] with its state.
+func (o CmCert) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "updated-by") }
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o CmCert) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // Version returns version. version.
 func (o CmCert) Version() (int64, error) { return integer(o.node, "version") }
@@ -515,8 +523,10 @@ func (o CmDeviceGroup) Type() (CmDeviceGroupType, error) {
 	return word[CmDeviceGroupType](o.node, "type")
 }
 
-// Devices returns devices. devices.
-func (o CmDeviceGroup) Devices() (string, error) { return text(o.node, "devices") }
+// Devices returns the parts devices. devices.
+func (o CmDeviceGroup) Devices() (Parts[CmDeviceGroupDevice], error) {
+	return partsOf[CmDeviceGroupDevice](o.node, "devices")
+}
 
 // CmDeviceGroupDevice is an object of the kind cm/device-group/devices.
 //
@@ -628,11 +638,14 @@ func (o CmKey) CertificateText() (string, error) { return text(o.node, "certific
 // Checksum returns checksum. checksum.
 func (o CmKey) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o CmKey) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o CmKey) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o CmKey) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [CmKey.CreatedBy] with its state.
+func (o CmKey) CreatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "created-by") }
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o CmKey) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o CmKey) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
@@ -643,8 +656,8 @@ func (o CmKey) KeySize() (int64, error) { return integer(o.node, "key-size") }
 // KeyType returns key-type. key-type. Default: rsa-private.
 func (o CmKey) KeyType() (CmKeyKeyType, error) { return word[CmKeyKeyType](o.node, "key-type") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o CmKey) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o CmKey) LastUpdateTime() (time.Time, error) { return moment(o.node, "last-update-time") }
 
 // Mode returns mode. mode. Default: 0.
 func (o CmKey) Mode() (int64, error) { return integer(o.node, "mode") }
@@ -674,8 +687,11 @@ func (o CmKey) SourcePath() (string, error) { return text(o.node, "source-path")
 // SystemPath returns system-path. system-path.
 func (o CmKey) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o CmKey) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [CmKey.UpdatedBy] with its state.
+func (o CmKey) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "updated-by") }
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o CmKey) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CmRemoveFromTrust is an object of the kind cm/remove-from-trust.
 //

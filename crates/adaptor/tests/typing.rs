@@ -17,6 +17,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use bigip_adaptor::catalogue;
+use bigip_object::Kind;
 use bigip_object::catalogue::{Part, Record};
 
 /// Properties that are text by definition, with the reason.
@@ -55,6 +56,12 @@ fn is_open(record: &Record, blocks: &BTreeSet<&str>) -> bool {
     }
 }
 
+/// Whether the codecs read this list as parts, which the bindings have a class for.
+fn has_own_reader(id: &str) -> bool {
+    let (kind, path) = id.split_once('#').unwrap();
+    bigip_adaptor::codec::text_entries(&Kind::new(kind)).any(|(field, _)| field == path)
+}
+
 #[test]
 fn no_kind_has_more_properties_without_a_type_or_link() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/typing");
@@ -76,7 +83,7 @@ fn no_kind_has_more_properties_without_a_type_or_link() {
     // A reviewed field can have the same path as a row of a public table.
     let mut properties: BTreeMap<&str, bool> = BTreeMap::new();
     for record in &records {
-        let open = is_open(record, &blocks);
+        let open = is_open(record, &blocks) && !has_own_reader(&record.id);
         let known = properties.entry(&record.id).or_insert(open);
         *known &= open;
     }

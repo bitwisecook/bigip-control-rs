@@ -148,7 +148,7 @@
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
-        view_by {view-by words 1 {} {application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username {policy response-code}} 1 {}}
+        view_by {view-by words 1 {} {application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code} 1 {}}
     }}
     ApplicationSecurityScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

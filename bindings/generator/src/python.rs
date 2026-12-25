@@ -138,7 +138,7 @@ impl Stub<'_> {
     fn read(&mut self, kind: &Kind, field: &Field) -> Option<String> {
         let interface = self.interface;
         let value = match field.shape() {
-            Shape::Text => "str".into(),
+            Shape::Text | Shape::Target => "str".into(),
             Shape::Integer => "int".into(),
             Shape::IntegerOrWord => "int | str".into(),
             Shape::Flag | Shape::Switch(..) => "bool".into(),
@@ -236,7 +236,7 @@ impl Stub<'_> {
                 "MonitorRule | Object | Key[Object] | str".into(),
                 "str".into(),
             ),
-            Shape::Text | Shape::Attachments | Shape::Parts => same("str"),
+            Shape::Text | Shape::Target | Shape::Attachments | Shape::Parts => same("str"),
         }
     }
 
