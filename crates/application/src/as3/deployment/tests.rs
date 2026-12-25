@@ -473,6 +473,31 @@ fn the_versions_come_from_the_info_reply() {
     assert!(Info::from_reply(&json!({})).is_err());
 }
 
+/// The reply of 21.1.0.4 for a syntax error in an iRule.
+#[test]
+fn a_script_that_big_ip_does_not_take_is_a_refusal() {
+    let response = "POST http://localhost:8100/mgmt/tm/sys/config merge cli script response=400 body={\"code\":400,\"message\":\"incomplete command\",\"errorStack\":[],\"apiError\":26214401}";
+    let result = json!([{"code": 400, "message": "declaration failed", "response": response, "tenant": "shop"}]);
+    let refused = Some(Outcome::Failed(Failure::Refused));
+    assert_eq!(finished(&result, Value::Null).outcome("shop"), refused);
+}
+
+#[test]
+fn a_word_as_the_code_of_one_task_leaves_the_list_readable() {
+    let odd = json!([{"code": "ECONNRESET", "message": "read ECONNRESET", "tenant": "shop"}]);
+    let good = json!([{"code": 200, "message": "success", "tenant": "shop"}]);
+    let tasks = json!({"items": [{"id": "1", "results": odd}, {"id": "2", "results": good}]});
+    let tasks = Task::list_from_reply(&tasks).unwrap();
+    let outcomes: Vec<_> = tasks
+        .iter()
+        .map(|task| task.outcome("shop").unwrap())
+        .collect();
+    assert_eq!(
+        outcomes,
+        [Outcome::Failed(Failure::Unknown), Outcome::Success]
+    );
+}
+
 #[test]
 fn a_failure_of_a_call_that_as3_makes_proves_nothing() {
     for (code, message, response) in [
@@ -481,6 +506,16 @@ fn a_failure_of_a_call_that_as3_makes_proves_nothing() {
         (422, "declaration failed", "socket hang up"),
         (422, "declaration failed", "response=429 body="),
         (500, "socket hang up", ""),
+        (
+            400,
+            "declaration failed",
+            "run cli script response=400 body={\"code\":400,\"message\":\"x\"}",
+        ),
+        (
+            400,
+            "declaration failed",
+            "/mgmt/tm/sys/config merge cli script response=400 body={\"code\":400,\"message\":\"\"}",
+        ),
     ] {
         let result =
             json!([{"code": code, "message": message, "response": response, "tenant": "shop"}]);

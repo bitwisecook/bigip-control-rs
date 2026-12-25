@@ -28,6 +28,7 @@ use serde_json::Value as Json;
 
 use super::AS3_ROUTE as ROUTE;
 use super::rest::RestCodec;
+use crate::audit::{Audit, FieldAudit, Standing, Verdict};
 use crate::port::{
     ChangeSet, Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit,
     baseline_digest, next_check,
@@ -40,6 +41,8 @@ const TASKS: &str = "/mgmt/shared/appsvcs/task";
 const PARTITIONS: &str = "/mgmt/tm/auth/partition";
 /// How long a recovery waits for the requests of other programs.
 const OTHER_TASKS: Duration = Duration::from_mins(5);
+/// How long a change that AS3 started can go on after AS3 stopped.
+const LATE_CHANGE: Duration = Duration::from_mins(10);
 
 /// The document of a request, with its tokens.
 enum Document {
@@ -54,24 +57,39 @@ enum Document {
 }
 
 /// The tenant of a declaration that has only this one.
-fn one_tenant(tenant: &str, declaration: &Json) -> Result<TenantDocument, Problem> {
-    let declaration = Declaration::from_json(declaration.clone()).map_err(|_| invalid())?;
+fn one_tenant(tenant: &str, declaration: &Json, as3: &str) -> Result<TenantDocument, Problem> {
+    let declaration = with_schema(declaration.clone(), as3);
+    let declaration = Declaration::from_json(declaration).map_err(|_| invalid())?;
     let found = TenantDocument::split(&declaration).map_err(|_| invalid())?;
     let [one] = <[_; 1]>::try_from(found).map_err(|_| invalid())?;
     (one.tenant() == tenant).then_some(one).ok_or_else(invalid)
 }
 
+/// A state of the device has no version of the schema, so this gives it the one
+/// of the installed AS3, such as `3.56.0-10`.
+fn with_schema(mut declaration: Json, as3: &str) -> Json {
+    if let Some(block) = declaration.as_object_mut() {
+        let version = as3.split('-').next().unwrap_or_default();
+        let version = || version.to_owned().into();
+        block.entry("schemaVersion").or_insert_with(version);
+    }
+    declaration
+}
+
 impl Document {
-    fn of(tenant: &str, action: &Action) -> Result<Option<Self>, Problem> {
+    fn of(tenant: &str, action: &Action, as3: &str) -> Result<Option<Self>, Problem> {
         Ok(Some(match action {
-            Action::Deploy(declaration) => Self::New(Box::new(one_tenant(tenant, declaration)?)),
+            Action::Deploy(declaration) => {
+                Self::New(Box::new(one_tenant(tenant, declaration, as3)?))
+            }
             Action::Restore(declaration) => {
-                let stored = StoredTenant::from_declaration(tenant, declaration.clone());
+                let stored =
+                    StoredTenant::from_declaration(tenant, with_schema(declaration.clone(), as3));
                 Self::Stored(Box::new(stored.map_err(|_| invalid())?))
             }
             Action::Application { name, declaration } => {
                 let one = declaration.as_ref();
-                let one = one.map(|one| one_tenant(tenant, one)).transpose()?;
+                let one = one.map(|one| one_tenant(tenant, one, as3)).transpose()?;
                 let mut rest = one.as_ref().map_or_else(
                     || serde_json::json!({"class": "ADC", tenant: {}}),
                     |one| one.declaration().clone(),
@@ -99,6 +117,20 @@ impl Document {
             },
             (document, _) => document,
         }
+    }
+
+    /// Whether the request takes the last application out of its tenant.
+    fn removes_the_last(&self) -> bool {
+        let Self::Application {
+            name,
+            one: None,
+            rest,
+        } = self
+        else {
+            return false;
+        };
+        let all = rest.applications();
+        all.len() == 1 && all.contains_key(name)
     }
 
     /// The stored declaration with the change of the application.
@@ -217,7 +249,7 @@ fn checked(unit: &Unit) -> Result<Checked<'_>, Problem> {
     let tenant = model::tenant(&unit.key).ok_or_else(invalid)?;
     let Request { action, review } = model::of_operation(operation).ok_or_else(invalid)?;
     let review = review.ok_or_else(invalid)?;
-    let document = Document::of(tenant, &action)?;
+    let document = Document::of(tenant, &action, &review.version)?;
     if operation.target != unit.key
         || !unit.joined.is_empty()
         || unit.steps != [step(tenant, document.as_ref(), &review)]
@@ -276,7 +308,7 @@ pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             else {
                 return Err(invalid());
             };
-            let document = Document::of(tenant, &action)?;
+            let document = Document::of(tenant, &action, &review.version)?;
             let changed = review.changes.iter().map(|one| one.path.clone());
             let footprint: BTreeSet<_> =
                 [format!("/{tenant}")].into_iter().chain(changed).collect();
@@ -376,7 +408,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 .map_or_else(Default::default, StoredTenant::applications),
             declaration: declaration
                 .filter(|one| !one.has_secret())
-                .map(|one| without_id(one.declaration().clone())),
+                .map(|one| only_tenant(tenant, one.declaration())),
         };
         if stored == Stored::default() {
             batch.absent.push(key.clone());
@@ -436,8 +468,9 @@ impl<E: HttpExchange> RestCodec<E> {
         action: &Action,
     ) -> Result<Review, Problem> {
         let tenant = model::tenant(key).ok_or_else(invalid)?;
-        let document = Document::of(tenant, action)?;
         let info = Info::from_reply(&self.as3_get(call, INFO)?).map_err(bad_reply)?;
+        let version = format!("{}-{}", info.version, info.release);
+        let document = Document::of(tenant, action, &version)?;
         // A dry run can write its ID to the stored declaration, so this is first.
         let stored = self.as3_declaration(call, tenant)?;
         let lock_key = stored.as_ref().map(|one| one.lock_key().to_owned());
@@ -447,6 +480,8 @@ impl<E: HttpExchange> RestCodec<E> {
             None => vec![],
         };
         let changes = match &document {
+            // The plan refuses this, and the comparison would show the whole tenant.
+            Some(document) if document.removes_the_last() => vec![],
             Some(document) => self.as3_dry_run(call, tenant, document)?,
             None => vec![],
         };
@@ -455,7 +490,7 @@ impl<E: HttpExchange> RestCodec<E> {
             return Err(changed(tenant).delivered(Delivery::Answered));
         }
         Ok(Review {
-            version: format!("{}-{}", info.version, info.release),
+            version,
             lock_key,
             changes,
             drift,
@@ -523,10 +558,12 @@ impl<E: HttpExchange> RestCodec<E> {
         };
         let names = file_names(&request);
         let before = (!names.is_empty()).then(|| self.files_before(call, &names));
+        let at = bigip_call::clock::since_epoch().as_secs();
         let receipt = |task| Receipt::As3 {
             task,
             device: Some(device.clone()),
             sent: true,
+            at: Some(at),
             partitions: Some(partitions.clone()),
             before: before.clone(),
             files: vec![],
@@ -623,6 +660,7 @@ impl<E: HttpExchange> RestCodec<E> {
             task,
             device,
             sent: true,
+            at,
             partitions,
             before: Some(before),
             files,
@@ -644,6 +682,7 @@ impl<E: HttpExchange> RestCodec<E> {
             task: task.clone(),
             device: device.clone(),
             sent: true,
+            at: *at,
             partitions: partitions.clone(),
             before: Some(before.clone()),
             files,
@@ -709,10 +748,12 @@ impl<E: HttpExchange> RestCodec<E> {
             return Some(Reason::InDoubt);
         };
         let is_own = |one: &Task| {
-            task == Some(one.id.as_str())
+            // A comparison writes no file, and a recovery makes one.
+            one.dry_run
+                || task == Some(one.id.as_str())
                 || (task.is_none() && one.attempt.as_deref() == Some(attempt))
         };
-        if !tasks.iter().any(is_own) {
+        if !tasks.iter().any(|one| !one.dry_run && is_own(one)) {
             return Some(Reason::InDoubt);
         }
         let mut others = tasks.iter().filter(|one| !is_own(one));
@@ -830,13 +871,13 @@ impl<E: HttpExchange> RestCodec<E> {
             }
             // AS3 stopped in the middle, so only the device shows what it did.
             Some((TaskState::Finished, task)) if recovery && is_unknown(task) => {
-                self.as3_compared(call, request, receipt)
+                self.as3_compared(call, request, attempt, receipt)
             }
             Some((TaskState::Finished, task)) => {
                 self.as3_finished(call, request, attempt, task, receipt)
             }
             Some((TaskState::Cancelled, _)) | None if recovery => {
-                self.as3_compared(call, request, receipt)
+                self.as3_compared(call, request, attempt, receipt)
             }
             Some((TaskState::Cancelled, _)) | None => in_doubt(
                 Some(receipt),
@@ -937,14 +978,39 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
-    /// Settles an attempt without a task by what the device has.
-    fn as3_compared(&self, call: &Call, request: &Checked<'_>, receipt: &Receipt) -> Outcome {
+    /// Whether the device differs from the stored declaration only as before.
+    fn as3_is_as_before(&self, call: &Call, request: &Checked<'_>) -> bool {
+        let Ok(Some(stored)) = self.as3_declaration(call, request.tenant) else {
+            return false;
+        };
+        let stored = Document::Stored(Box::new(stored));
+        self.as3_dry_run(call, request.tenant, &stored)
+            .is_ok_and(|drift| drift == request.review.drift)
+    }
+
+    /// Settles an attempt without a result by what the device has.
+    fn as3_compared(
+        &self,
+        call: &Call,
+        request: &Checked<'_>,
+        attempt: &str,
+        receipt: &Receipt,
+    ) -> Outcome {
         let doubt = |problem| in_doubt(Some(receipt), problem);
         let Some(document) = &request.document else {
             return match self.has_partition(call, request.tenant) {
                 Ok(false) => Outcome::Satisfied {
                     readback: evidence(vec![]),
                 },
+                Ok(true)
+                    if time_left(receipt) == Some(Duration::ZERO)
+                        && self.as3_is_as_before(call, request) =>
+                {
+                    Outcome::Refused {
+                        step: None,
+                        problem: without_effect(request.tenant),
+                    }
+                }
                 Ok(true) => doubt(partition_stays(request.tenant)),
                 Err(problem) => doubt(problem),
             };
@@ -954,7 +1020,21 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) => return doubt(problem.delivered(Delivery::MaybeDelivered)),
         };
         if let Some(problem) = unsettled(&request.review, &changes) {
-            return doubt(problem);
+            // One script makes all changes, so if each one is open, none was made.
+            let shows_effect = changes.iter().any(|one| !one.is_only_secrets());
+            let is_as_before = shows_effect && changes == request.review.changes;
+            return match time_left(receipt) {
+                Some(Duration::ZERO) if is_as_before => Outcome::Refused {
+                    step: None,
+                    problem: without_effect(request.tenant),
+                },
+                Some(left) if is_as_before => doubt(unknown(&format!(
+                    "{}. The change can still come, so recover the run again after {} seconds",
+                    problem.message,
+                    left.as_secs()
+                ))),
+                _ => doubt(problem),
+            };
         }
         let mut open: Vec<_> = changes.iter().flat_map(properties).collect();
         // A restart before AS3 stored the declaration. A removal then leaves the
@@ -964,9 +1044,60 @@ impl<E: HttpExchange> RestCodec<E> {
             Ok(None) => open.push(format!("/{} stored declaration", request.tenant)),
             Err(problem) => return doubt(problem),
         }
+        let audit = model::key(request.tenant)
+            .filter(|_| !open.is_empty())
+            .map(|key| incomplete(key, attempt, &open));
         Outcome::Satisfied {
-            readback: evidence(open),
+            readback: Evidence {
+                audit,
+                ..evidence(open)
+            },
         }
+    }
+}
+
+/// How long a change of the attempt can still come. `None` if nothing shows
+/// that AS3 took the request.
+fn time_left(receipt: &Receipt) -> Option<Duration> {
+    let Receipt::As3 {
+        task: Some(_),
+        at: Some(at),
+        ..
+    } = receipt
+    else {
+        return None;
+    };
+    let end = Duration::from_secs(*at) + LATE_CHANGE;
+    Some(end.saturating_sub(bigip_call::clock::since_epoch()))
+}
+
+fn without_effect(tenant: &str) -> Problem {
+    Problem::new(
+        Class::Refused,
+        "bigip.commit.failed",
+        format!("AS3 stopped, and it changed nothing of {tenant}"),
+    )
+    .delivered(Delivery::Answered)
+    .source("codec:as3")
+}
+
+/// What the program sees of the parts that the comparison leaves open.
+fn incomplete(key: ObjectRef, attempt: &str, open: &[String]) -> Audit {
+    let field = |path: &String| FieldAudit {
+        path: path.clone(),
+        baseline: String::new(),
+        after: String::new(),
+        current: String::new(),
+        standing: Standing::NotProven,
+    };
+    Audit {
+        key,
+        attempt: attempt.into(),
+        verdict: Verdict::Incomplete,
+        source: "as3".into(),
+        revision: None,
+        fence_generation: None,
+        fields: open.iter().map(field).collect(),
     }
 }
 
@@ -978,12 +1109,10 @@ fn is_unknown(task: &Task) -> bool {
         && results.any(|one| matches!(one, Result_::Success | Result_::Failed(Failure::Unknown)))
 }
 
-/// Each request writes its ID, also one for another tenant or a comparison.
-fn without_id(mut declaration: Json) -> Json {
-    if let Some(declaration) = declaration.as_object_mut() {
-        declaration.remove("id");
-    }
-    declaration
+/// The rest of a stored declaration is of the last request, also of one for
+/// another tenant or of a comparison.
+fn only_tenant(tenant: &str, declaration: &Json) -> Json {
+    serde_json::json!({"class": "ADC", tenant: declaration[tenant]})
 }
 
 fn properties(change: &ObjectChange) -> impl Iterator<Item = String> {

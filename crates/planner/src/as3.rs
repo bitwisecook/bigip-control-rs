@@ -120,8 +120,9 @@ pub struct Stored {
     /// The key of the stored declaration. `None` if AS3 does not know the
     /// tenant.
     pub lock_key: Option<String>,
-    /// The stored declaration. `None` if AS3 does not know the tenant, or if
-    /// the declaration has a secret.
+    /// The stored declaration with only the tenant, because a request for
+    /// another tenant changes the rest, also the version of the schema. `None`
+    /// if AS3 does not know the tenant, or if the declaration has a secret.
     pub declaration: Option<Json>,
     /// Each application of a stored declaration that has a secret.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -161,7 +162,6 @@ pub fn applications(
     all.map(|(name, block)| {
         let one = serde_json::json!({
             "class": "ADC",
-            "schemaVersion": declaration["schemaVersion"],
             tenant: {"class": "Tenant", name: block},
         });
         let stored = StoredApplication {
