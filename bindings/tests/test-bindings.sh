@@ -91,6 +91,8 @@ for language in "$@"; do
                 "${compiler[@]}" bindings/c/tests/model/declared_view_test.c "$library" -lpthread -ldl -lm -o "$scratch/declared-view-test"
                 "$scratch/declared-view-test"
                 "${compiler[@]}" bindings/c/tests/adaptor/adaptor_test.c "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
+                "${compiler[@]}" bindings/c/tests/adaptor/cache_test.c "$library" -lpthread -ldl -lm -o "$scratch/cache-test"
+                "$scratch/cache-test" >&2
             else
                 "${compiler[@]}" bindings/cpp/tests/adaptor/adaptor_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
             fi
@@ -113,6 +115,8 @@ for language in "$@"; do
             "$scratch/variables-test" fixtures/variables/backup.ucs >&2
             "${compiler[@]}" "bindings/$language/examples/adaptor/certificate_path.$extension" "$library" -lpthread -ldl -lm -o "$scratch/certificate-path"
             "$scratch/certificate-path" fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
+            "${compiler[@]}" "bindings/$language/examples/adaptor/cached_drivers.$extension" "$library" -lpthread -ldl -lm -o "$scratch/cached-drivers"
+            python3 bindings/tests/test_cached_drivers.py -- "$scratch/cached-drivers" >&2
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"

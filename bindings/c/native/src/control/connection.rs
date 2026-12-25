@@ -274,6 +274,8 @@ pub enum Raw {
     /// Only the reads of an estate.
     Archive,
     None,
+    /// A cache or a list. It has no connection of its own.
+    Tree,
 }
 
 fn make(
@@ -398,7 +400,7 @@ pub extern "C" fn bigip_driver_tmui(
     make(connection, out, error, DriverHandle::Tmui)
 }
 
-fn change(
+pub(super) fn change(
     driver: Option<&mut DriverHandle>,
     error: ErrorOut<'_>,
     f: impl FnOnce(blocking::Driver) -> Outcome<blocking::Driver>,
@@ -476,6 +478,9 @@ impl Drivers {
                     [(driver, Raw::Rest)] => ConnectedDriver::Rest(connection_of(driver)?),
                     [(driver, Raw::Tmsh)] => ConnectedDriver::Tmsh(connection_of(driver)?),
                     [(driver, Raw::Archive)] => ConnectedDriver::Archive(driver.clone()),
+                    [(_, Raw::Tree)] => {
+                        return Err(invalid("an estate preview takes no cache and no list"));
+                    }
                     [_] => return Err(invalid("a tmctl driver has only statistics")),
                     _ => return Err(invalid("an estate takes one driver for each authority")),
                 };

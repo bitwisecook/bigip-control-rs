@@ -2313,6 +2313,14 @@ impl State {
                 reply(200, &json!({}))
             }
             ("PATCH", r) if r.starts_with("/mgmt/tm/transaction/") => self.commit(r),
+            ("GET", "/mgmt/tm/ltm/pool") => {
+                let items: Vec<_> = self
+                    .pools
+                    .keys()
+                    .filter_map(|name| self.pool_json(name))
+                    .collect();
+                reply(200, &json!({ "items": items }))
+            }
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/pool/") => {
                 let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/pool/"));
                 self.pool_json(&name).map_or_else(
