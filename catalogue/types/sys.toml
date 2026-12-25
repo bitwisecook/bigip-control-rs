@@ -3097,7 +3097,7 @@ facts = { name = "value" }
 part = "model"
 record = "field"
 id = "sys/icall/handler/periodic#first-occurrence"
-facts = { form = "time" }
+facts = { keywords = ["epoch"], form = "time" }
 
 [[record]]
 part = "model"
