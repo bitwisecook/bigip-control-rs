@@ -11,8 +11,18 @@
   "cleanOutputDir": true,
   "treatWarningsAsErrors": true,
   "intentionallyNotExported": [
+    "Application",
+    "ApplicationJson",
+    "Body",
+    "Components",
+    "ComponentsOf",
+    "Document",
     "ErrorRecord",
-    "Linked",
-    "RoleIn"
+    "Facts",
+    "Part",
+    "Root",
+    "RootJson",
+    "Scope",
+    "Word"
   ]
 }
