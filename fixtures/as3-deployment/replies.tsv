@@ -1,0 +1,8 @@
+GET	/mgmt/tm/sys/version	200	{"entries":{"version":{"nestedStats":{"entries":{"Version":{"description":"21.1.0.4"},"Build":{"description":"0.0.3"}}}}}}
+GET	/mgmt/tm/cm/device	200	{"items":[{"selfDevice":true,"machineId":"edge"}]}
+GET	/mgmt/shared/appsvcs/info	200	{"version":"3.56.0","release":"10","schemaCurrent":"3.56.0","schemaMinimum":"3.0.0"}
+GET	/mgmt/tm/auth/partition/Shop	404	{"code":404,"message":"01020036:3: The requested folder (/Shop) was not found."}
+GET	/mgmt/shared/appsvcs/declare/Shop	404	{"code":404,"message":"declaration in specified path not found"}
+GET	/mgmt/shared/fast/templates/own/pool	200	{"title":"pool","_parametersSchema":{"properties":{}}}
+POST	/mgmt/shared/fast/render	200	{"code":200,"message":[{"appDef":{"class":"ADC","schemaVersion":"3.0.0","Shop":{"class":"Tenant","A1":{"class":"Application","web":{"class":"Pool","members":[{"servicePort":80,"serverAddresses":["192.0.2.11"]}]}}}},"metaData":{"template":"own/pool","view":{"port":80},"lastModified":"2026-12-24T00:00:00.000Z","ipamAddrs":{}}}]}
+POST	/mgmt/shared/appsvcs/declare/Shop	200	{"results":[{"code":200,"message":"success","dryRun":true,"tenant":"Shop"}],"traces":{"ShopDiff":[{"kind":"N","path":["/Shop/A1/web"],"command":"ltm pool"}]}}

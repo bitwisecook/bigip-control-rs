@@ -25,7 +25,7 @@ use super::run::{OutcomeHandle, RunHandle, RunStatusHandle};
 use super::value::{CValue, text_in, texts_in, value_in};
 /// The draft of a transaction, and its run from admission. The draft is
 /// locked only while it changes, so the run answers during a wait.
-struct Draft {
+pub(super) struct Draft {
     tx: Mutex<blocking::Transaction>,
     run: Mutex<Option<blocking::Run>>,
 }
@@ -54,7 +54,7 @@ impl TransactionHandle {
 
 /// A transaction has one owner: a second concurrent user gets
 /// `bigip.transaction.busy`.
-fn draft(draft: &Draft) -> Outcome<MutexGuard<'_, blocking::Transaction>> {
+pub(super) fn draft(draft: &Draft) -> Outcome<MutexGuard<'_, blocking::Transaction>> {
     match draft.tx.try_lock() {
         Ok(guard) => Ok(guard),
         Err(TryLockError::Poisoned(poisoned)) => Ok(poisoned.into_inner()),
@@ -92,7 +92,7 @@ pub(super) fn edit(
 }
 
 // SAFETY: A non-null pointer must point to a readable C string for the call.
-unsafe fn request_id_of<'a>(input: *const c_char) -> Outcome<Option<&'a str>> {
+pub(super) unsafe fn request_id_of<'a>(input: *const c_char) -> Outcome<Option<&'a str>> {
     if input.is_null() {
         Ok(None)
     } else {
@@ -1087,7 +1087,7 @@ pub extern "C" fn bigip_transaction_stored(
     result
 }
 
-fn io<T: Send + 'static>(
+pub(super) fn io<T: Send + 'static>(
     tx: Option<&TransactionHandle>,
     call: Option<&CallHandle>,
     work: impl FnOnce(&Draft, &Call) -> Outcome<T> + Send + 'static,

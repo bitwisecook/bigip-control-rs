@@ -10,6 +10,7 @@
 #include "bigip/transport.h"
 #include "bigip/driver.h"
 #include "bigip/control.h"
+#include "bigip/as3.h"
 #include "bigip/profile.h"
 #include "bigip/application.h"
 #include "bigip/estate.h"

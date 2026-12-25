@@ -41,7 +41,7 @@ pub extern "C" fn bigip_run_statuses_free(_: Option<Box<RunStatuses>>) {}
 
 /// A durable run.
 pub struct RunHandle {
-    run: blocking::Run,
+    pub(super) run: blocking::Run,
     id: CString,
 }
 
