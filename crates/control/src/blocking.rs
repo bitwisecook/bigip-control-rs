@@ -2318,10 +2318,10 @@ impl Device {
                 })?;
             let digest = bigip_adaptor::port::baseline_digest(observation);
             if let Some(view) = expected {
-                let reviewed = view
-                    .observation(key)
-                    .map(bigip_adaptor::port::baseline_digest);
-                if reviewed.as_deref() != Some(digest.as_str()) {
+                let is_same = |reviewed: &bigip_object::Observation| {
+                    bigip_adaptor::port::same_baseline(reviewed, observation)
+                };
+                if !view.observation(key).is_some_and(is_same) {
                     return Err(Problem::new(
                         Class::Stale,
                         "bigip.adopt.changed",
