@@ -151,23 +151,32 @@ fn entries_of_a_pool_are_removed_and_then_added() {
     );
 }
 
-/// A create of a program with an option that the catalogue lacks is refused. The
-/// revert of a removal gives such an option back.
+/// A create of a program with an option that the catalogue lacks, or that has no
+/// proven write, is refused. The revert of a removal gives such an option back.
 #[test]
-fn a_removed_entry_comes_back_with_the_options_that_the_catalogue_lacks() {
+fn a_removed_entry_comes_back_with_the_options_that_a_program_cannot_set() {
     let planned = |text: &str, edit: Edit| {
         let edits = [edit];
         let seen = baselines_of(text, &edits);
         let plan = plan_with(&seen, &edits, Some(bigip_adaptor::schema()));
         (seen, plan)
     };
-    for (kind, header, parts, name, option) in [
+    for (kind, header, parts, name, option, code) in [
         (
             "ltm/pool",
             "ltm pool",
             "members",
             "/P/b:80",
             "delay-timeout 5",
+            "bigip.preview.unproven-write",
+        ),
+        (
+            "ltm/pool",
+            "ltm pool",
+            "members",
+            "/P/b:80",
+            "other-option 5",
+            "bigip.preview.incomplete-baseline",
         ),
         (
             "gtm/pool/a",
@@ -175,6 +184,7 @@ fn a_removed_entry_comes_back_with_the_options_that_the_catalogue_lacks() {
             "members",
             "/P/e:/P/b",
             "depends-on none",
+            "bigip.preview.incomplete-baseline",
         ),
         (
             "ltm/virtual",
@@ -182,6 +192,7 @@ fn a_removed_entry_comes_back_with_the_options_that_the_catalogue_lacks() {
             "profiles",
             "/P/tls",
             "other-option none",
+            "bigip.preview.incomplete-baseline",
         ),
     ] {
         let text = |entry: &str| format!("{header} /P/one {{\n    {parts} {{\n{entry}    }}\n}}\n");
@@ -210,7 +221,7 @@ fn a_removed_entry_comes_back_with_the_options_that_the_catalogue_lacks() {
 
         let (_, refused) = planned(&text(""), Edit::Add { key, fields });
         let codes: Vec<_> = refused.blockers.iter().map(|b| &*b.code).collect();
-        assert_eq!(codes, ["bigip.preview.incomplete-baseline"], "{kind}");
+        assert_eq!(codes, [code], "{kind}");
     }
 }
 
@@ -1201,4 +1212,55 @@ fn an_entry_of_snmp_is_changed_on_its_own() {
             ),
         ]
     );
+}
+
+/// A new community has its secret in the command that adds it, and an existing
+/// user gets its two secrets in two commands.
+#[test]
+fn a_secret_of_an_snmp_entry_has_its_own_command() {
+    let device =
+        "sys snmp {\n    users {\n        reader {\n            access ro\n        }\n    }\n}\n";
+    let entry = |list: &str, name: &str| {
+        ObjectRef::new("sys/snmp", "").part(&*format!("sys/snmp/{list}"), name)
+    };
+    let secret = |key: ObjectRef, field: &str| Edit::Secret {
+        key,
+        path: FieldPath::new([field]),
+        token: bigip_call::secret::SecretToken::new("t1").unwrap(),
+        recorded: None,
+    };
+    let steps = |edits: &[Edit]| {
+        let baselines = baselines_of(device, edits);
+        let plan = plan(&baselines, edits);
+        assert_eq!(plan.blockers, []);
+        let change = ChangeSet {
+            baselines: baselines.into_values().collect(),
+            operations: plan.operations,
+        };
+        let units = units(&change)?;
+        let steps = units.into_iter().flat_map(|unit| unit.steps);
+        Ok::<_, bigip_call::Problem>(steps.map(|step| step.native()).collect::<Vec<_>>())
+    };
+    let new = entry("communities", "/Common/two");
+    let reader = entry("users", "/Common/reader");
+    let edits = [
+        add(new.clone(), &[("source", "192.0.2.92".into())]),
+        secret(new, "community-name"),
+        secret(reader.clone(), "auth-password"),
+        secret(reader, "privacy-password"),
+    ];
+    assert_eq!(
+        steps(&edits).unwrap(),
+        [
+            "modify sys snmp users modify { /Common/reader { auth-password <secret t1> } }",
+            "modify sys snmp users modify { /Common/reader { privacy-password <secret t1> } }",
+            "modify sys snmp communities add { /Common/two { source 192.0.2.92 \
+             community-name <secret t1> } }",
+        ]
+    );
+    for name in ["two", "/two", "/P/two", "/Common/a/two"] {
+        let new = add(entry("traps", name), &[("host", "192.0.2.9".into())]);
+        let refused = steps(&[new]).unwrap_err();
+        assert_eq!(refused.code, "bigip.units.field", "{name}: {refused:?}");
+    }
 }

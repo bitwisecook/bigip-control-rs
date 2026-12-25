@@ -968,7 +968,17 @@ impl Transfer {
         call: &Call,
         command: String,
     ) -> Result<String, FileError> {
-        Self::shell_text(shell.read(call, &ShellRequest::new(command))?)
+        let reply = shell.read(call, &ShellRequest::new(command))?;
+        let is_absent = reply.exit.is_some_and(|code| code != 0)
+            && String::from_utf8_lossy(&reply.stderr).contains("No such file or directory");
+        Self::shell_text(reply).map_err(|mut problem| {
+            // A file that the account cannot read stays a refusal.
+            if is_absent {
+                problem.class = Class::NotFound;
+                problem.code = "bigip.file.absent".into();
+            }
+            problem
+        })
     }
 
     fn shell_text(reply: ShellReply) -> Result<String, FileError> {
@@ -1128,7 +1138,8 @@ impl Transfer {
                     .as_ref()
                     .ok_or_else(|| no_carrier(file, "read"))?;
                 let path = quote(&file.path);
-                let size = Self::read_shell(&**shell, call, format!("stat -c %s -- {path}"))?;
+                // `dd` follows a link, so the size must be of its target too.
+                let size = Self::read_shell(&**shell, call, format!("stat -L -c %s -- {path}"))?;
                 let size: u64 = size.trim().parse().map_err(|_| {
                     Problem::new(
                         Class::NotFound,
@@ -1346,7 +1357,7 @@ impl Transfer {
             && let Some(shell) = self.shell()
         {
             let path = quote(&file.path);
-            let command = format!("stat -c %s -- {path} && sha256sum -- {path}");
+            let command = format!("stat -L -c %s -- {path} && sha256sum -- {path}");
             let out = Self::read_shell(&**shell, call, command)?;
             let mut words = out.split_whitespace();
             let size = words.next().and_then(|w| w.parse().ok());

@@ -2358,8 +2358,32 @@ facts = { to = ["sys/application/service"] }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/file/ssl-key#acme-provider"
+facts = { form = "parts", to = ["sys/file/ssl-key/acme-provider"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/ssl-key#acme-provider"
+facts = { name = "acmeProvider" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/file/ssl-key#app-service"
 facts = { to = ["sys/application/service"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-key#cert-order-manager"
+facts = { form = "parts", to = ["sys/file/ssl-key/cert-order-manager"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/ssl-key#cert-order-manager"
+facts = { name = "certOrderManager" }
 
 [[record]]
 part = "model"
@@ -3097,7 +3121,7 @@ facts = { name = "value" }
 part = "model"
 record = "field"
 id = "sys/icall/handler/periodic#first-occurrence"
-facts = { form = "time" }
+facts = { keywords = ["epoch"], form = "time" }
 
 [[record]]
 part = "model"

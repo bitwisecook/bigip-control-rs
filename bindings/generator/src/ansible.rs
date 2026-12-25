@@ -428,9 +428,12 @@ fn render(module: &Module) -> Result<String, String> {
          DOCUMENTATION = r\"\"\"\n{doc}\"\"\"\n\
          \n\
          EXAMPLES = r\"\"\"\n\
+         # This task manages one object. It changes only the options that you give.\n\
          - name: Manage {kind} /Common/example\n  \
          {COLLECTION}.{name}:\n    \
+         # Give the full path of the object.\n    \
          name: /Common/example\n    \
+         # This variable has the address, the account and the journal of the device.\n    \
          provider: \"{{{{ bigip }}}}\"\n\
          \"\"\"\n\
          \n\

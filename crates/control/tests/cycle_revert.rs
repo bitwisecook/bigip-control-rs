@@ -255,6 +255,102 @@ fn a_change_of_an_attached_waf_policy_switches_the_ltm_policy_to_a_copy() -> Res
     Ok(())
 }
 
+/// With the option, each change names the original and goes to the copy in effect.
+#[test]
+fn a_change_can_follow_the_copy_of_a_waf_policy() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        "wpid",
+        WAF,
+        &json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]}),
+    );
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    let adaptor = open(&device)?;
+    let east = adaptor.device("east-a")?;
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    let change = |id: &str, mode: &str, follow: bool| -> Result<blocking::Transaction, Error> {
+        let mut tx = east.transaction(Some(id));
+        if follow {
+            tx.follow_copies();
+        }
+        tx.set(&policy, &["enforcement-mode"], Value::Text(mode.into()));
+        tx.load(&call)?;
+        Ok(tx)
+    };
+    let used = || device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
+    assert_eq!(east.present_copy(&call, &policy)?, None);
+    // Without a copy, the option changes nothing.
+    let mut tx = change("follow-1", "transparent", true)?;
+    assert!(
+        tx.preview()
+            .warnings
+            .iter()
+            .all(|w| w.code != "bigip.copy.followed")
+    );
+    assert!(tx.commit(&call)?.is_committed());
+    let first = used();
+    let now = east.present_copy(&call, &policy)?.unwrap();
+    assert_eq!(now.key.name.as_deref(), Some(&*first));
+
+    let mut tx = change("follow-2", "blocking", true)?;
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    let followed = preview
+        .warnings
+        .iter()
+        .find(|w| w.code == "bigip.copy.followed");
+    let followed = &followed.unwrap().message;
+    assert!(
+        followed.contains(WAF) && followed.contains(&first),
+        "{followed}"
+    );
+    // The same edits again name the copy only one time.
+    tx.load(&call)?;
+    assert_eq!(tx.edits().count(), 2);
+    let outcome = tx.commit(&call)?;
+    assert!(outcome.is_committed());
+    let second = used();
+    assert!(second != first && second != WAF);
+    let after = east.present_copy(&call, &policy)?.unwrap();
+    assert_eq!(after.key.name.as_deref(), Some(&*second));
+    assert_ne!(after.version, now.version);
+
+    // A second change with the same state does nothing, and a revert gives the
+    // traffic back to the first copy.
+    let same = change("follow-3", "blocking", true)?.preview();
+    assert!(
+        same.is_ready() && same.units.is_empty(),
+        "{:?}",
+        same.blockers
+    );
+    assert!(outcome.revert(&call)?.is_committed());
+    assert_eq!(used(), first);
+
+    // Another writer changes the record after the preview.
+    let group = bigip_adaptor::copy::generation_group(&policy);
+    let mut tx = change("follow-4", "blocking", true)?;
+    assert!(tx.preview().is_ready());
+    let record = |name: &str| {
+        let mut state = device.state();
+        let group = state.data_groups.get_mut(&format!("/P/{group}")).unwrap();
+        group.0.insert("current".into(), name.into());
+    };
+    record("/P/other");
+    let commits = device.state().commits;
+    let refused = tx.commit(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.preview.changed");
+    assert_eq!(device.state().commits, commits);
+    let refused = change("follow-5", "blocking", true)?.preview().blockers;
+    assert_eq!(refused[0].code, "bigip.copy.superseded");
+    assert!(east.present_copy(&call, &policy).is_err());
+    record(&first);
+    let blocked = change("follow-6", "blocking", false)?.preview().blockers;
+    assert_eq!(blocked[0].code, "bigip.copy.superseded");
+    assert!(blocked[0].message.contains(&first));
+    Ok(())
+}
+
 #[test]
 fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy()
 -> Result<(), Error> {
@@ -329,6 +425,16 @@ fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy(
         assert_eq!(blockers[0].code, "bigip.copy.superseded");
         assert!(blockers[0].message.contains(&copy));
     }
+    // With the option, the same edit goes to the item of the copy.
+    let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-4"));
+    tx.follow_copies();
+    tx.set(&item, &["caption"], Value::Text("Next".into()));
+    tx.load(&call)?;
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    let keys: Vec<_> = tx.edits().map(|edit| edit.key().clone()).collect();
+    assert_eq!(keys[0].name.as_deref(), Some(&*format!("{ENTRY}{suffix}")));
+    assert_eq!(keys[1], ObjectRef::new("apm/profile/access", PROFILE));
     // The next change names the copy.
     let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-3"));
     let item = ObjectRef::new("apm/policy/policy-item", &format!("{ENTRY}{suffix}"));

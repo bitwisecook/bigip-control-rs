@@ -46,6 +46,13 @@ pub enum RenderError {
         "{0} has the text &lt; or &gt;, and the reply of FAST does not keep it apart from < or >"
     )]
     Ambiguous(&'static str),
+    /// A parameter gives only its own part of the document.
+    #[error(
+        "the text of the parameter {0} changes the document that the template makes in other places"
+    )]
+    Structure(String),
+    #[error("FAST does not render the template with a check text in place of the parameter {0}")]
+    Check(String),
     #[error("the template puts the secret {0} in a place that is not for a secret")]
     Exposed(String),
     #[error("the reply of FAST has no {0} that this library can read")]
@@ -71,6 +78,15 @@ pub struct RenderRequest {
     /// With a marker in place of each token.
     body: Value,
     marked: Vec<Marked>,
+    /// The parameters with a text that can end its place in a template.
+    checked: Vec<Checked>,
+}
+
+/// A text parameter, and the plain text that takes its place in the check.
+#[derive(Clone, PartialEq)]
+struct Checked {
+    parameter: String,
+    marker: String,
 }
 
 /// The parameters are long, so this shows only the name of the template.
@@ -125,10 +141,16 @@ impl RenderRequest {
         if texts(&open).any(|text| marked.iter().any(|one| text.contains(&one.marker))) {
             return Err(RenderError::Ambiguous("a parameter"));
         }
+        let mut checked = Vec::new();
+        find_checked(&open, "", &mut checked);
+        if texts(&open).any(|text| checked.iter().any(|one| text.contains(&one.marker))) {
+            return Err(RenderError::Ambiguous("a parameter"));
+        }
         Ok(Self {
             template,
             body: definition,
             marked,
+            checked,
         })
     }
 
@@ -142,6 +164,31 @@ impl RenderRequest {
     #[must_use]
     pub fn body(&self) -> Value {
         json!([self.body])
+    }
+
+    /// The body of a second rendering, with a plain text in place of each text
+    /// that can change other parts of the document. `None` if there is no such
+    /// text. [`Self::read`] compares the two replies.
+    #[must_use]
+    pub fn check_body(&self) -> Option<Value> {
+        let mut body = self.body.clone();
+        for one in &self.checked {
+            if let Some(place) = body["parameters"].pointer_mut(&one.parameter) {
+                *place = one.marker.as_str().into();
+            }
+        }
+        (!self.checked.is_empty()).then(|| json!([body]))
+    }
+
+    /// The error for a refusal of [`Self::check_body`].
+    #[must_use]
+    pub fn check_refused(&self) -> RenderError {
+        RenderError::Check(self.checked_names())
+    }
+
+    fn checked_names(&self) -> String {
+        let names: Vec<_> = self.checked.iter().map(|one| &*one.parameter).collect();
+        names.join(", ")
     }
 
     /// Checks the reply of `GET /mgmt/shared/fast/templates/SET/TEMPLATE`. Do
@@ -165,16 +212,24 @@ impl RenderRequest {
         }
     }
 
-    /// Reads the reply of `POST /mgmt/shared/fast/render`.
+    /// Reads the reply of `POST /mgmt/shared/fast/render`, and the reply for
+    /// [`Self::check_body`] if there is one.
     ///
     /// # Errors
-    /// The reply does not have one application, or the template puts a secret in
-    /// a place that is not for one.
-    pub fn read(&self, reply: &Value) -> Result<Rendered, RenderError> {
-        let Some([one]) = reply["message"].as_array().map(Vec::as_slice) else {
-            return Err(RenderError::Reply("application"));
+    /// The reply does not have one application, a text changes the document in
+    /// other places, or the template puts a secret in a place that is not for one.
+    pub fn read(&self, reply: &Value, check: Option<&Value>) -> Result<Rendered, RenderError> {
+        let application = |reply: &Value| match reply["message"].as_array().map(Vec::as_slice) {
+            Some([one]) => Ok(one.clone()),
+            _ => Err(RenderError::Reply("application")),
         };
-        let mut one = one.clone();
+        let mut one = application(reply)?;
+        if !self.checked.is_empty() {
+            let check = application(check.ok_or_else(|| self.check_refused())?)?;
+            if !self.has_same_form(&one["appDef"], &check["appDef"]) {
+                return Err(RenderError::Structure(self.checked_names()));
+            }
+        }
         restore_text(&mut one);
         let mut metadata = one["metaData"].take();
         let addresses = metadata["ipamAddrs"].as_object();
@@ -220,6 +275,29 @@ impl RenderRequest {
             application,
             document,
         })
+    }
+
+    /// Whether two documents differ only in the texts that have a marker.
+    fn has_same_form(&self, found: &Value, check: &Value) -> bool {
+        match (found, check) {
+            (Value::Object(found), Value::Object(check)) => {
+                found.len() == check.len()
+                    && check.iter().all(|(name, check)| {
+                        let found = found.get(name);
+                        found.is_some_and(|found| self.has_same_form(found, check))
+                    })
+            }
+            (Value::Array(found), Value::Array(check)) => {
+                let mut pairs = found.iter().zip(check);
+                found.len() == check.len() && pairs.all(|(one, two)| self.has_same_form(one, two))
+            }
+            (Value::String(_), Value::String(text))
+                if self.checked.iter().any(|one| text.contains(&one.marker)) =>
+            {
+                true
+            }
+            _ => found == check,
+        }
     }
 }
 
@@ -283,6 +361,30 @@ fn mark(value: &mut Value, path: &str, found: &mut Vec<Marked>) -> Result<(), Re
             .try_for_each(|(at, value)| mark(value, &format!("{path}/{at}"), found)),
         _ => Ok(()),
     }
+}
+
+/// Finds each text that can end its place in a template of JSON or YAML.
+fn find_checked(value: &Value, path: &str, found: &mut Vec<Checked>) {
+    match value {
+        Value::String(text) if !is_plain(text) => found.push(Checked {
+            parameter: path.to_owned(),
+            // Base64 without `=`, as for a secret.
+            marker: STANDARD.encode(format!("bigip-control values {:06}", found.len())),
+        }),
+        Value::Object(block) => block.iter().for_each(|(name, value)| {
+            find_checked(value, &format!("{path}/{}", escaped(name)), found)
+        }),
+        Value::Array(items) => items
+            .iter()
+            .enumerate()
+            .for_each(|(at, value)| find_checked(value, &format!("{path}/{at}"), found)),
+        _ => {}
+    }
+}
+
+fn is_plain(text: &str) -> bool {
+    let is_plain = |c: char| c.is_ascii_alphanumeric() || " _-./:%=+()@".contains(c);
+    text.chars().all(is_plain) && !text.contains(": ") && text.trim() == text
 }
 
 /// Puts a token back where AS3 has the marker as the text of a secret.

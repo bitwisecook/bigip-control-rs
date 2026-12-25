@@ -4619,6 +4619,18 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "apm/policy/access-policy#oneshot-macro"
+facts = { form = "text", closed = true, keywords = ["true", "false"], default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/policy/access-policy#oneshot-macro"
+facts = { name = "oneshotMacro" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "apm/policy/access-policy#per-req-policy-properties"
 facts = { form = "blocks", key = "name" }
@@ -7602,8 +7614,56 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/profile/access#cpc-check-interval"
+facts = { form = "integer", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#cpc-check-interval"
+facts = { name = "cpcCheckInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#cpc-inspection-enabled"
+facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#cpc-inspection-enabled"
+facts = { name = "cpcInspectionEnabled" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#cpc-log-level"
+facts = { form = "text", keywords = ["critical", "error", "trace", "warning"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#cpc-log-level"
+facts = { name = "cpcLogLevel" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/profile/access#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#customization-key"
+facts = { form = "text", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#customization-key"
+facts = { name = "customizationKey" }
 
 [[record]]
 part = "model"
@@ -7622,6 +7682,18 @@ part = "model"
 record = "field"
 id = "apm/profile/access#domain-mode"
 facts = { keywords = ["single-domain", "multi-domain"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#enforce-policy"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#enforce-policy"
+facts = { name = "enforcePolicy" }
 
 [[record]]
 part = "model"
@@ -7668,6 +7740,18 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/profile/access#kerberos-auth-name"
+facts = { form = "text", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#kerberos-auth-name"
+facts = { name = "kerberosAuthName" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/profile/access#logout-uri-include"
 facts = { form = "list" }
 
@@ -7692,6 +7776,18 @@ facts = { keywords = ["none"] }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/profile/access#named-scope"
+facts = { form = "text", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#named-scope"
+facts = { name = "namedScope" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/profile/access#ntlm-auth-name"
 facts = { to = ["apm/ntlm/ntlm-auth"], form = "link" }
 
@@ -7712,6 +7808,30 @@ part = "model"
 record = "field"
 id = "apm/profile/access#restrict-to-single-client-ip"
 facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#samesite-cookie"
+facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#samesite-cookie"
+facts = { name = "samesiteCookie" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#samesite-cookie-attr-value"
+facts = { form = "text", keywords = ["lax", "none"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#samesite-cookie-attr-value"
+facts = { name = "samesiteCookieAttrValue" }
 
 [[record]]
 part = "model"
@@ -7784,6 +7904,18 @@ part = "model"
 record = "field"
 id = "apm/profile/access#user-identity-method"
 facts = { keywords = ["http", "ip-address", "credentials", "oauth-token"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#webtop-redirect-on-root-uri"
+facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/access#webtop-redirect-on-root-uri"
+facts = { name = "webtopRedirectOnRootUri" }
 
 [[record]]
 part = "model"

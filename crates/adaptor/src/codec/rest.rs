@@ -43,6 +43,7 @@ pub(crate) fn object_path(key: &ObjectRef) -> String {
 
 use super::{extensions, iapps, iapps_lx, onboarding, script};
 use crate::baseline::first_contact::{self, Probe};
+use crate::codec::blocks::{field_of, is_member};
 use crate::codec::tmsh::software;
 use crate::codec::zonerunner::{is_zonerunner, unreached};
 use crate::port::{
@@ -325,16 +326,6 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         for rule in items(reply, "rules") {
             let mut part = read_object(&Kind::new("ltm/policy/rules"), &rule, crate::schema())
                 .map_err(unfit)?;
-            for action in items(&rule, "actions") {
-                part.parts.push(
-                    read_object(
-                        &Kind::new("ltm/policy/rules/actions"),
-                        &action,
-                        crate::schema(),
-                    )
-                    .map_err(unfit)?,
-                );
-            }
             crate::codec::ltm_policy::from_rest(&mut part, &rule);
             input.parts.push(part);
         }
@@ -1035,11 +1026,17 @@ pub(super) fn unsupported(key: &ObjectRef, message: String) -> Problem {
 fn rest_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result<Json, Problem> {
     let known = field(kind, name);
     Ok(match &*crate::codec::writable(kind, name, value) {
-        Value::Integer(_) if known.is_some_and(|f| f.form == Form::Time) => {
-            return Err(unsupported(
-                key,
-                format!("{name} is a time, which cannot be written"),
-            ));
+        Value::Integer(n) if known.is_some_and(|f| f.form == Form::Time) => {
+            if *n <= 0 {
+                return Err(unsupported(
+                    key,
+                    format!("{name} needs a time after 1970: clear it to have no time"),
+                ));
+            }
+            let text = bigip_object::utc_text(*n).ok_or_else(|| {
+                unsupported(key, format!("{name} needs a year from 0000 to 9999"))
+            })?;
+            json!(text)
         }
         Value::Integer(n) => json!(n),
         Value::Flag(b) => match known.and_then(|f| f.opposite.as_ref()) {
@@ -1070,6 +1067,12 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
         .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
     match (&known.form, known.omitted.as_deref()) {
         (Form::Links(_), _) => Ok(json!([])),
+        // The device shows this word for a time that is not set.
+        (Form::Time, _) if known.keywords.iter().any(|k| &**k == "epoch") => Ok(json!("epoch")),
+        (Form::Time, _) => Err(unsupported(
+            key,
+            format!("no lab result shows how REST clears {name}"),
+        )),
         (Form::List(_), Some(text)) => rest_value(kind, key, name, &known.form.read(text)),
         (Form::Integer, Some(text)) => Ok(text
             .parse::<i64>()
@@ -1236,6 +1239,22 @@ fn keep_code(
     Ok(())
 }
 
+/// Puts the change of one member of a nested block in a body. The device keeps
+/// the members that the body leaves out.
+fn put_member(
+    key: &ObjectRef,
+    op: &Operation,
+    body: &mut serde_json::Map<String, Json>,
+) -> Result<(), Problem> {
+    if let Some(block) = field_of(&op.target) {
+        let name = op.field.as_deref().unwrap_or_default();
+        let (word, value) = rest_field(&op.target.kind, key, name, &op.change)?;
+        let block = body.entry(&*block.rest).or_insert_with(|| json!({}));
+        block[word] = value;
+    }
+    Ok(())
+}
+
 /// The native steps of the operations on one object.
 fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Need>), Problem> {
     let key = &object.key;
@@ -1249,10 +1268,11 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             route: route.into(),
         });
     };
-    let (entries, own): (Vec<&Operation>, Vec<&Operation>) = ops
-        .iter()
-        .copied()
-        .partition(|op| op.target.parent.is_some());
+    crate::codec::blocks::check(key, ops)?;
+    let (members, ops): (Vec<&Operation>, Vec<&Operation>) =
+        ops.iter().copied().partition(|op| is_member(op));
+    let (entries, own): (Vec<&Operation>, Vec<&Operation>) =
+        ops.into_iter().partition(|op| op.target.parent.is_some());
     let mut out = Vec::new();
     let create = own.iter().find_map(|op| match &op.change {
         Change::Create(fields) => Some((op, fields)),
@@ -1302,13 +1322,17 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             need(op, script::REPLACE_ROUTE);
         }
         out.extend(script::steps(object, &fields, rest_identity(key)?, &path)?);
-    } else if !fields.is_empty() {
+    } else if !fields.is_empty() || !members.is_empty() {
         let mut body = serde_json::Map::new();
         for op in &fields {
             need(op, OBJECT_ROUTE);
             let name = op.field.as_deref().unwrap_or_default();
             let (word, value) = rest_field(kind, key, name, &op.change)?;
             crate::codec::node::insert(&mut body, word, value);
+        }
+        for op in &members {
+            need(op, OBJECT_ROUTE);
+            put_member(key, op, &mut body)?;
         }
         crate::codec::listener::drop_pool(&mut body);
         keep_code(object, &fields, &mut body)?;
@@ -1384,7 +1408,14 @@ pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> Str
             hash.update(format!("{name}{}", state_text(state)));
         }
     }
-    if ops.iter().any(|op| op.target.parent.is_some()) {
+    for op in ops.iter().filter(|op| is_member(op)) {
+        let member = op.field.as_deref().unwrap_or_default();
+        let block = crate::port::locate(Some(object), &op.target);
+        let state = block.map(|block| state_text(&block.field(member)));
+        hash.update(format!("{}.{member}{state:?}", op.target.kind));
+    }
+    let is_entry = |op: &&Operation| op.target.parent.is_some() && !is_member(op);
+    if ops.iter().any(is_entry) {
         let set = |member: &Observation| !bigip_planner::parts::is_made(member);
         for (name, member) in object.parts.iter().filter(|(_, member)| set(member)) {
             hash.update(name.as_bytes());
@@ -1448,7 +1479,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let mut footprint: Vec<String> = Vec::new();
         for op in &ops {
             let write = match (&op.field, op.target.parent.is_some()) {
-                (_, true) => None,
+                (_, true) => crate::codec::blocks::footprint(op),
                 (Some(field), false) => Some(format!("{name}.{field}")),
                 (None, false) => Some(name.to_owned()),
             };
@@ -1457,7 +1488,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let entries: Vec<&Operation> = ops
             .iter()
             .copied()
-            .filter(|op| op.target.parent.is_some())
+            .filter(|op| op.target.parent.is_some() && !is_member(op))
             .collect();
         footprint.extend(parts::footprint(object, &entries));
         needs.sort();

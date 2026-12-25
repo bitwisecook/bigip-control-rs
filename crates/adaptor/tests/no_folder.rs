@@ -16,7 +16,8 @@ use bigip_planner::{Change, Edit, FieldPath, Operation};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
 
 /// A kind, a name and a field that changes.
-const OBJECTS: [[&str; 3]; 2] = [
+const OBJECTS: [[&str; 3]; 3] = [
+    ["auth/ldap", "system-auth", "description"],
     ["auth/user", "labq_guest", "description"],
     ["sys/db", "lab.count", "value"],
 ];

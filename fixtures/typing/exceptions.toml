@@ -1084,12 +1084,18 @@ reason = "The value is a secret, a key or the text of one."
 reason = "The value is a URL or a part of one."
 
 [exception.paths]
+"apm/profile/connectivity/client-policy" = ["oauth/done-uri"]
+"apm/profile/oauth" = ["client-registration-url"]
 "apm/resource/remote-desktop/citrix-client-bundle" = [
   "download-url",
   "windows-download-url",
 ]
 "apm/sso/form-based" = ["start-uri"]
 "asm/events/requests" = ["url"]
+"asm/server-technologies" = ["server-technology-references/link"]
+"asm/signature-sets" = ["signature-references/link"]
+"asm/signature-system-groups" = ["signature-system-references/link"]
+"asm/tasks/bulk" = ["commands/uri"]
 "cm/key" = ["source-path"]
 "gtm/monitor/wmi" = ["url"]
 "ilx/workspace" = ["from-uri"]
@@ -1116,8 +1122,6 @@ reason = "The value is a URL or a part of one."
 "wam/ad-policy" = ["ads/url"]
 "wam/resource/concat-set" = ["url"]
 "wam/resource/url" = ["url"]
-"apm/profile/connectivity/client-policy" = ["oauth/done-uri"]
-"apm/profile/oauth" = ["client-registration-url"]
 
 [[exception]]
 reason = "The value is a checksum."
@@ -1221,6 +1225,7 @@ reason = "The value is the name or the path of a file."
 "asm/policies/idl-files" = ["file-name"]
 "asm/policies/json-validation-files" = ["file-name"]
 "asm/policies/xml-validation-files" = ["file-name"]
+"asm/server-technologies" = ["logo-file-name"]
 "asm/tasks/export-data-protection" = ["filename"]
 "asm/tasks/export-policy" = ["filename"]
 "asm/tasks/export-policy-template" = ["filename"]
@@ -1231,7 +1236,10 @@ reason = "The value is the name or the path of a file."
 "asm/tasks/import-certificate" = ["filename"]
 "asm/tasks/import-data-protection" = ["filename"]
 "asm/tasks/import-open-api" = ["filename"]
-"asm/tasks/import-policy" = ["filename"]
+"asm/tasks/import-policy" = [
+  "file",
+  "filename",
+]
 "asm/tasks/import-policy-template" = ["filename"]
 "asm/tasks/import-vulnerabilities" = ["filename"]
 "asm/tasks/update-signatures" = ["filename"]
@@ -1535,6 +1543,8 @@ reason = "The device makes the identifier."
 "asm/incident-types" = ["id"]
 "asm/monitors/brute-force-login-pages" = ["id"]
 "asm/monitors/policy-builder/central-configuration-addresses" = ["id"]
+"asm/owasp/policy-score" = ["policy-id"]
+"asm/owasp/policy-setting" = ["policy-id"]
 "asm/policies" = ["id"]
 "asm/policies/action-items" = ["id"]
 "asm/policies/audit-logs" = ["id"]
@@ -1621,6 +1631,7 @@ reason = "The device writes the message."
 
 [exception.paths]
 "asm/action-items" = ["message"]
+"asm/owasp/policy-score" = ["error-message"]
 "asm/policies/action-items" = ["message"]
 "asm/tasks/api-protection-profile-config" = ["result/message"]
 "asm/tasks/apply-policy" = ["result/message"]
@@ -1683,7 +1694,16 @@ reason = "The person who configures the object writes any text."
 reason = "F5 writes the text of the signature data."
 
 [exception.paths]
-"asm/refinements" = ["examples"]
+"asm/incident-types" = ["display-name"]
+"asm/policy-templates" = ["title"]
+"asm/refinements" = [
+  "examples",
+  "group-name",
+  "title",
+]
+"asm/sections" = ["display-name"]
+"asm/server-technologies" = ["server-technology-display-name"]
+"asm/signature-system-groups" = ["display-name"]
 "asm/sub-violations/evasions" = [
   "examples",
   "full-description",
@@ -1707,7 +1727,10 @@ reason = "F5 writes the text of the signature data."
   "threat-actor-description",
   "threat-actor-name",
 ]
-"asm/violations" = ["examples"]
+"asm/violations" = [
+  "examples",
+  "title",
+]
 
 [[exception]]
 reason = "A lab device takes any text."
@@ -1952,3 +1975,13 @@ reason = "The value names a session variable of the access policy."
   "sess-var-name5",
 ]
 "apm/policy/agent/otp-verify" = ["otp-source"]
+
+[[exception]]
+reason = "The value names the object that has it."
+
+[exception.paths]
+"asm/http-methods" = ["method-name"]
+"asm/owasp/policy-score" = ["security-risks/name"]
+"asm/server-technologies" = ["server-technology-name"]
+"asm/signature-sets" = ["name"]
+"asm/signatures" = ["name"]

@@ -881,12 +881,11 @@ fn objects(view: &View, of: &RowsOf, keys: &BTreeMap<Role, &str>) -> Vec<ObjectR
         let Some(name) = keys.get(&Role::Name) else {
             return vec![];
         };
-        let key = ObjectRef::new(of.kind.clone(), &full(name));
-        return view
-            .get(&key)
-            .map(|o| o.reference().clone())
+        // An interface has a name without a folder, such as `1.1`.
+        let found = [full(name).as_str(), name]
             .into_iter()
-            .collect();
+            .find_map(|name| view.get(&ObjectRef::new(of.kind.clone(), name)));
+        return found.map(|o| o.reference().clone()).into_iter().collect();
     };
     let Some(owner_kind) = &of.owner else {
         return vec![];

@@ -17,16 +17,18 @@ mod projected;
 pub use projected::managed_output;
 pub use projected::managed_read;
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use bigip_conf_tree::objects::{ReadObjects, quote, quote_field, read_objects};
 use bigip_conf_tree::tmsh;
-use bigip_driver_tmsh::{Listing, TmshDriver};
+use bigip_driver_tmsh::{Listing, TmshDriver, list_folder};
 use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value, unescape};
 use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
 
+use crate::codec::blocks::{field_of, is_member};
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Transactions, Unit,
     expect, fence_name, next_check, operation_name,
@@ -560,7 +562,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
         let kind = key.kind.as_str();
         let listing = match key.name.as_deref() {
-            Some("") => self.driver.list(call, kind, "").map(Listing::from),
+            Some("") => self.driver.list(call, kind, "").map(|text| Listing {
+                text,
+                folder: list_folder(kind).into(),
+            }),
             Some(name) => self
                 .driver
                 .list(call, kind, &quote(name))
@@ -1333,6 +1338,15 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 }
 
+fn no_zone(key: &ObjectRef, name: &str) -> Problem {
+    unsupported(
+        key,
+        format!(
+            "tmsh takes {name} in the time zone of the device, which the SDK does not know: use the REST route"
+        ),
+    )
+}
+
 fn unsupported(key: &ObjectRef, message: String) -> Problem {
     Problem::new(Class::Unsupported, "bigip.units.field", message).target(key.to_string())
 }
@@ -1358,6 +1372,10 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
         .target(key.to_string()));
     }
     Ok(match &*crate::codec::writable(kind, name, value) {
+        // tmsh takes the local time of the device, and does not give the zone.
+        Value::Integer(_) if field(kind, name).is_some_and(|f| f.form == Form::Time) => {
+            return Err(no_zone(key, name));
+        }
         Value::Integer(n) => n.to_string(),
         Value::Flag(_) => {
             return Err(unsupported(
@@ -1398,6 +1416,7 @@ fn tmsh_change(
             let known = field(kind, name)
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
+                (Form::Time, _) => Err(no_zone(key, name)),
                 (Form::Links(_), _) | (Form::List(_), None) => Ok("none".into()),
                 (Form::List(_), Some(text)) => tmsh_value(kind, key, name, &known.form.read(text)),
                 (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
@@ -1603,12 +1622,19 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
 /// command for each secret field. tmsh writes the whole line of a command
 /// that it cannot read to its logs, so no other setting shares the line. The
 /// one exception is a new object that must have the secret, because tmsh
-/// refuses its create without one.
+/// refuses its create without one. A new entry of SNMP has its secret too,
+/// because the lab showed only this form.
 fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
     let (secret, plain): (Vec<&Operation>, Vec<&Operation>) = ops
         .iter()
         .copied()
         .partition(|op| matches!(op.change, Change::Secret(_)));
+    let (mut with_secret, plain): (Vec<&Operation>, Vec<&Operation>) =
+        plain.into_iter().partition(|op| {
+            crate::codec::snmp::is_entry(&op.target.kind)
+                && matches!(op.change, Change::Create(_))
+                && secret.iter().any(|secret| secret.target == op.target)
+        });
     let key = &object.key;
     let mut steps: Vec<Step> = commands(object, &plain)?
         .into_iter()
@@ -1629,18 +1655,25 @@ fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, P
         })?;
         let mut step = (format!("modify {subject}"), String::new());
         if op.target.parent.is_some() {
-            if !crate::codec::ssl::is_entry(kind) {
+            let is_snmp = crate::codec::snmp::is_entry(kind);
+            if !is_snmp && !crate::codec::ssl::is_entry(kind) {
                 return Err(unsupported(
                     key,
                     format!("no tmsh command writes a secret of {}", kind.path()),
                 ));
             }
+            // The first secret of a new entry goes with its other settings.
+            let new = with_secret.iter().position(|new| new.target == op.target);
+            let mut verb = "modify";
+            if let Some(new) = new.map(|at| with_secret.remove(at)) {
+                crate::codec::snmp::check(new)?;
+                verb = "add";
+                step.1 = entry_settings(new)?.join(" ");
+            }
+            let path = kind.path();
+            let word = path.rsplit('/').next().unwrap_or_default();
             let entry = quote(op.target.name.as_deref().unwrap_or_default());
-            let _ = write!(
-                step.0,
-                " {} modify {{ {entry} {{",
-                crate::codec::ssl::ENTRIES
-            );
+            let _ = write!(step.0, " {word} {verb} {{ {entry} {{");
         } else if crate::new_secrets::needs(&kind.path(), name)
             && let Some(at) = steps.iter().position(
                 |step| matches!(step, Step::Tmsh { command } if command.starts_with("create ")),
@@ -1699,10 +1732,11 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             format!("tmsh takes no `?` in the name of {}: use REST", op.target),
         ));
     }
-    let (parts, own): (Vec<&Operation>, Vec<&Operation>) = ops
-        .iter()
-        .copied()
-        .partition(|op| op.target.parent.is_some());
+    crate::codec::blocks::check(key, ops)?;
+    let (members, ops): (Vec<&Operation>, Vec<&Operation>) =
+        ops.iter().copied().partition(|op| is_member(op));
+    let (parts, own): (Vec<&Operation>, Vec<&Operation>) =
+        ops.into_iter().partition(|op| op.target.parent.is_some());
     if own.iter().any(|op| op.change == Change::Delete) {
         if own.len() > 1 || parts.iter().any(|op| op.change != Change::Delete) {
             return Err(Problem::new(
@@ -1731,6 +1765,15 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             (_, None) => {}
         }
     }
+    let mut blocks: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    for op in &members {
+        if let (Some(block), Some(name)) = (field_of(&op.target), op.field.as_deref()) {
+            let setting = tmsh_setting(&op.target.kind, key, name, &op.change, false)?;
+            blocks.entry(&block.tmsh).or_default().push(setting);
+        }
+    }
+    let blocks = blocks.into_iter();
+    settings.extend(blocks.map(|(block, all)| format!("{block} {{ {} }}", all.join(" "))));
     let mut settings = crate::codec::node::joined(kind, settings);
     let mut entries = entry_clauses(object, &parts)?;
     if verb == "create" {
@@ -1761,15 +1804,8 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
         let kind = &op.target.kind;
         let name = op.target.name.as_deref().unwrap_or_default();
         let (verb, settings) = match (&op.change, op.field.as_deref()) {
-            (Change::Create(fields), _) => {
-                let settings = fields
-                    .iter()
-                    .filter(|(field, value)| !crate::codec::ssl::needless(kind, field, value))
-                    .map(|(field, value)| {
-                        entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
-                    })
-                    .collect::<Result<_, _>>()?;
-                let settings = crate::codec::node::joined(kind, settings);
+            (Change::Create(_), _) => {
+                let settings = entry_settings(op)?;
                 // The entry of the parent goes away with the first own one.
                 let verb =
                     if crate::codec::ssl::inherits(object) && crate::codec::ssl::is_entry(kind) {
@@ -1798,12 +1834,10 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
         };
         let path = kind.path();
         crate::codec::firewall::check_entry(op)?;
+        crate::codec::snmp::check(op)?;
         let supported = path == crate::MEMBER
             || crate::codec::firewall::is_rule(kind)
-            || matches!(
-                &*path,
-                "sys/snmp/communities" | "sys/snmp/traps" | "sys/snmp/users"
-            )
+            || crate::codec::snmp::is_entry(kind)
             || crate::codec::text_entries(&owner.kind).any(|(_, part)| part == *kind);
         if !supported {
             return Err(unsupported(
@@ -1844,6 +1878,22 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
             format!("{word} {verb} {{ {} }}", entries.join(" "))
         })
         .collect())
+}
+
+/// The settings of a new entry.
+fn entry_settings(op: &Operation) -> Result<Vec<String>, Problem> {
+    let kind = &op.target.kind;
+    let Change::Create(fields) = &op.change else {
+        return Ok(vec![]);
+    };
+    let settings = fields
+        .iter()
+        .filter(|(field, value)| !crate::codec::ssl::needless(kind, field, value))
+        .map(|(field, value)| {
+            entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(crate::codec::node::joined(kind, settings))
 }
 
 /// One setting of an entry. A flag with two keywords is one of them.
@@ -1999,6 +2049,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let footprint = ops
             .iter()
             .map(|op| match (&op.field, &op.target.parent) {
+                _ if is_member(op) => crate::codec::blocks::footprint(op).unwrap_or_default(),
                 (field, Some(_)) => {
                     let kind = op.target.kind.path();
                     let word = kind.rsplit('/').next().unwrap_or_default();
@@ -2270,7 +2321,11 @@ impl<C: TmshCarrier> TmshCodec<C> {
         (command, settings): (&str, &str),
         option: &str,
     ) -> Result<(), Problem> {
-        let line = format!("{command} {{ {settings} }}");
+        let line = if command.ends_with('{') {
+            format!("{command} {settings} }} }}")
+        } else {
+            format!("{command} {{ {settings} }}")
+        };
         let folder = format!("/{}", unit.partition());
         let Err(problem) = self.driver.rehearse(call, &folder, &[line], false) else {
             return Ok(());
@@ -3277,6 +3332,35 @@ mod write_tests {
         );
         assert_eq!(units[0].needs[0].operation, "set-member-field");
         assert_eq!(units[0].key, pool.key);
+    }
+
+    #[test]
+    fn a_time_goes_in_utc_over_rest_and_not_over_tmsh() {
+        let known = crate::schema().kinds();
+        let times = known.flat_map(|kind| {
+            let times = kind.fields.iter().filter(|f| f.form == Form::Time);
+            times.map(|field| (&kind.kind, &*field.name))
+        });
+        let mut checked = 0;
+        for (kind, name) in times {
+            let key = ObjectRef::new(kind.clone(), "/P/one");
+            let change = Change::Set(Value::Integer(1_798_148_532));
+            let sent = crate::codec::rest::rest_change(kind, &key, name, &change).unwrap();
+            assert_eq!(sent, "2026-12-24T21:42:12Z", "{key} {name}");
+            let refused = tmsh_change(kind, &key, name, &change).unwrap_err();
+            assert_eq!(refused.code, "bigip.units.field", "{key} {name}");
+            let old = Change::Set(Value::Integer(0));
+            for (change, sent) in [(&Change::Clear, name == "first-occurrence"), (&old, false)] {
+                let rest = crate::codec::rest::rest_change(kind, &key, name, change);
+                assert_eq!(rest.is_ok_and(|text| text == "epoch"), sent, "{key} {name}");
+                assert!(
+                    tmsh_change(kind, &key, name, change).is_err(),
+                    "{key} {name}"
+                );
+            }
+            checked += 1;
+        }
+        assert!(checked > 50, "{checked}");
     }
 
     #[test]

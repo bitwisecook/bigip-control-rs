@@ -194,6 +194,74 @@ public final class AsyncDevice {
     }
 
     /**
+     * Plans the deployment of one tenant of an AS3 declaration. AS3 owns the full partition of the
+     * tenant, and deletes each object that is there and not in the declaration. Call
+     * {@link AsyncTransaction#compare} before the preview or the commit. No I/O.
+     *
+     * @param declaration the declaration in JSON, with a token in place of each secret, such as
+     *     {@code {"secret": "probe", "version": "1"}}
+     * @param tenant the tenant
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the transaction
+     */
+    public AsyncTransaction as3Workload(String declaration, String tenant, String owner, String requestId) {
+        return new AsyncTransaction(this, as3Native(declaration, tenant, owner, requestId));
+    }
+
+    /**
+     * Plans the removal of an AS3 tenant with each object in its partition. No I/O.
+     *
+     * @param tenant the tenant
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the transaction
+     */
+    public AsyncTransaction as3Retirement(String tenant, String owner, String requestId) {
+        return new AsyncTransaction(this, as3RetirementNative(tenant, owner, requestId));
+    }
+
+    /**
+     * Renders a template of FAST on the device. FAST makes no application, and gets a marker in place
+     * of each secret.
+     *
+     * @param request the request in JSON, with {@code name} and {@code parameters}
+     * @return the application
+     */
+    public BigipFuture<FastApplication> fastRender(String request) {
+        var text = NativeText.encode(request, "request");
+        return NativeCall.start(executor, call ->
+            new FastApplication(handle.use(pointer -> Native.deviceFastRender(pointer, text, call))));
+    }
+
+    /**
+     * Plans the deployment of an application that FAST rendered. AS3 deploys it with the other
+     * applications of the tenant, as the device has them. No I/O.
+     *
+     * @param application the application, from {@link #fastRender}
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the transaction
+     */
+    public AsyncTransaction fastWorkload(FastApplication application, String owner, String requestId) {
+        return new AsyncTransaction(this, fastNative(application, owner, requestId));
+    }
+
+    /**
+     * Plans the removal of one application of FAST. The others of the tenant stay. The last one goes
+     * with {@link #as3Retirement}. No I/O.
+     *
+     * @param tenant the tenant
+     * @param application the name of the application
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the transaction
+     */
+    public AsyncTransaction fastRetirement(String tenant, String application, String owner, String requestId) {
+        return new AsyncTransaction(this, fastRetirementNative(tenant, application, owner, requestId));
+    }
+
+    /**
      * Returns a transaction from the stored form of a preview. Qualify reads again.
      *
      * @param stored stored form, from {@link Draft#stored}
@@ -277,6 +345,45 @@ public final class AsyncDevice {
         var name = NativeText.encode(owner, "owner");
         var id = requestId == null ? null : NativeText.encode(requestId, "request ID");
         return handle.use(pointer -> Native.deviceDeclaredWorkload(pointer, text, name, id));
+    }
+
+    long as3Native(String declaration, String tenant, String owner, String requestId) {
+        var text = NativeText.encode(declaration, "declaration");
+        var name = NativeText.encode(tenant, "tenant");
+        var ownerText = NativeText.encode(owner, "owner");
+        var id = requestIdOf(requestId);
+        return handle.use(pointer -> Native.deviceAs3Workload(pointer, text, name, ownerText, id));
+    }
+
+    long as3RetirementNative(String tenant, String owner, String requestId) {
+        var name = NativeText.encode(tenant, "tenant");
+        var ownerText = NativeText.encode(owner, "owner");
+        var id = requestIdOf(requestId);
+        return handle.use(pointer -> Native.deviceAs3Retirement(pointer, name, ownerText, id));
+    }
+
+    long fastNative(FastApplication application, String owner, String requestId) {
+        Objects.requireNonNull(application, "application");
+        var ownerText = NativeText.encode(owner, "owner");
+        var id = requestIdOf(requestId);
+        try {
+            return handle.use(pointer -> application.handle.use(rendered ->
+                Native.deviceFastWorkload(pointer, rendered, ownerText, id)));
+        } finally {
+            Reference.reachabilityFence(application);
+        }
+    }
+
+    long fastRetirementNative(String tenant, String application, String owner, String requestId) {
+        var tenantText = NativeText.encode(tenant, "tenant");
+        var name = NativeText.encode(application, "application");
+        var ownerText = NativeText.encode(owner, "owner");
+        var id = requestIdOf(requestId);
+        return handle.use(pointer -> Native.deviceFastRetirement(pointer, tenantText, name, ownerText, id));
+    }
+
+    private static byte[] requestIdOf(String requestId) {
+        return requestId == null ? null : NativeText.encode(requestId, "request ID");
     }
 
     long restoreNative(String stored) {

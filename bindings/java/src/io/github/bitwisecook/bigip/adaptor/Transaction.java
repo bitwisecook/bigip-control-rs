@@ -19,6 +19,13 @@ public final class Transaction extends Draft {
     /** Reads the baseline of each object that the edits name. */
     public void load() { NativeCall.await(loadOn(NativeCall.DIRECT)); }
 
+    /**
+     * Compares each AS3 tenant with the device, and reads the baselines as {@link #load} does. AS3
+     * makes and removes objects of its own for a comparison, and a protected input goes to the device.
+     * So the account needs permission to change it.
+     */
+    public void compare() { NativeCall.await(compareOn(NativeCall.DIRECT)); }
+
     /** {@return the preview after a new read of the footprint and a check. No effect} */
     public Preview qualify() { return NativeCall.await(qualifyOn(NativeCall.DIRECT)); }
 

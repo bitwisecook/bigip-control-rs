@@ -139,6 +139,12 @@ pub fn is_number(word: &str) -> bool {
     NUMBERS.contains(&word)
 }
 
+/// Whether the device adds a word by itself, when its opposite is not there.
+#[must_use]
+pub fn is_implied(word: &str) -> bool {
+    IMPLIED.contains(&word)
+}
+
 /// The kinds of the object that a word names. Empty for another word.
 #[must_use]
 pub fn object_kinds(word: &str) -> &'static [&'static str] {
@@ -155,14 +161,23 @@ pub struct Term {
     flags: Vec<String>,
     /// The words with a value. Only `values` has more than one.
     settings: BTreeMap<String, Vec<String>>,
+    /// The words that the device adds by itself. They are no part of the text.
+    implied: BTreeSet<&'static str>,
 }
 
 impl Term {
-    /// Adds a word that stands alone, unless the device adds it by itself.
+    /// Adds a word that stands alone.
     pub fn flag(&mut self, word: &str) {
-        if !IMPLIED.contains(&word) && !self.flags.iter().any(|flag| flag == word) {
+        if let Some(word) = IMPLIED.iter().find(|implied| **implied == word) {
+            self.implied.insert(word);
+        } else if !self.flags.iter().any(|flag| flag == word) {
             self.flags.push(word.into());
         }
+    }
+
+    /// The words that the source showed, and that the device adds by itself.
+    pub fn implied(&self) -> impl Iterator<Item = &'static str> + '_ {
+        self.implied.iter().copied()
     }
 
     /// Adds a word with its values. A number 0 means that the word is not set.

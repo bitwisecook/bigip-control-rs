@@ -80,6 +80,7 @@ static char *utf8(napi_env env, napi_value value) {
 #include "claim.c"
 #include "transaction.c"
 #include "run.c"
+#include "as3.c"
 #include "fixture.c"
 #include "model.c"
 #include "error.c"

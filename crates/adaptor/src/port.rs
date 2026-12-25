@@ -10,8 +10,11 @@ use std::fmt::Write as _;
 use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem, clock};
-use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Operation, parts::is_made};
+use bigip_object::{FieldState, Form, Kind, ObjectRef, Observation, Origin, Presence, Value};
+use bigip_planner::{
+    Change, Operation,
+    parts::{is_in_text, is_made},
+};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -119,7 +122,7 @@ pub enum Step {
         /// for an entry ends in the open block of the entry.
         command: String,
         /// The other settings of the command. Only a create of an object that
-        /// must have the secret has them.
+        /// must have the secret, or of an entry with one, has them.
         settings: String,
         /// The option of tmsh for the field.
         option: String,
@@ -158,10 +161,10 @@ pub enum Step {
 
 /// The text of a [`Step::TmshSecret`] with a value.
 pub(crate) fn secret_command(command: &str, settings: &str, option: &str, value: &str) -> String {
-    if command.ends_with('{') {
-        return format!("{command} {option} {value} }} }}");
-    }
     let space = if settings.is_empty() { "" } else { " " };
+    if command.ends_with('{') {
+        return format!("{command} {settings}{space}{option} {value} }} }}");
+    }
     format!("{command} {{ {settings}{space}{option} {value} }}")
 }
 
@@ -918,6 +921,61 @@ pub fn baseline_digest(object: &Observation) -> String {
     hex::encode(hash.finalize())
 }
 
+/// Whether two reads of an object show the same baseline.
+///
+/// A second driver gives the fields that the first one does not have, and it can
+/// fail in one of the reads. If the first driver gives the same revision both
+/// times, the fields that only another driver can give do not show a change.
+#[must_use]
+pub fn same_baseline(one: &Observation, other: &Observation) -> bool {
+    if baseline_digest(one) == baseline_digest(other) {
+        return true;
+    }
+    one.provenance.revision.is_some() && one.provenance == other.provenance && agree(one, other)
+}
+
+/// As [`same_baseline`], without the fields that one read has from another driver
+/// than the other read.
+fn agree(one: &Observation, other: &Observation) -> bool {
+    let known = crate::schema().get(&one.key.kind);
+    let is_kept = |name: &str| {
+        let unread = |object: &Observation| {
+            let state = object.fields.get(name);
+            state.is_none_or(|state| matches!(state, FieldState::Unread(_)))
+        };
+        let extra = |object: &Observation| object.sources.contains_key(name);
+        !(unread(one) && (unread(other) || extra(other)) || unread(other) && extra(one))
+    };
+    let left_out: Vec<&Kind> = known
+        .into_iter()
+        .flat_map(|known| &known.fields)
+        .filter(|field| !is_kept(&field.name))
+        .filter_map(|field| match &field.form {
+            Form::Parts(kind) => Some(kind),
+            _ => None,
+        })
+        .collect();
+    let content = |object: &Observation| {
+        let mut object = object.clone();
+        object.fields.retain(|name, _| is_kept(name));
+        object.parts.clear();
+        content_digest(&object)
+    };
+    let parts = |object: &'_ Observation| {
+        let parts = object.parts.iter();
+        let parts = parts.filter(|(_, part)| !is_made(part) && !left_out.contains(&&part.key.kind));
+        parts
+            .map(|(name, part)| (name.clone(), part.clone()))
+            .collect::<BTreeMap<_, _>>()
+    };
+    let (own, others) = (parts(one), parts(other));
+    content(one) == content(other)
+        && own.len() == others.len()
+        && own
+            .iter()
+            .all(|(name, part)| others.get(name).is_some_and(|other| agree(part, other)))
+}
+
 /// The digest of the content of an object and its parts, without the
 /// revision: a write elsewhere on the device does not change it. It names a
 /// staged copy.
@@ -938,8 +996,10 @@ fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
-    // The next answer of DNS can change the entries that the device made.
-    for part in object.parts.values().filter(|part| !is_made(part)) {
+    // The next answer of DNS can change the entries that the device made. The
+    // text of the owner has the entries that are in it.
+    let own = |part: &&Observation| !is_made(part) && !is_in_text(&part.key.kind);
+    for part in object.parts.values().filter(own) {
         feed(hash, part);
     }
 }
@@ -2099,6 +2159,7 @@ pub(crate) fn locate<'a>(
                 .get(key.name.as_deref().unwrap_or_default())
                 .filter(|part| part.key.kind == key.kind)
                 .or_else(|| o.parts.values().find(|part| part.key == **key))
+                .or_else(|| o.blocks.values().flatten().find(|one| one.key == **key))
         });
     }
     object
@@ -2186,6 +2247,15 @@ pub fn expect(op: &Operation) -> Expect {
 /// The name of the capability operation of a semantic operation.
 #[must_use]
 pub fn operation_name(op: &Operation) -> &'static str {
+    if crate::codec::blocks::is_member(op) {
+        return match &op.change {
+            Change::Set(_) => "set-block-field",
+            Change::Clear => "clear-block-field",
+            Change::Null => "null-block-field",
+            Change::Secret(_) => "set-block-secret",
+            Change::Create(_) | Change::Delete | Change::Irreversible => "irreversible",
+        };
+    }
     let part = op.target.parent.is_some();
     match (&op.change, part) {
         (Change::Create(_), false) => "create",
@@ -2552,7 +2622,7 @@ pub fn scope_digest(object: Option<&Observation>) -> String {
             };
             hash.update(format!("{name}{text}\n"));
         }
-        for part in object.parts.values() {
+        for part in object.parts.values().filter(|p| !is_in_text(&p.key.kind)) {
             feed(hash, part);
         }
     }
@@ -2682,6 +2752,17 @@ mod tests {
             of_entry
                 .native()
                 .ends_with("{ rsa { passphrase <secret probe-v1> } }")
+        );
+        let new_entry = Step::TmshSecret {
+            command: "modify sys snmp communities add { /Common/x {".into(),
+            settings: "source 192.0.2.9".into(),
+            option: "community-name".into(),
+            token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
+        };
+        assert_eq!(
+            new_entry.native(),
+            "modify sys snmp communities add { /Common/x { source 192.0.2.9 community-name \
+             <secret probe-v1> } }"
         );
         let new = Step::TmshSecret {
             command: "create ltm auth radius-server /P/x".into(),

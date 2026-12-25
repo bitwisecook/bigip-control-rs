@@ -94,8 +94,11 @@ pub(crate) fn document_natives<'py>(
     // The error of the parser can have a value of the document.
     let document = serde_json::from_str(document)
         .map_err(|_| PyValueError::new_err("the document is not JSON"))?;
-    let found = core(py, native_objects(engine, "", &document, None).map_err(Into::into))?
-        .ok_or_else(|| PyLookupError::new_err(format!("no native objects for {engine}")))?;
+    let found = core(
+        py,
+        native_objects(engine, "", &document, None).map_err(Into::into),
+    )?
+    .ok_or_else(|| PyLookupError::new_err(format!("no native objects for {engine}")))?;
     let blocks = PyDict::new(py);
     for (block, own) in found.blocks {
         let own = own.into_iter().map(|object| match object {

@@ -25,7 +25,7 @@ use std::{
     fmt::Write as _,
 };
 
-use bigip_adaptor::codec::text_entries;
+use bigip_adaptor::codec::{read_entries, text_entries};
 use bigip_call::secret::{is_secret, is_secret_field};
 use bigip_object::{
     Form as Planned, KindSchema,
@@ -525,7 +525,8 @@ fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &BTreeSet<&s
 /// Makes parts of the entries that the catalogue does not have, or has only as
 /// text, such as the profiles of a virtual server.
 fn add_entries(fields: &mut Vec<Field>, kind: &str, kinds: &BTreeSet<&str>) {
-    for (name, part) in text_entries(&bigip_object::Kind::new(kind)) {
+    let kind = bigip_object::Kind::new(kind);
+    for (name, part) in text_entries(&kind).chain(read_entries(&kind)) {
         let part: Box<str> = part.path().into();
         if !kinds.contains(&*part) {
             continue;

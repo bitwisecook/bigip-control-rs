@@ -182,6 +182,15 @@ pub enum Edit {
         /// The object.
         key: ObjectRef,
     },
+    /// The edits of the copy were given under the name of the original. The
+    /// records of the SDK must name this copy, and traffic must use it. It
+    /// changes no field.
+    UseCopy {
+        /// The original.
+        key: ObjectRef,
+        /// The copy in effect.
+        copy: ObjectRef,
+    },
 }
 
 /// How the change of the owner of an apply cycle goes into effect.
@@ -233,6 +242,28 @@ impl Edit {
             | Self::Ensure { key, .. }
             | Self::RequireLink { key, .. }
             | Self::AsNamed { key }
+            | Self::UseCopy { key, .. }
+            | Self::RequirePresent { key } => key,
+        }
+    }
+
+    /// As [`Self::key`], to change the object.
+    pub fn key_mut(&mut self) -> &mut ObjectRef {
+        match self {
+            Self::Set { key, .. }
+            | Self::Pending { key, .. }
+            | Self::Clear { key, .. }
+            | Self::Add { key, .. }
+            | Self::Restore { key, .. }
+            | Self::Delete { key }
+            | Self::Secret { key, .. }
+            | Self::Converge { key, .. }
+            | Self::Activation { key, .. }
+            | Self::SwitchBack { key, .. }
+            | Self::Ensure { key, .. }
+            | Self::RequireLink { key, .. }
+            | Self::AsNamed { key }
+            | Self::UseCopy { key, .. }
             | Self::RequirePresent { key } => key,
         }
     }
@@ -701,7 +732,7 @@ impl Planner<'_> {
             }
             Edit::RequireLink { field, name, .. } => self.link(baseline, field, name),
             // The adaptor reads it when it arranges the units.
-            Edit::Activation { .. } | Edit::AsNamed { .. } => {}
+            Edit::Activation { .. } | Edit::AsNamed { .. } | Edit::UseCopy { .. } => {}
         }
     }
 
@@ -860,6 +891,13 @@ impl Planner<'_> {
             field.is_some_and(|field| matches!(field.form, Form::Parts(_)))
                 && matches!(baseline.fields.get(parts), Some(FieldState::Unread(_)))
         });
+        // One nested block has no name, so its field and a member are the path.
+        if let [block, field] = path.0.as_slice()
+            && let Some([one]) = baseline.blocks.get(block).map(Vec::as_slice)
+            && one.key.name.is_none()
+        {
+            return Some((one, field.clone()));
+        }
         match path.0.as_slice() {
             [field] => Some((baseline, field.clone())),
             [parts, part, field]
@@ -922,7 +960,7 @@ impl Planner<'_> {
     ) -> Option<Problem> {
         let known = self.schema?.get(&object.kind)?.get(field)?;
         let why = if known.form.block().is_some() {
-            "has nested fields, which can be read but not changed yet"
+            "has nested fields: change each of them on its own"
         } else if known.unproven_write {
             "can be read, but no lab result shows yet that BIG-IP keeps a change of it"
         } else {
