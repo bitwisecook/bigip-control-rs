@@ -95,6 +95,14 @@ export class Draft extends DraftFacts implements Disposable {
     block(options, (sync, call) => native().txLoad(sync, call, this.#handle), nothing);
   }
 
+  /**
+   * Compares each AS3 tenant with the device, and reads the baselines as `load` does. AS3 makes and removes objects of
+   * its own for a comparison, and a protected input goes to the device. So the account needs permission to change it.
+   */
+  compare(options?: SyncOptions): void {
+    block(options, (sync, call) => native().txCompare(sync, call, this.#handle), nothing);
+  }
+
   /** Reads the footprint again and checks it. No effect. */
   qualify(options?: SyncOptions): Preview {
     return block(options, (sync, call) => native().txQualify(sync, call, this.#handle), previewOf);

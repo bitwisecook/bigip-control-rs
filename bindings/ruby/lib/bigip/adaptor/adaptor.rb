@@ -13,6 +13,7 @@ require_relative "claim"
 require_relative "preview"
 require_relative "transaction"
 require_relative "run"
+require_relative "as3"
 require_relative "fixture"
 
 module BigIP

@@ -37,6 +37,11 @@ fn configured(object: &Observation, text: &Observation) -> Observation {
     let known = bigip_adaptor::schema().get(&object.key.kind).unwrap();
     let is_set_by_device = |name: &str| known.get(name).is_some_and(|field| field.device);
     object.fields.retain(|name, _| !is_set_by_device(name));
+    for (name, part) in &mut object.parts {
+        if let Some(text) = text.parts.get(name) {
+            *part = configured(part, text);
+        }
+    }
     object
 }
 

@@ -475,6 +475,17 @@ node bindings/js/examples/transport/driver.mts /Common/backend /Common/probe che
 
 <!-- example: source bindings/js/examples/transport/driver.mts -->
 
+### Use a cache and a list of drivers
+
+[What the program does](README.md#use-a-cache-and-a-list-of-drivers). `CachedDriver<D>` and
+`DriverList<D>` keep the types of their drivers, so `cached.driver` is a `RestDriver` here.
+
+```sh
+node bindings/js/examples/adaptor/cached_drivers.mts
+```
+
+<!-- example: source bindings/js/examples/adaptor/cached_drivers.mts -->
+
 ### Read a pool's configured members
 
 [What the program does](README.md#read-a-pools-configured-members)

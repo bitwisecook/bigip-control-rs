@@ -3,16 +3,19 @@
 
 // The applications on a device. Each draft has a request ID of the program, so that a new process can find its run.
 
-import { native, wait } from "../adaptor/call.mjs";
+import { fastHandle, fastOf } from "../adaptor/as3.mjs";
+import type { FastApplication } from "../adaptor/as3.mjs";
+import { native, unwrap, wait } from "../adaptor/call.mjs";
 import type { Start } from "../adaptor/call.mjs";
 import { draftsOn, needed, tokenOf } from "../adaptor/draft.mjs";
 import type { DraftMaker } from "../adaptor/draft.mjs";
-import type { DeviceHandle, RawKey } from "../adaptor/host.mjs";
+import type { DeviceHandle, RawDraft, RawFastApplication, RawKey } from "../adaptor/host.mjs";
 import { keyFrom } from "../adaptor/key.mjs";
 import type { Key } from "../adaptor/key.mjs";
 import type { WaitOptions } from "../adaptor/run.mjs";
 import { draftOf } from "../adaptor/transaction.mjs";
 import type { Draft, RequestIdentity } from "../adaptor/transaction.mjs";
+import type { AdcJson, As3Json } from "../document/as3.mjs";
 import type { Application, ApplicationJson } from "../document/declarativeApi.mjs";
 import type { Document } from "../document/index.mjs";
 import { made, neededOf, onlyLibrary, optionsOf, textOf } from "../internal.mjs";
@@ -193,6 +196,16 @@ export interface IappChange extends RequestIdentity {
   owner: string;
 }
 
+/** An AS3 declaration: JSON text, its parsed value, or the result of `parse` of `bigip-control/document/as3`. */
+export type As3Declaration = string | Document | As3Json | AdcJson;
+
+/** What `renderFast` sends: the name of a template, such as `examples/simple_tcp`, and its parameters. */
+export interface FastRequest {
+  name: string;
+  /** A secret is a `SecretToken`. */
+  parameters?: { readonly [name: string]: DocumentValue };
+}
+
 interface RawObjectStatus {
   readonly object: RawKey;
   readonly state: string;
@@ -215,14 +228,22 @@ export function statusRead(
     native().deviceWorkloadStatus(sync, call, device, textOf(document), JSON.stringify(placement));
 }
 
+/** Starts the render of a template of FAST. */
+export const fastRender = (device: DeviceHandle, request: FastRequest | string): Start<RawFastApplication> =>
+  (sync, call) => native().deviceFastRender(sync, call, device, textOf(request));
+
 /** The drafts of `device.workloads`, with the `Draft` of the entry. */
 export abstract class WorkloadDrafts<D> {
   readonly #draft: DraftMaker<D>;
+  readonly #device: DeviceHandle;
+  readonly #finish: (raw: RawDraft) => D;
 
   /** @internal */
-  protected constructor(token: typeof made, draft: DraftMaker<D>) {
+  protected constructor(token: typeof made, device: DeviceHandle, finish: (raw: RawDraft) => D) {
     onlyLibrary(token, "use device.workloads");
-    this.#draft = draft;
+    this.#draft = draftsOn(device, finish);
+    this.#device = device;
+    this.#finish = finish;
   }
 
   /** Drafts a native document: an object from `defineWorkload`, or YAML or JSON text. No I/O. */
@@ -248,6 +269,40 @@ export abstract class WorkloadDrafts<D> {
   retireDeclared(path: string, options: RequestIdentity & { owner: string }): D {
     const { owner, requestId } = needed(options, "owner");
     return this.#draft("retireDeclared", [path, owner, requestId]);
+  }
+
+  /**
+   * Drafts the deployment of one tenant of an AS3 declaration. AS3 owns the full partition of the tenant, and deletes
+   * each object that is there and not in the declaration. Call `compare` before the preview. No I/O.
+   */
+  as3(declaration: As3Declaration, options: RequestIdentity & { tenant: string; owner: string }): D {
+    const { tenant, owner, requestId } = needed(options, "tenant", "owner");
+    return this.#draft("as3", [textOf(declaration), tenant, owner, requestId]);
+  }
+
+  /** Drafts the removal of an AS3 tenant with each object in its partition. */
+  retireAs3(tenant: string, options: RequestIdentity & { owner: string }): D {
+    const { owner, requestId } = needed(options, "owner");
+    return this.#draft("retireAs3", [tenant, owner, requestId]);
+  }
+
+  /**
+   * Drafts the deployment of an application from `renderFast`. AS3 deploys it with the other applications of the
+   * tenant, as the device has them. Call `compare` before the preview. No I/O.
+   */
+  fast(application: FastApplication, options: RequestIdentity & { owner: string }): D {
+    const { owner, requestId } = needed(options, "owner");
+    return this.#finish(unwrap(
+      native().deviceFastDraft(this.#device, fastHandle(application), String(owner), String(requestId))));
+  }
+
+  /**
+   * Drafts the removal of one application of FAST. The others of the tenant stay. The last one goes with
+   * `retireAs3`.
+   */
+  retireFast(change: RequestIdentity & { tenant: string; application: string; owner: string }): D {
+    const { tenant, application, owner, requestId } = needed(change, "tenant", "application", "owner");
+    return this.#draft("retireFast", [tenant, application, owner, requestId]);
   }
 
   /** Drafts an iApp service from a template that a person reviewed. */
@@ -295,16 +350,23 @@ export abstract class WorkloadDrafts<D> {
 
 export let workloadsOf: (device: DeviceHandle) => Workloads;
 
-/** The applications on a device, from `device.workloads`. Each method except `status` gives a `Draft` and does no I/O. */
+/** The applications on a device, from `device.workloads`. Each method except `status` and `renderFast` gives a `Draft` and does no I/O. */
 export class Workloads extends WorkloadDrafts<Draft> {
   readonly #device: DeviceHandle;
 
   static { workloadsOf = device => new Workloads(made, device); }
 
   private constructor(token: typeof made, device: DeviceHandle) {
-    super(token, draftsOn(device, draftOf));
+    super(token, device, draftOf);
     this.#device = device;
     Object.freeze(this);
+  }
+
+  /**
+   * Renders a template of FAST on the device. FAST makes no application, and gets a marker in place of each secret.
+   */
+  async renderFast(request: FastRequest | string, options?: WaitOptions): Promise<FastApplication> {
+    return wait(options, fastRender(this.#device, request), fastOf);
   }
 
   /** Reads the state that the device gives for each object of a native document. It changes no run. */

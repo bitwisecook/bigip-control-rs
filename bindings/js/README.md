@@ -430,6 +430,42 @@ try {
   of its block. TypeScript and Node.js from 24 have this syntax. JavaScript on Node.js 22
   does not, so the examples use `close()`. A close before a submit discards the draft.
 
+### Use a cache and a list of drivers
+
+A cache and a list are drivers too, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `[rest, tmsh]` or `new DriverList([rest, tmsh])` | One device through two drivers, in this order. |
+| `new CachedDriver(rest, { maxAge: 300_000 })` | `device.load` and `device.names` can give an answer that the cache kept. |
+| `new DriverList([new CachedDriver(rest, { maxAge }), tmsh])` | Only the answers of iControl REST are kept. |
+| `new CachedDriver(new DriverList([rest, tmsh]), { maxAge })` | The joined answers are kept. |
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. Then run
+`node bindings/js/examples/adaptor/cached_drivers.mjs`. It puts a cache in front of a list:
+
+<!-- example: source bindings/js/examples/adaptor/cached_drivers.mjs -->
+
+- **A cache is your choice.** Without one, nothing is kept. You give `maxAge` in milliseconds, and
+  `maxBytes` if 64 MiB is not right. The data is in memory only, and secret values are not in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery read
+  from the device. Each write of this adaptor empties the caches of all its devices. While a write
+  runs or is in doubt, the caches of its device give nothing.
+- **A cache does not see a change by another program,** such as the Configuration utility. Give
+  `device.load` a shorter `maxAge`, or 0 for an answer of the device. `device.clearCaches()` empties
+  the caches.
+- **A view can have answers of different ages.** `view.readAt` is the time of the oldest one, as a
+  `Date`, or null if the source does not tell it.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a new
+  adaptor for a file that changed.
+- **All drivers of a list must reach one device.**
+- `await device.names("ltm/pool")` gives the key of each pool, without its settings.
+  `device.caches()` gives the `entries`, `bytes`, `hits`, `misses` and `writes` of each cache, an
+  inner cache before the outer one.
+- `new RestDriver(https, { name: "main" })` gives a driver another name, for the source of a field,
+  errors and the journal. Two drivers of a device cannot have the same name. A recovery needs the
+  name that the run had. A cache and a list have no name.
+
 ### Continue after a crash
 
 A program can stop after it sent a change and before it got the answer. Make
@@ -640,6 +676,8 @@ for (const status of await device.workloads.status(shop, { placement })) {
 |---|---|
 | `native(document, { placement, requestId })` | The objects of a document: an object, or YAML or JSON text |
 | `declared(document, { owner, requestId })` and `retireDeclared(path, …)` | An application of the Declarative API: text, an object, or the result of `parse` |
+| `as3(declaration, { tenant, owner, requestId })` and `retireAs3(tenant, …)` | One tenant of an AS3 declaration, with its full partition |
+| `fast(application, { owner, requestId })` and `retireFast({ tenant, application, … })` | An application that `renderFast(request)` gives |
 | `createIapp`, `reconfigureIapp` and `retireIapp` | An iApp service |
 | `createIappLx`, `updateIappLx` and `setIappLx` | An iApps LX block |
 
@@ -659,6 +697,31 @@ for (const status of await device.workloads.status(shop, { placement })) {
 - The parameters of an iApp and the inputs of an iApps LX block are a
   `SecretToken`. The resolver in `secrets` gives the value.
 - `device.restore(stored)` also gives a `Draft`.
+
+### Deploy an AS3 tenant or an application of FAST
+
+`device.workloads.as3` plans one tenant of an AS3 declaration: text, an object, or
+the result of `parse` of `bigip-control/document/as3`. AS3 owns the full partition of
+the tenant, and deletes each object that is there and not in the declaration. Call
+`compare` before the preview: only a comparison on the device shows what AS3 changes.
+
+```js
+// Draft the deployment of the tenant. This step does not use the device.
+const change = device.workloads.as3(declaration, { tenant: "Shop", owner: "example-shop", requestId: "shop-1" });
+
+// Compare the tenant with the device, and show each object that AS3 makes, changes or deletes.
+await change.compare();
+for (const { effect, key } of change.tenantReviews.flatMap(review => review.changes)) {
+  console.log(effect, key.kind, key.name);
+}
+```
+
+For FAST, `workloads.renderFast` renders a template, and `workloads.fast` plans the
+application. AS3 deploys it with the other applications of the tenant. The
+[example](examples/adaptor/as3_tenant.mjs) has all the steps. The
+[guide](../../docs/guides/managed-appliance.md) has the rules for secrets, a
+lost reply and an undo. A deployment needs a lab record for the exact versions of
+AS3 and of BIG-IP.
 
 ### The sync entry
 

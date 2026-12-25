@@ -323,6 +323,31 @@ let fresh = try await device.load(Ltm.Pool.self, maxAge: .zero)
   each change. Give a second driver of the same type a name with `name:`. A recovery uses
   the driver with that name. A cache and a list have no name.
 
+## Deploy an AS3 tenant or an application of FAST
+
+`device.as3Workload` plans one tenant of an AS3 declaration as a transaction. The
+declaration is JSON text. AS3 owns the full partition of the tenant, and deletes each
+object that is there and not in the declaration. Call `compare()` before the preview:
+only a comparison on the device shows what AS3 changes.
+
+```swift
+// Make a transaction for the tenant. This step does not use the device.
+let change = try device.as3Workload(declaration, tenant: "Shop", owner: "example-shop")
+
+// Compare the tenant with the device, and show each object that AS3 makes, changes or deletes.
+try await change.compare()
+for item in try change.tenantReviews().flatMap(\.changes) {
+    print(item.effect.text, item.key)
+}
+```
+
+For FAST, `device.fastRender` renders a template, and `device.fastWorkload` plans the
+application. AS3 deploys it with the other applications of the tenant. The
+[example](Examples/Consumer/Sources/As3Tenant/main.swift) has all the steps. The
+[guide](../../docs/guides/managed-appliance.md) has the rules for secrets, a
+lost reply and an undo. A deployment needs a lab record for the exact versions of
+AS3 and of BIG-IP.
+
 ## Calls and cancellation
 
 - Each I/O call is `async throws`. Swift has no sync form.

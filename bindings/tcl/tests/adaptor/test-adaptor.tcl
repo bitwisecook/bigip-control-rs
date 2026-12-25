@@ -5,8 +5,8 @@
 # outcome, over the fixture device. It mirrors the C test in bindings/c/tests/adaptor/adaptor_test.c.
 #
 # This file has the helpers and the tests of the adaptor and its handles. test-device.tcl,
-# test-transaction.tcl, test-connection.tcl, test-driver.tcl and test-cache.tcl have the tests of each type. This
-# file runs all of them.
+# test-transaction.tcl, test-connection.tcl, test-driver.tcl, test-cache.tcl and test-as3.tcl have
+# the tests of each type. This file runs all of them.
 
 if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)] && $::env(BIGIP_TCL_PACKAGE_DIR) ni $auto_path} {
     lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
@@ -93,7 +93,7 @@ proc ::adaptor_test::a_deleted_interpreter_frees_its_handles {} {
     }
 }
 
-foreach part {device transaction connection driver cache} {
+foreach part {device transaction connection driver cache as3} {
     source [file join [file dirname [info script]] test-$part.tcl]
 }
 unset part
@@ -114,6 +114,7 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::a_deleted_interpreter_frees_its_handles
 ::adaptor_test::an_exchange_in_tcl_carries_a_secret
 ::adaptor_test::the_inputs_of_an_iapp_give_a_warning
+::adaptor_test::an_as3_comparison_shows_the_objects $::adaptor_test::root
 ::adaptor_test::a_secret_write_example_uses_the_native_transaction $::adaptor_test::root
 ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run
 ::adaptor_test::an_interp_cancel_ends_a_wait

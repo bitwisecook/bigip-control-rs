@@ -27,7 +27,8 @@ enum {
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
-    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE,
+    OP_COMPARE, OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES
 };
 
 /*
@@ -57,7 +58,8 @@ typedef struct {
     char *request;
     /* OP_LOAD */
     bigip_load_options load;
-    const char *kind;
+    uint64_t max_age;
+    const char *kind; /* also of OP_NAMES */
     bigip_key **keys;
     size_t key_count;
     /* OP_RUN has a run ID, OP_RUN_FOR_REQUEST has a request ID, and OP_DO_TASK has a task ID. */
@@ -66,7 +68,7 @@ typedef struct {
     const char *digest;
     const char *actor;
     const char *reason;
-    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW and OP_DO_CHANGES have only a document. */
+    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW, OP_DO_CHANGES and OP_FAST_RENDER have only a document. */
     const char *document;
     const char *placement;
     /* OP_FIRST_CONTACT and OP_NETWORK */
@@ -149,7 +151,10 @@ static void execute(job *self) {
         break;
     }
     case OP_LOAD:
-        self->result = bigip_device_load(subject, &self->load, (bigip_view **)&self->out, error);
+        self->result = bigip_device_load_kept(subject, &self->load, self->max_age, (bigip_view **)&self->out, error);
+        break;
+    case OP_NAMES:
+        self->result = bigip_device_names(subject, self->kind, call, (bigip_keys **)&self->out, error);
         break;
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
@@ -188,6 +193,16 @@ static void execute(job *self) {
         break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
+        break;
+    case OP_COMPARE:
+        self->result = bigip_transaction_compare(subject, call, error);
+        break;
+    case OP_FAST_RENDER:
+        self->result =
+            bigip_device_fast_render(subject, self->document, call, (bigip_fast_application **)&self->out, error);
+        break;
+    case OP_TEMPORARY_FILES:
+        self->result = bigip_run_temporary_files(subject, call, (bigip_temporary_files **)&self->out, error);
         break;
     case OP_QUALIFY:
         self->result = bigip_transaction_qualify(subject, call, (bigip_preview **)&self->out, error);
@@ -308,6 +323,31 @@ static napi_value job_value(napi_env env, job *self) {
         value = view_value(env, out);
         napi_value kept = wrap(env, H_VIEW, out);
         if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
+        break;
+    }
+    case OP_FAST_RENDER: {
+        napi_value handle = wrap(env, H_FAST, out);
+        if (handle == NULL) return NULL;
+        const char *const texts[] = {
+            bigip_fast_application_template(out), bigip_fast_application_tenant(out),
+            bigip_fast_application_name(out), bigip_fast_application_declaration(out),
+        };
+        napi_create_array_with_length(env, 5, &value);
+        napi_set_element(env, value, 0, handle);
+        for (uint32_t i = 0; i < 4; ++i) napi_set_element(env, value, i + 1, string_or_null(env, texts[i]));
+        break;
+    }
+    case OP_TEMPORARY_FILES:
+        value = string_or_null(env, bigip_temporary_files_json(out));
+        bigip_temporary_files_free(out);
+        break;
+    case OP_NAMES: {
+        const size_t count = bigip_keys_count(out);
+        napi_create_array_with_length(env, count, &value);
+        for (size_t i = 0; i < count; ++i) {
+            napi_set_element(env, value, (uint32_t)i, key_value(env, bigip_keys_at(out, i)));
+        }
+        bigip_keys_free(out);
         break;
     }
     case OP_ADOPT:

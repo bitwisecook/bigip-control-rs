@@ -197,6 +197,12 @@ static napi_value view_value(napi_env env, const bigip_view *view) {
     napi_value object, list;
     napi_create_object(env, &object);
     set_text(env, object, "authority", bigip_view_authority(view));
+    int64_t read_at;
+    if (bigip_view_read_at(view, &read_at)) {
+        napi_value time;
+        napi_create_int64(env, read_at, &time);
+        napi_set_named_property(env, object, "readAt", time);
+    }
     const size_t count = bigip_view_count(view);
     napi_create_array_with_length(env, count, &list);
     for (size_t i = 0; i < count; ++i) {

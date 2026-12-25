@@ -306,6 +306,16 @@ wait_thread_body(Wait *wait)
     case OP_TX_LOAD:
         wait->result = bigip_transaction_load(wait->subject, call, error);
         break;
+    case OP_FAST_RENDER:
+        wait->result = bigip_device_fast_render(wait->subject, wait->argument, call,
+                                                (bigip_fast_application **) out, error);
+        break;
+    case OP_COMPARE:
+        wait->result = bigip_transaction_compare(wait->subject, call, error);
+        break;
+    case OP_TEMPORARY_FILES:
+        wait->result = bigip_run_temporary_files(wait->subject, call, (bigip_temporary_files **) out, error);
+        break;
     case OP_QUALIFY:
         wait->result = bigip_transaction_qualify(wait->subject, call, (bigip_preview **) out, error);
         break;
@@ -384,7 +394,9 @@ free_output(Operation op, void *out)
     case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
     case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
-    case OP_TX_LOAD: break;
+    case OP_FAST_RENDER: bigip_fast_application_free(out); break;
+    case OP_TEMPORARY_FILES: bigip_temporary_files_free(out); break;
+    case OP_TX_LOAD: case OP_COMPARE: break;
     }
 }
 

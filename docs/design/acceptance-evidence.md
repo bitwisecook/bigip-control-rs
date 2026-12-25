@@ -3,10 +3,10 @@
 This matrix supports the [release checklist](../plan.md#acceptance-and-release)
 and the [design milestones](layers.md#milestones). It lists each case that a
 milestone names, the test that shows it, and the gap if there is none. The
-review of 2026-12-24 used control `443981d4` (the tag `bigip-control-v2`)
-and the release candidate `e2c92f66`,
-`bigip-shared-object-v5` and `bigip-connections-v1.1`. The sections after the matrix keep earlier results
-with their revisions.
+review of 2026-12-25 is for the tag `bigip-control-v4`, commit `218f8066`, with
+`bigip-shared-object-v6` and `bigip-connections-v1.2`. The tag before it is
+`bigip-control-v3`, commit `e2c92f66`. The sections after the matrix keep earlier
+results with their revisions.
 
 The states are:
 
@@ -17,16 +17,69 @@ The states are:
 - **Partial**: some of the case has a test. The text says which part is open.
 - **Gap**: there is no test, or no code.
 
+## The tag `bigip-control-v4`
+
+`218f8066` is batch forty-two (`20d1ca0f`) with three corrections: the clock of the
+browser, a link to the fixtures in the check of the Swift package, and the type
+definitions for the JavaScript manual. Only the clock is library code, and it
+changes only the browser build. Thus a result of `20d1ca0f` counts for the tag,
+except for the Wasm package.
+
+About 3,000 files differ between `bigip-control-v3` and this tag, also in the core and
+in each binding. Thus a result of `bigip-control-v3` does not count for this tag. It
+only shows that the case passed before.
+
+These parts pass on the tag:
+
+| Part | Revision | Evidence |
+| --- | --- | --- |
+| Workspace tests, Clippy and the checks | `218f8066` | Pass on Linux x86-64. See [the checks](#checks-of-2026-12-25). Hosted: the [Rust workflow](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51670776671) on `20d1ca0f` |
+| Tests of the bindings in the source tree | `20d1ca0f` | Hosted: [Management bindings](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51670776663) |
+| Packages of all eleven languages, macOS arm64 | `218f8066` | Pass their installed tests in the lab, without a device. Go 1.27.5, Swift 6.4.4 and Node.js 26.15.1 |
+| Packages, Linux x86-64 | `218f8066` | Ten pass their installed tests on a build machine: C and C++, Go 1.27.5, Java, JavaScript, Python, Ruby 3.3, Rust, Swift 6.3.3, Tcl 8.6 and Wasm. Kotlin did not run there. It passes in the [hosted run](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51670866052) of `20d1ca0f` |
+| LAB-28, steps 1 to 6 | `20d1ca0f` | Pass on lab1 and lab2 as two separate devices, with one WAF policy, one Access policy and one LTM policy in each stage |
+| LAB-28, short run: a commit under traffic, a refusal, and a stop with `recover` | `218f8066` | Pass on lab1 and lab2 over REST. None of 9,376 requests failed during the commit |
+| Secrets | `20d1ca0f` | The lab found no invented secret in a view, a preview, an outcome, a journal, an error or a log |
+| Python on a device, from the installed wheel | `20d1ca0f` and `218f8066` | Pass on lab1 and lab2 |
+
+The rows of these lab runs are not in the [lab results](../lab-results/2026-12-23.md)
+yet. The lab reported them on 2026-12-25.
+
+These parts rest on `bigip-control-v3`, because nobody repeated them:
+
+| Part | Last pass |
+| --- | --- |
+| Failover of a pair that serves the changed WAF and Access policies | `83e13517`, with `asm-sync` disabled (G16) |
+| C, C++, Go, Java, Kotlin, Node.js, Ruby, Swift and Tcl on a device, from the installed packages | `83e13517` |
+| Rust on a device, from the Cargo package | `e2c92f66` |
+| Swift and Wasm packages on Linux arm64 | `83e13517`. The other nine packages pass on `20d1ca0f` |
+
+The [lab results](../lab-results/2026-12-23.md) name the revision of each other live
+row. Many of these rows are older than `bigip-control-v3`. The matrix cites them as
+evidence that BIG-IP accepts the case, not as a run of this tag.
+
+These parts are open:
+
+- No hosted run has the commit `218f8066`. The manuals failed on `20d1ca0f`. The same
+  correction passes on [`6c842c6b`](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51682174664).
+- No ConfigSync ran in LAB-28 on this tag, because lab1 and lab2 were not a pair.
+- The restore of a device from a UCS, and the drain of an address, have no lab run.
+- The known limits WB-125 to WB-129 of the [board](../../WHITEBOARD.md) apply. The lab
+  saw WB-129 on `20d1ca0f`: on a device with AFM, the revert of a new virtual server
+  needs `accept_irreversible()`.
+- Go 1.26.11 and Go 1.27.4 refuse the static library on Linux with `disallowed LTO section
+  ".llvmbc"`. Rust adds this section. Use Go 1.26.12, Go 1.27.5 or a later version.
+
 ## Summary
 
 | Milestone | State | What holds it open |
 | --- | --- | --- |
 | 1. Contracts | Complete | Each binding over the C ABI releases a callback that the library refuses. Each binding checks the version of the native ABI. |
 | 2. Vertical slice | Fixtures complete | Each language with a connection changes and reverts a pool member from its installed package on a guest (LAB-28). |
-| 3. Operation breadth | Complete | The live records are complete. A fixture commits a rename as one transaction over REST and tmsh. No live run of it yet. |
-| 4. Mixed-driver policy release | Complete | Steps 1 to 6 of LAB-28 pass on two guests, with one stage that changes an LTM rule, a WAF policy and an Access policy under traffic. LAB-89 shows the firewall-rule edit. A failover of lab1 and lab2 serves the changed WAF and Access policies with `asm-sync` disabled, and the preview refuses a WAF change by copy with it enabled (G16). The firewall-rule edit has a test from Python and from an estate stage (G8). |
+| 3. Operation breadth | Complete | The live records are complete. A rename and its use in one transaction pass live on `43187a54`. |
+| 4. Mixed-driver policy release | Complete. The failover rests on `bigip-control-v3` | Steps 1 to 6 of LAB-28 pass on two guests, with one stage that changes an LTM rule, a WAF policy and an Access policy under traffic. LAB-89 shows the firewall-rule edit. A failover of lab1 and lab2 serves the changed WAF and Access policies with `asm-sync` disabled, and the preview refuses a WAF change by copy with it enabled (G16). The firewall-rule edit has a test from Python and from an estate stage (G8). |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
-| 6. Installed languages | Complete | The packages of each language pass their installed tests on Linux x86-64, Linux arm64 and macOS arm64 in the hosted run. Each language changes and reverts a pool member on a guest, except Wasm, which has no connection. |
+| 6. Installed languages | Complete on macOS arm64 and Linux x86-64. Two parts rest on `bigip-control-v3` | On Linux arm64, Swift and Wasm have no pass on this tag. On a guest, only Python ran from the packages of this tag. On `bigip-control-v3`, each language changed and reverted a pool member, except Wasm, which has no connection. |
 | 7. Estate boundaries | Complete, with two stated limits | LAB-03 to LAB-06 and LAB-92 pass. The program decides which DNS scopes to exclude (G9). A change of another writer between the last read and the inverse is lost, which is a stated limit. |
 
 ## Milestone 1, contracts
@@ -67,11 +120,11 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | Read, list and compare | [load.rs](../../crates/adaptor/tests/load.rs) `a_device_that_changes_is_read_again`, `a_whole_archive_proves_what_is_missing` | Fixture |
 | Create, adopt, transfer and retire | [adopt.rs](../../crates/control/tests/adopt.rs) with the limit of a list of fields and the revert of a create under it, [creates.rs](../../crates/adaptor/tests/creates.rs), [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `retirement_rechecks_ownership_and_incoming_references_before_sweeping` | Partial. A claim can be given up and taken by another owner. A transfer in one step has no code |
 | Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. The raw forms pass live in LAB-64 to LAB-69, and pool members over REST in LAB-86. A new DNS server passes live in LAB-81. An ordered firewall rule: [firewall.rs](../../crates/execution/tests/firewall.rs) |
-| Replace, move scope, rename, share a dependency | [draft_order](../../crates/control/tests/draft_order/main.rs) `a_rename_copies_or_moves`, `two_objects_cannot_share_an_address_even_briefly` | Fixture. [rename.rs](../../crates/control/tests/rename.rs) commits the rename of a pool as one transaction over REST and tmsh, with its revert and a lost reply |
+| Replace, move scope, rename, share a dependency | [draft_order](../../crates/control/tests/draft_order/main.rs) `a_rename_copies_or_moves`, `two_objects_cannot_share_an_address_even_briefly` | Fixture. [rename.rs](../../crates/control/tests/rename.rs) commits the rename of a pool as one transaction over REST and tmsh, with its revert and a lost reply. Live on lab2 on `43187a54` |
 | Publish, apply or import a policy or source | [cycle_paths.rs](../../crates/execution/tests/cycle_paths.rs), [copies.rs](../../crates/execution/tests/copies.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-22 and LAB-23 |
 | Install a certificate, a key or a data group file | [file_objects.rs](../../crates/control/tests/file_objects.rs) `a_new_certificate_goes_beside_the_old_one_and_a_profile_switches_to_it`, `a_data_group_takes_its_file_only_at_creation`, [device_files.rs](../../crates/control/tests/device_files.rs) for an upload | Fixture. Live in LAB-94. BIG-IP refuses another file for a data group that exists, so the preview refuses it too. An install needs an administrator with a shell. The entries in `cert-key-chain` of a client SSL profile have a fixture test ([options.rs](../../crates/execution/tests/options.rs) `the_certificates_of_a_profile_are_made_changed_and_given_back`). The RSA entry also follows `cert` and `key` (LAB-94), so a preview refuses a plan that gives both |
 | Live traffic and controls | [slice.rs](../../crates/execution/tests/slice.rs) `an_operator_disable_after_admission_is_kept_by_a_new_attempt`, [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `estate_withdraws_publication_and_waits_for_drain_before_restoring_sites` | Fixture |
-| Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs), [restored_device.rs](../../crates/control/tests/restored_device.rs) | Fixture. A restore is a boundary for old baselines over REST and tmsh, with the limits in [layers.md](layers.md). The lab has not run it. Saves of a partition pass in LAB-18, and failover in LAB-70 on `7d65b683` |
+| Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs), [restored_device.rs](../../crates/control/tests/restored_device.rs) | Fixture. A restore is a boundary for old baselines over REST and tmsh, with the limits in [layers.md](layers.md). A load of the saved configuration passes live on `f53dfe78` and `9a433da5`. The restore of a UCS has no lab run. Saves of a partition pass in LAB-18, and failover in LAB-70 on `7d65b683` |
 | Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Fixture. A reset of counters: [device_counters.rs](../../crates/control/tests/device_counters.rs), live in LAB-90 |
 | Deploy a declaration | [declared_workload.rs](../../crates/control/tests/declared_workload.rs) | Fixture. Live in LAB-50 and LAB-51 |
 | A direct edit that overlaps a declaration | [iapps.rs](../../crates/control/tests/iapps.rs) `ordinary_native_edits_respect_the_engine_ownership_marker` covers an iApp and an object that exists | Fixture. Live in LAB-80 for the Declarative API and a classic iApp, also for a new object in the folder of an application |
@@ -85,7 +138,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | An LTM draft, a WAF copy and an Access copy in one prepare, switch and finish | [copies.rs](../../crates/execution/tests/copies.rs), [switch.rs](../../crates/execution/tests/switch.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-23 |
 | Foreign edit, a lost start of a task, an incomplete readback | [cycle_runs.rs](../../crates/execution/tests/cycle_runs.rs) `a_change_of_another_writer_that_waits_for_an_apply_refuses_the_plan`, [waf_runs.rs](../../crates/execution/tests/waf_runs.rs) | Fixture. Live in LAB-23, and in LAB-20 for the tasks |
 | Qualified revert | [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs), also `a_stage_of_two_devices_changes_both_policies_or_switches_the_first_one_back` | Fixture. Live for the WAF inverse in LAB-22 |
-| The population that serves | HTTP reached the changed workload after a ConfigSync, in `estate-traffic-live-2026-12-21.txt`. In LAB-79 a client sent traffic through an Access profile and a WAF policy during a switch and a revert | Partial. LAB-28 did the same on two guests on `83e13517`: open sessions stay, and new sessions meet the new policies. A failover of lab1 and lab2 serves the changed WAF and Access policies only with `asm-sync` disabled (G16). In that failover run, two requests of new sessions got no answer during the prepare, with no known cause |
+| The population that serves | HTTP reached the changed workload after a ConfigSync, in `estate-traffic-live-2026-12-21.txt`. In LAB-79 a client sent traffic through an Access profile and a WAF policy during a switch and a revert | Partial. LAB-28 did the same on two guests on `83e13517` and on `20d1ca0f`: open sessions stay, and new sessions meet the new policies. A failover of lab1 and lab2 serves the changed WAF and Access policies only with `asm-sync` disabled (G16). In that failover run, two requests of new sessions got no answer during the prepare, with no known cause |
 | The source of a firewall rule, from Rust, a binding and an estate stage, in automatic and on-demand mode | [firewall.rs](../../crates/execution/tests/firewall.rs) covers Rust in both modes | Fixture. Live in LAB-89 in both modes, over REST and tmsh. [estate_firewall.rs](../../crates/control/tests/estate_firewall.rs) covers an estate stage, and [test_edits.py](../../bindings/python/tests/adaptor/test_edits.py) covers Python |
 
 ## Milestone 5, customer estate extension
@@ -115,8 +168,8 @@ The table shows what the package helper proves for each installed package.
 | Equality and hash of an endpoint across layers | [Python](../../bindings/python/tests/model/test_endpoint.py), [C](../../bindings/c/tests/model/kinds_test.c), [C++](../../bindings/cpp/tests/model/kinds_test.cpp), [Go](../../bindings/go/model/identity_test.go), [Java](../../bindings/java/test/model/KindsTest.java), [JavaScript](../../bindings/js/test/model/kinds.test.mjs), [Ruby](../../bindings/ruby/test/model/kinds_test.rb) and [Tcl](../../bindings/tcl/tests/test-tcl-binding.tcl) use one rule: the [endpoint rule](native-types.md) | Closed. The package checks run these tests |
 | Retry classes of a partial batch | [test_errors.py](../../bindings/tests/test_errors.py) checks each item, and [test_error_matrix.py](../../bindings/tests/test_error_matrix.py) gives 22 faults of an exchange to each language | Closed. A failure before the send, and the tmsh, WAF and access routes, are in Rust only |
 | Refusal of a wrong link | [Python](../../bindings/python/tests/model/test_kinds.py), [JavaScript](../../bindings/js/test/model/kinds.test.mjs) and [Ruby](../../bindings/ruby/test/model/kinds_test.rb) refuse an object or a key of a wrong kind. C, C++, Java and Tcl take a name only. The typed objects of Go have no test that the compiler refuses one | Closed in the source tree, except for the Go compiler test |
-| Swift and Kotlin | `swift_package` and `kotlin_package` in [package-bindings.py](../../tools/package-bindings.py) | Closed. Linux x86-64, Linux arm64 and macOS arm64 in the hosted run |
-| Hosted package matrix | The `packages` job runs only for a tag or by hand. See the [hosted results](#hosted-results) | Closed. All systems pass on `83e13517`. The candidate `e2c92f66` changes only the Cargo package, which passes on Linux in the hosted run and on macOS in the lab |
+| Swift and Kotlin | `swift_package` and `kotlin_package` in [package-bindings.py](../../tools/package-bindings.py) | Closed. Linux x86-64, Linux arm64 and macOS arm64 in the hosted run of `83e13517`. See [the tag](#the-tag-bigip-control-v4) for `218f8066` |
+| Hosted package matrix | The `packages` job runs only for a tag or by hand. See the [hosted results](#hosted-results) | All systems pass on `83e13517`. For `218f8066` there is no hosted run. See [the tag](#the-tag-bigip-control-v4) |
 
 ## Milestone 7, estate boundaries
 
@@ -173,13 +226,25 @@ tools/test-overlay-fixtures.sh sync-only   # one mode
 
 | Mode | Capabilities | Passed | Ignored |
 | --- | --- | --- | --- |
-| None | None | 88 | 18 |
-| `sync-only` | The config sync push | 93 | 13 |
-| `hold` | And the deferred group switch and the deferred group inverse | 100 | 6 |
-| `full` | And the independent inverse and the DO deployment | 102 | 4 |
+| None | None | 92 | 18 |
+| `sync-only` | The config sync push | 97 | 13 |
+| `hold` | And the deferred group switch and the deferred group inverse | 104 | 6 |
+| `full` | And the independent inverse and the DO deployment | 106 | 4 |
 
 Each test is run in one mode or more. The counts are for `slice` of the
-executor and of the control crate, and for `traffic` and `onboarding`.
+executor and of the control crate, and for `traffic` and `onboarding`, on `218f8066`.
+
+## Checks of 2026-12-25
+
+These checks ran on `218f8066`, on Linux x86-64 with Rust 1.101.0.
+
+| Check | Result |
+| --- | --- |
+| Workspace tests, all features | 1,646 pass, 0 fail, 19 are ignored. The 23 documentation tests pass |
+| Clippy, format, `check-layers`, `check-errors`, `check-links` | Pass |
+| The protocol crate for WebAssembly | `cargo check` passes |
+| Overlay fixtures | Pass in the three modes above |
+| Packages | All pass, without Kotlin and Tcl 9, which that machine does not have |
 
 ## Checks of 2026-12-24
 
@@ -237,13 +302,13 @@ Ruby and Tcl 8.6 pass. Kotlin, Swift and Tcl 9 did not run there.
 
 ## LAB-28
 
-This is the last lab run. Steps 1 to 6 ran on `83e13517`. The candidate is now
-`e2c92f66`, which differs only in the package tools, so those results count for it.
-Each run uses a clean clone, with the public capability records only. A private record or a local
+This is the last lab run before a tag. For `bigip-control-v3` it ran on `83e13517`, and for
+`bigip-control-v4` on `20d1ca0f`, with a short run on `218f8066`. Each run uses a clean clone, with the public capability records only. A private record or a local
 patch makes the run invalid for this item.
 
-It needs lab1 and lab3 with LTM, ASM and APM, a test client and a test server.
-lab2 does not have the memory for these modules. lab3 has them. Save the state of
+It needs two guests with LTM, ASM and APM, a test client and a test server. The steps
+name lab1 and lab3. lab3 is reserved, so the runs for `bigip-control-v4` used lab2 in its
+place. lab2 now has the memory for these modules. Save the state of
 lab1, then provision ASM and APM there. Go on when all daemons run and the swap
 stays level. If lab1 cannot have both modules, stop and report it.
 
@@ -307,6 +372,9 @@ The result:
 | Languages, from the macOS packages of the lab | `83e13517` | The same languages pass on lab1. All eleven packages, with Wasm, pass their own tests |
 | Rust, from the Cargo package | `e2c92f66` | Passes on lab1. The package of `83e13517` did not build (G15) |
 | Failover with the changed policies | `83e13517` | Passes on lab1 and lab2 with `asm-sync` disabled, and fails with it enabled (G16) |
+| Steps 1 to 6 | `20d1ca0f` | Pass on lab1 and lab2, which were not a pair. `asm-sync` was disabled |
+| Short run: commit under traffic, refusal, stop and `recover` | `218f8066` | Passes on lab1 and lab2, over REST with public records. A first attempt does not count, because other tests ran on lab1 at the same time. `recover` undid it on both |
+| Languages, from the macOS packages of the lab | `218f8066` | All eleven packages pass their own tests. On a device, only Python ran |
 
 No device check used the hosted macOS packages or the Linux arm64 packages. The lab
 has no arm64 Linux host.
@@ -315,12 +383,27 @@ has no arm64 Linux host.
 
 | Control revision | Rust | Management bindings | Binding packages and manuals |
 | --- | --- | --- | --- |
+| `6c842c6b`, main after the tag | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51682174637) | [Failed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51682174667) at the check of Ruby on its oldest version | [Manuals passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51682174664). The package jobs were skipped |
+| `20d1ca0f` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51670776671) | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51670776663) | [Failed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51670866052). See below |
 | `e2c92f66` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51579502604) on the tag `bigip-control-v3` | Not complete on this commit. It changes no binding of `83e13517` | [Linux x86-64, Linux arm64 and the manuals passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51572117272). No Mac was free for the macOS job |
 | `83e13517` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51556945490) | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51556945532) | [All jobs passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51557055224), also macOS arm64 |
 | `24c1b82b` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51532707603) on `46f6c644`, which adds text only | Not complete | [Linux x86-64, Linux ARM and the manuals passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51530493154). No Mac was free for the macOS job |
 | `443981d4` | Passed | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51482326520) | [Failed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51482643547): the version check of the bundle tool |
 | `0d3f99b6` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741557) | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741391) | [Manuals passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741545). The package jobs were skipped |
 | `7d65b683` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991172) | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991100) | [Manuals failed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991142): the API coverage table has no `allocation` and `status`. The package jobs were skipped |
+
+The run of the packages on `20d1ca0f` failed for these causes:
+
+| Part | Cause | State on `218f8066` |
+| --- | --- | --- |
+| Manuals | The JavaScript manual had no type definitions of Node.js | Corrected in `9ed31db8`. No run of the manuals on this commit |
+| Swift, on both Linux systems | The package test did not find its fixtures | Corrected in `20cf8a35` |
+| Wasm, on both Linux systems | A load stopped, because the browser has no steady clock (WB-126) | Corrected in `218f8066` |
+| Go, on Linux x86-64 only | That runner had Go 1.26.11, which refuses the `.llvmbc` sections of each Rust library. The arm64 runner had Go 1.26.12, and Go passed there | No fault of the SDK. Passes with Go 1.27.5 |
+| macOS arm64 | No Mac was free | The lab built and tested the packages |
+
+The macOS packages of `218f8066` come from the lab: `bigip-control-0.1.0-darwin-arm64.tar.gz`,
+SHA-256 `a1d53edbe7064e7586a2d5104205701624085e85dad631a838495ccf315b9bc9`.
 
 The packages of `e2c92f66` are the artifacts of its run:
 

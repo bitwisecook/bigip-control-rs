@@ -39,20 +39,21 @@ export type { Outcome, OutcomeActions } from "./run.mjs";
 export { Draft, Prepared, Transaction } from "./transaction.mjs";
 export type { SyncOptions } from "../adaptor/run.mjs";
 export {
-  BigipError, CancelledError, Claim, ConflictError, DeadlineError, DeniedError, ExhaustedError, FixtureDevice,
+  BigipError, CancelledError, Claim, ConflictError, DeadlineError, DeniedError, ExhaustedError, FastApplication,
+  FixtureDevice,
   InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, Key, LostRaceError, MissingInputError,
   NotFoundError, NotLoadedError, ObservedObject, PartialError, Pending, RefusedError, StaleError,
   UnauthenticatedError, UnavailableError, UnknownBigipError, UnsupportedError, View, WaitTimeoutError, isBigipError,
   isRetryable,
 } from "../adaptor/index.mjs";
 export type {
-  Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, Change, ConvergeOptions,
+  Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, CacheStatus, Change, ConvergeOptions,
   Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
   FixtureAnswer, InPlaceOwner, IrreversibleStep, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
   OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
   RunClosure, RunDecision, RunRef, RunReview, RunState, RunStatus, Scalar, SourceDifference, SourceValue,
   StatisticObject, StatisticSample,
-  StatisticValue, Statistics, StoredPreview, TransactionOptions, Value, ValueRecord, ViewRecord,
+  StatisticValue, Statistics, StoredPreview, TemporaryFile, TenantChange, TenantReview, TransactionOptions, Value, ValueRecord, ViewRecord,
 } from "../adaptor/index.mjs";
 export type {
   BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
@@ -61,13 +62,14 @@ export type {
   ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
 } from "../baseline/index.mjs";
 export { SecretToken } from "../secret/index.mjs";
-export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
+export { ArchiveDriver, CachedDriver, DriverList, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
 export type {
-  ArchiveFormat, ArchiveOptions, ConnectedDriver, ConnectionKind, HttpsOptions, RestOptions, TmshOptions,
+  AnyDriver, ArchiveFormat, ArchiveOptions, CacheOptions, ConnectedDriver, ConnectionKind, HttpsOptions, NameOption,
+  RestOptions, TmshOptions,
 } from "../transport/index.mjs";
 export { defineWorkload } from "../workload/index.mjs";
 export type {
-  Component, ComponentBridge, ComponentKind, ComponentSpec, ComponentUses, Dimension, DocumentHeader,
-  DocumentValue, IappChange, Management, ObjectStatus, Placement,
+  As3Declaration, Component, ComponentBridge, ComponentKind, ComponentSpec, ComponentUses, Dimension, DocumentHeader,
+  DocumentValue, FastRequest, IappChange, Management, ObjectStatus, Placement,
   WorkloadDocument, WorkloadDrafts,
 } from "../workload/index.mjs";

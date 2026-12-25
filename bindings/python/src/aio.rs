@@ -642,6 +642,79 @@ impl AsyncDevice {
             .map(|tx| AsyncTransaction(shared(tx)))
     }
 
+    /// Plans the deployment of one tenant of an AS3 declaration. No I/O.
+    #[pyo3(signature = (declaration, tenant, *, owner, request_id = None))]
+    fn as3_workload(
+        &self,
+        py: Python<'_>,
+        declaration: &Bound<'_, PyAny>,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<AsyncTransaction> {
+        crate::as3::workload(py, &self.0, declaration, tenant, owner, request_id)
+            .map(|tx| AsyncTransaction(shared(tx)))
+    }
+
+    /// Plans the removal of an AS3 tenant with its partition. No I/O.
+    #[pyo3(signature = (tenant, *, owner, request_id = None))]
+    fn as3_retirement(
+        &self,
+        py: Python<'_>,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<AsyncTransaction> {
+        core(py, self.0.as3_retirement(tenant, owner, request_id))
+            .map(|tx| AsyncTransaction(shared(tx)))
+    }
+
+    /// Renders a template of FAST on the device. FAST makes no application.
+    fn fast_render<'py>(
+        &self,
+        py: Python<'py>,
+        request: &Bound<'_, PyAny>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let request = crate::as3::request(py, request)?;
+        let device = self.0.clone();
+        spawn(
+            py,
+            move |call| device.fast_render(call, &request),
+            |py, rendered| object(py, crate::as3::FastApplication(rendered)),
+        )
+    }
+
+    /// Plans the deployment of an application that FAST rendered. No I/O.
+    #[pyo3(signature = (application, *, owner, request_id = None))]
+    fn fast_workload(
+        &self,
+        py: Python<'_>,
+        application: &crate::as3::FastApplication,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<AsyncTransaction> {
+        core(py, self.0.fast_workload(&application.0, owner, request_id))
+            .map(|tx| AsyncTransaction(shared(tx)))
+    }
+
+    /// Plans the removal of one application of FAST. No I/O.
+    #[pyo3(signature = (tenant, application, *, owner, request_id = None))]
+    fn fast_retirement(
+        &self,
+        py: Python<'_>,
+        tenant: &str,
+        application: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<AsyncTransaction> {
+        core(
+            py,
+            self.0
+                .fast_retirement(tenant, application, owner, request_id),
+        )
+        .map(|tx| AsyncTransaction(shared(tx)))
+    }
+
     /// Drafts checked retirement of one Declarative API application. No I/O.
     #[pyo3(signature = (path, *, owner, request_id = None))]
     fn declared_retirement(
@@ -811,6 +884,15 @@ draft_methods!(AsyncTransaction {
         )
     }
 
+    /// Compares each AS3 tenant with the device, and reads the baselines.
+    fn compare<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        self.io(
+            py,
+            |tx, call| with_draft(tx, call, blocking::Transaction::compare),
+            |py, ()| Ok(py.None()),
+        )
+    }
+
     /// Reads the footprint again and checks it. No effect.
     fn qualify<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.io(
@@ -891,6 +973,19 @@ impl AsyncRun {
             // A cancellation stops the wait, never the run.
             move |_| run.outcome(&Call::new()),
             |py, outcome| object(py, AsyncOutcome::new(outcome)),
+        )
+    }
+
+    /// The temporary files that an AS3 deployment made. It reads only the journal.
+    fn temporary_files<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let run = self.0.clone();
+        spawn(
+            py,
+            move |_| run.temporary_files(),
+            |py, files| {
+                let files = crate::as3::temporary_files(files);
+                Ok(files.into_pyobject(py)?.unbind())
+            },
         )
     }
 

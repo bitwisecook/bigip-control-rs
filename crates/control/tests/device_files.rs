@@ -243,13 +243,13 @@ impl Disk {
                 return ("file could not be read".into(), 1);
             }
             let digest = format!("{}  {path}", Digest::of(&self.bytes));
-            let output = if script.contains("stat -c %s") {
+            let output = if script.contains("stat -L -c %s") {
                 format!("{}\n{digest}", self.bytes.len())
             } else {
                 digest
             };
             (output, 0)
-        } else if script.contains("stat -c %s") {
+        } else if script.contains("stat -L -c %s") {
             (self.bytes.len().to_string(), 0)
         } else if script.contains("dd if=") {
             (STANDARD.encode(&self.bytes), 0)

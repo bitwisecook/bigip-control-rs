@@ -1093,7 +1093,7 @@ facts = { name = "supportId" }
 part = "model"
 record = "field"
 id = "asm/events/bot-defense-events#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -1333,7 +1333,7 @@ facts = { name = "topIPs" }
 part = "model"
 record = "field"
 id = "asm/events/bot-incidents#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -1681,7 +1681,7 @@ facts = { name = "totalSuccessfulMitigations" }
 part = "model"
 record = "field"
 id = "asm/events/brute-force-attacks#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -1945,7 +1945,7 @@ facts = { name = "requestsBlockedPercent" }
 part = "model"
 record = "field"
 id = "asm/events/incidents#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -3181,7 +3181,7 @@ facts = { name = "violations" }
 part = "model"
 record = "field"
 id = "asm/events/requests#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -5820,6 +5820,162 @@ facts = { name = "isReferenced" }
 [[record]]
 part = "model"
 record = "field"
+id = "asm/policy#created-datetime"
+facts = { form = "time", unstated = "unread", reviewed = "true", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#created-datetime"
+facts = { name = "createdDatetime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#creator-name"
+facts = { form = "link", mention = "true", to = ["auth/user"], unstated = "unread", reviewed = "true", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#creator-name"
+facts = { name = "creatorName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#has-parent"
+facts = { form = "flag", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#has-parent"
+facts = { name = "hasParent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#id"
+facts = { form = "text", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#managed-by-bewaf"
+facts = { form = "flag", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#managed-by-bewaf"
+facts = { name = "managedByBewaf" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#manual-virtual-servers"
+facts = { form = "list", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#manual-virtual-servers"
+facts = { name = "manualVirtualServers" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#modifier-name"
+facts = { form = "link", mention = "true", to = ["auth/user"], unstated = "unread", reviewed = "true", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#modifier-name"
+facts = { name = "modifierName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#policy-builder"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#policy-builder"
+facts = { name = "policyBuilder" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#version-datetime"
+facts = { form = "time", unstated = "unread", reviewed = "true", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#version-datetime"
+facts = { name = "versionDatetime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#version-device-name"
+facts = { form = "text", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#version-device-name"
+facts = { name = "versionDeviceName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#version-last-change"
+facts = { form = "text", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#version-last-change"
+facts = { name = "versionLastChange" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#version-policy-name"
+facts = { form = "link", to = ["asm/policies"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#version-policy-name"
+facts = { name = "versionPolicyName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/policy#virtual-servers"
+facts = { form = "list", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/policy#virtual-servers"
+facts = { name = "virtualServers" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "asm/policy-building/disallowed-filetypes#id"
 facts = { form = "text" }
 
@@ -6745,13 +6901,25 @@ facts = { name = "link" }
 part = "model"
 record = "member"
 id = "asm/server-technologies#server-technology-references/server-technology-name"
-facts = { form = "text" }
+facts = { form = "link", to = ["asm/server-technologies"] }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "asm/server-technologies#server-technology-references/server-technology-name"
 facts = { name = "serverTechnologyName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-sets#category"
+facts = { form = "text", default = "User-defined", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-sets#category"
+facts = { name = "category" }
 
 [[record]]
 part = "model"
@@ -7019,6 +7187,42 @@ facts = { name = "userDefinedFilterEnums" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "asm/signature-sets#id"
+facts = { form = "text", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-sets#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-sets#last-update-micros"
+facts = { form = "integer", default = "0", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-sets#last-update-micros"
+facts = { name = "lastUpdateMicros" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-sets#signature-count"
+facts = { form = "integer", default = "0", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-sets#signature-count"
+facts = { name = "signatureCount" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "asm/signature-sets#signature-references/is-user-defined"
 facts = { form = "flag" }
@@ -7045,7 +7249,7 @@ facts = { name = "link" }
 part = "model"
 record = "member"
 id = "asm/signature-sets#signature-references/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["asm/signatures"] }
 
 [[record]]
 part = "rest"
@@ -7088,6 +7292,18 @@ part = "rest"
 record = "member"
 id = "asm/signature-sets#systems"
 facts = { name = "systems" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signature-sets#type-enums"
+facts = { form = "list", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signature-sets#type-enums"
+facts = { name = "typeEnums" }
 
 [[record]]
 part = "model"
@@ -7429,7 +7645,7 @@ facts = { name = "link" }
 part = "model"
 record = "member"
 id = "asm/signature-system-groups#signature-system-references/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["asm/signature-systems"] }
 
 [[record]]
 part = "rest"
@@ -7451,6 +7667,162 @@ facts = { name = "id" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "asm/signatures#accuracy-enums"
+facts = { form = "list", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#accuracy-enums"
+facts = { name = "accuracyEnums" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#has-cve"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#has-cve"
+facts = { name = "hasCve" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#id"
+facts = { form = "text", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-cookie"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-cookie"
+facts = { name = "matchesWithinCookie" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-gwt"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-gwt"
+facts = { name = "matchesWithinGwt" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-header"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-header"
+facts = { name = "matchesWithinHeader" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-json"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-json"
+facts = { name = "matchesWithinJson" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-parameter"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-parameter"
+facts = { name = "matchesWithinParameter" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-plain-text"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-plain-text"
+facts = { name = "matchesWithinPlainText" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-request"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-request"
+facts = { name = "matchesWithinRequest" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-response"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-response"
+facts = { name = "matchesWithinResponse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-uri"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-uri"
+facts = { name = "matchesWithinUri" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#matches-within-xml"
+facts = { form = "flag", default = "false", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#matches-within-xml"
+facts = { name = "matchesWithinXml" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "asm/signatures#references"
 facts = { form = "blocks" }
@@ -7465,7 +7837,7 @@ facts = { name = "references" }
 part = "model"
 record = "member"
 id = "asm/signatures#references/type"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["cve", "url"] }
 
 [[record]]
 part = "rest"
@@ -7487,6 +7859,54 @@ facts = { name = "value" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "asm/signatures#revision"
+facts = { form = "text", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#revision"
+facts = { name = "revision" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#risk-enums"
+facts = { form = "list", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#risk-enums"
+facts = { name = "riskEnums" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#signature-id"
+facts = { form = "integer", default = "0", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#signature-id"
+facts = { name = "signatureId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#signature-type-enums"
+facts = { form = "list", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#signature-type-enums"
+facts = { name = "signatureTypeEnums" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "asm/signatures#systems"
 facts = { form = "blocks", key = "name" }
@@ -7501,13 +7921,25 @@ facts = { name = "systems" }
 part = "model"
 record = "member"
 id = "asm/signatures#systems/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["asm/signature-systems"] }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "asm/signatures#systems/name"
 facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "asm/signatures#tag-policy"
+facts = { form = "text", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/signatures#tag-policy"
+facts = { name = "tagPolicy" }
 
 [[record]]
 part = "model"
@@ -8533,7 +8965,7 @@ facts = { name = "body" }
 part = "model"
 record = "member"
 id = "asm/tasks/bulk#commands/body/enforcement-mode"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["blocking", "enforce-urls-in-list", "ignore-urls-in-list", "transparent"] }
 
 [[record]]
 part = "rest"
@@ -13345,7 +13777,7 @@ facts = { name = "profileTypeEnums" }
 part = "model"
 record = "field"
 id = "asm/virtual-server-profiles#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"

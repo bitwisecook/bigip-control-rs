@@ -367,8 +367,14 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
             names.into_iter().flatten().for_each(bare);
         }
     }
-    for part in &mut input.parts {
-        bare_names(part, folder);
+    // An entry of a list can have the name of another object.
+    let key = known.and_then(|known| known.get(known.key.as_deref()?));
+    if key.is_some_and(|field| in_no_folder(field.form.targets())) {
+        input.name.iter_mut().for_each(bare);
+    }
+    let blocks = input.blocks.values_mut().flatten();
+    for inner in input.parts.iter_mut().chain(blocks) {
+        bare_names(inner, folder);
     }
 }
 
@@ -427,6 +433,21 @@ pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> +
     fields
         .iter()
         .map(move |field| (*field, Kind::new(&format!("{path}/{field}"))))
+}
+
+/// The entries that a source gives with types beside the text of their owner:
+/// the conditions and the actions of a rule of an LTM policy. They are only for
+/// reading, because a change writes the text.
+pub fn read_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
+    let is_rule = kind.path() == "ltm/policy/rules";
+    let fields: &[&str] = if is_rule {
+        &["actions", "conditions"]
+    } else {
+        &[]
+    };
+    fields
+        .iter()
+        .map(|field| (*field, Kind::new(&format!("ltm/policy/rules/{field}"))))
 }
 
 #[cfg(test)]

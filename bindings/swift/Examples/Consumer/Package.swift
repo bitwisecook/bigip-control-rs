@@ -29,6 +29,8 @@ let package = Package(
         .executableTarget(name: "CertificatePath", dependencies: layers),
         // Shows the pools of a live device from a cache, and then from the device.
         .executableTarget(name: "CachedDrivers", dependencies: layers),
+        // Shows what AS3 changes for one tenant, and deploys the tenant.
+        .executableTarget(name: "As3Tenant", dependencies: layers),
     ],
     swiftLanguageModes: [.v6]
 )

@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.AsyncDevice
 import io.github.bitwisecook.bigip.adaptor.CacheStatus
 import io.github.bitwisecook.bigip.adaptor.Claim
 import io.github.bitwisecook.bigip.adaptor.DeviceIdentity
+import io.github.bitwisecook.bigip.adaptor.FastApplication
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.View
@@ -137,6 +138,39 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Drafts a Declarative API workload from JSON. No I/O. */
     fun declaredWorkload(document: String, owner: String, requestId: String? = null): Transaction =
         Transaction(device.declaredWorkload(document, owner, requestId))
+
+    /**
+     * Plans the deployment of one [tenant] of an AS3 [declaration] in JSON. AS3 owns the full partition of
+     * the tenant, and deletes each object that is there and not in the declaration. The declaration has a
+     * token in place of each secret, such as `{"secret": "probe", "version": "1"}`. Call
+     * [Transaction.compare] before the preview or the commit. No I/O.
+     */
+    fun as3Workload(declaration: String, tenant: String, owner: String, requestId: String? = null): Transaction =
+        Transaction(device.as3Workload(declaration, tenant, owner, requestId))
+
+    /** Plans the removal of an AS3 tenant with each object in its partition. No I/O. */
+    fun as3Retirement(tenant: String, owner: String, requestId: String? = null): Transaction =
+        Transaction(device.as3Retirement(tenant, owner, requestId))
+
+    /**
+     * Renders a template of FAST on the device. The [request] is JSON with `name` and `parameters`. FAST
+     * makes no application, and gets a marker in place of each secret.
+     */
+    suspend fun fastRender(request: String): FastApplication = device.fastRender(request).await()
+
+    /**
+     * Plans the deployment of an application that FAST rendered. AS3 deploys it with the other
+     * applications of the tenant, as the device has them. No I/O.
+     */
+    fun fastWorkload(application: FastApplication, owner: String, requestId: String? = null): Transaction =
+        Transaction(device.fastWorkload(application, owner, requestId))
+
+    /**
+     * Plans the removal of one [application] of FAST. The others of the tenant stay. The last one goes
+     * with [as3Retirement]. No I/O.
+     */
+    fun fastRetirement(tenant: String, application: String, owner: String, requestId: String? = null): Transaction =
+        Transaction(device.fastRetirement(tenant, application, owner, requestId))
 
     /** Returns a transaction from the stored form of a preview. Qualify reads again. */
     fun restore(stored: String): Transaction = Transaction(device.restore(stored))

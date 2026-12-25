@@ -77,7 +77,8 @@ typedef struct exchange {
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_NAMES
+    OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_NAMES, OP_FAST_RENDER, OP_COMPARE,
+    OP_TEMPORARY_FILES
 };
 
 typedef struct {
@@ -171,7 +172,7 @@ void throw_to_catch(VALUE cause);
 
 /* handle.c */
 extern const rb_data_type_t adaptor_type, device_type, key_type, view_type, transaction_type, prepared_type,
-    run_type, outcome_type, fixture_type;
+    run_type, outcome_type, fixture_type, fast_application_type;
 VALUE wrap(VALUE klass, const rb_data_type_t *type, void *pointer, VALUE adaptor, VALUE owner);
 handle *unwrap(VALUE object, const rb_data_type_t *type, const char *expected);
 group *adaptor_group(VALUE adaptor);
@@ -213,6 +214,9 @@ VALUE run_value(bigip_run *run, VALUE adaptor);
 VALUE status_value(const bigip_run_status *status, VALUE adaptor);
 VALUE outcome_value(bigip_outcome *outcome, VALUE adaptor);
 void define_run_methods(void);
+
+/* as3.c */
+void define_as3_methods(void);
 
 /* fixture.c */
 void define_fixture_methods(void);

@@ -191,6 +191,70 @@ public final class Device {
     }
 
     /**
+     * Plans the deployment of one tenant of an AS3 declaration. AS3 owns the full partition of the
+     * tenant, and deletes each object that is there and not in the declaration. Call
+     * {@link Transaction#compare} before the preview or the commit. No I/O.
+     *
+     * @param declaration the declaration in JSON, with a token in place of each secret, such as
+     *     {@code {"secret": "probe", "version": "1"}}
+     * @param tenant the tenant
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the transaction
+     */
+    public Transaction as3Workload(String declaration, String tenant, String owner, String requestId) {
+        return new Transaction(device, device.as3Native(declaration, tenant, owner, requestId));
+    }
+
+    /**
+     * Plans the removal of an AS3 tenant with each object in its partition. No I/O.
+     *
+     * @param tenant the tenant
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the transaction
+     */
+    public Transaction as3Retirement(String tenant, String owner, String requestId) {
+        return new Transaction(device, device.as3RetirementNative(tenant, owner, requestId));
+    }
+
+    /**
+     * Renders a template of FAST on the device. FAST makes no application, and gets a marker in place
+     * of each secret.
+     *
+     * @param request the request in JSON, with {@code name} and {@code parameters}
+     * @return the application
+     */
+    public FastApplication fastRender(String request) { return NativeCall.await(device.fastRender(request)); }
+
+    /**
+     * Plans the deployment of an application that FAST rendered. AS3 deploys it with the other
+     * applications of the tenant, as the device has them. No I/O.
+     *
+     * @param application the application, from {@link #fastRender}
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the transaction
+     */
+    public Transaction fastWorkload(FastApplication application, String owner, String requestId) {
+        return new Transaction(device, device.fastNative(application, owner, requestId));
+    }
+
+    /**
+     * Plans the removal of one application of FAST. The others of the tenant stay. The last one goes
+     * with {@link #as3Retirement}. No I/O.
+     *
+     * @param tenant the tenant
+     * @param application the name of the application
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the transaction
+     */
+    public Transaction fastRetirement(String tenant, String application, String owner, String requestId) {
+        return new Transaction(device, device.fastRetirementNative(tenant, application, owner, requestId));
+    }
+
+    /**
      * Returns a transaction from the stored form of a preview. Qualify reads again.
      *
      * @param stored stored form, from {@link Draft#stored}

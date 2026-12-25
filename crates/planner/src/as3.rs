@@ -82,6 +82,12 @@ pub struct ObjectChange {
 }
 
 impl ObjectChange {
+    /// The object, to find it in a view.
+    #[must_use]
+    pub fn object(&self) -> ObjectRef {
+        ObjectRef::new(&*self.kind.replace(' ', "/"), &self.path)
+    }
+
     /// Whether the object is in the partition of the tenant, or is that
     /// partition.
     #[must_use]

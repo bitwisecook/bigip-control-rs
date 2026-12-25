@@ -72,6 +72,15 @@ macro_rules! draft_methods {
                 Ok(())
             }
 
+            /// What the last `compare` found, by the name of the tenant.
+            #[getter]
+            fn tenant_reviews(
+                &self,
+            ) -> PyResult<std::collections::BTreeMap<String, $crate::as3::TenantReview>> {
+                let reviews = $crate::transaction::locked(&self.0)?.tenant_reviews();
+                Ok($crate::as3::reviews(reviews))
+            }
+
             /// Refuses every step that has no inverse, also after an accept,
             /// with `bigip.call.irreversible`.
             fn forbid_irreversible(&self) -> PyResult<()> {
@@ -259,6 +268,12 @@ draft_methods!(PyTransaction {
     #[pyo3(signature = (*, timeout = None))]
     fn load(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<()> {
         self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::load))
+    }
+
+    /// Compares each AS3 tenant with the device, and reads the baselines.
+    #[pyo3(signature = (*, timeout = None))]
+    fn compare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<()> {
+        self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::compare))
     }
 
     /// Reads the footprint again and checks it. No effect.

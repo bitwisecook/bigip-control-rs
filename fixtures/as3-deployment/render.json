@@ -1,0 +1,6 @@
+{
+  "name": "own/pool",
+  "parameters": {
+    "port": 80
+  }
+}

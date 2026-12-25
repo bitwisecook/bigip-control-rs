@@ -23,6 +23,7 @@
 
 #include "../../c/bigip/cache.h"
 #include "../../c/bigip/control.h"
+#include "../../c/bigip/as3.h"
 #include "../../c/bigip/model.h"
 
 #if TCL_MAJOR_VERSION < 9
@@ -31,7 +32,8 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::adaptor"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW,
+               FAST_APPLICATION } Type;
 
 typedef struct Handle {
     Type type;
@@ -92,7 +94,8 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_NAMES
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_NAMES,
+    OP_FAST_RENDER, OP_COMPARE, OP_TEMPORARY_FILES
 } Operation;
 
 typedef struct {
@@ -235,6 +238,17 @@ int cmd_restore(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_adopt(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_relinquish(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_claims(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* AS3 tenants and applications of FAST, in as3.c. */
+int cmd_as3_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_as3_retirement(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fast_render(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fast_application(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fast_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fast_retirement(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_compare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_tenant_reviews(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_temporary_files(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Transactions and prepared transactions, in transaction.c. */
 int cmd_set_owner(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

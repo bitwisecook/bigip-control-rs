@@ -50,7 +50,7 @@ C++ binding](../../cpp/docs/index.md).
 
 `c/bigip.h` includes all the headers of the typed API. Each layer has its own
 header in the folder [bigip](../bigip): `model.h`, `secret.h`, `transport.h`,
-`driver.h`, `control.h`, `profile.h`, `application.h` and
+`driver.h`, `control.h`, `as3.h`, `profile.h`, `application.h` and
 `estate.h`. `call.h` has the types that all the layers use. The folder
 `bigip/model` has one generated header for each module of the model. Include
 one layer header if your program uses only that layer. The examples and the
@@ -521,6 +521,34 @@ and call `bigip_transaction_accept_irreversible` before committing the deletion.
 function that can fail is a `bigip_declared_failure` with the cause.
 
 [C declared application reference](../../../c-family-api/c_declared_example.html) · [Rules and limits](../../protocol/docs/declared.md)
+
+## Deploy an AS3 tenant or an application of FAST
+
+[`as3.h`](../bigip/as3.h) plans one tenant of an AS3 declaration as a
+transaction. AS3 owns the full partition of the tenant, and deletes each object
+that is there and not in the declaration. Call `bigip_transaction_compare`
+before the preview: only a comparison on the device shows what AS3 changes.
+
+```c
+// Make a transaction for the tenant. This step does not use the device.
+bigip_device_as3_workload(device, declaration, "Shop", "example-shop", NULL, &change, &error);
+
+// Compare the tenant with the device, and show each object that AS3 makes, changes or deletes.
+bigip_transaction_compare(change, NULL, &error);
+bigip_transaction_tenant_reviews(change, &reviews, &error);
+const bigip_tenant_review *review = bigip_tenant_reviews_at(reviews, 0);
+for (size_t i = 0; i < review->change_count; ++i) {
+    printf("%s %s\n", review->changes[i].effect, review->changes[i].path);
+}
+bigip_tenant_reviews_free(reviews);
+```
+
+For FAST, `bigip_device_fast_render` renders a template, and
+`bigip_device_fast_workload` plans the application. AS3 deploys it with the
+other applications of the tenant. The [example](../examples/adaptor/as3_tenant.c)
+has all the steps. The [guide](../../../docs/guides/managed-appliance.md) has the
+rules for secrets, a lost reply and an undo. A deployment needs a lab record for
+the exact versions of AS3 and of BIG-IP.
 
 ## Use secrets
 

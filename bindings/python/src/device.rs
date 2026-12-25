@@ -639,6 +639,85 @@ impl PyDevice {
         iapp_retirement(py, &self.0, name, owner, request_id).map(|tx| PyTransaction(shared(tx)))
     }
 
+    /// Plans the deployment of one tenant of an AS3 declaration. No I/O.
+    #[pyo3(signature = (declaration, tenant, *, owner, request_id = None))]
+    fn as3_workload(
+        &self,
+        py: Python<'_>,
+        declaration: &Bound<'_, PyAny>,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::as3::workload(py, &self.0, declaration, tenant, owner, request_id)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans the removal of an AS3 tenant with its partition. No I/O.
+    #[pyo3(signature = (tenant, *, owner, request_id = None))]
+    fn as3_retirement(
+        &self,
+        py: Python<'_>,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        core(py, self.0.as3_retirement(tenant, owner, request_id))
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Renders a template of FAST on the device. FAST makes no application.
+    #[pyo3(signature = (request, *, timeout = None))]
+    fn fast_render(
+        &self,
+        py: Python<'_>,
+        request: &Bound<'_, PyAny>,
+        timeout: Option<f64>,
+    ) -> PyResult<crate::as3::FastApplication> {
+        let request = crate::as3::request(py, request)?;
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.fast_render(call, &request),
+        )
+        .map(crate::as3::FastApplication)
+    }
+
+    /// Plans the deployment of an application that FAST rendered. No I/O.
+    #[pyo3(signature = (application, *, owner, request_id = None))]
+    fn fast_workload(
+        &self,
+        py: Python<'_>,
+        application: &crate::as3::FastApplication,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        core(py, self.0.fast_workload(&application.0, owner, request_id))
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans the removal of one application of FAST. No I/O.
+    #[pyo3(signature = (tenant, application, *, owner, request_id = None))]
+    fn fast_retirement(
+        &self,
+        py: Python<'_>,
+        tenant: &str,
+        application: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        core(
+            py,
+            self.0
+                .fast_retirement(tenant, application, owner, request_id),
+        )
+        .map(|tx| PyTransaction(shared(tx)))
+    }
+
     /// Drafts checked retirement of one Declarative API application. No I/O.
     #[pyo3(signature = (path, *, owner, request_id = None))]
     fn declared_retirement(

@@ -3,6 +3,8 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.util.List;
+
 /** A durable run. A free of this object does not stop the run. */
 public final class Run {
     private final AsyncRun run;
@@ -20,6 +22,13 @@ public final class Run {
 
     /** {@return the status after the core stops the run at the next safe point} */
     public RunStatus stop() { return NativeCall.await(run.stop()); }
+
+    /**
+     * Returns the temporary files that the AS3 deployment made. It reads only the journal.
+     *
+     * @return the files, or an empty list while the run has no result
+     */
+    public List<TemporaryFile> temporaryFiles() { return NativeCall.await(run.temporaryFiles()); }
 
     @Override
     public String toString() { return "Run[" + id() + ']'; }

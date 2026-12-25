@@ -34,6 +34,7 @@ use bigip_control::{
 use bigip_transport::HttpExchange;
 
 pub mod adaptor;
+pub mod as3;
 mod document;
 pub mod driver;
 pub mod model;

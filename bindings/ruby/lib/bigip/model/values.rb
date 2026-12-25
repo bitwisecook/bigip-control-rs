@@ -55,7 +55,9 @@ module BigIP
 
     # Whether the text has no length, such as <tt>10.0.0.1</tt> or <tt>any</tt>. BIG-IP keeps
     # <tt>10.0.0.1</tt> and <tt>10.0.0.1/32</tt> as two entries of a list, so they are not equal.
-    def bare? = @bare
+    def bare?
+      @bare
+    end
 
     # Reads the text of the BIG-IP. A text without a length is one address, and <tt>any</tt> is
     # every address. Raises an ArgumentError for another text.

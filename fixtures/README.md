@@ -11,6 +11,7 @@ The tests of every language use these files.
 | `overlays/` | Private catalogues with capabilities that no device has qualified, for `tools/test-overlay-fixtures.sh`. They are no evidence of a device. |
 | `profiler/` | iRule traces, bytecode records and timing replies |
 | `archives/` | A small UCS that `gpg --symmetric` encrypted. The passphrase is `dummy pass 1`. |
+| `as3-deployment/` | A declaration, a request for FAST, and the replies of a device without the tenant. Each line of `replies.tsv` has the method, the path without the query, the status and the body. |
 | `archive-objects.scf`, `checkout.scf` | Saved configurations for the archive readers |
 | `lists.scf` | Fields that hold a list: words, numbers, networks, and an empty list |
 

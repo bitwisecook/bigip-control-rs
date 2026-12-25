@@ -30,6 +30,7 @@ from bigip_control.release import ReleaseRecord, TrafficControl, TrafficScopes, 
 from bigip_control.transport.fixture import FixtureDevice
 from bigip_control.secret import SecretSource, SecretToken, SecretValue
 
+from bigip_control.document import Document
 from bigip_control.model import Folder, Partition, ltm
 from bigip_control.model._kinds import Edit, Object
 
@@ -463,6 +464,66 @@ class Preview:
     def is_ready(self) -> bool: ...
     def as_dict(self) -> dict[str, Any]: ...
 
+class FastApplication:
+    """An application that FAST rendered. ``Device.fast_render`` gives it."""
+
+    @property
+    def template(self) -> str: ...
+    @property
+    def tenant(self) -> str: ...
+    @property
+    def name(self) -> str: ...
+    @property
+    def declaration(self) -> dict[str, Any]:
+        """The AS3 declaration with only this application, with a token for each secret."""
+
+class TenantChange:
+    """One object that AS3 makes, changes or deletes. It has no value."""
+
+    @property
+    def effect(self) -> Literal["create", "change", "delete"]: ...
+    @property
+    def key(self) -> Key[Object]:
+        """The object, to find it in a view with ``view.at``."""
+    @property
+    def kind(self) -> str: ...
+    @property
+    def path(self) -> str: ...
+    @property
+    def properties(self) -> list[str]: ...
+    @property
+    def only_secrets(self) -> bool:
+        """Whether only secrets differ. AS3 encrypts a secret again for each request, so this does
+        not show that the secret is another one."""
+
+class TenantReview:
+    """What a comparison found for one AS3 tenant."""
+
+    @property
+    def version(self) -> str:
+        """The version of AS3, such as ``3.56.0-10``."""
+    @property
+    def lock_key(self) -> str | None: ...
+    @property
+    def changes(self) -> list[TenantChange]:
+        """What the request does."""
+    @property
+    def drift(self) -> list[TenantChange]:
+        """How the device differs from the last declaration before the request."""
+
+class TemporaryFile:
+    """A temporary file that an AS3 deployment made."""
+
+    @property
+    def path(self) -> str: ...
+    @property
+    def state(self) -> Literal["removed", "left"]: ...
+    @property
+    def reason(self) -> Literal[
+        "was-there-before", "other-request", "no-tenant-in-name", "in-doubt", "no-access", "failed",
+    ] | None:
+        """Why the file stays on the device."""
+
 class RunStatus:
     @property
     def id(self) -> str: ...
@@ -478,6 +539,9 @@ class Run:
     def id(self) -> str: ...
     def status(self) -> RunStatus: ...
     def outcome(self, *, timeout: float | None = None) -> CommitOutcome: ...
+    def temporary_files(self) -> list[TemporaryFile]:
+        """The temporary files that an AS3 deployment made. It reads only the journal, and is empty
+        while the run has no result."""
     def stop(self) -> RunStatus: ...
 
 class Prepared:
@@ -532,6 +596,12 @@ class Transaction:
     def secret(self, key: Key[Object] | Object, path: Sequence[str], token: SecretToken) -> None: ...
     def stored(self) -> dict[str, Any]: ...
     def load(self, *, timeout: float | None = None) -> None: ...
+    def compare(self, *, timeout: float | None = None) -> None:
+        """Compare each AS3 tenant with the device, and read the baselines as ``load`` does. AS3
+        makes and removes objects of its own, so the account needs permission to change the device."""
+    @property
+    def tenant_reviews(self) -> dict[str, TenantReview]:
+        """What the last ``compare`` found, by the name of the AS3 tenant."""
     def check(self) -> list[BigipError]: ...
     def preview(self) -> Preview: ...
     def qualify(self, *, timeout: float | None = None) -> Preview: ...
@@ -704,6 +774,31 @@ class Device:
     def iapp_retirement(
         self, name: str, *, owner: str, request_id: str | None = None,
     ) -> Transaction: ...
+    def as3_workload(
+        self, declaration: str | Document[Any], tenant: str, *, owner: str,
+        request_id: str | None = None,
+    ) -> Transaction:
+        """Plan the deployment of one tenant of an AS3 declaration: JSON text, or a document that
+        ``bigip_control.document.as3`` parsed. AS3 owns the full partition of the tenant. Call
+        ``compare`` before the preview or the commit."""
+    def as3_retirement(
+        self, tenant: str, *, owner: str, request_id: str | None = None,
+    ) -> Transaction:
+        """Plan the removal of an AS3 tenant with each object in its partition."""
+    def fast_render(
+        self, request: str | Document[Any], *, timeout: float | None = None,
+    ) -> FastApplication:
+        """Render a template of FAST on the device. FAST makes no application, and gets a marker
+        in place of each secret."""
+    def fast_workload(
+        self, application: FastApplication, *, owner: str, request_id: str | None = None,
+    ) -> Transaction:
+        """Plan the deployment of an application that FAST rendered. AS3 deploys it with the other
+        applications of the tenant."""
+    def fast_retirement(
+        self, tenant: str, application: str, *, owner: str, request_id: str | None = None,
+    ) -> Transaction:
+        """Plan the removal of one application of FAST. The others of the tenant stay."""
     def declared_retirement(
         self, path: str, *, owner: str, request_id: str | None = None,
     ) -> Transaction: ...
@@ -930,6 +1025,9 @@ class AsyncRun:
     def id(self) -> str: ...
     async def status(self) -> RunStatus: ...
     async def outcome(self) -> AsyncOutcome: ...
+    async def temporary_files(self) -> list[TemporaryFile]:
+        """The temporary files that an AS3 deployment made. It reads only the journal, and is empty
+        while the run has no result."""
     async def stop(self) -> RunStatus: ...
 
 class AsyncPrepared:
@@ -988,6 +1086,12 @@ class AsyncTransaction:
     def check(self) -> list[BigipError]: ...
     def preview(self) -> Preview: ...
     async def load(self) -> None: ...
+    async def compare(self) -> None:
+        """Compare each AS3 tenant with the device, and read the baselines as ``load`` does. AS3
+        makes and removes objects of its own, so the account needs permission to change the device."""
+    @property
+    def tenant_reviews(self) -> dict[str, TenantReview]:
+        """What the last ``compare`` found, by the name of the AS3 tenant."""
     async def qualify(self) -> Preview: ...
     async def submit(self) -> AsyncRun: ...
     async def commit(self) -> AsyncOutcome: ...
@@ -1089,6 +1193,29 @@ class AsyncDevice:
     def iapp_retirement(
         self, name: str, *, owner: str, request_id: str | None = None,
     ) -> AsyncTransaction: ...
+    def as3_workload(
+        self, declaration: str | Document[Any], tenant: str, *, owner: str,
+        request_id: str | None = None,
+    ) -> AsyncTransaction:
+        """Plan the deployment of one tenant of an AS3 declaration: JSON text, or a document that
+        ``bigip_control.document.as3`` parsed. AS3 owns the full partition of the tenant. Call
+        ``compare`` before the preview or the commit."""
+    def as3_retirement(
+        self, tenant: str, *, owner: str, request_id: str | None = None,
+    ) -> AsyncTransaction:
+        """Plan the removal of an AS3 tenant with each object in its partition."""
+    async def fast_render(self, request: str | Document[Any]) -> FastApplication:
+        """Render a template of FAST on the device. FAST makes no application, and gets a marker
+        in place of each secret."""
+    def fast_workload(
+        self, application: FastApplication, *, owner: str, request_id: str | None = None,
+    ) -> AsyncTransaction:
+        """Plan the deployment of an application that FAST rendered. AS3 deploys it with the other
+        applications of the tenant."""
+    def fast_retirement(
+        self, tenant: str, application: str, *, owner: str, request_id: str | None = None,
+    ) -> AsyncTransaction:
+        """Plan the removal of one application of FAST. The others of the tenant stay."""
     def declared_retirement(
         self, path: str, *, owner: str, request_id: str | None = None,
     ) -> AsyncTransaction: ...

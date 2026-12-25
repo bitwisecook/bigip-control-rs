@@ -13,6 +13,7 @@
 mod abi;
 mod account;
 mod adaptor;
+mod as3;
 mod cache;
 mod call;
 mod claim;
