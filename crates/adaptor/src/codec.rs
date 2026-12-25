@@ -22,6 +22,7 @@ pub(crate) mod node;
 pub(crate) mod onboarding;
 pub mod rest;
 pub(crate) mod script;
+pub(crate) mod snmp;
 pub(crate) mod ssl;
 pub mod tmsh;
 pub mod tmui;
