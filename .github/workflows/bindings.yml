@@ -378,6 +378,8 @@ jobs:
           python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/pool_members.mjs
           python bindings/tests/test_rest_pool_members.py --configuration -- node bindings/js/examples/adaptor/pool_members.mts
           python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/pool_members.mts
+          python bindings/tests/test_cached_drivers.py -- node bindings/js/examples/adaptor/cached_drivers.mjs
+          python bindings/tests/test_cached_drivers.py -- node bindings/js/examples/adaptor/cached_drivers.mts
           python bindings/tests/test_rest_monitor_timing.py --safe-integers -- node bindings/js/examples/adaptor/monitor_timing.mjs
           python bindings/tests/test_rest_virtual_configuration.py -- node bindings/js/examples/adaptor/virtual_configuration.mjs
           python bindings/tests/test_tmsh_https.py --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh

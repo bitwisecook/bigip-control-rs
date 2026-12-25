@@ -47,7 +47,7 @@ export {
   isRetryable,
 } from "../adaptor/index.mjs";
 export type {
-  Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, Change, ConvergeOptions,
+  Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, CacheStatus, Change, ConvergeOptions,
   Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
   FixtureAnswer, InPlaceOwner, IrreversibleStep, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
   OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
@@ -62,9 +62,10 @@ export type {
   ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
 } from "../baseline/index.mjs";
 export { SecretToken } from "../secret/index.mjs";
-export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
+export { ArchiveDriver, CachedDriver, DriverList, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
 export type {
-  ArchiveFormat, ArchiveOptions, ConnectedDriver, ConnectionKind, HttpsOptions, RestOptions, TmshOptions,
+  AnyDriver, ArchiveFormat, ArchiveOptions, CacheOptions, ConnectedDriver, ConnectionKind, HttpsOptions, NameOption,
+  RestOptions, TmshOptions,
 } from "../transport/index.mjs";
 export { defineWorkload } from "../workload/index.mjs";
 export type {
