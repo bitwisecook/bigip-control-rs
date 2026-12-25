@@ -968,9 +968,23 @@ impl Transfer {
         call: &Call,
         command: String,
     ) -> Result<String, FileError> {
-        let reply = shell.read(call, &ShellRequest::new(command))?;
-        let is_absent = reply.exit.is_some_and(|code| code != 0)
-            && String::from_utf8_lossy(&reply.stderr).contains("No such file or directory");
+        Self::shell_text(shell.read(call, &ShellRequest::new(command))?)
+    }
+
+    /// Runs a command that shows facts of a file. The command sends its errors to
+    /// the output, because the REST shell has no other text.
+    fn read_facts(
+        shell: &dyn ShellCarrier,
+        call: &Call,
+        command: String,
+    ) -> Result<String, FileError> {
+        let mut reply = shell.read(call, &ShellRequest::new(command))?;
+        if reply.exit.is_none_or(|code| code == 0) {
+            return Self::shell_text(reply);
+        }
+        reply.stderr.append(&mut reply.stdout);
+        let is_absent =
+            String::from_utf8_lossy(&reply.stderr).contains("No such file or directory");
         Self::shell_text(reply).map_err(|mut problem| {
             // A file that the account cannot read stays a refusal.
             if is_absent {
@@ -1138,7 +1152,9 @@ impl Transfer {
                     .as_ref()
                     .ok_or_else(|| no_carrier(file, "read"))?;
                 let path = quote(&file.path);
-                let size = Self::read_shell(&**shell, call, format!("stat -c %s -- {path}"))?;
+                // `dd` follows a link, so the size must be of its target too.
+                let command = format!("stat -L -c %s -- {path} 2>&1");
+                let size = Self::read_facts(&**shell, call, command)?;
                 let size: u64 = size.trim().parse().map_err(|_| {
                     Problem::new(
                         Class::NotFound,
@@ -1356,8 +1372,8 @@ impl Transfer {
             && let Some(shell) = self.shell()
         {
             let path = quote(&file.path);
-            let command = format!("stat -c %s -- {path} && sha256sum -- {path}");
-            let out = Self::read_shell(&**shell, call, command)?;
+            let command = format!("stat -L -c %s -- {path} 2>&1 && sha256sum -- {path} 2>&1");
+            let out = Self::read_facts(&**shell, call, command)?;
             let mut words = out.split_whitespace();
             let size = words.next().and_then(|w| w.parse().ok());
             let digest = words.next().and_then(|w| Digest::from_hex(w).ok());
