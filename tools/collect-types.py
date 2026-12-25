@@ -22,6 +22,10 @@ A pack has only fact records: a `[[kind.field]]` would review the field, and the
 kind would then lose each captured field that no pack reviewed. So a type here is
 for reading, and permits no write.
 
+A capability record permits writes for a kind, not for a field. So a field that the
+REST tables give and that no reviewed pack of such a kind has gets
+`unproven-write = "true"`: programs can read it, and the preview refuses a change.
+
 A new field has `unstated = "unread"`: text can leave it out when it has its
 default, and neither the example object nor a document here says which one. So a
 field that text does not state is not known, and is not a field without a value.
@@ -711,6 +715,7 @@ def main() -> None:
     }
     packs: dict[str, dict[str, dict]] = defaultdict(dict)
     left: list[str] = []
+    unwritten: list[str] = []
     dropped: set[str] = set()
     entries: dict[str, dict] = {}
     for place in sorted(seen.keys() | told.keys()):
@@ -790,9 +795,10 @@ def main() -> None:
         elif not known and TEXT_ENTRIES.match(place):
             block, facts = facts, {}
         elif "/" not in path:
-            # The model leaves out a new field of such a kind until a pack reviews it.
             block = facts if facts["form"] in ("block", "blocks") else None
-            if not (known or block or ours.get("reviewed")) and kind in reviewed:
+            unproven = not (known or block or ours.get("reviewed")) and kind in reviewed
+            # The page of a reviewed kind can have a second name for a field of the model.
+            if unproven and (place not in seen or (kind, rest) in rest_names):
                 left.append(place)
                 continue
             facts = {} if block else changed(place, known, facts)
@@ -807,6 +813,10 @@ def main() -> None:
                     facts = with_default(facts, default)
                 if kind in reviewed:
                     facts["reviewed"] = "true"
+            # The write permission is for the kind, and nothing showed a write of this field.
+            if unproven and not (ours.get("device") or facts.get("device")):
+                facts["unproven-write"] = "true"
+                unwritten.append(place)
             if ours.get("device") and known.get("device") != "true":
                 facts["device"] = "true"
             if (
@@ -851,6 +861,7 @@ def main() -> None:
     for (record, form), count in sorted(forms.items()):
         print(f"{record}\t{form}\t{count}")
     print(f"left for a review\t\t{len(left)}")
+    print(f"no proven write\t\t{len(unwritten)}")
 
 
 def changed(place: str, known: dict[str, str], facts: dict) -> dict:

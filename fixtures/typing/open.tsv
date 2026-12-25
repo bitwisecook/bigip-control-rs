@@ -168,7 +168,7 @@ apm/oauth/oauth-resource-server	3	10
 apm/oauth/oauth-scope	0	6
 apm/oauth/purged-entries	1	1
 apm/oauth/token-details	11	13
-apm/policy/access-policy	4	20
+apm/policy/access-policy	4	21
 apm/policy/agent/aaa-active-directory	1	19
 apm/policy/agent/aaa-client-cert	0	3
 apm/policy/agent/aaa-crldp	0	3
@@ -267,7 +267,7 @@ apm/policy/psync-data-file	3	12
 apm/policy/psync-dynamic-resource	2	4
 apm/policy/psync-history	8	13
 apm/policy/psync-status	5	8
-apm/profile/access	2	45
+apm/profile/access	5	55
 apm/profile/access/domain-groups	0	5
 apm/profile/connectivity	1	27
 apm/profile/connectivity/client-policy	2	81
@@ -365,7 +365,7 @@ asm/policies/plain-text-profiles	0	11
 asm/policies/sensitive-parameters	0	1
 asm/policies/signatures	0	7
 asm/policies/xml-validation-files	0	5
-asm/policy	22	99
+asm/policy	25	112
 asm/policy-building/disallowed-filetypes	0	1
 asm/policy-diffs	0	2
 asm/policy-groups	0	3
@@ -403,11 +403,11 @@ asm/response-codes	0	1
 asm/saved-filters	3	4
 asm/sections	2	7
 asm/server-technologies	5	10
-asm/signature-sets	14	41
+asm/signature-sets	16	46
 asm/signature-statuses	3	23
 asm/signature-system-groups	3	6
 asm/signature-systems	0	1
-asm/signatures	8	15
+asm/signatures	11	33
 asm/sub-violations/evasions	1	6
 asm/sub-violations/http-protocols	1	6
 asm/sub-violations/web-services-securities	1	5
@@ -725,7 +725,7 @@ ltm/policy/rules	2	5
 ltm/policy/rules/actions	28	110
 ltm/policy/rules/conditions	2	107
 ltm/pool	2	32
-ltm/pool/members	6	25
+ltm/pool/members	6	26
 ltm/profile/aimcp	0	3
 ltm/profile/analytics	1	43
 ltm/profile/analytics/alerts	0	6
@@ -733,7 +733,7 @@ ltm/profile/analytics/traffic-capture	5	21
 ltm/profile/certificate-authority	0	9
 ltm/profile/classification	0	12
 ltm/profile/client-ldap	0	5
-ltm/profile/client-ssl	4	89
+ltm/profile/client-ssl	5	90
 ltm/profile/connector	0	5
 ltm/profile/dhcpv4	0	45
 ltm/profile/dhcpv6	0	34
@@ -790,7 +790,7 @@ ltm/profile/rewrite/uri-rules	2	11
 ltm/profile/rtsp	0	18
 ltm/profile/sctp	0	35
 ltm/profile/server-ldap	0	6
-ltm/profile/server-ssl	4	63
+ltm/profile/server-ssl	4	66
 ltm/profile/service	0	2
 ltm/profile/sip	1	24
 ltm/profile/smtp	0	4
@@ -824,7 +824,7 @@ ltm/tacdb/licenseddb-file	5	14
 ltm/traffic-class	1	11
 ltm/traffic-matching-criteria	2	13
 ltm/urlcat-cloud-cache	1	1
-ltm/virtual	18	99
+ltm/virtual	19	103
 ltm/virtual-address	3	22
 ltm/virtual/fw-active	20	71
 ltm/virtual/fw-enforced-policy-rules	20	71
@@ -1201,7 +1201,7 @@ sys/file/ssl-cert	11	33
 sys/file/ssl-cert/bundle-certificates	8	14
 sys/file/ssl-crl	3	16
 sys/file/ssl-csr	12	23
-sys/file/ssl-key	7	20
+sys/file/ssl-key	7	22
 sys/file/ssl-key/cert-order-manager	1	4
 sys/file/system-ssl-cert	16	28
 sys/file/system-ssl-key	9	19
