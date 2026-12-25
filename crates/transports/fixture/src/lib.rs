@@ -2254,6 +2254,7 @@ impl State {
         )
     }
 
+    #[expect(clippy::too_many_lines, reason = "one arm for each request")]
     fn handle(&mut self, request: &HttpRequest) -> HttpReply {
         let body: Value = serde_json::from_slice(&request.body).unwrap_or(Value::Null);
         let route = request

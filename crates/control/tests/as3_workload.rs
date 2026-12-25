@@ -172,6 +172,10 @@ impl HttpExchange for Exchange {
     }
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the form of the reply that the driver gives"
+)]
 fn answer(status: u16, body: &Json) -> Result<HttpReply, Problem> {
     Ok(HttpReply {
         status,
