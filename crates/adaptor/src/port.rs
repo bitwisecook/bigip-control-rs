@@ -2710,6 +2710,8 @@ mod tests {
     fn a_community_name_in_clear_text_is_as_expected() {
         for (list, field, expected) in [
             ("communities", "community-name", true),
+            ("traps", "community", true),
+            ("traps", "auth-password", false),
             ("users", "auth-password", false),
         ] {
             let owner = ObjectRef::new("sys/snmp", "");
