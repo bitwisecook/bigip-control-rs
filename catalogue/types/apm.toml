@@ -1525,13 +1525,13 @@ facts = { keywords = ["acct", "auth", "both"], closed = true }
 part = "model"
 record = "field"
 id = "apm/aaa/radius#nas-ip-address"
-facts = { keywords = ["any6", "none"], form = "address" }
+facts = { keywords = ["any6", "none"], default = "any6", form = "address" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "apm/aaa/radius#nas-ipv6-address"
-facts = { keywords = ["any6", "none"], form = "address" }
+facts = { keywords = ["any6", "none"], default = "any6", form = "address" }
 
 [[record]]
 part = "model"
@@ -1855,7 +1855,13 @@ facts = { form = "list" }
 part = "model"
 record = "field"
 id = "apm/aaa/saml-idp-connector#artifact-resolution-service-addr"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/saml-idp-connector#artifact-resolution-service-port"
+facts = { default = "0" }
 
 [[record]]
 part = "model"
@@ -6349,7 +6355,7 @@ facts = { name = "extractGroupSids" }
 part = "model"
 record = "field"
 id = "apm/policy/agent/kerberos#group-sids-sess-var"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", default = "session.kerberos.last.groupsids" }
 
 [[record]]
 part = "rest"
@@ -8137,7 +8143,7 @@ facts = { name = "deviceLockMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/enable-mobilesafe"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8149,7 +8155,7 @@ facts = { name = "enableMobilesafe" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/enforce-device-lock"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "true" }
 
 [[record]]
 part = "rest"
@@ -8161,7 +8167,7 @@ facts = { name = "enforceDeviceLock" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/enforce-logon-mode"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8173,7 +8179,7 @@ facts = { name = "enforceLogonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/logon-mode"
-facts = { form = "text", keywords = ["native", "web"], closed = true }
+facts = { form = "text", keywords = ["native", "web"], closed = true, default = "native" }
 
 [[record]]
 part = "rest"
@@ -8185,7 +8191,7 @@ facts = { name = "logonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/max-inactivity-time"
-facts = { form = "integer" }
+facts = { form = "integer", default = "5" }
 
 [[record]]
 part = "rest"
@@ -8197,7 +8203,7 @@ facts = { name = "maxInactivityTime" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/min-passcode-length"
-facts = { form = "integer" }
+facts = { form = "integer", default = "4" }
 
 [[record]]
 part = "rest"
@@ -8221,7 +8227,7 @@ facts = { name = "mobilesafeServer" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/require-device-auth"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8233,7 +8239,7 @@ facts = { name = "requireDeviceAuth" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/save-password"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8245,7 +8251,7 @@ facts = { name = "savePassword" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/save-password-method"
-facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+facts = { form = "text", keywords = ["disk", "memory"], closed = true, default = "disk" }
 
 [[record]]
 part = "rest"
@@ -8257,7 +8263,7 @@ facts = { name = "savePasswordMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/save-password-timeout"
-facts = { form = "integer" }
+facts = { form = "integer", default = "240" }
 
 [[record]]
 part = "rest"
@@ -8293,7 +8299,7 @@ facts = { name = "deviceLockMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/enable-mobilesafe"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8305,7 +8311,7 @@ facts = { name = "enableMobilesafe" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/enforce-device-lock"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "true" }
 
 [[record]]
 part = "rest"
@@ -8317,7 +8323,7 @@ facts = { name = "enforceDeviceLock" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/enforce-logon-mode"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8329,7 +8335,7 @@ facts = { name = "enforceLogonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/logon-mode"
-facts = { form = "text", keywords = ["native", "web"], closed = true }
+facts = { form = "text", keywords = ["native", "web"], closed = true, default = "native" }
 
 [[record]]
 part = "rest"
@@ -8341,7 +8347,7 @@ facts = { name = "logonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/max-inactivity-time"
-facts = { form = "integer" }
+facts = { form = "integer", default = "5" }
 
 [[record]]
 part = "rest"
@@ -8353,7 +8359,7 @@ facts = { name = "maxInactivityTime" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/min-passcode-length"
-facts = { form = "integer" }
+facts = { form = "integer", default = "4" }
 
 [[record]]
 part = "rest"
@@ -8377,7 +8383,7 @@ facts = { name = "mobilesafeServer" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/save-password"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8389,7 +8395,7 @@ facts = { name = "savePassword" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/save-password-method"
-facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+facts = { form = "text", keywords = ["disk", "memory"], closed = true, default = "disk" }
 
 [[record]]
 part = "rest"
@@ -8401,7 +8407,7 @@ facts = { name = "savePasswordMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/save-password-timeout"
-facts = { form = "integer" }
+facts = { form = "integer", default = "240" }
 
 [[record]]
 part = "rest"
@@ -8425,7 +8431,7 @@ facts = { name = "chromeosEc" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#chromeos-ec/enforce-logon-mode"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8437,7 +8443,7 @@ facts = { name = "enforceLogonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#chromeos-ec/logon-mode"
-facts = { form = "text", keywords = ["native", "web"], closed = true }
+facts = { form = "text", keywords = ["native", "web"], closed = true, default = "native" }
 
 [[record]]
 part = "rest"
@@ -8449,7 +8455,7 @@ facts = { name = "logonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8461,7 +8467,7 @@ facts = { name = "savePassword" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password-method"
-facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+facts = { form = "text", keywords = ["disk", "memory"], closed = true, default = "disk" }
 
 [[record]]
 part = "rest"
@@ -8473,7 +8479,7 @@ facts = { name = "savePasswordMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password-timeout"
-facts = { form = "integer" }
+facts = { form = "integer", default = "240" }
 
 [[record]]
 part = "rest"
@@ -8533,7 +8539,7 @@ facts = { name = "locationDns" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ec/reuse-winlogon-creds"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8545,7 +8551,7 @@ facts = { name = "reuseWinlogonCreds" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ec/reuse-winlogon-session"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8569,7 +8575,7 @@ facts = { name = "runLogoffScript" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ec/save-password"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8581,7 +8587,7 @@ facts = { name = "savePassword" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ec/save-password-method"
-facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+facts = { form = "text", keywords = ["disk", "memory"], closed = true, default = "disk" }
 
 [[record]]
 part = "rest"
@@ -8593,7 +8599,7 @@ facts = { name = "savePasswordMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ec/save-password-timeout"
-facts = { form = "integer" }
+facts = { form = "integer", default = "240" }
 
 [[record]]
 part = "rest"
@@ -8605,7 +8611,7 @@ facts = { name = "savePasswordTimeout" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ec/save-servers-on-exit"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "true" }
 
 [[record]]
 part = "rest"
@@ -8641,7 +8647,7 @@ facts = { name = "iosEc" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/enable-mobilesafe"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8653,7 +8659,7 @@ facts = { name = "enableMobilesafe" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/enforce-logon-mode"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8665,7 +8671,7 @@ facts = { name = "enforceLogonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/logon-mode"
-facts = { form = "text", keywords = ["native", "web"], closed = true }
+facts = { form = "text", keywords = ["native", "web"], closed = true, default = "native" }
 
 [[record]]
 part = "rest"
@@ -8689,7 +8695,7 @@ facts = { name = "mobilesafeServer" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/require-device-auth"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8701,7 +8707,7 @@ facts = { name = "requireDeviceAuth" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/save-password"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8713,7 +8719,7 @@ facts = { name = "savePassword" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/save-password-method"
-facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+facts = { form = "text", keywords = ["disk", "memory"], closed = true, default = "disk" }
 
 [[record]]
 part = "rest"
@@ -8725,7 +8731,7 @@ facts = { name = "savePasswordMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/save-password-timeout"
-facts = { form = "integer" }
+facts = { form = "integer", default = "240" }
 
 [[record]]
 part = "rest"
@@ -8761,7 +8767,7 @@ facts = { name = "iosEp" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/enable-mobilesafe"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8773,7 +8779,7 @@ facts = { name = "enableMobilesafe" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/enforce-logon-mode"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8785,7 +8791,7 @@ facts = { name = "enforceLogonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/enforce-pin-lock"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "true" }
 
 [[record]]
 part = "rest"
@@ -8797,7 +8803,7 @@ facts = { name = "enforcePinLock" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/logon-mode"
-facts = { form = "text", keywords = ["native", "web"], closed = true }
+facts = { form = "text", keywords = ["native", "web"], closed = true, default = "native" }
 
 [[record]]
 part = "rest"
@@ -8809,7 +8815,7 @@ facts = { name = "logonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/max-grace-period"
-facts = { form = "integer" }
+facts = { form = "integer", default = "2" }
 
 [[record]]
 part = "rest"
@@ -8833,7 +8839,7 @@ facts = { name = "mobilesafeServer" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/save-password"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8845,7 +8851,7 @@ facts = { name = "savePassword" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/save-password-method"
-facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+facts = { form = "text", keywords = ["disk", "memory"], closed = true, default = "disk" }
 
 [[record]]
 part = "rest"
@@ -8857,7 +8863,7 @@ facts = { name = "savePasswordMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/save-password-timeout"
-facts = { form = "integer" }
+facts = { form = "integer", default = "240" }
 
 [[record]]
 part = "rest"
@@ -8905,7 +8911,7 @@ facts = { name = "componentUpdate" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#macos-ec/enforce-logon-mode"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8929,7 +8935,7 @@ facts = { name = "locationDns" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#macos-ec/logon-mode"
-facts = { form = "text", keywords = ["native", "web"], closed = true }
+facts = { form = "text", keywords = ["native", "web"], closed = true, default = "native" }
 
 [[record]]
 part = "rest"
@@ -8941,7 +8947,7 @@ facts = { name = "logonMode" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#macos-ec/save-password"
-facts = { form = "text", keywords = ["true", "false"], closed = true }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "false" }
 
 [[record]]
 part = "rest"
@@ -8953,7 +8959,7 @@ facts = { name = "savePassword" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#macos-ec/save-password-method"
-facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+facts = { form = "text", keywords = ["disk", "memory"], closed = true, default = "disk" }
 
 [[record]]
 part = "rest"
@@ -8965,7 +8971,7 @@ facts = { name = "savePasswordMethod" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#macos-ec/save-password-timeout"
-facts = { form = "integer" }
+facts = { form = "integer", default = "240" }
 
 [[record]]
 part = "rest"
@@ -10453,7 +10459,7 @@ facts = { keywords = ["true", "false"], closed = true }
 part = "model"
 record = "field"
 id = "apm/resource/network-access#client-proxy-address"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
@@ -10483,7 +10489,7 @@ facts = { keywords = ["true", "false"], closed = true }
 part = "model"
 record = "field"
 id = "apm/resource/network-access#client-proxy-port"
-facts = { keywords = ["none"] }
+facts = { keywords = ["none"], default = "0" }
 
 [[record]]
 part = "model"
@@ -10531,7 +10537,7 @@ facts = { closed = true, keywords = ["true", "false"] }
 part = "model"
 record = "field"
 id = "apm/resource/network-access#dns-primary"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
@@ -10543,7 +10549,7 @@ facts = { closed = true, keywords = ["true", "false"] }
 part = "model"
 record = "field"
 id = "apm/resource/network-access#dns-secondary"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
@@ -10603,13 +10609,13 @@ facts = { form = "list" }
 part = "model"
 record = "field"
 id = "apm/resource/network-access#ipv6-dns-primary"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "apm/resource/network-access#ipv6-dns-secondary"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
@@ -10717,13 +10723,13 @@ facts = { keywords = ["network-access", "app-tunnel", "last", "remote-desktop", 
 part = "model"
 record = "field"
 id = "apm/resource/network-access#wins-primary"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "apm/resource/network-access#wins-secondary"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
@@ -10910,6 +10916,12 @@ part = "model"
 record = "field"
 id = "apm/resource/portal-access#path-match-case"
 facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/portal-access#proxy-port"
+facts = { default = "0" }
 
 [[record]]
 part = "model"

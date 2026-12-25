@@ -365,7 +365,7 @@ asm/policies/plain-text-profiles	0	11
 asm/policies/sensitive-parameters	0	1
 asm/policies/signatures	0	7
 asm/policies/xml-validation-files	0	5
-asm/policy	25	112
+asm/policy	23	112
 asm/policy-building/disallowed-filetypes	0	1
 asm/policy-diffs	0	2
 asm/policy-groups	0	3

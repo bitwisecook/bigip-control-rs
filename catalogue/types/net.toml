@@ -1104,6 +1104,12 @@ facts = { keywords = ["disable", "rxonly", "txonly", "txrx"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "net/interface#mac-address"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/interface#media"
 facts = { keywords = ["auto", "no-phy"] }
 
@@ -8539,7 +8545,7 @@ facts = { to = ["sys/application/service"] }
 part = "model"
 record = "field"
 id = "net/self#floating"
-facts = { keywords = ["disabled"] }
+facts = { keywords = ["disabled"], device = "true" }
 
 [[record]]
 part = "model"
@@ -8557,7 +8563,7 @@ facts = { to = ["security/firewall/policy"], form = "link" }
 part = "model"
 record = "field"
 id = "net/self#inherited-traffic-group"
-facts = { keywords = ["false"] }
+facts = { keywords = ["false"], device = "true" }
 
 [[record]]
 part = "model"
@@ -8570,6 +8576,12 @@ part = "model"
 record = "field"
 id = "net/self#traffic-group"
 facts = { to = ["cm/traffic-group"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/self#unit"
+facts = { device = "true" }
 
 [[record]]
 part = "model"
@@ -11083,7 +11095,7 @@ facts = { keywords = ["default", "enabled", "disabled"], closed = true }
 part = "model"
 record = "field"
 id = "net/tunnels/tunnel#local-address"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
@@ -11101,13 +11113,13 @@ facts = { to = ["net/tunnels/*"], form = "link" }
 part = "model"
 record = "field"
 id = "net/tunnels/tunnel#remote-address"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/tunnels/tunnel#secondary-address"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
 
 [[record]]
 part = "model"
@@ -11275,7 +11287,7 @@ facts = { keywords = ["failover", "failover-restart-tm", "reboot", "restart-all"
 part = "model"
 record = "field"
 id = "net/vlan#fwd-mode"
-facts = { form = "text", keywords = ["l3", "passive", "virtual-wire", "none"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["l3", "passive", "virtual-wire", "none"], closed = true, unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
