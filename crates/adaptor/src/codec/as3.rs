@@ -119,6 +119,20 @@ impl Document {
         }
     }
 
+    /// Whether the request takes the last application out of its tenant.
+    fn removes_the_last(&self) -> bool {
+        let Self::Application {
+            name,
+            one: None,
+            rest,
+        } = self
+        else {
+            return false;
+        };
+        let all = rest.applications();
+        all.len() == 1 && all.contains_key(name)
+    }
+
     /// The stored declaration with the change of the application.
     fn merged(name: &str, one: Option<&TenantDocument>, rest: &StoredTenant) -> StoredTenant {
         let block = one.map(|one| &one.declaration()[one.tenant()][name]);
@@ -466,6 +480,8 @@ impl<E: HttpExchange> RestCodec<E> {
             None => vec![],
         };
         let changes = match &document {
+            // The plan refuses this, and the comparison would show the whole tenant.
+            Some(document) if document.removes_the_last() => vec![],
             Some(document) => self.as3_dry_run(call, tenant, document)?,
             None => vec![],
         };

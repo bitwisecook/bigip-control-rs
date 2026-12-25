@@ -939,6 +939,22 @@ fn one_application_goes_with_the_others_as_the_device_has_them() {
 }
 
 #[test]
+fn the_last_application_shows_no_difference() {
+    let device = deployed(false);
+    let last = Action::Application {
+        name: "A1".into(),
+        declaration: None,
+    };
+    let key = model::key(TENANT).unwrap();
+    device.edit(|state| state.dry_runs = 0);
+    let review = codec(&device)
+        .as3_review(&Call::new(), &key, &last)
+        .unwrap();
+    assert_eq!(review.changes, vec![]);
+    device.edit(|state| assert_eq!(state.dry_runs, 1, "only the stored declaration"));
+}
+
+#[test]
 fn another_change_of_the_tenant_stops_an_application() {
     let device = deployed(false);
     device.edit(|state| {
