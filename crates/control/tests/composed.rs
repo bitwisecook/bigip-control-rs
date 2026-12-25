@@ -18,7 +18,9 @@ use bigip_control::model::{self, ltm, sys};
 use bigip_control::transport::{
     Connection, HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest,
 };
-use bigip_control::{Adoption, Call, Class, Delivery, Error, Problem, Read, View, pool};
+use bigip_control::{
+    Adoption, Call, Class, Delivery, Error, Kind, ObjectRef, Problem, Read, View, pool,
+};
 use bigip_transport_fixture::{BASE_MAC, Device as Fixture, LIST_DEVICES, Point};
 use serde_json::{Value as Json, json};
 
@@ -662,5 +664,106 @@ fn a_list_of_one_driver_is_that_driver() -> Result<(), Error> {
     device.load(&Call::new(), vec![pool(POOL)])?;
     let asked = |text: &str| fixture.state().log.iter().any(|(_, c)| c.contains(text));
     assert!(asked("ltm pool") && !asked("cm device"));
+    Ok(())
+}
+
+/// A device with one certificate, whose shell can be out of order. REST gives the
+/// generation and the subject.
+#[derive(Clone)]
+struct Certificate {
+    shell_works: Arc<Mutex<bool>>,
+    rest: Arc<Mutex<(u64, &'static str)>>,
+}
+
+impl HttpExchange for Certificate {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if !request
+            .path
+            .starts_with("/mgmt/tm/sys/file/ssl-cert/~Shop~shop.crt")
+        {
+            return Shop::default().exchange(call, request);
+        }
+        let (generation, subject) = *self.rest.lock().unwrap();
+        let certificate = json!({
+            "kind": "tm:sys:file:ssl-cert:ssl-certstate", "name": "shop.crt",
+            "partition": "Shop", "fullPath": "/Shop/shop.crt", "generation": generation,
+            "subject": subject,
+        });
+        Ok(reply(200, &certificate))
+    }
+}
+
+impl TmshCarrier for Certificate {
+    fn protects_replies(&self) -> bool {
+        true
+    }
+
+    fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.as_deref().unwrap_or_default();
+        if !*self.shell_works.lock().unwrap() {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.test.down",
+                "no answer",
+            ));
+        }
+        let stdout = if command.contains("sys hardware") {
+            format!("sys hardware platform {{\n    base-mac {BASE_MAC}\n}}\n")
+        } else if command.contains("list sys file ssl-cert") {
+            "sys file ssl-cert /Shop/shop.crt {\n    public-key RSA\n    subject CN=a\n}\n".into()
+        } else {
+            String::new()
+        };
+        Ok(TmshReply {
+            exit: Some(0),
+            stdout,
+            ..TmshReply::default()
+        })
+    }
+}
+
+#[test]
+fn an_adoption_is_not_stale_when_the_second_driver_fails() -> Result<(), Error> {
+    let source = Certificate {
+        shell_works: Arc::new(Mutex::new(true)),
+        rest: Arc::new(Mutex::new((1, "CN=a"))),
+    };
+    let tmsh = Driver::from(TmshDriver::new(Connection::tmsh(source.clone())));
+    let device = open(
+        Driver::list([rest(source.clone()), tmsh]),
+        Providers::in_memory(),
+    )?;
+    let key = ObjectRef::new(Kind::new("sys/file/ssl-cert"), "/Shop/shop.crt");
+    let adoption = Adoption {
+        owner: "shop".into(),
+        managed: vec!["subject".into()],
+        actor: "ops@example.net".into(),
+        approval: "CHG-1".into(),
+    };
+    let call = Call::new();
+    let read = || device.load(&call, vec![key.clone()]);
+    let adopt =
+        |view: &View| device.adopt(&call, std::slice::from_ref(&key), &adoption, Some(view));
+    let set_shell = |works: bool| *source.shell_works.lock().unwrap() = works;
+
+    let whole = read()?;
+    let from_tmsh = &whole.observation(&key).unwrap().sources;
+    assert_eq!(&*from_tmsh["public-key"].source, "tmsh");
+    adopt(&whole)?;
+    set_shell(false);
+    adopt(&whole)?;
+    let without_shell = read()?;
+    adopt(&without_shell)?;
+    set_shell(true);
+    adopt(&without_shell)?;
+
+    // A value of the first driver, or only its revision, still shows a change.
+    for changed in [(1, "CN=b"), (2, "CN=a")] {
+        *source.rest.lock().unwrap() = changed;
+        for view in [&whole, &without_shell] {
+            let error = adopt(view).expect_err("the certificate changed");
+            assert_eq!(error.problem().code, "bigip.adopt.changed");
+        }
+    }
     Ok(())
 }
