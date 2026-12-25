@@ -97,9 +97,10 @@ impl HttpExchange for Disk {
         }
         let Some(file) = area(Files::download_route).and_then(|p| files.get(&p)) else {
             return Ok(HttpReply {
-                status: 404,
+                // As the lab saw it for a missing file of a bulk area.
+                status: 400,
                 headers: vec![],
-                body: br#"{"code":404,"message":"absent"}"#.to_vec(),
+                body: br#"{"code":400,"message":"absent"}"#.to_vec(),
             });
         };
         let last = end.min(file.len() - 1);
@@ -256,7 +257,8 @@ impl Disk {
                 .unwrap()
                 .parse()
                 .unwrap();
-            let file = &files[&path];
+            // `dd` gives nothing for a missing file, and its error is thrown away.
+            let file = &files.get(&path).cloned().unwrap_or_default();
             // The start of a UCS shows if it is encrypted.
             let part = if command.contains("bs=512 ") {
                 512
@@ -1302,6 +1304,33 @@ fn the_shell_shows_a_missing_file_and_a_refused_one() {
             assert_eq!((&*problem.code, problem.class), (code, class));
             assert!(problem.message.contains(disk.why()), "{problem}");
         }
+    }
+}
+
+#[test]
+fn a_missing_file_wins_over_the_refusal_of_a_download() {
+    let disk = Arc::new(Disk::default());
+    disk.db.lock().unwrap().insert(FIPS, "true");
+    let access = admin_bash();
+    let over_rest = || Transfer::new(&access).with_rest(disk.clone(), &access);
+    let get = |transfer: &Transfer, area: &str| {
+        let name = FileName::new("none.ucs").unwrap();
+        let file = transfer.file(&Area::new(area), &name).unwrap();
+        let got = transfer.download(&Call::default(), &file, 100);
+        got.unwrap_err().code
+    };
+    let with_shell = over_rest().with_shell(disk.clone(), &access);
+    for (area, refusal) in [
+        ("ucs", "bigip.artefact.unencrypted"),
+        ("bulk", "bigip.rest.400"),
+    ] {
+        assert_eq!(get(&with_shell, area), "bigip.file.absent");
+        // Without a proof, the problem stays.
+        assert_eq!(get(&over_rest(), area), "bigip.rest.400");
+        disk.denies.store(true, std::sync::atomic::Ordering::SeqCst);
+        assert_eq!(get(&with_shell, area), refusal);
+        disk.denies
+            .store(false, std::sync::atomic::Ordering::SeqCst);
     }
 }
 
