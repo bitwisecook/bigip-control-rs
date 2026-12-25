@@ -122,7 +122,7 @@ pub enum Step {
         /// for an entry ends in the open block of the entry.
         command: String,
         /// The other settings of the command. Only a create of an object that
-        /// must have the secret has them.
+        /// must have the secret, or of an entry with one, has them.
         settings: String,
         /// The option of tmsh for the field.
         option: String,
@@ -161,10 +161,10 @@ pub enum Step {
 
 /// The text of a [`Step::TmshSecret`] with a value.
 pub(crate) fn secret_command(command: &str, settings: &str, option: &str, value: &str) -> String {
-    if command.ends_with('{') {
-        return format!("{command} {option} {value} }} }}");
-    }
     let space = if settings.is_empty() { "" } else { " " };
+    if command.ends_with('{') {
+        return format!("{command} {settings}{space}{option} {value} }} }}");
+    }
     format!("{command} {{ {settings}{space}{option} {value} }}")
 }
 
@@ -1245,6 +1245,10 @@ pub enum Receipt {
         device: Option<DeviceIdentity>,
         /// The request may have been sent.
         sent: bool,
+        /// The time of the request, in seconds since the Unix epoch.
+        at: Option<u64>,
+        /// The partitions before the request. An earlier version has none.
+        partitions: Option<std::collections::BTreeSet<String>>,
         /// What was there before, if the deployment has temporary files.
         before: Option<bigip_planner::as3::files::FilesBefore>,
         /// The temporary files, after the request had a result.
@@ -1556,6 +1560,8 @@ fn as3_receipt_json(receipt: &Receipt) -> Json {
         task,
         device,
         sent,
+        at,
+        partitions,
         before,
         files,
     } = receipt
@@ -1563,7 +1569,8 @@ fn as3_receipt_json(receipt: &Receipt) -> Json {
         return Json::Null;
     };
     json!({"as3": {
-        "task": task, "device": device, "sent": sent, "before": before, "files": files,
+        "task": task, "device": device, "sent": sent, "at": at, "partitions": partitions,
+        "before": before, "files": files,
     }})
 }
 
@@ -1572,6 +1579,8 @@ fn read_as3_receipt(body: &Json) -> Option<Receipt> {
         task: body["task"].as_str().map(str::to_owned),
         device: read_appliance_identity(&body["device"]),
         sent: body["sent"].as_bool()?,
+        at: body["at"].as_u64(),
+        partitions: serde_json::from_value(body["partitions"].clone()).ok()?,
         before: serde_json::from_value(body["before"].clone()).ok()?,
         files: serde_json::from_value(body["files"].clone()).ok()?,
     })
@@ -2159,6 +2168,7 @@ pub(crate) fn locate<'a>(
                 .get(key.name.as_deref().unwrap_or_default())
                 .filter(|part| part.key.kind == key.kind)
                 .or_else(|| o.parts.values().find(|part| part.key == **key))
+                .or_else(|| o.blocks.values().flatten().find(|one| one.key == **key))
         });
     }
     object
@@ -2246,6 +2256,15 @@ pub fn expect(op: &Operation) -> Expect {
 /// The name of the capability operation of a semantic operation.
 #[must_use]
 pub fn operation_name(op: &Operation) -> &'static str {
+    if crate::codec::blocks::is_member(op) {
+        return match &op.change {
+            Change::Set(_) => "set-block-field",
+            Change::Clear => "clear-block-field",
+            Change::Null => "null-block-field",
+            Change::Secret(_) => "set-block-secret",
+            Change::Create(_) | Change::Delete | Change::Irreversible => "irreversible",
+        };
+    }
     let part = op.target.parent.is_some();
     match (&op.change, part) {
         (Change::Create(_), false) => "create",
@@ -2742,6 +2761,17 @@ mod tests {
             of_entry
                 .native()
                 .ends_with("{ rsa { passphrase <secret probe-v1> } }")
+        );
+        let new_entry = Step::TmshSecret {
+            command: "modify sys snmp communities add { /Common/x {".into(),
+            settings: "source 192.0.2.9".into(),
+            option: "community-name".into(),
+            token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
+        };
+        assert_eq!(
+            new_entry.native(),
+            "modify sys snmp communities add { /Common/x { source 192.0.2.9 community-name \
+             <secret probe-v1> } }"
         );
         let new = Step::TmshSecret {
             command: "create ltm auth radius-server /P/x".into(),

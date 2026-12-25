@@ -177,12 +177,19 @@ fn addressed(mut declaration: Value, tenant: &str, attempt: &str, lock_key: Opti
     request("deploy", &declaration)
 }
 
-/// The request that removes a tenant, with each object in its partition. The
-/// path of the request names the tenant. AS3 refuses a declaration here, so no
-/// ID of the attempt finds the task after a lost reply.
+/// The request that removes a tenant, with each object in its partition.
+///
+/// It deploys the tenant without an application. Never send `action: remove`
+/// for one tenant: AS3 does not read the tenant from the path of a `POST`, and
+/// removes every tenant. A `DELETE` saves the configuration of the device.
 #[must_use]
-pub fn removal() -> Value {
-    json!({"class": "AS3", "action": "remove", "persist": false})
+pub fn removal(tenant: &str, attempt: &str, lock_key: Option<&str>) -> Value {
+    let declaration = json!({
+        "class": "ADC",
+        "schemaVersion": "3.0.0",
+        tenant: {"class": "Tenant"},
+    });
+    addressed(selective(&declaration), tenant, attempt, lock_key)
 }
 
 fn request(action: &str, declaration: &Value) -> Value {
@@ -467,6 +474,7 @@ pub enum Failure {
 pub struct TenantResult {
     /// None for an error before AS3 came to the tenant.
     pub tenant: Option<String>,
+    /// 0 if AS3 gave a word and no number.
     pub code: u16,
     pub outcome: Outcome,
     /// The number of a BIG-IP message, such as `0107176c`.
@@ -582,13 +590,17 @@ impl Task {
 }
 
 fn result(result: &Value) -> Result<TenantResult, UnknownReply> {
+    // A failed call of AS3 can give a word, such as `ECONNRESET`.
+    let is_word = result["code"].is_string();
     let code = result["code"].as_u64().and_then(|c| u16::try_from(c).ok());
+    let code = code.or(is_word.then_some(0));
     let code = code.ok_or(UnknownReply("result code"))?;
     let message_id = result["response"].as_str().and_then(message_id);
-    let has_reason = message_id.is_some();
+    let has_reason = message_id.is_some() || is_refused_script(&result["response"]);
     let outcome = match (code, result["message"].as_str()) {
         (200, Some("success")) => Outcome::Success,
         (200, Some("no change")) => Outcome::NoChange,
+        _ if is_word => Outcome::Failed(Failure::Unknown),
         (400.., message) => Outcome::Failed(failure(code, message.unwrap_or_default(), has_reason)),
         _ => return Err(UnknownReply("result message")),
     };
@@ -614,12 +626,27 @@ fn failure(code: u16, message: &str, has_reason: bool) -> Failure {
         422 if message.starts_with("The hash you submitted does not match") => Failure::Changed,
         422 if message == "declaration is invalid" => Failure::Invalid,
         // The number is of BIG-IP, which refused the whole transaction.
-        422 if message == "declaration failed" && has_reason => Failure::Refused,
+        400 | 422 if message == "declaration failed" && has_reason => Failure::Refused,
         500 if message.contains("Direct access to /mgmt/tm/util/ is not permitted") => {
             Failure::Unsupported
         }
         _ => Failure::Unknown,
     }
+}
+
+/// Whether BIG-IP did not take the script of AS3, such as for a syntax error in
+/// an iRule. AS3 runs the script after this step, so nothing changed.
+fn is_refused_script(response: &Value) -> bool {
+    let response = response.as_str().unwrap_or_default();
+    let Some((step, body)) = response.split_once(" response=400 body=") else {
+        return false;
+    };
+    let body: Value = serde_json::from_str(body).unwrap_or_default();
+    step.ends_with("/mgmt/tm/sys/config merge cli script")
+        && body["code"] == 400
+        && body["message"]
+            .as_str()
+            .is_some_and(|text| !text.is_empty())
 }
 
 /// The number at the start of a text such as `0107176c:3: Invalid address`.

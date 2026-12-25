@@ -79,9 +79,10 @@ fn name(op: &Operation) -> &str {
 /// group as it is, also with a quotation mark, and gives it back so. A backslash
 /// before the mark becomes a part of the name.
 fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<String, Json>, Problem> {
+    crate::codec::snmp::check(op)?;
     // The lab showed only this form of the name in a new entry of SNMP.
     let name = match name(op).strip_prefix("/Common/") {
-        Some(short) if op.target.kind.path().starts_with("sys/snmp/") => short,
+        Some(short) if crate::codec::snmp::is_entry(&op.target.kind) => short,
         _ => name(op),
     };
     let mut body = Map::from_iter([("name".to_owned(), json!(name))]);

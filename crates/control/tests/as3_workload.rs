@@ -149,7 +149,7 @@ impl HttpExchange for Exchange {
                 let remark = body[0]["parameters"]["remark"].as_str().unwrap_or("web");
                 let remark = format!("{{\"remark\": \"{remark}\"}}");
                 let Ok(Json::Object(remark)) = serde_json::from_str(&remark) else {
-                    return answer(400, &json!([{"summary": "missed comma"}]));
+                    return Ok(answer(400, &json!([{"summary": "missed comma"}])));
                 };
                 pool.as_object_mut().unwrap().extend(remark);
                 (
@@ -168,16 +168,16 @@ impl HttpExchange for Exchange {
             }
             (method, path) => panic!("{method} {path}"),
         };
-        answer(status, &body)
+        Ok(answer(status, &body))
     }
 }
 
-fn answer(status: u16, body: &Json) -> Result<HttpReply, Problem> {
-    Ok(HttpReply {
+fn answer(status: u16, body: &Json) -> HttpReply {
+    HttpReply {
         status,
         headers: vec![],
         body: serde_json::to_vec(body).unwrap(),
-    })
+    }
 }
 
 fn declaration(port: u16) -> Declaration {

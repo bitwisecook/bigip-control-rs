@@ -8,8 +8,6 @@ use bigip_call::secret::SecretLookup;
 use bigip_secrets::SecretValue;
 use serde_json::json;
 
-use bigip_application::as3::deployment::removal as removal_request;
-
 use super::*;
 use crate::port::Transactions as _;
 
@@ -50,6 +48,14 @@ struct State {
     has_no_shell: bool,
     /// Another program sends a request at the same time.
     other_request: bool,
+    /// The partitions of other tenants.
+    others: BTreeSet<String>,
+    /// What the last request of any tenant left around the tenants.
+    around: Json,
+    /// The limit of the device for a script in seconds, 300 if not set.
+    script_limit: Option<Json>,
+    /// The next request also removes the other tenants, and its task tells it.
+    loses_others: Option<bool>,
 }
 
 impl State {
@@ -124,16 +130,28 @@ impl State {
         }
         self.deployments.push(body.clone());
         let declaration = &body["declaration"];
-        let is_removal = body["action"] == "remove";
+        // AS3 does not read the tenant from the path here, so it removes all.
+        let is_removal_of_all = body["action"] == "remove";
+        let is_removal = declaration[TENANT]["A1"].is_null();
+        let mut results = vec![];
+        if is_removal_of_all || self.loses_others.is_some() {
+            let others = std::mem::take(&mut self.others).into_iter();
+            if self.loses_others != Some(false) {
+                results.extend(
+                    others.map(|name| json!({"code": 200, "message": "success", "tenant": name})),
+                );
+            }
+        }
         let id = declaration["id"].as_str().unwrap_or("1798145754556");
         let mut message = "success";
-        if is_removal {
+        let is_lost = self.fault == Fault::RestartBefore;
+        if is_removal && !is_lost {
             if self.stored.take().is_some() {
                 self.device = None;
             } else {
                 message = "no change";
             }
-        } else if self.fault != Fault::RestartBefore {
+        } else if !is_lost {
             let mut tenant = declaration[TENANT].clone();
             tenant.as_object_mut().unwrap().remove("optimisticLockKey");
             self.device = Some(tenant.clone());
@@ -152,7 +170,8 @@ impl State {
                 json!({"code": 200, "message": message, "tenant": TENANT, "declarationId": id})
             }
         };
-        self.tasks.push(json!({"id": TASK, "results": [result]}));
+        results.push(result);
+        self.tasks.push(json!({"id": TASK, "results": results}));
     }
 }
 
@@ -182,10 +201,22 @@ impl HttpExchange for Device {
                 200,
                 json!({"items": [{"selfDevice": true, "machineId": "edge"}]}),
             ),
+            ("GET", SCRIPTS) => {
+                let limit = state.script_limit.clone().unwrap_or(json!(300));
+                (200, json!({"maxScriptRunTime": limit}))
+            }
             ("GET", INFO) => (
                 200,
                 json!({"version": "3.56.0", "release": "10", "schemaCurrent": "3.56.0", "schemaMinimum": "3.0.0"}),
             ),
+            ("GET", path) if path == format!("{PARTITIONS}?$select=name") => {
+                let own = state.device.iter().map(|_| TENANT);
+                let names = own
+                    .chain(["Common"])
+                    .chain(state.others.iter().map(String::as_str));
+                let items: Vec<_> = names.map(|name| json!({"name": name})).collect();
+                (200, json!({"items": items}))
+            }
             ("GET", path) if path == format!("{PARTITIONS}/{TENANT}") => match &state.device {
                 Some(_) => (200, json!({"name": TENANT})),
                 None => missing("01020036:3: The requested folder (/Shop) was not found."),
@@ -194,7 +225,12 @@ impl HttpExchange for Device {
                 Some(tenant) => {
                     let mut tenant = tenant.clone();
                     tenant["optimisticLockKey"] = format!("key-{}", state.key).into();
-                    (200, json!({"class": "ADC", "id": "old", TENANT: tenant}))
+                    let mut reply = json!({"class": "ADC", "id": "old", "schemaVersion": "3.50.0"});
+                    let around = state.around.as_object().cloned().unwrap_or_default();
+                    let reply_block = reply.as_object_mut().unwrap();
+                    reply_block.extend(around);
+                    reply_block.insert(TENANT.into(), tenant);
+                    (200, reply)
                 }
                 None => missing("declaration in specified path not found"),
             },
@@ -433,6 +469,96 @@ fn a_difference_after_a_restart_names_the_objects_and_stays_in_doubt() {
     assert!(cause.message.contains("ltm pool /Shop/A1/web"));
 }
 
+/// The receipts of a request that AS3 took a long time ago.
+fn long_ago(receipts: &Receipts) {
+    for receipt in receipts.0.lock().unwrap().iter_mut() {
+        if let Receipt::As3 { at: Some(at), .. } = receipt {
+            *at -= LATE_CHANGE.as_secs();
+        }
+    }
+}
+
+#[test]
+fn a_run_without_an_effect_ends_when_no_late_change_can_come() {
+    let first = (Device::default(), action(80, false));
+    let change = (deployed(false), action(81, false));
+    let removal = (deployed(false), Action::Remove);
+    for (device, action) in [first, change, removal] {
+        let unit = unit(&device, action);
+        device.edit(|state| {
+            state.fault = Fault::RestartBefore;
+            state.tasks.clear();
+        });
+        let (_, receipts) = submit(&device, &unit);
+        cause(recover(&device, &unit, &receipts));
+        long_ago(&receipts);
+        // A script of this device can run longer, or nothing gives its limit.
+        for limit in [json!(1800), json!(0), Json::Null] {
+            device.edit(|state| state.script_limit = Some(limit));
+            cause(recover(&device, &unit, &receipts));
+        }
+        device.edit(|state| state.script_limit = None);
+        let outcome = recover(&device, &unit, &receipts);
+        assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
+    }
+
+    // A comparison always shows a secret, so it proves nothing.
+    let device = deployed(true);
+    let unit = unit(&device, action(80, true));
+    device.edit(|state| {
+        state.fault = Fault::RestartBefore;
+        state.tasks.clear();
+    });
+    let (_, receipts) = submit(&device, &unit);
+    long_ago(&receipts);
+    cause(recover(&device, &unit, &receipts));
+}
+
+#[test]
+fn a_recovery_after_a_restart_removes_its_files_and_names_what_is_open() {
+    let device = Device::default();
+    let unit = unit(&device, action_with_files());
+    device.edit(|state| state.fault = Fault::Restart);
+    let (_, receipts) = submit(&device, &unit);
+    let outcome = recover(&device, &unit, &receipts);
+    // The stored declaration is there, but AS3 did not store this one.
+    device.edit(|state| {
+        let result = |dry_run| json!({"code": 200, "message": "success", "dryRun": dry_run, "tenant": TENANT});
+        state.tasks = vec![
+            json!({"id": "by-hand", "results": [{"code": "ECONNRESET", "message": "failed"}]}),
+            json!({"id": "compared", "results": [result(true)]}),
+            json!({"id": TASK, "results": [{"code": 0, "message": "task cancelled", "tenant": ""}]}),
+        ];
+    });
+    let Outcome::Satisfied { readback } = &outcome else {
+        panic!("{outcome:?}");
+    };
+    let audit = readback.audit.as_ref().unwrap();
+    assert_eq!(audit.verdict, Verdict::Incomplete);
+    assert_eq!(audit.fields[0].path, "/Shop stored declaration");
+
+    // The odd task was there before the request.
+    let mut receipt = receipts.0.lock().unwrap().last().unwrap().clone();
+    if let Receipt::As3 {
+        before: Some(before),
+        ..
+    } = &mut receipt
+    {
+        before.tasks.insert("by-hand".into());
+    }
+    let tidied = codec(&device).tidy(&Call::new(), &unit, "attempt-1", &receipt, &outcome);
+    let Some(Receipt::As3 { files, .. }) = tidied else {
+        panic!("{tidied:?}");
+    };
+    assert_eq!(
+        files
+            .iter()
+            .filter(|one| one.state == FileState::Removed)
+            .count(),
+        2
+    );
+}
+
 #[test]
 fn a_restart_leaves_a_secret_open_or_the_run_in_doubt() {
     // The first deployment of the tenant has a pool, which is there now.
@@ -508,7 +634,9 @@ fn a_removal_is_done_when_the_partition_is_gone() {
     device.edit(|state| state.fault = Fault::LostReply);
     let (outcome, receipts) = submit(&device, &removal);
     assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
-    // The task has an ID of AS3, so only the partition says what happened.
+    let outcome = recover(&device, &removal, &receipts);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    device.edit(|state| state.tasks.clear());
     let outcome = recover(&device, &removal, &receipts);
     assert!(matches!(outcome, Outcome::Satisfied { .. }), "{outcome:?}");
 
@@ -520,13 +648,92 @@ fn a_removal_is_done_when_the_partition_is_gone() {
         task: Some(TASK.into()),
         device: None,
         sent: true,
+        at: None,
+        partitions: None,
         before: None,
         files: vec![],
     };
     let request = checked(&removal).unwrap();
-    device.edit(|state| state.run(&removal_request()));
+    let body = request.body_of("a");
+    device.edit(|state| state.run(&body));
     let outcome = codec(&device).as3_settle(&Call::new(), &request, "a", &receipt, false);
     assert!(cause(outcome).message.contains("is still there"));
+}
+
+fn with_others() -> Device {
+    let device = deployed(false);
+    device.edit(|state| state.others = ["Blog", "Mail"].map(str::to_owned).into());
+    device
+}
+
+/// AS3 keeps one declaration, so a request for another tenant changes the text
+/// around this one.
+#[test]
+fn a_request_for_another_tenant_is_no_change_of_this_one() {
+    let device = deployed(false);
+    let key = model::key(TENANT).unwrap();
+    let digest = || codec(&device).as3_digest(&Call::new(), &key).unwrap();
+    let before = digest();
+    let change = unit(&device, action(81, false));
+    device.edit(|state| {
+        state.around = json!({
+            "id": "other", "schemaVersion": "3.0.0", "updateMode": "complete", "label": "other",
+            "controls": {"archiveTimestamp": "2026-12-25T00:00:00.000Z"},
+        });
+    });
+    assert_eq!(digest(), before);
+    let (outcome, _) = submit(&device, &change);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+
+    let mut undo = change.operations[0].clone();
+    undo.change = undo.inverse.clone();
+    let back = model::of_operation(&undo).unwrap().action;
+    submit(&device, &unit(&device, back));
+    device.edit(|state| {
+        let sent = &state.deployments.last().unwrap()["declaration"];
+        assert_eq!(sent["schemaVersion"], "3.56.0");
+        assert_eq!(sent[TENANT]["A1"]["web"]["members"][0]["servicePort"], 80);
+    });
+}
+
+#[test]
+fn a_removal_leaves_the_other_tenants() {
+    let device = with_others();
+    let (outcome, _) = submit(&device, &unit(&device, Action::Remove));
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    device.edit(|state| {
+        assert!(state.device.is_none());
+        assert_eq!(state.others.len(), 2);
+        // The device of this test does what AS3 does with the other form.
+        state.run(&json!({"class": "AS3", "action": "remove", "persist": false}));
+        assert!(state.others.is_empty());
+    });
+}
+
+#[test]
+fn a_loss_of_other_tenants_is_never_a_success() {
+    for action in [Action::Remove, action(81, false)] {
+        for is_in_task in [true, false] {
+            let device = with_others();
+            let unit = unit(&device, action.clone());
+            device.edit(|state| state.loses_others = Some(is_in_task));
+            let (outcome, receipts) = submit(&device, &unit);
+            assert!(cause(outcome).message.contains("Blog, Mail"));
+            let again = cause(recover(&device, &unit, &receipts));
+            assert!(again.message.contains("Blog, Mail"));
+        }
+    }
+    // The task is lost, and only the partitions show it.
+    let device = with_others();
+    let unit = unit(&device, Action::Remove);
+    device.edit(|state| (state.loses_others, state.fault) = (Some(false), Fault::Restart));
+    let (_, receipts) = submit(&device, &unit);
+    device.edit(|state| state.tasks.clear());
+    assert!(
+        cause(recover(&device, &unit, &receipts))
+            .message
+            .contains("Blog, Mail")
+    );
 }
 
 #[test]
@@ -741,6 +948,22 @@ fn one_application_goes_with_the_others_as_the_device_has_them() {
     device.edit(|state| state.tasks.clear());
     let outcome = recover(&device, &unit, &receipts);
     assert!(matches!(outcome, Outcome::Satisfied { .. }), "{outcome:?}");
+}
+
+#[test]
+fn the_last_application_shows_no_difference() {
+    let device = deployed(false);
+    let last = Action::Application {
+        name: "A1".into(),
+        declaration: None,
+    };
+    let key = model::key(TENANT).unwrap();
+    device.edit(|state| state.dry_runs = 0);
+    let review = codec(&device)
+        .as3_review(&Call::new(), &key, &last)
+        .unwrap();
+    assert_eq!(review.changes, vec![]);
+    device.edit(|state| assert_eq!(state.dry_runs, 1, "only the stored declaration"));
 }
 
 #[test]

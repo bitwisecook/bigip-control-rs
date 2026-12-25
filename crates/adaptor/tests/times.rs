@@ -7,7 +7,8 @@
 use bigip_adaptor::{
     Read, ReadPlan, assemble, codec::rest::native, codec::tmsh::read_text, schema,
 };
-use bigip_object::{FieldState, Form, ObjectRef, Value};
+use bigip_object::{FieldState, Form, Kind, ObjectRef, Observation, Value};
+use bigip_planner::{Change, Edit, FieldPath, plan};
 use serde_json::json;
 
 /// The times that a person sets.
@@ -60,4 +61,49 @@ fn a_time_is_a_point_in_time_only_with_its_zone() {
         }
     }
     assert!(checked > 50, "{checked}");
+}
+
+/// REST gives `epoch` for a time that is not set, and leaves out another one.
+#[test]
+fn a_time_that_is_not_set_is_no_value() {
+    let kind = "sys/icall/handler/periodic";
+    let key = ObjectRef::new(kind, "/P/one");
+    let seen = |first: Option<&str>| {
+        let mut reply = json!({"fullPath": "/P/one", "interval": 60});
+        if let Some(first) = first {
+            reply["firstOccurrence"] = json!(first);
+        }
+        let mut batch = read_text("", "/", &ReadPlan::default(), "rest");
+        batch.inputs.push(native(&Kind::new(kind), &reply).unwrap());
+        let view = assemble("east", batch, &Read::kind(kind)).unwrap();
+        view.observation(&key).unwrap().clone()
+    };
+    let path = || FieldPath::new(["first-occurrence"]);
+    let planned = |before: &Observation, edit: Edit| {
+        let baselines = [(key.clone(), before.clone())].into();
+        let plan = plan(&baselines, &[edit]);
+        assert_eq!(plan.blockers, []);
+        plan.operations
+    };
+    let not_set = [Some("epoch"), Some("0"), None].map(seen);
+    for before in &not_set {
+        assert_eq!(before.field("first-occurrence"), FieldState::Unset);
+        assert_eq!(before.field("last-occurrence"), FieldState::Unset);
+        let clear = Edit::Clear {
+            key: key.clone(),
+            path: path(),
+        };
+        assert_eq!(planned(before, clear), [], "it has no value already");
+
+        // The revert of a first time clears it.
+        let set = Edit::Set {
+            key: key.clone(),
+            path: path(),
+            value: Value::Integer(1_798_148_532),
+        };
+        let [operation] = &planned(before, set)[..] else {
+            panic!("one operation")
+        };
+        assert_eq!(operation.inverse, Change::Clear);
+    }
 }

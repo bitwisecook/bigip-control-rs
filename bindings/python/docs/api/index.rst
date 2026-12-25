@@ -88,6 +88,9 @@ Adaptor and drivers
    bigip_control.RestDriver
    bigip_control.TmshDriver
    bigip_control.ArchiveDriver
+   bigip_control.CachedDriver
+   bigip_control.DriverList
+   bigip_control.CacheStatus
 
 Read a topology snapshot
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -492,6 +495,17 @@ One :meth:`~bigip_control.Device.load` reads the members, the monitor and the
 revision together. To print the monitor policy too, pass ``--with-monitor``.
 
 .. literalinclude:: examples/pool_members.py
+   :language: python
+
+Use a cache and a list of drivers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:class:`~bigip_control.DriverList` joins the drivers of one device, and
+:class:`~bigip_control.CachedDriver` keeps the answers. A write never uses a
+kept answer. Set ``BIGIP_HOST``, ``BIGIP_USERNAME``, ``BIGIP_PASSWORD`` and
+``BIGIP_KNOWN_HOSTS``, then run ``python cached_drivers.py``.
+
+.. literalinclude:: examples/cached_drivers.py
    :language: python
 
 Read TCP monitor timing

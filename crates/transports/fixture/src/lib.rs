@@ -2254,6 +2254,25 @@ impl State {
         )
     }
 
+    fn get_pool(&self, route: &str) -> HttpReply {
+        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/pool/"));
+        self.pool_json(&name).map_or_else(
+            || {
+                error(
+                    404,
+                    &format!("01020036:3: The requested pool ({name}) was not found."),
+                )
+            },
+            |pool| reply(200, &pool),
+        )
+    }
+
+    fn list_pools(&self) -> HttpReply {
+        let pools = self.pools.keys();
+        let items: Vec<_> = pools.filter_map(|name| self.pool_json(name)).collect();
+        reply(200, &json!({ "items": items }))
+    }
+
     fn handle(&mut self, request: &HttpRequest) -> HttpReply {
         let body: Value = serde_json::from_slice(&request.body).unwrap_or(Value::Null);
         let route = request
@@ -2313,26 +2332,8 @@ impl State {
                 reply(200, &json!({}))
             }
             ("PATCH", r) if r.starts_with("/mgmt/tm/transaction/") => self.commit(r),
-            ("GET", "/mgmt/tm/ltm/pool") => {
-                let items: Vec<_> = self
-                    .pools
-                    .keys()
-                    .filter_map(|name| self.pool_json(name))
-                    .collect();
-                reply(200, &json!({ "items": items }))
-            }
-            ("GET", r) if r.starts_with("/mgmt/tm/ltm/pool/") => {
-                let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/pool/"));
-                self.pool_json(&name).map_or_else(
-                    || {
-                        error(
-                            404,
-                            &format!("01020036:3: The requested pool ({name}) was not found."),
-                        )
-                    },
-                    |v| reply(200, &v),
-                )
-            }
+            ("GET", "/mgmt/tm/ltm/pool") => self.list_pools(),
+            ("GET", r) if r.starts_with("/mgmt/tm/ltm/pool/") => self.get_pool(r),
             ("GET", r) if gtm::route(r).is_some() => match gtm::get(&self.gtm, r) {
                 Some(Ok(mut value)) => {
                     if request.path.ends_with("?options=non-default-properties") {
