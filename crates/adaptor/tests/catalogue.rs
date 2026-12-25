@@ -73,7 +73,9 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
             "sys/provision",
             "sys/software-install",
         ];
-        let fields = fields && !by_engine.contains(&&*kind);
+        // A nested block is a value of its object.
+        let is_block = capability.operation == "set-block-field";
+        let fields = fields && !is_block && !by_engine.contains(&&*kind);
         assert!(!fields || kinds.contains_key(&kind), "{kind}");
     }
 
@@ -235,7 +237,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 239);
+    assert_eq!(routes.len(), 243);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"

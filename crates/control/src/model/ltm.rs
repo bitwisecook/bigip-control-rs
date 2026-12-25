@@ -20562,19 +20562,15 @@ impl<'v> PolicyRule<'v> {
     }
 
     /// actions.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn actions(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("actions")
+    #[must_use]
+    pub fn actions(&self) -> BTreeMap<&'v str, PolicyRuleAction<'v>> {
+        self.0.parts()
     }
 
     /// conditions.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn conditions(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("conditions")
+    #[must_use]
+    pub fn conditions(&self) -> BTreeMap<&'v str, PolicyRuleCondition<'v>> {
+        self.0.parts()
     }
 }
 
@@ -21147,7 +21143,17 @@ impl<'v> PolicyRuleAction<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-asm")]
+    pub fn policy(&self) -> Result<Option<super::asm::Policy<'v>>, Error> {
+        self.0.link("policy")
+    }
+
+    /// The full path of the target of [`policy`](Self::policy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("policy")
     }
 
@@ -22381,8 +22387,8 @@ impl<'v> PolicyRuleCondition<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn values(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("values")
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
     }
 
     /// version. Default: `all`.

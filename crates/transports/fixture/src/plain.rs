@@ -16,7 +16,14 @@ use crate::gtm::{self, Objects};
 /// and the value of a new object. A number is a number in REST, and one after
 /// `'` is a string there. `-` is `none` in tmsh, and REST leaves the option out.
 /// `fqdn.name` is an option of the block `fqdn`.
-const OPTIONS: [(&str, &str); 9] = [
+const OPTIONS: [(&str, &str); 10] = [
+    (
+        "ltm/profile/http",
+        "defaults-from defaultsFrom -\n\
+         hsts.include-subdomains hsts.includeSubdomains enabled\n\
+         hsts.maximum-age hsts.maximumAge 16070400\nhsts.mode hsts.mode disabled\n\
+         hsts.preload hsts.preload disabled",
+    ),
     (
         "ltm/profile/client-ssl",
         include_str!("options/client-ssl.txt"),
@@ -87,7 +94,7 @@ fn value<'v>(object: &'v Value, rest: &str) -> Option<&'v Value> {
 /// Changes an object. The options that a block leaves out stay.
 pub(crate) fn update(object: &mut Map<String, Value>, field: &str, new: &Value) {
     match (object.get_mut(field), new) {
-        (Some(Value::Object(old)), Value::Object(new)) if field == "fqdn" => {
+        (Some(Value::Object(old)), Value::Object(new)) if matches!(field, "fqdn" | "hsts") => {
             old.extend(new.clone());
         }
         _ => {
@@ -403,7 +410,7 @@ pub(crate) fn line(
     let mut block = String::new();
     while let Some(option) = settings.next() {
         match (*option, settings.as_slice().first()) {
-            ("fqdn", Some(&"{")) => {
+            ("fqdn" | "hsts", Some(&"{")) => {
                 settings.next();
                 block = format!("{option}.");
                 continue;

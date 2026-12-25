@@ -17,6 +17,7 @@ mod projected;
 pub use projected::managed_output;
 pub use projected::managed_read;
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use bigip_conf_tree::objects::{ReadObjects, quote, quote_field, read_objects};
@@ -27,6 +28,7 @@ use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
 
+use crate::codec::blocks::{field_of, is_member};
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Transactions, Unit,
     expect, fence_name, next_check, operation_name,
@@ -1708,10 +1710,11 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             format!("tmsh takes no `?` in the name of {}: use REST", op.target),
         ));
     }
-    let (parts, own): (Vec<&Operation>, Vec<&Operation>) = ops
-        .iter()
-        .copied()
-        .partition(|op| op.target.parent.is_some());
+    crate::codec::blocks::check(key, ops)?;
+    let (members, ops): (Vec<&Operation>, Vec<&Operation>) =
+        ops.iter().copied().partition(|op| is_member(op));
+    let (parts, own): (Vec<&Operation>, Vec<&Operation>) =
+        ops.into_iter().partition(|op| op.target.parent.is_some());
     if own.iter().any(|op| op.change == Change::Delete) {
         if own.len() > 1 || parts.iter().any(|op| op.change != Change::Delete) {
             return Err(Problem::new(
@@ -1740,6 +1743,15 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             (_, None) => {}
         }
     }
+    let mut blocks: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    for op in &members {
+        if let (Some(block), Some(name)) = (field_of(&op.target), op.field.as_deref()) {
+            let setting = tmsh_setting(&op.target.kind, key, name, &op.change, false)?;
+            blocks.entry(&block.tmsh).or_default().push(setting);
+        }
+    }
+    let blocks = blocks.into_iter();
+    settings.extend(blocks.map(|(block, all)| format!("{block} {{ {} }}", all.join(" "))));
     let mut settings = crate::codec::node::joined(kind, settings);
     let mut entries = entry_clauses(object, &parts)?;
     if verb == "create" {
@@ -2008,6 +2020,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let footprint = ops
             .iter()
             .map(|op| match (&op.field, &op.target.parent) {
+                _ if is_member(op) => crate::codec::blocks::footprint(op).unwrap_or_default(),
                 (field, Some(_)) => {
                     let kind = op.target.kind.path();
                     let word = kind.rsplit('/').next().unwrap_or_default();

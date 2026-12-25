@@ -860,6 +860,13 @@ impl Planner<'_> {
             field.is_some_and(|field| matches!(field.form, Form::Parts(_)))
                 && matches!(baseline.fields.get(parts), Some(FieldState::Unread(_)))
         });
+        // One nested block has no name, so its field and a member are the path.
+        if let [block, field] = path.0.as_slice()
+            && let Some([one]) = baseline.blocks.get(block).map(Vec::as_slice)
+            && one.key.name.is_none()
+        {
+            return Some((one, field.clone()));
+        }
         match path.0.as_slice() {
             [field] => Some((baseline, field.clone())),
             [parts, part, field]
@@ -922,7 +929,7 @@ impl Planner<'_> {
     ) -> Option<Problem> {
         let known = self.schema?.get(&object.kind)?.get(field)?;
         let why = if known.form.block().is_some() {
-            "has nested fields, which can be read but not changed yet"
+            "has nested fields: change each of them on its own"
         } else if known.unproven_write {
             "can be read, but no lab result shows yet that BIG-IP keeps a change of it"
         } else {
