@@ -338,7 +338,7 @@ asm/events/bot-incidents	9	20
 asm/events/brute-force-attacks	1	29
 asm/events/incidents	6	22
 asm/events/requests	19	105
-asm/file-content-detection-formats	0	2
+asm/file-content-detection-formats	1	2
 asm/http-methods	0	6
 asm/httpclass-asm	1	4
 asm/incident-types	0	2
@@ -401,7 +401,7 @@ asm/policy/xml-profile	1	4
 asm/refinements	1	6
 asm/response-codes	0	1
 asm/saved-filters	3	4
-asm/sections	0	7
+asm/sections	1	7
 asm/server-technologies	0	10
 asm/signature-sets	11	41
 asm/signature-statuses	3	23

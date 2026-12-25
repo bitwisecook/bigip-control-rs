@@ -1694,7 +1694,6 @@ reason = "The person who configures the object writes any text."
 reason = "F5 writes the text of the signature data."
 
 [exception.paths]
-"asm/file-content-detection-formats" = ["format-type"]
 "asm/incident-types" = ["display-name"]
 "asm/policy-templates" = ["title"]
 "asm/refinements" = [
@@ -1702,10 +1701,7 @@ reason = "F5 writes the text of the signature data."
   "group-name",
   "title",
 ]
-"asm/sections" = [
-  "display-name",
-  "inheritance-exceptions",
-]
+"asm/sections" = ["display-name"]
 "asm/server-technologies" = ["server-technology-display-name"]
 "asm/signature-system-groups" = ["display-name"]
 "asm/sub-violations/evasions" = [
