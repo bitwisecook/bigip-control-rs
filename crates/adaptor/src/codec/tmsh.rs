@@ -1373,7 +1373,9 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
     }
     Ok(match &*crate::codec::writable(kind, name, value) {
         // tmsh takes the local time of the device, and does not give the zone.
-        Value::Integer(_) if field(kind, name).is_some_and(|f| f.form == Form::Time) => {
+        Value::Integer(_) | Value::Text(_)
+            if field(kind, name).is_some_and(|f| f.form == Form::Time) =>
+        {
             return Err(no_zone(key, name));
         }
         Value::Integer(n) => n.to_string(),
@@ -3348,6 +3350,9 @@ mod write_tests {
             let sent = crate::codec::rest::rest_change(kind, &key, name, &change).unwrap();
             assert_eq!(sent, "2026-12-24T21:42:12Z", "{key} {name}");
             let refused = tmsh_change(kind, &key, name, &change).unwrap_err();
+            assert_eq!(refused.code, "bigip.units.field", "{key} {name}");
+            let text = Change::Set(Value::from("2026-12-24T21:42:12Z"));
+            let refused = tmsh_change(kind, &key, name, &text).unwrap_err();
             assert_eq!(refused.code, "bigip.units.field", "{key} {name}");
             let old = Change::Set(Value::Integer(0));
             for (change, sent) in [(&Change::Clear, name == "first-occurrence"), (&old, false)] {
