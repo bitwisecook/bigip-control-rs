@@ -17042,13 +17042,13 @@ extension Ltm {
         }
 
         /// actions.
-        public var actions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("actions") }
+        public var actions: BigipModel.Parts<BigipModel.Ltm.PolicyRuleAction> {
+            get throws(BigipErrors.BigipError) { try _parts("actions") }
         }
 
         /// conditions.
-        public var conditions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("conditions") }
+        public var conditions: BigipModel.Parts<BigipModel.Ltm.PolicyRuleCondition> {
+            get throws(BigipErrors.BigipError) { try _parts("conditions") }
         }
     }
 
@@ -17413,8 +17413,13 @@ extension Ltm {
         }
 
         /// policy.
-        public var policy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("policy") }
+        public var policy: BigipModel.Asm.Policy? {
+            get throws(BigipErrors.BigipError) { try policyLink?.target }
+        }
+
+        /// The link of `policy`, with the name of its target. It does not follow the link.
+        public var policyLink: BigipModel.Link<BigipModel.Asm.Policy>? {
+            get throws(BigipErrors.BigipError) { try _link("policy") }
         }
 
         /// pool.
@@ -18189,8 +18194,8 @@ extension Ltm {
         }
 
         /// values.
-        public var values: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("values") }
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
         }
 
         /// version. Default: `all`.
@@ -18848,6 +18853,11 @@ extension Ltm {
         /// profiles.
         public var profiles: BigipModel.Links<any BigipModel.BigipObject> {
             get throws(BigipErrors.BigipError) { try _links("profiles") }
+        }
+
+        /// delay-timeout.
+        public var delayTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("delay-timeout") }
         }
 
         /// fqdn. Default: `none`. Only a replacement of the object changes it.
@@ -20846,6 +20856,11 @@ extension Ltm {
         /// The link of `c3dOcsp`, with the name of its target. It does not follow the link.
         public var c3dOcspLink: BigipModel.Link<any BigipModel.BigipObject>? {
             get throws(BigipErrors.BigipError) { try _link("c3d-ocsp") }
+        }
+
+        /// crl.
+        public var crl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("crl") }
         }
 
         /// cert-key-chain.
@@ -30062,9 +30077,29 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("c3d-cache-forged-cert") }
         }
 
+        /// c3d-cert-lifespan.
+        public var c3dCertLifespan: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("c3d-cert-lifespan") }
+        }
+
         /// c3d-override-cert-start-date.
         public var c3dOverrideCertStartDate: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("c3d-override-cert-start-date") }
+        }
+
+        /// crl.
+        public var crl: BigipModel.Sys.CryptoCertValidatorCrl? {
+            get throws(BigipErrors.BigipError) { try crlLink?.target }
+        }
+
+        /// The link of `crl`, with the name of its target. It does not follow the link.
+        public var crlLink: BigipModel.Link<BigipModel.Sys.CryptoCertValidatorCrl>? {
+            get throws(BigipErrors.BigipError) { try _link("crl") }
+        }
+
+        /// data-0rtt.
+        public var data0rtt: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("data-0rtt") }
         }
 
         /// log-publisher.
@@ -36359,14 +36394,39 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _links("traffic-classes") }
         }
 
+        /// app-cloud-security-services.
+        public var appCloudSecurityServices: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("app-cloud-security-services") }
+        }
+
+        /// auto-discovery.
+        public var autoDiscovery: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("auto-discovery") }
+        }
+
         /// creation-time. Unit: seconds since 1970. The device sets it.
         public var creationTime: Foundation.Date? {
             get throws(BigipErrors.BigipError) { try _time("creation-time") }
         }
 
+        /// ephemeral-auth-access-config.
+        public var ephemeralAuthAccessConfig: BigipModel.Apm.EphemeralAuthAccessConfig? {
+            get throws(BigipErrors.BigipError) { try ephemeralAuthAccessConfigLink?.target }
+        }
+
+        /// The link of `ephemeralAuthAccessConfig`, with the name of its target. It does not follow the link.
+        public var ephemeralAuthAccessConfigLink: BigipModel.Link<BigipModel.Apm.EphemeralAuthAccessConfig>? {
+            get throws(BigipErrors.BigipError) { try _link("ephemeral-auth-access-config") }
+        }
+
         /// last-modified-time. Unit: seconds since 1970. The device sets it.
         public var lastModifiedTime: Foundation.Date? {
             get throws(BigipErrors.BigipError) { try _time("last-modified-time") }
+        }
+
+        /// parent-name.
+        public var parentName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("parent-name") }
         }
 
         /// The words of `auto-lasthop`.

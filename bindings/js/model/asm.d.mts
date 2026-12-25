@@ -10,6 +10,7 @@
 
 import * as $kinds from "./_kinds.mjs";
 import type * as $auth from "./auth.mjs";
+import type * as $ltm from "./ltm.mjs";
 import type * as $sys from "./sys.mjs";
 
 /**
@@ -275,7 +276,9 @@ export class EventsBotDefenseEvents extends $kinds.KindObject<
   /** support-id. */
   get supportId(): string | null;
   /** virtual-server-name. */
-  get virtualServerName(): string | null;
+  get virtualServerName(): $ltm.Virtual | null;
+  /** The full path that `virtualServerName` gives, also if the load did not read the object. */
+  get virtualServerNameName(): string | null;
 }
 
 /**
@@ -327,7 +330,9 @@ export class EventsBotIncidents extends $kinds.KindObject<
   /** top-i-ps. */
   get topIPs(): readonly string[] | null;
   /** virtual-server-name. */
-  get virtualServerName(): string | null;
+  get virtualServerName(): $ltm.Virtual | null;
+  /** The full path that `virtualServerName` gives, also if the load did not read the object. */
+  get virtualServerNameName(): string | null;
 }
 
 /**
@@ -397,7 +402,9 @@ export class EventsBruteForceAttacks extends $kinds.KindObject<
   /** total-successful-mitigations. Default: `0`. */
   get totalSuccessfulMitigations(): number | null;
   /** virtual-server-name. */
-  get virtualServerName(): string | null;
+  get virtualServerName(): $ltm.Virtual | null;
+  /** The full path that `virtualServerName` gives, also if the load did not read the object. */
+  get virtualServerNameName(): string | null;
 }
 
 /**
@@ -447,7 +454,9 @@ export class EventsIncidents extends $kinds.KindObject<
   /** requests-blocked-percent. Default: `0`. */
   get requestsBlockedPercent(): number | null;
   /** virtual-server-name. */
-  get virtualServerName(): string | null;
+  get virtualServerName(): $ltm.Virtual | null;
+  /** The full path that `virtualServerName` gives, also if the load did not read the object. */
+  get virtualServerNameName(): string | null;
 }
 
 /**
@@ -591,7 +600,9 @@ export class EventsRequests extends $kinds.KindObject<
   /** violations. */
   get violations(): readonly string[] | null;
   /** virtual-server-name. */
-  get virtualServerName(): string | null;
+  get virtualServerName(): $ltm.Virtual | null;
+  /** The full path that `virtualServerName` gives, also if the load did not read the object. */
+  get virtualServerNameName(): string | null;
   /** web-socket-message-type. Default: `continuation`. */
   get webSocketMessageType(): $kinds.Word<"continuation"> | null;
   /** web-socket-message-type-enums. */
@@ -1598,6 +1609,38 @@ export class Policy extends $kinds.KindObject<
   get microservices(): $kinds.Parts<PolicyMicroservice>;
   /** Inheritance of the sections. */
   get sections(): $kinds.Parts<PolicySection>;
+  /** created-datetime. Unit: seconds since 1970. The device sets it. */
+  get createdDatetime(): Date | null;
+  /** creator-name. The device sets it. */
+  get creatorName(): $auth.User | null;
+  /** The full path that `creatorName` gives, also if the load did not read the object. */
+  get creatorNameName(): string | null;
+  /** has-parent. */
+  get hasParent(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** managed-by-bewaf. */
+  get managedByBewaf(): boolean | null;
+  /** manual-virtual-servers. */
+  get manualVirtualServers(): readonly string[] | null;
+  /** modifier-name. The device sets it. */
+  get modifierName(): $auth.User | null;
+  /** The full path that `modifierName` gives, also if the load did not read the object. */
+  get modifierNameName(): string | null;
+  /** policy-builder. */
+  get policyBuilder(): boolean | null;
+  /** version-datetime. Unit: seconds since 1970. The device sets it. */
+  get versionDatetime(): Date | null;
+  /** version-device-name. */
+  get versionDeviceName(): string | null;
+  /** version-last-change. */
+  get versionLastChange(): string | null;
+  /** version-policy-name. */
+  get versionPolicyName(): $kinds.KindObject | null;
+  /** The full path that `versionPolicyName` gives, also if the load did not read the object. */
+  get versionPolicyNameName(): string | null;
+  /** virtual-servers. */
+  get virtualServers(): readonly string[] | null;
 }
 
 /** The fields of `asm/policy` that an edit can set. */
@@ -4192,6 +4235,16 @@ export class SignatureSets extends $kinds.KindObject<
   get filterUserDefined(): string | null;
   /** Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning. */
   get signatures(): string | null;
+  /** category. Default: `User-defined`. */
+  get category(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. Default: `0`. */
+  get lastUpdateMicros(): number | null;
+  /** signature-count. Default: `0`. */
+  get signatureCount(): number | null;
+  /** type-enums. */
+  get typeEnums(): readonly string[] | null;
 }
 
 /** The fields of `asm/signature-sets` that an edit can set. */
@@ -4363,6 +4416,42 @@ export class Signatures extends $kinds.KindObject<
   get keywords(): string | null;
   /** Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it. */
   get tag(): string | null;
+  /** accuracy-enums. */
+  get accuracyEnums(): readonly string[] | null;
+  /** has-cve. Default: `false`. */
+  get hasCve(): boolean | null;
+  /** id. */
+  get id(): string | null;
+  /** matches-within-cookie. Default: `false`. */
+  get matchesWithinCookie(): boolean | null;
+  /** matches-within-gwt. Default: `false`. */
+  get matchesWithinGwt(): boolean | null;
+  /** matches-within-header. Default: `false`. */
+  get matchesWithinHeader(): boolean | null;
+  /** matches-within-json. Default: `false`. */
+  get matchesWithinJson(): boolean | null;
+  /** matches-within-parameter. Default: `false`. */
+  get matchesWithinParameter(): boolean | null;
+  /** matches-within-plain-text. Default: `false`. */
+  get matchesWithinPlainText(): boolean | null;
+  /** matches-within-request. Default: `false`. */
+  get matchesWithinRequest(): boolean | null;
+  /** matches-within-response. Default: `false`. */
+  get matchesWithinResponse(): boolean | null;
+  /** matches-within-uri. Default: `false`. */
+  get matchesWithinUri(): boolean | null;
+  /** matches-within-xml. Default: `false`. */
+  get matchesWithinXml(): boolean | null;
+  /** revision. */
+  get revision(): string | null;
+  /** risk-enums. */
+  get riskEnums(): readonly string[] | null;
+  /** signature-id. Default: `0`. */
+  get signatureId(): number | null;
+  /** signature-type-enums. */
+  get signatureTypeEnums(): readonly string[] | null;
+  /** tag-policy. */
+  get tagPolicy(): string | null;
 }
 
 /** The fields of `asm/signatures` that an edit can set. */
@@ -5688,7 +5777,9 @@ export class VirtualServerProfiles extends $kinds.KindObject<
   /** profile-type-enums. */
   get profileTypeEnums(): readonly string[] | null;
   /** virtual-server-name. */
-  get virtualServerName(): string | null;
+  get virtualServerName(): $ltm.Virtual | null;
+  /** The full path that `virtualServerName` gives, also if the load did not read the object. */
+  get virtualServerNameName(): string | null;
 }
 
 /**

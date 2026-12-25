@@ -645,6 +645,116 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         return readLinks("log-settings", null, LogSetting.class);
     }
 
+    /**
+     * cpc-check-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong cpcCheckInterval() {
+        return readInteger("cpc-check-interval");
+    }
+
+    /**
+     * cpc-inspection-enabled.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> cpcInspectionEnabled() {
+        return readFlag("cpc-inspection-enabled");
+    }
+
+    /**
+     * cpc-log-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<CpcLogLevel>> cpcLogLevel() {
+        return readOpenWord("cpc-log-level", CpcLogLevel.values());
+    }
+
+    /**
+     * customization-key.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> customizationKey() {
+        return readText("customization-key");
+    }
+
+    /**
+     * enforce-policy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> enforcePolicy() {
+        return readFlag("enforce-policy");
+    }
+
+    /**
+     * kerberos-auth-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> kerberosAuthName() {
+        return readText("kerberos-auth-name");
+    }
+
+    /**
+     * named-scope.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> namedScope() {
+        return readText("named-scope");
+    }
+
+    /**
+     * samesite-cookie.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> samesiteCookie() {
+        return readFlag("samesite-cookie");
+    }
+
+    /**
+     * samesite-cookie-attr-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SamesiteCookieAttrValue>> samesiteCookieAttrValue() {
+        return readOpenWord("samesite-cookie-attr-value", SamesiteCookieAttrValue.values());
+    }
+
+    /**
+     * webtop-redirect-on-root-uri.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> webtopRedirectOnRootUri() {
+        return readFlag("webtop-redirect-on-root-uri");
+    }
+
     /** The words of <code>domain-mode</code>. */
     public enum DomainMode implements Word {
         /** <code>single-domain</code>. */
@@ -770,6 +880,50 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         private final String text;
 
         UserIdentityMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cpc-log-level</code>. */
+    public enum CpcLogLevel implements Word {
+        /** <code>critical</code>. */
+        CRITICAL("critical"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>trace</code>. */
+        TRACE("trace"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        ;
+
+        private final String text;
+
+        CpcLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>samesite-cookie-attr-value</code>. */
+    public enum SamesiteCookieAttrValue implements Word {
+        /** <code>lax</code>. */
+        LAX("lax"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        SamesiteCookieAttrValue(String text) {
             this.text = text;
         }
 

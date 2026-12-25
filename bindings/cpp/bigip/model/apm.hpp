@@ -4049,6 +4049,8 @@ class PolicyAccessPolicy : public ::bigip::model::Typed<PolicyAccessPolicy> {
     ::std::optional<::bigip::model::Word<PolicyAccessPolicyType>> type() const {
         return word_<PolicyAccessPolicyType>("type");
     }
+    /** oneshot-macro. Default: `false`. */
+    ::std::optional<bool> oneshot_macro() const { return flag_("oneshot-macro"); }
 };
 
 /**
@@ -8479,6 +8481,30 @@ constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileAccessUserI
     return {{"http", "ip-address", "credentials", "oauth-token"}};
 }
 
+/** The words of `cpc-log-level` of `apm/profile/access`. A field gives them as a bigip::model::Word. */
+enum class ProfileAccessCpcLogLevel {
+    critical,    /**< `critical` */
+    error,       /**< `error` */
+    trace,       /**< `trace` */
+    warning,     /**< `warning` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileAccessCpcLogLevel) noexcept {
+    return {{"critical", "error", "trace", "warning"}};
+}
+
+/** The words of `samesite-cookie-attr-value` of `apm/profile/access`. A field gives them as a bigip::model::Word. */
+enum class ProfileAccessSamesiteCookieAttrValue {
+    lax,         /**< `lax` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileAccessSamesiteCookieAttrValue) noexcept {
+    return {{"lax", "none"}};
+}
+
 /**
  * apm/profile/access.
  *
@@ -8626,6 +8652,30 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
     ::bigip::model::Links<::bigip::model::apm::LogSetting> log_settings() const {
         return links_<::bigip::model::apm::LogSetting>("log-settings");
     }
+    /** cpc-check-interval. */
+    ::std::optional<::std::int64_t> cpc_check_interval() const { return integer_("cpc-check-interval"); }
+    /** cpc-inspection-enabled. */
+    ::std::optional<bool> cpc_inspection_enabled() const { return flag_("cpc-inspection-enabled"); }
+    /** cpc-log-level. */
+    ::std::optional<::bigip::model::Word<ProfileAccessCpcLogLevel>> cpc_log_level() const {
+        return word_<ProfileAccessCpcLogLevel>("cpc-log-level");
+    }
+    /** customization-key. */
+    ::std::optional<::std::string> customization_key() const { return text_("customization-key"); }
+    /** enforce-policy. */
+    ::std::optional<bool> enforce_policy() const { return flag_("enforce-policy"); }
+    /** kerberos-auth-name. */
+    ::std::optional<::std::string> kerberos_auth_name() const { return text_("kerberos-auth-name"); }
+    /** named-scope. */
+    ::std::optional<::std::string> named_scope() const { return text_("named-scope"); }
+    /** samesite-cookie. */
+    ::std::optional<bool> samesite_cookie() const { return flag_("samesite-cookie"); }
+    /** samesite-cookie-attr-value. */
+    ::std::optional<::bigip::model::Word<ProfileAccessSamesiteCookieAttrValue>> samesite_cookie_attr_value() const {
+        return word_<ProfileAccessSamesiteCookieAttrValue>("samesite-cookie-attr-value");
+    }
+    /** webtop-redirect-on-root-uri. */
+    ::std::optional<bool> webtop_redirect_on_root_uri() const { return flag_("webtop-redirect-on-root-uri"); }
 };
 
 /**

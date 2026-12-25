@@ -2113,8 +2113,8 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         ordinal {ordinal integer 1 {} {} 0 {}}
-        actions {actions text 1 {} {} 0 {}}
-        conditions {conditions text 1 {} {} 0 {}}
+        actions {actions parts 1 ltm/policy/rules/actions {} 0 {}}
+        conditions {conditions parts 1 ltm/policy/rules/conditions {} 0 {}}
     }}
     PolicyRuleAction {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2182,7 +2182,7 @@
         pem {pem flag 1 {} {} 0 {}}
         persist {persist flag 1 {} {} 0 {}}
         pin {pin flag 1 {} {} 0 {}}
-        policy {policy text 1 {} {} 0 {}}
+        policy {policy link 1 asm/policy {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
         port {port integer 1 {} {} 0 {}}
         priority {priority text 1 {} {} 0 {}}
@@ -2329,7 +2329,7 @@
         user_agent_token {user-agent-token flag 1 {} {} 0 {}}
         username {username flag 1 {} {} 0 {}}
         value {value flag 1 {} {} 0 {}}
-        values {values text 1 {} {} 0 {}}
+        values {values texts 1 {} {} 0 {}}
         version {version flag 1 {} {} 0 {}}
         vlan {vlan flag 1 {} {} 0 {}}
         vlan_id {vlan-id flag 1 {} {} 0 {}}
@@ -2384,6 +2384,7 @@
         state {state words 1 {} {user-up user-down down} 0 {}}
         traffic_acceleration_status {traffic-acceleration-status text 1 {} {} 0 {}}
         profiles {profiles links 1 {net/tunnels/endpoint net/tunnels/etherip net/tunnels/fec net/tunnels/fec-stat net/tunnels/geneve net/tunnels/gre net/tunnels/ipip net/tunnels/ipsec net/tunnels/lw4o6 net/tunnels/map net/tunnels/ppp net/tunnels/tcp-forward net/tunnels/tunnel net/tunnels/v6rd net/tunnels/vxlan net/tunnels/wccp} {} 0 {}}
+        delay_timeout {delay-timeout integer 0 {} {} 0 {}}
         fqdn {fqdn text 1 {} {} 0 {}}
         fqdn_autopopulate {fqdn-autopopulate switch 1 {} {enabled disabled} 1 {}}
     }}
@@ -2571,6 +2572,7 @@
         source_ip_whitelist {source-ip-whitelist link 1 {ltm/data-group/external ltm/data-group/internal} {} 0 {}}
         c3d_client_fallback_cert {c3d-client-fallback-cert link 1 sys/file/ssl-cert {} 0 {}}
         c3d_ocsp {c3d-ocsp link 1 {ltm/profile/ocsp-stapling-params sys/crypto/cert-validator/ocsp} {} 0 {}}
+        crl {crl text 0 {} {} 0 {}}
         cert_key_chain {cert-key-chain parts 1 ltm/profile/client-ssl/cert-key-chain {} 0 {}}
     }}
     ProfileClientSslCertKeyChain {manage {
@@ -3380,7 +3382,10 @@
         c3d_ca_cert {c3d-ca-cert link 1 sys/file/ssl-cert {} 0 {}}
         c3d_ca_key {c3d-ca-key link 1 sys/file/ssl-key {} 0 {}}
         c3d_cache_forged_cert {c3d-cache-forged-cert switch 1 {} {enabled disabled} 1 {}}
+        c3d_cert_lifespan {c3d-cert-lifespan integer 0 {} {} 0 {}}
         c3d_override_cert_start_date {c3d-override-cert-start-date switch 1 {} {enabled disabled} 1 {}}
+        crl {crl link 0 sys/crypto/cert-validator/crl {} 0 {}}
+        data_0rtt {data-0rtt switch 0 {} {enabled disabled} 1 {}}
         log_publisher {log-publisher link 1 sys/log-config/publisher {} 0 {}}
         log_ssl_c3d_events {log-ssl-c3d-events words 1 {} {alert crit debug emerg err info notice} 0 {}}
         log_ssl_client_authentication_events {log-ssl-client-authentication-events words 1 {} {alert crit debug emerg err info notice} 0 {}}
@@ -3953,8 +3958,12 @@
         related_rules {related-rules links 1 ltm/rule {} 0 {}}
         security_log_profiles {security-log-profiles links 1 security/log/profile {} 0 {}}
         traffic_classes {traffic-classes links 1 ltm/traffic-class {} 0 {}}
+        app_cloud_security_services {app-cloud-security-services texts 0 {} {} 0 {}}
+        auto_discovery {auto-discovery switch 0 {} {enabled disabled} 1 {}}
         creation_time {creation-time time 0 {} {} 0 {}}
+        ephemeral_auth_access_config {ephemeral-auth-access-config link 0 apm/ephemeral-auth/access-config {} 0 {}}
         last_modified_time {last-modified-time time 0 {} {} 0 {}}
+        parent_name {parent-name text 0 {} {} 0 {}}
     }}
     VirtualAddress {read {
         address {address address 1 {} {} 0 {}}

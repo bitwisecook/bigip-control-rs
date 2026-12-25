@@ -8,12 +8,16 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -1149,6 +1153,183 @@ public final class Policy extends TypedObject implements Named<Policy> {
      */
     public Map<String, PolicySection> sections() {
         return readParts("sections", PolicySection.class);
+    }
+
+    /**
+     * created-datetime. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> createdDatetime() {
+        return readTime("created-datetime");
+    }
+
+    /**
+     * creator-name. The device sets it.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> creatorName() {
+        return creatorNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #creatorName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> creatorNameLink() {
+        return readLink("creator-name", io.github.bitwisecook.bigip.model.auth.User.class);
+    }
+
+    /**
+     * has-parent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> hasParent() {
+        return readFlag("has-parent");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * managed-by-bewaf.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> managedByBewaf() {
+        return readFlag("managed-by-bewaf");
+    }
+
+    /**
+     * manual-virtual-servers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> manualVirtualServers() {
+        return readList("manual-virtual-servers", text -> text);
+    }
+
+    /**
+     * modifier-name. The device sets it.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> modifierName() {
+        return modifierNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #modifierName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> modifierNameLink() {
+        return readLink("modifier-name", io.github.bitwisecook.bigip.model.auth.User.class);
+    }
+
+    /**
+     * policy-builder.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> policyBuilder() {
+        return readFlag("policy-builder");
+    }
+
+    /**
+     * version-datetime. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> versionDatetime() {
+        return readTime("version-datetime");
+    }
+
+    /**
+     * version-device-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> versionDeviceName() {
+        return readText("version-device-name");
+    }
+
+    /**
+     * version-last-change.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> versionLastChange() {
+        return readText("version-last-change");
+    }
+
+    /**
+     * version-policy-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> versionPolicyName() {
+        return versionPolicyNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #versionPolicyName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> versionPolicyNameLink() {
+        return readLink("version-policy-name", BigipObject.class);
+    }
+
+    /**
+     * virtual-servers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> virtualServers() {
+        return readList("virtual-servers", text -> text);
     }
 
     /** The words of <code>enforcement-mode</code>. */

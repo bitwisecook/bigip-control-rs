@@ -3150,6 +3150,10 @@ module BigIP
 
         # type. Default: <tt>access-policy</tt>.
         def `type`: () -> (:access_policy | :api_protection | :api_protection_macro | :api_protection_subroutine | :api_protection_subroutine_macro | :macro | :per_rq_policy | :per_rq_policy_macro | :ssl_orchestrator_policy | :ssl_orchestrator_policy_macro | :subroutine | :subroutine_macro | String)?
+
+        # oneshot-macro. Default: <tt>false</tt>.
+        def oneshot_macro: () -> bool?
+        def oneshot_macro?: () -> bool
       end
 
       # The state of each link of a <tt>apm/policy/access-policy</tt>.
@@ -6836,6 +6840,40 @@ module BigIP
 
         # log-settings.
         def log_settings: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::LogSetting]
+
+        # cpc-check-interval.
+        def cpc_check_interval: () -> Integer?
+
+        # cpc-inspection-enabled.
+        def cpc_inspection_enabled: () -> bool?
+        def cpc_inspection_enabled?: () -> bool
+
+        # cpc-log-level.
+        def cpc_log_level: () -> (:critical | :error | :trace | :warning | String)?
+
+        # customization-key.
+        def customization_key: () -> String?
+
+        # enforce-policy.
+        def enforce_policy: () -> bool?
+        def enforce_policy?: () -> bool
+
+        # kerberos-auth-name.
+        def kerberos_auth_name: () -> String?
+
+        # named-scope.
+        def named_scope: () -> String?
+
+        # samesite-cookie.
+        def samesite_cookie: () -> bool?
+        def samesite_cookie?: () -> bool
+
+        # samesite-cookie-attr-value.
+        def samesite_cookie_attr_value: () -> (:lax | :none | String)?
+
+        # webtop-redirect-on-root-uri.
+        def webtop_redirect_on_root_uri: () -> bool?
+        def webtop_redirect_on_root_uri?: () -> bool
       end
 
       # The state of each link of a <tt>apm/profile/access</tt>.

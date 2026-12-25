@@ -2194,6 +2194,8 @@ export type PolicyAccessPolicySpec<S extends $.Scope = $.Scope> = {
   readonly "default-ending"?: $.Link<S, "apm/policy/policy-item">;
   /** Caption. */
   readonly "caption"?: $.Value<S, string>;
+  /** oneshot-macro. Default: `false`. */
+  readonly "oneshot-macro"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/policy/access-policy` uses. */
@@ -4537,6 +4539,29 @@ export type ProfileAccessSpec<S extends $.Scope = $.Scope> = {
   readonly "access-policy-timeout"?: $.Value<S, number>;
   /** Maximum session timeout. Default: `604800`. */
   readonly "max-session-timeout"?: $.Value<S, number>;
+  /** cpc-check-interval. */
+  readonly "cpc-check-interval"?: $.Value<S, number>;
+  /** cpc-inspection-enabled. */
+  readonly "cpc-inspection-enabled"?: $.Value<S, "true" | "false">;
+  /** cpc-log-level. */
+  readonly "cpc-log-level"?: $.Value<
+    S,
+    $.Word<"critical" | "error" | "trace" | "warning">
+  >;
+  /** customization-key. */
+  readonly "customization-key"?: $.Value<S, string>;
+  /** enforce-policy. */
+  readonly "enforce-policy"?: $.Value<S, "true" | "false">;
+  /** kerberos-auth-name. */
+  readonly "kerberos-auth-name"?: $.Value<S, string>;
+  /** named-scope. */
+  readonly "named-scope"?: $.Value<S, string>;
+  /** samesite-cookie. */
+  readonly "samesite-cookie"?: $.Value<S, "true" | "false">;
+  /** samesite-cookie-attr-value. */
+  readonly "samesite-cookie-attr-value"?: $.Value<S, $.Word<"lax" | "none">>;
+  /** webtop-redirect-on-root-uri. */
+  readonly "webtop-redirect-on-root-uri"?: $.Value<S, "true" | "false">;
 };
 
 /** The components that a component of the kind `apm/profile/access` uses. */

@@ -828,6 +828,8 @@
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         updated_by {updated-by link 0 auth/user {} 0 {}}
+        acme_provider {acme-provider parts 0 sys/file/ssl-key/acme-provider {} 0 {}}
+        cert_order_manager {cert-order-manager parts 0 sys/file/ssl-key/cert-order-manager {} 0 {}}
     }}
     FileSslKeyAcmeProvider {refer {
     }}
@@ -1024,7 +1026,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         arguments {arguments text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        first_occurrence {first-occurrence time 1 {} {} 0 {}}
+        first_occurrence {first-occurrence time 1 {} epoch 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         last_occurrence {last-occurrence time 1 {} {} 0 {}}
         script {script link 1 sys/icall/script {} 0 {}}

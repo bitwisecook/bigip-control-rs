@@ -5450,6 +5450,16 @@ func (o SysFileSSLKey) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](
 // UpdatedBy follows the link updated-by. updated-by. The device sets it.
 func (o SysFileSSLKey) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
+// AcmeProvider returns the parts acme-provider. acme-provider.
+func (o SysFileSSLKey) AcmeProvider() (Parts[SysFileSSLKeyAcmeProvider], error) {
+	return partsOf[SysFileSSLKeyAcmeProvider](o.node, "acme-provider")
+}
+
+// CertOrderManager returns the parts cert-order-manager. cert-order-manager.
+func (o SysFileSSLKey) CertOrderManager() (Parts[SysFileSSLKeyCertOrderManager], error) {
+	return partsOf[SysFileSSLKeyCertOrderManager](o.node, "cert-order-manager")
+}
+
 // SysFileSSLKeyAcmeProvider is an object of the kind sys/file/ssl-key/acme-provider.
 //
 // sys/file/ssl-key/acme-provider.

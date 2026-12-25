@@ -3116,6 +3116,12 @@ module BigIP
 
         # updated-by. The device sets it.
         def updated_by: () -> (::BigIP::Model::Auth::User)?
+
+        # acme-provider.
+        def acme_provider: () -> Hash[String, ::BigIP::Model::Sys::FileSslKeyAcmeProvider]
+
+        # cert-order-manager.
+        def cert_order_manager: () -> Hash[String, ::BigIP::Model::Sys::FileSslKeyCertOrderManager]
       end
 
       # The state of each link of a <tt>sys/file/ssl-key</tt>.
