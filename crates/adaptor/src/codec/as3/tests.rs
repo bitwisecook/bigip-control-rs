@@ -50,6 +50,8 @@ struct State {
     other_request: bool,
     /// The partitions of other tenants.
     others: BTreeSet<String>,
+    /// What the last request of any tenant left around the tenants.
+    around: Json,
     /// The next request also removes the other tenants, and its task tells it.
     loses_others: Option<bool>,
 }
@@ -216,7 +218,12 @@ impl HttpExchange for Device {
                 Some(tenant) => {
                     let mut tenant = tenant.clone();
                     tenant["optimisticLockKey"] = format!("key-{}", state.key).into();
-                    (200, json!({"class": "ADC", "id": "old", TENANT: tenant}))
+                    let mut reply = json!({"class": "ADC", "id": "old", "schemaVersion": "3.50.0"});
+                    let around = state.around.as_object().cloned().unwrap_or_default();
+                    let reply_block = reply.as_object_mut().unwrap();
+                    reply_block.extend(around);
+                    reply_block.insert(TENANT.into(), tenant);
+                    (200, reply)
                 }
                 None => missing("declaration in specified path not found"),
             },
@@ -559,6 +566,36 @@ fn with_others() -> Device {
     let device = deployed(false);
     device.edit(|state| state.others = ["Blog", "Mail"].map(str::to_owned).into());
     device
+}
+
+/// AS3 keeps one declaration, so a request for another tenant changes the text
+/// around this one.
+#[test]
+fn a_request_for_another_tenant_is_no_change_of_this_one() {
+    let device = deployed(false);
+    let key = model::key(TENANT).unwrap();
+    let digest = || codec(&device).as3_digest(&Call::new(), &key).unwrap();
+    let before = digest();
+    let change = unit(&device, action(81, false));
+    device.edit(|state| {
+        state.around = json!({
+            "id": "other", "schemaVersion": "3.0.0", "updateMode": "complete", "label": "other",
+            "controls": {"archiveTimestamp": "2026-12-25T00:00:00.000Z"},
+        });
+    });
+    assert_eq!(digest(), before);
+    let (outcome, _) = submit(&device, &change);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+
+    let mut undo = change.operations[0].clone();
+    undo.change = undo.inverse.clone();
+    let back = model::of_operation(&undo).unwrap().action;
+    submit(&device, &unit(&device, back));
+    device.edit(|state| {
+        let sent = &state.deployments.last().unwrap()["declaration"];
+        assert_eq!(sent["schemaVersion"], "3.56.0");
+        assert_eq!(sent[TENANT]["A1"]["web"]["members"][0]["servicePort"], 80);
+    });
 }
 
 #[test]
