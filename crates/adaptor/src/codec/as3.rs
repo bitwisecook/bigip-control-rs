@@ -54,24 +54,39 @@ enum Document {
 }
 
 /// The tenant of a declaration that has only this one.
-fn one_tenant(tenant: &str, declaration: &Json) -> Result<TenantDocument, Problem> {
-    let declaration = Declaration::from_json(declaration.clone()).map_err(|_| invalid())?;
+fn one_tenant(tenant: &str, declaration: &Json, as3: &str) -> Result<TenantDocument, Problem> {
+    let declaration = with_schema(declaration.clone(), as3);
+    let declaration = Declaration::from_json(declaration).map_err(|_| invalid())?;
     let found = TenantDocument::split(&declaration).map_err(|_| invalid())?;
     let [one] = <[_; 1]>::try_from(found).map_err(|_| invalid())?;
     (one.tenant() == tenant).then_some(one).ok_or_else(invalid)
 }
 
+/// A state of the device has no version of the schema, so this gives it the one
+/// of the installed AS3, such as `3.56.0-10`.
+fn with_schema(mut declaration: Json, as3: &str) -> Json {
+    if let Some(block) = declaration.as_object_mut() {
+        let version = as3.split('-').next().unwrap_or_default();
+        let version = || version.to_owned().into();
+        block.entry("schemaVersion").or_insert_with(version);
+    }
+    declaration
+}
+
 impl Document {
-    fn of(tenant: &str, action: &Action) -> Result<Option<Self>, Problem> {
+    fn of(tenant: &str, action: &Action, as3: &str) -> Result<Option<Self>, Problem> {
         Ok(Some(match action {
-            Action::Deploy(declaration) => Self::New(Box::new(one_tenant(tenant, declaration)?)),
+            Action::Deploy(declaration) => {
+                Self::New(Box::new(one_tenant(tenant, declaration, as3)?))
+            }
             Action::Restore(declaration) => {
-                let stored = StoredTenant::from_declaration(tenant, declaration.clone());
+                let stored =
+                    StoredTenant::from_declaration(tenant, with_schema(declaration.clone(), as3));
                 Self::Stored(Box::new(stored.map_err(|_| invalid())?))
             }
             Action::Application { name, declaration } => {
                 let one = declaration.as_ref();
-                let one = one.map(|one| one_tenant(tenant, one)).transpose()?;
+                let one = one.map(|one| one_tenant(tenant, one, as3)).transpose()?;
                 let mut rest = one.as_ref().map_or_else(
                     || serde_json::json!({"class": "ADC", tenant: {}}),
                     |one| one.declaration().clone(),
@@ -217,7 +232,7 @@ fn checked(unit: &Unit) -> Result<Checked<'_>, Problem> {
     let tenant = model::tenant(&unit.key).ok_or_else(invalid)?;
     let Request { action, review } = model::of_operation(operation).ok_or_else(invalid)?;
     let review = review.ok_or_else(invalid)?;
-    let document = Document::of(tenant, &action)?;
+    let document = Document::of(tenant, &action, &review.version)?;
     if operation.target != unit.key
         || !unit.joined.is_empty()
         || unit.steps != [step(tenant, document.as_ref(), &review)]
@@ -276,7 +291,7 @@ pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             else {
                 return Err(invalid());
             };
-            let document = Document::of(tenant, &action)?;
+            let document = Document::of(tenant, &action, &review.version)?;
             let changed = review.changes.iter().map(|one| one.path.clone());
             let footprint: BTreeSet<_> =
                 [format!("/{tenant}")].into_iter().chain(changed).collect();
@@ -376,7 +391,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 .map_or_else(Default::default, StoredTenant::applications),
             declaration: declaration
                 .filter(|one| !one.has_secret())
-                .map(|one| without_id(one.declaration().clone())),
+                .map(|one| only_tenant(tenant, one.declaration())),
         };
         if stored == Stored::default() {
             batch.absent.push(key.clone());
@@ -436,8 +451,9 @@ impl<E: HttpExchange> RestCodec<E> {
         action: &Action,
     ) -> Result<Review, Problem> {
         let tenant = model::tenant(key).ok_or_else(invalid)?;
-        let document = Document::of(tenant, action)?;
         let info = Info::from_reply(&self.as3_get(call, INFO)?).map_err(bad_reply)?;
+        let version = format!("{}-{}", info.version, info.release);
+        let document = Document::of(tenant, action, &version)?;
         // A dry run can write its ID to the stored declaration, so this is first.
         let stored = self.as3_declaration(call, tenant)?;
         let lock_key = stored.as_ref().map(|one| one.lock_key().to_owned());
@@ -455,7 +471,7 @@ impl<E: HttpExchange> RestCodec<E> {
             return Err(changed(tenant).delivered(Delivery::Answered));
         }
         Ok(Review {
-            version: format!("{}-{}", info.version, info.release),
+            version,
             lock_key,
             changes,
             drift,
@@ -978,12 +994,10 @@ fn is_unknown(task: &Task) -> bool {
         && results.any(|one| matches!(one, Result_::Success | Result_::Failed(Failure::Unknown)))
 }
 
-/// Each request writes its ID, also one for another tenant or a comparison.
-fn without_id(mut declaration: Json) -> Json {
-    if let Some(declaration) = declaration.as_object_mut() {
-        declaration.remove("id");
-    }
-    declaration
+/// The rest of a stored declaration is of the last request, also of one for
+/// another tenant or of a comparison.
+fn only_tenant(tenant: &str, declaration: &Json) -> Json {
+    serde_json::json!({"class": "ADC", tenant: declaration[tenant]})
 }
 
 fn properties(change: &ObjectChange) -> impl Iterator<Item = String> {
