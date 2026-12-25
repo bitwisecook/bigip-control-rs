@@ -202,7 +202,7 @@ test("a resource of the Declarative API is an object of its native kind, with it
   assert.deepEqual([...web.object.usedBy].map(({ object }) => object), [server.object]);
   assert.deepEqual(server.object.profiles.names, ["/Common/http"]);
   assert.deepEqual([...web.object.members.keys()], ["192.0.2.9:80"]);
-  assert.deepEqual([...ltm.Virtual.allIn(root.view).keys()].sort(), ["/Store/shop/bare", "/Store/shop/https"]);
+  assert.deepEqual([...root.view.all(ltm.Virtual).keys()].sort(), ["/Store/shop/bare", "/Store/shop/https"]);
 
   assert.throws(() => unknown.object, codeOf(UnsupportedError, "bigip.declared.kind"));
   assert.throws(() => web.object.monitor, codeOf(InvalidError, "bigip.view.not-readable"));
@@ -228,7 +228,7 @@ test("a block of Declarative Onboarding is an object of its native kind, with it
   assert.ok(vlan.object instanceof net.Vlan);
   assert.deepEqual([vlan.object.name, vlan.object.mtu], ["/Common/internal", 9000]);
   assert.equal(own.object.vlan, vlan.object, "the link leads to the object of the other block");
-  assert.deepEqual([...net.Self.allIn(document.root.view).keys()], ["/Common/own"]);
+  assert.deepEqual([...document.root.view.all(net.Self).keys()], ["/Common/own"]);
   // A block can set more than one object. The main one is the first one.
   const system = document.at("/Common/system");
   assert.ok(system.object instanceof sys.GlobalSettings && system.nativeObjects[0] === system.object);
@@ -279,7 +279,7 @@ test("a link to the device finds its object in a view", async t => {
   assert.ok(link instanceof DeviceLink);
   assert.deepEqual([link.path, link.kinds], [POOL, ["ltm/pool"]]);
   const view = await box.load({ keys: [ltm.Pool.keyOf(box, POOL)] });
-  assert.equal(link.find(view), ltm.Pool.find(view, POOL));
+  assert.equal(link.find(view), view.get(ltm.Pool, POOL));
   assert.throws(() => service("/P/other").pool.find(view), error => error instanceof NotLoadedError || error instanceof NotFoundError);
   assert.throws(() => service("/P/t", "profileHTTP").profileHTTP.find(view), NotLoadedError);
 });

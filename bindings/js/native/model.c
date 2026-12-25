@@ -136,6 +136,25 @@ static napi_value view_check_kind(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
 }
 
+/* viewCheckObject(view, kind, name) gives the error of an object that the view cannot tell about. */
+static napi_value view_check_object(napi_env env, napi_callback_info info) {
+    ARGS(3)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    if (view == NULL) return NULL;
+    arena texts = {0};
+    const char *kind = text_arg(env, args[1], &texts);
+    bool ok = kind != NULL;
+    const char *name = ok ? optional_text(env, args[2], &texts, &ok) : NULL;
+    if (!ok) {
+        arena_free(&texts);
+        return NULL;
+    }
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_view_check_object(view->ptr, kind, name, &error);
+    arena_free(&texts);
+    return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
+}
+
 /* The answer with a view that the module keeps. */
 static napi_value kept_view(napi_env env, bigip_view *view) {
     napi_value value = view_value(env, view);

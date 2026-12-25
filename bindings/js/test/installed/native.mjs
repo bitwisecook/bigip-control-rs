@@ -52,7 +52,7 @@ try {
     assert.equal(requests, before);
 
     const view = await device.load({ keys: [pool] });
-    assert.equal(view.get(pool).parts.get(member).field("ratio").value.value, 2n);
+    assert.equal(view.observation(pool).parts.get(member).field("ratio").value.value, 2n);
     const change = device.transaction({ requestId: "installed-ratio" });
     change.set(pool, ["members", member, "ratio"], 5);
     const outcome = await change.commit();
@@ -98,7 +98,7 @@ try {
   try {
     const device = sync.device("east-a");
     const pool = device.key("ltm/pool", poolPath);
-    assert.equal(device.load({ keys: [pool] }).get(pool).parts.get(member).field("ratio").value.value, 5n);
+    assert.equal(device.load({ keys: [pool] }).observation(pool).parts.get(member).field("ratio").value.value, 5n);
   } finally {
     sync.close();
   }

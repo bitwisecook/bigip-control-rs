@@ -17,8 +17,8 @@ import type { NativeError } from "../adaptor/errors.mjs";
 import type { RawKey, RawLink } from "../adaptor/host.mjs";
 import { Key, keyFrom } from "../adaptor/key.mjs";
 import type { Edits, FieldInput } from "../adaptor/transaction.mjs";
-import { ObservedObject, nativeView, placeOf } from "../adaptor/view.mjs";
-import type { Place } from "../adaptor/view.mjs";
+import { ObservedObject, nativeView, placeOf, typed } from "../adaptor/view.mjs";
+import type { ObjectClass, Place } from "../adaptor/view.mjs";
 export type { VariableRange, VariableValue } from "./_variables.mjs";
 import { variableRange, variableValue } from "./_variables.mjs";
 import type { Field, Value, View } from "../adaptor/view.mjs";
@@ -58,8 +58,7 @@ export type LinkInput<K extends string = string> = KindObject<K> | Key<K> | stri
 export type LinksInput<K extends string = string> = readonly LinkInput<K>[] | Links<KindObject<K>>;
 
 /** The class of a kind, such as `ltm.Pool`. */
-export type KindClass<T extends KindObject = KindObject> =
-  (new (observation: ObservedObject) => T) & { readonly KIND: string };
+export type KindClass<T extends KindObject = KindObject> = ObjectClass<T>;
 
 type Form = "text" | "integer" | "flag" | "address" | "endpoint" | "network" | "link" | "links" | "monitors" | "parts"
   | "code" | "structure" | "time" | "secret" | "list";
@@ -382,9 +381,6 @@ function valuesOf(object: KindObject): Record<string, unknown> {
   return values;
 }
 
-/** The kind of an object, if its class says it. */
-type KindOf<T> = T extends KindObject<infer K> ? K : string;
-
 /**
  * An object of one kind in a view. A field gives null when it is not set, and throws when the load or the source did
  * not give it: `NotLoadedError`, or an error that says why. `kind` tells the classes apart in a `switch`.
@@ -413,26 +409,8 @@ export class KindObject<K extends string = string> {
     return device.key(this.KIND, path);
   }
 
-  /**
-   * The object of this kind at a path or of a key, or undefined if the view does not have it. A load of the key of an
-   * object that does not exist gives an object with the `presence` `absent` in its `observation`.
-   */
-  static find<T extends KindObject>(this: KindClass<T>, view: View, at: string | Key<KindOf<T>>): T | undefined {
-    if (Key.isKey(at) && at.kind !== this.KIND) throw argumentError(`${this.name} finds ${this.KIND}, not ${at.kind}`);
-    const found = view.get(Key.isKey(at) ? at : keyFrom({ kind: this.KIND, name: String(at) }));
-    return found && objectOf(found) as T;
-  }
-
-  /**
-   * Each object of this kind in the view, by its full path. It throws if the device refused the kind, or if it finds
-   * none and the load did not read the kind. So an empty map always means that the device has no such object.
-   */
-  static allIn<T extends KindObject>(this: KindClass<T>, view: View): Map<string, T> {
-    const handle = nativeView(view);
-    if (handle !== null) unwrap(native().viewCheckKind(handle, this.KIND));
-    const found = view.values().filter(({ key }) => key.kind === this.KIND);
-    return new Map(found.map(observation => [observation.key.name, objectOf(observation) as T]));
-  }
+  /** @internal */
+  static [typed](observation: ObservedObject): KindObject { return objectOf(observation); }
 
   /** The kind, such as `ltm/pool`. */
   get kind(): K { return this.#observation.key.kind as K; }
@@ -463,7 +441,7 @@ export class KindObject<K extends string = string> {
 }
 
 /** The object of a key in a view that has it. */
-export const objectAt = (view: View, key: Key): KindObject => objectOf(view.get(key) as ObservedObject);
+export const objectAt = (view: View, key: Key): KindObject => objectOf(view.observation(key) as ObservedObject);
 
 const objects = new WeakMap<ObservedObject, KindObject>();
 

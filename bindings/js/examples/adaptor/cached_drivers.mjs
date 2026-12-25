@@ -43,7 +43,7 @@ await device.load({ kind: "ltm/pool" });
 const view = await device.load({ kind: "ltm/pool" });
 
 // Show each pool. The types and the links are the same as without a cache.
-for (const [name, pool] of Pool.allIn(view)) console.log(`${name}: ${pool.members.size} members`);
+for (const [name, pool] of view.all(Pool)) console.log(`${name}: ${pool.members.size} members`);
 
 // Show the age of the data. The view keeps the time at which the device answered.
 if (view.readAt !== null) {
@@ -54,7 +54,7 @@ if (view.readAt !== null) {
 // Load the pools from the device again. Use this step when the age of the data is important.
 // The cache keeps the new answer. A write always reads from the device, so it does not need this step.
 const fresh = await device.load({ kind: "ltm/pool", maxAge: 0 });
-console.log(`the device has ${Pool.allIn(fresh).size} pools now`);
+console.log(`the device has ${fresh.all(Pool).size} pools now`);
 
 // Show what the cache holds, and how many answers it gave.
 for (const cache of device.caches()) console.log(`${cache.entries} answers kept, ${cache.hits} given`);

@@ -22,11 +22,11 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   const device = adaptor.device("east-a");
   const key: Key<"ltm/pool"> = ltm.Pool.keyOf(device, POOL);
   const view = await device.load({ keys: [key] });
-  const pool: ltm.Pool | undefined = ltm.Pool.find(view, key);
+  const pool: ltm.Pool | undefined = view.get(ltm.Pool, key);
   if (pool === undefined) throw new Error("no pool");
   const member: ltm.PoolMember | undefined = pool.members.get(WEB1);
   const ratio: number | null | undefined = member?.ratio;
-  const all: Map<string, ltm.Pool> = ltm.Pool.allIn(view);
+  const all: Map<string, ltm.Pool> = view.all(ltm.Pool);
   const kind: "ltm/pool" = pool.kind;
   check(pool.loadBalancingMode === "round-robin" && ratio === 2 && all.size === 1 && kind === "ltm/pool", "typed reads");
 
@@ -50,7 +50,9 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
     // @ts-expect-error the key of another kind
     () => new ltm.VirtualEdit(tx, key),
     // @ts-expect-error the key of another kind
-    () => ltm.Virtual.find(view, key),
+    () => view.get(ltm.Virtual, key),
+    // @ts-expect-error a typed read takes the class
+    () => view.get(key),
     // @ts-expect-error null is not a value: clear the field
     () => edit.set({ description: null }),
     // @ts-expect-error a ratio is a number
@@ -75,7 +77,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   using adaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(syncLab)) });
   const device = adaptor.device("east-a");
   const key = ltm.Pool.keyOf(device, POOL);
-  const pool = ltm.Pool.find(device.load({ keys: [key] }), key);
+  const pool = device.load({ keys: [key] }).get(ltm.Pool, key);
   const tx = device.transaction();
   new ltm.PoolEdit(tx, key).members.get(WEB1).set({ ratio: 3 });
   check(pool?.members.get(WEB1)?.ratio === 2 && tx.commit().committed, "the sync entry");

@@ -32,7 +32,7 @@ async function loaded() {
   const { adaptor, device } = await opened();
   const key = device.key("ltm/pool", POOL);
   const view = await device.load({ keys: [key] });
-  return { adaptor, device, key, view, checkout: ltm.Pool.find(view, key) };
+  return { adaptor, device, key, view, checkout: view.get(ltm.Pool, key) };
 }
 
 test("a class reads typed fields of an observation", async () => {
@@ -48,11 +48,12 @@ test("a class reads typed fields of an observation", async () => {
   assert.equal(checkout.members.get(WEB2).ratio, 3);
   assert.equal(member.nodeName, "/P/web1");
   assert.throws(() => member.node, NotLoadedError);
-  assert.deepEqual([...ltm.Pool.allIn(view).keys()], [POOL]);
-  assert.equal(ltm.Pool.find(view, POOL), checkout);
-  assert.equal(ltm.Pool.find(view, "/P/other"), undefined);
-  assert.throws(() => ltm.Virtual.allIn(view), NotLoadedError);
-  assert.ok(ltm.Pool.allIn(view).get(POOL).ref.equals(checkout.ref));
+  assert.deepEqual([...view.all(ltm.Pool).keys()], [POOL]);
+  assert.equal(view.get(ltm.Pool, POOL), checkout);
+  assert.throws(() => view.get(ltm.Pool, "/P/other"), NotLoadedError);
+  assert.equal(view.get(ltm.PoolMember, member.ref), member);
+  assert.throws(() => view.all(ltm.Virtual), NotLoadedError);
+  assert.ok(view.all(ltm.Pool).get(POOL).ref.equals(checkout.ref));
   assert.throws(() => checkout.members.set(WEB1, member), TypeError);
   await adaptor.close();
 });
@@ -80,9 +81,24 @@ test("classes have getters, no proxies and no dynamic properties", async () => {
   await adaptor.close();
 });
 
+test("a view tells an object that the device does not have from one that the load did not read", async () => {
+  const { adaptor, device } = await loaded();
+  const none = ltm.Pool.keyOf(device, "/P/none");
+  const view = await device.load({ keys: [none] });
+  assert.equal(view.observation(none).presence, "absent");
+  assert.equal(view.get(ltm.Pool, none), undefined);
+  assert.equal(view.has(none), false);
+  assert.throws(() => view.get(ltm.Pool, POOL), NotLoadedError);
+  assert.equal((await device.load({ kind: "ltm/pool", whole: true })).get(ltm.Pool, none), undefined);
+  for (const wrong of [() => view.get(none), () => view.all("ltm/pool"), () => view.get(ltm.Virtual, none)]) {
+    assert.throws(wrong, error => error instanceof TypeError && error.code === "bigip.call.argument");
+  }
+  await adaptor.close();
+});
+
 test("a class refuses an observation of another kind", async () => {
   const { adaptor, key, view } = await loaded();
-  assert.throws(() => new ltm.Virtual(view.get(key)), TypeError);
+  assert.throws(() => new ltm.Virtual(view.observation(key)), TypeError);
   await adaptor.close();
 });
 
@@ -141,7 +157,7 @@ test("the sync entry gives the same observations to the classes", () => {
   const adaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(lab)) });
   const device = adaptor.device("east-a");
   const key = device.key("ltm/pool", POOL);
-  const checkout = new ltm.Pool(device.load({ keys: [key] }).get(key));
+  const checkout = new ltm.Pool(device.load({ keys: [key] }).observation(key));
   assert.equal(checkout.members.get(WEB1).ratio, 2);
   const tx = device.transaction();
   new ltm.PoolEdit(tx, key).members.get(WEB1).set({ ratio: 4 });
@@ -165,9 +181,9 @@ test("a list of words is an array, and an empty list is not a field that is not 
   const adaptor = await Adaptor.open({ backup: new ArchiveDriver(Connection.file(file), { format: "scf" }) });
   t.after(() => adaptor.close());
   const device = adaptor.device("backup");
-  const all = async Kind => [...Kind.allIn(await device.load({ kind: Kind.KIND })).values()];
+  const all = async Kind => [...(await device.load({ kind: Kind.KIND })).all(Kind).values()];
   const view = await device.load({ kind: "ltm/profile/http" });
-  const cookies = name => ltm.ProfileHttp.find(view, `/Common/${name}`).encryptCookies;
+  const cookies = name => view.get(ltm.ProfileHttp, `/Common/${name}`).encryptCookies;
   assert.deepEqual(["two-words", "one-word", "no-word"].map(cookies), [["session", "basket"], ["session"], []]);
   assert.ok(Object.isFrozen(cookies("two-words")));
   const [modes] = await all(ltm.ProfileHttp2);
@@ -188,7 +204,7 @@ test("a program goes from a virtual server to its certificate and key, and back"
   const view = await device.load({
     kind: "ltm/virtual", follow: ["profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"],
   });
-  const pairs = name => ltm.Virtual.find(view, name).profiles.of(ltm.ProfileClientSsl).settled()
+  const pairs = name => view.get(ltm.Virtual, name).profiles.of(ltm.ProfileClientSsl).settled()
     .flatMap(({ value }) => [...value.certKeyChain.values()]);
   const [entry] = pairs("/Shop/checkout");
   const { cert: certificate, key } = entry;
@@ -210,12 +226,12 @@ test("a program goes from a virtual server to its certificate and key, and back"
     ["Virtual /Shop/checkout", "Virtual /Shop/locked"]);
 
   // The load followed only the client SSL profiles, so the link to the TCP profile is an error and hides no other.
-  const { profiles: links } = ltm.Virtual.find(view, "/Shop/checkout");
+  const { profiles: links } = view.get(ltm.Virtual, "/Shop/checkout");
   assert.deepEqual(links.names, ["/Common/tcp", "/Shop/shop-tls"]);
   assert.deepEqual(links.settled().map(({ status }) => status), ["rejected", "fulfilled"]);
   assert.throws(() => [...links], NotLoadedError);
-  assert.equal(ltm.Virtual.find(view, "/Shop/checkout").links.profiles.get("/Shop/shop-tls").context, "clientside");
-  assert.equal(ltm.Virtual.find(view, "/Shop/checkout").defaultPool, null);
+  assert.equal(view.get(ltm.Virtual, "/Shop/checkout").links.profiles.get("/Shop/shop-tls").context, "clientside");
+  assert.equal(view.get(ltm.Virtual, "/Shop/checkout").defaultPool, null);
   await adaptor.close();
 });
 

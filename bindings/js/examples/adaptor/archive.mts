@@ -22,7 +22,7 @@ const device = adaptor.device("archive");
 // Load each virtual server, and follow its links to the pool, the monitors and the iRules.
 // Each step after this one uses the view, and does not read the archive.
 const view = await device.load({ kind: "ltm/virtual", follow: ["default-pool.monitor", "rules"] });
-const server = Virtual.find(view, `${folder}/checkout`);
+const server = view.get(Virtual, `${folder}/checkout`);
 const pool = server?.defaultPool;
 if (!server || !pool) throw new Error(`${folder}/checkout is not in the archive, or it has no pool`);
 
@@ -53,16 +53,16 @@ function partNames({ parts }: ObservedObject): string[] {
 
 // Load one wide IP by its key. BIG-IP DNS has one kind of wide IP for each record type.
 const key = WideipA.keyOf(device, `${folder}/checkout.example.test`);
-const wideIp = WideipA.find(await device.load({ keys: [key] }), key);
+const wideIp = (await device.load({ keys: [key] })).get(WideipA, key);
 if (wideIp) console.log(wideIp.kind, wideIp.poolLbMode, ...partNames(wideIp.observation));
 
 // Load each DNS pool of A records, and show the virtual servers that it uses.
-for (const dns of PoolA.allIn(await device.load({ kind: "gtm/pool/a" })).values()) {
+for (const dns of (await device.load({ kind: "gtm/pool/a" })).all(PoolA).values()) {
   console.log(dns.kind, dns.loadBalancingMode, ...partNames(dns.observation));
 }
 
 // A QKView can leave data out. Then the field is `unread`, which is not the same as a field that is not set.
 // Test the state first, because `rules` throws an error for a field that the archive does not have.
-const state = Virtual.find(view, `${folder}/without-rules`)?.fieldState("rules").state;
+const state = view.get(Virtual, `${folder}/without-rules`)?.fieldState("rules").state;
 console.log(state === "unset" ? "no rules" : `rules are ${state}`);
 await adaptor.close();

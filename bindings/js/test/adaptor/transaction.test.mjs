@@ -76,7 +76,7 @@ test("a named entry is added or deleted", { skip }, async () => {
   assert.deepEqual(web3.toJSON(), { kind: members, name: web3.name, parent: { kind: "ltm/pool", name: POOL } });
 
   // The key of a part from a view names the same member.
-  const web1 = (await device.load({ keys: [pool] })).get(pool).parts.get(WEB1).key;
+  const web1 = (await device.load({ keys: [pool] })).observation(pool).parts.get(WEB1).key;
   assert.equal(web1.equals(pool.part(members, WEB1)), true);
   const tx = device.transaction({ requestId: "members-1" });
   tx.add(web3, { ratio: 5 });
@@ -87,7 +87,7 @@ test("a named entry is added or deleted", { skip }, async () => {
   assert.deepEqual(preview.changes.map(change => change.key.toJSON()), [web3.toJSON(), web1.toJSON()]);
   assert.equal((await tx.commit()).committed, true);
   assert.deepEqual([lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)], [5n, 1n]);
-  const parts = (await device.load({ keys: [pool] })).get(pool).parts;
+  const parts = (await device.load({ keys: [pool] })).observation(pool).parts;
   assert.deepEqual([...parts.keys()].sort(), [WEB2, web3.name]);
   await adaptor.close();
 });

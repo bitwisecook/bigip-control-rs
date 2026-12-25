@@ -40,7 +40,7 @@ function ending(server: Virtual, limit: Date): string[] {
 - A link that can lead to objects of more than one kind has a union as its type, such as
   `Snatpool | "automap" | null`. Test `kind`, or select one class with `of`.
 - `Pool.keyOf(device, path)` gives a `Key<"ltm/pool">`. The compiler refuses it in
-  `VirtualEdit` or `Virtual.find`.
+  `VirtualEdit` or `view.get(Virtual, key)`.
 - `Pool.KIND` has the type `"ltm/pool"`, and `Pool.ACCESS` has the type `"manage"`, `"read"`
   or `"refer"`. `KindName` is the union of all kinds.
 - A property is `null` if the field is not set. An integer is a `number`.

@@ -258,6 +258,7 @@ export interface Native {
   viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
   viewCheckParts(view: ViewHandle, at: ObjectIndex, field: string, kind: string): Result<null>;
   viewCheckKind(view: ViewHandle, kind: string): Result<null>;
+  viewCheckObject(view: ViewHandle, kind: string, name: string | null): Result<null>;
   viewVariable(view: ViewHandle, at: ObjectIndex, isDefault: boolean): Result<RawVariable>;
   viewVariableRange(view: ViewHandle, at: ObjectIndex): Result<RawVariableRange>;
   viewIsPair(certificateView: ViewHandle, certificate: ObjectIndex, keyView: ViewHandle, key: ObjectIndex): Result<boolean>;

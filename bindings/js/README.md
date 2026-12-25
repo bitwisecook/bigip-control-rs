@@ -50,7 +50,7 @@ const view = await adaptor.device("backup").load({
 });
 
 // Go from object to object with properties. A null link is one that is not set.
-const server = ltm.Virtual.allIn(view).get("/Shop/checkout");
+const server = view.all(ltm.Virtual).get("/Shop/checkout");
 for (const profile of server?.profiles.of(ltm.ProfileClientSsl) ?? []) {
   for (const { cert, key } of profile.certKeyChain.values()) {
     if (cert && key) console.log(cert.name, cert.serialNumber, cert.notAfter, cert.matches(key));
@@ -84,9 +84,9 @@ import { Pool } from "bigip-control/model/ltm";
 const key = Pool.keyOf(device, "/Common/checkout");
 const view = await device.load({ keys: [key], follow: ["monitor"] });
 
-// Find the pool in the view. The result is undefined if the load did not read it.
-const pool = Pool.find(view, key);
-if (!pool) throw new Error("the load did not read the pool");
+// Get the pool from the view. The result is undefined if the device does not have it.
+const pool = view.get(Pool, key);
+if (!pool) throw new Error("the device does not have the pool");
 
 // Read a value as a property.
 console.log(pool.name, pool.loadBalancingMode);
@@ -163,9 +163,9 @@ the library can give the value its own type:
 import { OutsideRange } from "bigip-control/model";
 import { Db } from "bigip-control/model/sys";
 
-// Load each database variable, and find one by its name.
+// Load each database variable, and get one by its name.
 const variables = await device.load({ kind: "sys/db" });
-const variable = Db.find(variables, "ui.advisory.enabled");
+const variable = variables.get(Db, "ui.advisory.enabled");
 
 // The value is text. The typed value of this variable is true or false.
 console.log(variable?.value, variable?.typedValue, variable?.typedDefault);
@@ -278,7 +278,7 @@ for (const service of declaration.all(as3.ServiceHttps)) {
 - `parse(document, Class)` reads one object that is not in a whole document, such as
   `as3.parse(json, as3.Pool)` or a reply: `fast.parse(json, fast.Task)`.
 - `resource.object` of a Declarative API document has the types and the links of
-  `bigip-control/model`, and `application.view` has all of them, for `ltm.Virtual.allIn(view)`.
+  `bigip-control/model`, and `application.view` has all of them, for `view.all(ltm.Virtual)`.
   This needs no device. A property that the document does not give is an `UnsupportedError`,
   because only the device knows its default. A short name of an object outside the document is
   an `InvalidError`: only the device can tell which object it finds. `resource.properties` has
@@ -316,7 +316,7 @@ try {
   // Read one pool. This is the first step that uses the device.
   const device = adaptor.device("east-a");
   const key = Pool.keyOf(device, "/Common/web");
-  const pool = Pool.find(await device.load({ keys: [key] }), key);
+  const pool = (await device.load({ keys: [key] })).get(Pool, key);
   console.log(pool?.members.get("/Common/web1:80")?.ratio);
 
   // Prepare a change, and show it.
@@ -335,7 +335,7 @@ try {
 
 - A program that learns the kind or the field at run time can use names:
   `tx.set(device.key("ltm/pool", path), ["members", "/Common/web1:80", "ratio"], 5)`, and
-  `view.get(key).field("ratio")`. `key.part("ltm/pool/members", "/Common/web1:80")` gives the
+  `view.observation(key).field("ratio")`. `key.part("ltm/pool/members", "/Common/web1:80")` gives the
   key of a part, for `tx.add` and `tx.delete`. `key.parent` is the key of its object.
 - Each call that does I/O gives a Promise, and takes `{ signal }`. An abort
   stops the wait, and the Promise rejects with `signal.reason`. An abort
@@ -402,7 +402,7 @@ try {
   another owner is the blocker `bigip.ownership.other`, and a commit rejects
   with a `ConflictError`. A transaction with no owner changes only unclaimed
   objects.
-- A view never changes. In `view.get(key).field(name)`, a field has a `state`: `known`,
+- A view never changes. In `view.observation(key).field(name)`, a field has a `state`: `known`,
   `null`, `unset`, `unread` or `opaque`. Only a known field has a `value`. A value has a
   `type`, and there an integer is a `bigint`. The [typed classes](#typed-classes-for-each-kind)
   give the values as properties, with an integer as a `number`.

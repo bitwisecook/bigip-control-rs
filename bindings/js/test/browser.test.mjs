@@ -40,7 +40,7 @@ test("a view of the module becomes a view of the package", async () => {
   const pool = { key, source: "archive", presence: "present", revision: "7",
     fields: { monitor: { state: "unset" }, other: { state: "opaque", raw: "text" } }, parts: [["a:80", member]] };
   const view = loadedView({ document: () => JSON.stringify({ authority: "site", objects: [pool] }) });
-  const found = view.get(objectKey(key));
+  const found = view.observation(objectKey(key));
   assert.equal(found.revision, 7n);
   assert.equal(found.parts.get("a:80").key.equals(objectKey(key).part("ltm/pool/members", "a:80")), true);
   assert.equal(found.field("monitor").state, "unset");

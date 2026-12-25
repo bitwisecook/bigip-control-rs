@@ -31,8 +31,8 @@ const device = adaptor.device("site");
 
 // Load only this monitor. The class gives the kind, because a name does not tell the kind of a monitor.
 const key = MonitorTcp.keyOf(device, path);
-const monitor = MonitorTcp.find(await device.load({ keys: [key] }), key);
-if (monitor?.observation.presence !== "present") throw new Error(`${path} is ${monitor?.observation.presence}`);
+const monitor = (await device.load({ keys: [key] })).get(MonitorTcp, key);
+if (!monitor) throw new Error(`the device does not have ${path}`);
 
 // A field gives null if the device has no value for it.
 const { interval, timeout, observation: { revision } } = monitor;

@@ -4,11 +4,13 @@
 // A loaded view, its observed objects, and the values of their fields.
 
 import type { InspectOptionsStylized } from "node:util";
+import { native, unwrap } from "./call.mjs";
+import { argumentError } from "./errors.mjs";
 import { FixedMap, frozen, inspect, mark, plainOf, shown } from "../internal.mjs";
 import type { Inspect } from "../internal.mjs";
 import type { ObjectIndex, RawDifference, RawObject, RawView, ViewHandle } from "./host.mjs";
-import { keyFrom, keyOf, lookupName } from "./key.mjs";
-import type { Key, KeyRecord } from "./key.mjs";
+import { Key, keyFrom, keyOf, lookupName } from "./key.mjs";
+import type { KeyRecord } from "./key.mjs";
 
 /** A value of a field in a view or a preview. A 64-bit integer is an exact `bigint`. */
 export type Value =
@@ -186,6 +188,23 @@ function sourceDifferences(raw: readonly RawDifference[]): readonly SourceDiffer
   }));
 }
 
+/** The function of a class that gives the object of an observation. So a view needs no import of the model. */
+export const typed = Symbol("bigip-control typed object");
+
+/** A class of the model, such as `ltm.Pool`. */
+export type ObjectClass<T> = (new (observation: ObservedObject) => T) & { readonly KIND: string };
+
+/** The kind of an object, if its class says it. */
+type KindOf<T> = T extends { readonly kind: infer K extends string } ? K : string;
+
+function readerOf<T>(Class: ObjectClass<T>, call: string): (observation: ObservedObject) => T {
+  const read = (Class as { [typed]?: (observation: ObservedObject) => T } | null | undefined)?.[typed];
+  if (read === undefined || !Class.KIND) {
+    throw argumentError(`view.${call} takes a class such as ltm.Pool; view.observation(key) needs no class`);
+  }
+  return read;
+}
+
 /** Each part of an object, and each part of a part, by the text of its key. */
 const partsOf = (observed: ObservedObject): [string, ObservedObject][] =>
   [...observed.parts.values()].flatMap(part => [[lookupName(part.key), part], ...partsOf(part)]);
@@ -227,7 +246,7 @@ export class View implements Iterable<ObservedObject> {
     }
     const differences = new Map([...byKey].map(([name, fields]) => [name, new FixedMap(fields)]));
     const view = this.#handle;
-    const find = (key: Key): ObservedObject | undefined => this.get(key);
+    const find = (key: Key): ObservedObject | undefined => this.observation(key);
     const objects = raw.observations.map((observed, index) =>
       observedOf(observed, differences, view && { view, index: [index], parent: null, find }));
     this.#objects = new Map(objects.map(observed => [lookupName(observed.key), observed]));
@@ -241,17 +260,44 @@ export class View implements Iterable<ObservedObject> {
   get readAt(): Date | null { return this.#readAt === null ? null : new Date(this.#readAt); }
   /** Number of objects. */
   get size(): number { return this.#objects.size; }
-  /** The object or the part of a key, or undefined if the view does not have it. */
-  get(key: Key): ObservedObject | undefined {
+  /**
+   * The object of a class at a full path or of a key, such as `view.get(ltm.Pool, "/Common/web")`. The result is
+   * undefined if the device does not have the object. A `NotLoadedError` tells that the load did not read it, or
+   * that the load cannot tell: only a load of the key, or a load with `whole`, shows that an object is not there.
+   */
+  get<T>(Class: ObjectClass<T>, at: string | Key<KindOf<T>>): T | undefined {
+    const read = readerOf(Class, "get");
+    const key = Key.isKey(at) ? at : keyFrom({ kind: Class.KIND, name: String(at) });
+    if (key.kind !== Class.KIND) throw argumentError(`${Class.name} is ${Class.KIND}, not ${key.kind}`);
+    const found = this.observation(key);
+    if (found?.presence === "present") return read(found);
+    if (this.#handle !== null) unwrap(native().viewCheckObject(this.#handle, key.kind, key.name));
+    return undefined;
+  }
+  /**
+   * Each object of a class, by its full path. It throws if the device refused the kind, or if the load did not read
+   * the kind. So an empty map always means that the device has no such object.
+   */
+  all<T>(Class: ObjectClass<T>): Map<string, T> {
+    const read = readerOf(Class, "all");
+    if (this.#handle !== null) unwrap(native().viewCheckKind(this.#handle, Class.KIND));
+    const found = this.values().filter(({ key, presence }) => key.kind === Class.KIND && presence === "present");
+    return new Map(found.map(observation => [observation.key.name, read(observation)]));
+  }
+  /**
+   * What the source gave for the object or the part of a key, also for an object that is `absent`. The result is
+   * undefined if the view has nothing about it.
+   */
+  observation(key: Key): ObservedObject | undefined {
     if (keyOf(key).parent === null) return this.#objects.get(lookupName(key));
     this.#parts ??= new Map([...this.#objects.values()].flatMap(partsOf));
     return this.#parts.get(lookupName(key));
   }
-  /** True if the view has the object or the part of the key. */
-  has(key: Key): boolean { return this.get(key) !== undefined; }
+  /** True if the view has the object or the part of the key, and the device has it too. */
+  has(key: Key): boolean { return this.observation(key)?.presence === "present"; }
   /** The keys, in key order. */
   keys(): Key[] { return [...this.#objects.values()].map(observed => observed.key); }
-  /** The objects, in key order. */
+  /** What the source gave for each object, in key order. */
   values(): ObservedObject[] { return [...this.#objects.values()]; }
   [Symbol.iterator](): Iterator<ObservedObject> { return this.#objects.values(); }
   /**

@@ -134,7 +134,7 @@ export async function deploy(adaptor: Adaptor, requestId: string, signal: AbortS
   const waiting = (await device.workloads.status(checkout, { placement, signal }))
     .flatMap(status => status.state === "unknown" ? [`${status.key.name}: ${status.noStatus}`] : []);
   const view = await device.load({ keys: [Pool.keyOf(device, "/P/backend")], signal });
-  const ratios = [...Pool.find(view, "/P/backend")?.members.values() ?? []].map(member => member.ratio ?? 1);
+  const ratios = [...view.get(Pool, "/P/backend")?.members.values() ?? []].map(member => member.ratio ?? 1);
   return `total ratio ${ratios.reduce((sum, ratio) => sum + ratio, 0)}, no state for ${waiting.join() || "none"}`;
 }
 ```
@@ -209,10 +209,11 @@ const pool = Pool.keyOf(device, "/P/backend");           // Key<"ltm/pool">
 new PoolEdit(tx, pool).set({ serviceDownAction: "reselect" });
 new VirtualEdit(tx, virtual).set({ defaultPool: pool }); // a key of a virtual server does not compile
 PoolEdit.add(tx, Pool.keyOf(device, "/P/new"), { serviceDownAction: "reselect" });
-const found = Pool.find(view, "/P/backend");             // Pool | undefined
+const found = view.get(Pool, "/P/backend");             // Pool | undefined
 ```
 
 - The class is the one place that joins the kind at run time to its type. Thus no table of all kinds is necessary, and a program loads only the module that it imports.
+- **A view has the same calls as in Python, Java and Kotlin.** `view.get(Pool, path)` gives a typed object, `view.all(Pool)` gives each object of a class, and `view.observation(key)` gives what the source said, without types. JavaScript cannot find a class from a key, so `get` always takes the class. `undefined` means that the device does not have the object, and an object that the load did not read is a `NotLoadedError`.
 - `PoolFields`, `PoolEdit` and the type of each link come from the generator, and use the keywords and the link targets that the catalogue has.
 - **A link is the object that it leads to.** `server.defaultPool` is a `Pool`, and `entry.cert` is a `FileSslCert`, so an editor completes the path from a virtual server to a certificate. The core follows the link in the view, and the call does no I/O. `usedBy` goes back.
 - **`null` means that the device has no value.** A value that a source cannot give, and a target that the load did not read, are errors with the name of the object, the field and the source.

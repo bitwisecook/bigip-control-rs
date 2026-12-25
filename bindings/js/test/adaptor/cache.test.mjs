@@ -28,7 +28,7 @@ for (const [label, entry] of [["async", main], ["sync", sync]]) {
     const load = options => device.load({ keys: [pool], ...options });
     return {
       adaptor, device, pool, load,
-      ratio: async options => (await load(options)).get(pool).parts.get(WEB1).field("ratio").value.value,
+      ratio: async options => (await load(options)).observation(pool).parts.get(WEB1).field("ratio").value.value,
       async commit(value) {
         const tx = device.transaction();
         setRatio(tx, pool, WEB1, value);
@@ -172,7 +172,7 @@ for (const [label, entry] of [["async", main], ["sync", sync]]) {
     const lab = fixture();
     const driver = new CachedDriver(rest(lab, { name: "main" }), { maxAge: HOUR });
     const { load, pool } = await open(t, driver);
-    assert.equal((await load()).get(pool).source, "main");
+    assert.equal((await load()).observation(pool).source, "main");
     assert.equal(driver.driver.name, "main");
     assert.equal(rest(lab).name, "rest");
     const file = Connection.file("/saved.ucs");

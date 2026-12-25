@@ -42,24 +42,24 @@ const device = adaptor.device("site");
 
 // Load the virtual server by its name. This step runs one tmsh command on the device.
 const key = Virtual.keyOf(device, process.argv[2] ?? "/Common/checkout");
-const server = Virtual.find(await device.load({ keys: [key] }), key);
-if (server?.observation.presence !== "present") throw new Error(`${key} is ${server?.observation.presence}`);
+const server = (await device.load({ keys: [key] })).get(Virtual, key);
+if (!server) throw new Error(`the device does not have ${key}`);
 const { destination, defaultPoolName: poolName } = server;
 
 // Load the iRules and the pool, also by their names. These steps run one tmsh command for each object.
 // The option "follow" of a load can do this too, but it lists all objects of a kind. That is better for many
 // virtual servers. This program needs only one. A load without keys is an error, so do not load an empty list.
 const ruleKeys = server.rules.names.map(name => Rule.keyOf(device, name));
-const rules = ruleKeys.length === 0 ? null : Rule.allIn(await device.load({ keys: ruleKeys }));
+const rules = ruleKeys.length === 0 ? null : (await device.load({ keys: ruleKeys })).all(Rule);
 const pool = poolName === null ? undefined
-  : Pool.allIn(await device.load({ keys: [Pool.keyOf(device, poolName)] })).get(poolName);
+  : (await device.load({ keys: [Pool.keyOf(device, poolName)] })).get(Pool, poolName);
 
 // Load the monitors of the pool. The pool gives the names of its monitors, but not their kinds.
 // This program knows that they are TCP monitors.
 const policy = pool?.monitor?.policy;
 const monitorKeys = policy?.monitors.map(path => MonitorTcp.keyOf(device, String(path))) ?? [];
 const monitors = monitorKeys.length === 0 ? []
-  : [...MonitorTcp.allIn(await device.load({ keys: monitorKeys })).values()];
+  : [...(await device.load({ keys: monitorKeys })).all(MonitorTcp).values()];
 
 // Make plain objects from the parts that this program needs, and show them as JSON.
 console.log(JSON.stringify({
