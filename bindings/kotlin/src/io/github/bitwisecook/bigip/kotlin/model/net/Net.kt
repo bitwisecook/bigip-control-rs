@@ -1102,19 +1102,19 @@ val IpsecIkePeer.debugPayloads: String?
 val IpsecIkePeer.ipMacro: String?
     get() = ipMacro().orElse(null)
 
-/** ip4-dhcp. */
+/** ip4-dhcp. Default: `any6`. */
 val IpsecIkePeer.ip4Dhcp: Address?
     get() = ip4Dhcp().orElse(null)
 
-/** ip4-dns. */
+/** ip4-dns. Default: `any6`. */
 val IpsecIkePeer.ip4Dns: Address?
     get() = ip4Dns().orElse(null)
 
-/** ip6-dhcp. */
+/** ip6-dhcp. Default: `any6`. */
 val IpsecIkePeer.ip6Dhcp: Address?
     get() = ip6Dhcp().orElse(null)
 
-/** ip6-dns. */
+/** ip6-dns. Default: `any6`. */
 val IpsecIkePeer.ip6Dns: Address?
     get() = ip6Dns().orElse(null)
 
@@ -1150,7 +1150,7 @@ val IpsecIkePeer.ocspLifetime: Long?
 val IpsecIkePeer.ocspReauthFailOpen: Boolean?
     get() = ocspReauthFailOpen().orElse(null)
 
-/** peer-dynamic-ip. */
+/** peer-dynamic-ip. Default: `any6`. */
 val IpsecIkePeer.peerDynamicIp: Address?
     get() = peerDynamicIp().orElse(null)
 
@@ -2667,7 +2667,7 @@ val RoutingBgp.routeDomain: RouteDomain?
 val RoutingBgp.routeDomainLink: Link<RouteDomain>?
     get() = routeDomainLink().orElse(null)
 
-/** router-id. */
+/** router-id. Default: `any6`. */
 val RoutingBgp.routerId: Address?
     get() = routerId().orElse(null)
 
@@ -3543,7 +3543,7 @@ val SfcSf.egressInterface: String?
 val SfcSf.ingressInterface: String?
     get() = ingressInterface().orElse(null)
 
-/** ip-address. */
+/** ip-address. Default: `any6`. */
 val SfcSf.ipAddress: Address?
     get() = ipAddress().orElse(null)
 

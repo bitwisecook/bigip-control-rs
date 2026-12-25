@@ -251,9 +251,9 @@ val AntiFraudEngineUpdate.downloadAvailable: String?
 val AntiFraudEngineUpdate.file: String?
     get() = file().orElse(null)
 
-/** install-datetime. */
-val AntiFraudEngineUpdate.installDatetime: String?
-    get() = installDatetime().orElse(null)
+/** install-datetime. Unit: seconds since 1970. The device sets it. */
+val AntiFraudEngineUpdate.installDatetime: Instant?
+    get() = installDatetime().orNull()
 
 /** install-user. The device sets it. */
 val AntiFraudEngineUpdate.installUser: io.github.bitwisecook.bigip.model.auth.User?
@@ -283,9 +283,9 @@ val AntiFraudEngineUpdate.tmPartitionLink: Link<io.github.bitwisecook.bigip.mode
 val AntiFraudEngineUpdate.progressStatus: String?
     get() = progressStatus().orElse(null)
 
-/** progress-status-datetime. */
-val AntiFraudEngineUpdate.progressStatusDatetime: String?
-    get() = progressStatusDatetime().orElse(null)
+/** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+val AntiFraudEngineUpdate.progressStatusDatetime: Instant?
+    get() = progressStatusDatetime().orNull()
 
 /** readme. */
 val AntiFraudEngineUpdate.readme: String?
@@ -584,9 +584,9 @@ val AntiFraudSignaturesUpdate.downloadAvailable: String?
 val AntiFraudSignaturesUpdate.file: String?
     get() = file().orElse(null)
 
-/** install-datetime. */
-val AntiFraudSignaturesUpdate.installDatetime: String?
-    get() = installDatetime().orElse(null)
+/** install-datetime. Unit: seconds since 1970. The device sets it. */
+val AntiFraudSignaturesUpdate.installDatetime: Instant?
+    get() = installDatetime().orNull()
 
 /** install-user. The device sets it. */
 val AntiFraudSignaturesUpdate.installUser: io.github.bitwisecook.bigip.model.auth.User?
@@ -617,9 +617,9 @@ val AntiFraudSignaturesUpdate.tmPartitionLink:
 val AntiFraudSignaturesUpdate.progressStatus: String?
     get() = progressStatus().orElse(null)
 
-/** progress-status-datetime. */
-val AntiFraudSignaturesUpdate.progressStatusDatetime: String?
-    get() = progressStatusDatetime().orElse(null)
+/** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+val AntiFraudSignaturesUpdate.progressStatusDatetime: Instant?
+    get() = progressStatusDatetime().orNull()
 
 /** readme. */
 val AntiFraudSignaturesUpdate.readme: String?
@@ -1567,9 +1567,9 @@ val DatasyncUpdateFile.originalCreateComment: String?
 val DatasyncUpdateFile.originalCreateDevice: String?
     get() = originalCreateDevice().orElse(null)
 
-/** original-create-time. */
-val DatasyncUpdateFile.originalCreateTime: String?
-    get() = originalCreateTime().orElse(null)
+/** original-create-time. Unit: seconds since 1970. The device sets it. */
+val DatasyncUpdateFile.originalCreateTime: Instant?
+    get() = originalCreateTime().orNull()
 
 /** tm-partition. */
 val DatasyncUpdateFile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -1620,7 +1620,7 @@ val DeviceIdAttribute.appServiceLink:
     Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
     get() = appServiceLink().orElse(null)
 
-/** collect. */
+/** collect. Default: `enabled`. */
 val DeviceIdAttribute.collect: List<DeviceIdAttribute.Collect>?
     get() = collect().orElse(null)
 
@@ -2088,9 +2088,13 @@ val DosProfile.protocolSip: Map<String, DosProfileProtocolSip>
 val DosProfile.creationTime: String?
     get() = creationTime().orElse(null)
 
-/** creation-user. */
-val DosProfile.creationUser: String?
+/** creation-user. The device sets it. */
+val DosProfile.creationUser: io.github.bitwisecook.bigip.model.auth.User?
     get() = creationUser().orElse(null)
+
+/** The link of [creationUser], with the name of its target. It does not follow the link. */
+val DosProfile.creationUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = creationUserLink().orElse(null)
 
 /** custom-signatures. */
 val DosProfile.customSignatures: Map<String, DosProfileCustomSignature>
@@ -2100,9 +2104,13 @@ val DosProfile.customSignatures: Map<String, DosProfileCustomSignature>
 val DosProfile.lastModifiedTime: String?
     get() = lastModifiedTime().orElse(null)
 
-/** modify-user. */
-val DosProfile.modifyUser: String?
+/** modify-user. The device sets it. */
+val DosProfile.modifyUser: io.github.bitwisecook.bigip.model.auth.User?
     get() = modifyUser().orElse(null)
+
+/** The link of [modifyUser], with the name of its target. It does not follow the link. */
+val DosProfile.modifyUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = modifyUserLink().orElse(null)
 
 /** app-service. */
 val DosProfileApplication.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4181,9 +4189,9 @@ val ProtocolInspectionSignature.documentation: String?
 val ProtocolInspectionSignature.id: Long?
     get() = id().orNull()
 
-/** last-updated. */
-val ProtocolInspectionSignature.lastUpdated: String?
-    get() = lastUpdated().orElse(null)
+/** last-updated. Unit: seconds since 1970. */
+val ProtocolInspectionSignature.lastUpdated: Instant?
+    get() = lastUpdated().orNull()
 
 /** log. */
 val ProtocolInspectionSignature.log: Boolean?

@@ -307,7 +307,7 @@ public final class RoutingBgp extends TypedObject implements Named<RoutingBgp> {
     }
 
     /**
-     * router-id.
+     * router-id. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

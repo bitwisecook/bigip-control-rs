@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -38,14 +39,14 @@ public final class ServerTechnologiesUpdateFiles extends TypedObject
     }
 
     /**
-     * create-date-time.
+     * create-date-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> createDateTime() {
-        return readText("create-date-time");
+    public Optional<Instant> createDateTime() {
+        return readTime("create-date-time");
     }
 
     /**

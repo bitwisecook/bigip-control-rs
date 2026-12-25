@@ -65,7 +65,7 @@ public final class DeviceIdAttribute extends TypedObject implements Named<Device
     }
 
     /**
-     * collect.
+     * collect. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

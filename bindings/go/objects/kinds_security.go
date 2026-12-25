@@ -155,9 +155,9 @@ func (o SecurityAntiFraudEngineUpdate) DownloadAvailable() (string, error) {
 // File returns file. file.
 func (o SecurityAntiFraudEngineUpdate) File() (string, error) { return text(o.node, "file") }
 
-// InstallDatetime returns install-datetime. install-datetime.
-func (o SecurityAntiFraudEngineUpdate) InstallDatetime() (string, error) {
-	return text(o.node, "install-datetime")
+// InstallDatetime returns install-datetime. install-datetime. Unit: seconds since 1970. The device sets it.
+func (o SecurityAntiFraudEngineUpdate) InstallDatetime() (time.Time, error) {
+	return moment(o.node, "install-datetime")
 }
 
 // InstallUserLink returns the link of [SecurityAntiFraudEngineUpdate.InstallUser] with its state.
@@ -191,9 +191,9 @@ func (o SecurityAntiFraudEngineUpdate) ProgressStatus() (string, error) {
 	return text(o.node, "progress-status")
 }
 
-// ProgressStatusDatetime returns progress-status-datetime. progress-status-datetime.
-func (o SecurityAntiFraudEngineUpdate) ProgressStatusDatetime() (string, error) {
-	return text(o.node, "progress-status-datetime")
+// ProgressStatusDatetime returns progress-status-datetime. progress-status-datetime. Unit: seconds since 1970. The device sets it.
+func (o SecurityAntiFraudEngineUpdate) ProgressStatusDatetime() (time.Time, error) {
+	return moment(o.node, "progress-status-datetime")
 }
 
 // Readme returns readme. readme.
@@ -731,9 +731,9 @@ func (o SecurityAntiFraudSignaturesUpdate) DownloadAvailable() (string, error) {
 // File returns file. file.
 func (o SecurityAntiFraudSignaturesUpdate) File() (string, error) { return text(o.node, "file") }
 
-// InstallDatetime returns install-datetime. install-datetime.
-func (o SecurityAntiFraudSignaturesUpdate) InstallDatetime() (string, error) {
-	return text(o.node, "install-datetime")
+// InstallDatetime returns install-datetime. install-datetime. Unit: seconds since 1970. The device sets it.
+func (o SecurityAntiFraudSignaturesUpdate) InstallDatetime() (time.Time, error) {
+	return moment(o.node, "install-datetime")
 }
 
 // InstallUserLink returns the link of [SecurityAntiFraudSignaturesUpdate.InstallUser] with its state.
@@ -767,9 +767,9 @@ func (o SecurityAntiFraudSignaturesUpdate) ProgressStatus() (string, error) {
 	return text(o.node, "progress-status")
 }
 
-// ProgressStatusDatetime returns progress-status-datetime. progress-status-datetime.
-func (o SecurityAntiFraudSignaturesUpdate) ProgressStatusDatetime() (string, error) {
-	return text(o.node, "progress-status-datetime")
+// ProgressStatusDatetime returns progress-status-datetime. progress-status-datetime. Unit: seconds since 1970. The device sets it.
+func (o SecurityAntiFraudSignaturesUpdate) ProgressStatusDatetime() (time.Time, error) {
+	return moment(o.node, "progress-status-datetime")
 }
 
 // Readme returns readme. readme.
@@ -3037,9 +3037,9 @@ func (o SecurityDatasyncUpdateFile) OriginalCreateDevice() (string, error) {
 	return text(o.node, "original-create-device")
 }
 
-// OriginalCreateTime returns original-create-time. original-create-time.
-func (o SecurityDatasyncUpdateFile) OriginalCreateTime() (string, error) {
-	return text(o.node, "original-create-time")
+// OriginalCreateTime returns original-create-time. original-create-time. Unit: seconds since 1970. The device sets it.
+func (o SecurityDatasyncUpdateFile) OriginalCreateTime() (time.Time, error) {
+	return moment(o.node, "original-create-time")
 }
 
 // TmPartitionLink returns the link of [SecurityDatasyncUpdateFile.TmPartition] with its state.
@@ -3181,7 +3181,7 @@ func (o SecurityDeviceIDAttribute) AppService() (SysApplicationService, error) {
 	return o.AppServiceLink().Get()
 }
 
-// Collect returns collect. collect.
+// Collect returns collect. collect. Default: enabled.
 func (o SecurityDeviceIDAttribute) Collect() ([]SecurityDeviceIDAttributeCollect, error) {
 	return list(o.node, "collect", asWord[SecurityDeviceIDAttributeCollect])
 }
@@ -4393,8 +4393,13 @@ func (o SecurityDosProfile) ProtocolSIP() (Parts[SecurityDosProfileProtocolSIP],
 // CreationTime returns creation-time. creation-time.
 func (o SecurityDosProfile) CreationTime() (string, error) { return text(o.node, "creation-time") }
 
-// CreationUser returns creation-user. creation-user.
-func (o SecurityDosProfile) CreationUser() (string, error) { return text(o.node, "creation-user") }
+// CreationUserLink returns the link of [SecurityDosProfile.CreationUser] with its state.
+func (o SecurityDosProfile) CreationUserLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "creation-user")
+}
+
+// CreationUser follows the link creation-user. creation-user. The device sets it.
+func (o SecurityDosProfile) CreationUser() (AuthUser, error) { return o.CreationUserLink().Get() }
 
 // CustomSignatures returns the parts custom-signatures. custom-signatures.
 func (o SecurityDosProfile) CustomSignatures() (Parts[SecurityDosProfileCustomSignature], error) {
@@ -4406,8 +4411,13 @@ func (o SecurityDosProfile) LastModifiedTime() (string, error) {
 	return text(o.node, "last-modified-time")
 }
 
-// ModifyUser returns modify-user. modify-user.
-func (o SecurityDosProfile) ModifyUser() (string, error) { return text(o.node, "modify-user") }
+// ModifyUserLink returns the link of [SecurityDosProfile.ModifyUser] with its state.
+func (o SecurityDosProfile) ModifyUserLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "modify-user")
+}
+
+// ModifyUser follows the link modify-user. modify-user. The device sets it.
+func (o SecurityDosProfile) ModifyUser() (AuthUser, error) { return o.ModifyUserLink().Get() }
 
 // SecurityDosProfileApplication is an object of the kind security/dos/profile/application.
 //
@@ -9895,9 +9905,9 @@ func (o SecurityProtocolInspectionSignature) Documentation() (string, error) {
 // ID returns id. id.
 func (o SecurityProtocolInspectionSignature) ID() (int64, error) { return integer(o.node, "id") }
 
-// LastUpdated returns last-updated. last-updated.
-func (o SecurityProtocolInspectionSignature) LastUpdated() (string, error) {
-	return text(o.node, "last-updated")
+// LastUpdated returns last-updated. last-updated. Unit: seconds since 1970.
+func (o SecurityProtocolInspectionSignature) LastUpdated() (time.Time, error) {
+	return moment(o.node, "last-updated")
 }
 
 // Log returns log. log.

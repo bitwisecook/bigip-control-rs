@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -216,25 +217,25 @@ public final class EventsBruteForceAttacks extends TypedObject
     }
 
     /**
-     * mitigation-end-time.
+     * mitigation-end-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mitigationEndTime() {
-        return readText("mitigation-end-time");
+    public Optional<Instant> mitigationEndTime() {
+        return readTime("mitigation-end-time");
     }
 
     /**
-     * mitigation-start-time.
+     * mitigation-start-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mitigationStartTime() {
-        return readText("mitigation-start-time");
+    public Optional<Instant> mitigationStartTime() {
+        return readTime("mitigation-start-time");
     }
 
     /**

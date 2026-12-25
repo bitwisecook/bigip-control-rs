@@ -8951,10 +8951,10 @@ bigip_ltm_classification_signature_definition_get_last_attempt_automatic_mode(
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-attempt-automatic-mode", value, error);
 }
-/** last-attempt-datetime. */
+/** last-attempt-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_attempt_datetime(
-    bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-attempt-datetime", value, error);
+    bigip_ltm_classification_signature_definition object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-attempt-datetime", value, error);
 }
 /** last-attempt-user. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_attempt_user(
@@ -8967,10 +8967,10 @@ bigip_ltm_classification_signature_definition_get_last_update_automatic_mode(
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-update-automatic-mode", value, error);
 }
-/** last-update-datetime. */
+/** last-update-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_update_datetime(
-    bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-datetime", value, error);
+    bigip_ltm_classification_signature_definition object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-datetime", value, error);
 }
 /** last-update-user. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_update_user(
@@ -9169,10 +9169,10 @@ static inline bigip_got bigip_ltm_classification_signature_version_get_qm_protoc
     bigip_ltm_classification_signature_version object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "qm-protocols-version", value, error);
 }
-/** updated-time. */
+/** updated-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_version_get_updated_time(
-    bigip_ltm_classification_signature_version object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-time", value, error);
+    bigip_ltm_classification_signature_version object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "updated-time", value, error);
 }
 
 // ltm/classification/signatures
@@ -45649,11 +45649,11 @@ static inline bigip_got bigip_ltm_tacdb_licenseddb_next(const bigip_view *view, 
                                                         bigip_error **error) {
     return bigip_model_next(view, "ltm/tacdb/licenseddb", cursor, &object->object, error);
 }
-/** last-sync-datetime. */
+/** last-sync-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_ltm_tacdb_licenseddb_get_last_sync_datetime(bigip_ltm_tacdb_licenseddb object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sync-datetime", value, error);
+bigip_ltm_tacdb_licenseddb_get_last_sync_datetime(bigip_ltm_tacdb_licenseddb object, time_t *value,
+                                                  bigip_error **error) {
+    return bigip_model_time(object.object, "last-sync-datetime", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -46025,7 +46025,7 @@ bigip_ltm_traffic_matching_criteria_get_protocol(bigip_ltm_traffic_matching_crit
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "protocol", value, error);
 }
-/** route-domain. It gives BIGIP_GOT_WORD for a word in place of the link. */
+/** route-domain. Default: `any`. It gives BIGIP_GOT_WORD for a word in place of the link. */
 static inline bigip_got
 bigip_ltm_traffic_matching_criteria_get_route_domain(bigip_ltm_traffic_matching_criteria object,
                                                      bigip_net_route_domain *target,
@@ -46808,17 +46808,16 @@ static inline bigip_got bigip_ltm_virtual_next_traffic_classes(bigip_ltm_virtual
     return bigip_model_next_link(object.object, "traffic-classes", NULL, NULL, cursor,
                                  &target->object, error);
 }
-/** creation-time. The device sets it. */
-static inline bigip_got bigip_ltm_virtual_get_creation_time(bigip_ltm_virtual object,
-                                                            const char **value,
+/** creation-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_ltm_virtual_get_creation_time(bigip_ltm_virtual object, time_t *value,
                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "creation-time", value, error);
+    return bigip_model_time(object.object, "creation-time", value, error);
 }
-/** last-modified-time. The device sets it. */
+/** last-modified-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_virtual_get_last_modified_time(bigip_ltm_virtual object,
-                                                                 const char **value,
+                                                                 time_t *value,
                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "last-modified-time", value, error);
+    return bigip_model_time(object.object, "last-modified-time", value, error);
 }
 
 /** True, and the edit, if the key has the kind `ltm/virtual`. The edit borrows the transaction and

@@ -1827,9 +1827,9 @@ func (o LTMClassificationSignatureDefinition) LastAttemptAutomaticMode() (string
 	return text(o.node, "last-attempt-automatic-mode")
 }
 
-// LastAttemptDatetime returns last-attempt-datetime. last-attempt-datetime.
-func (o LTMClassificationSignatureDefinition) LastAttemptDatetime() (string, error) {
-	return text(o.node, "last-attempt-datetime")
+// LastAttemptDatetime returns last-attempt-datetime. last-attempt-datetime. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationSignatureDefinition) LastAttemptDatetime() (time.Time, error) {
+	return moment(o.node, "last-attempt-datetime")
 }
 
 // LastAttemptUser returns last-attempt-user. last-attempt-user.
@@ -1842,9 +1842,9 @@ func (o LTMClassificationSignatureDefinition) LastUpdateAutomaticMode() (string,
 	return text(o.node, "last-update-automatic-mode")
 }
 
-// LastUpdateDatetime returns last-update-datetime. last-update-datetime.
-func (o LTMClassificationSignatureDefinition) LastUpdateDatetime() (string, error) {
-	return text(o.node, "last-update-datetime")
+// LastUpdateDatetime returns last-update-datetime. last-update-datetime. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationSignatureDefinition) LastUpdateDatetime() (time.Time, error) {
+	return moment(o.node, "last-update-datetime")
 }
 
 // LastUpdateUserLink returns the link of [LTMClassificationSignatureDefinition.LastUpdateUser] with its state.
@@ -2010,9 +2010,9 @@ func (o LTMClassificationSignatureVersion) QmProtocolsVersion() (string, error) 
 	return text(o.node, "qm-protocols-version")
 }
 
-// UpdatedTime returns updated-time. updated-time.
-func (o LTMClassificationSignatureVersion) UpdatedTime() (string, error) {
-	return text(o.node, "updated-time")
+// UpdatedTime returns updated-time. updated-time. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationSignatureVersion) UpdatedTime() (time.Time, error) {
+	return moment(o.node, "updated-time")
 }
 
 // LTMClassificationSignatures is an object of the kind ltm/classification/signatures.
@@ -31207,9 +31207,9 @@ func (o LTMTacdbLicenseddb) Ref() Ref[LTMTacdbLicenseddb] {
 	return Ref[LTMTacdbLicenseddb]{o.NativeKey()}
 }
 
-// LastSyncDatetime returns last-sync-datetime. last-sync-datetime.
-func (o LTMTacdbLicenseddb) LastSyncDatetime() (string, error) {
-	return text(o.node, "last-sync-datetime")
+// LastSyncDatetime returns last-sync-datetime. last-sync-datetime. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbLicenseddb) LastSyncDatetime() (time.Time, error) {
+	return moment(o.node, "last-sync-datetime")
 }
 
 // TmPartitionLink returns the link of [LTMTacdbLicenseddb.TmPartition] with its state.
@@ -31462,7 +31462,7 @@ func (o LTMTrafficMatchingCriteria) RouteDomainLink() Link[NetRouteDomain] {
 	return linkOf[NetRouteDomain](o.node, "route-domain")
 }
 
-// RouteDomain returns route-domain. route-domain.
+// RouteDomain returns route-domain. route-domain. Default: any.
 func (o LTMTrafficMatchingCriteria) RouteDomain() (LinkOrWord[NetRouteDomain], error) {
 	return linkOrWord[NetRouteDomain](o.node, "route-domain")
 }
@@ -32026,11 +32026,13 @@ func (o LTMVirtual) TrafficClasses() Links[LTMTrafficClass] {
 	return linksOf[LTMTrafficClass](o.node, "traffic-classes", "")
 }
 
-// CreationTime returns creation-time. creation-time. The device sets it.
-func (o LTMVirtual) CreationTime() (string, error) { return text(o.node, "creation-time") }
+// CreationTime returns creation-time. creation-time. Unit: seconds since 1970. The device sets it.
+func (o LTMVirtual) CreationTime() (time.Time, error) { return moment(o.node, "creation-time") }
 
-// LastModifiedTime returns last-modified-time. last-modified-time. The device sets it.
-func (o LTMVirtual) LastModifiedTime() (string, error) { return text(o.node, "last-modified-time") }
+// LastModifiedTime returns last-modified-time. last-modified-time. Unit: seconds since 1970. The device sets it.
+func (o LTMVirtual) LastModifiedTime() (time.Time, error) {
+	return moment(o.node, "last-modified-time")
+}
 
 // LTMVirtualEdit changes one ltm/virtual in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its

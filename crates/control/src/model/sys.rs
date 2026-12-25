@@ -9265,12 +9265,12 @@ impl<'v> IcallHandlerPeriodic<'v> {
         self.0.text("description")
     }
 
-    /// first-occurrence. Default: `0`.
+    /// first-occurrence. Unit: seconds since 1970. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_occurrence(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-occurrence")
+    pub fn first_occurrence(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-occurrence")
     }
 
     /// interval. Default: `1`.
@@ -9281,12 +9281,12 @@ impl<'v> IcallHandlerPeriodic<'v> {
         self.0.integer("interval")
     }
 
-    /// last-occurrence. Default: `-1`.
+    /// last-occurrence. Unit: seconds since 1970. Default: `-1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_occurrence(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-occurrence")
+    pub fn last_occurrence(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-occurrence")
     }
 
     /// script.

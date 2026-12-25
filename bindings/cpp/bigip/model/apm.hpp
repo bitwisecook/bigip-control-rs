@@ -879,7 +879,9 @@ class AaaHttpConnectorTransport : public ::bigip::model::Typed<AaaHttpConnectorT
         return link_<::bigip::model::ltm::ProfileServerSsl>("ssl-profile");
     }
     /** target-vs. */
-    ::std::optional<::std::string> target_vs() const { return text_("target-vs"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> target_vs() const {
+        return link_<::bigip::model::ltm::Virtual>("target-vs");
+    }
     /** timeout. Default: `5`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
@@ -1269,8 +1271,8 @@ class AaaOauthProvider : public ::bigip::model::Typed<AaaOauthProvider> {
     }
     /** introspect. Default: `undefined`. */
     ::std::optional<::std::string> introspect() const { return text_("introspect"); }
-    /** last-discovery-time. */
-    ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
+    /** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_discovery_time() const { return time_("last-discovery-time"); }
     /** manual-jwt-config-name. */
     ::bigip::model::Link<::bigip::model::apm::OauthJwtConfig> manual_jwt_config_name() const {
         return link_<::bigip::model::apm::OauthJwtConfig>("manual-jwt-config-name");
@@ -2807,7 +2809,7 @@ class EphemeralAuthRadiusAuthClient : public ::bigip::model::Typed<EphemeralAuth
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** nas-ip. Default: `any6`. */
-    ::std::optional<::std::string> nas_ip() const { return text_("nas-ip"); }
+    ::std::optional<::bigip::Address> nas_ip() const { return address_("nas-ip"); }
     /** vendor-name. Default: `cisco`. */
     ::std::optional<::bigip::model::Word<EphemeralAuthRadiusAuthClientVendorName>> vendor_name() const {
         return word_<EphemeralAuthRadiusAuthClientVendorName>("vendor-name");
@@ -8371,8 +8373,8 @@ class PolicyPsyncStatus : public ::bigip::model::Typed<PolicyPsyncStatus> {
         : ::bigip::model::Typed<PolicyPsyncStatus>(::std::move(view), observation) {}
     /** access-profile. */
     ::std::optional<::std::string> access_profile() const { return text_("access-profile"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -8385,8 +8387,8 @@ class PolicyPsyncStatus : public ::bigip::model::Typed<PolicyPsyncStatus> {
     ::std::optional<::std::string> sync_status() const { return text_("sync-status"); }
     /** target-device. */
     ::std::optional<::std::string> target_device() const { return text_("target-device"); }
-    /** update-time. */
-    ::std::optional<::std::string> update_time() const { return text_("update-time"); }
+    /** update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> update_time() const { return time_("update-time"); }
 };
 
 /**
@@ -10104,8 +10106,8 @@ class ResourceAddressSpace : public ::bigip::model::Typed<ResourceAddressSpace> 
     ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> ipv6() const {
         return list_<::bigip::model::ValueOrText<::bigip::Network>>("ipv6");
     }
-    /** last-discovery-time. */
-    ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
+    /** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_discovery_time() const { return time_("last-discovery-time"); }
     /** max-response-size. Default: `131072`. */
     ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
     /** trusted-ca-bundle. */
@@ -10157,7 +10159,9 @@ class ResourceAppTunnel : public ::bigip::model::Typed<ResourceAppTunnel> {
     /** application-launch-warning. Default: `true`. */
     ::std::optional<bool> application_launch_warning() const { return flag_("application-launch-warning"); }
     /** customization-group. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** java-tunnel. Default: `false`. */
@@ -11729,7 +11733,7 @@ class ResourceWebsshResource : public ::bigip::model::Typed<ResourceWebsshResour
     /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
     /** ip. Default: `any6`. */
-    ::std::optional<::std::string> ip() const { return text_("ip"); }
+    ::std::optional<::bigip::Address> ip() const { return address_("ip"); }
     /** location-specific. Default: `true`. */
     ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** port. Default: `0`. */
@@ -13476,8 +13480,8 @@ class UrlFilter : public ::bigip::model::Typed<UrlFilter> {
     UrlFilter(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<UrlFilter>(::std::move(view), observation) {}
     /** allowed-categories. */
-    ::std::optional<::std::vector<::std::string>> allowed_categories() const {
-        return list_<::std::string>("allowed-categories");
+    ::bigip::model::Links<::bigip::model::ltm::ClassificationCategory> allowed_categories() const {
+        return links_<::bigip::model::ltm::ClassificationCategory>("allowed-categories");
     }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {

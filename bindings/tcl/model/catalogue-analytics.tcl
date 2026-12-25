@@ -28,15 +28,15 @@
     AfmSweeperScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -71,15 +71,15 @@
     ApplicationSecurityAnomaliesScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -120,15 +120,15 @@
     ApplicationSecurityNetworkScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -153,15 +153,15 @@
     ApplicationSecurityScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -186,15 +186,15 @@
     AsmBypassScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -219,15 +219,15 @@
     AsmCpuScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -284,15 +284,15 @@
     AsmMemoryScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -331,7 +331,7 @@
     AsmViolationScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -380,15 +380,15 @@
     CpuScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -406,7 +406,7 @@
     }}
     DeviceTrafficScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -431,15 +431,15 @@
     DiskInfoScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -511,7 +511,7 @@
     }}
     DnsProtocolScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -546,15 +546,15 @@
     DnsScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -579,15 +579,15 @@
     DosL3ScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -669,7 +669,7 @@
     }}
     FwNatScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -746,15 +746,15 @@
     HttpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -779,15 +779,15 @@
     IpIntelligenceScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -812,15 +812,15 @@
     IpLayerScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -845,15 +845,15 @@
     LsnPoolScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -888,15 +888,15 @@
     MemoryScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -921,15 +921,15 @@
     NetworkScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -961,15 +961,15 @@
     PemScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -994,15 +994,15 @@
     PoolTrafficScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1046,15 +1046,15 @@
     ProcCpuScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1089,15 +1089,15 @@
     ProtocolSecurityHttpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1122,15 +1122,15 @@
     ProtocolSecurityScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1171,15 +1171,15 @@
     SipDosScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1204,15 +1204,15 @@
     SipScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1230,7 +1230,7 @@
     }}
     SslOrchestratorServiceVirtualScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
@@ -1255,15 +1255,15 @@
     SslOrchestratorScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1288,15 +1288,15 @@
     SwgBlockedScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1321,15 +1321,15 @@
     SwgScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1370,15 +1370,15 @@
     TcpAnalyticsScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1403,15 +1403,15 @@
     TcpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1452,15 +1452,15 @@
     TrafficClassificationScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1485,15 +1485,15 @@
     UdpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1522,15 +1522,15 @@
     VcmpScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
@@ -1555,15 +1555,15 @@
     VirtualScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
-        first_time {first-time text 1 {} {} 0 {}}
+        first_time {first-time time 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
-        last_failure_time {last-failure-time text 1 {} {} 0 {}}
+        last_failure_time {last-failure-time time 0 {} {} 0 {}}
         last_run_error_message {last-run-error-message text 1 {} {} 0 {}}
         last_run_status {last-run-status text 1 {} {} 0 {}}
-        last_sent_time {last-sent-time text 1 {} {} 0 {}}
+        last_sent_time {last-sent-time time 0 {} {} 0 {}}
         module_name {module-name text 1 {} {} 0 {}}
-        next_time {next-time text 1 {} {} 0 {}}
+        next_time {next-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}

@@ -514,7 +514,7 @@ module BigIP
         def ssl_profile: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
 
         # target-vs.
-        def target_vs: () -> String?
+        def target_vs: () -> (::BigIP::Model::Ltm::Virtual)?
 
         # timeout. Default: <tt>5</tt>.
         def timeout: () -> Integer?
@@ -525,6 +525,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def dns_resolver: () -> ::BigIP::Model::Link[::BigIP::Model::Net::DnsResolver]
         def ssl_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
+        def target_vs: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # apm/aaa/kerberos.
@@ -866,8 +867,8 @@ module BigIP
         # introspect. Default: <tt>undefined</tt>.
         def introspect: () -> String?
 
-        # last-discovery-time.
-        def last_discovery_time: () -> String?
+        # last-discovery-time. Unit: seconds since 1970. The device sets it.
+        def last_discovery_time: () -> Time?
 
         # manual-jwt-config-name.
         def manual_jwt_config_name: () -> (::BigIP::Model::Apm::OauthJwtConfig)?
@@ -2171,7 +2172,7 @@ module BigIP
         def description: () -> String?
 
         # nas-ip. Default: <tt>any6</tt>.
-        def nas_ip: () -> String?
+        def nas_ip: () -> ::BigIP::Address?
 
         # vendor-name. Default: <tt>cisco</tt>.
         def vendor_name: () -> (:cisco | :bluecoat | :f5 | :juniper | :paloalto | String)?
@@ -6661,8 +6662,8 @@ module BigIP
         # access-profile.
         def access_profile: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -6679,8 +6680,8 @@ module BigIP
         # target-device.
         def target_device: () -> String?
 
-        # update-time.
-        def update_time: () -> String?
+        # update-time. Unit: seconds since 1970. The device sets it.
+        def update_time: () -> Time?
       end
 
       # The state of each link of a <tt>apm/policy/psync-status</tt>.
@@ -7942,8 +7943,8 @@ module BigIP
         # ipv6.
         def ipv6: () -> Array[::BigIP::Network | String]?
 
-        # last-discovery-time.
-        def last_discovery_time: () -> String?
+        # last-discovery-time. Unit: seconds since 1970. The device sets it.
+        def last_discovery_time: () -> Time?
 
         # max-response-size. Default: <tt>131072</tt>.
         def max_response_size: () -> Integer?
@@ -7982,7 +7983,7 @@ module BigIP
         def application_launch_warning?: () -> bool
 
         # customization-group.
-        def customization_group: () -> String?
+        def customization_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # description.
         def description: () -> String?
@@ -8007,6 +8008,7 @@ module BigIP
       # The state of each link of a <tt>apm/resource/app-tunnel</tt>.
       class ResourceAppTunnelLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -9245,7 +9247,7 @@ module BigIP
         def host: () -> String?
 
         # ip. Default: <tt>any6</tt>.
-        def ip: () -> String?
+        def ip: () -> ::BigIP::Address?
 
         # location-specific. Default: <tt>true</tt>.
         def location_specific: () -> bool?
@@ -10522,7 +10524,7 @@ module BigIP
         def links: () -> UrlFilterLinks
 
         # allowed-categories.
-        def allowed_categories: () -> Array[String]?
+        def allowed_categories: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::ClassificationCategory]
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -10554,6 +10556,7 @@ module BigIP
 
       # The state of each link of a <tt>apm/url-filter</tt>.
       class UrlFilterLinks < ::BigIP::Model::ObjectLinks
+        def allowed_categories: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::ClassificationCategory]]
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def confirmed_categories: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::ClassificationCategory]]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]

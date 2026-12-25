@@ -200,12 +200,12 @@ impl<'v> AntiFraudEngineUpdate<'v> {
         self.0.text("file")
     }
 
-    /// install-datetime.
+    /// install-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn install_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("install-datetime")
+    pub fn install_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("install-datetime")
     }
 
     /// install-user. The device sets it.
@@ -268,12 +268,12 @@ impl<'v> AntiFraudEngineUpdate<'v> {
         self.0.text("progress-status")
     }
 
-    /// progress-status-datetime.
+    /// progress-status-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn progress_status_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("progress-status-datetime")
+    pub fn progress_status_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("progress-status-datetime")
     }
 
     /// readme.
@@ -973,12 +973,12 @@ impl<'v> AntiFraudSignaturesUpdate<'v> {
         self.0.text("file")
     }
 
-    /// install-datetime.
+    /// install-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn install_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("install-datetime")
+    pub fn install_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("install-datetime")
     }
 
     /// install-user. The device sets it.
@@ -1041,12 +1041,12 @@ impl<'v> AntiFraudSignaturesUpdate<'v> {
         self.0.text("progress-status")
     }
 
-    /// progress-status-datetime.
+    /// progress-status-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn progress_status_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("progress-status-datetime")
+    pub fn progress_status_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("progress-status-datetime")
     }
 
     /// readme.
@@ -3467,12 +3467,12 @@ impl<'v> DatasyncUpdateFile<'v> {
         self.0.text("original-create-device")
     }
 
-    /// original-create-time.
+    /// original-create-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn original_create_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("original-create-time")
+    pub fn original_create_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("original-create-time")
     }
 
     /// tm-partition.
@@ -3609,7 +3609,7 @@ impl<'v> DeviceIdAttribute<'v> {
         self.0.text("app-service")
     }
 
-    /// collect.
+    /// collect. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4876,11 +4876,21 @@ impl<'v> DosProfile<'v> {
         self.0.text("creation-time")
     }
 
-    /// creation-user.
+    /// creation-user. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn creation_user(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn creation_user(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("creation-user")
+    }
+
+    /// The full path of the target of [`creation_user`](Self::creation_user), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn creation_user_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("creation-user")
     }
 
@@ -4898,11 +4908,21 @@ impl<'v> DosProfile<'v> {
         self.0.text("last-modified-time")
     }
 
-    /// modify-user.
+    /// modify-user. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn modify_user(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn modify_user(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("modify-user")
+    }
+
+    /// The full path of the target of [`modify_user`](Self::modify_user), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn modify_user_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("modify-user")
     }
 }
@@ -10418,12 +10438,12 @@ impl<'v> ProtocolInspectionSignature<'v> {
         self.0.integer("id")
     }
 
-    /// last-updated.
+    /// last-updated. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_updated(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-updated")
+    pub fn last_updated(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-updated")
     }
 
     /// log.

@@ -2606,12 +2606,12 @@ impl<'v> ClassificationSignatureDefinition<'v> {
         self.0.text("last-attempt-automatic-mode")
     }
 
-    /// last-attempt-datetime.
+    /// last-attempt-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_attempt_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-attempt-datetime")
+    pub fn last_attempt_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-attempt-datetime")
     }
 
     /// last-attempt-user.
@@ -2630,12 +2630,12 @@ impl<'v> ClassificationSignatureDefinition<'v> {
         self.0.text("last-update-automatic-mode")
     }
 
-    /// last-update-datetime.
+    /// last-update-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_update_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-update-datetime")
+    pub fn last_update_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-update-datetime")
     }
 
     /// last-update-user. The device sets it.
@@ -2854,12 +2854,12 @@ impl<'v> ClassificationSignatureVersion<'v> {
         self.0.text("qm-protocols-version")
     }
 
-    /// updated-time.
+    /// updated-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn updated_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("updated-time")
+    pub fn updated_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("updated-time")
     }
 }
 
@@ -45576,12 +45576,12 @@ read_kind! {
 }
 
 impl<'v> TacdbLicenseddb<'v> {
-    /// last-sync-datetime.
+    /// last-sync-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sync_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sync-datetime")
+    pub fn last_sync_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sync-datetime")
     }
 
     /// tm-partition.
@@ -45998,7 +45998,7 @@ impl<'v> TrafficMatchingCriteria<'v> {
         self.0.text("protocol")
     }
 
-    /// route-domain.
+    /// route-domain. Default: `any`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -46832,20 +46832,20 @@ impl<'v> Virtual<'v> {
         self.0.links("traffic-classes")
     }
 
-    /// creation-time. The device sets it.
+    /// creation-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn creation_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("creation-time")
+    pub fn creation_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("creation-time")
     }
 
-    /// last-modified-time. The device sets it.
+    /// last-modified-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_modified_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-modified-time")
+    pub fn last_modified_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-modified-time")
     }
 }
 

@@ -928,13 +928,13 @@ export class IpsecIkePeer extends $kinds.KindObject<
   get debugPayloads(): string | null;
   /** ip-macro. */
   get ipMacro(): string | null;
-  /** ip4-dhcp. */
+  /** ip4-dhcp. Default: `any6`. */
   get ip4Dhcp(): $kinds.Word<"any6"> | null;
-  /** ip4-dns. */
+  /** ip4-dns. Default: `any6`. */
   get ip4Dns(): $kinds.Word<"any6"> | null;
-  /** ip6-dhcp. */
+  /** ip6-dhcp. Default: `any6`. */
   get ip6Dhcp(): $kinds.Word<"any6"> | null;
-  /** ip6-dns. */
+  /** ip6-dns. Default: `any6`. */
   get ip6Dns(): $kinds.Word<"any6"> | null;
   /** is-access-ipsec. Default: `false`. */
   get isAccessIpsec(): $kinds.Word<"false" | "true"> | null;
@@ -955,7 +955,7 @@ export class IpsecIkePeer extends $kinds.KindObject<
   get ocspLifetime(): number | null;
   /** ocsp-reauth-fail-open. Default: `false`. */
   get ocspReauthFailOpen(): boolean | null;
-  /** peer-dynamic-ip. */
+  /** peer-dynamic-ip. Default: `any6`. */
   get peerDynamicIp(): $kinds.Word<"any6"> | null;
   /** phase1-encrypt-algorithms. */
   get phase1EncryptAlgorithms(): readonly string[] | null;
@@ -2239,7 +2239,7 @@ export class RoutingBgp extends $kinds.KindObject<
   get routeDomain(): RouteDomain | null;
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
   get routeDomainName(): string | null;
-  /** router-id. */
+  /** router-id. Default: `any6`. */
   get routerId(): $kinds.Word<"any6"> | null;
   /** scan-time. Default: `60`. */
   get scanTime(): number | null;
@@ -3035,7 +3035,7 @@ export class SfcSf extends $kinds.KindObject<
   get egressInterface(): string | null;
   /** ingress-interface. */
   get ingressInterface(): string | null;
-  /** ip-address. */
+  /** ip-address. Default: `any6`. */
   get ipAddress(): $kinds.Word<"any6"> | null;
   /** nsh-aware. Default: `disabled`. */
   get nshAware(): boolean | null;

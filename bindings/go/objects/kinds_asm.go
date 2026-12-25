@@ -6,6 +6,8 @@
 package objects
 
 import (
+	"time"
+
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 )
 
@@ -79,8 +81,10 @@ func (ASMActionItems) Kind() string { return KindASMActionItems }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMActionItems) Ref() Ref[ASMActionItems] { return Ref[ASMActionItems]{o.NativeKey()} }
 
-// CreatedDateTime returns created-date-time. created-date-time.
-func (o ASMActionItems) CreatedDateTime() (string, error) { return text(o.node, "created-date-time") }
+// CreatedDateTime returns created-date-time. created-date-time. Unit: seconds since 1970. The device sets it.
+func (o ASMActionItems) CreatedDateTime() (time.Time, error) {
+	return moment(o.node, "created-date-time")
+}
 
 // ID returns id. id.
 func (o ASMActionItems) ID() (string, error) { return text(o.node, "id") }
@@ -227,9 +231,9 @@ func (o ASMCertificates) CertificateTypeEnums() ([]string, error) {
 // Contents returns contents. contents.
 func (o ASMCertificates) Contents() (string, error) { return text(o.node, "contents") }
 
-// ExpirationDatetime returns expiration-datetime. expiration-datetime.
-func (o ASMCertificates) ExpirationDatetime() (string, error) {
-	return text(o.node, "expiration-datetime")
+// ExpirationDatetime returns expiration-datetime. expiration-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMCertificates) ExpirationDatetime() (time.Time, error) {
+	return moment(o.node, "expiration-datetime")
 }
 
 // ID returns id. id.
@@ -511,9 +515,9 @@ func (o ASMEventsBotDefenseEvents) PreviousInitiatedActionStatus() (string, erro
 	return text(o.node, "previous-initiated-action-status")
 }
 
-// PreviousRequestDatetime returns previous-request-datetime. previous-request-datetime.
-func (o ASMEventsBotDefenseEvents) PreviousRequestDatetime() (string, error) {
-	return text(o.node, "previous-request-datetime")
+// PreviousRequestDatetime returns previous-request-datetime. previous-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBotDefenseEvents) PreviousRequestDatetime() (time.Time, error) {
+	return moment(o.node, "previous-request-datetime")
 }
 
 // PreviousSupportID returns previous-support-id. previous-support-id.
@@ -532,9 +536,9 @@ func (o ASMEventsBotDefenseEvents) ProfileName() (string, error) { return text(o
 // Reason returns reason. reason.
 func (o ASMEventsBotDefenseEvents) Reason() (string, error) { return text(o.node, "reason") }
 
-// RequestDatetime returns request-datetime. request-datetime.
-func (o ASMEventsBotDefenseEvents) RequestDatetime() (string, error) {
-	return text(o.node, "request-datetime")
+// RequestDatetime returns request-datetime. request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBotDefenseEvents) RequestDatetime() (time.Time, error) {
+	return moment(o.node, "request-datetime")
 }
 
 // RequestStatus returns request-status. request-status.
@@ -635,9 +639,9 @@ func (o ASMEventsBotIncidents) DurationInSeconds() (int64, error) {
 	return integer(o.node, "duration-in-seconds")
 }
 
-// FirstRequestDatetime returns first-request-datetime. first-request-datetime.
-func (o ASMEventsBotIncidents) FirstRequestDatetime() (string, error) {
-	return text(o.node, "first-request-datetime")
+// FirstRequestDatetime returns first-request-datetime. first-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBotIncidents) FirstRequestDatetime() (time.Time, error) {
+	return moment(o.node, "first-request-datetime")
 }
 
 // ID returns id. id.
@@ -646,9 +650,9 @@ func (o ASMEventsBotIncidents) ID() (string, error) { return text(o.node, "id") 
 // IncidentName returns incident-name. incident-name.
 func (o ASMEventsBotIncidents) IncidentName() (string, error) { return text(o.node, "incident-name") }
 
-// LastRequestDatetime returns last-request-datetime. last-request-datetime.
-func (o ASMEventsBotIncidents) LastRequestDatetime() (string, error) {
-	return text(o.node, "last-request-datetime")
+// LastRequestDatetime returns last-request-datetime. last-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBotIncidents) LastRequestDatetime() (time.Time, error) {
+	return moment(o.node, "last-request-datetime")
 }
 
 // RequestCount returns request-count. request-count. Default: 0.
@@ -761,14 +765,14 @@ func (o ASMEventsBruteForceAttacks) LoginPageURL() (string, error) {
 	return text(o.node, "login-page-url")
 }
 
-// MitigationEndTime returns mitigation-end-time. mitigation-end-time.
-func (o ASMEventsBruteForceAttacks) MitigationEndTime() (string, error) {
-	return text(o.node, "mitigation-end-time")
+// MitigationEndTime returns mitigation-end-time. mitigation-end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBruteForceAttacks) MitigationEndTime() (time.Time, error) {
+	return moment(o.node, "mitigation-end-time")
 }
 
-// MitigationStartTime returns mitigation-start-time. mitigation-start-time.
-func (o ASMEventsBruteForceAttacks) MitigationStartTime() (string, error) {
-	return text(o.node, "mitigation-start-time")
+// MitigationStartTime returns mitigation-start-time. mitigation-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBruteForceAttacks) MitigationStartTime() (time.Time, error) {
+	return moment(o.node, "mitigation-start-time")
 }
 
 // NormalFailedLogins returns normal-failed-logins. normal-failed-logins. Default: 0.
@@ -863,9 +867,9 @@ func (o ASMEventsIncidents) DurationInSeconds() (int64, error) {
 	return integer(o.node, "duration-in-seconds")
 }
 
-// FirstRequestDatetime returns first-request-datetime. first-request-datetime.
-func (o ASMEventsIncidents) FirstRequestDatetime() (string, error) {
-	return text(o.node, "first-request-datetime")
+// FirstRequestDatetime returns first-request-datetime. first-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsIncidents) FirstRequestDatetime() (time.Time, error) {
+	return moment(o.node, "first-request-datetime")
 }
 
 // GeolocationCountryCode returns geolocation-country-code. geolocation-country-code.
@@ -902,9 +906,9 @@ func (o ASMEventsIncidents) IncidentSubtype() (string, error) {
 // IsRead returns is-read. is-read. Default: false.
 func (o ASMEventsIncidents) IsRead() (bool, error) { return flag(o.node, "is-read") }
 
-// LastRequestDatetime returns last-request-datetime. last-request-datetime.
-func (o ASMEventsIncidents) LastRequestDatetime() (string, error) {
-	return text(o.node, "last-request-datetime")
+// LastRequestDatetime returns last-request-datetime. last-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsIncidents) LastRequestDatetime() (time.Time, error) {
+	return moment(o.node, "last-request-datetime")
 }
 
 // RequestCount returns request-count. request-count. Default: 0.
@@ -1133,8 +1137,10 @@ func (o ASMEventsRequests) RequestContentType() (string, error) {
 	return text(o.node, "request-content-type")
 }
 
-// RequestDatetime returns request-datetime. request-datetime.
-func (o ASMEventsRequests) RequestDatetime() (string, error) { return text(o.node, "request-datetime") }
+// RequestDatetime returns request-datetime. request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsRequests) RequestDatetime() (time.Time, error) {
+	return moment(o.node, "request-datetime")
+}
 
 // RequestStatus returns request-status. request-status. Default: legal.
 func (o ASMEventsRequests) RequestStatus() (string, error) { return text(o.node, "request-status") }
@@ -1152,9 +1158,9 @@ func (o ASMEventsRequests) ResponseContentType() (string, error) {
 	return text(o.node, "response-content-type")
 }
 
-// ResponseDatetime returns response-datetime. response-datetime.
-func (o ASMEventsRequests) ResponseDatetime() (string, error) {
-	return text(o.node, "response-datetime")
+// ResponseDatetime returns response-datetime. response-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsRequests) ResponseDatetime() (time.Time, error) {
+	return moment(o.node, "response-datetime")
 }
 
 // Schema returns schema. schema. Default: http.
@@ -1603,9 +1609,9 @@ func (o ASMPoliciesActionItem) Ref() Ref[ASMPoliciesActionItem] {
 	return Ref[ASMPoliciesActionItem]{o.NativeKey()}
 }
 
-// CreatedDateTime returns created-date-time. created-date-time.
-func (o ASMPoliciesActionItem) CreatedDateTime() (string, error) {
-	return text(o.node, "created-date-time")
+// CreatedDateTime returns created-date-time. created-date-time. Unit: seconds since 1970. The device sets it.
+func (o ASMPoliciesActionItem) CreatedDateTime() (time.Time, error) {
+	return moment(o.node, "created-date-time")
 }
 
 // ID returns id. id.
@@ -1667,8 +1673,13 @@ func (o ASMPoliciesAuditLog) EventType() (string, error) { return text(o.node, "
 // ID returns id. id.
 func (o ASMPoliciesAuditLog) ID() (string, error) { return text(o.node, "id") }
 
-// Username returns username. username.
-func (o ASMPoliciesAuditLog) Username() (string, error) { return text(o.node, "username") }
+// UsernameLink returns the link of [ASMPoliciesAuditLog.Username] with its state.
+func (o ASMPoliciesAuditLog) UsernameLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "username")
+}
+
+// Username follows the link username. username. The device sets it.
+func (o ASMPoliciesAuditLog) Username() (AuthUser, error) { return o.UsernameLink().Get() }
 
 // VersionEvent returns version-event. version-event.
 func (o ASMPoliciesAuditLog) VersionEvent() (bool, error) { return flag(o.node, "version-event") }
@@ -2088,14 +2099,14 @@ func (o ASMPoliciesHistoryRevision) Ref() Ref[ASMPoliciesHistoryRevision] {
 	return Ref[ASMPoliciesHistoryRevision]{o.NativeKey()}
 }
 
-// ActivatedAtDatetime returns activated-at-datetime. activated-at-datetime.
-func (o ASMPoliciesHistoryRevision) ActivatedAtDatetime() (string, error) {
-	return text(o.node, "activated-at-datetime")
+// ActivatedAtDatetime returns activated-at-datetime. activated-at-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMPoliciesHistoryRevision) ActivatedAtDatetime() (time.Time, error) {
+	return moment(o.node, "activated-at-datetime")
 }
 
-// ActiveUntilDatetime returns active-until-datetime. active-until-datetime.
-func (o ASMPoliciesHistoryRevision) ActiveUntilDatetime() (string, error) {
-	return text(o.node, "active-until-datetime")
+// ActiveUntilDatetime returns active-until-datetime. active-until-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMPoliciesHistoryRevision) ActiveUntilDatetime() (time.Time, error) {
+	return moment(o.node, "active-until-datetime")
 }
 
 // ID returns id. id.
@@ -2119,17 +2130,22 @@ func (o ASMPoliciesHistoryRevision) SourcePolicyName() (string, error) {
 	return text(o.node, "source-policy-name")
 }
 
-// Username returns username. username.
-func (o ASMPoliciesHistoryRevision) Username() (string, error) { return text(o.node, "username") }
+// UsernameLink returns the link of [ASMPoliciesHistoryRevision.Username] with its state.
+func (o ASMPoliciesHistoryRevision) UsernameLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "username")
+}
+
+// Username follows the link username. username. The device sets it.
+func (o ASMPoliciesHistoryRevision) Username() (AuthUser, error) { return o.UsernameLink().Get() }
 
 // ValidationErrors returns validation-errors. validation-errors.
 func (o ASMPoliciesHistoryRevision) ValidationErrors() (string, error) {
 	return text(o.node, "validation-errors")
 }
 
-// VersionDatetime returns version-datetime. version-datetime.
-func (o ASMPoliciesHistoryRevision) VersionDatetime() (string, error) {
-	return text(o.node, "version-datetime")
+// VersionDatetime returns version-datetime. version-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMPoliciesHistoryRevision) VersionDatetime() (time.Time, error) {
+	return moment(o.node, "version-datetime")
 }
 
 // ASMPoliciesIdlFile is an object of the kind asm/policies/idl-files.
@@ -10794,8 +10810,8 @@ func (o ASMSignatureStatuses) ID() (string, error) { return text(o.node, "id") }
 // IsUserDefined returns is-user-defined. is-user-defined. Default: false.
 func (o ASMSignatureStatuses) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
 
-// LoadTime returns load-time. load-time.
-func (o ASMSignatureStatuses) LoadTime() (string, error) { return text(o.node, "load-time") }
+// LoadTime returns load-time. load-time. Unit: seconds since 1970. The device sets it.
+func (o ASMSignatureStatuses) LoadTime() (time.Time, error) { return moment(o.node, "load-time") }
 
 // ModifiedSignatures returns modified-signatures. modified-signatures.
 func (o ASMSignatureStatuses) ModifiedSignatures() ([]string, error) {
@@ -10848,8 +10864,8 @@ func (o ASMSignatureStatuses) Tag() (string, error) { return text(o.node, "tag")
 // TagPolicy returns tag-policy. tag-policy.
 func (o ASMSignatureStatuses) TagPolicy() (string, error) { return text(o.node, "tag-policy") }
 
-// Timestamp returns timestamp. timestamp.
-func (o ASMSignatureStatuses) Timestamp() (string, error) { return text(o.node, "timestamp") }
+// Timestamp returns timestamp. timestamp. Unit: seconds since 1970. The device sets it.
+func (o ASMSignatureStatuses) Timestamp() (time.Time, error) { return moment(o.node, "timestamp") }
 
 // UpdateMode returns update-mode. update-mode. Default: Scheduled.
 func (o ASMSignatureStatuses) UpdateMode() (string, error) { return text(o.node, "update-mode") }
@@ -11314,14 +11330,14 @@ func (o ASMTasksAPIProtectionProfileConfig) Ref() Ref[ASMTasksAPIProtectionProfi
 	return Ref[ASMTasksAPIProtectionProfileConfig]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksAPIProtectionProfileConfig) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAPIProtectionProfileConfig) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksAPIProtectionProfileConfig) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAPIProtectionProfileConfig) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -11337,9 +11353,9 @@ func (o ASMTasksAPIProtectionProfileConfig) PolicyName() (string, error) {
 	return text(o.node, "policy-name")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksAPIProtectionProfileConfig) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAPIProtectionProfileConfig) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -11390,19 +11406,19 @@ func (o ASMTasksApplyPolicy) Ref() Ref[ASMTasksApplyPolicy] {
 	return Ref[ASMTasksApplyPolicy]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksApplyPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyPolicy) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksApplyPolicy) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyPolicy) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
 func (o ASMTasksApplyPolicy) ID() (string, error) { return text(o.node, "id") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksApplyPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyPolicy) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksApplyPolicy) Status() (ASMTasksApplyPolicyStatus, error) {
@@ -11452,12 +11468,14 @@ func (o ASMTasksApplyServerTechnologies) Ref() Ref[ASMTasksApplyServerTechnologi
 	return Ref[ASMTasksApplyServerTechnologies]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksApplyServerTechnologies) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyServerTechnologies) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
+}
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksApplyServerTechnologies) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyServerTechnologies) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // GetMessagesOnly returns get-messages-only. get-messages-only. Default: false.
@@ -11483,9 +11501,9 @@ func (o ASMTasksApplyServerTechnologies) ServerTechnologyReferences() ([]string,
 	return list(o.node, "server-technology-references", asWord[string])
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksApplyServerTechnologies) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyServerTechnologies) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -11538,14 +11556,14 @@ func (o ASMTasksAssociateIdlFilesToGraphqlProfile) Ref() Ref[ASMTasksAssociateId
 	return Ref[ASMTasksAssociateIdlFilesToGraphqlProfile]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksAssociateIdlFilesToGraphqlProfile) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksAssociateIdlFilesToGraphqlProfile) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -11556,9 +11574,9 @@ func (o ASMTasksAssociateIdlFilesToGraphqlProfile) LastUpdateMicros() (int64, er
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksAssociateIdlFilesToGraphqlProfile) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -11611,14 +11629,14 @@ func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) Ref() Ref[ASMTasksAss
 	return Ref[ASMTasksAssociateJSONValidationFilesToJSONProfile]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // FollowSchemaLinks returns follow-schema-links. follow-schema-links. Default: true.
@@ -11641,9 +11659,9 @@ func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) LastUpdateMicros() (i
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -11696,14 +11714,14 @@ func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) Ref() Ref[ASMTasksAssoc
 	return Ref[ASMTasksAssociateXMLValidationFilesToXMLProfile]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // FollowSchemaLinks returns follow-schema-links. follow-schema-links. Default: true.
@@ -11721,9 +11739,9 @@ func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) LastUpdateMicros() (int
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -11785,22 +11803,22 @@ func (o ASMTasksBulk) ASMBulkDeployFile() (string, error) {
 // BulkDeployFile returns bulk-deploy-file. bulk-deploy-file.
 func (o ASMTasksBulk) BulkDeployFile() (string, error) { return text(o.node, "bulk-deploy-file") }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksBulk) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksBulk) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
 // Errors returns errors. errors.
 func (o ASMTasksBulk) Errors() ([]string, error) { return list(o.node, "errors", asWord[string]) }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksBulk) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksBulk) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
 func (o ASMTasksBulk) ID() (string, error) { return text(o.node, "id") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksBulk) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksBulk) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksBulk) Status() (ASMTasksBulkStatus, error) {
@@ -11856,12 +11874,12 @@ func (o ASMTasksCheckSignatures) Ref() Ref[ASMTasksCheckSignatures] {
 	return Ref[ASMTasksCheckSignatures]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksCheckSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckSignatures) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksCheckSignatures) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckSignatures) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -11872,8 +11890,8 @@ func (o ASMTasksCheckSignatures) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksCheckSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckSignatures) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksCheckSignatures) Status() (ASMTasksCheckSignaturesStatus, error) {
@@ -11923,12 +11941,12 @@ func (o ASMTasksCheckThreatCampaigns) Ref() Ref[ASMTasksCheckThreatCampaigns] {
 	return Ref[ASMTasksCheckThreatCampaigns]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksCheckThreatCampaigns) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckThreatCampaigns) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksCheckThreatCampaigns) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckThreatCampaigns) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -11939,8 +11957,10 @@ func (o ASMTasksCheckThreatCampaigns) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksCheckThreatCampaigns) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckThreatCampaigns) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksCheckThreatCampaigns) Status() (ASMTasksCheckThreatCampaignsStatus, error) {
@@ -11990,12 +12010,12 @@ func (o ASMTasksExportDataProtection) Ref() Ref[ASMTasksExportDataProtection] {
 	return Ref[ASMTasksExportDataProtection]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportDataProtection) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportDataProtection) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportDataProtection) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportDataProtection) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -12012,8 +12032,10 @@ func (o ASMTasksExportDataProtection) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportDataProtection) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportDataProtection) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksExportDataProtection) Status() (ASMTasksExportDataProtectionStatus, error) {
@@ -12063,12 +12085,12 @@ func (o ASMTasksExportPolicy) Ref() Ref[ASMTasksExportPolicy] {
 	return Ref[ASMTasksExportPolicy]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicy) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportPolicy) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicy) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ExportSuggestions returns export-suggestions. export-suggestions. Default: false.
@@ -12109,8 +12131,8 @@ func (o ASMTasksExportPolicy) LastUpdateMicros() (int64, error) {
 // Minimal returns minimal. minimal. Default: false.
 func (o ASMTasksExportPolicy) Minimal() (bool, error) { return flag(o.node, "minimal") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicy) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksExportPolicy) Status() (ASMTasksExportPolicyStatus, error) {
@@ -12160,12 +12182,12 @@ func (o ASMTasksExportPolicyTemplate) Ref() Ref[ASMTasksExportPolicyTemplate] {
 	return Ref[ASMTasksExportPolicyTemplate]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportPolicyTemplate) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicyTemplate) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportPolicyTemplate) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicyTemplate) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -12185,8 +12207,10 @@ func (o ASMTasksExportPolicyTemplate) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportPolicyTemplate) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicyTemplate) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksExportPolicyTemplate) Status() (ASMTasksExportPolicyTemplateStatus, error) {
@@ -12236,12 +12260,12 @@ func (o ASMTasksExportRequests) Ref() Ref[ASMTasksExportRequests] {
 	return Ref[ASMTasksExportRequests]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportRequests) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportRequests) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportRequests) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportRequests) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -12267,8 +12291,8 @@ func (o ASMTasksExportRequests) LastUpdateMicros() (int64, error) {
 // OrderBy returns order-by. order-by.
 func (o ASMTasksExportRequests) OrderBy() (string, error) { return text(o.node, "order-by") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportRequests) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportRequests) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksExportRequests) Status() (ASMTasksExportRequestsStatus, error) {
@@ -12318,12 +12342,12 @@ func (o ASMTasksExportSignatures) Ref() Ref[ASMTasksExportSignatures] {
 	return Ref[ASMTasksExportSignatures]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSignatures) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportSignatures) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSignatures) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -12356,8 +12380,8 @@ func (o ASMTasksExportSignatures) SignaturesFilter() (string, error) {
 	return text(o.node, "signatures-filter")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSignatures) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksExportSignatures) Status() (ASMTasksExportSignaturesStatus, error) {
@@ -12410,8 +12434,8 @@ func (o ASMTasksExportSuggestions) Ref() Ref[ASMTasksExportSuggestions] {
 	return Ref[ASMTasksExportSuggestions]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportSuggestions) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSuggestions) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
 // Filename returns filename. filename.
 func (o ASMTasksExportSuggestions) Filename() (string, error) { return text(o.node, "filename") }
@@ -12430,8 +12454,10 @@ func (o ASMTasksExportSuggestions) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportSuggestions) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSuggestions) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksExportSuggestions) Status() (ASMTasksExportSuggestionsStatus, error) {
@@ -12481,12 +12507,12 @@ func (o ASMTasksExportToFile) Ref() Ref[ASMTasksExportToFile] {
 	return Ref[ASMTasksExportToFile]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportToFile) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportToFile) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportToFile) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportToFile) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -12520,8 +12546,8 @@ func (o ASMTasksExportToFile) RestPathEnums() ([]string, error) {
 	return list(o.node, "rest-path-enums", asWord[string])
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportToFile) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportToFile) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksExportToFile) Status() (ASMTasksExportToFileStatus, error) {
@@ -12573,14 +12599,14 @@ func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) Ref() Ref[ASMTasksGetVu
 	return Ref[ASMTasksGetVulnerabilityAssessmentSubscriptions]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -12593,9 +12619,9 @@ func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) LastUpdateMicros() (int
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -12661,12 +12687,12 @@ func (o ASMTasksImportCertificate) CertificateTypeEnums() ([]string, error) {
 	return list(o.node, "certificate-type-enums", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportCertificate) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportCertificate) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportCertificate) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportCertificate) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -12688,8 +12714,10 @@ func (o ASMTasksImportCertificate) SaveExpiredOrUntrustedCertificate() (bool, er
 	return flag(o.node, "save-expired-or-untrusted-certificate")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportCertificate) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportCertificate) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksImportCertificate) Status() (ASMTasksImportCertificateStatus, error) {
@@ -12744,12 +12772,12 @@ func (o ASMTasksImportDataProtection) AlgorithmSelection() ([]string, error) {
 	return list(o.node, "algorithm-selection", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportDataProtection) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportDataProtection) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportDataProtection) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportDataProtection) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -12781,8 +12809,10 @@ func (o ASMTasksImportDataProtection) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportDataProtection) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportDataProtection) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksImportDataProtection) Status() (ASMTasksImportDataProtectionStatus, error) {
@@ -12860,12 +12890,12 @@ func (o ASMTasksImportOpenAPI) ApplicationLanguageEnums() ([]string, error) {
 	return list(o.node, "application-language-enums", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportOpenAPI) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportOpenAPI) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportOpenAPI) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportOpenAPI) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -12893,8 +12923,8 @@ func (o ASMTasksImportOpenAPI) PolicyDescription() (string, error) {
 // PolicyName returns policy-name. policy-name.
 func (o ASMTasksImportOpenAPI) PolicyName() (string, error) { return text(o.node, "policy-name") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportOpenAPI) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportOpenAPI) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksImportOpenAPI) Status() (ASMTasksImportOpenAPIStatus, error) {
@@ -12952,12 +12982,12 @@ func (o ASMTasksImportPolicy) ApplicationLanguageEnums() ([]string, error) {
 	return list(o.node, "application-language-enums", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicy) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportPolicy) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicy) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -13000,8 +13030,8 @@ func (o ASMTasksImportPolicy) RetainInheritanceSettings() (bool, error) {
 	return flag(o.node, "retain-inheritance-settings")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicy) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksImportPolicy) Status() (ASMTasksImportPolicyStatus, error) {
@@ -13056,12 +13086,12 @@ func (o ASMTasksImportPolicyTemplate) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportPolicyTemplate) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicyTemplate) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportPolicyTemplate) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicyTemplate) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -13081,8 +13111,10 @@ func (o ASMTasksImportPolicyTemplate) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportPolicyTemplate) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicyTemplate) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksImportPolicyTemplate) Status() (ASMTasksImportPolicyTemplateStatus, error) {
@@ -13140,12 +13172,14 @@ func (o ASMTasksImportVulnerabilities) DomainNames() ([]string, error) {
 	return list(o.node, "domain-names", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportVulnerabilities) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportVulnerabilities) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
+}
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportVulnerabilities) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportVulnerabilities) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -13178,8 +13212,10 @@ func (o ASMTasksImportVulnerabilities) OnlyGetDomainNames() (bool, error) {
 // ScanID returns scan-id. scan-id.
 func (o ASMTasksImportVulnerabilities) ScanID() (string, error) { return text(o.node, "scan-id") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportVulnerabilities) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportVulnerabilities) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksImportVulnerabilities) Status() (ASMTasksImportVulnerabilitiesStatus, error) {
@@ -13236,14 +13272,14 @@ func (o ASMTasksInitiateVulnerabilityAssessment) Ref() Ref[ASMTasksInitiateVulne
 	return Ref[ASMTasksInitiateVulnerabilityAssessment]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksInitiateVulnerabilityAssessment) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksInitiateVulnerabilityAssessment) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksInitiateVulnerabilityAssessment) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksInitiateVulnerabilityAssessment) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -13254,9 +13290,9 @@ func (o ASMTasksInitiateVulnerabilityAssessment) LastUpdateMicros() (int64, erro
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksInitiateVulnerabilityAssessment) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksInitiateVulnerabilityAssessment) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -13312,12 +13348,12 @@ func (o ASMTasksPolicyDiff) Ref() Ref[ASMTasksPolicyDiff] {
 	return Ref[ASMTasksPolicyDiff]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksPolicyDiff) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyDiff) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksPolicyDiff) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyDiff) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -13328,8 +13364,8 @@ func (o ASMTasksPolicyDiff) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksPolicyDiff) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyDiff) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksPolicyDiff) Status() (ASMTasksPolicyDiffStatus, error) {
@@ -13389,12 +13425,12 @@ func (o ASMTasksPolicyMerge) AddMissingEntitiesToSecond() (bool, error) {
 	return flag(o.node, "add-missing-entities-to-second")
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksPolicyMerge) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyMerge) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksPolicyMerge) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyMerge) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // HandleCommonEntities returns handle-common-entities. handle-common-entities. Default: ignore.
@@ -13418,8 +13454,8 @@ func (o ASMTasksPolicyMerge) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksPolicyMerge) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyMerge) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksPolicyMerge) Status() (ASMTasksPolicyMergeStatus, error) {
@@ -13469,12 +13505,14 @@ func (o ASMTasksResolveVulnerabilities) Ref() Ref[ASMTasksResolveVulnerabilities
 	return Ref[ASMTasksResolveVulnerabilities]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksResolveVulnerabilities) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksResolveVulnerabilities) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
+}
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksResolveVulnerabilities) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksResolveVulnerabilities) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // GetPreResolveMessages returns get-pre-resolve-messages. get-pre-resolve-messages. Default: false.
@@ -13495,9 +13533,9 @@ func (o ASMTasksResolveVulnerabilities) StageVulnerabilities() (bool, error) {
 	return flag(o.node, "stage-vulnerabilities")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksResolveVulnerabilities) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksResolveVulnerabilities) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -13555,14 +13593,14 @@ func (o ASMTasksTerminateVulnerabilityAssessment) Ref() Ref[ASMTasksTerminateVul
 	return Ref[ASMTasksTerminateVulnerabilityAssessment]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksTerminateVulnerabilityAssessment) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksTerminateVulnerabilityAssessment) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksTerminateVulnerabilityAssessment) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksTerminateVulnerabilityAssessment) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -13573,9 +13611,9 @@ func (o ASMTasksTerminateVulnerabilityAssessment) LastUpdateMicros() (int64, err
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksTerminateVulnerabilityAssessment) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksTerminateVulnerabilityAssessment) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
@@ -13626,12 +13664,12 @@ func (o ASMTasksUpdateEnforcer) Ref() Ref[ASMTasksUpdateEnforcer] {
 	return Ref[ASMTasksUpdateEnforcer]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksUpdateEnforcer) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateEnforcer) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksUpdateEnforcer) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateEnforcer) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -13642,8 +13680,8 @@ func (o ASMTasksUpdateEnforcer) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksUpdateEnforcer) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateEnforcer) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksUpdateEnforcer) Status() (ASMTasksUpdateEnforcerStatus, error) {
@@ -13698,12 +13736,12 @@ func (o ASMTasksUpdateSignatures) AllowOlderTimestamp() (bool, error) {
 	return flag(o.node, "allow-older-timestamp")
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksUpdateSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateSignatures) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksUpdateSignatures) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateSignatures) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -13728,8 +13766,8 @@ func (o ASMTasksUpdateSignatures) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksUpdateSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateSignatures) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksUpdateSignatures) Status() (ASMTasksUpdateSignaturesStatus, error) {
@@ -13784,12 +13822,14 @@ func (o ASMTasksUpdateThreatCampaigns) AllowOlderTimestamp() (bool, error) {
 	return flag(o.node, "allow-older-timestamp")
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksUpdateThreatCampaigns) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateThreatCampaigns) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
+}
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksUpdateThreatCampaigns) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateThreatCampaigns) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -13809,8 +13849,10 @@ func (o ASMTasksUpdateThreatCampaigns) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksUpdateThreatCampaigns) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateThreatCampaigns) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
 func (o ASMTasksUpdateThreatCampaigns) Status() (ASMTasksUpdateThreatCampaignsStatus, error) {
@@ -13843,8 +13885,8 @@ func (o ASMThreatCampaignStatuses) Ref() Ref[ASMThreatCampaignStatuses] {
 // ID returns id. id.
 func (o ASMThreatCampaignStatuses) ID() (string, error) { return text(o.node, "id") }
 
-// LoadTime returns load-time. load-time.
-func (o ASMThreatCampaignStatuses) LoadTime() (string, error) { return text(o.node, "load-time") }
+// LoadTime returns load-time. load-time. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaignStatuses) LoadTime() (time.Time, error) { return moment(o.node, "load-time") }
 
 // ModifiedThreatCampaigns returns modified-threat-campaigns. modified-threat-campaigns.
 func (o ASMThreatCampaignStatuses) ModifiedThreatCampaigns() ([]string, error) {
@@ -13871,8 +13913,8 @@ func (o ASMThreatCampaignStatuses) ThreatCampaignsUpdated() (int64, error) {
 	return integer(o.node, "threat-campaigns-updated")
 }
 
-// Timestamp returns timestamp. timestamp.
-func (o ASMThreatCampaignStatuses) Timestamp() (string, error) { return text(o.node, "timestamp") }
+// Timestamp returns timestamp. timestamp. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaignStatuses) Timestamp() (time.Time, error) { return moment(o.node, "timestamp") }
 
 // UpdateMode returns update-mode. update-mode. Default: Scheduled.
 func (o ASMThreatCampaignStatuses) UpdateMode() (string, error) { return text(o.node, "update-mode") }
@@ -13914,8 +13956,10 @@ func (o ASMThreatCampaigns) Description() (string, error) { return text(o.node, 
 // DisplayName returns display-name. display-name.
 func (o ASMThreatCampaigns) DisplayName() (string, error) { return text(o.node, "display-name") }
 
-// FirstObserved returns first-observed. first-observed.
-func (o ASMThreatCampaigns) FirstObserved() (string, error) { return text(o.node, "first-observed") }
+// FirstObserved returns first-observed. first-observed. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaigns) FirstObserved() (time.Time, error) {
+	return moment(o.node, "first-observed")
+}
 
 // ID returns id. id.
 func (o ASMThreatCampaigns) ID() (string, error) { return text(o.node, "id") }
@@ -13923,8 +13967,8 @@ func (o ASMThreatCampaigns) ID() (string, error) { return text(o.node, "id") }
 // Intent returns intent. intent.
 func (o ASMThreatCampaigns) Intent() (string, error) { return text(o.node, "intent") }
 
-// LastObserved returns last-observed. last-observed.
-func (o ASMThreatCampaigns) LastObserved() (string, error) { return text(o.node, "last-observed") }
+// LastObserved returns last-observed. last-observed. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaigns) LastObserved() (time.Time, error) { return moment(o.node, "last-observed") }
 
 // LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
 func (o ASMThreatCampaigns) LastUpdateMicros() (int64, error) {
@@ -13963,8 +14007,10 @@ func (o ASMThreatCampaigns) RiskEnums() ([]string, error) {
 	return list(o.node, "risk-enums", asWord[string])
 }
 
-// SourceDatetime returns source-datetime. source-datetime.
-func (o ASMThreatCampaigns) SourceDatetime() (string, error) { return text(o.node, "source-datetime") }
+// SourceDatetime returns source-datetime. source-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaigns) SourceDatetime() (time.Time, error) {
+	return moment(o.node, "source-datetime")
+}
 
 // Status returns status. status. Default: active.
 func (o ASMThreatCampaigns) Status() (string, error) { return text(o.node, "status") }
@@ -14068,8 +14114,10 @@ func (o ASMViolations) AllowViolationAccess() (bool, error) {
 	return flag(o.node, "allow-violation-access")
 }
 
-// DeletedDatetime returns deleted-datetime. deleted-datetime.
-func (o ASMViolations) DeletedDatetime() (string, error) { return text(o.node, "deleted-datetime") }
+// DeletedDatetime returns deleted-datetime. deleted-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMViolations) DeletedDatetime() (time.Time, error) {
+	return moment(o.node, "deleted-datetime")
+}
 
 // Description returns description. description.
 func (o ASMViolations) Description() (string, error) { return text(o.node, "description") }

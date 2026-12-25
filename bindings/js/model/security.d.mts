@@ -87,8 +87,8 @@ export class AntiFraudEngineUpdate extends $kinds.KindObject<
   get downloadAvailable(): string | null;
   /** file. */
   get file(): string | null;
-  /** install-datetime. */
-  get installDatetime(): string | null;
+  /** install-datetime. Unit: seconds since 1970. The device sets it. */
+  get installDatetime(): Date | null;
   /** install-user. The device sets it. */
   get installUser(): $auth.User | null;
   /** The full path that `installUser` gives, also if the load did not read the object. */
@@ -103,8 +103,8 @@ export class AntiFraudEngineUpdate extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** progress-status. Default: `none`. */
   get progressStatus(): string | null;
-  /** progress-status-datetime. */
-  get progressStatusDatetime(): string | null;
+  /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+  get progressStatusDatetime(): Date | null;
   /** readme. */
   get readme(): string | null;
 }
@@ -325,8 +325,8 @@ export class AntiFraudSignaturesUpdate extends $kinds.KindObject<
   get downloadAvailable(): string | null;
   /** file. */
   get file(): string | null;
-  /** install-datetime. */
-  get installDatetime(): string | null;
+  /** install-datetime. Unit: seconds since 1970. The device sets it. */
+  get installDatetime(): Date | null;
   /** install-user. The device sets it. */
   get installUser(): $auth.User | null;
   /** The full path that `installUser` gives, also if the load did not read the object. */
@@ -341,8 +341,8 @@ export class AntiFraudSignaturesUpdate extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** progress-status. Default: `none`. */
   get progressStatus(): string | null;
-  /** progress-status-datetime. */
-  get progressStatusDatetime(): string | null;
+  /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+  get progressStatusDatetime(): Date | null;
   /** readme. */
   get readme(): string | null;
   /** update-automatically. Default: `disabled`. */
@@ -1439,8 +1439,8 @@ export class DatasyncUpdateFile extends $kinds.KindObject<
   get originalCreateComment(): string | null;
   /** original-create-device. */
   get originalCreateDevice(): string | null;
-  /** original-create-time. */
-  get originalCreateTime(): string | null;
+  /** original-create-time. Unit: seconds since 1970. The device sets it. */
+  get originalCreateTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -1513,7 +1513,7 @@ export class DeviceIdAttribute extends $kinds.KindObject<
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
-  /** collect. */
+  /** collect. Default: `enabled`. */
   get collect(): boolean | null;
   /** id. Default: `0`. */
   get id(): number | null;
@@ -2034,14 +2034,18 @@ export class DosProfile extends $kinds.KindObject<
   get protocolSip(): $kinds.Parts<DosProfileProtocolSip>;
   /** creation-time. */
   get creationTime(): string | null;
-  /** creation-user. */
-  get creationUser(): string | null;
+  /** creation-user. The device sets it. */
+  get creationUser(): $auth.User | null;
+  /** The full path that `creationUser` gives, also if the load did not read the object. */
+  get creationUserName(): string | null;
   /** custom-signatures. */
   get customSignatures(): $kinds.Parts<DosProfileCustomSignature>;
   /** last-modified-time. */
   get lastModifiedTime(): string | null;
-  /** modify-user. */
-  get modifyUser(): string | null;
+  /** modify-user. The device sets it. */
+  get modifyUser(): $auth.User | null;
+  /** The full path that `modifyUser` gives, also if the load did not read the object. */
+  get modifyUserName(): string | null;
 }
 
 /**
@@ -4548,8 +4552,8 @@ export class ProtocolInspectionSignature extends $kinds.KindObject<
   get documentation(): string | null;
   /** id. */
   get id(): number | null;
-  /** last-updated. */
-  get lastUpdated(): string | null;
+  /** last-updated. Unit: seconds since 1970. */
+  get lastUpdated(): Date | null;
   /** log. */
   get log(): boolean | null;
   /** performance-impact. */

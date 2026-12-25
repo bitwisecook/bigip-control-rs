@@ -370,9 +370,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -385,9 +385,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -400,9 +400,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -410,9 +410,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -791,9 +791,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -806,9 +806,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -821,9 +821,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -831,9 +831,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -1343,9 +1343,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -1358,9 +1358,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -1373,9 +1373,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -1383,9 +1383,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -1750,9 +1750,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -1765,9 +1765,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -1780,9 +1780,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -1790,9 +1790,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -2097,9 +2097,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -2112,9 +2112,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -2127,9 +2127,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -2137,9 +2137,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -2440,9 +2440,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -2455,9 +2455,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -2470,9 +2470,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -2480,9 +2480,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -3079,9 +3079,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -3094,9 +3094,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -3109,9 +3109,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -3119,9 +3119,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -3634,9 +3634,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -4291,9 +4291,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -4306,9 +4306,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -4321,9 +4321,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -4331,9 +4331,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -4646,9 +4646,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -4932,9 +4932,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -4947,9 +4947,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -4962,9 +4962,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -4972,9 +4972,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -5771,9 +5771,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -6235,9 +6235,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -6250,9 +6250,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -6265,9 +6265,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -6275,9 +6275,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -6666,9 +6666,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -6681,9 +6681,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -6696,9 +6696,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -6706,9 +6706,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -8229,9 +8229,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -9154,9 +9154,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -9169,9 +9169,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -9184,9 +9184,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -9194,9 +9194,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -9525,9 +9525,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -9540,9 +9540,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -9555,9 +9555,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -9565,9 +9565,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -9890,9 +9890,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -9905,9 +9905,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -9920,9 +9920,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -9930,9 +9930,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -10259,9 +10259,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -10274,9 +10274,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -10289,9 +10289,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -10299,9 +10299,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -10696,9 +10696,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -10711,9 +10711,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -10726,9 +10726,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -10736,9 +10736,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -11207,9 +11207,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -11222,9 +11222,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -11237,9 +11237,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -11247,9 +11247,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -11675,9 +11675,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -11690,9 +11690,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -11705,9 +11705,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -11715,9 +11715,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -12038,9 +12038,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -12053,9 +12053,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -12068,9 +12068,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -12078,9 +12078,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -12492,9 +12492,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -12507,9 +12507,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -12522,9 +12522,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -12532,9 +12532,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -13081,9 +13081,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -13096,9 +13096,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -13111,9 +13111,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -13121,9 +13121,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -13440,9 +13440,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -13455,9 +13455,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -13470,9 +13470,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -13480,9 +13480,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -14284,9 +14284,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -14299,9 +14299,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -14314,9 +14314,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -14324,9 +14324,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -14691,9 +14691,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -14706,9 +14706,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -14721,9 +14721,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -14731,9 +14731,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -14976,9 +14976,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -15352,9 +15352,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -15367,9 +15367,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -15382,9 +15382,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -15392,9 +15392,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -15719,9 +15719,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -15734,9 +15734,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -15749,9 +15749,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -15759,9 +15759,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -16086,9 +16086,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -16101,9 +16101,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -16116,9 +16116,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -16126,9 +16126,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -16764,9 +16764,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -16779,9 +16779,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -16794,9 +16794,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -16804,9 +16804,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -17167,9 +17167,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -17182,9 +17182,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -17197,9 +17197,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -17207,9 +17207,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -17801,9 +17801,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -17816,9 +17816,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -17831,9 +17831,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -17841,9 +17841,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -18188,9 +18188,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -18203,9 +18203,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -18218,9 +18218,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -18228,9 +18228,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -18770,9 +18770,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -18785,9 +18785,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -18800,9 +18800,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -18810,9 +18810,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -19151,9 +19151,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -19166,9 +19166,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -19181,9 +19181,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -19191,9 +19191,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.

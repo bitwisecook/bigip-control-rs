@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -49,14 +50,14 @@ public final class PolicyPsyncStatus extends TypedObject implements Named<Policy
     }
 
     /**
-     * create-time.
+     * create-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> createTime() {
-        return readText("create-time");
+    public Optional<Instant> createTime() {
+        return readTime("create-time");
     }
 
     /**
@@ -126,13 +127,13 @@ public final class PolicyPsyncStatus extends TypedObject implements Named<Policy
     }
 
     /**
-     * update-time.
+     * update-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> updateTime() {
-        return readText("update-time");
+    public Optional<Instant> updateTime() {
+        return readTime("update-time");
     }
 }

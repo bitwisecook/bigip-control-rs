@@ -943,8 +943,13 @@ func (o APMAAAHTTPConnectorTransport) SSLProfile() (LTMProfileServerSSL, error) 
 	return o.SSLProfileLink().Get()
 }
 
-// TargetVs returns target-vs. target-vs.
-func (o APMAAAHTTPConnectorTransport) TargetVs() (string, error) { return text(o.node, "target-vs") }
+// TargetVsLink returns the link of [APMAAAHTTPConnectorTransport.TargetVs] with its state.
+func (o APMAAAHTTPConnectorTransport) TargetVsLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "target-vs")
+}
+
+// TargetVs follows the link target-vs. target-vs.
+func (o APMAAAHTTPConnectorTransport) TargetVs() (LTMVirtual, error) { return o.TargetVsLink().Get() }
 
 // Timeout returns timeout. timeout. Default: 5.
 func (o APMAAAHTTPConnectorTransport) Timeout() (int64, error) { return integer(o.node, "timeout") }
@@ -1554,9 +1559,9 @@ func (o APMAAAOauthProvider) IgnoreExpiredCert() (APMAAAOauthProviderIgnoreExpir
 // Introspect returns introspect. introspect. Default: undefined.
 func (o APMAAAOauthProvider) Introspect() (string, error) { return text(o.node, "introspect") }
 
-// LastDiscoveryTime returns last-discovery-time. last-discovery-time.
-func (o APMAAAOauthProvider) LastDiscoveryTime() (string, error) {
-	return text(o.node, "last-discovery-time")
+// LastDiscoveryTime returns last-discovery-time. last-discovery-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAOauthProvider) LastDiscoveryTime() (time.Time, error) {
+	return moment(o.node, "last-discovery-time")
 }
 
 // ManualJWTConfigNameLink returns the link of [APMAAAOauthProvider.ManualJWTConfigName] with its state.
@@ -4028,7 +4033,9 @@ func (o APMEphemeralAuthRadiusAuthClient) Description() (string, error) {
 }
 
 // NasIP returns nas-ip. nas-ip. Default: any6.
-func (o APMEphemeralAuthRadiusAuthClient) NasIP() (string, error) { return text(o.node, "nas-ip") }
+func (o APMEphemeralAuthRadiusAuthClient) NasIP() (model.Address, error) {
+	return address(o.node, "nas-ip")
+}
 
 // VendorName returns vendor-name. vendor-name. Default: cisco.
 func (o APMEphemeralAuthRadiusAuthClient) VendorName() (APMEphemeralAuthRadiusAuthClientVendorName, error) {
@@ -12756,8 +12763,8 @@ func (o APMPolicyPsyncStatus) Ref() Ref[APMPolicyPsyncStatus] {
 // AccessProfile returns access-profile. access-profile.
 func (o APMPolicyPsyncStatus) AccessProfile() (string, error) { return text(o.node, "access-profile") }
 
-// CreateTime returns create-time. create-time.
-func (o APMPolicyPsyncStatus) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyPsyncStatus) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
 // TmPartitionLink returns the link of [APMPolicyPsyncStatus.TmPartition] with its state.
 func (o APMPolicyPsyncStatus) TmPartitionLink() Link[AuthPartition] {
@@ -12781,8 +12788,8 @@ func (o APMPolicyPsyncStatus) SyncStatus() (string, error) { return text(o.node,
 // TargetDevice returns target-device. target-device.
 func (o APMPolicyPsyncStatus) TargetDevice() (string, error) { return text(o.node, "target-device") }
 
-// UpdateTime returns update-time. update-time.
-func (o APMPolicyPsyncStatus) UpdateTime() (string, error) { return text(o.node, "update-time") }
+// UpdateTime returns update-time. update-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyPsyncStatus) UpdateTime() (time.Time, error) { return moment(o.node, "update-time") }
 
 // APMPolicyWindowsGroupPolicyFile is an object of the kind apm/policy/windows-group-policy-file.
 //
@@ -15350,9 +15357,9 @@ func (o APMResourceAddressSpace) Ipv6() ([]ValueOrText[model.Network], error) {
 	return list(o.node, "ipv6", orText(model.ParseNetwork))
 }
 
-// LastDiscoveryTime returns last-discovery-time. last-discovery-time.
-func (o APMResourceAddressSpace) LastDiscoveryTime() (string, error) {
-	return text(o.node, "last-discovery-time")
+// LastDiscoveryTime returns last-discovery-time. last-discovery-time. Unit: seconds since 1970. The device sets it.
+func (o APMResourceAddressSpace) LastDiscoveryTime() (time.Time, error) {
+	return moment(o.node, "last-discovery-time")
 }
 
 // MaxResponseSize returns max-response-size. max-response-size. Default: 131072.
@@ -15435,9 +15442,14 @@ func (o APMResourceAppTunnel) ApplicationLaunchWarning() (bool, error) {
 	return flag(o.node, "application-launch-warning")
 }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceAppTunnel) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMResourceAppTunnel.CustomizationGroup] with its state.
+func (o APMResourceAppTunnel) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceAppTunnel) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -18053,7 +18065,7 @@ func (o APMResourceWebsshResource) Description() (string, error) { return text(o
 func (o APMResourceWebsshResource) Host() (string, error) { return text(o.node, "host") }
 
 // IP returns ip. ip. Default: any6.
-func (o APMResourceWebsshResource) IP() (string, error) { return text(o.node, "ip") }
+func (o APMResourceWebsshResource) IP() (model.Address, error) { return address(o.node, "ip") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
 func (o APMResourceWebsshResource) LocationSpecific() (bool, error) {
@@ -20829,9 +20841,9 @@ func (APMURLFilter) Kind() string { return KindAPMURLFilter }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMURLFilter) Ref() Ref[APMURLFilter] { return Ref[APMURLFilter]{o.NativeKey()} }
 
-// AllowedCategories returns allowed-categories. allowed-categories.
-func (o APMURLFilter) AllowedCategories() ([]string, error) {
-	return list(o.node, "allowed-categories", asWord[string])
+// AllowedCategories follows the links allowed-categories. allowed-categories.
+func (o APMURLFilter) AllowedCategories() Links[LTMClassificationCategory] {
+	return linksOf[LTMClassificationCategory](o.node, "allowed-categories", "")
 }
 
 // AppServiceLink returns the link of [APMURLFilter.AppService] with its state.

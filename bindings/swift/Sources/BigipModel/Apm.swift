@@ -1477,8 +1477,13 @@ extension Apm {
         }
 
         /// target-vs.
-        public var targetVs: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("target-vs") }
+        public var targetVs: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try targetVsLink?.target }
+        }
+
+        /// The link of `targetVs`, with the name of its target. It does not follow the link.
+        public var targetVsLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("target-vs") }
         }
 
         /// timeout. Default: `5`.
@@ -2157,9 +2162,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("introspect") }
         }
 
-        /// last-discovery-time.
-        public var lastDiscoveryTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-discovery-time") }
+        /// last-discovery-time. Unit: seconds since 1970. The device sets it.
+        public var lastDiscoveryTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-discovery-time") }
         }
 
         /// manual-jwt-config-name.
@@ -5426,8 +5431,8 @@ extension Apm {
         }
 
         /// nas-ip. Default: `any6`.
-        public var nasIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nas-ip") }
+        public var nasIp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("nas-ip") }
         }
 
         /// vendor-name. Default: `cisco`.
@@ -15471,9 +15476,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("access-profile") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
         /// tm-partition.
@@ -15506,9 +15511,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("target-device") }
         }
 
-        /// update-time.
-        public var updateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("update-time") }
+        /// update-time. Unit: seconds since 1970. The device sets it.
+        public var updateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("update-time") }
         }
     }
 
@@ -18181,9 +18186,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _values("ipv6") }
         }
 
-        /// last-discovery-time.
-        public var lastDiscoveryTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-discovery-time") }
+        /// last-discovery-time. Unit: seconds since 1970. The device sets it.
+        public var lastDiscoveryTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-discovery-time") }
         }
 
         /// max-response-size. Default: `131072`.
@@ -18277,8 +18282,13 @@ extension Apm {
         }
 
         /// customization-group.
-        public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("customization-group") }
+        public var customizationGroup: BigipModel.Apm.PolicyCustomizationGroup? {
+            get throws(BigipErrors.BigipError) { try customizationGroupLink?.target }
+        }
+
+        /// The link of `customizationGroup`, with the name of its target. It does not follow the link.
+        public var customizationGroupLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("customization-group") }
         }
 
         /// description.
@@ -21578,8 +21588,8 @@ extension Apm {
         }
 
         /// ip. Default: `any6`.
-        public var ip: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip") }
+        public var ip: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip") }
         }
 
         /// location-specific. Default: `true`.
@@ -25171,8 +25181,8 @@ extension Apm {
         }
 
         /// allowed-categories.
-        public var allowedCategories: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("allowed-categories") }
+        public var allowedCategories: BigipModel.Links<BigipModel.Ltm.ClassificationCategory> {
+            get throws(BigipErrors.BigipError) { try _links("allowed-categories") }
         }
 
         /// app-service.

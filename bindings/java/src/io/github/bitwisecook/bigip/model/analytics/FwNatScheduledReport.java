@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -61,14 +62,14 @@ public final class FwNatScheduledReport extends TypedObject implements Named<FwN
     }
 
     /**
-     * first-time.
+     * first-time. Unit: seconds since 1970.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> firstTime() {
-        return readText("first-time");
+    public Optional<Instant> firstTime() {
+        return readTime("first-time");
     }
 
     /**

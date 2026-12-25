@@ -5,6 +5,10 @@
 
 package objects
 
+import (
+	"time"
+)
+
 // Analytics is an object of the kind analytics.
 //
 // analytics.
@@ -218,9 +222,9 @@ func (o AnalyticsAfmSweeperScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsAfmSweeperScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsAfmSweeperScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -233,9 +237,9 @@ func (o AnalyticsAfmSweeperScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsAfmSweeperScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsAfmSweeperScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -248,9 +252,9 @@ func (o AnalyticsAfmSweeperScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsAfmSweeperScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsAfmSweeperScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -258,9 +262,9 @@ func (o AnalyticsAfmSweeperScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsAfmSweeperScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsAfmSweeperScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsAfmSweeperScheduledReport.TmPartition] with its state.
@@ -586,9 +590,9 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) EmailAddresses() (
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -601,9 +605,9 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) IncludeTotal() (bo
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -616,9 +620,9 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) LastRunStatus() (s
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -626,9 +630,9 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) ModuleName() (stri
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.TmPartition] with its state.
@@ -1040,9 +1044,9 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) EmailAddresses() ([]
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -1055,9 +1059,9 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) IncludeTotal() (bool
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -1070,9 +1074,9 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) LastRunStatus() (str
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -1080,9 +1084,9 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) ModuleName() (string
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.TmPartition] with its state.
@@ -1343,9 +1347,9 @@ func (o AnalyticsApplicationSecurityScheduledReport) EmailAddresses() ([]string,
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsApplicationSecurityScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsApplicationSecurityScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -1358,9 +1362,9 @@ func (o AnalyticsApplicationSecurityScheduledReport) IncludeTotal() (bool, error
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsApplicationSecurityScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsApplicationSecurityScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -1373,9 +1377,9 @@ func (o AnalyticsApplicationSecurityScheduledReport) LastRunStatus() (string, er
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsApplicationSecurityScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsApplicationSecurityScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -1383,9 +1387,9 @@ func (o AnalyticsApplicationSecurityScheduledReport) ModuleName() (string, error
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsApplicationSecurityScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsApplicationSecurityScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsApplicationSecurityScheduledReport.TmPartition] with its state.
@@ -1619,9 +1623,9 @@ func (o AnalyticsASMBypassScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsASMBypassScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsASMBypassScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -1634,9 +1638,9 @@ func (o AnalyticsASMBypassScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsASMBypassScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsASMBypassScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -1649,9 +1653,9 @@ func (o AnalyticsASMBypassScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsASMBypassScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsASMBypassScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -1659,9 +1663,9 @@ func (o AnalyticsASMBypassScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsASMBypassScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsASMBypassScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsASMBypassScheduledReport.TmPartition] with its state.
@@ -1894,9 +1898,9 @@ func (o AnalyticsASMCPUScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsASMCPUScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsASMCPUScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -1909,9 +1913,9 @@ func (o AnalyticsASMCPUScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsASMCPUScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsASMCPUScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -1924,9 +1928,9 @@ func (o AnalyticsASMCPUScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsASMCPUScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsASMCPUScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -1934,8 +1938,10 @@ func (o AnalyticsASMCPUScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsASMCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsASMCPUScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsASMCPUScheduledReport.TmPartition] with its state.
 func (o AnalyticsASMCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -2404,9 +2410,9 @@ func (o AnalyticsASMMemoryScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsASMMemoryScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsASMMemoryScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -2419,9 +2425,9 @@ func (o AnalyticsASMMemoryScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsASMMemoryScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsASMMemoryScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -2434,9 +2440,9 @@ func (o AnalyticsASMMemoryScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsASMMemoryScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsASMMemoryScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -2444,9 +2450,9 @@ func (o AnalyticsASMMemoryScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsASMMemoryScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsASMMemoryScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsASMMemoryScheduledReport.TmPartition] with its state.
@@ -2831,9 +2837,9 @@ func (o AnalyticsASMViolationScheduledReport) DeviceGroup() (CmDeviceGroup, erro
 	return o.DeviceGroupLink().Get()
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsASMViolationScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsASMViolationScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -3305,8 +3311,10 @@ func (o AnalyticsCPUScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsCPUScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsCPUScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsCPUScheduledReport) Frequency() (AnalyticsCPUScheduledReportFrequency, error) {
@@ -3318,9 +3326,9 @@ func (o AnalyticsCPUScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsCPUScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsCPUScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -3333,16 +3341,18 @@ func (o AnalyticsCPUScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsCPUScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsCPUScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
 func (o AnalyticsCPUScheduledReport) ModuleName() (string, error) { return text(o.node, "module-name") }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsCPUScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsCPUScheduledReport.TmPartition] with its state.
 func (o AnalyticsCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -3559,9 +3569,9 @@ func (o AnalyticsDeviceTrafficScheduledReport) DeviceGroup() (CmDeviceGroup, err
 	return o.DeviceGroupLink().Get()
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsDeviceTrafficScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsDeviceTrafficScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -3765,9 +3775,9 @@ func (o AnalyticsDiskInfoScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsDiskInfoScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsDiskInfoScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -3780,9 +3790,9 @@ func (o AnalyticsDiskInfoScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsDiskInfoScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsDiskInfoScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -3795,9 +3805,9 @@ func (o AnalyticsDiskInfoScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsDiskInfoScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsDiskInfoScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -3805,9 +3815,9 @@ func (o AnalyticsDiskInfoScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsDiskInfoScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsDiskInfoScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsDiskInfoScheduledReport.TmPartition] with its state.
@@ -4342,9 +4352,9 @@ func (o AnalyticsDNSProtocolScheduledReport) DeviceGroup() (CmDeviceGroup, error
 	return o.DeviceGroupLink().Get()
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsDNSProtocolScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsDNSProtocolScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -4665,8 +4675,10 @@ func (o AnalyticsDNSScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsDNSScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsDNSScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsDNSScheduledReport) Frequency() (AnalyticsDNSScheduledReportFrequency, error) {
@@ -4678,9 +4690,9 @@ func (o AnalyticsDNSScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsDNSScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsDNSScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -4693,16 +4705,18 @@ func (o AnalyticsDNSScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsDNSScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsDNSScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
 func (o AnalyticsDNSScheduledReport) ModuleName() (string, error) { return text(o.node, "module-name") }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsDNSScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsDNSScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsDNSScheduledReport.TmPartition] with its state.
 func (o AnalyticsDNSScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -4956,8 +4970,10 @@ func (o AnalyticsDosL3ScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsDosL3ScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsDosL3ScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsDosL3ScheduledReport) Frequency() (AnalyticsDosL3ScheduledReportFrequency, error) {
@@ -4969,9 +4985,9 @@ func (o AnalyticsDosL3ScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsDosL3ScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsDosL3ScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -4984,9 +5000,9 @@ func (o AnalyticsDosL3ScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsDosL3ScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsDosL3ScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -4994,8 +5010,10 @@ func (o AnalyticsDosL3ScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsDosL3ScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsDosL3ScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsDosL3ScheduledReport.TmPartition] with its state.
 func (o AnalyticsDosL3ScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -5846,8 +5864,10 @@ func (o AnalyticsFwNATScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsFwNATScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsFwNATScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsFwNATScheduledReport) Frequency() (AnalyticsFwNATScheduledReportFrequency, error) {
@@ -6422,8 +6442,10 @@ func (o AnalyticsHTTPScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsHTTPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsHTTPScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsHTTPScheduledReport) Frequency() (AnalyticsHTTPScheduledReportFrequency, error) {
@@ -6435,9 +6457,9 @@ func (o AnalyticsHTTPScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsHTTPScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsHTTPScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -6450,9 +6472,9 @@ func (o AnalyticsHTTPScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsHTTPScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsHTTPScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -6460,8 +6482,10 @@ func (o AnalyticsHTTPScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsHTTPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsHTTPScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsHTTPScheduledReport.TmPartition] with its state.
 func (o AnalyticsHTTPScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -6706,9 +6730,9 @@ func (o AnalyticsIPIntelligenceScheduledReport) EmailAddresses() ([]string, erro
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsIPIntelligenceScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsIPIntelligenceScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -6721,9 +6745,9 @@ func (o AnalyticsIPIntelligenceScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsIPIntelligenceScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsIPIntelligenceScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -6736,9 +6760,9 @@ func (o AnalyticsIPIntelligenceScheduledReport) LastRunStatus() (string, error) 
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsIPIntelligenceScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsIPIntelligenceScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -6746,9 +6770,9 @@ func (o AnalyticsIPIntelligenceScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsIPIntelligenceScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsIPIntelligenceScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsIPIntelligenceScheduledReport.TmPartition] with its state.
@@ -6973,9 +6997,9 @@ func (o AnalyticsIPLayerScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsIPLayerScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsIPLayerScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -6988,9 +7012,9 @@ func (o AnalyticsIPLayerScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsIPLayerScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsIPLayerScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -7003,9 +7027,9 @@ func (o AnalyticsIPLayerScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsIPLayerScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsIPLayerScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -7013,8 +7037,10 @@ func (o AnalyticsIPLayerScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsIPLayerScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsIPLayerScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsIPLayerScheduledReport.TmPartition] with its state.
 func (o AnalyticsIPLayerScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -7239,9 +7265,9 @@ func (o AnalyticsLSNPoolScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsLSNPoolScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsLSNPoolScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -7254,9 +7280,9 @@ func (o AnalyticsLSNPoolScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsLSNPoolScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsLSNPoolScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -7269,9 +7295,9 @@ func (o AnalyticsLSNPoolScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsLSNPoolScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsLSNPoolScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -7279,8 +7305,10 @@ func (o AnalyticsLSNPoolScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsLSNPoolScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsLSNPoolScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsLSNPoolScheduledReport.TmPartition] with its state.
 func (o AnalyticsLSNPoolScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -7583,9 +7611,9 @@ func (o AnalyticsMemoryScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsMemoryScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsMemoryScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -7598,9 +7626,9 @@ func (o AnalyticsMemoryScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsMemoryScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsMemoryScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -7613,9 +7641,9 @@ func (o AnalyticsMemoryScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsMemoryScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsMemoryScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -7623,8 +7651,10 @@ func (o AnalyticsMemoryScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsMemoryScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsMemoryScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsMemoryScheduledReport.TmPartition] with its state.
 func (o AnalyticsMemoryScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -7898,9 +7928,9 @@ func (o AnalyticsNetworkScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsNetworkScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsNetworkScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -7913,9 +7943,9 @@ func (o AnalyticsNetworkScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsNetworkScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsNetworkScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -7928,9 +7958,9 @@ func (o AnalyticsNetworkScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsNetworkScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsNetworkScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -7938,8 +7968,10 @@ func (o AnalyticsNetworkScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsNetworkScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsNetworkScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsNetworkScheduledReport.TmPartition] with its state.
 func (o AnalyticsNetworkScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -8229,8 +8261,10 @@ func (o AnalyticsPEMScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsPEMScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsPEMScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsPEMScheduledReport) Frequency() (AnalyticsPEMScheduledReportFrequency, error) {
@@ -8242,9 +8276,9 @@ func (o AnalyticsPEMScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsPEMScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsPEMScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -8257,16 +8291,18 @@ func (o AnalyticsPEMScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsPEMScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsPEMScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
 func (o AnalyticsPEMScheduledReport) ModuleName() (string, error) { return text(o.node, "module-name") }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsPEMScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsPEMScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsPEMScheduledReport.TmPartition] with its state.
 func (o AnalyticsPEMScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -8507,9 +8543,9 @@ func (o AnalyticsPoolTrafficScheduledReport) EmailAddresses() ([]string, error) 
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsPoolTrafficScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsPoolTrafficScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -8522,9 +8558,9 @@ func (o AnalyticsPoolTrafficScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsPoolTrafficScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsPoolTrafficScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -8537,9 +8573,9 @@ func (o AnalyticsPoolTrafficScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsPoolTrafficScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsPoolTrafficScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -8547,9 +8583,9 @@ func (o AnalyticsPoolTrafficScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsPoolTrafficScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsPoolTrafficScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsPoolTrafficScheduledReport.TmPartition] with its state.
@@ -8877,9 +8913,9 @@ func (o AnalyticsProcCPUScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsProcCPUScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsProcCPUScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -8892,9 +8928,9 @@ func (o AnalyticsProcCPUScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsProcCPUScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsProcCPUScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -8907,9 +8943,9 @@ func (o AnalyticsProcCPUScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsProcCPUScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsProcCPUScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -8917,8 +8953,10 @@ func (o AnalyticsProcCPUScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsProcCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsProcCPUScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsProcCPUScheduledReport.TmPartition] with its state.
 func (o AnalyticsProcCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -9296,9 +9334,9 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) EmailAddresses() ([]string
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -9311,9 +9349,9 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) IncludeTotal() (bool, erro
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -9326,9 +9364,9 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) LastRunStatus() (string, e
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -9336,9 +9374,9 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) ModuleName() (string, erro
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.TmPartition] with its state.
@@ -9583,9 +9621,9 @@ func (o AnalyticsProtocolSecurityScheduledReport) EmailAddresses() ([]string, er
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsProtocolSecurityScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsProtocolSecurityScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -9598,9 +9636,9 @@ func (o AnalyticsProtocolSecurityScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsProtocolSecurityScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsProtocolSecurityScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -9613,9 +9651,9 @@ func (o AnalyticsProtocolSecurityScheduledReport) LastRunStatus() (string, error
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsProtocolSecurityScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsProtocolSecurityScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -9623,9 +9661,9 @@ func (o AnalyticsProtocolSecurityScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsProtocolSecurityScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsProtocolSecurityScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsProtocolSecurityScheduledReport.TmPartition] with its state.
@@ -10068,9 +10106,9 @@ func (o AnalyticsSIPDosScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsSIPDosScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsSIPDosScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -10083,9 +10121,9 @@ func (o AnalyticsSIPDosScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsSIPDosScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSIPDosScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -10098,9 +10136,9 @@ func (o AnalyticsSIPDosScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsSIPDosScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSIPDosScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -10108,8 +10146,10 @@ func (o AnalyticsSIPDosScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsSIPDosScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsSIPDosScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsSIPDosScheduledReport.TmPartition] with its state.
 func (o AnalyticsSIPDosScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -10357,8 +10397,10 @@ func (o AnalyticsSIPScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsSIPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsSIPScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsSIPScheduledReport) Frequency() (AnalyticsSIPScheduledReportFrequency, error) {
@@ -10370,9 +10412,9 @@ func (o AnalyticsSIPScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsSIPScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSIPScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -10385,16 +10427,18 @@ func (o AnalyticsSIPScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsSIPScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSIPScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
 func (o AnalyticsSIPScheduledReport) ModuleName() (string, error) { return text(o.node, "module-name") }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsSIPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsSIPScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsSIPScheduledReport.TmPartition] with its state.
 func (o AnalyticsSIPScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -10590,9 +10634,9 @@ func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) DeviceGroup() (Cm
 	return o.DeviceGroupLink().Get()
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -10838,9 +10882,9 @@ func (o AnalyticsSSLOrchestratorScheduledReport) EmailAddresses() ([]string, err
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsSSLOrchestratorScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsSSLOrchestratorScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -10853,9 +10897,9 @@ func (o AnalyticsSSLOrchestratorScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsSSLOrchestratorScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSSLOrchestratorScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -10868,9 +10912,9 @@ func (o AnalyticsSSLOrchestratorScheduledReport) LastRunStatus() (string, error)
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsSSLOrchestratorScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSSLOrchestratorScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -10878,9 +10922,9 @@ func (o AnalyticsSSLOrchestratorScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsSSLOrchestratorScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsSSLOrchestratorScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.TmPartition] with its state.
@@ -11121,9 +11165,9 @@ func (o AnalyticsSwgBlockedScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsSwgBlockedScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsSwgBlockedScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -11136,9 +11180,9 @@ func (o AnalyticsSwgBlockedScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsSwgBlockedScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSwgBlockedScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -11151,9 +11195,9 @@ func (o AnalyticsSwgBlockedScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsSwgBlockedScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSwgBlockedScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -11161,9 +11205,9 @@ func (o AnalyticsSwgBlockedScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsSwgBlockedScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsSwgBlockedScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsSwgBlockedScheduledReport.TmPartition] with its state.
@@ -11402,8 +11446,10 @@ func (o AnalyticsSwgScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsSwgScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsSwgScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsSwgScheduledReport) Frequency() (AnalyticsSwgScheduledReportFrequency, error) {
@@ -11415,9 +11461,9 @@ func (o AnalyticsSwgScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsSwgScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSwgScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -11430,16 +11476,18 @@ func (o AnalyticsSwgScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsSwgScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsSwgScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
 func (o AnalyticsSwgScheduledReport) ModuleName() (string, error) { return text(o.node, "module-name") }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsSwgScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsSwgScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsSwgScheduledReport.TmPartition] with its state.
 func (o AnalyticsSwgScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -11838,9 +11886,9 @@ func (o AnalyticsTCPAnalyticsScheduledReport) EmailAddresses() ([]string, error)
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsTCPAnalyticsScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsTCPAnalyticsScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -11853,9 +11901,9 @@ func (o AnalyticsTCPAnalyticsScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsTCPAnalyticsScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsTCPAnalyticsScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -11868,9 +11916,9 @@ func (o AnalyticsTCPAnalyticsScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsTCPAnalyticsScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsTCPAnalyticsScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -11878,9 +11926,9 @@ func (o AnalyticsTCPAnalyticsScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsTCPAnalyticsScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsTCPAnalyticsScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.TmPartition] with its state.
@@ -12128,8 +12176,10 @@ func (o AnalyticsTCPScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsTCPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsTCPScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsTCPScheduledReport) Frequency() (AnalyticsTCPScheduledReportFrequency, error) {
@@ -12141,9 +12191,9 @@ func (o AnalyticsTCPScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsTCPScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsTCPScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -12156,16 +12206,18 @@ func (o AnalyticsTCPScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsTCPScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsTCPScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
 func (o AnalyticsTCPScheduledReport) ModuleName() (string, error) { return text(o.node, "module-name") }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsTCPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsTCPScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsTCPScheduledReport.TmPartition] with its state.
 func (o AnalyticsTCPScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -12557,9 +12609,9 @@ func (o AnalyticsTrafficClassificationScheduledReport) EmailAddresses() ([]strin
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsTrafficClassificationScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsTrafficClassificationScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -12572,9 +12624,9 @@ func (o AnalyticsTrafficClassificationScheduledReport) IncludeTotal() (bool, err
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsTrafficClassificationScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsTrafficClassificationScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -12587,9 +12639,9 @@ func (o AnalyticsTrafficClassificationScheduledReport) LastRunStatus() (string, 
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsTrafficClassificationScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsTrafficClassificationScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -12597,9 +12649,9 @@ func (o AnalyticsTrafficClassificationScheduledReport) ModuleName() (string, err
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsTrafficClassificationScheduledReport) NextTime() (string, error) {
-	return text(o.node, "next-time")
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsTrafficClassificationScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
 }
 
 // TmPartitionLink returns the link of [AnalyticsTrafficClassificationScheduledReport.TmPartition] with its state.
@@ -12843,8 +12895,10 @@ func (o AnalyticsUDPScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsUDPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsUDPScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsUDPScheduledReport) Frequency() (AnalyticsUDPScheduledReportFrequency, error) {
@@ -12856,9 +12910,9 @@ func (o AnalyticsUDPScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsUDPScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsUDPScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -12871,16 +12925,18 @@ func (o AnalyticsUDPScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsUDPScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsUDPScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
 func (o AnalyticsUDPScheduledReport) ModuleName() (string, error) { return text(o.node, "module-name") }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsUDPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsUDPScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsUDPScheduledReport.TmPartition] with its state.
 func (o AnalyticsUDPScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -13195,8 +13251,10 @@ func (o AnalyticsVcmpScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsVcmpScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsVcmpScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
+}
 
 // Frequency returns frequency. frequency.
 func (o AnalyticsVcmpScheduledReport) Frequency() (AnalyticsVcmpScheduledReportFrequency, error) {
@@ -13208,9 +13266,9 @@ func (o AnalyticsVcmpScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsVcmpScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsVcmpScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -13223,9 +13281,9 @@ func (o AnalyticsVcmpScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsVcmpScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsVcmpScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -13233,8 +13291,10 @@ func (o AnalyticsVcmpScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsVcmpScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsVcmpScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsVcmpScheduledReport.TmPartition] with its state.
 func (o AnalyticsVcmpScheduledReport) TmPartitionLink() Link[AuthPartition] {
@@ -13462,9 +13522,9 @@ func (o AnalyticsVirtualScheduledReport) EmailAddresses() ([]string, error) {
 	return list(o.node, "email-addresses", asWord[string])
 }
 
-// FirstTime returns first-time. first-time.
-func (o AnalyticsVirtualScheduledReport) FirstTime() (string, error) {
-	return text(o.node, "first-time")
+// FirstTime returns first-time. first-time. Unit: seconds since 1970.
+func (o AnalyticsVirtualScheduledReport) FirstTime() (time.Time, error) {
+	return moment(o.node, "first-time")
 }
 
 // Frequency returns frequency. frequency.
@@ -13477,9 +13537,9 @@ func (o AnalyticsVirtualScheduledReport) IncludeTotal() (bool, error) {
 	return flag(o.node, "include-total")
 }
 
-// LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
-func (o AnalyticsVirtualScheduledReport) LastFailureTime() (string, error) {
-	return text(o.node, "last-failure-time")
+// LastFailureTime returns last-failure-time. last-failure-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsVirtualScheduledReport) LastFailureTime() (time.Time, error) {
+	return moment(o.node, "last-failure-time")
 }
 
 // LastRunErrorMessage returns last-run-error-message. last-run-error-message.
@@ -13492,9 +13552,9 @@ func (o AnalyticsVirtualScheduledReport) LastRunStatus() (string, error) {
 	return text(o.node, "last-run-status")
 }
 
-// LastSentTime returns last-sent-time. last-sent-time. Default: 0.
-func (o AnalyticsVirtualScheduledReport) LastSentTime() (string, error) {
-	return text(o.node, "last-sent-time")
+// LastSentTime returns last-sent-time. last-sent-time. Unit: seconds since 1970. Default: 0. The device sets it.
+func (o AnalyticsVirtualScheduledReport) LastSentTime() (time.Time, error) {
+	return moment(o.node, "last-sent-time")
 }
 
 // ModuleName returns module-name. module-name.
@@ -13502,8 +13562,10 @@ func (o AnalyticsVirtualScheduledReport) ModuleName() (string, error) {
 	return text(o.node, "module-name")
 }
 
-// NextTime returns next-time. next-time.
-func (o AnalyticsVirtualScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
+// NextTime returns next-time. next-time. Unit: seconds since 1970. The device sets it.
+func (o AnalyticsVirtualScheduledReport) NextTime() (time.Time, error) {
+	return moment(o.node, "next-time")
+}
 
 // TmPartitionLink returns the link of [AnalyticsVirtualScheduledReport.TmPartition] with its state.
 func (o AnalyticsVirtualScheduledReport) TmPartitionLink() Link[AuthPartition] {

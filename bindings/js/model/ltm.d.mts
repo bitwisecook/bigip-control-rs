@@ -869,14 +869,14 @@ export class ClassificationSignatureDefinition extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** last-attempt-automatic-mode. */
   get lastAttemptAutomaticMode(): string | null;
-  /** last-attempt-datetime. */
-  get lastAttemptDatetime(): string | null;
+  /** last-attempt-datetime. Unit: seconds since 1970. The device sets it. */
+  get lastAttemptDatetime(): Date | null;
   /** last-attempt-user. */
   get lastAttemptUser(): string | null;
   /** last-update-automatic-mode. */
   get lastUpdateAutomaticMode(): string | null;
-  /** last-update-datetime. */
-  get lastUpdateDatetime(): string | null;
+  /** last-update-datetime. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateDatetime(): Date | null;
   /** last-update-user. The device sets it. */
   get lastUpdateUser(): $auth.User | null;
   /** The full path that `lastUpdateUser` gives, also if the load did not read the object. */
@@ -943,8 +943,8 @@ export class ClassificationSignatureVersion extends $kinds.KindObject<
   get qmProtocolsFilename(): string | null;
   /** qm-protocols-version. */
   get qmProtocolsVersion(): string | null;
-  /** updated-time. */
-  get updatedTime(): string | null;
+  /** updated-time. Unit: seconds since 1970. The device sets it. */
+  get updatedTime(): Date | null;
 }
 
 /**
@@ -13242,8 +13242,8 @@ export class TacdbLicenseddb extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/tacdb/licenseddb";
   static readonly ACCESS: "read";
-  /** last-sync-datetime. */
-  get lastSyncDatetime(): string | null;
+  /** last-sync-datetime. Unit: seconds since 1970. The device sets it. */
+  get lastSyncDatetime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -13382,7 +13382,7 @@ export class TrafficMatchingCriteria extends $kinds.KindObject<
   get destinationPortListName(): string | null;
   /** protocol. Default: `any`. */
   get protocol(): string | null;
-  /** route-domain. */
+  /** route-domain. Default: `any`. */
   get routeDomain(): $net.RouteDomain | "any" | null;
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
   get routeDomainName(): string | null;
@@ -13630,10 +13630,10 @@ export class Virtual extends $kinds.KindObject<
   get securityLogProfiles(): $kinds.Links<$security.LogProfile>;
   /** traffic-classes. */
   get trafficClasses(): $kinds.Links<TrafficClass>;
-  /** creation-time. The device sets it. */
-  get creationTime(): string | null;
-  /** last-modified-time. The device sets it. */
-  get lastModifiedTime(): string | null;
+  /** creation-time. Unit: seconds since 1970. The device sets it. */
+  get creationTime(): Date | null;
+  /** last-modified-time. Unit: seconds since 1970. The device sets it. */
+  get lastModifiedTime(): Date | null;
   /** The links that have settings: each entry, by the name of its object. */
   get links(): { readonly profiles: $kinds.Parts<VirtualProfile> };
 }

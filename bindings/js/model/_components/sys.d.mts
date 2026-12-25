@@ -1801,12 +1801,12 @@ export type IcallHandlerPeriodicSpec<S extends $.Scope = $.Scope> = {
   readonly "arguments"?: $.Value<S, string>;
   /** description. */
   readonly "description"?: $.Value<S, string>;
-  /** first-occurrence. Default: `0`. */
-  readonly "first-occurrence"?: $.Value<S, string>;
+  /** first-occurrence. Unit: seconds since 1970. Default: `0`. */
+  readonly "first-occurrence"?: $.Value<S, number | string>;
   /** interval. Default: `1`. */
   readonly "interval"?: $.Value<S, number>;
-  /** last-occurrence. Default: `-1`. */
-  readonly "last-occurrence"?: $.Value<S, string>;
+  /** last-occurrence. Unit: seconds since 1970. Default: `-1`. */
+  readonly "last-occurrence"?: $.Value<S, number | string>;
   /** script. */
   readonly "script"?: $.Link<S, "sys/icall/script">;
   /** status. Default: `active`. */

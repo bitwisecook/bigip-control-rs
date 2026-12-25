@@ -632,6 +632,9 @@ class AaaHttpConnectorTransportLinks(ObjectLinks):
     @property
     def ssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
         """ssl-profile."""
+    @property
+    def target_vs(self) -> Link[_ltm.Virtual]:
+        """target-vs."""
 
 class AaaHttpConnectorTransport(Object):
     """apm/aaa/http-connector-transport.
@@ -655,7 +658,7 @@ class AaaHttpConnectorTransport(Object):
     def ssl_profile(self) -> _ltm.ProfileServerSsl | None:
         """ssl-profile."""
     @property
-    def target_vs(self) -> str | None:
+    def target_vs(self) -> _ltm.Virtual | None:
         """target-vs."""
     @property
     def timeout(self) -> int | None:
@@ -1080,8 +1083,8 @@ class AaaOauthProvider(Object):
     def introspect(self) -> str | None:
         """introspect. Default: ``undefined``."""
     @property
-    def last_discovery_time(self) -> str | None:
-        """last-discovery-time."""
+    def last_discovery_time(self) -> datetime | None:
+        """last-discovery-time. Unit: seconds since 1970. The device sets it."""
     @property
     def manual_jwt_config_name(self) -> OauthJwtConfig | None:
         """manual-jwt-config-name."""
@@ -2699,7 +2702,7 @@ class EphemeralAuthRadiusAuthClient(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def nas_ip(self) -> str | None:
+    def nas_ip(self) -> addresses.Address | None:
         """nas-ip. Default: ``any6``."""
     @property
     def vendor_name(self) -> EphemeralAuthRadiusAuthClientVendorName | None:
@@ -8136,8 +8139,8 @@ class PolicyPsyncStatus(Object):
     def access_profile(self) -> str | None:
         """access-profile."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -8154,8 +8157,8 @@ class PolicyPsyncStatus(Object):
     def target_device(self) -> str | None:
         """target-device."""
     @property
-    def update_time(self) -> str | None:
-        """update-time."""
+    def update_time(self) -> datetime | None:
+        """update-time. Unit: seconds since 1970. The device sets it."""
 
 class PolicyWindowsGroupPolicyFile(Object):
     """apm/policy/windows-group-policy-file.
@@ -9696,8 +9699,8 @@ class ResourceAddressSpace(Object):
     def ipv6(self) -> tuple[addresses.Network | str, ...] | None:
         """ipv6."""
     @property
-    def last_discovery_time(self) -> str | None:
-        """last-discovery-time."""
+    def last_discovery_time(self) -> datetime | None:
+        """last-discovery-time. Unit: seconds since 1970. The device sets it."""
     @property
     def max_response_size(self) -> int | None:
         """max-response-size. Default: ``131072``."""
@@ -9726,6 +9729,9 @@ class ResourceAppTunnelLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
@@ -9748,7 +9754,7 @@ class ResourceAppTunnel(Object):
     def application_launch_warning(self) -> bool | None:
         """application-launch-warning. Default: ``true``."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
@@ -11279,7 +11285,7 @@ class ResourceWebsshResource(Object):
     def host(self) -> str | None:
         """host."""
     @property
-    def ip(self) -> str | None:
+    def ip(self) -> addresses.Address | None:
         """ip. Default: ``any6``."""
     @property
     def location_specific(self) -> bool | None:
@@ -12927,6 +12933,9 @@ class UrlFilterLinks(ObjectLinks):
     """The state of each link of a ``apm/url-filter``."""
 
     @property
+    def allowed_categories(self) -> tuple[Link[_ltm.ClassificationCategory], ...]:
+        """allowed-categories."""
+    @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
@@ -12946,7 +12955,7 @@ class UrlFilter(Object):
     def links(self) -> UrlFilterLinks:
         """Each link of the object with its state."""
     @property
-    def allowed_categories(self) -> tuple[str, ...] | None:
+    def allowed_categories(self) -> Links[_ltm.ClassificationCategory]:
         """allowed-categories."""
     @property
     def app_service(self) -> _sys.ApplicationService | None:

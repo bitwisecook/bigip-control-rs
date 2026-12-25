@@ -28,13 +28,13 @@
         current_version_create_datetime {current-version-create-datetime text 1 {} {} 0 {}}
         download_available {download-available text 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        install_datetime {install-datetime text 1 {} {} 0 {}}
+        install_datetime {install-datetime time 0 {} {} 0 {}}
         install_user {install-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_name {tm-name text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         progress_status {progress-status text 1 {} {} 0 {}}
-        progress_status_datetime {progress-status-datetime text 1 {} {} 0 {}}
+        progress_status_datetime {progress-status-datetime time 0 {} {} 0 {}}
         readme {readme text 1 {} {} 0 {}}
     }}
     AntiFraudProfile {read {
@@ -107,13 +107,13 @@
         current_version_create_datetime {current-version-create-datetime text 1 {} {} 0 {}}
         download_available {download-available text 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        install_datetime {install-datetime text 1 {} {} 0 {}}
+        install_datetime {install-datetime time 0 {} {} 0 {}}
         install_user {install-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_name {tm-name text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         progress_status {progress-status text 1 {} {} 0 {}}
-        progress_status_datetime {progress-status-datetime text 1 {} {} 0 {}}
+        progress_status_datetime {progress-status-datetime time 0 {} {} 0 {}}
         readme {readme text 1 {} {} 0 {}}
         update_automatically {update-automatically switch 1 {} {enabled disabled} 1 {}}
     }}
@@ -393,7 +393,7 @@
         mode {mode integer 1 {} {} 0 {}}
         original_create_comment {original-create-comment text 1 {} {} 0 {}}
         original_create_device {original-create-device text 1 {} {} 0 {}}
-        original_create_time {original-create-time text 1 {} {} 0 {}}
+        original_create_time {original-create-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
@@ -546,10 +546,10 @@
         protocol_dns {protocol-dns parts 1 security/dos/profile/protocol-dns {} 0 {}}
         protocol_sip {protocol-sip parts 1 security/dos/profile/protocol-sip {} 0 {}}
         creation_time {creation-time text 1 {} {} 0 {}}
-        creation_user {creation-user text 1 {} {} 0 {}}
+        creation_user {creation-user link 0 auth/user {} 0 {}}
         custom_signatures {custom-signatures parts 1 security/dos/profile/custom-signatures {} 0 {}}
         last_modified_time {last-modified-time text 1 {} {} 0 {}}
-        modify_user {modify-user text 1 {} {} 0 {}}
+        modify_user {modify-user link 0 auth/user {} 0 {}}
     }}
     DosProfileApplication {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1140,7 +1140,7 @@
         direction {direction words 1 {} {any to-client to-server} 1 {}}
         documentation {documentation text 1 {} {} 0 {}}
         id {id integer 1 {} {} 0 {}}
-        last_updated {last-updated text 1 {} {} 0 {}}
+        last_updated {last-updated time 1 {} {} 0 {}}
         log {log switch 1 {} {yes no} 1 {}}
         performance_impact {performance-impact words 1 {} {high low medium} 1 {}}
         protocol {protocol words 1 {} {any tcp udp} 0 {}}
