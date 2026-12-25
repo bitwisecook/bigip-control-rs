@@ -1,17 +1,6 @@
 property	form	reason
-apm/policy/access-policy#oneshot-macro	closed	The kind is reviewed, and a new property there would permit a write. The lab knows the words, but no device kept a write of them yet.
-apm/profile/access#cpc-inspection-enabled	closed	The kind is reviewed, and a new property there would permit a write. The lab knows the words, but no device kept a write of them yet.
-apm/profile/access#cpc-log-level	open	The kind is reviewed, and a new property there would permit a write. The lab knows the words, but no device kept a write of them yet.
-apm/profile/access#enforce-policy	closed	The kind is reviewed, and a new property there would permit a write. The lab knows the words, but no device kept a write of them yet.
-apm/profile/access#samesite-cookie	closed	The kind is reviewed, and a new property there would permit a write. The lab knows the words, but no device kept a write of them yet.
-apm/profile/access#samesite-cookie-attr-value	open	The kind is reviewed, and a new property there would permit a write. The lab knows the words, but no device kept a write of them yet.
-apm/profile/access#webtop-redirect-on-root-uri	closed	The kind is reviewed, and a new property there would permit a write. The lab knows the words, but no device kept a write of them yet.
 cli/script#total-signing-status	open	The kind is reviewed, so its words come from the reviewed pack.
 cli/script#verification-status	open	The kind is reviewed, so its words come from the reviewed pack.
 ltm/data-group/external#ca-file	link	The kind is reviewed, and a new property there would permit a write. The lab has no accepted write of it yet.
-ltm/pool/members#delay-timeout	integer	The kind is reviewed, and a new property there would permit a write. The lab has no accepted write of it yet.
-ltm/profile/server-ssl#crl	link	The kind is reviewed, and a new property there would permit a write. The lab has no accepted write of it yet.
-ltm/virtual#auto-discovery	closed	The kind is reviewed, and a new property there would permit a write. The lab wrote it, but its default is not known, so no change of it can be reverted.
-ltm/virtual#ephemeral-auth-access-config	link	The kind is reviewed, and a new property there would permit a write. The lab wrote it, but its default is not known, so no change of it can be reverted.
 net/ipsec/ike-peer#version	closed	`lists.toml` has the two words, without the mark that they are all.
 sys/file/ssl-cert#key-type	open	The kind is reviewed, so its words come from the reviewed pack.

@@ -1506,6 +1506,14 @@ asm/policies/plain-text-profiles#defense-attributes/maximum-line-length	integer
 asm/policies/plain-text-profiles#defense-attributes/maximum-line-length	open	any
 asm/policies/plain-text-profiles#defense-attributes/maximum-total-length	integer	
 asm/policies/plain-text-profiles#defense-attributes/maximum-total-length	open	any
+asm/policy#created-datetime	device	
+asm/policy#created-datetime	time	
+asm/policy#creator-name	device	
+asm/policy#creator-name	mention	auth/user
+asm/policy#modifier-name	device	
+asm/policy#modifier-name	mention	auth/user
+asm/policy#version-datetime	device	
+asm/policy#version-datetime	time	
 asm/policy-templates#policy-type	open	security
 asm/policy-templates#template-defaults/application-language	open	auto-detect utf-8
 asm/policy-templates#template-defaults/enforcement-mode	open	blocking transparent

@@ -138,6 +138,31 @@ def test_the_tool_writes_a_pack(
     assert facts["rest", "ltm/thing#inner/depth"] == {"name": "depth"}
 
 
+def test_a_new_field_of_a_reviewed_kind_permits_no_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    number = {"count": 1, "types": ["int"], "words": []}
+    fields = dict.fromkeys(("size", "newSize", "pool"), number)
+    lab = {"ltm/thing": {"rest-list": {"properties": fields}}}
+    (tmp_path / "lab.json").write_text(json.dumps({"kinds": lab}))
+    (tmp_path / "bigip.catalogue").write_text(
+        "model\tkind\tltm/thing\treviewed=true\n"
+        "model\tfield\tltm/thing#size\tform=integer\treviewed=true\n"
+        "model\tfield\tltm/thing#default-pool\tform=link\treviewed=true\n"
+        "rest\tfield\tltm/thing#default-pool\tname=pool\n"
+    )
+    monkeypatch.setattr(tool, "OUTPUT", tmp_path / "types")
+    arguments = ["--lab", "lab.json", "--catalogue", "bigip.catalogue"]
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["x", *arguments])
+    tool.main()
+    pack = tomllib.loads((tmp_path / "types" / "ltm.toml").read_text())
+    facts = {r["id"]: r["facts"] for r in pack["record"] if r["part"] == "model"}
+    assert facts["ltm/thing#new-size"]["unproven-write"] == "true"
+    assert "unproven-write" not in facts.get("ltm/thing#size", {})
+    assert "ltm/thing#pool" not in facts, "the model calls it default-pool"
+
+
 def test_an_example_object_gives_types_and_defaults() -> None:
     example = {
         "size": 5,
