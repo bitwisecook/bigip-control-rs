@@ -46,7 +46,7 @@ pub enum RenderError {
         "{0} has the text &lt; or &gt;, and the reply of FAST does not keep it apart from < or >"
     )]
     Ambiguous(&'static str),
-    /// FAST puts a text into the template as it is.
+    /// A parameter gives only its own part of the document.
     #[error(
         "the text of the parameter {0} changes the document that the template makes in other places"
     )]

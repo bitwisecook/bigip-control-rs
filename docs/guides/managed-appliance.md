@@ -226,7 +226,7 @@ FAST makes an AS3 application from a template and its parameters. The library us
 
 - a parameter that takes an address from an IPAM provider. Give an address.
 - a template that puts a secret in a place that is not for a secret
-- a parameter whose text changes the document in other places, because FAST puts the text into the template as it is. For a text with characters such as `"`, `\`, `,` or `: `, the library lets FAST render a second time with a plain text there, and compares the two results
+- a parameter whose text changes the document in more than its own place. For a text with characters such as `"`, `\`, `,` or `: `, the library lets FAST render a second time with a plain text there, and compares the two results
 - a template that makes a password of its own when you give none
 - a parameter or a template with the text `&lt;` or `&gt;`, because the reply of FAST does not keep it apart from `<` or `>`
 - a change of an application that FAST did not make
