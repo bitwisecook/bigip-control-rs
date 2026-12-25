@@ -451,7 +451,7 @@ static inline bigip_got bigip_model_next_link(bigip_object object, const char *f
     const bigip_links *links =
         bigip_view_lend_links(object.view, bigip_object_ref(object), field, through, kind, *cursor ? NULL : error);
     if (*cursor && error) *error = NULL;
-    if (!links) return *cursor ? BIGIP_GOT_EMPTY : bigip_model_list_failed(cursor);
+    if (!links) return *cursor ? (bigip_got) BIGIP_GOT_EMPTY : bigip_model_list_failed(cursor);
     if (*cursor >= bigip_links_count(links)) return BIGIP_GOT_EMPTY;
     return bigip_model_target(object.view, links, (*cursor)++, target, error);
 }
@@ -568,7 +568,7 @@ static inline bigip_got bigip_object_next_user(bigip_object object, size_t *curs
                                                const char **field, bigip_error **error) {
     const bigip_links *users = bigip_view_lend_users(object.view, bigip_object_ref(object), *cursor ? NULL : error);
     if (*cursor && error) *error = NULL;
-    if (!users) return *cursor ? BIGIP_GOT_EMPTY : bigip_model_list_failed(cursor);
+    if (!users) return *cursor ? (bigip_got) BIGIP_GOT_EMPTY : bigip_model_list_failed(cursor);
     if (*cursor >= bigip_links_count(users)) return BIGIP_GOT_EMPTY;
     if (field) *field = bigip_links_field_at(users, *cursor);
     return bigip_model_target(object.view, users, (*cursor)++, user, error);

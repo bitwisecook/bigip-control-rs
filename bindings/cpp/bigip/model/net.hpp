@@ -30,6 +30,7 @@ class FirewallPolicy;
 class FirewallPortMisusePolicy;
 class IpIntelligencePolicy;
 class NatPolicy;
+class PacketFilterPolicy;
 } // namespace bigip::model::security
 namespace bigip::model::sys {
 class ApplicationService;
@@ -309,7 +310,10 @@ class BwcPriorityGroup : public ::bigip::model::Typed<BwcPriorityGroup> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** priority-classes. */
-    ::std::optional<::std::string> priority_classes() const { return text_("priority-classes"); }
+    ::bigip::model::Parts<::bigip::model::net::BwcPriorityGroupPriorityClass> priority_classes() const {
+        return parts_<::bigip::model::net::BwcPriorityGroupPriorityClass>("priority-classes",
+                                                                          "net/bwc/priority-group/priority-classes");
+    }
 };
 
 /**
@@ -616,6 +620,17 @@ class DagGlobals : public ::bigip::model::Typed<DagGlobals> {
     }
 };
 
+/** The words of `qname-minimisation` of `net/dns-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsResolverQnameMinimisation {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsResolverQnameMinimisation) noexcept {
+    return {{"no", "yes"}};
+}
+
 /**
  * net/dns-resolver.
  *
@@ -675,8 +690,110 @@ class DnsResolver : public ::bigip::model::Typed<DnsResolver> {
     /** prefetch. Default: `no`. */
     ::std::optional<::std::string> prefetch() const { return text_("prefetch"); }
     /** qname-minimisation. Default: `no`. */
-    ::std::optional<::std::string> qname_minimisation() const { return text_("qname-minimisation"); }
+    ::std::optional<::bigip::model::Word<DnsResolverQnameMinimisation>> qname_minimisation() const {
+        return word_<DnsResolverQnameMinimisation>("qname-minimisation");
+    }
 };
+
+/** The words of `answer-default-zones` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsValidatingResolverAnswerDefaultZones {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverAnswerDefaultZones) noexcept {
+    return {{"no", "yes"}};
+}
+
+/** The words of `prefetch` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsValidatingResolverPrefetch {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverPrefetch) noexcept {
+    return {{"no", "yes"}};
+}
+
+/** The words of `prefetch-key` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsValidatingResolverPrefetchKey {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverPrefetchKey) noexcept {
+    return {{"no", "yes"}};
+}
+
+/** The words of `qname-minimisation` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsValidatingResolverQnameMinimisation {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverQnameMinimisation) noexcept {
+    return {{"no", "yes"}};
+}
+
+/** The words of `randomize-query-name-case` of `net/dns-validating-resolver`. A field gives them as a
+ * bigip::model::Word. */
+enum class DnsValidatingResolverRandomizeQueryNameCase {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverRandomizeQueryNameCase) noexcept {
+    return {{"no", "yes"}};
+}
+
+/** The words of `use-ipv4` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsValidatingResolverUseIpv4 {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverUseIpv4) noexcept {
+    return {{"no", "yes"}};
+}
+
+/** The words of `use-ipv6` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsValidatingResolverUseIpv6 {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverUseIpv6) noexcept {
+    return {{"no", "yes"}};
+}
+
+/** The words of `use-tcp` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsValidatingResolverUseTcp {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverUseTcp) noexcept {
+    return {{"no", "yes"}};
+}
+
+/** The words of `use-udp` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
+enum class DnsValidatingResolverUseUdp {
+    no,          /**< `no` */
+    yes,         /**< `yes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsValidatingResolverUseUdp) noexcept {
+    return {{"no", "yes"}};
+}
 
 /**
  * net/dns-validating-resolver.
@@ -693,7 +810,9 @@ class DnsValidatingResolver : public ::bigip::model::Typed<DnsValidatingResolver
     DnsValidatingResolver(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DnsValidatingResolver>(::std::move(view), observation) {}
     /** answer-default-zones. Default: `no`. */
-    ::std::optional<::std::string> answer_default_zones() const { return text_("answer-default-zones"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverAnswerDefaultZones>> answer_default_zones() const {
+        return word_<DnsValidatingResolverAnswerDefaultZones>("answer-default-zones");
+    }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
@@ -713,27 +832,46 @@ class DnsValidatingResolver : public ::bigip::model::Typed<DnsValidatingResolver
     /** outbound-msg-retry. Default: `5`. */
     ::std::optional<::std::int64_t> outbound_msg_retry() const { return integer_("outbound-msg-retry"); }
     /** prefetch. Default: `no`. */
-    ::std::optional<::std::string> prefetch() const { return text_("prefetch"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverPrefetch>> prefetch() const {
+        return word_<DnsValidatingResolverPrefetch>("prefetch");
+    }
     /** prefetch-key. Default: `yes`. */
-    ::std::optional<::std::string> prefetch_key() const { return text_("prefetch-key"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverPrefetchKey>> prefetch_key() const {
+        return word_<DnsValidatingResolverPrefetchKey>("prefetch-key");
+    }
     /** qname-minimisation. Default: `no`. */
-    ::std::optional<::std::string> qname_minimisation() const { return text_("qname-minimisation"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverQnameMinimisation>> qname_minimisation() const {
+        return word_<DnsValidatingResolverQnameMinimisation>("qname-minimisation");
+    }
     /** randomize-query-name-case. Default: `yes`. */
-    ::std::optional<::std::string> randomize_query_name_case() const { return text_("randomize-query-name-case"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverRandomizeQueryNameCase>>
+    randomize_query_name_case() const {
+        return word_<DnsValidatingResolverRandomizeQueryNameCase>("randomize-query-name-case");
+    }
     /** route-domain. */
-    ::std::optional<::std::string> route_domain() const { return text_("route-domain"); }
+    ::bigip::model::Link<::bigip::model::net::RouteDomain> route_domain() const {
+        return link_<::bigip::model::net::RouteDomain>("route-domain");
+    }
     /** trust-anchors. */
     ::std::optional<::std::vector<::std::string>> trust_anchors() const {
         return list_<::std::string>("trust-anchors");
     }
     /** use-ipv4. Default: `yes`. */
-    ::std::optional<::std::string> use_ipv4() const { return text_("use-ipv4"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverUseIpv4>> use_ipv4() const {
+        return word_<DnsValidatingResolverUseIpv4>("use-ipv4");
+    }
     /** use-ipv6. Default: `yes`. */
-    ::std::optional<::std::string> use_ipv6() const { return text_("use-ipv6"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverUseIpv6>> use_ipv6() const {
+        return word_<DnsValidatingResolverUseIpv6>("use-ipv6");
+    }
     /** use-tcp. Default: `yes`. */
-    ::std::optional<::std::string> use_tcp() const { return text_("use-tcp"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverUseTcp>> use_tcp() const {
+        return word_<DnsValidatingResolverUseTcp>("use-tcp");
+    }
     /** use-udp. Default: `yes`. */
-    ::std::optional<::std::string> use_udp() const { return text_("use-udp"); }
+    ::std::optional<::bigip::model::Word<DnsValidatingResolverUseUdp>> use_udp() const {
+        return word_<DnsValidatingResolverUseUdp>("use-udp");
+    }
 };
 
 /**
@@ -781,7 +919,9 @@ class FdbTunnel : public ::bigip::model::Typed<FdbTunnel> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** records. */
-    ::std::optional<::std::string> records() const { return text_("records"); }
+    ::bigip::model::Parts<::bigip::model::net::FdbTunnelRecord> records() const {
+        return parts_<::bigip::model::net::FdbTunnelRecord>("records", "net/fdb/tunnel/records");
+    }
 };
 
 /**
@@ -1344,6 +1484,12 @@ constexpr ::std::array<::std::string_view, 6> catalogue_words(IpsecIkePeerPhase1
 enum class IpsecIkePeerPhase1EncryptAlgorithm {
     n3des,       /**< `3des` */
     aes,         /**< `aes` */
+    aes_gcm128,  /**< `aes-gcm128` */
+    aes_gcm192,  /**< `aes-gcm192` */
+    aes_gcm256,  /**< `aes-gcm256` */
+    aes128,      /**< `aes128` */
+    aes192,      /**< `aes192` */
+    aes256,      /**< `aes256` */
     blowfish,    /**< `blowfish` */
     camellia,    /**< `camellia` */
     cast128,     /**< `cast128` */
@@ -1351,12 +1497,16 @@ enum class IpsecIkePeerPhase1EncryptAlgorithm {
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 6> catalogue_words(IpsecIkePeerPhase1EncryptAlgorithm) noexcept {
-    return {{"3des", "aes", "blowfish", "camellia", "cast128", "des"}};
+constexpr ::std::array<::std::string_view, 12> catalogue_words(IpsecIkePeerPhase1EncryptAlgorithm) noexcept {
+    return {{"3des", "aes", "aes-gcm128", "aes-gcm192", "aes-gcm256", "aes128", "aes192", "aes256", "blowfish",
+             "camellia", "cast128", "des"}};
 }
 
 /** The words of `phase1-hash-algorithm` of `net/ipsec/ike-peer`. A field gives them as a bigip::model::Word. */
 enum class IpsecIkePeerPhase1HashAlgorithm {
+    aes_gcm128,  /**< `aes-gcm128` */
+    aes_gcm192,  /**< `aes-gcm192` */
+    aes_gcm256,  /**< `aes-gcm256` */
     md5,         /**< `md5` */
     sha1,        /**< `sha1` */
     sha256,      /**< `sha256` */
@@ -1365,8 +1515,8 @@ enum class IpsecIkePeerPhase1HashAlgorithm {
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 5> catalogue_words(IpsecIkePeerPhase1HashAlgorithm) noexcept {
-    return {{"md5", "sha1", "sha256", "sha384", "sha512"}};
+constexpr ::std::array<::std::string_view, 8> catalogue_words(IpsecIkePeerPhase1HashAlgorithm) noexcept {
+    return {{"aes-gcm128", "aes-gcm192", "aes-gcm256", "md5", "sha1", "sha256", "sha384", "sha512"}};
 }
 
 /** The words of `phase1-perfect-forward-secrecy` of `net/ipsec/ike-peer`. A field gives them as a bigip::model::Word.
@@ -1412,6 +1562,17 @@ enum class IpsecIkePeerVersion {
 };
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 2> catalogue_words(IpsecIkePeerVersion) noexcept { return {{"v1", "v2"}}; }
+
+/** The words of `is-access-ipsec` of `net/ipsec/ike-peer`. A field gives them as a bigip::model::Word. */
+enum class IpsecIkePeerIsAccessIpsec {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(IpsecIkePeerIsAccessIpsec) noexcept {
+    return {{"false", "true"}};
+}
 
 /**
  * net/ipsec/ike-peer.
@@ -1536,20 +1697,24 @@ class IpsecIkePeer : public ::bigip::model::Typed<IpsecIkePeer> {
     ::std::optional<::std::string> debug_payloads() const { return text_("debug-payloads"); }
     /** ip-macro. */
     ::std::optional<::std::string> ip_macro() const { return text_("ip-macro"); }
-    /** ip4-dhcp. */
+    /** ip4-dhcp. Default: `any6`. */
     ::std::optional<::bigip::Address> ip4_dhcp() const { return address_("ip4-dhcp"); }
-    /** ip4-dns. */
+    /** ip4-dns. Default: `any6`. */
     ::std::optional<::bigip::Address> ip4_dns() const { return address_("ip4-dns"); }
-    /** ip6-dhcp. */
+    /** ip6-dhcp. Default: `any6`. */
     ::std::optional<::bigip::Address> ip6_dhcp() const { return address_("ip6-dhcp"); }
-    /** ip6-dns. */
+    /** ip6-dns. Default: `any6`. */
     ::std::optional<::bigip::Address> ip6_dns() const { return address_("ip6-dns"); }
     /** is-access-ipsec. Default: `false`. */
-    ::std::optional<::std::string> is_access_ipsec() const { return text_("is-access-ipsec"); }
+    ::std::optional<::bigip::model::Word<IpsecIkePeerIsAccessIpsec>> is_access_ipsec() const {
+        return word_<IpsecIkePeerIsAccessIpsec>("is-access-ipsec");
+    }
     /** local-port. Default: `0`. */
     ::std::optional<::std::int64_t> local_port() const { return integer_("local-port"); }
     /** ocsp-cert-validator. */
-    ::std::optional<::std::string> ocsp_cert_validator() const { return text_("ocsp-cert-validator"); }
+    ::bigip::model::Link<::bigip::model::Object> ocsp_cert_validator() const {
+        return link_<::bigip::model::Object>("ocsp-cert-validator");
+    }
     /** ocsp-ha-reauth. Unit: minutes. Default: `0`. */
     ::std::optional<::std::int64_t> ocsp_ha_reauth() const { return integer_("ocsp-ha-reauth"); }
     /** ocsp-jitter-percent. Unit: percent. Default: `10`. */
@@ -1558,7 +1723,7 @@ class IpsecIkePeer : public ::bigip::model::Typed<IpsecIkePeer> {
     ::std::optional<::std::int64_t> ocsp_lifetime() const { return integer_("ocsp-lifetime"); }
     /** ocsp-reauth-fail-open. Default: `false`. */
     ::std::optional<bool> ocsp_reauth_fail_open() const { return flag_("ocsp-reauth-fail-open"); }
-    /** peer-dynamic-ip. */
+    /** peer-dynamic-ip. Default: `any6`. */
     ::std::optional<::bigip::Address> peer_dynamic_ip() const { return address_("peer-dynamic-ip"); }
     /** phase1-encrypt-algorithms. */
     ::std::optional<::std::vector<::std::string>> phase1_encrypt_algorithms() const {
@@ -1689,6 +1854,28 @@ constexpr ::std::array<::std::string_view, 3> catalogue_words(IpsecIpsecPolicyMo
     return {{"transport", "tunnel", "interface"}};
 }
 
+/** The words of `protocol` of `net/ipsec/ipsec-policy`. A field gives them as a bigip::model::Word. */
+enum class IpsecIpsecPolicyProtocol {
+    ah,          /**< `ah` */
+    esp,         /**< `esp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(IpsecIpsecPolicyProtocol) noexcept {
+    return {{"ah", "esp"}};
+}
+
+/** The words of `is-access-ipsec` of `net/ipsec/ipsec-policy`. A field gives them as a bigip::model::Word. */
+enum class IpsecIpsecPolicyIsAccessIpsec {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(IpsecIpsecPolicyIsAccessIpsec) noexcept {
+    return {{"false", "true"}};
+}
+
 /**
  * net/ipsec/ipsec-policy.
  *
@@ -1742,7 +1929,9 @@ class IpsecIpsecPolicy : public ::bigip::model::Typed<IpsecIpsecPolicy> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** protocol. Default: `esp`. */
-    ::std::optional<::std::string> protocol() const { return text_("protocol"); }
+    ::std::optional<::bigip::model::Word<IpsecIpsecPolicyProtocol>> protocol() const {
+        return word_<IpsecIpsecPolicyProtocol>("protocol");
+    }
     /** tunnel-local-address. */
     ::std::optional<::bigip::Address> tunnel_local_address() const { return address_("tunnel-local-address"); }
     /** tunnel-remote-address. */
@@ -1760,7 +1949,9 @@ class IpsecIpsecPolicy : public ::bigip::model::Typed<IpsecIpsecPolicy> {
         return list_<::std::string>("ike-phase2-perfect-forward-secrecies");
     }
     /** is-access-ipsec. Default: `false`. */
-    ::std::optional<::std::string> is_access_ipsec() const { return text_("is-access-ipsec"); }
+    ::std::optional<::bigip::model::Word<IpsecIpsecPolicyIsAccessIpsec>> is_access_ipsec() const {
+        return word_<IpsecIpsecPolicyIsAccessIpsec>("is-access-ipsec");
+    }
 };
 
 /**
@@ -1854,6 +2045,17 @@ class IpsecManualSecurityAssociation : public ::bigip::model::Typed<IpsecManualS
     ::std::optional<::std::int64_t> spi() const { return integer_("spi"); }
 };
 
+/** The words of `action` of `net/ipsec/traffic-selector`. A field gives them as a bigip::model::Word. */
+enum class IpsecTrafficSelectorAction {
+    discard,     /**< `discard` */
+    protect,     /**< `protect` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(IpsecTrafficSelectorAction) noexcept {
+    return {{"discard", "protect"}};
+}
+
 /** The words of `direction` of `net/ipsec/traffic-selector`. A field gives them as a bigip::model::Word. */
 enum class IpsecTrafficSelectorDirection {
     both,        /**< `both` */
@@ -1864,6 +2066,17 @@ enum class IpsecTrafficSelectorDirection {
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 3> catalogue_words(IpsecTrafficSelectorDirection) noexcept {
     return {{"both", "in", "out"}};
+}
+
+/** The words of `is-access-ipsec` of `net/ipsec/traffic-selector`. A field gives them as a bigip::model::Word. */
+enum class IpsecTrafficSelectorIsAccessIpsec {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(IpsecTrafficSelectorIsAccessIpsec) noexcept {
+    return {{"false", "true"}};
 }
 
 /**
@@ -1881,7 +2094,9 @@ class IpsecTrafficSelector : public ::bigip::model::Typed<IpsecTrafficSelector> 
     IpsecTrafficSelector(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<IpsecTrafficSelector>(::std::move(view), observation) {}
     /** action. Default: `protect`. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<IpsecTrafficSelectorAction>> action() const {
+        return word_<IpsecTrafficSelectorAction>("action");
+    }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
@@ -1913,7 +2128,9 @@ class IpsecTrafficSelector : public ::bigip::model::Typed<IpsecTrafficSelector> 
     /** source-port. */
     ::std::optional<::std::int64_t> source_port() const { return integer_("source-port"); }
     /** is-access-ipsec. Default: `false`. */
-    ::std::optional<::std::string> is_access_ipsec() const { return text_("is-access-ipsec"); }
+    ::std::optional<::bigip::model::Word<IpsecTrafficSelectorIsAccessIpsec>> is_access_ipsec() const {
+        return word_<IpsecTrafficSelectorIsAccessIpsec>("is-access-ipsec");
+    }
 };
 
 /**
@@ -2658,8 +2875,8 @@ class RouteDomain : public ::bigip::model::Typed<RouteDomain> {
         return list_<::std::string>("routing-protocol");
     }
     /** security-packet-filter-policy. */
-    ::std::optional<::std::string> security_packet_filter_policy() const {
-        return text_("security-packet-filter-policy");
+    ::bigip::model::Link<::bigip::model::security::PacketFilterPolicy> security_packet_filter_policy() const {
+        return link_<::bigip::model::security::PacketFilterPolicy>("security-packet-filter-policy");
     }
 };
 
@@ -2886,7 +3103,9 @@ class RouterAdvertisement : public ::bigip::model::Typed<RouterAdvertisement> {
     /** vlan. */
     ::bigip::model::Link<::bigip::model::net::Vlan> vlan() const { return link_<::bigip::model::net::Vlan>("vlan"); }
     /** prefixes. */
-    ::std::optional<::std::string> prefixes() const { return text_("prefixes"); }
+    ::bigip::model::Parts<::bigip::model::net::RouterAdvertisementPrefix> prefixes() const {
+        return parts_<::bigip::model::net::RouterAdvertisementPrefix>("prefixes", "net/router-advertisement/prefixes");
+    }
 };
 
 /**
@@ -3006,7 +3225,9 @@ class RoutingAsPath : public ::bigip::model::Typed<RoutingAsPath> {
         return parts_<::bigip::model::net::RoutingAsPathEntry>("entries", "net/routing/as-path/entries");
     }
     /** route-domain. */
-    ::std::optional<::std::string> route_domain() const { return text_("route-domain"); }
+    ::bigip::model::Link<::bigip::model::net::RouteDomain> route_domain() const {
+        return link_<::bigip::model::net::RouteDomain>("route-domain");
+    }
 };
 
 /**
@@ -3178,12 +3399,14 @@ class RoutingBgp : public ::bigip::model::Typed<RoutingBgp> {
         return parts_<::bigip::model::net::RoutingBgpPeerGroup>("peer-group", "net/routing/bgp/peer-group");
     }
     /** profile. */
-    ::std::optional<::std::string> profile() const { return text_("profile"); }
+    ::bigip::model::Link<::bigip::model::net::RoutingProfileBgp> profile() const {
+        return link_<::bigip::model::net::RoutingProfileBgp>("profile");
+    }
     /** route-domain. */
     ::bigip::model::Link<::bigip::model::net::RouteDomain> route_domain() const {
         return link_<::bigip::model::net::RouteDomain>("route-domain");
     }
-    /** router-id. */
+    /** router-id. Default: `any6`. */
     ::std::optional<::bigip::Address> router_id() const { return address_("router-id"); }
     /** scan-time. Default: `60`. */
     ::std::optional<::std::int64_t> scan_time() const { return integer_("scan-time"); }
@@ -3297,6 +3520,18 @@ class RoutingBgpNetwork : public ::bigip::model::Typed<RoutingBgpNetwork> {
     }
 };
 
+/** The words of `fall-over` of `net/routing/bgp/peer-group`. A field gives them as a bigip::model::Word. */
+enum class RoutingBgpPeerGroupFallOver {
+    bfd,          /**< `bfd` */
+    bfd_multihop, /**< `bfd-multihop` */
+    none,         /**< `none` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(RoutingBgpPeerGroupFallOver) noexcept {
+    return {{"bfd", "bfd-multihop", "none"}};
+}
+
 /**
  * net/routing/bgp/peer-group.
  *
@@ -3330,7 +3565,9 @@ class RoutingBgpPeerGroup : public ::bigip::model::Typed<RoutingBgpPeerGroup> {
     /** enforce-multihop. */
     ::std::optional<bool> enforce_multihop() const { return flag_("enforce-multihop"); }
     /** fall-over. */
-    ::std::optional<::std::string> fall_over() const { return text_("fall-over"); }
+    ::std::optional<::bigip::model::Word<RoutingBgpPeerGroupFallOver>> fall_over() const {
+        return word_<RoutingBgpPeerGroupFallOver>("fall-over");
+    }
     /** hold-time. */
     ::std::optional<::std::int64_t> hold_time() const { return integer_("hold-time"); }
     /** keep-alive. */
@@ -3350,6 +3587,17 @@ class RoutingBgpPeerGroup : public ::bigip::model::Typed<RoutingBgpPeerGroup> {
     /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
 };
+
+/** The words of `type` of `net/routing/community-list`. A field gives them as a bigip::model::Word. */
+enum class RoutingCommunityListType {
+    expanded,    /**< `expanded` */
+    standard,    /**< `standard` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RoutingCommunityListType) noexcept {
+    return {{"expanded", "standard"}};
+}
 
 /**
  * net/routing/community-list.
@@ -3380,7 +3628,9 @@ class RoutingCommunityList : public ::bigip::model::Typed<RoutingCommunityList> 
         return link_<::bigip::model::net::RouteDomain>("route-domain");
     }
     /** type. Default: `standard`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<RoutingCommunityListType>> type() const {
+        return word_<RoutingCommunityListType>("type");
+    }
 };
 
 /**
@@ -3497,6 +3747,17 @@ class RoutingDebug : public ::bigip::model::Typed<RoutingDebug> {
     }
 };
 
+/** The words of `type` of `net/routing/extcommunity-list`. A field gives them as a bigip::model::Word. */
+enum class RoutingExtcommunityListType {
+    expanded,    /**< `expanded` */
+    standard,    /**< `standard` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RoutingExtcommunityListType) noexcept {
+    return {{"expanded", "standard"}};
+}
+
 /**
  * net/routing/extcommunity-list.
  *
@@ -3527,7 +3788,9 @@ class RoutingExtcommunityList : public ::bigip::model::Typed<RoutingExtcommunity
         return link_<::bigip::model::net::RouteDomain>("route-domain");
     }
     /** type. Default: `standard`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<RoutingExtcommunityListType>> type() const {
+        return word_<RoutingExtcommunityListType>("type");
+    }
 };
 
 /**
@@ -4003,6 +4266,17 @@ class SfcStats : public ::bigip::model::Typed<SfcStats> {
         : ::bigip::model::Typed<SfcStats>(::std::move(view), observation) {}
 };
 
+/** The words of `chain-type` of `net/sfc/chain`. A field gives them as a bigip::model::Word. */
+enum class SfcChainChainType {
+    asymmetric,  /**< `asymmetric` */
+    symmetric,   /**< `symmetric` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SfcChainChainType) noexcept {
+    return {{"asymmetric", "symmetric"}};
+}
+
 /**
  * net/sfc/chain.
  *
@@ -4022,7 +4296,9 @@ class SfcChain : public ::bigip::model::Typed<SfcChain> {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** chain-type. Default: `symmetric`. */
-    ::std::optional<::std::string> chain_type() const { return text_("chain-type"); }
+    ::std::optional<::bigip::model::Word<SfcChainChainType>> chain_type() const {
+        return word_<SfcChainChainType>("chain-type");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** enabled. Default: `true`. */
@@ -4086,6 +4362,17 @@ class SfcChainHop : public ::bigip::model::Typed<SfcChainHop> {
     }
 };
 
+/** The words of `hopkey` of `net/sfc/hop`. A field gives them as a bigip::model::Word. */
+enum class SfcHopHopkey {
+    interface,     /**< `interface` */
+    service_index, /**< `service-index` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SfcHopHopkey) noexcept {
+    return {{"interface", "service-index"}};
+}
+
 /**
  * net/sfc/hop.
  *
@@ -4107,7 +4394,7 @@ class SfcHop : public ::bigip::model::Typed<SfcHop> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** hopkey. Default: `service-index`. */
-    ::std::optional<::std::string> hopkey() const { return text_("hopkey"); }
+    ::std::optional<::bigip::model::Word<SfcHopHopkey>> hopkey() const { return word_<SfcHopHopkey>("hopkey"); }
     /** nexthop-endpoint-ip. Default: `any6`. */
     ::std::optional<::std::string> nexthop_endpoint_ip() const { return text_("nexthop-endpoint-ip"); }
     /** nexthop-service. */
@@ -4142,7 +4429,7 @@ class SfcSf : public ::bigip::model::Typed<SfcSf> {
     ::std::optional<::std::string> egress_interface() const { return text_("egress-interface"); }
     /** ingress-interface. */
     ::std::optional<::std::string> ingress_interface() const { return text_("ingress-interface"); }
-    /** ip-address. */
+    /** ip-address. Default: `any6`. */
     ::std::optional<::bigip::Address> ip_address() const { return address_("ip-address"); }
     /** nsh-aware. Default: `disabled`. */
     ::std::optional<bool> nsh_aware() const { return flag_("nsh-aware"); }
@@ -4533,13 +4820,14 @@ class TunnelsGeneve : public ::bigip::model::Typed<TunnelsGeneve> {
 
 /** The words of `encapsulation` of `net/tunnels/gre`. A field gives them as a bigip::model::Word. */
 enum class TunnelsGreEncapsulation {
-    standard,    /**< `standard` */
-    nvgre,       /**< `nvgre` */
-    unrecognised /**< A word that this version does not know. */
+    nvgre,                         /**< `nvgre` */
+    standard,                      /**< `standard` */
+    transparent_ethernet_bridging, /**< `transparent-ethernet-bridging` */
+    unrecognised                   /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 2> catalogue_words(TunnelsGreEncapsulation) noexcept {
-    return {{"standard", "nvgre"}};
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TunnelsGreEncapsulation) noexcept {
+    return {{"nvgre", "standard", "transparent-ethernet-bridging"}};
 }
 
 /** The words of `flooding-type` of `net/tunnels/gre`. A field gives them as a bigip::model::Word. */
@@ -4761,6 +5049,28 @@ class TunnelsMap : public ::bigip::model::Typed<TunnelsMap> {
     ::std::optional<::std::int64_t> port_offset() const { return integer_("port-offset"); }
 };
 
+/** The words of `ipcp` of `net/tunnels/ppp`. A field gives them as a bigip::model::Word. */
+enum class TunnelsPppIpcp {
+    disabled,    /**< `disabled` */
+    enabled,     /**< `enabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TunnelsPppIpcp) noexcept {
+    return {{"disabled", "enabled"}};
+}
+
+/** The words of `ipv6cp` of `net/tunnels/ppp`. A field gives them as a bigip::model::Word. */
+enum class TunnelsPppIpv6cp {
+    disabled,    /**< `disabled` */
+    enabled,     /**< `enabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TunnelsPppIpv6cp) noexcept {
+    return {{"disabled", "enabled"}};
+}
+
 /**
  * net/tunnels/ppp.
  *
@@ -4786,9 +5096,9 @@ class TunnelsPpp : public ::bigip::model::Typed<TunnelsPpp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ipcp. Default: `enabled`. */
-    ::std::optional<::std::string> ipcp() const { return text_("ipcp"); }
+    ::std::optional<::bigip::model::Word<TunnelsPppIpcp>> ipcp() const { return word_<TunnelsPppIpcp>("ipcp"); }
     /** ipv6cp. Default: `enabled`. */
-    ::std::optional<::std::string> ipv6cp() const { return text_("ipv6cp"); }
+    ::std::optional<::bigip::model::Word<TunnelsPppIpv6cp>> ipv6cp() const { return word_<TunnelsPppIpv6cp>("ipv6cp"); }
     /** lcp-echo-failure. Default: `4`. */
     ::std::optional<::std::int64_t> lcp_echo_failure() const { return integer_("lcp-echo-failure"); }
     /** lcp-echo-interval. Default: `30`. */
@@ -5365,8 +5675,8 @@ class Vlan : public ::bigip::model::Typed<Vlan> {
     }
     /** cmp-hash. Default: `default`. */
     ::std::optional<::bigip::model::Word<VlanCmpHash>> cmp_hash() const { return word_<VlanCmpHash>("cmp-hash"); }
-    /** customer-tag. */
-    ::std::optional<::std::string> customer_tag() const { return text_("customer-tag"); }
+    /** customer-tag. Default: `none`. */
+    ::std::optional<::bigip::model::NumberOrWord> customer_tag() const { return number_("customer-tag"); }
     /** dag-round-robin. Default: `disabled`. */
     ::std::optional<bool> dag_round_robin() const { return flag_("dag-round-robin"); }
     /** dag-tunnel. Default: `outer`. */
@@ -5404,7 +5714,9 @@ class Vlan : public ::bigip::model::Typed<Vlan> {
     /** tag. Default: `0`. */
     ::std::optional<::bigip::model::NumberOrWord> tag() const { return number_("tag"); }
     /** interfaces. */
-    ::std::optional<::std::string> interfaces() const { return text_("interfaces"); }
+    ::bigip::model::Parts<::bigip::model::net::VlanInterface> interfaces() const {
+        return parts_<::bigip::model::net::VlanInterface>("interfaces", "net/vlan/interfaces");
+    }
     /** dag-adjustment. Default: `xor-5mid-xor-5low`. */
     ::std::optional<::bigip::model::Word<VlanDagAdjustment>> dag_adjustment() const {
         return word_<VlanDagAdjustment>("dag-adjustment");
@@ -5458,6 +5770,17 @@ constexpr ::std::array<::std::string_view, 4> catalogue_words(VlanGroupMode) noe
     return {{"opaque", "translucent", "transparent", "virtual-wire"}};
 }
 
+/** The words of `vwire-propagate-linkstatus` of `net/vlan-group`. A field gives them as a bigip::model::Word. */
+enum class VlanGroupVwirePropagateLinkstatus {
+    disabled,    /**< `disabled` */
+    enabled,     /**< `enabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(VlanGroupVwirePropagateLinkstatus) noexcept {
+    return {{"disabled", "enabled"}};
+}
+
 /**
  * net/vlan-group.
  *
@@ -5507,7 +5830,9 @@ class VlanGroup : public ::bigip::model::Typed<VlanGroup> {
         return list_<::std::string>("proxy-excludes");
     }
     /** vwire-propagate-linkstatus. Default: `disabled`. */
-    ::std::optional<::std::string> vwire_propagate_linkstatus() const { return text_("vwire-propagate-linkstatus"); }
+    ::std::optional<::bigip::model::Word<VlanGroupVwirePropagateLinkstatus>> vwire_propagate_linkstatus() const {
+        return word_<VlanGroupVwirePropagateLinkstatus>("vwire-propagate-linkstatus");
+    }
 };
 
 /** The words of `tag-mode` of `net/vlan/interfaces`. A field gives them as a bigip::model::Word. */
@@ -5573,7 +5898,9 @@ class Wccp : public ::bigip::model::Typed<Wccp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** services. */
-    ::std::optional<::std::string> services() const { return text_("services"); }
+    ::bigip::model::Parts<::bigip::model::net::WccpService> services() const {
+        return parts_<::bigip::model::net::WccpService>("services", "net/wccp/services");
+    }
 };
 
 /** The words of `hash-fields` of `net/wccp/services`. A field gives them as a bigip::model::Word. */

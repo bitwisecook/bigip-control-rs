@@ -45,6 +45,115 @@ bigip_security_anti_fraud_profile_trigger_irule_from(const char *text) {
         text, bigip_security_anti_fraud_profile_trigger_irule_words, 2);
 }
 
+/** The words of `include-query-string` of `security/anti-fraud/profile/urls`. */
+typedef enum bigip_security_anti_fraud_profile_url_include_query_string {
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INCLUDE_QUERY_STRING_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INCLUDE_QUERY_STRING_ENABLED,  /**< `enabled` */
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INCLUDE_QUERY_STRING_DISABLED, /**< `disabled` */
+} bigip_security_anti_fraud_profile_url_include_query_string;
+
+static const char *const bigip_security_anti_fraud_profile_url_include_query_string_words[] = {
+    "enabled", "disabled"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INCLUDE_QUERY_STRING_UNRECOGNISED. */
+static inline const char *bigip_security_anti_fraud_profile_url_include_query_string_text(
+    bigip_security_anti_fraud_profile_url_include_query_string value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_anti_fraud_profile_url_include_query_string_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INCLUDE_QUERY_STRING_UNRECOGNISED.
+ */
+static inline bigip_security_anti_fraud_profile_url_include_query_string
+bigip_security_anti_fraud_profile_url_include_query_string_from(const char *text) {
+    return (bigip_security_anti_fraud_profile_url_include_query_string)bigip_model_word(
+        text, bigip_security_anti_fraud_profile_url_include_query_string_words, 2);
+}
+
+/** The words of `inject-javascript` of `security/anti-fraud/profile/urls`. */
+typedef enum bigip_security_anti_fraud_profile_url_inject_javascript {
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INJECT_JAVASCRIPT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INJECT_JAVASCRIPT_ENABLED,  /**< `enabled` */
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INJECT_JAVASCRIPT_DISABLED, /**< `disabled` */
+} bigip_security_anti_fraud_profile_url_inject_javascript;
+
+static const char *const bigip_security_anti_fraud_profile_url_inject_javascript_words[] = {
+    "enabled", "disabled"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INJECT_JAVASCRIPT_UNRECOGNISED. */
+static inline const char *bigip_security_anti_fraud_profile_url_inject_javascript_text(
+    bigip_security_anti_fraud_profile_url_inject_javascript value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_anti_fraud_profile_url_inject_javascript_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_INJECT_JAVASCRIPT_UNRECOGNISED. */
+static inline bigip_security_anti_fraud_profile_url_inject_javascript
+bigip_security_anti_fraud_profile_url_inject_javascript_from(const char *text) {
+    return (bigip_security_anti_fraud_profile_url_inject_javascript)bigip_model_word(
+        text, bigip_security_anti_fraud_profile_url_inject_javascript_words, 2);
+}
+
+/** The words of `mobilesafe-encryption` of `security/anti-fraud/profile/urls`. */
+typedef enum bigip_security_anti_fraud_profile_url_mobilesafe_encryption {
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_MOBILESAFE_ENCRYPTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_MOBILESAFE_ENCRYPTION_ENABLED,  /**< `enabled` */
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_MOBILESAFE_ENCRYPTION_DISABLED, /**< `disabled` */
+} bigip_security_anti_fraud_profile_url_mobilesafe_encryption;
+
+static const char *const bigip_security_anti_fraud_profile_url_mobilesafe_encryption_words[] = {
+    "enabled", "disabled"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_MOBILESAFE_ENCRYPTION_UNRECOGNISED. */
+static inline const char *bigip_security_anti_fraud_profile_url_mobilesafe_encryption_text(
+    bigip_security_anti_fraud_profile_url_mobilesafe_encryption value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_anti_fraud_profile_url_mobilesafe_encryption_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_MOBILESAFE_ENCRYPTION_UNRECOGNISED. */
+static inline bigip_security_anti_fraud_profile_url_mobilesafe_encryption
+bigip_security_anti_fraud_profile_url_mobilesafe_encryption_from(const char *text) {
+    return (bigip_security_anti_fraud_profile_url_mobilesafe_encryption)bigip_model_word(
+        text, bigip_security_anti_fraud_profile_url_mobilesafe_encryption_words, 2);
+}
+
+/** The words of `type` of `security/anti-fraud/profile/urls`. */
+typedef enum bigip_security_anti_fraud_profile_url_type {
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_TYPE_EXPLICIT, /**< `explicit` */
+    BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_TYPE_WILDCARD, /**< `wildcard` */
+} bigip_security_anti_fraud_profile_url_type;
+
+static const char *const bigip_security_anti_fraud_profile_url_type_words[] = {"explicit",
+                                                                               "wildcard"};
+
+/** The word of a value, or NULL for BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_security_anti_fraud_profile_url_type_text(bigip_security_anti_fraud_profile_url_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_anti_fraud_profile_url_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_TYPE_UNRECOGNISED. */
+static inline bigip_security_anti_fraud_profile_url_type
+bigip_security_anti_fraud_profile_url_type_from(const char *text) {
+    return (bigip_security_anti_fraud_profile_url_type)bigip_model_word(
+        text, bigip_security_anti_fraud_profile_url_type_words, 2);
+}
+
 /** The words of `bgp-flowspec-advertisement-action` of `security/blacklist-publisher/profile`. */
 typedef enum bigip_security_blacklist_publisher_profile_bgp_flowspec_advertisement_action {
     BIGIP_SECURITY_BLACKLIST_PUBLISHER_PROFILE_BGP_FLOWSPEC_ADVERTISEMENT_ACTION_UNRECOGNISED =
@@ -81,6 +190,39 @@ bigip_security_blacklist_publisher_profile_bgp_flowspec_advertisement_action_fro
         bigip_model_word(
             text,
             bigip_security_blacklist_publisher_profile_bgp_flowspec_advertisement_action_words, 3);
+}
+
+/** The words of `browser-mitigation-action` of `security/bot-defense/profile`. */
+typedef enum bigip_security_bot_defense_profile_browser_mitigation_action {
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_BROWSER_MITIGATION_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_BROWSER_MITIGATION_ACTION_BLOCK,         /**< `block` */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_BROWSER_MITIGATION_ACTION_HONEYPOT_PAGE, /**< `honeypot-page`
+                                                                                 */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_BROWSER_MITIGATION_ACTION_REDIRECT_TO_POOL, /**<
+                                                                                      `redirect-to-pool`
+                                                                                    */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_BROWSER_MITIGATION_ACTION_TCP_RESET, /**< `tcp-reset` */
+} bigip_security_bot_defense_profile_browser_mitigation_action;
+
+static const char *const bigip_security_bot_defense_profile_browser_mitigation_action_words[] = {
+    "block", "honeypot-page", "redirect-to-pool", "tcp-reset"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_BOT_DEFENSE_PROFILE_BROWSER_MITIGATION_ACTION_UNRECOGNISED. */
+static inline const char *bigip_security_bot_defense_profile_browser_mitigation_action_text(
+    bigip_security_bot_defense_profile_browser_mitigation_action value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_security_bot_defense_profile_browser_mitigation_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_SECURITY_BOT_DEFENSE_PROFILE_BROWSER_MITIGATION_ACTION_UNRECOGNISED. */
+static inline bigip_security_bot_defense_profile_browser_mitigation_action
+bigip_security_bot_defense_profile_browser_mitigation_action_from(const char *text) {
+    return (bigip_security_bot_defense_profile_browser_mitigation_action)bigip_model_word(
+        text, bigip_security_bot_defense_profile_browser_mitigation_action_words, 4);
 }
 
 /** The words of `cross-domain-requests` of `security/bot-defense/profile`. */
@@ -308,6 +450,47 @@ static inline bigip_security_bot_defense_profile_micro_service_action
 bigip_security_bot_defense_profile_micro_service_action_from(const char *text) {
     return (bigip_security_bot_defense_profile_micro_service_action)bigip_model_word(
         text, bigip_security_bot_defense_profile_micro_service_action_words, 7);
+}
+
+/** The words of `browser-mitigation-action` of `security/bot-defense/profile/micro-services`. */
+typedef enum bigip_security_bot_defense_profile_micro_service_browser_mitigation_action {
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_BROWSER_MITIGATION_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_BROWSER_MITIGATION_ACTION_BLOCK, /**< `block`
+                                                                                       */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_BROWSER_MITIGATION_ACTION_HONEYPOT_PAGE, /**<
+                                                                                                 `honeypot-page`
+                                                                                               */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_BROWSER_MITIGATION_ACTION_NONE, /**< `none` */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_BROWSER_MITIGATION_ACTION_REDIRECT_TO_POOL, /**< `redirect-to-pool` */
+    BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_BROWSER_MITIGATION_ACTION_TCP_RESET, /**<
+                                                                                             `tcp-reset`
+                                                                                           */
+} bigip_security_bot_defense_profile_micro_service_browser_mitigation_action;
+
+static const char *const
+    bigip_security_bot_defense_profile_micro_service_browser_mitigation_action_words[] = {
+        "block", "honeypot-page", "none", "redirect-to-pool", "tcp-reset"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_BROWSER_MITIGATION_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_security_bot_defense_profile_micro_service_browser_mitigation_action_text(
+    bigip_security_bot_defense_profile_micro_service_browser_mitigation_action value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_security_bot_defense_profile_micro_service_browser_mitigation_action_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_BROWSER_MITIGATION_ACTION_UNRECOGNISED. */
+static inline bigip_security_bot_defense_profile_micro_service_browser_mitigation_action
+bigip_security_bot_defense_profile_micro_service_browser_mitigation_action_from(const char *text) {
+    return (bigip_security_bot_defense_profile_micro_service_browser_mitigation_action)
+        bigip_model_word(
+            text, bigip_security_bot_defense_profile_micro_service_browser_mitigation_action_words,
+            5);
 }
 
 /** The words of `enforcement-mode` of `security/bot-defense/profile/micro-services`. */
@@ -593,17 +776,19 @@ bigip_security_dos_behavioral_signature_status_from(const char *text) {
 typedef enum bigip_security_dos_bot_signature_risk {
     BIGIP_SECURITY_DOS_BOT_SIGNATURE_RISK_UNRECOGNISED =
         0,                                        /**< A word that this version does not know. */
+    BIGIP_SECURITY_DOS_BOT_SIGNATURE_RISK_MEDIUM, /**< `medium` */
     BIGIP_SECURITY_DOS_BOT_SIGNATURE_RISK_HIGH,   /**< `high` */
     BIGIP_SECURITY_DOS_BOT_SIGNATURE_RISK_LOW,    /**< `low` */
-    BIGIP_SECURITY_DOS_BOT_SIGNATURE_RISK_MEDIUM, /**< `medium` */
+    BIGIP_SECURITY_DOS_BOT_SIGNATURE_RISK_NA,     /**< `na` */
 } bigip_security_dos_bot_signature_risk;
 
-static const char *const bigip_security_dos_bot_signature_risk_words[] = {"high", "low", "medium"};
+static const char *const bigip_security_dos_bot_signature_risk_words[] = {"medium", "high", "low",
+                                                                          "na"};
 
 /** The word of a value, or NULL for BIGIP_SECURITY_DOS_BOT_SIGNATURE_RISK_UNRECOGNISED. */
 static inline const char *
 bigip_security_dos_bot_signature_risk_text(bigip_security_dos_bot_signature_risk value) {
-    return (int)value > 0 && (int)value <= 3
+    return (int)value > 0 && (int)value <= 4
                ? bigip_security_dos_bot_signature_risk_words[(int)value - 1]
                : NULL;
 }
@@ -612,7 +797,7 @@ bigip_security_dos_bot_signature_risk_text(bigip_security_dos_bot_signature_risk
 static inline bigip_security_dos_bot_signature_risk
 bigip_security_dos_bot_signature_risk_from(const char *text) {
     return (bigip_security_dos_bot_signature_risk)bigip_model_word(
-        text, bigip_security_dos_bot_signature_risk_words, 3);
+        text, bigip_security_dos_bot_signature_risk_words, 4);
 }
 
 /** The words of `type` of `security/dos/bot-signature-category`. */
@@ -667,6 +852,35 @@ static inline bigip_security_dos_device_config_threshold_sensitivity
 bigip_security_dos_device_config_threshold_sensitivity_from(const char *text) {
     return (bigip_security_dos_device_config_threshold_sensitivity)bigip_model_word(
         text, bigip_security_dos_device_config_threshold_sensitivity_words, 3);
+}
+
+/** The words of `syn-cookie-dsr-flow-reset-by` of `security/dos/device-config`. */
+typedef enum bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by {
+    BIGIP_SECURITY_DOS_DEVICE_CONFIG_SYN_COOKIE_DSR_FLOW_RESET_BY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_DOS_DEVICE_CONFIG_SYN_COOKIE_DSR_FLOW_RESET_BY_BIGIP,  /**< `bigip` */
+    BIGIP_SECURITY_DOS_DEVICE_CONFIG_SYN_COOKIE_DSR_FLOW_RESET_BY_CLIENT, /**< `client` */
+    BIGIP_SECURITY_DOS_DEVICE_CONFIG_SYN_COOKIE_DSR_FLOW_RESET_BY_NONE,   /**< `none` */
+} bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by;
+
+static const char *const bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by_words[] = {
+    "bigip", "client", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_DOS_DEVICE_CONFIG_SYN_COOKIE_DSR_FLOW_RESET_BY_UNRECOGNISED. */
+static inline const char *bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by_text(
+    bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_SECURITY_DOS_DEVICE_CONFIG_SYN_COOKIE_DSR_FLOW_RESET_BY_UNRECOGNISED. */
+static inline bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by
+bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by_from(const char *text) {
+    return (bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by)bigip_model_word(
+        text, bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by_words, 3);
 }
 
 /** The words of `approval-state` of `security/dos/dos-signature`. */
@@ -863,6 +1077,34 @@ bigip_security_dos_dos_signature_type_from(const char *text) {
         text, bigip_security_dos_dos_signature_type_words, 2);
 }
 
+/** The words of `threshold-sensitivity` of `security/dos/profile`. */
+typedef enum bigip_security_dos_profile_threshold_sensitivity {
+    BIGIP_SECURITY_DOS_PROFILE_THRESHOLD_SENSITIVITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_DOS_PROFILE_THRESHOLD_SENSITIVITY_MEDIUM, /**< `medium` */
+    BIGIP_SECURITY_DOS_PROFILE_THRESHOLD_SENSITIVITY_HIGH,   /**< `high` */
+    BIGIP_SECURITY_DOS_PROFILE_THRESHOLD_SENSITIVITY_LOW,    /**< `low` */
+} bigip_security_dos_profile_threshold_sensitivity;
+
+static const char *const bigip_security_dos_profile_threshold_sensitivity_words[] = {"medium",
+                                                                                     "high", "low"};
+
+/** The word of a value, or NULL for BIGIP_SECURITY_DOS_PROFILE_THRESHOLD_SENSITIVITY_UNRECOGNISED.
+ */
+static inline const char *bigip_security_dos_profile_threshold_sensitivity_text(
+    bigip_security_dos_profile_threshold_sensitivity value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_security_dos_profile_threshold_sensitivity_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_DOS_PROFILE_THRESHOLD_SENSITIVITY_UNRECOGNISED. */
+static inline bigip_security_dos_profile_threshold_sensitivity
+bigip_security_dos_profile_threshold_sensitivity_from(const char *text) {
+    return (bigip_security_dos_profile_threshold_sensitivity)bigip_model_word(
+        text, bigip_security_dos_profile_threshold_sensitivity_words, 3);
+}
+
 /** The words of `state` of `security/dos/profile/custom-signatures`. */
 typedef enum bigip_security_dos_profile_custom_signature_state {
     BIGIP_SECURITY_DOS_PROFILE_CUSTOM_SIGNATURE_STATE_UNRECOGNISED =
@@ -1012,6 +1254,35 @@ typedef struct bigip_security_firewall_policy_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_security_firewall_policy_edit;
 
+/** The words of `action` of `security/firewall/policy/rules`. */
+typedef enum bigip_security_firewall_policy_rule_action {
+    BIGIP_SECURITY_FIREWALL_POLICY_RULE_ACTION_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_SECURITY_FIREWALL_POLICY_RULE_ACTION_NONE, /**< `none` */
+    BIGIP_SECURITY_FIREWALL_POLICY_RULE_ACTION_ACCEPT,            /**< `accept` */
+    BIGIP_SECURITY_FIREWALL_POLICY_RULE_ACTION_ACCEPT_DECISIVELY, /**< `accept-decisively` */
+    BIGIP_SECURITY_FIREWALL_POLICY_RULE_ACTION_DROP,              /**< `drop` */
+    BIGIP_SECURITY_FIREWALL_POLICY_RULE_ACTION_REJECT,            /**< `reject` */
+} bigip_security_firewall_policy_rule_action;
+
+static const char *const bigip_security_firewall_policy_rule_action_words[] = {
+    "none", "accept", "accept-decisively", "drop", "reject"};
+
+/** The word of a value, or NULL for BIGIP_SECURITY_FIREWALL_POLICY_RULE_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_security_firewall_policy_rule_action_text(bigip_security_firewall_policy_rule_action value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_security_firewall_policy_rule_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_FIREWALL_POLICY_RULE_ACTION_UNRECOGNISED. */
+static inline bigip_security_firewall_policy_rule_action
+bigip_security_firewall_policy_rule_action_from(const char *text) {
+    return (bigip_security_firewall_policy_rule_action)bigip_model_word(
+        text, bigip_security_firewall_policy_rule_action_words, 5);
+}
+
 /** The words of `status` of `security/firewall/policy/rules`. */
 typedef enum bigip_security_firewall_policy_rule_status {
     BIGIP_SECURITY_FIREWALL_POLICY_RULE_STATUS_UNRECOGNISED =
@@ -1043,6 +1314,66 @@ bigip_security_firewall_policy_rule_status_from(const char *text) {
 typedef struct bigip_security_firewall_policy_rule_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_security_firewall_policy_rule_edit;
+
+/** The words of `action` of `security/firewall/rule-list/rules`. */
+typedef enum bigip_security_firewall_rule_list_rule_action {
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_ACTION_NONE,              /**< `none` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_ACTION_ACCEPT,            /**< `accept` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_ACTION_ACCEPT_DECISIVELY, /**< `accept-decisively` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_ACTION_DROP,              /**< `drop` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_ACTION_REJECT,            /**< `reject` */
+} bigip_security_firewall_rule_list_rule_action;
+
+static const char *const bigip_security_firewall_rule_list_rule_action_words[] = {
+    "none", "accept", "accept-decisively", "drop", "reject"};
+
+/** The word of a value, or NULL for BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_ACTION_UNRECOGNISED. */
+static inline const char *bigip_security_firewall_rule_list_rule_action_text(
+    bigip_security_firewall_rule_list_rule_action value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_security_firewall_rule_list_rule_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_ACTION_UNRECOGNISED. */
+static inline bigip_security_firewall_rule_list_rule_action
+bigip_security_firewall_rule_list_rule_action_from(const char *text) {
+    return (bigip_security_firewall_rule_list_rule_action)bigip_model_word(
+        text, bigip_security_firewall_rule_list_rule_action_words, 5);
+}
+
+/** The words of `ip-protocol` of `security/firewall/rule-list/rules`. */
+typedef enum bigip_security_firewall_rule_list_rule_ip_protocol {
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_ANY,  /**< `any` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_IGMP, /**< `igmp` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_OSPF, /**< `ospf` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_PIM,  /**< `pim` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_TCP,  /**< `tcp` */
+    BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_UDP,  /**< `udp` */
+} bigip_security_firewall_rule_list_rule_ip_protocol;
+
+static const char *const bigip_security_firewall_rule_list_rule_ip_protocol_words[] = {
+    "any", "igmp", "ospf", "pim", "tcp", "udp"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_UNRECOGNISED. */
+static inline const char *bigip_security_firewall_rule_list_rule_ip_protocol_text(
+    bigip_security_firewall_rule_list_rule_ip_protocol value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_security_firewall_rule_list_rule_ip_protocol_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_FIREWALL_RULE_LIST_RULE_IP_PROTOCOL_UNRECOGNISED. */
+static inline bigip_security_firewall_rule_list_rule_ip_protocol
+bigip_security_firewall_rule_list_rule_ip_protocol_from(const char *text) {
+    return (bigip_security_firewall_rule_list_rule_ip_protocol)bigip_model_word(
+        text, bigip_security_firewall_rule_list_rule_ip_protocol_words, 6);
+}
 
 /** The words of `status` of `security/firewall/rule-list/rules`. */
 typedef enum bigip_security_firewall_rule_list_rule_status {
@@ -1192,18 +1523,20 @@ bigip_security_ip_intelligence_policy_default_action_from(const char *text) {
 typedef enum bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only {
     BIGIP_SECURITY_IP_INTELLIGENCE_POLICY_DEFAULT_LOG_BLACKLIST_HIT_ONLY_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_SECURITY_IP_INTELLIGENCE_POLICY_DEFAULT_LOG_BLACKLIST_HIT_ONLY_NO,  /**< `no` */
-    BIGIP_SECURITY_IP_INTELLIGENCE_POLICY_DEFAULT_LOG_BLACKLIST_HIT_ONLY_YES, /**< `yes` */
+    BIGIP_SECURITY_IP_INTELLIGENCE_POLICY_DEFAULT_LOG_BLACKLIST_HIT_ONLY_NO,      /**< `no` */
+    BIGIP_SECURITY_IP_INTELLIGENCE_POLICY_DEFAULT_LOG_BLACKLIST_HIT_ONLY_YES,     /**< `yes` */
+    BIGIP_SECURITY_IP_INTELLIGENCE_POLICY_DEFAULT_LOG_BLACKLIST_HIT_ONLY_LIMITED, /**< `limited` */
 } bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only;
 
 static const char *const
-    bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only_words[] = {"no", "yes"};
+    bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only_words[] = {"no", "yes",
+                                                                                    "limited"};
 
 /** The word of a value, or NULL for
  * BIGIP_SECURITY_IP_INTELLIGENCE_POLICY_DEFAULT_LOG_BLACKLIST_HIT_ONLY_UNRECOGNISED. */
 static inline const char *bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only_text(
     bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only value) {
-    return (int)value > 0 && (int)value <= 2
+    return (int)value > 0 && (int)value <= 3
                ? bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only_words
                      [(int)value - 1]
                : NULL;
@@ -1214,7 +1547,7 @@ static inline const char *bigip_security_ip_intelligence_policy_default_log_blac
 static inline bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only
 bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only_from(const char *text) {
     return (bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only)bigip_model_word(
-        text, bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only_words, 2);
+        text, bigip_security_ip_intelligence_policy_default_log_blacklist_hit_only_words, 3);
 }
 
 /** The words of `facility` of `security/log/profile/application`. */
@@ -1339,20 +1672,23 @@ bigip_security_log_profile_application_protocol_from(const char *text) {
 typedef enum bigip_security_log_profile_application_remote_storage {
     BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_NONE,     /**< `none` */
-    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_REMOTE,   /**< `remote` */
-    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_SPLUNK,   /**< `splunk` */
-    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_ARCSIGHT, /**< `arcsight` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_NONE,            /**< `none` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_REMOTE,          /**< `remote` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_SPLUNK,          /**< `splunk` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_ARCSIGHT,        /**< `arcsight` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_BIGIQ,           /**< `bigiq` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_GRPC,            /**< `grpc` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_SPLUNK_EXTENDED, /**< `splunk-extended` */
 } bigip_security_log_profile_application_remote_storage;
 
 static const char *const bigip_security_log_profile_application_remote_storage_words[] = {
-    "none", "remote", "splunk", "arcsight"};
+    "none", "remote", "splunk", "arcsight", "bigiq", "grpc", "splunk-extended"};
 
 /** The word of a value, or NULL for
  * BIGIP_SECURITY_LOG_PROFILE_APPLICATION_REMOTE_STORAGE_UNRECOGNISED. */
 static inline const char *bigip_security_log_profile_application_remote_storage_text(
     bigip_security_log_profile_application_remote_storage value) {
-    return (int)value > 0 && (int)value <= 4
+    return (int)value > 0 && (int)value <= 7
                ? bigip_security_log_profile_application_remote_storage_words[(int)value - 1]
                : NULL;
 }
@@ -1361,7 +1697,7 @@ static inline const char *bigip_security_log_profile_application_remote_storage_
 static inline bigip_security_log_profile_application_remote_storage
 bigip_security_log_profile_application_remote_storage_from(const char *text) {
     return (bigip_security_log_profile_application_remote_storage)bigip_model_word(
-        text, bigip_security_log_profile_application_remote_storage_words, 4);
+        text, bigip_security_log_profile_application_remote_storage_words, 7);
 }
 
 /** The words of `response-logging` of `security/log/profile/application`. */
@@ -1390,6 +1726,89 @@ static inline bigip_security_log_profile_application_response_logging
 bigip_security_log_profile_application_response_logging_from(const char *text) {
     return (bigip_security_log_profile_application_response_logging)bigip_model_word(
         text, bigip_security_log_profile_application_response_logging_words, 3);
+}
+
+/** The words of `filter-gui-config-level` of `security/log/profile/application`. */
+typedef enum bigip_security_log_profile_application_filter_gui_config_level {
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_FILTER_GUI_CONFIG_LEVEL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_FILTER_GUI_CONFIG_LEVEL_ADVANCED, /**< `advanced` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_FILTER_GUI_CONFIG_LEVEL_BASIC,    /**< `basic` */
+} bigip_security_log_profile_application_filter_gui_config_level;
+
+static const char *const bigip_security_log_profile_application_filter_gui_config_level_words[] = {
+    "advanced", "basic"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_LOG_PROFILE_APPLICATION_FILTER_GUI_CONFIG_LEVEL_UNRECOGNISED. */
+static inline const char *bigip_security_log_profile_application_filter_gui_config_level_text(
+    bigip_security_log_profile_application_filter_gui_config_level value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_log_profile_application_filter_gui_config_level_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_SECURITY_LOG_PROFILE_APPLICATION_FILTER_GUI_CONFIG_LEVEL_UNRECOGNISED. */
+static inline bigip_security_log_profile_application_filter_gui_config_level
+bigip_security_log_profile_application_filter_gui_config_level_from(const char *text) {
+    return (bigip_security_log_profile_application_filter_gui_config_level)bigip_model_word(
+        text, bigip_security_log_profile_application_filter_gui_config_level_words, 2);
+}
+
+/** The words of `gui-config-level` of `security/log/profile/application`. */
+typedef enum bigip_security_log_profile_application_gui_config_level {
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_GUI_CONFIG_LEVEL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_GUI_CONFIG_LEVEL_ADVANCED, /**< `advanced` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_GUI_CONFIG_LEVEL_BASIC,    /**< `basic` */
+} bigip_security_log_profile_application_gui_config_level;
+
+static const char *const bigip_security_log_profile_application_gui_config_level_words[] = {
+    "advanced", "basic"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_LOG_PROFILE_APPLICATION_GUI_CONFIG_LEVEL_UNRECOGNISED. */
+static inline const char *bigip_security_log_profile_application_gui_config_level_text(
+    bigip_security_log_profile_application_gui_config_level value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_log_profile_application_gui_config_level_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_LOG_PROFILE_APPLICATION_GUI_CONFIG_LEVEL_UNRECOGNISED. */
+static inline bigip_security_log_profile_application_gui_config_level
+bigip_security_log_profile_application_gui_config_level_from(const char *text) {
+    return (bigip_security_log_profile_application_gui_config_level)bigip_model_word(
+        text, bigip_security_log_profile_application_gui_config_level_words, 2);
+}
+
+/** The words of `logger-type` of `security/log/profile/application`. */
+typedef enum bigip_security_log_profile_application_logger_type {
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_LOGGER_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_LOGGER_TYPE_LOCAL,  /**< `local` */
+    BIGIP_SECURITY_LOG_PROFILE_APPLICATION_LOGGER_TYPE_REMOTE, /**< `remote` */
+} bigip_security_log_profile_application_logger_type;
+
+static const char *const bigip_security_log_profile_application_logger_type_words[] = {"local",
+                                                                                       "remote"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_LOG_PROFILE_APPLICATION_LOGGER_TYPE_UNRECOGNISED. */
+static inline const char *bigip_security_log_profile_application_logger_type_text(
+    bigip_security_log_profile_application_logger_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_log_profile_application_logger_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_LOG_PROFILE_APPLICATION_LOGGER_TYPE_UNRECOGNISED. */
+static inline bigip_security_log_profile_application_logger_type
+bigip_security_log_profile_application_logger_type_from(const char *text) {
+    return (bigip_security_log_profile_application_logger_type)bigip_model_word(
+        text, bigip_security_log_profile_application_logger_type_words, 2);
 }
 
 /** The words of `type` of `security/nat/destination-translation`. */
@@ -1534,12 +1953,12 @@ bigip_security_packet_filter_policy_rule_action_from(const char *text) {
 typedef enum bigip_security_protocol_inspection_profile_auto_add_new_inspections {
     BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_ADD_NEW_INSPECTIONS_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_ADD_NEW_INSPECTIONS_TRUE,  /**< `true` */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_ADD_NEW_INSPECTIONS_FALSE, /**< `false` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_ADD_NEW_INSPECTIONS_ON,  /**< `on` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_ADD_NEW_INSPECTIONS_OFF, /**< `off` */
 } bigip_security_protocol_inspection_profile_auto_add_new_inspections;
 
 static const char *const
-    bigip_security_protocol_inspection_profile_auto_add_new_inspections_words[] = {"true", "false"};
+    bigip_security_protocol_inspection_profile_auto_add_new_inspections_words[] = {"on", "off"};
 
 /** The word of a value, or NULL for
  * BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_ADD_NEW_INSPECTIONS_UNRECOGNISED. */
@@ -1563,12 +1982,12 @@ bigip_security_protocol_inspection_profile_auto_add_new_inspections_from(const c
 typedef enum bigip_security_protocol_inspection_profile_auto_publish_suggestion {
     BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_PUBLISH_SUGGESTION_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_PUBLISH_SUGGESTION_TRUE,  /**< `true` */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_PUBLISH_SUGGESTION_FALSE, /**< `false` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_PUBLISH_SUGGESTION_ON,  /**< `on` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_PUBLISH_SUGGESTION_OFF, /**< `off` */
 } bigip_security_protocol_inspection_profile_auto_publish_suggestion;
 
 static const char *const
-    bigip_security_protocol_inspection_profile_auto_publish_suggestion_words[] = {"true", "false"};
+    bigip_security_protocol_inspection_profile_auto_publish_suggestion_words[] = {"on", "off"};
 
 /** The word of a value, or NULL for
  * BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AUTO_PUBLISH_SUGGESTION_UNRECOGNISED. */
@@ -1592,12 +2011,12 @@ bigip_security_protocol_inspection_profile_auto_publish_suggestion_from(const ch
 typedef enum bigip_security_protocol_inspection_profile_avr_stat_collect {
     BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AVR_STAT_COLLECT_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AVR_STAT_COLLECT_TRUE,  /**< `true` */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AVR_STAT_COLLECT_FALSE, /**< `false` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AVR_STAT_COLLECT_ON,  /**< `on` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AVR_STAT_COLLECT_OFF, /**< `off` */
 } bigip_security_protocol_inspection_profile_avr_stat_collect;
 
 static const char *const bigip_security_protocol_inspection_profile_avr_stat_collect_words[] = {
-    "true", "false"};
+    "on", "off"};
 
 /** The word of a value, or NULL for
  * BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_AVR_STAT_COLLECT_UNRECOGNISED. */
@@ -1616,16 +2035,46 @@ bigip_security_protocol_inspection_profile_avr_stat_collect_from(const char *tex
         text, bigip_security_protocol_inspection_profile_avr_stat_collect_words, 2);
 }
 
+/** The words of `common-config-merge-type` of `security/protocol-inspection/profile`. */
+typedef enum bigip_security_protocol_inspection_profile_common_config_merge_type {
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMMON_CONFIG_MERGE_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMMON_CONFIG_MERGE_TYPE_MERGE,   /**< `merge` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMMON_CONFIG_MERGE_TYPE_REPLACE, /**< `replace` */
+} bigip_security_protocol_inspection_profile_common_config_merge_type;
+
+static const char *const
+    bigip_security_protocol_inspection_profile_common_config_merge_type_words[] = {"merge",
+                                                                                   "replace"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMMON_CONFIG_MERGE_TYPE_UNRECOGNISED. */
+static inline const char *bigip_security_protocol_inspection_profile_common_config_merge_type_text(
+    bigip_security_protocol_inspection_profile_common_config_merge_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_protocol_inspection_profile_common_config_merge_type_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMMON_CONFIG_MERGE_TYPE_UNRECOGNISED. */
+static inline bigip_security_protocol_inspection_profile_common_config_merge_type
+bigip_security_protocol_inspection_profile_common_config_merge_type_from(const char *text) {
+    return (bigip_security_protocol_inspection_profile_common_config_merge_type)bigip_model_word(
+        text, bigip_security_protocol_inspection_profile_common_config_merge_type_words, 2);
+}
+
 /** The words of `compliance-enable` of `security/protocol-inspection/profile`. */
 typedef enum bigip_security_protocol_inspection_profile_compliance_enable {
     BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMPLIANCE_ENABLE_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMPLIANCE_ENABLE_TRUE,  /**< `true` */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMPLIANCE_ENABLE_FALSE, /**< `false` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMPLIANCE_ENABLE_ON,  /**< `on` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMPLIANCE_ENABLE_OFF, /**< `off` */
 } bigip_security_protocol_inspection_profile_compliance_enable;
 
 static const char *const bigip_security_protocol_inspection_profile_compliance_enable_words[] = {
-    "true", "false"};
+    "on", "off"};
 
 /** The word of a value, or NULL for
  * BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_COMPLIANCE_ENABLE_UNRECOGNISED. */
@@ -1648,12 +2097,12 @@ bigip_security_protocol_inspection_profile_compliance_enable_from(const char *te
 typedef enum bigip_security_protocol_inspection_profile_signature_enable {
     BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SIGNATURE_ENABLE_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SIGNATURE_ENABLE_TRUE,  /**< `true` */
-    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SIGNATURE_ENABLE_FALSE, /**< `false` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SIGNATURE_ENABLE_ON,  /**< `on` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SIGNATURE_ENABLE_OFF, /**< `off` */
 } bigip_security_protocol_inspection_profile_signature_enable;
 
 static const char *const bigip_security_protocol_inspection_profile_signature_enable_words[] = {
-    "true", "false"};
+    "on", "off"};
 
 /** The word of a value, or NULL for
  * BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SIGNATURE_ENABLE_UNRECOGNISED. */
@@ -1670,6 +2119,34 @@ static inline bigip_security_protocol_inspection_profile_signature_enable
 bigip_security_protocol_inspection_profile_signature_enable_from(const char *text) {
     return (bigip_security_protocol_inspection_profile_signature_enable)bigip_model_word(
         text, bigip_security_protocol_inspection_profile_signature_enable_words, 2);
+}
+
+/** The words of `system-enable` of `security/protocol-inspection/profile`. */
+typedef enum bigip_security_protocol_inspection_profile_system_enable {
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SYSTEM_ENABLE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SYSTEM_ENABLE_ON,  /**< `on` */
+    BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SYSTEM_ENABLE_OFF, /**< `off` */
+} bigip_security_protocol_inspection_profile_system_enable;
+
+static const char *const bigip_security_protocol_inspection_profile_system_enable_words[] = {"on",
+                                                                                             "off"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SYSTEM_ENABLE_UNRECOGNISED. */
+static inline const char *bigip_security_protocol_inspection_profile_system_enable_text(
+    bigip_security_protocol_inspection_profile_system_enable value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_security_protocol_inspection_profile_system_enable_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_SYSTEM_ENABLE_UNRECOGNISED.
+ */
+static inline bigip_security_protocol_inspection_profile_system_enable
+bigip_security_protocol_inspection_profile_system_enable_from(const char *text) {
+    return (bigip_security_protocol_inspection_profile_system_enable)bigip_model_word(
+        text, bigip_security_protocol_inspection_profile_system_enable_words, 2);
 }
 
 /** The words of `accuracy` of `security/protocol-inspection/signature`. */
@@ -2139,15 +2616,20 @@ bigip_security_anti_fraud_engine_update_get_file(bigip_security_anti_fraud_engin
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** install-datetime. */
+/** install-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_install_datetime(
-    bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "install-datetime", value, error);
+    bigip_security_anti_fraud_engine_update object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "install-datetime", value, error);
 }
-/** install-user. */
+/** install-user. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_install_user(
+    bigip_security_anti_fraud_engine_update object, bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "install-user", &target->object, error);
+}
+/** The full path that `install-user` gives. */
+static inline bigip_got bigip_security_anti_fraud_engine_update_get_install_user_name(
     bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "install-user", value, error);
+    return bigip_model_link_name(object.object, "install-user", value, error);
 }
 /** message. */
 static inline bigip_got
@@ -2177,10 +2659,10 @@ static inline bigip_got bigip_security_anti_fraud_engine_update_get_progress_sta
     bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "progress-status", value, error);
 }
-/** progress-status-datetime. */
+/** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_progress_status_datetime(
-    bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "progress-status-datetime", value, error);
+    bigip_security_anti_fraud_engine_update object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "progress-status-datetime", value, error);
 }
 /** readme. */
 static inline bigip_got
@@ -2403,14 +2885,22 @@ static inline bigip_got bigip_security_anti_fraud_profile_get_trigger_irule(
 }
 /** whitelist-custom-alerts. */
 static inline bigip_got bigip_security_anti_fraud_profile_get_whitelist_custom_alerts(
-    bigip_security_anti_fraud_profile object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "whitelist-custom-alerts", value, error);
+    bigip_security_anti_fraud_profile object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "whitelist-custom-alerts", value, error);
 }
-/** users. */
-static inline bigip_got
-bigip_security_anti_fraud_profile_get_users(bigip_security_anti_fraud_profile object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "users", value, error);
+/** users. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_security_anti_fraud_profile_get_users(
+    bigip_security_anti_fraud_profile object, const char *name,
+    bigip_security_anti_fraud_profile_user *part, bigip_error **error) {
+    return bigip_model_part(object.object, "users", "security/anti-fraud/profile/users", name,
+                            &part->object, error);
+}
+/** The next part of `users`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_security_anti_fraud_profile_next_users(
+    bigip_security_anti_fraud_profile object, size_t *cursor,
+    bigip_security_anti_fraud_profile_user *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "users", "security/anti-fraud/profile/users",
+                                 cursor, &part->object, error);
 }
 /** dummy-alert-html-maximum-length. */
 static inline bigip_got bigip_security_anti_fraud_profile_get_dummy_alert_html_maximum_length(
@@ -2444,31 +2934,224 @@ static inline bigip_got bigip_security_anti_fraud_profile_get_local_syslog_publi
     bigip_security_anti_fraud_profile object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "local-syslog-publisher", value, error);
 }
+/** referrer-info-header. */
+static inline bigip_got bigip_security_anti_fraud_profile_get_referrer_info_header(
+    bigip_security_anti_fraud_profile object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "referrer-info-header", value, error);
+}
+/** risk-engine-path. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_get_risk_engine_path(bigip_security_anti_fraud_profile object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "risk-engine-path", value, error);
+}
 
 // security/anti-fraud/profile/rules
 
 /** The kind `security/anti-fraud/profile/rules`. */
 #define BIGIP_SECURITY_ANTI_FRAUD_PROFILE_RULE_KIND "security/anti-fraud/profile/rules"
-/** The access to `security/anti-fraud/profile/rules`: `refer`. */
-#define BIGIP_SECURITY_ANTI_FRAUD_PROFILE_RULE_ACCESS "refer"
+/** The access to `security/anti-fraud/profile/rules`: `read`. */
+#define BIGIP_SECURITY_ANTI_FRAUD_PROFILE_RULE_ACCESS "read"
 /** True, and the struct, if an object has the kind `security/anti-fraud/profile/rules`. */
 static inline bool
 bigip_security_anti_fraud_profile_rule_of(bigip_object any,
                                           bigip_security_anti_fraud_profile_rule *object) {
     return bigip_model_of(any, "security/anti-fraud/profile/rules", &object->object);
 }
+/** action. Default: `web-service`. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_rule_get_action(bigip_security_anti_fraud_profile_rule object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** app-service. */
+static inline bigip_got bigip_security_anti_fraud_profile_rule_get_app_service(
+    bigip_security_anti_fraud_profile_rule object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_security_anti_fraud_profile_rule_get_app_service_name(
+    bigip_security_anti_fraud_profile_rule object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** duration. Default: `1440`. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_rule_get_duration(bigip_security_anti_fraud_profile_rule object,
+                                                    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "duration", value, error);
+}
+/** enforce-policy. Default: `time-limited`. */
+static inline bigip_got bigip_security_anti_fraud_profile_rule_get_enforce_policy(
+    bigip_security_anti_fraud_profile_rule object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "enforce-policy", value, error);
+}
+/** min-score. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_rule_get_min_score(bigip_security_anti_fraud_profile_rule object,
+                                                     int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-score", value, error);
+}
+/** payload. Default:
+ * `username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%`.
+ */
+static inline bigip_got
+bigip_security_anti_fraud_profile_rule_get_payload(bigip_security_anti_fraud_profile_rule object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "payload", value, error);
+}
+/** pool. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_rule_get_pool(bigip_security_anti_fraud_profile_rule object,
+                                                bigip_ltm_pool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_rule_get_pool_name(bigip_security_anti_fraud_profile_rule object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** publisher. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_rule_get_publisher(bigip_security_anti_fraud_profile_rule object,
+                                                     bigip_sys_log_config_publisher *target,
+                                                     bigip_error **error) {
+    return bigip_model_link(object.object, "publisher", &target->object, error);
+}
+/** The full path that `publisher` gives. */
+static inline bigip_got bigip_security_anti_fraud_profile_rule_get_publisher_name(
+    bigip_security_anti_fraud_profile_rule object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "publisher", value, error);
+}
+/** url. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_rule_get_url(bigip_security_anti_fraud_profile_rule object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "url", value, error);
+}
 
 // security/anti-fraud/profile/urls
 
 /** The kind `security/anti-fraud/profile/urls`. */
 #define BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_KIND "security/anti-fraud/profile/urls"
-/** The access to `security/anti-fraud/profile/urls`: `refer`. */
-#define BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_ACCESS "refer"
+/** The access to `security/anti-fraud/profile/urls`: `read`. */
+#define BIGIP_SECURITY_ANTI_FRAUD_PROFILE_URL_ACCESS "read"
 /** True, and the struct, if an object has the kind `security/anti-fraud/profile/urls`. */
 static inline bool
 bigip_security_anti_fraud_profile_url_of(bigip_object any,
                                          bigip_security_anti_fraud_profile_url *object) {
     return bigip_model_of(any, "security/anti-fraud/profile/urls", &object->object);
+}
+/** name. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_url_get_name(bigip_security_anti_fraud_profile_url object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "name", value, error);
+}
+/** app-service. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_url_get_app_service(bigip_security_anti_fraud_profile_url object,
+                                                      bigip_sys_application_service *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_app_service_name(
+    bigip_security_anti_fraud_profile_url object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_url_get_description(bigip_security_anti_fraud_profile_url object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** The word of `include-query-string`, also one that this version does not know. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_include_query_string_text(
+    bigip_security_anti_fraud_profile_url object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "include-query-string", value, error);
+}
+/** include-query-string. Default: `disabled`. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_include_query_string(
+    bigip_security_anti_fraud_profile_url object,
+    bigip_security_anti_fraud_profile_url_include_query_string *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_anti_fraud_profile_url_get_include_query_string_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_anti_fraud_profile_url_include_query_string_from(text);
+    return got;
+}
+/** The word of `inject-javascript`, also one that this version does not know. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_inject_javascript_text(
+    bigip_security_anti_fraud_profile_url object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "inject-javascript", value, error);
+}
+/** inject-javascript. Default: `enabled`. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_inject_javascript(
+    bigip_security_anti_fraud_profile_url object,
+    bigip_security_anti_fraud_profile_url_inject_javascript *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_anti_fraud_profile_url_get_inject_javascript_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_anti_fraud_profile_url_inject_javascript_from(text);
+    return got;
+}
+/** The word of `mobilesafe-encryption`, also one that this version does not know. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_mobilesafe_encryption_text(
+    bigip_security_anti_fraud_profile_url object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "mobilesafe-encryption", value, error);
+}
+/** mobilesafe-encryption. Default: `disabled`. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_mobilesafe_encryption(
+    bigip_security_anti_fraud_profile_url object,
+    bigip_security_anti_fraud_profile_url_mobilesafe_encryption *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_anti_fraud_profile_url_get_mobilesafe_encryption_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_anti_fraud_profile_url_mobilesafe_encryption_from(text);
+    return got;
+}
+/** priority. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_url_get_priority(bigip_security_anti_fraud_profile_url object,
+                                                   int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "priority", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_url_get_type_text(bigip_security_anti_fraud_profile_url object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. Default: `explicit`. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_url_get_type(bigip_security_anti_fraud_profile_url object,
+                                               bigip_security_anti_fraud_profile_url_type *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_security_anti_fraud_profile_url_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_anti_fraud_profile_url_type_from(text);
+    return got;
+}
+/** before-load-function. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_before_load_function(
+    bigip_security_anti_fraud_profile_url object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "before-load-function", value, error);
+}
+/** destination-urls. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_destination_urls(
+    bigip_security_anti_fraud_profile_url object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "destination-urls", value, error);
+}
+/** fallback-to-base-url. */
+static inline bigip_got bigip_security_anti_fraud_profile_url_get_fallback_to_base_url(
+    bigip_security_anti_fraud_profile_url object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "fallback-to-base-url", value, error);
 }
 
 // security/anti-fraud/profile/users
@@ -2483,11 +3166,19 @@ bigip_security_anti_fraud_profile_user_of(bigip_object any,
                                           bigip_security_anti_fraud_profile_user *object) {
     return bigip_model_of(any, "security/anti-fraud/profile/users", &object->object);
 }
-/** modes. */
-static inline bigip_got
-bigip_security_anti_fraud_profile_user_get_modes(bigip_security_anti_fraud_profile_user object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "modes", value, error);
+/** modes. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_security_anti_fraud_profile_user_get_modes(
+    bigip_security_anti_fraud_profile_user object, const char *name,
+    bigip_security_anti_fraud_profile_user_mode *part, bigip_error **error) {
+    return bigip_model_part(object.object, "modes", "security/anti-fraud/profile/users/modes", name,
+                            &part->object, error);
+}
+/** The next part of `modes`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_security_anti_fraud_profile_user_next_modes(
+    bigip_security_anti_fraud_profile_user object, size_t *cursor,
+    bigip_security_anti_fraud_profile_user_mode *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "modes", "security/anti-fraud/profile/users/modes",
+                                 cursor, &part->object, error);
 }
 
 // security/anti-fraud/profile/users/modes
@@ -2560,15 +3251,21 @@ static inline bigip_got bigip_security_anti_fraud_signatures_update_get_file(
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** install-datetime. */
+/** install-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_install_datetime(
-    bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "install-datetime", value, error);
+    bigip_security_anti_fraud_signatures_update object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "install-datetime", value, error);
 }
-/** install-user. */
+/** install-user. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_install_user(
+    bigip_security_anti_fraud_signatures_update object, bigip_auth_user *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "install-user", &target->object, error);
+}
+/** The full path that `install-user` gives. */
+static inline bigip_got bigip_security_anti_fraud_signatures_update_get_install_user_name(
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "install-user", value, error);
+    return bigip_model_link_name(object.object, "install-user", value, error);
 }
 /** message. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_message(
@@ -2596,10 +3293,10 @@ static inline bigip_got bigip_security_anti_fraud_signatures_update_get_progress
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "progress-status", value, error);
 }
-/** progress-status-datetime. */
+/** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_progress_status_datetime(
-    bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "progress-status-datetime", value, error);
+    bigip_security_anti_fraud_signatures_update object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "progress-status-datetime", value, error);
 }
 /** readme. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_readme(
@@ -3097,8 +3794,8 @@ bigip_security_bot_defense_asm_profile_get_flags(bigip_security_bot_defense_asm_
 }
 /** inject-javascript. Default: `disabled`. */
 static inline bigip_got bigip_security_bot_defense_asm_profile_get_inject_javascript(
-    bigip_security_bot_defense_asm_profile object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "inject-javascript", value, error);
+    bigip_security_bot_defense_asm_profile object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "inject-javascript", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_security_bot_defense_asm_profile_get_tm_partition(
@@ -3113,23 +3810,23 @@ static inline bigip_got bigip_security_bot_defense_asm_profile_get_tm_partition_
 }
 /** send-brute-force-challenge. Default: `disabled`. */
 static inline bigip_got bigip_security_bot_defense_asm_profile_get_send_brute_force_challenge(
-    bigip_security_bot_defense_asm_profile object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "send-brute-force-challenge", value, error);
+    bigip_security_bot_defense_asm_profile object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "send-brute-force-challenge", value, error);
 }
 /** send-javascript-challenge. Default: `disabled`. */
 static inline bigip_got bigip_security_bot_defense_asm_profile_get_send_javascript_challenge(
-    bigip_security_bot_defense_asm_profile object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "send-javascript-challenge", value, error);
+    bigip_security_bot_defense_asm_profile object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "send-javascript-challenge", value, error);
 }
 /** send-javascript-efoxy. Default: `disabled`. */
 static inline bigip_got bigip_security_bot_defense_asm_profile_get_send_javascript_efoxy(
-    bigip_security_bot_defense_asm_profile object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "send-javascript-efoxy", value, error);
+    bigip_security_bot_defense_asm_profile object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "send-javascript-efoxy", value, error);
 }
 /** send-javascript-fingerprint. Default: `disabled`. */
 static inline bigip_got bigip_security_bot_defense_asm_profile_get_send_javascript_fingerprint(
-    bigip_security_bot_defense_asm_profile object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "send-javascript-fingerprint", value, error);
+    bigip_security_bot_defense_asm_profile object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "send-javascript-fingerprint", value, error);
 }
 /** clientside-in-use. */
 static inline bigip_got bigip_security_bot_defense_asm_profile_get_clientside_in_use(
@@ -3349,8 +4046,8 @@ bigip_security_bot_defense_profile_next(const bigip_view *view, size_t *cursor,
 }
 /** allow-browser-access. */
 static inline bigip_got bigip_security_bot_defense_profile_get_allow_browser_access(
-    bigip_security_bot_defense_profile object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "allow-browser-access", value, error);
+    bigip_security_bot_defense_profile object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "allow-browser-access", value, error);
 }
 /** anomaly-category-overrides. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none.
  */
@@ -3405,10 +4102,21 @@ bigip_security_bot_defense_profile_get_app_service_name(bigip_security_bot_defen
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
-/** browser-mitigation-action. */
-static inline bigip_got bigip_security_bot_defense_profile_get_browser_mitigation_action(
+/** The word of `browser-mitigation-action`, also one that this version does not know. */
+static inline bigip_got bigip_security_bot_defense_profile_get_browser_mitigation_action_text(
     bigip_security_bot_defense_profile object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "browser-mitigation-action", value, error);
+}
+/** browser-mitigation-action. */
+static inline bigip_got bigip_security_bot_defense_profile_get_browser_mitigation_action(
+    bigip_security_bot_defense_profile object,
+    bigip_security_bot_defense_profile_browser_mitigation_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_bot_defense_profile_get_browser_mitigation_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_bot_defense_profile_browser_mitigation_action_from(text);
+    return got;
 }
 /** class-overrides. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_bot_defense_profile_get_class_overrides(
@@ -3552,8 +4260,13 @@ static inline bigip_got bigip_security_bot_defense_profile_get_perform_challenge
 }
 /** redirect-to-pool-name. */
 static inline bigip_got bigip_security_bot_defense_profile_get_redirect_to_pool_name(
+    bigip_security_bot_defense_profile object, bigip_ltm_pool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "redirect-to-pool-name", &target->object, error);
+}
+/** The full path that `redirect-to-pool-name` gives. */
+static inline bigip_got bigip_security_bot_defense_profile_get_redirect_to_pool_name_name(
     bigip_security_bot_defense_profile object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "redirect-to-pool-name", value, error);
+    return bigip_model_link_name(object.object, "redirect-to-pool-name", value, error);
 }
 /** signature-category-overrides. This gives the part of a name, or BIGIP_GOT_EMPTY if there is
  * none. */
@@ -3807,6 +4520,33 @@ static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_act
         *value = bigip_security_bot_defense_profile_micro_service_action_from(text);
     return got;
 }
+/** allow-browser-access. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_allow_browser_access(
+    bigip_security_bot_defense_profile_micro_service object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "allow-browser-access", value, error);
+}
+/** The word of `browser-mitigation-action`, also one that this version does not know. */
+static inline bigip_got
+bigip_security_bot_defense_profile_micro_service_get_browser_mitigation_action_text(
+    bigip_security_bot_defense_profile_micro_service object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "browser-mitigation-action", value, error);
+}
+/** browser-mitigation-action. */
+static inline bigip_got
+bigip_security_bot_defense_profile_micro_service_get_browser_mitigation_action(
+    bigip_security_bot_defense_profile_micro_service object,
+    bigip_security_bot_defense_profile_micro_service_browser_mitigation_action *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_bot_defense_profile_micro_service_get_browser_mitigation_action_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_security_bot_defense_profile_micro_service_browser_mitigation_action_from(text);
+    return got;
+}
 /** class-overrides. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_class_overrides(
     bigip_security_bot_defense_profile_micro_service object, const char *name,
@@ -4034,13 +4774,19 @@ static inline bool bigip_security_bot_defense_profile_site_domain_of(
 /** The kind `security/bot-defense/profile/staged-signatures`. */
 #define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_STAGED_SIGNATURE_KIND                                   \
     "security/bot-defense/profile/staged-signatures"
-/** The access to `security/bot-defense/profile/staged-signatures`: `refer`. */
-#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_STAGED_SIGNATURE_ACCESS "refer"
+/** The access to `security/bot-defense/profile/staged-signatures`: `read`. */
+#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_STAGED_SIGNATURE_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `security/bot-defense/profile/staged-signatures`. */
 static inline bool bigip_security_bot_defense_profile_staged_signature_of(
     bigip_object any, bigip_security_bot_defense_profile_staged_signature *object) {
     return bigip_model_of(any, "security/bot-defense/profile/staged-signatures", &object->object);
+}
+/** since. */
+static inline bigip_got bigip_security_bot_defense_profile_staged_signature_get_since(
+    bigip_security_bot_defense_profile_staged_signature object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "since", value, error);
 }
 
 // security/bot-defense/profile/whitelist
@@ -4636,8 +5382,8 @@ bigip_security_cloud_services_endpoint_get_cache_size(bigip_security_cloud_servi
 }
 /** compression. Default: `disabled`. */
 static inline bigip_got bigip_security_cloud_services_endpoint_get_compression(
-    bigip_security_cloud_services_endpoint object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "compression", value, error);
+    bigip_security_cloud_services_endpoint object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "compression", value, error);
 }
 /** description. */
 static inline bigip_got bigip_security_cloud_services_endpoint_get_description(
@@ -4646,8 +5392,14 @@ static inline bigip_got bigip_security_cloud_services_endpoint_get_description(
 }
 /** dns-resolver. */
 static inline bigip_got bigip_security_cloud_services_endpoint_get_dns_resolver(
+    bigip_security_cloud_services_endpoint object, bigip_net_dns_resolver *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "dns-resolver", &target->object, error);
+}
+/** The full path that `dns-resolver` gives. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_dns_resolver_name(
     bigip_security_cloud_services_endpoint object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "dns-resolver", value, error);
+    return bigip_model_link_name(object.object, "dns-resolver", value, error);
 }
 /** hostname. */
 static inline bigip_got
@@ -4667,8 +5419,14 @@ static inline bigip_got bigip_security_cloud_services_endpoint_get_service_class
 }
 /** ssl-profile. */
 static inline bigip_got bigip_security_cloud_services_endpoint_get_ssl_profile(
+    bigip_security_cloud_services_endpoint object, bigip_ltm_profile_server_ssl *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "ssl-profile", &target->object, error);
+}
+/** The full path that `ssl-profile` gives. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_ssl_profile_name(
     bigip_security_cloud_services_endpoint object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "ssl-profile", value, error);
+    return bigip_model_link_name(object.object, "ssl-profile", value, error);
 }
 
 // security/cloud-services/endpoint-stats
@@ -5196,23 +5954,29 @@ bigip_security_datasync_update_file_get_cache_path(bigip_security_datasync_updat
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "cache-path", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_security_datasync_update_file_get_create_time(bigip_security_datasync_update_file object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_security_datasync_update_file_get_created_by(bigip_security_datasync_update_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                                   bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
 }
-/** last-update-time. */
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_security_datasync_update_file_get_created_by_name(bigip_security_datasync_update_file object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
+}
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_security_datasync_update_file_get_last_update_time(bigip_security_datasync_update_file object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -5230,10 +5994,10 @@ static inline bigip_got bigip_security_datasync_update_file_get_original_create_
     bigip_security_datasync_update_file object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "original-create-device", value, error);
 }
-/** original-create-time. */
+/** original-create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_datasync_update_file_get_original_create_time(
-    bigip_security_datasync_update_file object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "original-create-time", value, error);
+    bigip_security_datasync_update_file object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "original-create-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_security_datasync_update_file_get_tm_partition(
@@ -5263,11 +6027,17 @@ bigip_security_datasync_update_file_get_source_path(bigip_security_datasync_upda
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "source-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_security_datasync_update_file_get_updated_by(bigip_security_datasync_update_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                   bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_security_datasync_update_file_get_updated_by_name(bigip_security_datasync_update_file object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // security/debug/drop-redirect-stats
@@ -5412,7 +6182,8 @@ bigip_security_device_id_attribute_get_app_service_name(bigip_security_device_id
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
-/** collect. `bigip_security_device_id_attribute_collect_from()` gives the value of each word. */
+/** collect. Default: `enabled`. `bigip_security_device_id_attribute_collect_from()` gives the value
+ * of each word. */
 static inline bigip_got
 bigip_security_device_id_attribute_get_collect(bigip_security_device_id_attribute object,
                                                bigip_texts *value, bigip_error **error) {
@@ -5587,9 +6358,9 @@ bigip_security_dns_profile_get_query_type_filter(bigip_security_dns_profile obje
 }
 /** query-type-inclusion. Default: `no`. */
 static inline bigip_got
-bigip_security_dns_profile_get_query_type_inclusion(bigip_security_dns_profile object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "query-type-inclusion", value, error);
+bigip_security_dns_profile_get_query_type_inclusion(bigip_security_dns_profile object, bool *value,
+                                                    bigip_error **error) {
+    return bigip_model_flag(object.object, "query-type-inclusion", value, error);
 }
 
 // security/dos/auto-thresholds/heavy-urls
@@ -6185,6 +6956,11 @@ static inline bigip_got bigip_security_dos_device_config_get_threshold_sensitivi
         *value = bigip_security_dos_device_config_threshold_sensitivity_from(text);
     return got;
 }
+/** dns-dos-mitigation-percentage. */
+static inline bigip_got bigip_security_dos_device_config_get_dns_dos_mitigation_percentage(
+    bigip_security_dos_device_config object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "dns-dos-mitigation-percentage", value, error);
+}
 /** ip-uncommon-protolist. */
 static inline bigip_got bigip_security_dos_device_config_get_ip_uncommon_protolist(
     bigip_security_dos_device_config object, bigip_security_dos_ip_uncommon_protolist *target,
@@ -6195,6 +6971,38 @@ static inline bigip_got bigip_security_dos_device_config_get_ip_uncommon_protoli
 static inline bigip_got bigip_security_dos_device_config_get_ip_uncommon_protolist_name(
     bigip_security_dos_device_config object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "ip-uncommon-protolist", value, error);
+}
+/** network-dos-mitigation-percentage. */
+static inline bigip_got bigip_security_dos_device_config_get_network_dos_mitigation_percentage(
+    bigip_security_dos_device_config object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "network-dos-mitigation-percentage", value, error);
+}
+/** sip-dos-mitigation-percentage. */
+static inline bigip_got bigip_security_dos_device_config_get_sip_dos_mitigation_percentage(
+    bigip_security_dos_device_config object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "sip-dos-mitigation-percentage", value, error);
+}
+/** The word of `syn-cookie-dsr-flow-reset-by`, also one that this version does not know. */
+static inline bigip_got bigip_security_dos_device_config_get_syn_cookie_dsr_flow_reset_by_text(
+    bigip_security_dos_device_config object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "syn-cookie-dsr-flow-reset-by", value, error);
+}
+/** syn-cookie-dsr-flow-reset-by. */
+static inline bigip_got bigip_security_dos_device_config_get_syn_cookie_dsr_flow_reset_by(
+    bigip_security_dos_device_config object,
+    bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_security_dos_device_config_get_syn_cookie_dsr_flow_reset_by_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_dos_device_config_syn_cookie_dsr_flow_reset_by_from(text);
+    return got;
+}
+/** syn-cookie-whitelist. */
+static inline bigip_got
+bigip_security_dos_device_config_get_syn_cookie_whitelist(bigip_security_dos_device_config object,
+                                                          bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "syn-cookie-whitelist", value, error);
 }
 
 // security/dos/dns-nxdomain-stat
@@ -6786,11 +7594,22 @@ bigip_security_dos_profile_get_tm_partition_name(bigip_security_dos_profile obje
                                                  const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** threshold-sensitivity. Default: `medium`. */
+/** The word of `threshold-sensitivity`, also one that this version does not know. */
 static inline bigip_got
-bigip_security_dos_profile_get_threshold_sensitivity(bigip_security_dos_profile object,
-                                                     const char **value, bigip_error **error) {
+bigip_security_dos_profile_get_threshold_sensitivity_text(bigip_security_dos_profile object,
+                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "threshold-sensitivity", value, error);
+}
+/** threshold-sensitivity. Default: `medium`. */
+static inline bigip_got bigip_security_dos_profile_get_threshold_sensitivity(
+    bigip_security_dos_profile object, bigip_security_dos_profile_threshold_sensitivity *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_dos_profile_get_threshold_sensitivity_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_dos_profile_threshold_sensitivity_from(text);
+    return got;
 }
 /** whitelist. */
 static inline bigip_got bigip_security_dos_profile_get_whitelist(bigip_security_dos_profile object,
@@ -6804,29 +7623,73 @@ bigip_security_dos_profile_get_whitelist_name(bigip_security_dos_profile object,
                                               bigip_error **error) {
     return bigip_model_link_name(object.object, "whitelist", value, error);
 }
-/** application. */
+/** application. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_security_dos_profile_get_application(bigip_security_dos_profile object, const char **value,
+bigip_security_dos_profile_get_application(bigip_security_dos_profile object, const char *name,
+                                           bigip_security_dos_profile_application *part,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "application", value, error);
+    return bigip_model_part(object.object, "application", "security/dos/profile/application", name,
+                            &part->object, error);
 }
-/** dos-network. */
+/** The next part of `application`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
 static inline bigip_got
-bigip_security_dos_profile_get_dos_network(bigip_security_dos_profile object, const char **value,
+bigip_security_dos_profile_next_application(bigip_security_dos_profile object, size_t *cursor,
+                                            bigip_security_dos_profile_application *part,
+                                            bigip_error **error) {
+    return bigip_model_next_part(object.object, "application", "security/dos/profile/application",
+                                 cursor, &part->object, error);
+}
+/** dos-network. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_dos_profile_get_dos_network(bigip_security_dos_profile object, const char *name,
+                                           bigip_security_dos_profile_dos_network *part,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "dos-network", value, error);
+    return bigip_model_part(object.object, "dos-network", "security/dos/profile/dos-network", name,
+                            &part->object, error);
 }
-/** protocol-dns. */
+/** The next part of `dos-network`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
 static inline bigip_got
-bigip_security_dos_profile_get_protocol_dns(bigip_security_dos_profile object, const char **value,
+bigip_security_dos_profile_next_dos_network(bigip_security_dos_profile object, size_t *cursor,
+                                            bigip_security_dos_profile_dos_network *part,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "protocol-dns", value, error);
+    return bigip_model_next_part(object.object, "dos-network", "security/dos/profile/dos-network",
+                                 cursor, &part->object, error);
 }
-/** protocol-sip. */
+/** protocol-dns. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_security_dos_profile_get_protocol_sip(bigip_security_dos_profile object, const char **value,
+bigip_security_dos_profile_get_protocol_dns(bigip_security_dos_profile object, const char *name,
+                                            bigip_security_dos_profile_protocol_dns *part,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "protocol-sip", value, error);
+    return bigip_model_part(object.object, "protocol-dns", "security/dos/profile/protocol-dns",
+                            name, &part->object, error);
+}
+/** The next part of `protocol-dns`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_security_dos_profile_next_protocol_dns(bigip_security_dos_profile object, size_t *cursor,
+                                             bigip_security_dos_profile_protocol_dns *part,
+                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "protocol-dns", "security/dos/profile/protocol-dns",
+                                 cursor, &part->object, error);
+}
+/** protocol-sip. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_dos_profile_get_protocol_sip(bigip_security_dos_profile object, const char *name,
+                                            bigip_security_dos_profile_protocol_sip *part,
+                                            bigip_error **error) {
+    return bigip_model_part(object.object, "protocol-sip", "security/dos/profile/protocol-sip",
+                            name, &part->object, error);
+}
+/** The next part of `protocol-sip`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_security_dos_profile_next_protocol_sip(bigip_security_dos_profile object, size_t *cursor,
+                                             bigip_security_dos_profile_protocol_sip *part,
+                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "protocol-sip", "security/dos/profile/protocol-sip",
+                                 cursor, &part->object, error);
 }
 /** creation-time. */
 static inline bigip_got
@@ -6834,11 +7697,17 @@ bigip_security_dos_profile_get_creation_time(bigip_security_dos_profile object, 
                                              bigip_error **error) {
     return bigip_model_text(object.object, "creation-time", value, error);
 }
-/** creation-user. */
+/** creation-user. The device sets it. */
 static inline bigip_got
-bigip_security_dos_profile_get_creation_user(bigip_security_dos_profile object, const char **value,
-                                             bigip_error **error) {
-    return bigip_model_text(object.object, "creation-user", value, error);
+bigip_security_dos_profile_get_creation_user(bigip_security_dos_profile object,
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "creation-user", &target->object, error);
+}
+/** The full path that `creation-user` gives. */
+static inline bigip_got
+bigip_security_dos_profile_get_creation_user_name(bigip_security_dos_profile object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "creation-user", value, error);
 }
 /** custom-signatures. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_dos_profile_get_custom_signatures(
@@ -6863,11 +7732,17 @@ bigip_security_dos_profile_get_last_modified_time(bigip_security_dos_profile obj
                                                   const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-modified-time", value, error);
 }
-/** modify-user. */
+/** modify-user. The device sets it. */
 static inline bigip_got
-bigip_security_dos_profile_get_modify_user(bigip_security_dos_profile object, const char **value,
-                                           bigip_error **error) {
-    return bigip_model_text(object.object, "modify-user", value, error);
+bigip_security_dos_profile_get_modify_user(bigip_security_dos_profile object,
+                                           bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "modify-user", &target->object, error);
+}
+/** The full path that `modify-user` gives. */
+static inline bigip_got
+bigip_security_dos_profile_get_modify_user_name(bigip_security_dos_profile object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "modify-user", value, error);
 }
 
 // security/dos/profile/application
@@ -7070,6 +7945,28 @@ static inline bigip_got bigip_security_dos_profile_protocol_dns_get_prot_err_atc
 static inline bigip_got bigip_security_dos_profile_protocol_dns_get_prot_err_attack_detection(
     bigip_security_dos_profile_protocol_dns object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "prot-err-attack-detection", value, error);
+}
+/** dns-security. */
+static inline bigip_got bigip_security_dos_profile_protocol_dns_get_dns_security(
+    bigip_security_dos_profile_protocol_dns object, bigip_security_dns_profile *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "dns-security", &target->object, error);
+}
+/** The full path that `dns-security` gives. */
+static inline bigip_got bigip_security_dos_profile_protocol_dns_get_dns_security_name(
+    bigip_security_dos_profile_protocol_dns object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "dns-security", value, error);
+}
+/** multiplier-mitigation-percentage. */
+static inline bigip_got
+bigip_security_dos_profile_protocol_dns_get_multiplier_mitigation_percentage(
+    bigip_security_dos_profile_protocol_dns object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "multiplier-mitigation-percentage", value, error);
+}
+/** use-from-dns-profile. */
+static inline bigip_got bigip_security_dos_profile_protocol_dns_get_use_from_dns_profile(
+    bigip_security_dos_profile_protocol_dns object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "use-from-dns-profile", value, error);
 }
 
 // security/dos/profile/protocol-sip
@@ -7359,8 +8256,8 @@ static inline bigip_got bigip_security_firewall_config_change_log_get_log_publis
 
 /** The kind `security/firewall/config-entity-id`. */
 #define BIGIP_SECURITY_FIREWALL_CONFIG_ENTITY_ID_KIND "security/firewall/config-entity-id"
-/** The access to `security/firewall/config-entity-id`: `refer`. */
-#define BIGIP_SECURITY_FIREWALL_CONFIG_ENTITY_ID_ACCESS "refer"
+/** The access to `security/firewall/config-entity-id`: `read`. */
+#define BIGIP_SECURITY_FIREWALL_CONFIG_ENTITY_ID_ACCESS "read"
 /** True, and the struct, if an object has the kind `security/firewall/config-entity-id`. */
 static inline bool
 bigip_security_firewall_config_entity_id_of(bigip_object any,
@@ -7384,6 +8281,11 @@ bigip_security_firewall_config_entity_id_next(const bigip_view *view, size_t *cu
                                               bigip_error **error) {
     return bigip_model_next(view, "security/firewall/config-entity-id", cursor, &object->object,
                             error);
+}
+/** entity-id. */
+static inline bigip_got bigip_security_firewall_config_entity_id_get_entity_id(
+    bigip_security_firewall_config_entity_id object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "entity-id", value, error);
 }
 
 // security/firewall/container-stat
@@ -7909,10 +8811,20 @@ static inline bigip_got bigip_security_firewall_management_ip_rules_get_tm_name(
     bigip_security_firewall_management_ip_rules object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "tm-name", value, error);
 }
-/** rules. */
+/** rules. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_firewall_management_ip_rules_get_rules(
-    bigip_security_firewall_management_ip_rules object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "rules", value, error);
+    bigip_security_firewall_management_ip_rules object, const char *name,
+    bigip_security_firewall_management_ip_rules_rules *part, bigip_error **error) {
+    return bigip_model_part(object.object, "rules", "security/firewall/management-ip-rules/rules",
+                            name, &part->object, error);
+}
+/** The next part of `rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_security_firewall_management_ip_rules_next_rules(
+    bigip_security_firewall_management_ip_rules object, size_t *cursor,
+    bigip_security_firewall_management_ip_rules_rules *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "rules",
+                                 "security/firewall/management-ip-rules/rules", cursor,
+                                 &part->object, error);
 }
 
 // security/firewall/management-ip-rules/rules
@@ -8214,6 +9126,12 @@ static inline bigip_got bigip_security_firewall_policy_next(const bigip_view *vi
                                                             bigip_error **error) {
     return bigip_model_next(view, "security/firewall/policy", cursor, &object->object, error);
 }
+/** Description. */
+static inline bigip_got
+bigip_security_firewall_policy_get_description(bigip_security_firewall_policy object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
 /** Rules. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
 bigip_security_firewall_policy_get_rules(bigip_security_firewall_policy object, const char *name,
@@ -8256,12 +9174,6 @@ bigip_security_firewall_policy_get_copy_from_name(bigip_security_firewall_policy
                                                   const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "copy-from", value, error);
 }
-/** description. */
-static inline bigip_got
-bigip_security_firewall_policy_get_description(bigip_security_firewall_policy object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "description", value, error);
-}
 /** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_policy_get_tm_partition(bigip_security_firewall_policy object,
@@ -8281,6 +9193,18 @@ static inline bool
 bigip_security_firewall_policy_edit_of(bigip_transaction *transaction, const bigip_key *key,
                                        bigip_security_firewall_policy_edit *edit) {
     return bigip_model_edit(transaction, key, "security/firewall/policy", &edit->edit);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_security_firewall_policy_set_description(bigip_security_firewall_policy_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_clear_description(bigip_security_firewall_policy_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
 }
 /** The edit of the part of a name in `rules`. The edit borrows the name. */
 static inline bigip_security_firewall_policy_rule_edit
@@ -8314,18 +9238,6 @@ bigip_security_firewall_policy_clear_copy_from(bigip_security_firewall_policy_ed
                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "copy-from", error);
 }
-/** Sets `description`. */
-static inline bigip_result
-bigip_security_firewall_policy_set_description(bigip_security_firewall_policy_edit edit,
-                                               const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "description", value, error);
-}
-/** Gives `description` back its default. */
-static inline bigip_result
-bigip_security_firewall_policy_clear_description(bigip_security_firewall_policy_edit edit,
-                                                 bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "description", error);
-}
 /** Sets `tm-partition`. Give the full path of the target. */
 static inline bigip_result
 bigip_security_firewall_policy_set_tm_partition(bigip_security_firewall_policy_edit edit,
@@ -8351,6 +9263,12 @@ bigip_security_firewall_policy_rule_of(bigip_object any,
                                        bigip_security_firewall_policy_rule *object) {
     return bigip_model_of(any, "security/firewall/policy/rules", &object->object);
 }
+/** Description. */
+static inline bigip_got
+bigip_security_firewall_policy_rule_get_description(bigip_security_firewall_policy_rule object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
 /** Source address lists. It gives the links, with the name of each target. bigip_links_count()
  * counts them. */
 static inline bigip_got bigip_security_firewall_policy_rule_get_source_address_lists(
@@ -8365,11 +9283,22 @@ static inline bigip_got bigip_security_firewall_policy_rule_next_source_address_
     return bigip_model_next_link(object.object, "source-address-lists", NULL, NULL, cursor,
                                  &target->object, error);
 }
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got
+bigip_security_firewall_policy_rule_get_action_text(bigip_security_firewall_policy_rule object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
 /** action. Default: `none`. */
 static inline bigip_got
 bigip_security_firewall_policy_rule_get_action(bigip_security_firewall_policy_rule object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "action", value, error);
+                                               bigip_security_firewall_policy_rule_action *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_security_firewall_policy_rule_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_firewall_policy_rule_action_from(text);
+    return got;
 }
 /** app-service. */
 static inline bigip_got
@@ -8383,12 +9312,6 @@ static inline bigip_got
 bigip_security_firewall_policy_rule_get_app_service_name(bigip_security_firewall_policy_rule object,
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
-}
-/** description. */
-static inline bigip_got
-bigip_security_firewall_policy_rule_get_description(bigip_security_firewall_policy_rule object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "description", value, error);
 }
 /** ip-protocol. */
 static inline bigip_got
@@ -8504,6 +9427,18 @@ bigip_security_firewall_policy_rule_edit_of(bigip_transaction *transaction, cons
                                             bigip_security_firewall_policy_rule_edit *edit) {
     return bigip_model_edit(transaction, key, "security/firewall/policy/rules", &edit->edit);
 }
+/** Sets `description`. */
+static inline bigip_result
+bigip_security_firewall_policy_rule_set_description(bigip_security_firewall_policy_rule_edit edit,
+                                                    const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_rule_clear_description(bigip_security_firewall_policy_rule_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
 /** Sets `source-address-lists`. Give the full path of each target. */
 static inline bigip_result bigip_security_firewall_policy_rule_set_source_address_lists(
     bigip_security_firewall_policy_rule_edit edit, const char *const *values, size_t count,
@@ -8518,8 +9453,16 @@ static inline bigip_result bigip_security_firewall_policy_rule_clear_source_addr
 /** Sets `action`. */
 static inline bigip_result
 bigip_security_firewall_policy_rule_set_action(bigip_security_firewall_policy_rule_edit edit,
-                                               const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "action", value, error);
+                                               bigip_security_firewall_policy_rule_action value,
+                                               bigip_error **error) {
+    return bigip_model_set_word(&edit.edit, "action",
+                                bigip_security_firewall_policy_rule_action_text(value), error);
+}
+/** Sets `action`. The word can be one that this version does not know. */
+static inline bigip_result
+bigip_security_firewall_policy_rule_set_action_text(bigip_security_firewall_policy_rule_edit edit,
+                                                    const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "action", word, error);
 }
 /** Gives `action` back its default. */
 static inline bigip_result
@@ -8538,18 +9481,6 @@ static inline bigip_result
 bigip_security_firewall_policy_rule_clear_app_service(bigip_security_firewall_policy_rule_edit edit,
                                                       bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
-}
-/** Sets `description`. */
-static inline bigip_result
-bigip_security_firewall_policy_rule_set_description(bigip_security_firewall_policy_rule_edit edit,
-                                                    const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "description", value, error);
-}
-/** Gives `description` back its default. */
-static inline bigip_result
-bigip_security_firewall_policy_rule_clear_description(bigip_security_firewall_policy_rule_edit edit,
-                                                      bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "description", error);
 }
 /** Sets `ip-protocol`. */
 static inline bigip_result
@@ -8862,11 +9793,19 @@ bigip_security_firewall_rule_list_get_tm_partition_name(bigip_security_firewall_
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** rules. */
-static inline bigip_got
-bigip_security_firewall_rule_list_get_rules(bigip_security_firewall_rule_list object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "rules", value, error);
+/** rules. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_security_firewall_rule_list_get_rules(
+    bigip_security_firewall_rule_list object, const char *name,
+    bigip_security_firewall_rule_list_rule *part, bigip_error **error) {
+    return bigip_model_part(object.object, "rules", "security/firewall/rule-list/rules", name,
+                            &part->object, error);
+}
+/** The next part of `rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_security_firewall_rule_list_next_rules(
+    bigip_security_firewall_rule_list object, size_t *cursor,
+    bigip_security_firewall_rule_list_rule *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "rules", "security/firewall/rule-list/rules",
+                                 cursor, &part->object, error);
 }
 
 // security/firewall/rule-list/rules
@@ -8881,11 +9820,21 @@ bigip_security_firewall_rule_list_rule_of(bigip_object any,
                                           bigip_security_firewall_rule_list_rule *object) {
     return bigip_model_of(any, "security/firewall/rule-list/rules", &object->object);
 }
-/** action. Default: `none`. */
-static inline bigip_got
-bigip_security_firewall_rule_list_rule_get_action(bigip_security_firewall_rule_list_rule object,
-                                                  const char **value, bigip_error **error) {
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_security_firewall_rule_list_rule_get_action_text(
+    bigip_security_firewall_rule_list_rule object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `none`. */
+static inline bigip_got bigip_security_firewall_rule_list_rule_get_action(
+    bigip_security_firewall_rule_list_rule object,
+    bigip_security_firewall_rule_list_rule_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_firewall_rule_list_rule_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_firewall_rule_list_rule_action_from(text);
+    return got;
 }
 /** app-service. */
 static inline bigip_got bigip_security_firewall_rule_list_rule_get_app_service(
@@ -8903,10 +9852,21 @@ static inline bigip_got bigip_security_firewall_rule_list_rule_get_description(
     bigip_security_firewall_rule_list_rule object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** ip-protocol. */
-static inline bigip_got bigip_security_firewall_rule_list_rule_get_ip_protocol(
+/** The word of `ip-protocol`, also one that this version does not know. */
+static inline bigip_got bigip_security_firewall_rule_list_rule_get_ip_protocol_text(
     bigip_security_firewall_rule_list_rule object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "ip-protocol", value, error);
+}
+/** ip-protocol. */
+static inline bigip_got bigip_security_firewall_rule_list_rule_get_ip_protocol(
+    bigip_security_firewall_rule_list_rule object,
+    bigip_security_firewall_rule_list_rule_ip_protocol *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_firewall_rule_list_rule_get_ip_protocol_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_firewall_rule_list_rule_ip_protocol_from(text);
+    return got;
 }
 /** irule. */
 static inline bigip_got
@@ -9346,8 +10306,8 @@ bigip_security_firewall_user_list_get_tm_partition_name(bigip_security_firewall_
 /** The kind `security/firewall/uuid-default-autogenerate`. */
 #define BIGIP_SECURITY_FIREWALL_UUID_DEFAULT_AUTOGENERATE_KIND                                     \
     "security/firewall/uuid-default-autogenerate"
-/** The access to `security/firewall/uuid-default-autogenerate`: `refer`. */
-#define BIGIP_SECURITY_FIREWALL_UUID_DEFAULT_AUTOGENERATE_ACCESS "refer"
+/** The access to `security/firewall/uuid-default-autogenerate`: `read`. */
+#define BIGIP_SECURITY_FIREWALL_UUID_DEFAULT_AUTOGENERATE_ACCESS "read"
 /** True, and the struct, if an object has the kind `security/firewall/uuid-default-autogenerate`.
  */
 static inline bool bigip_security_firewall_uuid_default_autogenerate_of(
@@ -9369,6 +10329,12 @@ static inline bigip_got bigip_security_firewall_uuid_default_autogenerate_next(
     bigip_security_firewall_uuid_default_autogenerate *object, bigip_error **error) {
     return bigip_model_next(view, "security/firewall/uuid-default-autogenerate", cursor,
                             &object->object, error);
+}
+/** mode. */
+static inline bigip_got bigip_security_firewall_uuid_default_autogenerate_get_mode(
+    bigip_security_firewall_uuid_default_autogenerate object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "mode", value, error);
 }
 
 // security/flowspec-route-injector/flowspec-advertised-route-info
@@ -9601,13 +10567,19 @@ static inline bigip_got bigip_security_flowspec_route_injector_profile_neighbor_
 /** The kind `security/flowspec-route-injector/profile/rules`. */
 #define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_RULE_KIND                                   \
     "security/flowspec-route-injector/profile/rules"
-/** The access to `security/flowspec-route-injector/profile/rules`: `refer`. */
-#define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_RULE_ACCESS "refer"
+/** The access to `security/flowspec-route-injector/profile/rules`: `read`. */
+#define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_RULE_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `security/flowspec-route-injector/profile/rules`. */
 static inline bool bigip_security_flowspec_route_injector_profile_rule_of(
     bigip_object any, bigip_security_flowspec_route_injector_profile_rule *object) {
     return bigip_model_of(any, "security/flowspec-route-injector/profile/rules", &object->object);
+}
+/** remove-config-upon-expiry. */
+static inline bigip_got
+bigip_security_flowspec_route_injector_profile_rule_get_remove_config_upon_expiry(
+    bigip_security_flowspec_route_injector_profile_rule object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "remove-config-upon-expiry", value, error);
 }
 
 // security/http/file-type
@@ -10568,29 +11540,73 @@ static inline bigip_got bigip_security_log_profile_get_protocol_sip_dos_publishe
     bigip_security_log_profile object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "protocol-sip-dos-publisher", value, error);
 }
-/** application. */
+/** application. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_security_log_profile_get_application(bigip_security_log_profile object, const char **value,
+bigip_security_log_profile_get_application(bigip_security_log_profile object, const char *name,
+                                           bigip_security_log_profile_application *part,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "application", value, error);
+    return bigip_model_part(object.object, "application", "security/log/profile/application", name,
+                            &part->object, error);
 }
-/** network. */
-static inline bigip_got bigip_security_log_profile_get_network(bigip_security_log_profile object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "network", value, error);
-}
-/** protocol-dns. */
+/** The next part of `application`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
 static inline bigip_got
-bigip_security_log_profile_get_protocol_dns(bigip_security_log_profile object, const char **value,
+bigip_security_log_profile_next_application(bigip_security_log_profile object, size_t *cursor,
+                                            bigip_security_log_profile_application *part,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "protocol-dns", value, error);
+    return bigip_model_next_part(object.object, "application", "security/log/profile/application",
+                                 cursor, &part->object, error);
 }
-/** protocol-sip. */
+/** network. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_security_log_profile_get_protocol_sip(bigip_security_log_profile object, const char **value,
+bigip_security_log_profile_get_network(bigip_security_log_profile object, const char *name,
+                                       bigip_security_log_profile_network *part,
+                                       bigip_error **error) {
+    return bigip_model_part(object.object, "network", "security/log/profile/network", name,
+                            &part->object, error);
+}
+/** The next part of `network`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_security_log_profile_next_network(bigip_security_log_profile object, size_t *cursor,
+                                        bigip_security_log_profile_network *part,
+                                        bigip_error **error) {
+    return bigip_model_next_part(object.object, "network", "security/log/profile/network", cursor,
+                                 &part->object, error);
+}
+/** protocol-dns. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_log_profile_get_protocol_dns(bigip_security_log_profile object, const char *name,
+                                            bigip_security_log_profile_protocol_dns *part,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "protocol-sip", value, error);
+    return bigip_model_part(object.object, "protocol-dns", "security/log/profile/protocol-dns",
+                            name, &part->object, error);
+}
+/** The next part of `protocol-dns`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_security_log_profile_next_protocol_dns(bigip_security_log_profile object, size_t *cursor,
+                                             bigip_security_log_profile_protocol_dns *part,
+                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "protocol-dns", "security/log/profile/protocol-dns",
+                                 cursor, &part->object, error);
+}
+/** protocol-sip. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_log_profile_get_protocol_sip(bigip_security_log_profile object, const char *name,
+                                            bigip_security_log_profile_protocol_sip *part,
+                                            bigip_error **error) {
+    return bigip_model_part(object.object, "protocol-sip", "security/log/profile/protocol-sip",
+                            name, &part->object, error);
+}
+/** The next part of `protocol-sip`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_security_log_profile_next_protocol_sip(bigip_security_log_profile object, size_t *cursor,
+                                             bigip_security_log_profile_protocol_sip *part,
+                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "protocol-sip", "security/log/profile/protocol-sip",
+                                 cursor, &part->object, error);
 }
 /** antifraud. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
@@ -10774,18 +11790,21 @@ static inline bigip_got bigip_security_log_profile_application_get_maximum_entry
 }
 /** maximum-header-size. Default: `0`. */
 static inline bigip_got bigip_security_log_profile_application_get_maximum_header_size(
-    bigip_security_log_profile_application object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "maximum-header-size", value, error);
+    bigip_security_log_profile_application object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-header-size", value, error);
 }
 /** maximum-query-size. Default: `0`. */
 static inline bigip_got bigip_security_log_profile_application_get_maximum_query_size(
-    bigip_security_log_profile_application object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "maximum-query-size", value, error);
+    bigip_security_log_profile_application object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-query-size", value, error);
 }
 /** maximum-request-size. Default: `0`. */
 static inline bigip_got bigip_security_log_profile_application_get_maximum_request_size(
-    bigip_security_log_profile_application object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "maximum-request-size", value, error);
+    bigip_security_log_profile_application object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-request-size", value, error);
 }
 /** The word of `protocol`, also one that this version does not know. */
 static inline bigip_got bigip_security_log_profile_application_get_protocol_text(
@@ -10840,26 +11859,59 @@ static inline bigip_got bigip_security_log_profile_application_get_response_logg
         *value = bigip_security_log_profile_application_response_logging_from(text);
     return got;
 }
-/** filter-gui-config-level. */
-static inline bigip_got bigip_security_log_profile_application_get_filter_gui_config_level(
+/** The word of `filter-gui-config-level`, also one that this version does not know. */
+static inline bigip_got bigip_security_log_profile_application_get_filter_gui_config_level_text(
     bigip_security_log_profile_application object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "filter-gui-config-level", value, error);
 }
-/** gui-config-level. */
-static inline bigip_got bigip_security_log_profile_application_get_gui_config_level(
+/** filter-gui-config-level. */
+static inline bigip_got bigip_security_log_profile_application_get_filter_gui_config_level(
+    bigip_security_log_profile_application object,
+    bigip_security_log_profile_application_filter_gui_config_level *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_security_log_profile_application_get_filter_gui_config_level_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_log_profile_application_filter_gui_config_level_from(text);
+    return got;
+}
+/** The word of `gui-config-level`, also one that this version does not know. */
+static inline bigip_got bigip_security_log_profile_application_get_gui_config_level_text(
     bigip_security_log_profile_application object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "gui-config-level", value, error);
 }
-/** logger-type. */
-static inline bigip_got bigip_security_log_profile_application_get_logger_type(
+/** gui-config-level. */
+static inline bigip_got bigip_security_log_profile_application_get_gui_config_level(
+    bigip_security_log_profile_application object,
+    bigip_security_log_profile_application_gui_config_level *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_log_profile_application_get_gui_config_level_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_log_profile_application_gui_config_level_from(text);
+    return got;
+}
+/** The word of `logger-type`, also one that this version does not know. */
+static inline bigip_got bigip_security_log_profile_application_get_logger_type_text(
     bigip_security_log_profile_application object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "logger-type", value, error);
+}
+/** logger-type. */
+static inline bigip_got bigip_security_log_profile_application_get_logger_type(
+    bigip_security_log_profile_application object,
+    bigip_security_log_profile_application_logger_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_log_profile_application_get_logger_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_log_profile_application_logger_type_from(text);
+    return got;
 }
 /** report-challenge-failure-messages. */
 static inline bigip_got
 bigip_security_log_profile_application_get_report_challenge_failure_messages(
-    bigip_security_log_profile_application object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "report-challenge-failure-messages", value, error);
+    bigip_security_log_profile_application object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "report-challenge-failure-messages", value, error);
 }
 
 // security/log/profile/network
@@ -11144,9 +12196,9 @@ bigip_security_log_storage_field_get_format(bigip_security_log_storage_field obj
 }
 /** hidden. Default: `false`. */
 static inline bigip_got
-bigip_security_log_storage_field_get_hidden(bigip_security_log_storage_field object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "hidden", value, error);
+bigip_security_log_storage_field_get_hidden(bigip_security_log_storage_field object, bool *value,
+                                            bigip_error **error) {
+    return bigip_model_flag(object.object, "hidden", value, error);
 }
 /** id. */
 static inline bigip_got
@@ -11365,11 +12417,21 @@ bigip_security_nat_policy_get_tm_partition_name(bigip_security_nat_policy object
                                                 const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** rules. */
+/** rules. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_nat_policy_get_rules(bigip_security_nat_policy object,
-                                                            const char **value,
+                                                            const char *name,
+                                                            bigip_security_nat_policy_rule *part,
                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "rules", value, error);
+    return bigip_model_part(object.object, "rules", "security/nat/policy/rules", name,
+                            &part->object, error);
+}
+/** The next part of `rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_security_nat_policy_next_rules(bigip_security_nat_policy object,
+                                                             size_t *cursor,
+                                                             bigip_security_nat_policy_rule *part,
+                                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "rules", "security/nat/policy/rules", cursor,
+                                 &part->object, error);
 }
 
 // security/nat/policy/rules
@@ -11618,6 +12680,17 @@ static inline bigip_got bigip_security_nat_source_translation_next_exclude_addre
 static inline bigip_got bigip_security_nat_source_translation_get_exclude_addresses(
     bigip_security_nat_source_translation object, bigip_networks *value, bigip_error **error) {
     return bigip_model_networks(object.object, "exclude-addresses", value, error);
+}
+/** nat-stats-profile. */
+static inline bigip_got bigip_security_nat_source_translation_get_nat_stats_profile(
+    bigip_security_nat_source_translation object, bigip_ltm_profile_nat_stats *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "nat-stats-profile", &target->object, error);
+}
+/** The full path that `nat-stats-profile` gives. */
+static inline bigip_got bigip_security_nat_source_translation_get_nat_stats_profile_name(
+    bigip_security_nat_source_translation object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "nat-stats-profile", value, error);
 }
 /** proxy-arp. */
 static inline bigip_got
@@ -12186,8 +13259,8 @@ static inline bigip_got bigip_security_protected_servers_netflow_tmc_stat_next(
 /** The kind `security/protected-servers/traffic-matching-criteria`. */
 #define BIGIP_SECURITY_PROTECTED_SERVERS_TRAFFIC_MATCHING_CRITERIA_KIND                            \
     "security/protected-servers/traffic-matching-criteria"
-/** The access to `security/protected-servers/traffic-matching-criteria`: `refer`. */
-#define BIGIP_SECURITY_PROTECTED_SERVERS_TRAFFIC_MATCHING_CRITERIA_ACCESS "refer"
+/** The access to `security/protected-servers/traffic-matching-criteria`: `read`. */
+#define BIGIP_SECURITY_PROTECTED_SERVERS_TRAFFIC_MATCHING_CRITERIA_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `security/protected-servers/traffic-matching-criteria`. */
 static inline bool bigip_security_protected_servers_traffic_matching_criteria_of(
@@ -12210,6 +13283,109 @@ static inline bigip_got bigip_security_protected_servers_traffic_matching_criter
     bigip_security_protected_servers_traffic_matching_criteria *object, bigip_error **error) {
     return bigip_model_next(view, "security/protected-servers/traffic-matching-criteria", cursor,
                             &object->object, error);
+}
+/** description. */
+static inline bigip_got bigip_security_protected_servers_traffic_matching_criteria_get_description(
+    bigip_security_protected_servers_traffic_matching_criteria object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** destination-address-inline. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_destination_address_inline(
+    bigip_security_protected_servers_traffic_matching_criteria object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "destination-address-inline", value, error);
+}
+/** destination-address-list. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_destination_address_list(
+    bigip_security_protected_servers_traffic_matching_criteria object, bigip_object *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "destination-address-list", target, error);
+}
+/** The full path that `destination-address-list` gives. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_destination_address_list_name(
+    bigip_security_protected_servers_traffic_matching_criteria object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "destination-address-list", value, error);
+}
+/** destination-port-inline. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_destination_port_inline(
+    bigip_security_protected_servers_traffic_matching_criteria object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "destination-port-inline", value, error);
+}
+/** destination-port-list. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_destination_port_list(
+    bigip_security_protected_servers_traffic_matching_criteria object, bigip_object *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "destination-port-list", target, error);
+}
+/** The full path that `destination-port-list` gives. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_destination_port_list_name(
+    bigip_security_protected_servers_traffic_matching_criteria object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "destination-port-list", value, error);
+}
+/** route-domain. It gives BIGIP_GOT_WORD for a word in place of the link. */
+static inline bigip_got bigip_security_protected_servers_traffic_matching_criteria_get_route_domain(
+    bigip_security_protected_servers_traffic_matching_criteria object,
+    bigip_net_route_domain *target, bigip_error **error) {
+    return bigip_model_link_or_word(object.object, "route-domain", &target->object, error);
+}
+/** The full path that `route-domain` gives, or the word in its place. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_route_domain_name(
+    bigip_security_protected_servers_traffic_matching_criteria object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_or_word_name(object.object, "route-domain", value, error);
+}
+/** source-address-inline. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_source_address_inline(
+    bigip_security_protected_servers_traffic_matching_criteria object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "source-address-inline", value, error);
+}
+/** source-address-list. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_source_address_list(
+    bigip_security_protected_servers_traffic_matching_criteria object, bigip_object *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "source-address-list", target, error);
+}
+/** The full path that `source-address-list` gives. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_source_address_list_name(
+    bigip_security_protected_servers_traffic_matching_criteria object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "source-address-list", value, error);
+}
+/** source-port-inline. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_source_port_inline(
+    bigip_security_protected_servers_traffic_matching_criteria object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "source-port-inline", value, error);
+}
+/** source-port-list. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_source_port_list(
+    bigip_security_protected_servers_traffic_matching_criteria object, bigip_object *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "source-port-list", target, error);
+}
+/** The full path that `source-port-list` gives. */
+static inline bigip_got
+bigip_security_protected_servers_traffic_matching_criteria_get_source_port_list_name(
+    bigip_security_protected_servers_traffic_matching_criteria object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "source-port-list", value, error);
 }
 
 // security/protected-zone
@@ -12243,8 +13419,8 @@ static inline bigip_got bigip_security_protected_zone_next(const bigip_view *vie
 /** The kind `security/protocol-inspection/auto-update/settings`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_AUTO_UPDATE_SETTINGS_KIND                               \
     "security/protocol-inspection/auto-update/settings"
-/** The access to `security/protocol-inspection/auto-update/settings`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_AUTO_UPDATE_SETTINGS_ACCESS "refer"
+/** The access to `security/protocol-inspection/auto-update/settings`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_AUTO_UPDATE_SETTINGS_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `security/protocol-inspection/auto-update/settings`. */
 static inline bool bigip_security_protocol_inspection_auto_update_settings_of(
@@ -12267,6 +13443,19 @@ static inline bigip_got bigip_security_protocol_inspection_auto_update_settings_
     bigip_security_protocol_inspection_auto_update_settings *object, bigip_error **error) {
     return bigip_model_next(view, "security/protocol-inspection/auto-update/settings", cursor,
                             &object->object, error);
+}
+/** auto-update-interval. */
+static inline bigip_got
+bigip_security_protocol_inspection_auto_update_settings_get_auto_update_interval(
+    bigip_security_protocol_inspection_auto_update_settings object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "auto-update-interval", value, error);
+}
+/** enabled. */
+static inline bigip_got bigip_security_protocol_inspection_auto_update_settings_get_enabled(
+    bigip_security_protocol_inspection_auto_update_settings object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "enabled", value, error);
 }
 
 // security/protocol-inspection/auto-update/status
@@ -12381,8 +13570,8 @@ static inline bigip_got bigip_security_protocol_inspection_common_config_get_ser
 /** The kind `security/protocol-inspection/common-config-compliance-meta`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_COMPLIANCE_META_KIND                      \
     "security/protocol-inspection/common-config-compliance-meta"
-/** The access to `security/protocol-inspection/common-config-compliance-meta`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_COMPLIANCE_META_ACCESS "refer"
+/** The access to `security/protocol-inspection/common-config-compliance-meta`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_COMPLIANCE_META_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `security/protocol-inspection/common-config-compliance-meta`. */
 static inline bool bigip_security_protocol_inspection_common_config_compliance_meta_of(
@@ -12407,14 +13596,27 @@ static inline bigip_got bigip_security_protocol_inspection_common_config_complia
     return bigip_model_next(view, "security/protocol-inspection/common-config-compliance-meta",
                             cursor, &object->object, error);
 }
+/** description. */
+static inline bigip_got
+bigip_security_protocol_inspection_common_config_compliance_meta_get_description(
+    bigip_security_protocol_inspection_common_config_compliance_meta object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** id. */
+static inline bigip_got bigip_security_protocol_inspection_common_config_compliance_meta_get_id(
+    bigip_security_protocol_inspection_common_config_compliance_meta object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "id", value, error);
+}
 
 // security/protocol-inspection/common-config-service-meta
 
 /** The kind `security/protocol-inspection/common-config-service-meta`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_SERVICE_META_KIND                         \
     "security/protocol-inspection/common-config-service-meta"
-/** The access to `security/protocol-inspection/common-config-service-meta`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_SERVICE_META_ACCESS "refer"
+/** The access to `security/protocol-inspection/common-config-service-meta`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_SERVICE_META_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `security/protocol-inspection/common-config-service-meta`. */
 static inline bool bigip_security_protocol_inspection_common_config_service_meta_of(
@@ -12438,13 +13640,38 @@ static inline bigip_got bigip_security_protocol_inspection_common_config_service
     return bigip_model_next(view, "security/protocol-inspection/common-config-service-meta", cursor,
                             &object->object, error);
 }
+/** description. */
+static inline bigip_got
+bigip_security_protocol_inspection_common_config_service_meta_get_description(
+    bigip_security_protocol_inspection_common_config_service_meta object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** id. */
+static inline bigip_got bigip_security_protocol_inspection_common_config_service_meta_get_id(
+    bigip_security_protocol_inspection_common_config_service_meta object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "id", value, error);
+}
+/** service. */
+static inline bigip_got bigip_security_protocol_inspection_common_config_service_meta_get_service(
+    bigip_security_protocol_inspection_common_config_service_meta object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "service", value, error);
+}
+/** value. */
+static inline bigip_got bigip_security_protocol_inspection_common_config_service_meta_get_value(
+    bigip_security_protocol_inspection_common_config_service_meta object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
 
 // security/protocol-inspection/compliance
 
 /** The kind `security/protocol-inspection/compliance`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMPLIANCE_KIND "security/protocol-inspection/compliance"
-/** The access to `security/protocol-inspection/compliance`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMPLIANCE_ACCESS "refer"
+/** The access to `security/protocol-inspection/compliance`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMPLIANCE_ACCESS "read"
 /** True, and the struct, if an object has the kind `security/protocol-inspection/compliance`. */
 static inline bool bigip_security_protocol_inspection_compliance_of(
     bigip_object any, bigip_security_protocol_inspection_compliance *object) {
@@ -12466,14 +13693,89 @@ static inline bigip_got bigip_security_protocol_inspection_compliance_next(
     return bigip_model_next(view, "security/protocol-inspection/compliance", cursor,
                             &object->object, error);
 }
+/** accuracy. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_accuracy(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "accuracy", value, error);
+}
+/** action. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_action(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** deprecated. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_deprecated(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "deprecated", value, error);
+}
+/** description. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_description(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** direction. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_direction(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "direction", value, error);
+}
+/** documentation. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_documentation(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "documentation", value, error);
+}
+/** id. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_id(
+    bigip_security_protocol_inspection_compliance object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "id", value, error);
+}
+/** log. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_log(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "log", value, error);
+}
+/** performance-impact. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_performance_impact(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "performance-impact", value, error);
+}
+/** protocol. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_protocol(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "protocol", value, error);
+}
+/** risk. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_risk(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "risk", value, error);
+}
+/** service. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_service(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "service", value, error);
+}
+/** subscription. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_subscription(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "subscription", value, error);
+}
+/** value. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_value(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+/** value-type. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_get_value_type(
+    bigip_security_protocol_inspection_compliance object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value-type", value, error);
+}
 
 // security/protocol-inspection/compliance-enums
 
 /** The kind `security/protocol-inspection/compliance-enums`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMPLIANCE_ENUMS_KIND                                   \
     "security/protocol-inspection/compliance-enums"
-/** The access to `security/protocol-inspection/compliance-enums`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMPLIANCE_ENUMS_ACCESS "refer"
+/** The access to `security/protocol-inspection/compliance-enums`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMPLIANCE_ENUMS_ACCESS "read"
 /** True, and the struct, if an object has the kind `security/protocol-inspection/compliance-enums`.
  */
 static inline bool bigip_security_protocol_inspection_compliance_enums_of(
@@ -12495,6 +13797,18 @@ static inline bigip_got bigip_security_protocol_inspection_compliance_enums_next
     bigip_security_protocol_inspection_compliance_enums *object, bigip_error **error) {
     return bigip_model_next(view, "security/protocol-inspection/compliance-enums", cursor,
                             &object->object, error);
+}
+/** insp-id. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_enums_get_insp_id(
+    bigip_security_protocol_inspection_compliance_enums object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "insp-id", value, error);
+}
+/** value. */
+static inline bigip_got bigip_security_protocol_inspection_compliance_enums_get_value(
+    bigip_security_protocol_inspection_compliance_enums object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // security/protocol-inspection/compliance-map
@@ -12723,10 +14037,24 @@ static inline bigip_got bigip_security_protocol_inspection_profile_get_common_co
     bigip_security_protocol_inspection_profile object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "common-config", value, error);
 }
-/** common-config-merge-type. */
-static inline bigip_got bigip_security_protocol_inspection_profile_get_common_config_merge_type(
+/** The word of `common-config-merge-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_security_protocol_inspection_profile_get_common_config_merge_type_text(
     bigip_security_protocol_inspection_profile object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "common-config-merge-type", value, error);
+}
+/** common-config-merge-type. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_common_config_merge_type(
+    bigip_security_protocol_inspection_profile object,
+    bigip_security_protocol_inspection_profile_common_config_merge_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_protocol_inspection_profile_get_common_config_merge_type_text(object, &text,
+                                                                                     error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_protocol_inspection_profile_common_config_merge_type_from(text);
+    return got;
 }
 /** The word of `compliance-enable`, also one that this version does not know. */
 static inline bigip_got bigip_security_protocol_inspection_profile_get_compliance_enable_text(
@@ -12760,11 +14088,6 @@ static inline bigip_got bigip_security_protocol_inspection_profile_get_descripti
     bigip_security_protocol_inspection_profile object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** services. */
-static inline bigip_got bigip_security_protocol_inspection_profile_get_services(
-    bigip_security_protocol_inspection_profile object, bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "services", value, error);
-}
 /** The word of `signature-enable`, also one that this version does not know. */
 static inline bigip_got bigip_security_protocol_inspection_profile_get_signature_enable_text(
     bigip_security_protocol_inspection_profile object, const char **value, bigip_error **error) {
@@ -12781,10 +14104,31 @@ static inline bigip_got bigip_security_protocol_inspection_profile_get_signature
         *value = bigip_security_protocol_inspection_profile_signature_enable_from(text);
     return got;
 }
+/** staging-confidence. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_staging_confidence(
+    bigip_security_protocol_inspection_profile object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "staging-confidence", value, error);
+}
 /** staging-period. */
 static inline bigip_got bigip_security_protocol_inspection_profile_get_staging_period(
     bigip_security_protocol_inspection_profile object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "staging-period", value, error);
+}
+/** The word of `system-enable`, also one that this version does not know. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_system_enable_text(
+    bigip_security_protocol_inspection_profile object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "system-enable", value, error);
+}
+/** system-enable. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_system_enable(
+    bigip_security_protocol_inspection_profile object,
+    bigip_security_protocol_inspection_profile_system_enable *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_security_protocol_inspection_profile_get_system_enable_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_security_protocol_inspection_profile_system_enable_from(text);
+    return got;
 }
 
 // security/protocol-inspection/profile-status
@@ -12821,8 +14165,8 @@ static inline bigip_got bigip_security_protocol_inspection_profile_status_next(
 
 /** The kind `security/protocol-inspection/service`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_SERVICE_KIND "security/protocol-inspection/service"
-/** The access to `security/protocol-inspection/service`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_SERVICE_ACCESS "refer"
+/** The access to `security/protocol-inspection/service`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_SERVICE_ACCESS "read"
 /** True, and the struct, if an object has the kind `security/protocol-inspection/service`. */
 static inline bool
 bigip_security_protocol_inspection_service_of(bigip_object any,
@@ -12847,14 +14191,30 @@ bigip_security_protocol_inspection_service_next(const bigip_view *view, size_t *
     return bigip_model_next(view, "security/protocol-inspection/service", cursor, &object->object,
                             error);
 }
+/** description. */
+static inline bigip_got bigip_security_protocol_inspection_service_get_description(
+    bigip_security_protocol_inspection_service object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** id. */
+static inline bigip_got
+bigip_security_protocol_inspection_service_get_id(bigip_security_protocol_inspection_service object,
+                                                  int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "id", value, error);
+}
+/** ports. */
+static inline bigip_got bigip_security_protocol_inspection_service_get_ports(
+    bigip_security_protocol_inspection_service object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "ports", value, error);
+}
 
 // security/protocol-inspection/service-config-enums
 
 /** The kind `security/protocol-inspection/service-config-enums`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_SERVICE_CONFIG_ENUMS_KIND                               \
     "security/protocol-inspection/service-config-enums"
-/** The access to `security/protocol-inspection/service-config-enums`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_SERVICE_CONFIG_ENUMS_ACCESS "refer"
+/** The access to `security/protocol-inspection/service-config-enums`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_SERVICE_CONFIG_ENUMS_ACCESS "read"
 /** True, and the struct, if an object has the kind
  * `security/protocol-inspection/service-config-enums`. */
 static inline bool bigip_security_protocol_inspection_service_config_enums_of(
@@ -12877,6 +14237,12 @@ static inline bigip_got bigip_security_protocol_inspection_service_config_enums_
     bigip_security_protocol_inspection_service_config_enums *object, bigip_error **error) {
     return bigip_model_next(view, "security/protocol-inspection/service-config-enums", cursor,
                             &object->object, error);
+}
+/** value. */
+static inline bigip_got bigip_security_protocol_inspection_service_config_enums_get_value(
+    bigip_security_protocol_inspection_service_config_enums object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // security/protocol-inspection/service-config-map
@@ -13046,10 +14412,10 @@ static inline bigip_got bigip_security_protocol_inspection_signature_get_id(
     bigip_security_protocol_inspection_signature object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "id", value, error);
 }
-/** last-updated. */
+/** last-updated. Unit: seconds since 1970. */
 static inline bigip_got bigip_security_protocol_inspection_signature_get_last_updated(
-    bigip_security_protocol_inspection_signature object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-updated", value, error);
+    bigip_security_protocol_inspection_signature object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-updated", value, error);
 }
 /** log. */
 static inline bigip_got bigip_security_protocol_inspection_signature_get_log(
@@ -13135,6 +14501,11 @@ static inline bigip_got bigip_security_protocol_inspection_signature_get_sig(
     bigip_security_protocol_inspection_signature object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "sig", value, error);
 }
+/** subscription. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_subscription(
+    bigip_security_protocol_inspection_signature object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "subscription", value, error);
+}
 /** systems. */
 static inline bigip_got bigip_security_protocol_inspection_signature_get_systems(
     bigip_security_protocol_inspection_signature object, const char **value, bigip_error **error) {
@@ -13181,8 +14552,8 @@ bigip_security_protocol_inspection_staging_next(const bigip_view *view, size_t *
 
 /** The kind `security/protocol-inspection/system`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_SYSTEM_KIND "security/protocol-inspection/system"
-/** The access to `security/protocol-inspection/system`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_SYSTEM_ACCESS "refer"
+/** The access to `security/protocol-inspection/system`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_SYSTEM_ACCESS "read"
 /** True, and the struct, if an object has the kind `security/protocol-inspection/system`. */
 static inline bool
 bigip_security_protocol_inspection_system_of(bigip_object any,
@@ -13206,6 +14577,64 @@ bigip_security_protocol_inspection_system_next(const bigip_view *view, size_t *c
                                                bigip_error **error) {
     return bigip_model_next(view, "security/protocol-inspection/system", cursor, &object->object,
                             error);
+}
+/** accuracy. */
+static inline bigip_got bigip_security_protocol_inspection_system_get_accuracy(
+    bigip_security_protocol_inspection_system object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "accuracy", value, error);
+}
+/** action. */
+static inline bigip_got bigip_security_protocol_inspection_system_get_action(
+    bigip_security_protocol_inspection_system object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** deprecated. */
+static inline bigip_got bigip_security_protocol_inspection_system_get_deprecated(
+    bigip_security_protocol_inspection_system object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "deprecated", value, error);
+}
+/** description. */
+static inline bigip_got bigip_security_protocol_inspection_system_get_description(
+    bigip_security_protocol_inspection_system object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** documentation. */
+static inline bigip_got bigip_security_protocol_inspection_system_get_documentation(
+    bigip_security_protocol_inspection_system object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "documentation", value, error);
+}
+/** id. */
+static inline bigip_got
+bigip_security_protocol_inspection_system_get_id(bigip_security_protocol_inspection_system object,
+                                                 int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "id", value, error);
+}
+/** log. */
+static inline bigip_got
+bigip_security_protocol_inspection_system_get_log(bigip_security_protocol_inspection_system object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "log", value, error);
+}
+/** performance-impact. */
+static inline bigip_got bigip_security_protocol_inspection_system_get_performance_impact(
+    bigip_security_protocol_inspection_system object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "performance-impact", value, error);
+}
+/** risk. */
+static inline bigip_got
+bigip_security_protocol_inspection_system_get_risk(bigip_security_protocol_inspection_system object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "risk", value, error);
+}
+/** value. */
+static inline bigip_got bigip_security_protocol_inspection_system_get_value(
+    bigip_security_protocol_inspection_system object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+/** value-type. */
+static inline bigip_got bigip_security_protocol_inspection_system_get_value_type(
+    bigip_security_protocol_inspection_system object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value-type", value, error);
 }
 
 // security/protocol-inspection/updates
@@ -13825,17 +15254,38 @@ static inline bigip_got bigip_security_ssh_profile_get_timeout(bigip_security_ss
                                                                bigip_error **error) {
     return bigip_model_integer(object.object, "timeout", value, error);
 }
-/** auth-info. */
-static inline bigip_got bigip_security_ssh_profile_get_auth_info(bigip_security_ssh_profile object,
-                                                                 const char **value,
-                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "auth-info", value, error);
+/** auth-info. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_ssh_profile_get_auth_info(bigip_security_ssh_profile object, const char *name,
+                                         bigip_security_ssh_profile_auth_info *part,
+                                         bigip_error **error) {
+    return bigip_model_part(object.object, "auth-info", "security/ssh/profile/auth-info", name,
+                            &part->object, error);
 }
-/** rules. */
+/** The next part of `auth-info`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_security_ssh_profile_next_auth_info(bigip_security_ssh_profile object, size_t *cursor,
+                                          bigip_security_ssh_profile_auth_info *part,
+                                          bigip_error **error) {
+    return bigip_model_next_part(object.object, "auth-info", "security/ssh/profile/auth-info",
+                                 cursor, &part->object, error);
+}
+/** rules. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_ssh_profile_get_rules(bigip_security_ssh_profile object,
-                                                             const char **value,
+                                                             const char *name,
+                                                             bigip_security_ssh_profile_rule *part,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "rules", value, error);
+    return bigip_model_part(object.object, "rules", "security/ssh/profile/rules", name,
+                            &part->object, error);
+}
+/** The next part of `rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_security_ssh_profile_next_rules(bigip_security_ssh_profile object,
+                                                              size_t *cursor,
+                                                              bigip_security_ssh_profile_rule *part,
+                                                              bigip_error **error) {
+    return bigip_model_next_part(object.object, "rules", "security/ssh/profile/rules", cursor,
+                                 &part->object, error);
 }
 /** The word of `lang-env-tolerance`, also one that this version does not know. */
 static inline bigip_got
@@ -13924,9 +15374,9 @@ bigip_security_ssh_profile_rule_get_identity_users(bigip_security_ssh_profile_ru
 }
 /** log. Default: `no`. */
 static inline bigip_got
-bigip_security_ssh_profile_rule_get_log(bigip_security_ssh_profile_rule object, const char **value,
+bigip_security_ssh_profile_rule_get_log(bigip_security_ssh_profile_rule object, bool *value,
                                         bigip_error **error) {
-    return bigip_model_text(object.object, "log", value, error);
+    return bigip_model_flag(object.object, "log", value, error);
 }
 
 // security/ssh/sshplugin-stats
@@ -13997,6 +15447,12 @@ static inline bigip_got bigip_security_zone_find(const bigip_view *view, const c
 static inline bigip_got bigip_security_zone_next(const bigip_view *view, size_t *cursor,
                                                  bigip_security_zone *object, bigip_error **error) {
     return bigip_model_next(view, "security/zone", cursor, &object->object, error);
+}
+/** description. */
+static inline bigip_got bigip_security_zone_get_description(bigip_security_zone object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
 static inline bigip_got bigip_security_zone_get_vlans(bigip_security_zone object,

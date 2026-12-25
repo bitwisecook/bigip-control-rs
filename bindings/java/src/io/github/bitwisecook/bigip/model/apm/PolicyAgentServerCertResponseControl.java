@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
@@ -45,8 +46,8 @@ public final class PolicyAgentServerCertResponseControl extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<NumberOrWord> action() {
+        return readNumberOrWord("action");
     }
 
     /**

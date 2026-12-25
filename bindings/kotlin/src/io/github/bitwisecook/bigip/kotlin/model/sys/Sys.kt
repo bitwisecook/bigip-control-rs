@@ -23,6 +23,8 @@ import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.Network
 import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.ValueOrText
+import io.github.bitwisecook.bigip.model.VariableRange
+import io.github.bitwisecook.bigip.model.VariableValue
 import io.github.bitwisecook.bigip.model.sys.AlertLcd
 import io.github.bitwisecook.bigip.model.sys.Aom
 import io.github.bitwisecook.bigip.model.sys.AppService
@@ -45,6 +47,7 @@ import io.github.bitwisecook.bigip.model.sys.CryptoAcmeProvider
 import io.github.bitwisecook.bigip.model.sys.CryptoAllowKeyExport
 import io.github.bitwisecook.bigip.model.sys.CryptoCaBundleManager
 import io.github.bitwisecook.bigip.model.sys.CryptoCert
+import io.github.bitwisecook.bigip.model.sys.CryptoCertCertValidator
 import io.github.bitwisecook.bigip.model.sys.CryptoCertOrderManager
 import io.github.bitwisecook.bigip.model.sys.CryptoCertValidationResponseOcsp
 import io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl
@@ -380,7 +383,7 @@ val ApplicationTemplate.description: String?
     get() = description().orElse(null)
 
 /** ignore-verification. Default: `false`. */
-val ApplicationTemplate.ignoreVerification: String?
+val ApplicationTemplate.ignoreVerification: ValueOrText<ApplicationTemplate.IgnoreVerification>?
     get() = ignoreVerification().orElse(null)
 
 /** tm-partition. */
@@ -440,8 +443,8 @@ val ApplicationTemplate.verificationStatus: String?
     get() = verificationStatus().orElse(null)
 
 /** actions. */
-val ApplicationTemplate.actions: String?
-    get() = actions().orElse(null)
+val ApplicationTemplate.actions: Map<String, ApplicationTemplateAction>
+    get() = actions()
 
 /** state. */
 val ApplicationTemplate.state: String?
@@ -743,9 +746,13 @@ val CryptoCaBundleManager.updateInterval: Long?
 val CryptoCaBundleManager.updateNow: Boolean?
     get() = updateNow().orElse(null)
 
-/** updated-by. */
-val CryptoCaBundleManager.updatedBy: String?
+/** updated-by. The device sets it. */
+val CryptoCaBundleManager.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val CryptoCaBundleManager.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** exclude-bundle. */
 val CryptoCaBundleManager.excludeBundle: Links<FileSslCert>
@@ -840,8 +847,8 @@ val CryptoCert.subjectAlternativeName: String?
     get() = subjectAlternativeName().orElse(null)
 
 /** cert-validators. */
-val CryptoCert.certValidators: String?
-    get() = certValidators().orElse(null)
+val CryptoCert.certValidators: Map<String, CryptoCertCertValidator>
+    get() = certValidators()
 
 /** fingerprint. */
 val CryptoCert.fingerprint: String?
@@ -1545,6 +1552,23 @@ val Db.realm: String?
 val Db.description: String?
     get() = description().orElse(null)
 
+/**
+ * The value in its own type, or null for no value. [value] is the text of the device. It throws for
+ * a secret, and if the source does not give the range, such as an SCF.
+ */
+val Db.typedValue: VariableValue?
+    get() = typedValue().orElse(null)
+
+/**
+ * The default of the device in its own type, or null for no value. It throws as [typedValue] does.
+ */
+val Db.typedDefault: VariableValue?
+    get() = typedDefault().orElse(null)
+
+/** The values that the device permits, also for a secret. */
+val Db.permits: VariableRange
+    get() = permits()
+
 /** Edits a `sys/db` in this transaction, in a block or with the edit that it returns. No I/O. */
 fun Transaction.edit(target: Named<Db>, block: DbEdit.() -> Unit = {}): DbEdit =
     DbEdit(draft, target).apply(block)
@@ -1612,9 +1636,13 @@ val DiagsIhealthRequest.qkviewFilename: String?
 val DiagsIhealthRequest.qkviewSize: Long?
     get() = qkviewSize().orNull()
 
-/** qkview-user. */
-val DiagsIhealthRequest.qkviewUser: String?
+/** qkview-user. The device sets it. */
+val DiagsIhealthRequest.qkviewUser: io.github.bitwisecook.bigip.model.auth.User?
     get() = qkviewUser().orElse(null)
+
+/** The link of [qkviewUser], with the name of its target. It does not follow the link. */
+val DiagsIhealthRequest.qkviewUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = qkviewUserLink().orElse(null)
 
 /** status. Default: `none`. */
 val DiagsIhealthRequest.status: String?
@@ -1972,13 +2000,17 @@ val FileApacheSslCert.certificateKeySize: Long?
 val FileApacheSslCert.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileApacheSslCert.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileApacheSslCert.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileApacheSslCert.createdBy: String?
+/** created-by. The device sets it. */
+val FileApacheSslCert.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileApacheSslCert.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** email. */
 val FileApacheSslCert.email: String?
@@ -2012,9 +2044,9 @@ val FileApacheSslCert.issuer: String?
 val FileApacheSslCert.keyType: String?
     get() = keyType().orElse(null)
 
-/** last-update-time. */
-val FileApacheSslCert.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileApacheSslCert.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileApacheSslCert.mode: Long?
@@ -2056,9 +2088,13 @@ val FileApacheSslCert.subjectAlternativeName: String?
 val FileApacheSslCert.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileApacheSslCert.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileApacheSslCert.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileApacheSslCert.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** version. */
 val FileApacheSslCert.version: Long?
@@ -2096,21 +2132,25 @@ val FileBrowserCapabilitiesDb.cachePath: String?
 val FileBrowserCapabilitiesDb.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileBrowserCapabilitiesDb.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileBrowserCapabilitiesDb.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileBrowserCapabilitiesDb.createdBy: String?
+/** created-by. The device sets it. */
+val FileBrowserCapabilitiesDb.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileBrowserCapabilitiesDb.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileBrowserCapabilitiesDb.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileBrowserCapabilitiesDb.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileBrowserCapabilitiesDb.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileBrowserCapabilitiesDb.mode: Long?
@@ -2141,9 +2181,13 @@ val FileBrowserCapabilitiesDb.sourcePath: String?
 val FileBrowserCapabilitiesDb.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileBrowserCapabilitiesDb.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileBrowserCapabilitiesDb.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileBrowserCapabilitiesDb.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val FileBrowserCapabilitiesDb.caFile: FileSslCert?
@@ -2173,21 +2217,25 @@ val FileDashboardViewset.cachePath: String?
 val FileDashboardViewset.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileDashboardViewset.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileDashboardViewset.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileDashboardViewset.createdBy: String?
+/** created-by. The device sets it. */
+val FileDashboardViewset.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileDashboardViewset.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileDashboardViewset.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileDashboardViewset.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileDashboardViewset.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileDashboardViewset.mode: Long?
@@ -2217,9 +2265,13 @@ val FileDashboardViewset.sourcePath: String?
 val FileDashboardViewset.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileDashboardViewset.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileDashboardViewset.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileDashboardViewset.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** app-service. */
 val FileDataGroup.appService: ApplicationService?
@@ -2237,21 +2289,25 @@ val FileDataGroup.cachePath: String?
 val FileDataGroup.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileDataGroup.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileDataGroup.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileDataGroup.createdBy: String?
+/** created-by. The device sets it. */
+val FileDataGroup.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileDataGroup.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileDataGroup.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileDataGroup.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileDataGroup.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileDataGroup.mode: Long?
@@ -2289,9 +2345,13 @@ val FileDataGroup.systemPath: String?
 val FileDataGroup.type: FileDataGroup.Type?
     get() = type().orElse(null)
 
-/** updated-by. */
-val FileDataGroup.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileDataGroup.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileDataGroup.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val FileDataGroup.caFile: FileSslCert?
@@ -2329,21 +2389,25 @@ val FileDeviceCapabilitiesDb.cachePath: String?
 val FileDeviceCapabilitiesDb.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileDeviceCapabilitiesDb.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileDeviceCapabilitiesDb.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileDeviceCapabilitiesDb.createdBy: String?
+/** created-by. The device sets it. */
+val FileDeviceCapabilitiesDb.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileDeviceCapabilitiesDb.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileDeviceCapabilitiesDb.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileDeviceCapabilitiesDb.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileDeviceCapabilitiesDb.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileDeviceCapabilitiesDb.mode: Long?
@@ -2374,9 +2438,13 @@ val FileDeviceCapabilitiesDb.sourcePath: String?
 val FileDeviceCapabilitiesDb.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileDeviceCapabilitiesDb.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileDeviceCapabilitiesDb.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileDeviceCapabilitiesDb.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val FileDeviceCapabilitiesDb.caFile: FileSslCert?
@@ -2406,21 +2474,25 @@ val FileExternalMonitor.cachePath: String?
 val FileExternalMonitor.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileExternalMonitor.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileExternalMonitor.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileExternalMonitor.createdBy: String?
+/** created-by. The device sets it. */
+val FileExternalMonitor.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileExternalMonitor.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileExternalMonitor.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileExternalMonitor.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileExternalMonitor.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileExternalMonitor.mode: Long?
@@ -2450,9 +2522,13 @@ val FileExternalMonitor.sourcePath: String?
 val FileExternalMonitor.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileExternalMonitor.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileExternalMonitor.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileExternalMonitor.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val FileExternalMonitor.caFile: FileSslCert?
@@ -2482,21 +2558,25 @@ val FileIfile.cachePath: String?
 val FileIfile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileIfile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileIfile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileIfile.createdBy: String?
+/** created-by. The device sets it. */
+val FileIfile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileIfile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileIfile.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileIfile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileIfile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileIfile.mode: Long?
@@ -2526,9 +2606,13 @@ val FileIfile.sourcePath: String?
 val FileIfile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileIfile.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileIfile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileIfile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val FileIfile.caFile: FileSslCert?
@@ -2558,21 +2642,25 @@ val FileLwtunneltbl.cachePath: String?
 val FileLwtunneltbl.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileLwtunneltbl.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileLwtunneltbl.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileLwtunneltbl.createdBy: String?
+/** created-by. The device sets it. */
+val FileLwtunneltbl.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileLwtunneltbl.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileLwtunneltbl.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileLwtunneltbl.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileLwtunneltbl.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileLwtunneltbl.mode: Long?
@@ -2602,9 +2690,13 @@ val FileLwtunneltbl.sourcePath: String?
 val FileLwtunneltbl.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileLwtunneltbl.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileLwtunneltbl.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileLwtunneltbl.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val FileLwtunneltbl.caFile: FileSslCert?
@@ -2718,21 +2810,29 @@ val FileSslCert.sourcePath: String?
 val FileSslCert.checksum: String?
     get() = checksum().orElse(null)
 
-/** Created. The device sets it. */
-val FileSslCert.createTime: String?
-    get() = createTime().orElse(null)
+/** Created. Unit: seconds since 1970. The device sets it. */
+val FileSslCert.createTime: Instant?
+    get() = createTime().orNull()
 
 /** Created by. The device sets it. */
-val FileSslCert.createdBy: String?
+val FileSslCert.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** Last change. The device sets it. */
-val FileSslCert.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileSslCert.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** Last change. Unit: seconds since 1970. The device sets it. */
+val FileSslCert.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** Changed by. The device sets it. */
-val FileSslCert.updatedBy: String?
+val FileSslCert.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileSslCert.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** Permissions of the file. Default: `0`. The device sets it. */
 val FileSslCert.mode: Long?
@@ -2904,21 +3004,25 @@ val FileSslCrl.cachePath: String?
 val FileSslCrl.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileSslCrl.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileSslCrl.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileSslCrl.createdBy: String?
+/** created-by. The device sets it. */
+val FileSslCrl.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileSslCrl.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileSslCrl.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileSslCrl.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileSslCrl.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileSslCrl.mode: Long?
@@ -2948,9 +3052,13 @@ val FileSslCrl.sourcePath: String?
 val FileSslCrl.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileSslCrl.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileSslCrl.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileSslCrl.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val FileSslCrl.caFile: FileSslCert?
@@ -2988,13 +3096,17 @@ val FileSslCsr.challengePassword: String?
 val FileSslCsr.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileSslCsr.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileSslCsr.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileSslCsr.createdBy: String?
+/** created-by. The device sets it. */
+val FileSslCsr.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileSslCsr.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** email. */
 val FileSslCsr.email: String?
@@ -3016,9 +3128,9 @@ val FileSslCsr.keySize: Long?
 val FileSslCsr.keyType: String?
     get() = keyType().orElse(null)
 
-/** last-update-time. */
-val FileSslCsr.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileSslCsr.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileSslCsr.mode: Long?
@@ -3056,9 +3168,13 @@ val FileSslCsr.subjectAlternativeName: String?
 val FileSslCsr.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileSslCsr.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileSslCsr.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileSslCsr.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** version. */
 val FileSslCsr.version: Long?
@@ -3100,21 +3216,25 @@ val FileSslKey.appServiceLink: Link<ApplicationService>?
 val FileSslKey.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileSslKey.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileSslKey.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileSslKey.createdBy: String?
+/** created-by. The device sets it. */
+val FileSslKey.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileSslKey.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val FileSslKey.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val FileSslKey.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileSslKey.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileSslKey.mode: Long?
@@ -3148,9 +3268,13 @@ val FileSslKey.size: Long?
 val FileSslKey.sourcePath: String?
     get() = sourcePath().orElse(null)
 
-/** updated-by. */
-val FileSslKey.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileSslKey.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileSslKey.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** check-status. */
 val FileSslKeyCertOrderManager.checkStatus: Boolean?
@@ -3192,13 +3316,17 @@ val FileSystemSslCert.certificateKeySize: Long?
 val FileSystemSslCert.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileSystemSslCert.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileSystemSslCert.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileSystemSslCert.createdBy: String?
+/** created-by. The device sets it. */
+val FileSystemSslCert.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileSystemSslCert.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** email. */
 val FileSystemSslCert.email: String?
@@ -3232,9 +3360,9 @@ val FileSystemSslCert.issuer: String?
 val FileSystemSslCert.keyType: String?
     get() = keyType().orElse(null)
 
-/** last-update-time. */
-val FileSystemSslCert.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileSystemSslCert.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileSystemSslCert.mode: Long?
@@ -3276,9 +3404,13 @@ val FileSystemSslCert.subjectAlternativeName: String?
 val FileSystemSslCert.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileSystemSslCert.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileSystemSslCert.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileSystemSslCert.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** version. */
 val FileSystemSslCert.version: Long?
@@ -3304,13 +3436,17 @@ val FileSystemSslKey.cachePath: String?
 val FileSystemSslKey.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val FileSystemSslKey.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val FileSystemSslKey.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val FileSystemSslKey.createdBy: String?
+/** created-by. The device sets it. */
+val FileSystemSslKey.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val FileSystemSslKey.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** curve-name. Default: `none`. */
 val FileSystemSslKey.curveName: String?
@@ -3328,9 +3464,9 @@ val FileSystemSslKey.keySize: Long?
 val FileSystemSslKey.keyType: String?
     get() = keyType().orElse(null)
 
-/** last-update-time. */
-val FileSystemSslKey.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val FileSystemSslKey.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val FileSystemSslKey.mode: Long?
@@ -3368,9 +3504,13 @@ val FileSystemSslKey.sourcePath: String?
 val FileSystemSslKey.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val FileSystemSslKey.updatedBy: String?
+/** updated-by. The device sets it. */
+val FileSystemSslKey.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val FileSystemSslKey.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** cs-client-addr. */
 val FixConnection.csClientAddr: String?
@@ -3804,17 +3944,17 @@ val IcallHandlerPeriodic.arguments: String?
 val IcallHandlerPeriodic.description: String?
     get() = description().orElse(null)
 
-/** first-occurrence. Default: `0`. */
-val IcallHandlerPeriodic.firstOccurrence: String?
-    get() = firstOccurrence().orElse(null)
+/** first-occurrence. Unit: seconds since 1970. Default: `0`. */
+val IcallHandlerPeriodic.firstOccurrence: Instant?
+    get() = firstOccurrence().orNull()
 
 /** interval. Default: `1`. */
 val IcallHandlerPeriodic.interval: Long?
     get() = interval().orNull()
 
-/** last-occurrence. Default: `-1`. */
-val IcallHandlerPeriodic.lastOccurrence: String?
-    get() = lastOccurrence().orElse(null)
+/** last-occurrence. Unit: seconds since 1970. Default: `-1`. */
+val IcallHandlerPeriodic.lastOccurrence: Instant?
+    get() = lastOccurrence().orNull()
 
 /** script. */
 val IcallHandlerPeriodic.script: IcallScript?
@@ -3853,8 +3993,8 @@ val IcallHandlerPerpetual.status: IcallHandlerPerpetual.Status?
     get() = status().orElse(null)
 
 /** subscriptions. */
-val IcallHandlerPerpetual.subscriptions: String?
-    get() = subscriptions().orElse(null)
+val IcallHandlerPerpetual.subscriptions: Map<String, IcallHandlerPerpetualSubscription>
+    get() = subscriptions()
 
 /** event-name. */
 val IcallHandlerPerpetualSubscription.eventName: String?
@@ -3885,8 +4025,8 @@ val IcallHandlerTriggered.status: IcallHandlerTriggered.Status?
     get() = status().orElse(null)
 
 /** subscriptions. */
-val IcallHandlerTriggered.subscriptions: String?
-    get() = subscriptions().orElse(null)
+val IcallHandlerTriggered.subscriptions: Map<String, IcallHandlerTriggeredSubscription>
+    get() = subscriptions()
 
 /** event-name. */
 val IcallHandlerTriggeredSubscription.eventName: String?
@@ -4123,8 +4263,13 @@ val LogConfigDestinationIpfix.templateRetransmitInterval: Long?
     get() = templateRetransmitInterval().orNull()
 
 /** transport-profile. Default: `udp`. */
-val LogConfigDestinationIpfix.transportProfile: String?
+val LogConfigDestinationIpfix.transportProfile: io.github.bitwisecook.bigip.model.ltm.ProfileUdp?
     get() = transportProfile().orElse(null)
+
+/** The link of [transportProfile], with the name of its target. It does not follow the link. */
+val LogConfigDestinationIpfix.transportProfileLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.ProfileUdp>?
+    get() = transportProfileLink().orElse(null)
 
 /** description. */
 val LogConfigDestinationLocalDatabase.description: String?
@@ -4313,9 +4458,9 @@ val LogRotate.description: String?
 val LogRotate.ilxInclude: String?
     get() = ilxInclude().orElse(null)
 
-/** ilx-rotations. */
-val LogRotate.ilxRotations: String?
-    get() = ilxRotations().orElse(null)
+/** ilx-rotations. Default: `10`. */
+val LogRotate.ilxRotations: Long?
+    get() = ilxRotations().orNull()
 
 /** ilx-schedule. */
 val LogRotate.ilxSchedule: String?
@@ -4630,8 +4775,8 @@ val Ntp.timezone: String?
     get() = timezone().orElse(null)
 
 /** restrict. */
-val Ntp.restrict: String?
-    get() = restrict().orElse(null)
+val Ntp.restrict: Map<String, NtpRestrict>
+    get() = restrict()
 
 /** address. */
 val NtpRestrict.address: Address?
@@ -5111,16 +5256,16 @@ val Snmp.trapSource: Address?
     get() = trapSource().orElse(null)
 
 /** communities. */
-val Snmp.communities: String?
-    get() = communities().orElse(null)
+val Snmp.communities: Map<String, SnmpCommunities>
+    get() = communities()
 
 /** traps. */
-val Snmp.traps: String?
-    get() = traps().orElse(null)
+val Snmp.traps: Map<String, SnmpTraps>
+    get() = traps()
 
 /** users. */
-val Snmp.users: String?
-    get() = users().orElse(null)
+val Snmp.users: Map<String, SnmpUsers>
+    get() = users()
 
 /** snmpv2. */
 val Snmp.snmpv2: Boolean?

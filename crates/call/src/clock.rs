@@ -1,13 +1,16 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The wall clock of the journal and the request IDs.
+//! The clocks and the wait of the library, on each host.
 //!
 //! A host without a clock in `std`, such as a browser, gives one with
 //! [`set_source`]. Without a source there, the time is 0.
 
+use std::ops::Add;
 use std::sync::OnceLock;
-use std::time::{Duration, Instant};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use crate::{Class, Problem};
 
 static SOURCE: OnceLock<fn() -> Duration> = OnceLock::new();
 
@@ -27,9 +30,10 @@ pub fn since_epoch() -> Duration {
 }
 
 #[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
+#[expect(clippy::disallowed_methods, reason = "this host has the clock")]
 fn system() -> Duration {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
 }
 
@@ -48,6 +52,125 @@ pub fn process() -> u32 {
     #[cfg(all(target_family = "wasm", target_os = "unknown"))]
     {
         0
+    }
+}
+
+/// The time now, for a record that a person or the journal reads.
+#[must_use]
+pub fn wall_time() -> SystemTime {
+    UNIX_EPOCH + since_epoch()
+}
+
+/// A time on the steady clock. The browser has only the wall clock, because
+/// [`std::time::Instant`] stops the program there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Instant(steady::Time);
+
+impl Instant {
+    /// This time.
+    #[must_use]
+    pub fn now() -> Self {
+        Self(steady::now())
+    }
+
+    /// The time from an earlier time to this one. It is zero for a later time.
+    #[must_use]
+    pub fn saturating_duration_since(self, earlier: Self) -> Duration {
+        steady::between(earlier.0, self.0)
+    }
+
+    /// The time since this time.
+    #[must_use]
+    pub fn elapsed(self) -> Duration {
+        Self::now().saturating_duration_since(self)
+    }
+
+    /// A later time, or `None` if the clock cannot hold it.
+    #[must_use]
+    pub fn checked_add(self, time: Duration) -> Option<Self> {
+        self.0.checked_add(time).map(Self)
+    }
+
+    /// An earlier time, or `None` if the clock cannot hold it.
+    #[must_use]
+    pub fn checked_sub(self, time: Duration) -> Option<Self> {
+        self.0.checked_sub(time).map(Self)
+    }
+}
+
+impl Add<Duration> for Instant {
+    type Output = Self;
+
+    fn add(self, time: Duration) -> Self {
+        Self(self.0 + time)
+    }
+}
+
+/// Whether this host can wait. A browser runs the library on the thread of the
+/// page, which cannot sleep.
+#[must_use]
+pub const fn can_wait() -> bool {
+    !cfg!(all(target_family = "wasm", target_os = "unknown"))
+}
+
+/// The problem of a wait on a host that cannot wait.
+#[must_use]
+pub fn no_wait() -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.call.no-wait",
+        "the call has to wait, and a browser cannot: call again later",
+    )
+}
+
+/// Waits. A cancellation does not end this wait, so use [`crate::Call::sleep`]
+/// if the program can cancel it.
+///
+/// # Errors
+/// `unsupported`, `bigip.call.no-wait`, in a browser.
+pub fn sleep(time: Duration) -> Result<(), Problem> {
+    if time.is_zero() {
+        return Ok(());
+    }
+    if !can_wait() {
+        return Err(no_wait());
+    }
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "only a host with threads gets here"
+    )]
+    std::thread::sleep(time);
+    Ok(())
+}
+
+#[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
+mod steady {
+    use std::time::Duration;
+
+    pub(super) type Time = std::time::Instant;
+
+    #[expect(clippy::disallowed_methods, reason = "this host has the clock")]
+    pub(super) fn now() -> Time {
+        Time::now()
+    }
+
+    pub(super) fn between(from: Time, to: Time) -> Duration {
+        to.saturating_duration_since(from)
+    }
+}
+
+#[cfg(all(target_family = "wasm", target_os = "unknown"))]
+mod steady {
+    use std::time::Duration;
+
+    pub(super) type Time = Duration;
+
+    pub(super) fn now() -> Time {
+        super::since_epoch()
+    }
+
+    pub(super) fn between(from: Time, to: Time) -> Duration {
+        to.saturating_sub(from)
     }
 }
 

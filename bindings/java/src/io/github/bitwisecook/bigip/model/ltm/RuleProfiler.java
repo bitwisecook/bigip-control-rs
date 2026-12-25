@@ -149,8 +149,8 @@ public final class RuleProfiler extends TypedObject implements Named<RuleProfile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> state() {
-        return readText("state");
+    public Optional<Boolean> state() {
+        return readFlag("state");
     }
 
     /**

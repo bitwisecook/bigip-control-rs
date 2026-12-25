@@ -6,6 +6,8 @@
 package objects
 
 import (
+	"time"
+
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 )
 
@@ -25,6 +27,44 @@ func (ASM) Kind() string { return KindASM }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASM) Ref() Ref[ASM] { return Ref[ASM]{o.NativeKey()} }
 
+// ASMActionItemsSeverity is a word of the method Severity of [ASMActionItems]. A device of a later version
+// can give another word.
+type ASMActionItemsSeverity string
+
+// The words that the catalogue has.
+const (
+	ASMActionItemsSeverityHigh ASMActionItemsSeverity = "high"
+	ASMActionItemsSeverityLow  ASMActionItemsSeverity = "low"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMActionItemsSeverity) Known() bool {
+	switch word {
+	case ASMActionItemsSeverityHigh, ASMActionItemsSeverityLow:
+		return true
+	}
+	return false
+}
+
+// ASMActionItemsType is a word of the method Type of [ASMActionItems]. A device of a later version
+// can give another word.
+type ASMActionItemsType string
+
+// The words that the catalogue has.
+const (
+	ASMActionItemsTypeMissingSyncGroup ASMActionItemsType = "missing-sync-group"
+	ASMActionItemsTypePolicySummary    ASMActionItemsType = "policy-summary"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMActionItemsType) Known() bool {
+	switch word {
+	case ASMActionItemsTypeMissingSyncGroup, ASMActionItemsTypePolicySummary:
+		return true
+	}
+	return false
+}
+
 // ASMActionItems is an object of the kind asm/action-items.
 //
 // asm/action-items.
@@ -41,8 +81,10 @@ func (ASMActionItems) Kind() string { return KindASMActionItems }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMActionItems) Ref() Ref[ASMActionItems] { return Ref[ASMActionItems]{o.NativeKey()} }
 
-// CreatedDateTime returns created-date-time. created-date-time.
-func (o ASMActionItems) CreatedDateTime() (string, error) { return text(o.node, "created-date-time") }
+// CreatedDateTime returns created-date-time. created-date-time. Unit: seconds since 1970. The device sets it.
+func (o ASMActionItems) CreatedDateTime() (time.Time, error) {
+	return moment(o.node, "created-date-time")
+}
 
 // ID returns id. id.
 func (o ASMActionItems) ID() (string, error) { return text(o.node, "id") }
@@ -51,7 +93,9 @@ func (o ASMActionItems) ID() (string, error) { return text(o.node, "id") }
 func (o ASMActionItems) Message() (string, error) { return text(o.node, "message") }
 
 // Severity returns severity. severity. Default: low.
-func (o ASMActionItems) Severity() (string, error) { return text(o.node, "severity") }
+func (o ASMActionItems) Severity() (ASMActionItemsSeverity, error) {
+	return word[ASMActionItemsSeverity](o.node, "severity")
+}
 
 // SeverityEnums returns severity-enums. severity-enums.
 func (o ASMActionItems) SeverityEnums() ([]string, error) {
@@ -59,11 +103,32 @@ func (o ASMActionItems) SeverityEnums() ([]string, error) {
 }
 
 // Type returns type. type. Default: policy-summary.
-func (o ASMActionItems) Type() (string, error) { return text(o.node, "type") }
+func (o ASMActionItems) Type() (ASMActionItemsType, error) {
+	return word[ASMActionItemsType](o.node, "type")
+}
 
 // TypeEnums returns type-enums. type-enums.
 func (o ASMActionItems) TypeEnums() ([]string, error) {
 	return list(o.node, "type-enums", asWord[string])
+}
+
+// ASMAdvancedSettingsFormat is a word of the method Format of [ASMAdvancedSettings]. A device of a later version
+// can give another word.
+type ASMAdvancedSettingsFormat string
+
+// The words that the catalogue has.
+const (
+	ASMAdvancedSettingsFormatInteger ASMAdvancedSettingsFormat = "integer"
+	ASMAdvancedSettingsFormatString  ASMAdvancedSettingsFormat = "string"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMAdvancedSettingsFormat) Known() bool {
+	switch word {
+	case ASMAdvancedSettingsFormatInteger, ASMAdvancedSettingsFormatString:
+		return true
+	}
+	return false
 }
 
 // ASMAdvancedSettings is an object of the kind asm/advanced-settings.
@@ -85,7 +150,9 @@ func (o ASMAdvancedSettings) Ref() Ref[ASMAdvancedSettings] {
 }
 
 // Format returns format. format. Default: string.
-func (o ASMAdvancedSettings) Format() (string, error) { return text(o.node, "format") }
+func (o ASMAdvancedSettings) Format() (ASMAdvancedSettingsFormat, error) {
+	return word[ASMAdvancedSettingsFormat](o.node, "format")
+}
 
 // FormatEnums returns format-enums. format-enums.
 func (o ASMAdvancedSettings) FormatEnums() ([]string, error) {
@@ -111,6 +178,9 @@ func (o ASMAdvancedSettings) MinValue() (int64, error) { return integer(o.node, 
 
 // Units returns units. units.
 func (o ASMAdvancedSettings) Units() (string, error) { return text(o.node, "units") }
+
+// Value returns value. value.
+func (o ASMAdvancedSettings) Value() (string, error) { return text(o.node, "value") }
 
 // ASMAttackTypes is an object of the kind asm/attack-types.
 //
@@ -161,9 +231,9 @@ func (o ASMCertificates) CertificateTypeEnums() ([]string, error) {
 // Contents returns contents. contents.
 func (o ASMCertificates) Contents() (string, error) { return text(o.node, "contents") }
 
-// ExpirationDatetime returns expiration-datetime. expiration-datetime.
-func (o ASMCertificates) ExpirationDatetime() (string, error) {
-	return text(o.node, "expiration-datetime")
+// ExpirationDatetime returns expiration-datetime. expiration-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMCertificates) ExpirationDatetime() (time.Time, error) {
+	return moment(o.node, "expiration-datetime")
 }
 
 // ID returns id. id.
@@ -445,9 +515,9 @@ func (o ASMEventsBotDefenseEvents) PreviousInitiatedActionStatus() (string, erro
 	return text(o.node, "previous-initiated-action-status")
 }
 
-// PreviousRequestDatetime returns previous-request-datetime. previous-request-datetime.
-func (o ASMEventsBotDefenseEvents) PreviousRequestDatetime() (string, error) {
-	return text(o.node, "previous-request-datetime")
+// PreviousRequestDatetime returns previous-request-datetime. previous-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBotDefenseEvents) PreviousRequestDatetime() (time.Time, error) {
+	return moment(o.node, "previous-request-datetime")
 }
 
 // PreviousSupportID returns previous-support-id. previous-support-id.
@@ -466,9 +536,9 @@ func (o ASMEventsBotDefenseEvents) ProfileName() (string, error) { return text(o
 // Reason returns reason. reason.
 func (o ASMEventsBotDefenseEvents) Reason() (string, error) { return text(o.node, "reason") }
 
-// RequestDatetime returns request-datetime. request-datetime.
-func (o ASMEventsBotDefenseEvents) RequestDatetime() (string, error) {
-	return text(o.node, "request-datetime")
+// RequestDatetime returns request-datetime. request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBotDefenseEvents) RequestDatetime() (time.Time, error) {
+	return moment(o.node, "request-datetime")
 }
 
 // RequestStatus returns request-status. request-status.
@@ -569,9 +639,9 @@ func (o ASMEventsBotIncidents) DurationInSeconds() (int64, error) {
 	return integer(o.node, "duration-in-seconds")
 }
 
-// FirstRequestDatetime returns first-request-datetime. first-request-datetime.
-func (o ASMEventsBotIncidents) FirstRequestDatetime() (string, error) {
-	return text(o.node, "first-request-datetime")
+// FirstRequestDatetime returns first-request-datetime. first-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBotIncidents) FirstRequestDatetime() (time.Time, error) {
+	return moment(o.node, "first-request-datetime")
 }
 
 // ID returns id. id.
@@ -580,9 +650,9 @@ func (o ASMEventsBotIncidents) ID() (string, error) { return text(o.node, "id") 
 // IncidentName returns incident-name. incident-name.
 func (o ASMEventsBotIncidents) IncidentName() (string, error) { return text(o.node, "incident-name") }
 
-// LastRequestDatetime returns last-request-datetime. last-request-datetime.
-func (o ASMEventsBotIncidents) LastRequestDatetime() (string, error) {
-	return text(o.node, "last-request-datetime")
+// LastRequestDatetime returns last-request-datetime. last-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBotIncidents) LastRequestDatetime() (time.Time, error) {
+	return moment(o.node, "last-request-datetime")
 }
 
 // RequestCount returns request-count. request-count. Default: 0.
@@ -695,14 +765,14 @@ func (o ASMEventsBruteForceAttacks) LoginPageURL() (string, error) {
 	return text(o.node, "login-page-url")
 }
 
-// MitigationEndTime returns mitigation-end-time. mitigation-end-time.
-func (o ASMEventsBruteForceAttacks) MitigationEndTime() (string, error) {
-	return text(o.node, "mitigation-end-time")
+// MitigationEndTime returns mitigation-end-time. mitigation-end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBruteForceAttacks) MitigationEndTime() (time.Time, error) {
+	return moment(o.node, "mitigation-end-time")
 }
 
-// MitigationStartTime returns mitigation-start-time. mitigation-start-time.
-func (o ASMEventsBruteForceAttacks) MitigationStartTime() (string, error) {
-	return text(o.node, "mitigation-start-time")
+// MitigationStartTime returns mitigation-start-time. mitigation-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsBruteForceAttacks) MitigationStartTime() (time.Time, error) {
+	return moment(o.node, "mitigation-start-time")
 }
 
 // NormalFailedLogins returns normal-failed-logins. normal-failed-logins. Default: 0.
@@ -797,9 +867,9 @@ func (o ASMEventsIncidents) DurationInSeconds() (int64, error) {
 	return integer(o.node, "duration-in-seconds")
 }
 
-// FirstRequestDatetime returns first-request-datetime. first-request-datetime.
-func (o ASMEventsIncidents) FirstRequestDatetime() (string, error) {
-	return text(o.node, "first-request-datetime")
+// FirstRequestDatetime returns first-request-datetime. first-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsIncidents) FirstRequestDatetime() (time.Time, error) {
+	return moment(o.node, "first-request-datetime")
 }
 
 // GeolocationCountryCode returns geolocation-country-code. geolocation-country-code.
@@ -836,9 +906,9 @@ func (o ASMEventsIncidents) IncidentSubtype() (string, error) {
 // IsRead returns is-read. is-read. Default: false.
 func (o ASMEventsIncidents) IsRead() (bool, error) { return flag(o.node, "is-read") }
 
-// LastRequestDatetime returns last-request-datetime. last-request-datetime.
-func (o ASMEventsIncidents) LastRequestDatetime() (string, error) {
-	return text(o.node, "last-request-datetime")
+// LastRequestDatetime returns last-request-datetime. last-request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsIncidents) LastRequestDatetime() (time.Time, error) {
+	return moment(o.node, "last-request-datetime")
 }
 
 // RequestCount returns request-count. request-count. Default: 0.
@@ -1067,8 +1137,10 @@ func (o ASMEventsRequests) RequestContentType() (string, error) {
 	return text(o.node, "request-content-type")
 }
 
-// RequestDatetime returns request-datetime. request-datetime.
-func (o ASMEventsRequests) RequestDatetime() (string, error) { return text(o.node, "request-datetime") }
+// RequestDatetime returns request-datetime. request-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsRequests) RequestDatetime() (time.Time, error) {
+	return moment(o.node, "request-datetime")
+}
 
 // RequestStatus returns request-status. request-status. Default: legal.
 func (o ASMEventsRequests) RequestStatus() (string, error) { return text(o.node, "request-status") }
@@ -1086,9 +1158,9 @@ func (o ASMEventsRequests) ResponseContentType() (string, error) {
 	return text(o.node, "response-content-type")
 }
 
-// ResponseDatetime returns response-datetime. response-datetime.
-func (o ASMEventsRequests) ResponseDatetime() (string, error) {
-	return text(o.node, "response-datetime")
+// ResponseDatetime returns response-datetime. response-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMEventsRequests) ResponseDatetime() (time.Time, error) {
+	return moment(o.node, "response-datetime")
 }
 
 // Schema returns schema. schema. Default: http.
@@ -1523,7 +1595,7 @@ func (o ASMOwaspPolicySetting) PolicyID() (string, error) { return text(o.node, 
 //
 // asm/policies/action-items.
 //
-// Kind asm/policies/action-items. Access: refer.
+// Kind asm/policies/action-items. Access: read.
 type ASMPoliciesActionItem struct{ node }
 
 // KindASMPoliciesActionItem is the kind of [ASMPoliciesActionItem], for a load.
@@ -1537,11 +1609,28 @@ func (o ASMPoliciesActionItem) Ref() Ref[ASMPoliciesActionItem] {
 	return Ref[ASMPoliciesActionItem]{o.NativeKey()}
 }
 
+// CreatedDateTime returns created-date-time. created-date-time. Unit: seconds since 1970. The device sets it.
+func (o ASMPoliciesActionItem) CreatedDateTime() (time.Time, error) {
+	return moment(o.node, "created-date-time")
+}
+
+// ID returns id. id.
+func (o ASMPoliciesActionItem) ID() (string, error) { return text(o.node, "id") }
+
+// Message returns message. message.
+func (o ASMPoliciesActionItem) Message() (string, error) { return text(o.node, "message") }
+
+// Severity returns severity. severity.
+func (o ASMPoliciesActionItem) Severity() (string, error) { return text(o.node, "severity") }
+
+// Type returns type. type.
+func (o ASMPoliciesActionItem) Type() (string, error) { return text(o.node, "type") }
+
 // ASMPoliciesAuditLog is an object of the kind asm/policies/audit-logs.
 //
 // asm/policies/audit-logs.
 //
-// Kind asm/policies/audit-logs. Access: refer.
+// Kind asm/policies/audit-logs. Access: read.
 type ASMPoliciesAuditLog struct{ node }
 
 // KindASMPoliciesAuditLog is the kind of [ASMPoliciesAuditLog], for a load.
@@ -1555,11 +1644,51 @@ func (o ASMPoliciesAuditLog) Ref() Ref[ASMPoliciesAuditLog] {
 	return Ref[ASMPoliciesAuditLog]{o.NativeKey()}
 }
 
+// Component returns component. component.
+func (o ASMPoliciesAuditLog) Component() (string, error) { return text(o.node, "component") }
+
+// Description returns description. description.
+func (o ASMPoliciesAuditLog) Description() (string, error) { return text(o.node, "description") }
+
+// DeviceName returns device-name. device-name.
+func (o ASMPoliciesAuditLog) DeviceName() (string, error) { return text(o.node, "device-name") }
+
+// EntityID returns entity-id. entity-id.
+func (o ASMPoliciesAuditLog) EntityID() (string, error) { return text(o.node, "entity-id") }
+
+// EntityKind returns entity-kind. entity-kind.
+func (o ASMPoliciesAuditLog) EntityKind() (string, error) { return text(o.node, "entity-kind") }
+
+// EntityName returns entity-name. entity-name.
+func (o ASMPoliciesAuditLog) EntityName() (string, error) { return text(o.node, "entity-name") }
+
+// EntityTypeDisplayName returns entity-type-display-name. entity-type-display-name.
+func (o ASMPoliciesAuditLog) EntityTypeDisplayName() (string, error) {
+	return text(o.node, "entity-type-display-name")
+}
+
+// EventType returns event-type. event-type.
+func (o ASMPoliciesAuditLog) EventType() (string, error) { return text(o.node, "event-type") }
+
+// ID returns id. id.
+func (o ASMPoliciesAuditLog) ID() (string, error) { return text(o.node, "id") }
+
+// UsernameLink returns the link of [ASMPoliciesAuditLog.Username] with its state.
+func (o ASMPoliciesAuditLog) UsernameLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "username")
+}
+
+// Username follows the link username. username. The device sets it.
+func (o ASMPoliciesAuditLog) Username() (AuthUser, error) { return o.UsernameLink().Get() }
+
+// VersionEvent returns version-event. version-event.
+func (o ASMPoliciesAuditLog) VersionEvent() (bool, error) { return flag(o.node, "version-event") }
+
 // ASMPoliciesBlockingSettingsEvasion is an object of the kind asm/policies/blocking-settings/evasions.
 //
 // asm/policies/blocking-settings/evasions.
 //
-// Kind asm/policies/blocking-settings/evasions. Access: refer.
+// Kind asm/policies/blocking-settings/evasions. Access: read.
 type ASMPoliciesBlockingSettingsEvasion struct{ node }
 
 // KindASMPoliciesBlockingSettingsEvasion is the kind of [ASMPoliciesBlockingSettingsEvasion], for a load.
@@ -1575,11 +1704,30 @@ func (o ASMPoliciesBlockingSettingsEvasion) Ref() Ref[ASMPoliciesBlockingSetting
 	return Ref[ASMPoliciesBlockingSettingsEvasion]{o.NativeKey()}
 }
 
+// Description returns description. description.
+func (o ASMPoliciesBlockingSettingsEvasion) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Enabled returns enabled. enabled.
+func (o ASMPoliciesBlockingSettingsEvasion) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// ID returns id. id.
+func (o ASMPoliciesBlockingSettingsEvasion) ID() (string, error) { return text(o.node, "id") }
+
+// Learn returns learn. learn.
+func (o ASMPoliciesBlockingSettingsEvasion) Learn() (bool, error) { return flag(o.node, "learn") }
+
+// MaxDecodingPasses returns max-decoding-passes. max-decoding-passes.
+func (o ASMPoliciesBlockingSettingsEvasion) MaxDecodingPasses() (int64, error) {
+	return integer(o.node, "max-decoding-passes")
+}
+
 // ASMPoliciesBlockingSettingsHTTPProtocol is an object of the kind asm/policies/blocking-settings/http-protocols.
 //
 // asm/policies/blocking-settings/http-protocols.
 //
-// Kind asm/policies/blocking-settings/http-protocols. Access: refer.
+// Kind asm/policies/blocking-settings/http-protocols. Access: read.
 type ASMPoliciesBlockingSettingsHTTPProtocol struct{ node }
 
 // KindASMPoliciesBlockingSettingsHTTPProtocol is the kind of [ASMPoliciesBlockingSettingsHTTPProtocol], for a load.
@@ -1595,11 +1743,42 @@ func (o ASMPoliciesBlockingSettingsHTTPProtocol) Ref() Ref[ASMPoliciesBlockingSe
 	return Ref[ASMPoliciesBlockingSettingsHTTPProtocol]{o.NativeKey()}
 }
 
+// Description returns description. description.
+func (o ASMPoliciesBlockingSettingsHTTPProtocol) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Enabled returns enabled. enabled.
+func (o ASMPoliciesBlockingSettingsHTTPProtocol) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// ID returns id. id.
+func (o ASMPoliciesBlockingSettingsHTTPProtocol) ID() (string, error) { return text(o.node, "id") }
+
+// Learn returns learn. learn.
+func (o ASMPoliciesBlockingSettingsHTTPProtocol) Learn() (bool, error) { return flag(o.node, "learn") }
+
+// MaxCookies returns max-cookies. max-cookies.
+func (o ASMPoliciesBlockingSettingsHTTPProtocol) MaxCookies() (int64, error) {
+	return integer(o.node, "max-cookies")
+}
+
+// MaxHeaders returns max-headers. max-headers.
+func (o ASMPoliciesBlockingSettingsHTTPProtocol) MaxHeaders() (int64, error) {
+	return integer(o.node, "max-headers")
+}
+
+// MaxParams returns max-params. max-params.
+func (o ASMPoliciesBlockingSettingsHTTPProtocol) MaxParams() (int64, error) {
+	return integer(o.node, "max-params")
+}
+
 // ASMPoliciesBlockingSettingsViolation is an object of the kind asm/policies/blocking-settings/violations.
 //
 // asm/policies/blocking-settings/violations.
 //
-// Kind asm/policies/blocking-settings/violations. Access: refer.
+// Kind asm/policies/blocking-settings/violations. Access: read.
 type ASMPoliciesBlockingSettingsViolation struct{ node }
 
 // KindASMPoliciesBlockingSettingsViolation is the kind of [ASMPoliciesBlockingSettingsViolation], for a load.
@@ -1615,11 +1794,28 @@ func (o ASMPoliciesBlockingSettingsViolation) Ref() Ref[ASMPoliciesBlockingSetti
 	return Ref[ASMPoliciesBlockingSettingsViolation]{o.NativeKey()}
 }
 
+// Alarm returns alarm. alarm.
+func (o ASMPoliciesBlockingSettingsViolation) Alarm() (bool, error) { return flag(o.node, "alarm") }
+
+// Block returns block. block.
+func (o ASMPoliciesBlockingSettingsViolation) Block() (bool, error) { return flag(o.node, "block") }
+
+// Description returns description. description.
+func (o ASMPoliciesBlockingSettingsViolation) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// ID returns id. id.
+func (o ASMPoliciesBlockingSettingsViolation) ID() (string, error) { return text(o.node, "id") }
+
+// Learn returns learn. learn.
+func (o ASMPoliciesBlockingSettingsViolation) Learn() (bool, error) { return flag(o.node, "learn") }
+
 // ASMPoliciesBlockingSettingsWebServicesSecurity is an object of the kind asm/policies/blocking-settings/web-services-securities.
 //
 // asm/policies/blocking-settings/web-services-securities.
 //
-// Kind asm/policies/blocking-settings/web-services-securities. Access: refer.
+// Kind asm/policies/blocking-settings/web-services-securities. Access: read.
 type ASMPoliciesBlockingSettingsWebServicesSecurity struct{ node }
 
 // KindASMPoliciesBlockingSettingsWebServicesSecurity is the kind of [ASMPoliciesBlockingSettingsWebServicesSecurity], for a load.
@@ -1635,11 +1831,31 @@ func (o ASMPoliciesBlockingSettingsWebServicesSecurity) Ref() Ref[ASMPoliciesBlo
 	return Ref[ASMPoliciesBlockingSettingsWebServicesSecurity]{o.NativeKey()}
 }
 
+// Description returns description. description.
+func (o ASMPoliciesBlockingSettingsWebServicesSecurity) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Enabled returns enabled. enabled.
+func (o ASMPoliciesBlockingSettingsWebServicesSecurity) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// ID returns id. id.
+func (o ASMPoliciesBlockingSettingsWebServicesSecurity) ID() (string, error) {
+	return text(o.node, "id")
+}
+
+// Learn returns learn. learn.
+func (o ASMPoliciesBlockingSettingsWebServicesSecurity) Learn() (bool, error) {
+	return flag(o.node, "learn")
+}
+
 // ASMPoliciesCharacterSet is an object of the kind asm/policies/character-sets.
 //
 // asm/policies/character-sets.
 //
-// Kind asm/policies/character-sets. Access: refer.
+// Kind asm/policies/character-sets. Access: read.
 type ASMPoliciesCharacterSet struct{ node }
 
 // KindASMPoliciesCharacterSet is the kind of [ASMPoliciesCharacterSet], for a load.
@@ -1652,6 +1868,19 @@ func (ASMPoliciesCharacterSet) Kind() string { return KindASMPoliciesCharacterSe
 func (o ASMPoliciesCharacterSet) Ref() Ref[ASMPoliciesCharacterSet] {
 	return Ref[ASMPoliciesCharacterSet]{o.NativeKey()}
 }
+
+// CharacterSet returns character-set. character-set.
+func (o ASMPoliciesCharacterSet) CharacterSet() ([]string, error) {
+	return list(o.node, "character-set", asWord[string])
+}
+
+// CharacterSetType returns character-set-type. character-set-type.
+func (o ASMPoliciesCharacterSet) CharacterSetType() (string, error) {
+	return text(o.node, "character-set-type")
+}
+
+// ID returns id. id.
+func (o ASMPoliciesCharacterSet) ID() (string, error) { return text(o.node, "id") }
 
 // ASMPoliciesContentProfile is an object of the kind asm/policies/content-profiles.
 //
@@ -1693,7 +1922,7 @@ func (o ASMPoliciesDisabledActionItem) Ref() Ref[ASMPoliciesDisabledActionItem] 
 //
 // asm/policies/extractions.
 //
-// Kind asm/policies/extractions. Access: refer.
+// Kind asm/policies/extractions. Access: read.
 type ASMPoliciesExtraction struct{ node }
 
 // KindASMPoliciesExtraction is the kind of [ASMPoliciesExtraction], for a load.
@@ -1707,11 +1936,43 @@ func (o ASMPoliciesExtraction) Ref() Ref[ASMPoliciesExtraction] {
 	return Ref[ASMPoliciesExtraction]{o.NativeKey()}
 }
 
+// ExtractFromAllItems returns extract-from-all-items. extract-from-all-items.
+func (o ASMPoliciesExtraction) ExtractFromAllItems() (bool, error) {
+	return flag(o.node, "extract-from-all-items")
+}
+
+// ExtractLevel returns extract-level. extract-level.
+func (o ASMPoliciesExtraction) ExtractLevel() (string, error) { return text(o.node, "extract-level") }
+
+// ID returns id. id.
+func (o ASMPoliciesExtraction) ID() (string, error) { return text(o.node, "id") }
+
+// SearchEntireForm returns search-entire-form. search-entire-form.
+func (o ASMPoliciesExtraction) SearchEntireForm() (bool, error) {
+	return flag(o.node, "search-entire-form")
+}
+
+// SearchInLinks returns search-in-links. search-in-links.
+func (o ASMPoliciesExtraction) SearchInLinks() (bool, error) { return flag(o.node, "search-in-links") }
+
+// SearchInResponseBody returns search-in-response-body. search-in-response-body.
+func (o ASMPoliciesExtraction) SearchInResponseBody() (bool, error) {
+	return flag(o.node, "search-in-response-body")
+}
+
+// SearchInXML returns search-in-xml. search-in-xml.
+func (o ASMPoliciesExtraction) SearchInXML() (bool, error) { return flag(o.node, "search-in-xml") }
+
+// SearchWithinForm returns search-within-form. search-within-form.
+func (o ASMPoliciesExtraction) SearchWithinForm() (bool, error) {
+	return flag(o.node, "search-within-form")
+}
+
 // ASMPoliciesGraphqlProfile is an object of the kind asm/policies/graphql-profiles.
 //
 // asm/policies/graphql-profiles.
 //
-// Kind asm/policies/graphql-profiles. Access: refer.
+// Kind asm/policies/graphql-profiles. Access: read.
 type ASMPoliciesGraphqlProfile struct{ node }
 
 // KindASMPoliciesGraphqlProfile is the kind of [ASMPoliciesGraphqlProfile], for a load.
@@ -1725,11 +1986,56 @@ func (o ASMPoliciesGraphqlProfile) Ref() Ref[ASMPoliciesGraphqlProfile] {
 	return Ref[ASMPoliciesGraphqlProfile]{o.NativeKey()}
 }
 
+// AttackSignaturesCheck returns attack-signatures-check. attack-signatures-check.
+func (o ASMPoliciesGraphqlProfile) AttackSignaturesCheck() (bool, error) {
+	return flag(o.node, "attack-signatures-check")
+}
+
+// Description returns description. description.
+func (o ASMPoliciesGraphqlProfile) Description() (string, error) { return text(o.node, "description") }
+
+// HasIdlFiles returns has-idl-files. has-idl-files.
+func (o ASMPoliciesGraphqlProfile) HasIdlFiles() (bool, error) { return flag(o.node, "has-idl-files") }
+
+// ID returns id. id.
+func (o ASMPoliciesGraphqlProfile) ID() (string, error) { return text(o.node, "id") }
+
+// IdlFiles returns idl-files. idl-files.
+func (o ASMPoliciesGraphqlProfile) IdlFiles() ([]string, error) {
+	return list(o.node, "idl-files", asWord[string])
+}
+
+// IsDefault returns is-default. is-default.
+func (o ASMPoliciesGraphqlProfile) IsDefault() (bool, error) { return flag(o.node, "is-default") }
+
+// IsReferenced returns is-referenced. is-referenced.
+func (o ASMPoliciesGraphqlProfile) IsReferenced() (bool, error) { return flag(o.node, "is-referenced") }
+
+// MetacharElementCheck returns metachar-element-check. metachar-element-check.
+func (o ASMPoliciesGraphqlProfile) MetacharElementCheck() (bool, error) {
+	return flag(o.node, "metachar-element-check")
+}
+
+// MetacharOverrides returns metachar-overrides. metachar-overrides.
+func (o ASMPoliciesGraphqlProfile) MetacharOverrides() ([]string, error) {
+	return list(o.node, "metachar-overrides", asWord[string])
+}
+
+// SensitiveData returns sensitive-data. sensitive-data.
+func (o ASMPoliciesGraphqlProfile) SensitiveData() ([]string, error) {
+	return list(o.node, "sensitive-data", asWord[string])
+}
+
+// SignatureOverrides returns signature-overrides. signature-overrides.
+func (o ASMPoliciesGraphqlProfile) SignatureOverrides() ([]string, error) {
+	return list(o.node, "signature-overrides", asWord[string])
+}
+
 // ASMPoliciesGwtProfile is an object of the kind asm/policies/gwt-profiles.
 //
 // asm/policies/gwt-profiles.
 //
-// Kind asm/policies/gwt-profiles. Access: refer.
+// Kind asm/policies/gwt-profiles. Access: read.
 type ASMPoliciesGwtProfile struct{ node }
 
 // KindASMPoliciesGwtProfile is the kind of [ASMPoliciesGwtProfile], for a load.
@@ -1743,11 +2049,43 @@ func (o ASMPoliciesGwtProfile) Ref() Ref[ASMPoliciesGwtProfile] {
 	return Ref[ASMPoliciesGwtProfile]{o.NativeKey()}
 }
 
+// AttackSignaturesCheck returns attack-signatures-check. attack-signatures-check.
+func (o ASMPoliciesGwtProfile) AttackSignaturesCheck() (bool, error) {
+	return flag(o.node, "attack-signatures-check")
+}
+
+// Description returns description. description.
+func (o ASMPoliciesGwtProfile) Description() (string, error) { return text(o.node, "description") }
+
+// ID returns id. id.
+func (o ASMPoliciesGwtProfile) ID() (string, error) { return text(o.node, "id") }
+
+// IsDefault returns is-default. is-default.
+func (o ASMPoliciesGwtProfile) IsDefault() (bool, error) { return flag(o.node, "is-default") }
+
+// IsReferenced returns is-referenced. is-referenced.
+func (o ASMPoliciesGwtProfile) IsReferenced() (bool, error) { return flag(o.node, "is-referenced") }
+
+// MetacharElementCheck returns metachar-element-check. metachar-element-check.
+func (o ASMPoliciesGwtProfile) MetacharElementCheck() (bool, error) {
+	return flag(o.node, "metachar-element-check")
+}
+
+// MetacharOverrides returns metachar-overrides. metachar-overrides.
+func (o ASMPoliciesGwtProfile) MetacharOverrides() ([]string, error) {
+	return list(o.node, "metachar-overrides", asWord[string])
+}
+
+// SignatureOverrides returns signature-overrides. signature-overrides.
+func (o ASMPoliciesGwtProfile) SignatureOverrides() ([]string, error) {
+	return list(o.node, "signature-overrides", asWord[string])
+}
+
 // ASMPoliciesHistoryRevision is an object of the kind asm/policies/history-revisions.
 //
 // asm/policies/history-revisions.
 //
-// Kind asm/policies/history-revisions. Access: refer.
+// Kind asm/policies/history-revisions. Access: read.
 type ASMPoliciesHistoryRevision struct{ node }
 
 // KindASMPoliciesHistoryRevision is the kind of [ASMPoliciesHistoryRevision], for a load.
@@ -1761,11 +2099,60 @@ func (o ASMPoliciesHistoryRevision) Ref() Ref[ASMPoliciesHistoryRevision] {
 	return Ref[ASMPoliciesHistoryRevision]{o.NativeKey()}
 }
 
+// ActivatedAtDatetime returns activated-at-datetime. activated-at-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMPoliciesHistoryRevision) ActivatedAtDatetime() (time.Time, error) {
+	return moment(o.node, "activated-at-datetime")
+}
+
+// ActiveUntilDatetime returns active-until-datetime. active-until-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMPoliciesHistoryRevision) ActiveUntilDatetime() (time.Time, error) {
+	return moment(o.node, "active-until-datetime")
+}
+
+// ID returns id. id.
+func (o ASMPoliciesHistoryRevision) ID() (string, error) { return text(o.node, "id") }
+
+// IsAvailableToBeRestored returns is-available-to-be-restored. is-available-to-be-restored.
+func (o ASMPoliciesHistoryRevision) IsAvailableToBeRestored() (bool, error) {
+	return flag(o.node, "is-available-to-be-restored")
+}
+
+// Revision returns revision. revision.
+func (o ASMPoliciesHistoryRevision) Revision() (int64, error) { return integer(o.node, "revision") }
+
+// SourceHostName returns source-host-name. source-host-name.
+func (o ASMPoliciesHistoryRevision) SourceHostName() (string, error) {
+	return text(o.node, "source-host-name")
+}
+
+// SourcePolicyName returns source-policy-name. source-policy-name.
+func (o ASMPoliciesHistoryRevision) SourcePolicyName() (string, error) {
+	return text(o.node, "source-policy-name")
+}
+
+// UsernameLink returns the link of [ASMPoliciesHistoryRevision.Username] with its state.
+func (o ASMPoliciesHistoryRevision) UsernameLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "username")
+}
+
+// Username follows the link username. username. The device sets it.
+func (o ASMPoliciesHistoryRevision) Username() (AuthUser, error) { return o.UsernameLink().Get() }
+
+// ValidationErrors returns validation-errors. validation-errors.
+func (o ASMPoliciesHistoryRevision) ValidationErrors() (string, error) {
+	return text(o.node, "validation-errors")
+}
+
+// VersionDatetime returns version-datetime. version-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMPoliciesHistoryRevision) VersionDatetime() (time.Time, error) {
+	return moment(o.node, "version-datetime")
+}
+
 // ASMPoliciesIdlFile is an object of the kind asm/policies/idl-files.
 //
 // asm/policies/idl-files.
 //
-// Kind asm/policies/idl-files. Access: refer.
+// Kind asm/policies/idl-files. Access: read.
 type ASMPoliciesIdlFile struct{ node }
 
 // KindASMPoliciesIdlFile is the kind of [ASMPoliciesIdlFile], for a load.
@@ -1779,11 +2166,26 @@ func (o ASMPoliciesIdlFile) Ref() Ref[ASMPoliciesIdlFile] {
 	return Ref[ASMPoliciesIdlFile]{o.NativeKey()}
 }
 
+// Contents returns contents. contents.
+func (o ASMPoliciesIdlFile) Contents() (string, error) { return text(o.node, "contents") }
+
+// FileName returns file-name. file-name.
+func (o ASMPoliciesIdlFile) FileName() (string, error) { return text(o.node, "file-name") }
+
+// ID returns id. id.
+func (o ASMPoliciesIdlFile) ID() (string, error) { return text(o.node, "id") }
+
+// IsInherited returns is-inherited. is-inherited.
+func (o ASMPoliciesIdlFile) IsInherited() (bool, error) { return flag(o.node, "is-inherited") }
+
+// IsReferenced returns is-referenced. is-referenced.
+func (o ASMPoliciesIdlFile) IsReferenced() (bool, error) { return flag(o.node, "is-referenced") }
+
 // ASMPoliciesJSONProfile is an object of the kind asm/policies/json-profiles.
 //
 // asm/policies/json-profiles.
 //
-// Kind asm/policies/json-profiles. Access: refer.
+// Kind asm/policies/json-profiles. Access: read.
 type ASMPoliciesJSONProfile struct{ node }
 
 // KindASMPoliciesJSONProfile is the kind of [ASMPoliciesJSONProfile], for a load.
@@ -1797,11 +2199,38 @@ func (o ASMPoliciesJSONProfile) Ref() Ref[ASMPoliciesJSONProfile] {
 	return Ref[ASMPoliciesJSONProfile]{o.NativeKey()}
 }
 
+// Description returns description. description.
+func (o ASMPoliciesJSONProfile) Description() (string, error) { return text(o.node, "description") }
+
+// HandleJSONValuesAsParameters returns handle-json-values-as-parameters. handle-json-values-as-parameters.
+func (o ASMPoliciesJSONProfile) HandleJSONValuesAsParameters() (bool, error) {
+	return flag(o.node, "handle-json-values-as-parameters")
+}
+
+// HasValidationFiles returns has-validation-files. has-validation-files.
+func (o ASMPoliciesJSONProfile) HasValidationFiles() (bool, error) {
+	return flag(o.node, "has-validation-files")
+}
+
+// ID returns id. id.
+func (o ASMPoliciesJSONProfile) ID() (string, error) { return text(o.node, "id") }
+
+// IsDefault returns is-default. is-default.
+func (o ASMPoliciesJSONProfile) IsDefault() (bool, error) { return flag(o.node, "is-default") }
+
+// IsReferenced returns is-referenced. is-referenced.
+func (o ASMPoliciesJSONProfile) IsReferenced() (bool, error) { return flag(o.node, "is-referenced") }
+
+// ValidationFiles returns validation-files. validation-files.
+func (o ASMPoliciesJSONProfile) ValidationFiles() ([]string, error) {
+	return list(o.node, "validation-files", asWord[string])
+}
+
 // ASMPoliciesJSONValidationFile is an object of the kind asm/policies/json-validation-files.
 //
 // asm/policies/json-validation-files.
 //
-// Kind asm/policies/json-validation-files. Access: refer.
+// Kind asm/policies/json-validation-files. Access: read.
 type ASMPoliciesJSONValidationFile struct{ node }
 
 // KindASMPoliciesJSONValidationFile is the kind of [ASMPoliciesJSONValidationFile], for a load.
@@ -1813,6 +2242,25 @@ func (ASMPoliciesJSONValidationFile) Kind() string { return KindASMPoliciesJSONV
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMPoliciesJSONValidationFile) Ref() Ref[ASMPoliciesJSONValidationFile] {
 	return Ref[ASMPoliciesJSONValidationFile]{o.NativeKey()}
+}
+
+// Contents returns contents. contents.
+func (o ASMPoliciesJSONValidationFile) Contents() (string, error) { return text(o.node, "contents") }
+
+// FileName returns file-name. file-name.
+func (o ASMPoliciesJSONValidationFile) FileName() (string, error) { return text(o.node, "file-name") }
+
+// ID returns id. id.
+func (o ASMPoliciesJSONValidationFile) ID() (string, error) { return text(o.node, "id") }
+
+// IsInherited returns is-inherited. is-inherited.
+func (o ASMPoliciesJSONValidationFile) IsInherited() (bool, error) {
+	return flag(o.node, "is-inherited")
+}
+
+// IsReferenced returns is-referenced. is-referenced.
+func (o ASMPoliciesJSONValidationFile) IsReferenced() (bool, error) {
+	return flag(o.node, "is-referenced")
 }
 
 // ASMPoliciesOpenAPIFile is an object of the kind asm/policies/open-api-files.
@@ -1837,7 +2285,7 @@ func (o ASMPoliciesOpenAPIFile) Ref() Ref[ASMPoliciesOpenAPIFile] {
 //
 // asm/policies/plain-text-profiles.
 //
-// Kind asm/policies/plain-text-profiles. Access: refer.
+// Kind asm/policies/plain-text-profiles. Access: read.
 type ASMPoliciesPlainTextProfile struct{ node }
 
 // KindASMPoliciesPlainTextProfile is the kind of [ASMPoliciesPlainTextProfile], for a load.
@@ -1851,11 +2299,42 @@ func (o ASMPoliciesPlainTextProfile) Ref() Ref[ASMPoliciesPlainTextProfile] {
 	return Ref[ASMPoliciesPlainTextProfile]{o.NativeKey()}
 }
 
+// AttackSignaturesCheck returns attack-signatures-check. attack-signatures-check.
+func (o ASMPoliciesPlainTextProfile) AttackSignaturesCheck() (bool, error) {
+	return flag(o.node, "attack-signatures-check")
+}
+
+// Description returns description. description.
+func (o ASMPoliciesPlainTextProfile) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// ID returns id. id.
+func (o ASMPoliciesPlainTextProfile) ID() (string, error) { return text(o.node, "id") }
+
+// IsDefault returns is-default. is-default.
+func (o ASMPoliciesPlainTextProfile) IsDefault() (bool, error) { return flag(o.node, "is-default") }
+
+// IsReferenced returns is-referenced. is-referenced.
+func (o ASMPoliciesPlainTextProfile) IsReferenced() (bool, error) {
+	return flag(o.node, "is-referenced")
+}
+
+// MetacharElementCheck returns metachar-element-check. metachar-element-check.
+func (o ASMPoliciesPlainTextProfile) MetacharElementCheck() (bool, error) {
+	return flag(o.node, "metachar-element-check")
+}
+
+// SignatureOverrides returns signature-overrides. signature-overrides.
+func (o ASMPoliciesPlainTextProfile) SignatureOverrides() ([]string, error) {
+	return list(o.node, "signature-overrides", asWord[string])
+}
+
 // ASMPoliciesSensitiveParameter is an object of the kind asm/policies/sensitive-parameters.
 //
 // asm/policies/sensitive-parameters.
 //
-// Kind asm/policies/sensitive-parameters. Access: refer.
+// Kind asm/policies/sensitive-parameters. Access: read.
 type ASMPoliciesSensitiveParameter struct{ node }
 
 // KindASMPoliciesSensitiveParameter is the kind of [ASMPoliciesSensitiveParameter], for a load.
@@ -1868,6 +2347,9 @@ func (ASMPoliciesSensitiveParameter) Kind() string { return KindASMPoliciesSensi
 func (o ASMPoliciesSensitiveParameter) Ref() Ref[ASMPoliciesSensitiveParameter] {
 	return Ref[ASMPoliciesSensitiveParameter]{o.NativeKey()}
 }
+
+// ID returns id. id.
+func (o ASMPoliciesSensitiveParameter) ID() (string, error) { return text(o.node, "id") }
 
 // ASMPoliciesSessionTrackingStatus is an object of the kind asm/policies/session-tracking-statuses.
 //
@@ -1909,7 +2391,7 @@ func (o ASMPoliciesSignatureRequirement) Ref() Ref[ASMPoliciesSignatureRequireme
 //
 // asm/policies/signatures.
 //
-// Kind asm/policies/signatures. Access: refer.
+// Kind asm/policies/signatures. Access: read.
 type ASMPoliciesSignature struct{ node }
 
 // KindASMPoliciesSignature is the kind of [ASMPoliciesSignature], for a load.
@@ -1922,6 +2404,29 @@ func (ASMPoliciesSignature) Kind() string { return KindASMPoliciesSignature }
 func (o ASMPoliciesSignature) Ref() Ref[ASMPoliciesSignature] {
 	return Ref[ASMPoliciesSignature]{o.NativeKey()}
 }
+
+// Alarm returns alarm. alarm.
+func (o ASMPoliciesSignature) Alarm() (bool, error) { return flag(o.node, "alarm") }
+
+// Block returns block. block.
+func (o ASMPoliciesSignature) Block() (bool, error) { return flag(o.node, "block") }
+
+// Enabled returns enabled. enabled.
+func (o ASMPoliciesSignature) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// ID returns id. id.
+func (o ASMPoliciesSignature) ID() (string, error) { return text(o.node, "id") }
+
+// IsPriorRuleEnforced returns is-prior-rule-enforced. is-prior-rule-enforced.
+func (o ASMPoliciesSignature) IsPriorRuleEnforced() (bool, error) {
+	return flag(o.node, "is-prior-rule-enforced")
+}
+
+// Learn returns learn. learn.
+func (o ASMPoliciesSignature) Learn() (bool, error) { return flag(o.node, "learn") }
+
+// PerformStaging returns perform-staging. perform-staging.
+func (o ASMPoliciesSignature) PerformStaging() (bool, error) { return flag(o.node, "perform-staging") }
 
 // ASMPoliciesSuggestion is an object of the kind asm/policies/suggestions.
 //
@@ -2019,7 +2524,7 @@ func (o ASMPoliciesVulnerabilityAssessmentScannerSyncStatus) Ref() Ref[ASMPolici
 //
 // asm/policies/xml-validation-files.
 //
-// Kind asm/policies/xml-validation-files. Access: refer.
+// Kind asm/policies/xml-validation-files. Access: read.
 type ASMPoliciesXMLValidationFile struct{ node }
 
 // KindASMPoliciesXMLValidationFile is the kind of [ASMPoliciesXMLValidationFile], for a load.
@@ -2031,6 +2536,25 @@ func (ASMPoliciesXMLValidationFile) Kind() string { return KindASMPoliciesXMLVal
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMPoliciesXMLValidationFile) Ref() Ref[ASMPoliciesXMLValidationFile] {
 	return Ref[ASMPoliciesXMLValidationFile]{o.NativeKey()}
+}
+
+// Contents returns contents. contents.
+func (o ASMPoliciesXMLValidationFile) Contents() (string, error) { return text(o.node, "contents") }
+
+// FileName returns file-name. file-name.
+func (o ASMPoliciesXMLValidationFile) FileName() (string, error) { return text(o.node, "file-name") }
+
+// ID returns id. id.
+func (o ASMPoliciesXMLValidationFile) ID() (string, error) { return text(o.node, "id") }
+
+// IsInherited returns is-inherited. is-inherited.
+func (o ASMPoliciesXMLValidationFile) IsInherited() (bool, error) {
+	return flag(o.node, "is-inherited")
+}
+
+// IsReferenced returns is-referenced. is-referenced.
+func (o ASMPoliciesXMLValidationFile) IsReferenced() (bool, error) {
+	return flag(o.node, "is-referenced")
 }
 
 // ASMPolicyEnforcementMode is a word of the method EnforcementMode of [ASMPolicy]. A device of a later version
@@ -3811,6 +4335,26 @@ func (o ASMPolicyGroups) PolicyReferences() ([]string, error) {
 	return list(o.node, "policy-references", asWord[string])
 }
 
+// ASMPolicyTemplatesTemplateType is a word of the method TemplateType of [ASMPolicyTemplates]. A device of a later version
+// can give another word.
+type ASMPolicyTemplatesTemplateType string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyTemplatesTemplateTypeApplicationReady ASMPolicyTemplatesTemplateType = "application-ready"
+	ASMPolicyTemplatesTemplateTypeGeneric          ASMPolicyTemplatesTemplateType = "generic"
+	ASMPolicyTemplatesTemplateTypeUserDefined      ASMPolicyTemplatesTemplateType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyTemplatesTemplateType) Known() bool {
+	switch word {
+	case ASMPolicyTemplatesTemplateTypeApplicationReady, ASMPolicyTemplatesTemplateTypeGeneric, ASMPolicyTemplatesTemplateTypeUserDefined:
+		return true
+	}
+	return false
+}
+
 // ASMPolicyTemplates is an object of the kind asm/policy-templates.
 //
 // asm/policy-templates.
@@ -3852,7 +4396,9 @@ func (o ASMPolicyTemplates) PolicyTypeEnums() ([]string, error) {
 }
 
 // TemplateType returns template-type. template-type. Default: user-defined.
-func (o ASMPolicyTemplates) TemplateType() (string, error) { return text(o.node, "template-type") }
+func (o ASMPolicyTemplates) TemplateType() (ASMPolicyTemplatesTemplateType, error) {
+	return word[ASMPolicyTemplatesTemplateType](o.node, "template-type")
+}
 
 // TemplateTypeEnums returns template-type-enums. template-type-enums.
 func (o ASMPolicyTemplates) TemplateTypeEnums() ([]string, error) {
@@ -9831,6 +10377,46 @@ func (o ASMSavedFilters) ID() (string, error) { return text(o.node, "id") }
 // OrderBy returns order-by. order-by.
 func (o ASMSavedFilters) OrderBy() (string, error) { return text(o.node, "order-by") }
 
+// ASMSectionsSectionType is a word of the method SectionType of [ASMSections]. A device of a later version
+// can give another word.
+type ASMSectionsSectionType string
+
+// The words that the catalogue has.
+const (
+	ASMSectionsSectionTypeAntivirus               ASMSectionsSectionType = "antivirus"
+	ASMSectionsSectionTypeAttackSignatures        ASMSectionsSectionType = "attack-signatures"
+	ASMSectionsSectionTypeContentProfiles         ASMSectionsSectionType = "content-profiles"
+	ASMSectionsSectionTypeCookies                 ASMSectionsSectionType = "cookies"
+	ASMSectionsSectionTypeCSRFProtection          ASMSectionsSectionType = "csrf-protection"
+	ASMSectionsSectionTypeDataGuard               ASMSectionsSectionType = "data-guard"
+	ASMSectionsSectionTypeDatabaseProtection      ASMSectionsSectionType = "database-protection"
+	ASMSectionsSectionTypeEvasionTechniques       ASMSectionsSectionType = "evasion-techniques"
+	ASMSectionsSectionTypeFiletypes               ASMSectionsSectionType = "filetypes"
+	ASMSectionsSectionTypeGeneralSettings         ASMSectionsSectionType = "general-settings"
+	ASMSectionsSectionTypeHeaders                 ASMSectionsSectionType = "headers"
+	ASMSectionsSectionTypeHTTPProtocolCompliance  ASMSectionsSectionType = "http-protocol-compliance"
+	ASMSectionsSectionTypeIPAddresses             ASMSectionsSectionType = "ip-addresses"
+	ASMSectionsSectionTypeParameters              ASMSectionsSectionType = "parameters"
+	ASMSectionsSectionTypePolicyBuilding          ASMSectionsSectionType = "policy-building"
+	ASMSectionsSectionTypeRedirectionProtection   ASMSectionsSectionType = "redirection-protection"
+	ASMSectionsSectionTypeServerTechnologies      ASMSectionsSectionType = "server-technologies"
+	ASMSectionsSectionTypeSessionsAndLogins       ASMSectionsSectionType = "sessions-and-logins"
+	ASMSectionsSectionTypeThreatCampaigns         ASMSectionsSectionType = "threat-campaigns"
+	ASMSectionsSectionTypeURLs                    ASMSectionsSectionType = "urls"
+	ASMSectionsSectionTypeViolations              ASMSectionsSectionType = "violations"
+	ASMSectionsSectionTypeVulnerabilityAssessment ASMSectionsSectionType = "vulnerability-assessment"
+	ASMSectionsSectionTypeWebsocketProtocol       ASMSectionsSectionType = "websocket-protocol"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSectionsSectionType) Known() bool {
+	switch word {
+	case ASMSectionsSectionTypeAntivirus, ASMSectionsSectionTypeAttackSignatures, ASMSectionsSectionTypeContentProfiles, ASMSectionsSectionTypeCookies, ASMSectionsSectionTypeCSRFProtection, ASMSectionsSectionTypeDataGuard, ASMSectionsSectionTypeDatabaseProtection, ASMSectionsSectionTypeEvasionTechniques, ASMSectionsSectionTypeFiletypes, ASMSectionsSectionTypeGeneralSettings, ASMSectionsSectionTypeHeaders, ASMSectionsSectionTypeHTTPProtocolCompliance, ASMSectionsSectionTypeIPAddresses, ASMSectionsSectionTypeParameters, ASMSectionsSectionTypePolicyBuilding, ASMSectionsSectionTypeRedirectionProtection, ASMSectionsSectionTypeServerTechnologies, ASMSectionsSectionTypeSessionsAndLogins, ASMSectionsSectionTypeThreatCampaigns, ASMSectionsSectionTypeURLs, ASMSectionsSectionTypeViolations, ASMSectionsSectionTypeVulnerabilityAssessment, ASMSectionsSectionTypeWebsocketProtocol:
+		return true
+	}
+	return false
+}
+
 // ASMSections is an object of the kind asm/sections.
 //
 // asm/sections.
@@ -9865,7 +10451,9 @@ func (o ASMSections) InheritanceExceptions() (string, error) {
 func (o ASMSections) IsInheritable() (bool, error) { return flag(o.node, "is-inheritable") }
 
 // SectionType returns section-type. section-type. Default: server-technologies.
-func (o ASMSections) SectionType() (string, error) { return text(o.node, "section-type") }
+func (o ASMSections) SectionType() (ASMSectionsSectionType, error) {
+	return word[ASMSectionsSectionType](o.node, "section-type")
+}
 
 // SectionTypeEnums returns section-type-enums. section-type-enums.
 func (o ASMSections) SectionTypeEnums() ([]string, error) {
@@ -10222,8 +10810,8 @@ func (o ASMSignatureStatuses) ID() (string, error) { return text(o.node, "id") }
 // IsUserDefined returns is-user-defined. is-user-defined. Default: false.
 func (o ASMSignatureStatuses) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
 
-// LoadTime returns load-time. load-time.
-func (o ASMSignatureStatuses) LoadTime() (string, error) { return text(o.node, "load-time") }
+// LoadTime returns load-time. load-time. Unit: seconds since 1970. The device sets it.
+func (o ASMSignatureStatuses) LoadTime() (time.Time, error) { return moment(o.node, "load-time") }
 
 // ModifiedSignatures returns modified-signatures. modified-signatures.
 func (o ASMSignatureStatuses) ModifiedSignatures() ([]string, error) {
@@ -10276,8 +10864,8 @@ func (o ASMSignatureStatuses) Tag() (string, error) { return text(o.node, "tag")
 // TagPolicy returns tag-policy. tag-policy.
 func (o ASMSignatureStatuses) TagPolicy() (string, error) { return text(o.node, "tag-policy") }
 
-// Timestamp returns timestamp. timestamp.
-func (o ASMSignatureStatuses) Timestamp() (string, error) { return text(o.node, "timestamp") }
+// Timestamp returns timestamp. timestamp. Unit: seconds since 1970. The device sets it.
+func (o ASMSignatureStatuses) Timestamp() (time.Time, error) { return moment(o.node, "timestamp") }
 
 // UpdateMode returns update-mode. update-mode. Default: Scheduled.
 func (o ASMSignatureStatuses) UpdateMode() (string, error) { return text(o.node, "update-mode") }
@@ -10702,6 +11290,26 @@ func (o ASMTags) Ref() Ref[ASMTags] { return Ref[ASMTags]{o.NativeKey()} }
 // ID returns id. id.
 func (o ASMTags) ID() (string, error) { return text(o.node, "id") }
 
+// ASMTasksAPIProtectionProfileConfigStatus is a word of the method Status of [ASMTasksAPIProtectionProfileConfig]. A device of a later version
+// can give another word.
+type ASMTasksAPIProtectionProfileConfigStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksAPIProtectionProfileConfigStatusNew       ASMTasksAPIProtectionProfileConfigStatus = "NEW"
+	ASMTasksAPIProtectionProfileConfigStatusCompleted ASMTasksAPIProtectionProfileConfigStatus = "COMPLETED"
+	ASMTasksAPIProtectionProfileConfigStatusFailure   ASMTasksAPIProtectionProfileConfigStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksAPIProtectionProfileConfigStatus) Known() bool {
+	switch word {
+	case ASMTasksAPIProtectionProfileConfigStatusNew, ASMTasksAPIProtectionProfileConfigStatusCompleted, ASMTasksAPIProtectionProfileConfigStatusFailure:
+		return true
+	}
+	return false
+}
+
 // ASMTasksAPIProtectionProfileConfig is an object of the kind asm/tasks/api-protection-profile-config.
 //
 // asm/tasks/api-protection-profile-config.
@@ -10722,14 +11330,14 @@ func (o ASMTasksAPIProtectionProfileConfig) Ref() Ref[ASMTasksAPIProtectionProfi
 	return Ref[ASMTasksAPIProtectionProfileConfig]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksAPIProtectionProfileConfig) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAPIProtectionProfileConfig) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksAPIProtectionProfileConfig) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAPIProtectionProfileConfig) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -10745,17 +11353,39 @@ func (o ASMTasksAPIProtectionProfileConfig) PolicyName() (string, error) {
 	return text(o.node, "policy-name")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksAPIProtectionProfileConfig) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAPIProtectionProfileConfig) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksAPIProtectionProfileConfig) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksAPIProtectionProfileConfig) Status() (ASMTasksAPIProtectionProfileConfigStatus, error) {
+	return word[ASMTasksAPIProtectionProfileConfigStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksAPIProtectionProfileConfig) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksApplyPolicyStatus is a word of the method Status of [ASMTasksApplyPolicy]. A device of a later version
+// can give another word.
+type ASMTasksApplyPolicyStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksApplyPolicyStatusNew       ASMTasksApplyPolicyStatus = "NEW"
+	ASMTasksApplyPolicyStatusCompleted ASMTasksApplyPolicyStatus = "COMPLETED"
+	ASMTasksApplyPolicyStatusFailure   ASMTasksApplyPolicyStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksApplyPolicyStatus) Known() bool {
+	switch word {
+	case ASMTasksApplyPolicyStatusNew, ASMTasksApplyPolicyStatusCompleted, ASMTasksApplyPolicyStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksApplyPolicy is an object of the kind asm/tasks/apply-policy.
@@ -10776,26 +11406,48 @@ func (o ASMTasksApplyPolicy) Ref() Ref[ASMTasksApplyPolicy] {
 	return Ref[ASMTasksApplyPolicy]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksApplyPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyPolicy) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksApplyPolicy) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyPolicy) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
 func (o ASMTasksApplyPolicy) ID() (string, error) { return text(o.node, "id") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksApplyPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyPolicy) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksApplyPolicy) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksApplyPolicy) Status() (ASMTasksApplyPolicyStatus, error) {
+	return word[ASMTasksApplyPolicyStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksApplyPolicy) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksApplyServerTechnologiesStatus is a word of the method Status of [ASMTasksApplyServerTechnologies]. A device of a later version
+// can give another word.
+type ASMTasksApplyServerTechnologiesStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksApplyServerTechnologiesStatusNew       ASMTasksApplyServerTechnologiesStatus = "NEW"
+	ASMTasksApplyServerTechnologiesStatusCompleted ASMTasksApplyServerTechnologiesStatus = "COMPLETED"
+	ASMTasksApplyServerTechnologiesStatusFailure   ASMTasksApplyServerTechnologiesStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksApplyServerTechnologiesStatus) Known() bool {
+	switch word {
+	case ASMTasksApplyServerTechnologiesStatusNew, ASMTasksApplyServerTechnologiesStatusCompleted, ASMTasksApplyServerTechnologiesStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksApplyServerTechnologies is an object of the kind asm/tasks/apply-server-technologies.
@@ -10816,12 +11468,14 @@ func (o ASMTasksApplyServerTechnologies) Ref() Ref[ASMTasksApplyServerTechnologi
 	return Ref[ASMTasksApplyServerTechnologies]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksApplyServerTechnologies) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyServerTechnologies) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
+}
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksApplyServerTechnologies) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyServerTechnologies) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // GetMessagesOnly returns get-messages-only. get-messages-only. Default: false.
@@ -10847,17 +11501,39 @@ func (o ASMTasksApplyServerTechnologies) ServerTechnologyReferences() ([]string,
 	return list(o.node, "server-technology-references", asWord[string])
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksApplyServerTechnologies) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksApplyServerTechnologies) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksApplyServerTechnologies) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksApplyServerTechnologies) Status() (ASMTasksApplyServerTechnologiesStatus, error) {
+	return word[ASMTasksApplyServerTechnologiesStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksApplyServerTechnologies) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksAssociateIdlFilesToGraphqlProfileStatus is a word of the method Status of [ASMTasksAssociateIdlFilesToGraphqlProfile]. A device of a later version
+// can give another word.
+type ASMTasksAssociateIdlFilesToGraphqlProfileStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksAssociateIdlFilesToGraphqlProfileStatusNew       ASMTasksAssociateIdlFilesToGraphqlProfileStatus = "NEW"
+	ASMTasksAssociateIdlFilesToGraphqlProfileStatusCompleted ASMTasksAssociateIdlFilesToGraphqlProfileStatus = "COMPLETED"
+	ASMTasksAssociateIdlFilesToGraphqlProfileStatusFailure   ASMTasksAssociateIdlFilesToGraphqlProfileStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksAssociateIdlFilesToGraphqlProfileStatus) Known() bool {
+	switch word {
+	case ASMTasksAssociateIdlFilesToGraphqlProfileStatusNew, ASMTasksAssociateIdlFilesToGraphqlProfileStatusCompleted, ASMTasksAssociateIdlFilesToGraphqlProfileStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksAssociateIdlFilesToGraphqlProfile is an object of the kind asm/tasks/associate-idl-files-to-graphql-profile.
@@ -10880,14 +11556,14 @@ func (o ASMTasksAssociateIdlFilesToGraphqlProfile) Ref() Ref[ASMTasksAssociateId
 	return Ref[ASMTasksAssociateIdlFilesToGraphqlProfile]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksAssociateIdlFilesToGraphqlProfile) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksAssociateIdlFilesToGraphqlProfile) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -10898,19 +11574,39 @@ func (o ASMTasksAssociateIdlFilesToGraphqlProfile) LastUpdateMicros() (int64, er
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksAssociateIdlFilesToGraphqlProfile) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksAssociateIdlFilesToGraphqlProfile) Status() (string, error) {
-	return text(o.node, "status")
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) Status() (ASMTasksAssociateIdlFilesToGraphqlProfileStatus, error) {
+	return word[ASMTasksAssociateIdlFilesToGraphqlProfileStatus](o.node, "status")
 }
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksAssociateIdlFilesToGraphqlProfile) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksAssociateJSONValidationFilesToJSONProfileStatus is a word of the method Status of [ASMTasksAssociateJSONValidationFilesToJSONProfile]. A device of a later version
+// can give another word.
+type ASMTasksAssociateJSONValidationFilesToJSONProfileStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksAssociateJSONValidationFilesToJSONProfileStatusNew       ASMTasksAssociateJSONValidationFilesToJSONProfileStatus = "NEW"
+	ASMTasksAssociateJSONValidationFilesToJSONProfileStatusCompleted ASMTasksAssociateJSONValidationFilesToJSONProfileStatus = "COMPLETED"
+	ASMTasksAssociateJSONValidationFilesToJSONProfileStatusFailure   ASMTasksAssociateJSONValidationFilesToJSONProfileStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksAssociateJSONValidationFilesToJSONProfileStatus) Known() bool {
+	switch word {
+	case ASMTasksAssociateJSONValidationFilesToJSONProfileStatusNew, ASMTasksAssociateJSONValidationFilesToJSONProfileStatusCompleted, ASMTasksAssociateJSONValidationFilesToJSONProfileStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksAssociateJSONValidationFilesToJSONProfile is an object of the kind asm/tasks/associate-json-validation-files-to-json-profile.
@@ -10933,14 +11629,14 @@ func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) Ref() Ref[ASMTasksAss
 	return Ref[ASMTasksAssociateJSONValidationFilesToJSONProfile]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // FollowSchemaLinks returns follow-schema-links. follow-schema-links. Default: true.
@@ -10963,19 +11659,39 @@ func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) LastUpdateMicros() (i
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) Status() (string, error) {
-	return text(o.node, "status")
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) Status() (ASMTasksAssociateJSONValidationFilesToJSONProfileStatus, error) {
+	return word[ASMTasksAssociateJSONValidationFilesToJSONProfileStatus](o.node, "status")
 }
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksAssociateXMLValidationFilesToXMLProfileStatus is a word of the method Status of [ASMTasksAssociateXMLValidationFilesToXMLProfile]. A device of a later version
+// can give another word.
+type ASMTasksAssociateXMLValidationFilesToXMLProfileStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksAssociateXMLValidationFilesToXMLProfileStatusNew       ASMTasksAssociateXMLValidationFilesToXMLProfileStatus = "NEW"
+	ASMTasksAssociateXMLValidationFilesToXMLProfileStatusCompleted ASMTasksAssociateXMLValidationFilesToXMLProfileStatus = "COMPLETED"
+	ASMTasksAssociateXMLValidationFilesToXMLProfileStatusFailure   ASMTasksAssociateXMLValidationFilesToXMLProfileStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksAssociateXMLValidationFilesToXMLProfileStatus) Known() bool {
+	switch word {
+	case ASMTasksAssociateXMLValidationFilesToXMLProfileStatusNew, ASMTasksAssociateXMLValidationFilesToXMLProfileStatusCompleted, ASMTasksAssociateXMLValidationFilesToXMLProfileStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksAssociateXMLValidationFilesToXMLProfile is an object of the kind asm/tasks/associate-xml-validation-files-to-xml-profile.
@@ -10998,14 +11714,14 @@ func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) Ref() Ref[ASMTasksAssoc
 	return Ref[ASMTasksAssociateXMLValidationFilesToXMLProfile]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // FollowSchemaLinks returns follow-schema-links. follow-schema-links. Default: true.
@@ -11023,14 +11739,14 @@ func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) LastUpdateMicros() (int
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) Status() (string, error) {
-	return text(o.node, "status")
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) Status() (ASMTasksAssociateXMLValidationFilesToXMLProfileStatus, error) {
+	return word[ASMTasksAssociateXMLValidationFilesToXMLProfileStatus](o.node, "status")
 }
 
 // StatusEnums returns status-enums. status-enums.
@@ -11041,6 +11757,26 @@ func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) StatusEnums() ([]string
 // XMLValidationFiles returns xml-validation-files. xml-validation-files.
 func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) XMLValidationFiles() ([]string, error) {
 	return list(o.node, "xml-validation-files", asWord[string])
+}
+
+// ASMTasksBulkStatus is a word of the method Status of [ASMTasksBulk]. A device of a later version
+// can give another word.
+type ASMTasksBulkStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksBulkStatusNew       ASMTasksBulkStatus = "NEW"
+	ASMTasksBulkStatusCompleted ASMTasksBulkStatus = "COMPLETED"
+	ASMTasksBulkStatusFailure   ASMTasksBulkStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksBulkStatus) Known() bool {
+	switch word {
+	case ASMTasksBulkStatusNew, ASMTasksBulkStatusCompleted, ASMTasksBulkStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksBulk is an object of the kind asm/tasks/bulk.
@@ -11067,25 +11803,27 @@ func (o ASMTasksBulk) ASMBulkDeployFile() (string, error) {
 // BulkDeployFile returns bulk-deploy-file. bulk-deploy-file.
 func (o ASMTasksBulk) BulkDeployFile() (string, error) { return text(o.node, "bulk-deploy-file") }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksBulk) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksBulk) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
 // Errors returns errors. errors.
 func (o ASMTasksBulk) Errors() ([]string, error) { return list(o.node, "errors", asWord[string]) }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksBulk) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksBulk) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
 func (o ASMTasksBulk) ID() (string, error) { return text(o.node, "id") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksBulk) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksBulk) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksBulk) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksBulk) Status() (ASMTasksBulkStatus, error) {
+	return word[ASMTasksBulkStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksBulk) StatusEnums() ([]string, error) {
@@ -11097,6 +11835,26 @@ func (o ASMTasksBulk) TimeoutSeconds() (int64, error) { return integer(o.node, "
 
 // Transaction returns transaction. transaction. Default: true.
 func (o ASMTasksBulk) Transaction() (bool, error) { return flag(o.node, "transaction") }
+
+// ASMTasksCheckSignaturesStatus is a word of the method Status of [ASMTasksCheckSignatures]. A device of a later version
+// can give another word.
+type ASMTasksCheckSignaturesStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksCheckSignaturesStatusNew       ASMTasksCheckSignaturesStatus = "NEW"
+	ASMTasksCheckSignaturesStatusCompleted ASMTasksCheckSignaturesStatus = "COMPLETED"
+	ASMTasksCheckSignaturesStatusFailure   ASMTasksCheckSignaturesStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksCheckSignaturesStatus) Known() bool {
+	switch word {
+	case ASMTasksCheckSignaturesStatusNew, ASMTasksCheckSignaturesStatusCompleted, ASMTasksCheckSignaturesStatusFailure:
+		return true
+	}
+	return false
+}
 
 // ASMTasksCheckSignatures is an object of the kind asm/tasks/check-signatures.
 //
@@ -11116,12 +11874,12 @@ func (o ASMTasksCheckSignatures) Ref() Ref[ASMTasksCheckSignatures] {
 	return Ref[ASMTasksCheckSignatures]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksCheckSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckSignatures) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksCheckSignatures) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckSignatures) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -11132,15 +11890,37 @@ func (o ASMTasksCheckSignatures) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksCheckSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckSignatures) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksCheckSignatures) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksCheckSignatures) Status() (ASMTasksCheckSignaturesStatus, error) {
+	return word[ASMTasksCheckSignaturesStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksCheckSignatures) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksCheckThreatCampaignsStatus is a word of the method Status of [ASMTasksCheckThreatCampaigns]. A device of a later version
+// can give another word.
+type ASMTasksCheckThreatCampaignsStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksCheckThreatCampaignsStatusNew       ASMTasksCheckThreatCampaignsStatus = "NEW"
+	ASMTasksCheckThreatCampaignsStatusCompleted ASMTasksCheckThreatCampaignsStatus = "COMPLETED"
+	ASMTasksCheckThreatCampaignsStatusFailure   ASMTasksCheckThreatCampaignsStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksCheckThreatCampaignsStatus) Known() bool {
+	switch word {
+	case ASMTasksCheckThreatCampaignsStatusNew, ASMTasksCheckThreatCampaignsStatusCompleted, ASMTasksCheckThreatCampaignsStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksCheckThreatCampaigns is an object of the kind asm/tasks/check-threat-campaigns.
@@ -11161,12 +11941,12 @@ func (o ASMTasksCheckThreatCampaigns) Ref() Ref[ASMTasksCheckThreatCampaigns] {
 	return Ref[ASMTasksCheckThreatCampaigns]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksCheckThreatCampaigns) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckThreatCampaigns) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksCheckThreatCampaigns) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckThreatCampaigns) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -11177,15 +11957,39 @@ func (o ASMTasksCheckThreatCampaigns) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksCheckThreatCampaigns) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksCheckThreatCampaigns) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksCheckThreatCampaigns) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksCheckThreatCampaigns) Status() (ASMTasksCheckThreatCampaignsStatus, error) {
+	return word[ASMTasksCheckThreatCampaignsStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksCheckThreatCampaigns) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksExportDataProtectionStatus is a word of the method Status of [ASMTasksExportDataProtection]. A device of a later version
+// can give another word.
+type ASMTasksExportDataProtectionStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksExportDataProtectionStatusNew       ASMTasksExportDataProtectionStatus = "NEW"
+	ASMTasksExportDataProtectionStatusCompleted ASMTasksExportDataProtectionStatus = "COMPLETED"
+	ASMTasksExportDataProtectionStatusFailure   ASMTasksExportDataProtectionStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksExportDataProtectionStatus) Known() bool {
+	switch word {
+	case ASMTasksExportDataProtectionStatusNew, ASMTasksExportDataProtectionStatusCompleted, ASMTasksExportDataProtectionStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksExportDataProtection is an object of the kind asm/tasks/export-data-protection.
@@ -11206,12 +12010,12 @@ func (o ASMTasksExportDataProtection) Ref() Ref[ASMTasksExportDataProtection] {
 	return Ref[ASMTasksExportDataProtection]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportDataProtection) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportDataProtection) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportDataProtection) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportDataProtection) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -11228,15 +12032,39 @@ func (o ASMTasksExportDataProtection) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportDataProtection) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportDataProtection) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksExportDataProtection) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksExportDataProtection) Status() (ASMTasksExportDataProtectionStatus, error) {
+	return word[ASMTasksExportDataProtectionStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksExportDataProtection) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksExportPolicyStatus is a word of the method Status of [ASMTasksExportPolicy]. A device of a later version
+// can give another word.
+type ASMTasksExportPolicyStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksExportPolicyStatusNew       ASMTasksExportPolicyStatus = "NEW"
+	ASMTasksExportPolicyStatusCompleted ASMTasksExportPolicyStatus = "COMPLETED"
+	ASMTasksExportPolicyStatusFailure   ASMTasksExportPolicyStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksExportPolicyStatus) Known() bool {
+	switch word {
+	case ASMTasksExportPolicyStatusNew, ASMTasksExportPolicyStatusCompleted, ASMTasksExportPolicyStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksExportPolicy is an object of the kind asm/tasks/export-policy.
@@ -11257,12 +12085,12 @@ func (o ASMTasksExportPolicy) Ref() Ref[ASMTasksExportPolicy] {
 	return Ref[ASMTasksExportPolicy]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicy) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportPolicy) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicy) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ExportSuggestions returns export-suggestions. export-suggestions. Default: false.
@@ -11303,15 +12131,37 @@ func (o ASMTasksExportPolicy) LastUpdateMicros() (int64, error) {
 // Minimal returns minimal. minimal. Default: false.
 func (o ASMTasksExportPolicy) Minimal() (bool, error) { return flag(o.node, "minimal") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicy) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksExportPolicy) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksExportPolicy) Status() (ASMTasksExportPolicyStatus, error) {
+	return word[ASMTasksExportPolicyStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksExportPolicy) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksExportPolicyTemplateStatus is a word of the method Status of [ASMTasksExportPolicyTemplate]. A device of a later version
+// can give another word.
+type ASMTasksExportPolicyTemplateStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksExportPolicyTemplateStatusNew       ASMTasksExportPolicyTemplateStatus = "NEW"
+	ASMTasksExportPolicyTemplateStatusCompleted ASMTasksExportPolicyTemplateStatus = "COMPLETED"
+	ASMTasksExportPolicyTemplateStatusFailure   ASMTasksExportPolicyTemplateStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksExportPolicyTemplateStatus) Known() bool {
+	switch word {
+	case ASMTasksExportPolicyTemplateStatusNew, ASMTasksExportPolicyTemplateStatusCompleted, ASMTasksExportPolicyTemplateStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksExportPolicyTemplate is an object of the kind asm/tasks/export-policy-template.
@@ -11332,12 +12182,12 @@ func (o ASMTasksExportPolicyTemplate) Ref() Ref[ASMTasksExportPolicyTemplate] {
 	return Ref[ASMTasksExportPolicyTemplate]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportPolicyTemplate) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicyTemplate) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportPolicyTemplate) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicyTemplate) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -11357,15 +12207,39 @@ func (o ASMTasksExportPolicyTemplate) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportPolicyTemplate) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportPolicyTemplate) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksExportPolicyTemplate) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksExportPolicyTemplate) Status() (ASMTasksExportPolicyTemplateStatus, error) {
+	return word[ASMTasksExportPolicyTemplateStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksExportPolicyTemplate) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksExportRequestsStatus is a word of the method Status of [ASMTasksExportRequests]. A device of a later version
+// can give another word.
+type ASMTasksExportRequestsStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksExportRequestsStatusNew       ASMTasksExportRequestsStatus = "NEW"
+	ASMTasksExportRequestsStatusCompleted ASMTasksExportRequestsStatus = "COMPLETED"
+	ASMTasksExportRequestsStatusFailure   ASMTasksExportRequestsStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksExportRequestsStatus) Known() bool {
+	switch word {
+	case ASMTasksExportRequestsStatusNew, ASMTasksExportRequestsStatusCompleted, ASMTasksExportRequestsStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksExportRequests is an object of the kind asm/tasks/export-requests.
@@ -11386,12 +12260,12 @@ func (o ASMTasksExportRequests) Ref() Ref[ASMTasksExportRequests] {
 	return Ref[ASMTasksExportRequests]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportRequests) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportRequests) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportRequests) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportRequests) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -11417,15 +12291,37 @@ func (o ASMTasksExportRequests) LastUpdateMicros() (int64, error) {
 // OrderBy returns order-by. order-by.
 func (o ASMTasksExportRequests) OrderBy() (string, error) { return text(o.node, "order-by") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportRequests) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportRequests) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksExportRequests) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksExportRequests) Status() (ASMTasksExportRequestsStatus, error) {
+	return word[ASMTasksExportRequestsStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksExportRequests) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksExportSignaturesStatus is a word of the method Status of [ASMTasksExportSignatures]. A device of a later version
+// can give another word.
+type ASMTasksExportSignaturesStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksExportSignaturesStatusNew       ASMTasksExportSignaturesStatus = "NEW"
+	ASMTasksExportSignaturesStatusCompleted ASMTasksExportSignaturesStatus = "COMPLETED"
+	ASMTasksExportSignaturesStatusFailure   ASMTasksExportSignaturesStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksExportSignaturesStatus) Known() bool {
+	switch word {
+	case ASMTasksExportSignaturesStatusNew, ASMTasksExportSignaturesStatusCompleted, ASMTasksExportSignaturesStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksExportSignatures is an object of the kind asm/tasks/export-signatures.
@@ -11446,12 +12342,12 @@ func (o ASMTasksExportSignatures) Ref() Ref[ASMTasksExportSignatures] {
 	return Ref[ASMTasksExportSignatures]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSignatures) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportSignatures) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSignatures) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -11484,11 +12380,13 @@ func (o ASMTasksExportSignatures) SignaturesFilter() (string, error) {
 	return text(o.node, "signatures-filter")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSignatures) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksExportSignatures) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksExportSignatures) Status() (ASMTasksExportSignaturesStatus, error) {
+	return word[ASMTasksExportSignaturesStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksExportSignatures) StatusEnums() ([]string, error) {
@@ -11497,6 +12395,26 @@ func (o ASMTasksExportSignatures) StatusEnums() ([]string, error) {
 
 // Tag returns tag. tag.
 func (o ASMTasksExportSignatures) Tag() (string, error) { return text(o.node, "tag") }
+
+// ASMTasksExportSuggestionsStatus is a word of the method Status of [ASMTasksExportSuggestions]. A device of a later version
+// can give another word.
+type ASMTasksExportSuggestionsStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksExportSuggestionsStatusNew       ASMTasksExportSuggestionsStatus = "NEW"
+	ASMTasksExportSuggestionsStatusCompleted ASMTasksExportSuggestionsStatus = "COMPLETED"
+	ASMTasksExportSuggestionsStatusFailure   ASMTasksExportSuggestionsStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksExportSuggestionsStatus) Known() bool {
+	switch word {
+	case ASMTasksExportSuggestionsStatusNew, ASMTasksExportSuggestionsStatusCompleted, ASMTasksExportSuggestionsStatusFailure:
+		return true
+	}
+	return false
+}
 
 // ASMTasksExportSuggestions is an object of the kind asm/tasks/export-suggestions.
 //
@@ -11516,8 +12434,8 @@ func (o ASMTasksExportSuggestions) Ref() Ref[ASMTasksExportSuggestions] {
 	return Ref[ASMTasksExportSuggestions]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportSuggestions) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSuggestions) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
 // Filename returns filename. filename.
 func (o ASMTasksExportSuggestions) Filename() (string, error) { return text(o.node, "filename") }
@@ -11536,15 +12454,39 @@ func (o ASMTasksExportSuggestions) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportSuggestions) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportSuggestions) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksExportSuggestions) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksExportSuggestions) Status() (ASMTasksExportSuggestionsStatus, error) {
+	return word[ASMTasksExportSuggestionsStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksExportSuggestions) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksExportToFileStatus is a word of the method Status of [ASMTasksExportToFile]. A device of a later version
+// can give another word.
+type ASMTasksExportToFileStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksExportToFileStatusNew       ASMTasksExportToFileStatus = "NEW"
+	ASMTasksExportToFileStatusCompleted ASMTasksExportToFileStatus = "COMPLETED"
+	ASMTasksExportToFileStatusFailure   ASMTasksExportToFileStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksExportToFileStatus) Known() bool {
+	switch word {
+	case ASMTasksExportToFileStatusNew, ASMTasksExportToFileStatusCompleted, ASMTasksExportToFileStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksExportToFile is an object of the kind asm/tasks/export-to-file.
@@ -11565,12 +12507,12 @@ func (o ASMTasksExportToFile) Ref() Ref[ASMTasksExportToFile] {
 	return Ref[ASMTasksExportToFile]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksExportToFile) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportToFile) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksExportToFile) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportToFile) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // Filename returns filename. filename.
@@ -11604,15 +12546,37 @@ func (o ASMTasksExportToFile) RestPathEnums() ([]string, error) {
 	return list(o.node, "rest-path-enums", asWord[string])
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksExportToFile) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksExportToFile) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksExportToFile) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksExportToFile) Status() (ASMTasksExportToFileStatus, error) {
+	return word[ASMTasksExportToFileStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksExportToFile) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus is a word of the method Status of [ASMTasksGetVulnerabilityAssessmentSubscriptions]. A device of a later version
+// can give another word.
+type ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksGetVulnerabilityAssessmentSubscriptionsStatusNew       ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus = "NEW"
+	ASMTasksGetVulnerabilityAssessmentSubscriptionsStatusCompleted ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus = "COMPLETED"
+	ASMTasksGetVulnerabilityAssessmentSubscriptionsStatusFailure   ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus) Known() bool {
+	switch word {
+	case ASMTasksGetVulnerabilityAssessmentSubscriptionsStatusNew, ASMTasksGetVulnerabilityAssessmentSubscriptionsStatusCompleted, ASMTasksGetVulnerabilityAssessmentSubscriptionsStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksGetVulnerabilityAssessmentSubscriptions is an object of the kind asm/tasks/get-vulnerability-assessment-subscriptions.
@@ -11635,14 +12599,14 @@ func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) Ref() Ref[ASMTasksGetVu
 	return Ref[ASMTasksGetVulnerabilityAssessmentSubscriptions]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -11655,19 +12619,39 @@ func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) LastUpdateMicros() (int
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) Status() (string, error) {
-	return text(o.node, "status")
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) Status() (ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus, error) {
+	return word[ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus](o.node, "status")
 }
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksImportCertificateStatus is a word of the method Status of [ASMTasksImportCertificate]. A device of a later version
+// can give another word.
+type ASMTasksImportCertificateStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksImportCertificateStatusNew       ASMTasksImportCertificateStatus = "NEW"
+	ASMTasksImportCertificateStatusCompleted ASMTasksImportCertificateStatus = "COMPLETED"
+	ASMTasksImportCertificateStatusFailure   ASMTasksImportCertificateStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksImportCertificateStatus) Known() bool {
+	switch word {
+	case ASMTasksImportCertificateStatusNew, ASMTasksImportCertificateStatusCompleted, ASMTasksImportCertificateStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksImportCertificate is an object of the kind asm/tasks/import-certificate.
@@ -11703,12 +12687,12 @@ func (o ASMTasksImportCertificate) CertificateTypeEnums() ([]string, error) {
 	return list(o.node, "certificate-type-enums", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportCertificate) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportCertificate) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportCertificate) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportCertificate) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -11730,15 +12714,39 @@ func (o ASMTasksImportCertificate) SaveExpiredOrUntrustedCertificate() (bool, er
 	return flag(o.node, "save-expired-or-untrusted-certificate")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportCertificate) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportCertificate) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksImportCertificate) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksImportCertificate) Status() (ASMTasksImportCertificateStatus, error) {
+	return word[ASMTasksImportCertificateStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksImportCertificate) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksImportDataProtectionStatus is a word of the method Status of [ASMTasksImportDataProtection]. A device of a later version
+// can give another word.
+type ASMTasksImportDataProtectionStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksImportDataProtectionStatusNew       ASMTasksImportDataProtectionStatus = "NEW"
+	ASMTasksImportDataProtectionStatusCompleted ASMTasksImportDataProtectionStatus = "COMPLETED"
+	ASMTasksImportDataProtectionStatusFailure   ASMTasksImportDataProtectionStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksImportDataProtectionStatus) Known() bool {
+	switch word {
+	case ASMTasksImportDataProtectionStatusNew, ASMTasksImportDataProtectionStatusCompleted, ASMTasksImportDataProtectionStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksImportDataProtection is an object of the kind asm/tasks/import-data-protection.
@@ -11764,12 +12772,12 @@ func (o ASMTasksImportDataProtection) AlgorithmSelection() ([]string, error) {
 	return list(o.node, "algorithm-selection", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportDataProtection) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportDataProtection) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportDataProtection) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportDataProtection) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -11801,15 +12809,39 @@ func (o ASMTasksImportDataProtection) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportDataProtection) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportDataProtection) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksImportDataProtection) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksImportDataProtection) Status() (ASMTasksImportDataProtectionStatus, error) {
+	return word[ASMTasksImportDataProtectionStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksImportDataProtection) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksImportOpenAPIStatus is a word of the method Status of [ASMTasksImportOpenAPI]. A device of a later version
+// can give another word.
+type ASMTasksImportOpenAPIStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksImportOpenAPIStatusNew       ASMTasksImportOpenAPIStatus = "NEW"
+	ASMTasksImportOpenAPIStatusCompleted ASMTasksImportOpenAPIStatus = "COMPLETED"
+	ASMTasksImportOpenAPIStatusFailure   ASMTasksImportOpenAPIStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksImportOpenAPIStatus) Known() bool {
+	switch word {
+	case ASMTasksImportOpenAPIStatusNew, ASMTasksImportOpenAPIStatusCompleted, ASMTasksImportOpenAPIStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksImportOpenAPI is an object of the kind asm/tasks/import-open-api.
@@ -11858,12 +12890,12 @@ func (o ASMTasksImportOpenAPI) ApplicationLanguageEnums() ([]string, error) {
 	return list(o.node, "application-language-enums", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportOpenAPI) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportOpenAPI) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportOpenAPI) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportOpenAPI) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -11891,11 +12923,13 @@ func (o ASMTasksImportOpenAPI) PolicyDescription() (string, error) {
 // PolicyName returns policy-name. policy-name.
 func (o ASMTasksImportOpenAPI) PolicyName() (string, error) { return text(o.node, "policy-name") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportOpenAPI) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportOpenAPI) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksImportOpenAPI) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksImportOpenAPI) Status() (ASMTasksImportOpenAPIStatus, error) {
+	return word[ASMTasksImportOpenAPIStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksImportOpenAPI) StatusEnums() ([]string, error) {
@@ -11904,6 +12938,26 @@ func (o ASMTasksImportOpenAPI) StatusEnums() ([]string, error) {
 
 // Username returns username. username.
 func (o ASMTasksImportOpenAPI) Username() (string, error) { return text(o.node, "username") }
+
+// ASMTasksImportPolicyStatus is a word of the method Status of [ASMTasksImportPolicy]. A device of a later version
+// can give another word.
+type ASMTasksImportPolicyStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksImportPolicyStatusNew       ASMTasksImportPolicyStatus = "NEW"
+	ASMTasksImportPolicyStatusCompleted ASMTasksImportPolicyStatus = "COMPLETED"
+	ASMTasksImportPolicyStatusFailure   ASMTasksImportPolicyStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksImportPolicyStatus) Known() bool {
+	switch word {
+	case ASMTasksImportPolicyStatusNew, ASMTasksImportPolicyStatusCompleted, ASMTasksImportPolicyStatusFailure:
+		return true
+	}
+	return false
+}
 
 // ASMTasksImportPolicy is an object of the kind asm/tasks/import-policy.
 //
@@ -11928,12 +12982,12 @@ func (o ASMTasksImportPolicy) ApplicationLanguageEnums() ([]string, error) {
 	return list(o.node, "application-language-enums", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicy) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportPolicy) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicy) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -11976,15 +13030,37 @@ func (o ASMTasksImportPolicy) RetainInheritanceSettings() (bool, error) {
 	return flag(o.node, "retain-inheritance-settings")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicy) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksImportPolicy) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksImportPolicy) Status() (ASMTasksImportPolicyStatus, error) {
+	return word[ASMTasksImportPolicyStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksImportPolicy) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksImportPolicyTemplateStatus is a word of the method Status of [ASMTasksImportPolicyTemplate]. A device of a later version
+// can give another word.
+type ASMTasksImportPolicyTemplateStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksImportPolicyTemplateStatusNew       ASMTasksImportPolicyTemplateStatus = "NEW"
+	ASMTasksImportPolicyTemplateStatusCompleted ASMTasksImportPolicyTemplateStatus = "COMPLETED"
+	ASMTasksImportPolicyTemplateStatusFailure   ASMTasksImportPolicyTemplateStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksImportPolicyTemplateStatus) Known() bool {
+	switch word {
+	case ASMTasksImportPolicyTemplateStatusNew, ASMTasksImportPolicyTemplateStatusCompleted, ASMTasksImportPolicyTemplateStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksImportPolicyTemplate is an object of the kind asm/tasks/import-policy-template.
@@ -12010,12 +13086,12 @@ func (o ASMTasksImportPolicyTemplate) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportPolicyTemplate) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicyTemplate) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportPolicyTemplate) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicyTemplate) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -12035,11 +13111,15 @@ func (o ASMTasksImportPolicyTemplate) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportPolicyTemplate) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportPolicyTemplate) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksImportPolicyTemplate) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksImportPolicyTemplate) Status() (ASMTasksImportPolicyTemplateStatus, error) {
+	return word[ASMTasksImportPolicyTemplateStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksImportPolicyTemplate) StatusEnums() ([]string, error) {
@@ -12048,6 +13128,26 @@ func (o ASMTasksImportPolicyTemplate) StatusEnums() ([]string, error) {
 
 // Title returns title. title.
 func (o ASMTasksImportPolicyTemplate) Title() (string, error) { return text(o.node, "title") }
+
+// ASMTasksImportVulnerabilitiesStatus is a word of the method Status of [ASMTasksImportVulnerabilities]. A device of a later version
+// can give another word.
+type ASMTasksImportVulnerabilitiesStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksImportVulnerabilitiesStatusNew       ASMTasksImportVulnerabilitiesStatus = "NEW"
+	ASMTasksImportVulnerabilitiesStatusCompleted ASMTasksImportVulnerabilitiesStatus = "COMPLETED"
+	ASMTasksImportVulnerabilitiesStatusFailure   ASMTasksImportVulnerabilitiesStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksImportVulnerabilitiesStatus) Known() bool {
+	switch word {
+	case ASMTasksImportVulnerabilitiesStatusNew, ASMTasksImportVulnerabilitiesStatusCompleted, ASMTasksImportVulnerabilitiesStatusFailure:
+		return true
+	}
+	return false
+}
 
 // ASMTasksImportVulnerabilities is an object of the kind asm/tasks/import-vulnerabilities.
 //
@@ -12072,12 +13172,14 @@ func (o ASMTasksImportVulnerabilities) DomainNames() ([]string, error) {
 	return list(o.node, "domain-names", asWord[string])
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksImportVulnerabilities) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportVulnerabilities) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
+}
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksImportVulnerabilities) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportVulnerabilities) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -12110,11 +13212,15 @@ func (o ASMTasksImportVulnerabilities) OnlyGetDomainNames() (bool, error) {
 // ScanID returns scan-id. scan-id.
 func (o ASMTasksImportVulnerabilities) ScanID() (string, error) { return text(o.node, "scan-id") }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksImportVulnerabilities) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksImportVulnerabilities) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksImportVulnerabilities) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksImportVulnerabilities) Status() (ASMTasksImportVulnerabilitiesStatus, error) {
+	return word[ASMTasksImportVulnerabilitiesStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksImportVulnerabilities) StatusEnums() ([]string, error) {
@@ -12124,6 +13230,26 @@ func (o ASMTasksImportVulnerabilities) StatusEnums() ([]string, error) {
 // SubscriptionID returns subscription-id. subscription-id.
 func (o ASMTasksImportVulnerabilities) SubscriptionID() (string, error) {
 	return text(o.node, "subscription-id")
+}
+
+// ASMTasksInitiateVulnerabilityAssessmentStatus is a word of the method Status of [ASMTasksInitiateVulnerabilityAssessment]. A device of a later version
+// can give another word.
+type ASMTasksInitiateVulnerabilityAssessmentStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksInitiateVulnerabilityAssessmentStatusNew       ASMTasksInitiateVulnerabilityAssessmentStatus = "NEW"
+	ASMTasksInitiateVulnerabilityAssessmentStatusCompleted ASMTasksInitiateVulnerabilityAssessmentStatus = "COMPLETED"
+	ASMTasksInitiateVulnerabilityAssessmentStatusFailure   ASMTasksInitiateVulnerabilityAssessmentStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksInitiateVulnerabilityAssessmentStatus) Known() bool {
+	switch word {
+	case ASMTasksInitiateVulnerabilityAssessmentStatusNew, ASMTasksInitiateVulnerabilityAssessmentStatusCompleted, ASMTasksInitiateVulnerabilityAssessmentStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksInitiateVulnerabilityAssessment is an object of the kind asm/tasks/initiate-vulnerability-assessment.
@@ -12146,14 +13272,14 @@ func (o ASMTasksInitiateVulnerabilityAssessment) Ref() Ref[ASMTasksInitiateVulne
 	return Ref[ASMTasksInitiateVulnerabilityAssessment]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksInitiateVulnerabilityAssessment) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksInitiateVulnerabilityAssessment) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksInitiateVulnerabilityAssessment) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksInitiateVulnerabilityAssessment) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -12164,14 +13290,14 @@ func (o ASMTasksInitiateVulnerabilityAssessment) LastUpdateMicros() (int64, erro
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksInitiateVulnerabilityAssessment) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksInitiateVulnerabilityAssessment) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksInitiateVulnerabilityAssessment) Status() (string, error) {
-	return text(o.node, "status")
+func (o ASMTasksInitiateVulnerabilityAssessment) Status() (ASMTasksInitiateVulnerabilityAssessmentStatus, error) {
+	return word[ASMTasksInitiateVulnerabilityAssessmentStatus](o.node, "status")
 }
 
 // StatusEnums returns status-enums. status-enums.
@@ -12182,6 +13308,26 @@ func (o ASMTasksInitiateVulnerabilityAssessment) StatusEnums() ([]string, error)
 // SubscriptionID returns subscription-id. subscription-id.
 func (o ASMTasksInitiateVulnerabilityAssessment) SubscriptionID() (string, error) {
 	return text(o.node, "subscription-id")
+}
+
+// ASMTasksPolicyDiffStatus is a word of the method Status of [ASMTasksPolicyDiff]. A device of a later version
+// can give another word.
+type ASMTasksPolicyDiffStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksPolicyDiffStatusNew       ASMTasksPolicyDiffStatus = "NEW"
+	ASMTasksPolicyDiffStatusCompleted ASMTasksPolicyDiffStatus = "COMPLETED"
+	ASMTasksPolicyDiffStatusFailure   ASMTasksPolicyDiffStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksPolicyDiffStatus) Known() bool {
+	switch word {
+	case ASMTasksPolicyDiffStatusNew, ASMTasksPolicyDiffStatusCompleted, ASMTasksPolicyDiffStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksPolicyDiff is an object of the kind asm/tasks/policy-diff.
@@ -12202,12 +13348,12 @@ func (o ASMTasksPolicyDiff) Ref() Ref[ASMTasksPolicyDiff] {
 	return Ref[ASMTasksPolicyDiff]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksPolicyDiff) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyDiff) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksPolicyDiff) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyDiff) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -12218,15 +13364,37 @@ func (o ASMTasksPolicyDiff) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksPolicyDiff) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyDiff) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksPolicyDiff) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksPolicyDiff) Status() (ASMTasksPolicyDiffStatus, error) {
+	return word[ASMTasksPolicyDiffStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksPolicyDiff) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksPolicyMergeStatus is a word of the method Status of [ASMTasksPolicyMerge]. A device of a later version
+// can give another word.
+type ASMTasksPolicyMergeStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksPolicyMergeStatusNew       ASMTasksPolicyMergeStatus = "NEW"
+	ASMTasksPolicyMergeStatusCompleted ASMTasksPolicyMergeStatus = "COMPLETED"
+	ASMTasksPolicyMergeStatusFailure   ASMTasksPolicyMergeStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksPolicyMergeStatus) Known() bool {
+	switch word {
+	case ASMTasksPolicyMergeStatusNew, ASMTasksPolicyMergeStatusCompleted, ASMTasksPolicyMergeStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksPolicyMerge is an object of the kind asm/tasks/policy-merge.
@@ -12257,12 +13425,12 @@ func (o ASMTasksPolicyMerge) AddMissingEntitiesToSecond() (bool, error) {
 	return flag(o.node, "add-missing-entities-to-second")
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksPolicyMerge) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyMerge) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksPolicyMerge) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyMerge) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // HandleCommonEntities returns handle-common-entities. handle-common-entities. Default: ignore.
@@ -12286,15 +13454,37 @@ func (o ASMTasksPolicyMerge) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksPolicyMerge) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksPolicyMerge) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksPolicyMerge) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksPolicyMerge) Status() (ASMTasksPolicyMergeStatus, error) {
+	return word[ASMTasksPolicyMergeStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksPolicyMerge) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksResolveVulnerabilitiesStatus is a word of the method Status of [ASMTasksResolveVulnerabilities]. A device of a later version
+// can give another word.
+type ASMTasksResolveVulnerabilitiesStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksResolveVulnerabilitiesStatusNew       ASMTasksResolveVulnerabilitiesStatus = "NEW"
+	ASMTasksResolveVulnerabilitiesStatusCompleted ASMTasksResolveVulnerabilitiesStatus = "COMPLETED"
+	ASMTasksResolveVulnerabilitiesStatusFailure   ASMTasksResolveVulnerabilitiesStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksResolveVulnerabilitiesStatus) Known() bool {
+	switch word {
+	case ASMTasksResolveVulnerabilitiesStatusNew, ASMTasksResolveVulnerabilitiesStatusCompleted, ASMTasksResolveVulnerabilitiesStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksResolveVulnerabilities is an object of the kind asm/tasks/resolve-vulnerabilities.
@@ -12315,12 +13505,14 @@ func (o ASMTasksResolveVulnerabilities) Ref() Ref[ASMTasksResolveVulnerabilities
 	return Ref[ASMTasksResolveVulnerabilities]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksResolveVulnerabilities) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksResolveVulnerabilities) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
+}
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksResolveVulnerabilities) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksResolveVulnerabilities) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // GetPreResolveMessages returns get-pre-resolve-messages. get-pre-resolve-messages. Default: false.
@@ -12341,13 +13533,15 @@ func (o ASMTasksResolveVulnerabilities) StageVulnerabilities() (bool, error) {
 	return flag(o.node, "stage-vulnerabilities")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksResolveVulnerabilities) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksResolveVulnerabilities) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksResolveVulnerabilities) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksResolveVulnerabilities) Status() (ASMTasksResolveVulnerabilitiesStatus, error) {
+	return word[ASMTasksResolveVulnerabilitiesStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksResolveVulnerabilities) StatusEnums() ([]string, error) {
@@ -12357,6 +13551,26 @@ func (o ASMTasksResolveVulnerabilities) StatusEnums() ([]string, error) {
 // VulnerabilityReferences returns vulnerability-references. vulnerability-references.
 func (o ASMTasksResolveVulnerabilities) VulnerabilityReferences() ([]string, error) {
 	return list(o.node, "vulnerability-references", asWord[string])
+}
+
+// ASMTasksTerminateVulnerabilityAssessmentStatus is a word of the method Status of [ASMTasksTerminateVulnerabilityAssessment]. A device of a later version
+// can give another word.
+type ASMTasksTerminateVulnerabilityAssessmentStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksTerminateVulnerabilityAssessmentStatusNew       ASMTasksTerminateVulnerabilityAssessmentStatus = "NEW"
+	ASMTasksTerminateVulnerabilityAssessmentStatusCompleted ASMTasksTerminateVulnerabilityAssessmentStatus = "COMPLETED"
+	ASMTasksTerminateVulnerabilityAssessmentStatusFailure   ASMTasksTerminateVulnerabilityAssessmentStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksTerminateVulnerabilityAssessmentStatus) Known() bool {
+	switch word {
+	case ASMTasksTerminateVulnerabilityAssessmentStatusNew, ASMTasksTerminateVulnerabilityAssessmentStatusCompleted, ASMTasksTerminateVulnerabilityAssessmentStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksTerminateVulnerabilityAssessment is an object of the kind asm/tasks/terminate-vulnerability-assessment.
@@ -12379,14 +13593,14 @@ func (o ASMTasksTerminateVulnerabilityAssessment) Ref() Ref[ASMTasksTerminateVul
 	return Ref[ASMTasksTerminateVulnerabilityAssessment]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksTerminateVulnerabilityAssessment) EndTime() (string, error) {
-	return text(o.node, "end-time")
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksTerminateVulnerabilityAssessment) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
 }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksTerminateVulnerabilityAssessment) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksTerminateVulnerabilityAssessment) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -12397,19 +13611,39 @@ func (o ASMTasksTerminateVulnerabilityAssessment) LastUpdateMicros() (int64, err
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksTerminateVulnerabilityAssessment) StartTime() (string, error) {
-	return text(o.node, "start-time")
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksTerminateVulnerabilityAssessment) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
 }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksTerminateVulnerabilityAssessment) Status() (string, error) {
-	return text(o.node, "status")
+func (o ASMTasksTerminateVulnerabilityAssessment) Status() (ASMTasksTerminateVulnerabilityAssessmentStatus, error) {
+	return word[ASMTasksTerminateVulnerabilityAssessmentStatus](o.node, "status")
 }
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksTerminateVulnerabilityAssessment) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksUpdateEnforcerStatus is a word of the method Status of [ASMTasksUpdateEnforcer]. A device of a later version
+// can give another word.
+type ASMTasksUpdateEnforcerStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksUpdateEnforcerStatusNew       ASMTasksUpdateEnforcerStatus = "NEW"
+	ASMTasksUpdateEnforcerStatusCompleted ASMTasksUpdateEnforcerStatus = "COMPLETED"
+	ASMTasksUpdateEnforcerStatusFailure   ASMTasksUpdateEnforcerStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksUpdateEnforcerStatus) Known() bool {
+	switch word {
+	case ASMTasksUpdateEnforcerStatusNew, ASMTasksUpdateEnforcerStatusCompleted, ASMTasksUpdateEnforcerStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksUpdateEnforcer is an object of the kind asm/tasks/update-enforcer.
@@ -12430,12 +13664,12 @@ func (o ASMTasksUpdateEnforcer) Ref() Ref[ASMTasksUpdateEnforcer] {
 	return Ref[ASMTasksUpdateEnforcer]{o.NativeKey()}
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksUpdateEnforcer) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateEnforcer) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksUpdateEnforcer) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateEnforcer) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // ID returns id. id.
@@ -12446,15 +13680,37 @@ func (o ASMTasksUpdateEnforcer) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksUpdateEnforcer) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateEnforcer) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksUpdateEnforcer) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksUpdateEnforcer) Status() (ASMTasksUpdateEnforcerStatus, error) {
+	return word[ASMTasksUpdateEnforcerStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksUpdateEnforcer) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksUpdateSignaturesStatus is a word of the method Status of [ASMTasksUpdateSignatures]. A device of a later version
+// can give another word.
+type ASMTasksUpdateSignaturesStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksUpdateSignaturesStatusNew       ASMTasksUpdateSignaturesStatus = "NEW"
+	ASMTasksUpdateSignaturesStatusCompleted ASMTasksUpdateSignaturesStatus = "COMPLETED"
+	ASMTasksUpdateSignaturesStatusFailure   ASMTasksUpdateSignaturesStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksUpdateSignaturesStatus) Known() bool {
+	switch word {
+	case ASMTasksUpdateSignaturesStatusNew, ASMTasksUpdateSignaturesStatusCompleted, ASMTasksUpdateSignaturesStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksUpdateSignatures is an object of the kind asm/tasks/update-signatures.
@@ -12480,12 +13736,12 @@ func (o ASMTasksUpdateSignatures) AllowOlderTimestamp() (bool, error) {
 	return flag(o.node, "allow-older-timestamp")
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksUpdateSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateSignatures) EndTime() (time.Time, error) { return moment(o.node, "end-time") }
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksUpdateSignatures) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateSignatures) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -12510,15 +13766,37 @@ func (o ASMTasksUpdateSignatures) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksUpdateSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateSignatures) StartTime() (time.Time, error) { return moment(o.node, "start-time") }
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksUpdateSignatures) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksUpdateSignatures) Status() (ASMTasksUpdateSignaturesStatus, error) {
+	return word[ASMTasksUpdateSignaturesStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksUpdateSignatures) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// ASMTasksUpdateThreatCampaignsStatus is a word of the method Status of [ASMTasksUpdateThreatCampaigns]. A device of a later version
+// can give another word.
+type ASMTasksUpdateThreatCampaignsStatus string
+
+// The words that the catalogue has.
+const (
+	ASMTasksUpdateThreatCampaignsStatusNew       ASMTasksUpdateThreatCampaignsStatus = "NEW"
+	ASMTasksUpdateThreatCampaignsStatusCompleted ASMTasksUpdateThreatCampaignsStatus = "COMPLETED"
+	ASMTasksUpdateThreatCampaignsStatusFailure   ASMTasksUpdateThreatCampaignsStatus = "FAILURE"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksUpdateThreatCampaignsStatus) Known() bool {
+	switch word {
+	case ASMTasksUpdateThreatCampaignsStatusNew, ASMTasksUpdateThreatCampaignsStatusCompleted, ASMTasksUpdateThreatCampaignsStatusFailure:
+		return true
+	}
+	return false
 }
 
 // ASMTasksUpdateThreatCampaigns is an object of the kind asm/tasks/update-threat-campaigns.
@@ -12544,12 +13822,14 @@ func (o ASMTasksUpdateThreatCampaigns) AllowOlderTimestamp() (bool, error) {
 	return flag(o.node, "allow-older-timestamp")
 }
 
-// EndTime returns end-time. end-time.
-func (o ASMTasksUpdateThreatCampaigns) EndTime() (string, error) { return text(o.node, "end-time") }
+// EndTime returns end-time. end-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateThreatCampaigns) EndTime() (time.Time, error) {
+	return moment(o.node, "end-time")
+}
 
-// ExecutionStartTime returns execution-start-time. execution-start-time.
-func (o ASMTasksUpdateThreatCampaigns) ExecutionStartTime() (string, error) {
-	return text(o.node, "execution-start-time")
+// ExecutionStartTime returns execution-start-time. execution-start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateThreatCampaigns) ExecutionStartTime() (time.Time, error) {
+	return moment(o.node, "execution-start-time")
 }
 
 // File returns file. file.
@@ -12569,11 +13849,15 @@ func (o ASMTasksUpdateThreatCampaigns) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
 
-// StartTime returns start-time. start-time.
-func (o ASMTasksUpdateThreatCampaigns) StartTime() (string, error) { return text(o.node, "start-time") }
+// StartTime returns start-time. start-time. Unit: seconds since 1970. The device sets it.
+func (o ASMTasksUpdateThreatCampaigns) StartTime() (time.Time, error) {
+	return moment(o.node, "start-time")
+}
 
 // Status returns status. status. Default: NEW.
-func (o ASMTasksUpdateThreatCampaigns) Status() (string, error) { return text(o.node, "status") }
+func (o ASMTasksUpdateThreatCampaigns) Status() (ASMTasksUpdateThreatCampaignsStatus, error) {
+	return word[ASMTasksUpdateThreatCampaignsStatus](o.node, "status")
+}
 
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksUpdateThreatCampaigns) StatusEnums() ([]string, error) {
@@ -12601,8 +13885,8 @@ func (o ASMThreatCampaignStatuses) Ref() Ref[ASMThreatCampaignStatuses] {
 // ID returns id. id.
 func (o ASMThreatCampaignStatuses) ID() (string, error) { return text(o.node, "id") }
 
-// LoadTime returns load-time. load-time.
-func (o ASMThreatCampaignStatuses) LoadTime() (string, error) { return text(o.node, "load-time") }
+// LoadTime returns load-time. load-time. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaignStatuses) LoadTime() (time.Time, error) { return moment(o.node, "load-time") }
 
 // ModifiedThreatCampaigns returns modified-threat-campaigns. modified-threat-campaigns.
 func (o ASMThreatCampaignStatuses) ModifiedThreatCampaigns() ([]string, error) {
@@ -12629,8 +13913,8 @@ func (o ASMThreatCampaignStatuses) ThreatCampaignsUpdated() (int64, error) {
 	return integer(o.node, "threat-campaigns-updated")
 }
 
-// Timestamp returns timestamp. timestamp.
-func (o ASMThreatCampaignStatuses) Timestamp() (string, error) { return text(o.node, "timestamp") }
+// Timestamp returns timestamp. timestamp. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaignStatuses) Timestamp() (time.Time, error) { return moment(o.node, "timestamp") }
 
 // UpdateMode returns update-mode. update-mode. Default: Scheduled.
 func (o ASMThreatCampaignStatuses) UpdateMode() (string, error) { return text(o.node, "update-mode") }
@@ -12672,8 +13956,10 @@ func (o ASMThreatCampaigns) Description() (string, error) { return text(o.node, 
 // DisplayName returns display-name. display-name.
 func (o ASMThreatCampaigns) DisplayName() (string, error) { return text(o.node, "display-name") }
 
-// FirstObserved returns first-observed. first-observed.
-func (o ASMThreatCampaigns) FirstObserved() (string, error) { return text(o.node, "first-observed") }
+// FirstObserved returns first-observed. first-observed. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaigns) FirstObserved() (time.Time, error) {
+	return moment(o.node, "first-observed")
+}
 
 // ID returns id. id.
 func (o ASMThreatCampaigns) ID() (string, error) { return text(o.node, "id") }
@@ -12681,8 +13967,8 @@ func (o ASMThreatCampaigns) ID() (string, error) { return text(o.node, "id") }
 // Intent returns intent. intent.
 func (o ASMThreatCampaigns) Intent() (string, error) { return text(o.node, "intent") }
 
-// LastObserved returns last-observed. last-observed.
-func (o ASMThreatCampaigns) LastObserved() (string, error) { return text(o.node, "last-observed") }
+// LastObserved returns last-observed. last-observed. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaigns) LastObserved() (time.Time, error) { return moment(o.node, "last-observed") }
 
 // LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
 func (o ASMThreatCampaigns) LastUpdateMicros() (int64, error) {
@@ -12721,8 +14007,10 @@ func (o ASMThreatCampaigns) RiskEnums() ([]string, error) {
 	return list(o.node, "risk-enums", asWord[string])
 }
 
-// SourceDatetime returns source-datetime. source-datetime.
-func (o ASMThreatCampaigns) SourceDatetime() (string, error) { return text(o.node, "source-datetime") }
+// SourceDatetime returns source-datetime. source-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMThreatCampaigns) SourceDatetime() (time.Time, error) {
+	return moment(o.node, "source-datetime")
+}
 
 // Status returns status. status. Default: active.
 func (o ASMThreatCampaigns) Status() (string, error) { return text(o.node, "status") }
@@ -12746,6 +14034,53 @@ func (o ASMThreatCampaigns) ThreatActorDescription() (string, error) {
 // ThreatActorName returns threat-actor-name. threat-actor-name.
 func (o ASMThreatCampaigns) ThreatActorName() (string, error) {
 	return text(o.node, "threat-actor-name")
+}
+
+// ASMViolationsSeverity is a word of the method Severity of [ASMViolations]. A device of a later version
+// can give another word.
+type ASMViolationsSeverity string
+
+// The words that the catalogue has.
+const (
+	ASMViolationsSeverityCritical      ASMViolationsSeverity = "critical"
+	ASMViolationsSeverityEmergency     ASMViolationsSeverity = "emergency"
+	ASMViolationsSeverityErrorObject   ASMViolationsSeverity = "error"
+	ASMViolationsSeverityInformational ASMViolationsSeverity = "informational"
+	ASMViolationsSeverityNotice        ASMViolationsSeverity = "notice"
+	ASMViolationsSeverityWarning       ASMViolationsSeverity = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMViolationsSeverity) Known() bool {
+	switch word {
+	case ASMViolationsSeverityCritical, ASMViolationsSeverityEmergency, ASMViolationsSeverityErrorObject, ASMViolationsSeverityInformational, ASMViolationsSeverityNotice, ASMViolationsSeverityWarning:
+		return true
+	}
+	return false
+}
+
+// ASMViolationsType is a word of the method Type of [ASMViolations]. A device of a later version
+// can give another word.
+type ASMViolationsType string
+
+// The words that the catalogue has.
+const (
+	ASMViolationsTypeAccessViolation           ASMViolationsType = "access-violation"
+	ASMViolationsTypeCookieViolation           ASMViolationsType = "cookie-violation"
+	ASMViolationsTypeInputViolation            ASMViolationsType = "input-violation"
+	ASMViolationsTypeLengthViolation           ASMViolationsType = "length-violation"
+	ASMViolationsTypeNegativeSecurityViolation ASMViolationsType = "negative-security-violation"
+	ASMViolationsTypeNone                      ASMViolationsType = "none"
+	ASMViolationsTypeRfcViolation              ASMViolationsType = "rfc-violation"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMViolationsType) Known() bool {
+	switch word {
+	case ASMViolationsTypeAccessViolation, ASMViolationsTypeCookieViolation, ASMViolationsTypeInputViolation, ASMViolationsTypeLengthViolation, ASMViolationsTypeNegativeSecurityViolation, ASMViolationsTypeNone, ASMViolationsTypeRfcViolation:
+		return true
+	}
+	return false
 }
 
 // ASMViolations is an object of the kind asm/violations.
@@ -12779,8 +14114,10 @@ func (o ASMViolations) AllowViolationAccess() (bool, error) {
 	return flag(o.node, "allow-violation-access")
 }
 
-// DeletedDatetime returns deleted-datetime. deleted-datetime.
-func (o ASMViolations) DeletedDatetime() (string, error) { return text(o.node, "deleted-datetime") }
+// DeletedDatetime returns deleted-datetime. deleted-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMViolations) DeletedDatetime() (time.Time, error) {
+	return moment(o.node, "deleted-datetime")
+}
 
 // Description returns description. description.
 func (o ASMViolations) Description() (string, error) { return text(o.node, "description") }
@@ -12801,7 +14138,9 @@ func (o ASMViolations) IsUserDefined() (bool, error) { return flag(o.node, "is-u
 func (o ASMViolations) Risk() (string, error) { return text(o.node, "risk") }
 
 // Severity returns severity. severity. Default: emergency.
-func (o ASMViolations) Severity() (string, error) { return text(o.node, "severity") }
+func (o ASMViolations) Severity() (ASMViolationsSeverity, error) {
+	return word[ASMViolationsSeverity](o.node, "severity")
+}
 
 // SeverityEnums returns severity-enums. severity-enums.
 func (o ASMViolations) SeverityEnums() ([]string, error) {
@@ -12812,11 +14151,36 @@ func (o ASMViolations) SeverityEnums() ([]string, error) {
 func (o ASMViolations) Title() (string, error) { return text(o.node, "title") }
 
 // Type returns type. type. Default: none.
-func (o ASMViolations) Type() (string, error) { return text(o.node, "type") }
+func (o ASMViolations) Type() (ASMViolationsType, error) {
+	return word[ASMViolationsType](o.node, "type")
+}
 
 // TypeEnums returns type-enums. type-enums.
 func (o ASMViolations) TypeEnums() ([]string, error) {
 	return list(o.node, "type-enums", asWord[string])
+}
+
+// ASMVirtualServerProfilesProfileType is a word of the method ProfileType of [ASMVirtualServerProfiles]. A device of a later version
+// can give another word.
+type ASMVirtualServerProfilesProfileType string
+
+// The words that the catalogue has.
+const (
+	ASMVirtualServerProfilesProfileTypeAccess        ASMVirtualServerProfilesProfileType = "access"
+	ASMVirtualServerProfilesProfileTypeBotdefenseasm ASMVirtualServerProfilesProfileType = "botdefenseasm"
+	ASMVirtualServerProfilesProfileTypeHTTP          ASMVirtualServerProfilesProfileType = "http"
+	ASMVirtualServerProfilesProfileTypeIpip          ASMVirtualServerProfilesProfileType = "ipip"
+	ASMVirtualServerProfilesProfileTypeTCP           ASMVirtualServerProfilesProfileType = "tcp"
+	ASMVirtualServerProfilesProfileTypeWebsecurity   ASMVirtualServerProfilesProfileType = "websecurity"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMVirtualServerProfilesProfileType) Known() bool {
+	switch word {
+	case ASMVirtualServerProfilesProfileTypeAccess, ASMVirtualServerProfilesProfileTypeBotdefenseasm, ASMVirtualServerProfilesProfileTypeHTTP, ASMVirtualServerProfilesProfileTypeIpip, ASMVirtualServerProfilesProfileTypeTCP, ASMVirtualServerProfilesProfileTypeWebsecurity:
+		return true
+	}
+	return false
 }
 
 // ASMVirtualServerProfiles is an object of the kind asm/virtual-server-profiles.
@@ -12844,7 +14208,9 @@ func (o ASMVirtualServerProfiles) ID() (string, error) { return text(o.node, "id
 func (o ASMVirtualServerProfiles) ProfileName() (string, error) { return text(o.node, "profile-name") }
 
 // ProfileType returns profile-type. profile-type. Default: ipip.
-func (o ASMVirtualServerProfiles) ProfileType() (string, error) { return text(o.node, "profile-type") }
+func (o ASMVirtualServerProfiles) ProfileType() (ASMVirtualServerProfilesProfileType, error) {
+	return word[ASMVirtualServerProfilesProfileType](o.node, "profile-type")
+}
 
 // ProfileTypeEnums returns profile-type-enums. profile-type-enums.
 func (o ASMVirtualServerProfiles) ProfileTypeEnums() ([]string, error) {

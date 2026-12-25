@@ -8,11 +8,16 @@ import { native, wait } from "../adaptor/call.mjs";
 import type { Start } from "../adaptor/call.mjs";
 import { draftsOn, needed, tokenOf } from "../adaptor/draft.mjs";
 import type { DraftMaker } from "../adaptor/draft.mjs";
-import type { DeviceHandle, TokenTexts } from "../adaptor/host.mjs";
+import type { DeviceHandle, RawKey, TokenTexts } from "../adaptor/host.mjs";
+import { keyFrom } from "../adaptor/key.mjs";
+import type { Key } from "../adaptor/key.mjs";
 import type { WaitOptions } from "../adaptor/run.mjs";
 import { draftOf } from "../adaptor/transaction.mjs";
 import type { Draft, RequestIdentity } from "../adaptor/transaction.mjs";
-import { frozen, made, onlyLibrary, optionsOf } from "../internal.mjs";
+import type { Root, RootJson } from "../document/do.mjs";
+import type { Document } from "../document/index.mjs";
+import { frozen, made, onlyLibrary, optionsOf, textOf } from "../internal.mjs";
+import type { JsonValue } from "../model/_values.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 
 export interface ReadinessFlags {
@@ -88,6 +93,9 @@ export interface SoftwareInventory {
   readonly volumes: readonly BootVolume[];
 }
 
+/** A Declarative Onboarding document: JSON text, its parsed value, or the result of `parse` of `bigip-control/document/do`. */
+export type OnboardingDocument = string | Document<Root> | Root | RootJson;
+
 /** The Declarative Onboarding extension on a device, and the schema versions that it takes. */
 export interface OnboardingExtension {
   readonly version: string;
@@ -135,6 +143,65 @@ export interface OnboardingPreview {
   readonly wrongVariables: Readonly<Record<string, string>>;
 }
 
+/** The value of a field in the words of BIG-IP. Null is a field that is not set. */
+export type OnboardingValue = JsonValue;
+
+/** A native field that a document sets, or an entry that only the device has. */
+export type OnboardingFieldChange = {
+  /** The JSON pointers of the properties that set the field. Empty for an entry that only the device has. */
+  readonly paths: readonly string[];
+  /** The object that has the field. Null if the document does not name it. */
+  readonly key: Key | null;
+  /** The name of the field, such as `mtu`. */
+  readonly field: string;
+} & (
+  | { readonly effect: "same" | "change"; readonly now: OnboardingValue; readonly after: OnboardingValue }
+  /** The device does not have the object or the entry. */
+  | { readonly effect: "create"; readonly now: null; readonly after: OnboardingValue }
+  /** Only the device has this entry of a list that the document sets. The engine can remove it. */
+  | { readonly effect: "extra"; readonly now: OnboardingValue; readonly after: null }
+  /** The library compares no secret, and does not give one. */
+  | { readonly effect: "secret"; readonly now: null; readonly after: null }
+  | {
+    readonly effect: "unclear";
+    /**
+     * `no-name`: the document does not name the object. `packed`: the device has the value inside the text in `now`.
+     * `not-read`: the read did not give the field. `no-type`: the library does not know its type. `form`: the two
+     * values have different forms. `unknown`: another reason.
+     */
+    readonly reason: "no-name" | "packed" | "not-read" | "no-type" | "form" | "unknown";
+    readonly now: OnboardingValue;
+    readonly after: OnboardingValue;
+  });
+
+/** What a document sets on a device, as native fields. */
+export interface OnboardingChanges {
+  readonly fields: readonly OnboardingFieldChange[];
+  /** The properties for which the library knows no native field, such as those of a licence. */
+  readonly unmapped: readonly { readonly class: string; readonly path: string }[];
+}
+
+interface RawFieldChange {
+  readonly paths: readonly string[];
+  readonly key: RawKey | null;
+  readonly field: string;
+  readonly effect: string;
+  readonly reason?: string | null;
+  readonly now?: { readonly value?: JsonValue } | null;
+  readonly after?: { readonly value?: JsonValue } | null;
+}
+
+const EFFECTS = ["same", "change", "create", "extra", "secret"];
+
+function fieldChange({ paths, key, field, effect, reason, now, after }: RawFieldChange): OnboardingFieldChange {
+  const known = EFFECTS.includes(effect);
+  return frozen({
+    paths, key: key && keyFrom(key), field, effect: known ? effect : "unclear",
+    ...known ? {} : { reason: reason?.replaceAll("_", "-") ?? "unknown" },
+    now: now?.value ?? null, after: after?.value ?? null,
+  }) as OnboardingFieldChange;
+}
+
 /** The result of one task. `unknown` is a reply that proves none of the other states. */
 export interface OnboardingTask {
   readonly id: string;
@@ -160,7 +227,8 @@ export function baselineReads(device: DeviceHandle) {
     network: (service: NetworkService) => read("network", String(service)),
     software: () => read("software"),
     onboardingExtension: () => read("onboardingExtension"),
-    onboardingPreview: (document: string) => read("onboardingPreview", document),
+    onboardingPreview: (document: OnboardingDocument) => read("onboardingPreview", textOf(document)),
+    onboardingChanges: (document: OnboardingDocument) => read("onboardingChanges", textOf(document)),
     onboardingTask: (id: string) => read("onboardingTask", id),
   };
 }
@@ -200,6 +268,10 @@ export const reports = {
       sideEffects: preview.side_effects, sideEffectsKnown: preview.side_effects_known,
       unknownVariables: preview.unknown_variables, wrongVariables: preview.wrong_variables,
     });
+  },
+  onboardingChanges(json: string): OnboardingChanges {
+    const { fields, unmapped } = JSON.parse(json);
+    return Object.freeze({ fields: Object.freeze(fields.map(fieldChange)), unmapped: frozen(unmapped) });
   },
   onboardingTask(json: string): OnboardingTask {
     const { id, state, result_code, rolled_back, message_id } = JSON.parse(json);
@@ -323,11 +395,20 @@ export class Baseline extends BaselineDrafts<Draft> {
   }
 
   /**
-   * Shows what a deployment of this JSON text would change. It changes nothing. Read `sideEffects`: Declarative
+   * Shows what a deployment of this document would change. It changes nothing. Read `sideEffects`: Declarative
    * Onboarding also removes objects that the document does not name.
    */
-  async onboardingPreview(document: string, options?: WaitOptions): Promise<OnboardingPreview> {
+  async onboardingPreview(document: OnboardingDocument, options?: WaitOptions): Promise<OnboardingPreview> {
     return wait(options, this.#reads.onboardingPreview(document), reports.onboardingPreview);
+  }
+
+  /**
+   * Reads the objects that this document names, and gives the values of now and after for each native field that the
+   * document sets. It changes nothing. The engine also changes objects that the document does not name, so read
+   * `onboardingPreview` too.
+   */
+  async onboardingChanges(document: OnboardingDocument, options?: WaitOptions): Promise<OnboardingChanges> {
+    return wait(options, this.#reads.onboardingChanges(document), reports.onboardingChanges);
   }
 
   /** Reads the result of one Declarative Onboarding task, from the ID that the extension gave. */

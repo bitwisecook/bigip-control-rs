@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,8 +125,8 @@ public final class PemReport extends TypedObject implements Named<PemReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class PemReport extends TypedObject implements Named<PemReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -203,7 +205,113 @@ public final class PemReport extends TypedObject implements Named<PemReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>hitcount</code>. */
+        HITCOUNT("hitcount"),
+        /** <code>total-bytes-in</code>. */
+        TOTAL_BYTES_IN("total-bytes-in"),
+        /** <code>total-bytes-out</code>. */
+        TOTAL_BYTES_OUT("total-bytes-out"),
+        /** <code>total-flows-opened</code>. */
+        TOTAL_FLOWS_OPENED("total-flows-opened"),
+        /** <code>total-flows-closed</code>. */
+        TOTAL_FLOWS_CLOSED("total-flows-closed"),
+        /** <code>total-subscribers-login</code>. */
+        TOTAL_SUBSCRIBERS_LOGIN("total-subscribers-login"),
+        /** <code>total-subscribers-logout</code>. */
+        TOTAL_SUBSCRIBERS_LOGOUT("total-subscribers-logout"),
+        /** <code>avg-distinct-apps</code>. */
+        AVG_DISTINCT_APPS("avg-distinct-apps"),
+        /** <code>avg-distinct-categories</code>. */
+        AVG_DISTINCT_CATEGORIES("avg-distinct-categories"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>application</code>. */
+        APPLICATION("application"),
+        /** <code>category</code>. */
+        CATEGORY("category"),
+        /** <code>url-category</code>. */
+        URL_CATEGORY("url-category"),
+        /** <code>policy</code>. */
+        POLICY("policy"),
+        /** <code>service</code>. */
+        SERVICE("service"),
+        /** <code>action</code>. */
+        ACTION("action"),
+        /** <code>tower</code>. */
+        TOWER("tower"),
+        /** <code>subscribers</code>. */
+        SUBSCRIBERS("subscribers"),
+        /** <code>ip-list</code>. */
+        IP_LIST("ip-list"),
+        /** <code>device-os</code>. */
+        DEVICE_OS("device-os"),
+        /** <code>called-station</code>. */
+        CALLED_STATION("called-station"),
+        /** <code>calling-station</code>. */
+        CALLING_STATION("calling-station"),
+        /** <code>subscriber-type</code>. */
+        SUBSCRIBER_TYPE("subscriber-type"),
+        /** <code>subscriber-name</code>. */
+        SUBSCRIBER_NAME("subscriber-name"),
+        /** <code>device-name</code>. */
+        DEVICE_NAME("device-name"),
+        /** <code>user-name</code>. */
+        USER_NAME("user-name"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

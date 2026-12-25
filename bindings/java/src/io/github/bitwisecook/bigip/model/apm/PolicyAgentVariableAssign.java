@@ -14,7 +14,6 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -105,22 +104,26 @@ public final class PolicyAgentVariableAssign extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> variables() {
-        return readList("variables", text -> text);
+    public Optional<String> variables() {
+        return readText("variables");
     }
 
     /** The words of <code>type</code>. */
     public enum Type implements Word {
-        /** <code>citrix-smart-access</code>. */
-        CITRIX_SMART_ACCESS("citrix-smart-access"),
         /** <code>general</code>. */
         GENERAL("general"),
+        /** <code>citrix-smart-access</code>. */
+        CITRIX_SMART_ACCESS("citrix-smart-access"),
         /** <code>intranet-webtop</code>. */
         INTRANET_WEBTOP("intranet-webtop"),
         /** <code>sso-cred-mapping</code>. */
         SSO_CRED_MAPPING("sso-cred-mapping"),
         /** <code>virtual-keyboard</code>. */
         VIRTUAL_KEYBOARD("virtual-keyboard"),
+        /** <code>assign-credentials</code>. */
+        ASSIGN_CREDENTIALS("assign-credentials"),
+        /** <code>vmware-view-policy</code>. */
+        VMWARE_VIEW_POLICY("vmware-view-policy"),
         ;
 
         private final String text;

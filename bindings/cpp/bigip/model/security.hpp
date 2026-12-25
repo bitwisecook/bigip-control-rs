@@ -16,13 +16,16 @@
 
 namespace bigip::model::auth {
 class Partition;
-}
+class User;
+} // namespace bigip::model::auth
 namespace bigip::model::cm {
 class TrafficGroup;
 }
 namespace bigip::model::ltm {
 class Pool;
 class ProfileFastl4;
+class ProfileNatStats;
+class ProfileServerSsl;
 class Rule;
 class Virtual;
 } // namespace bigip::model::ltm
@@ -348,10 +351,12 @@ class AntiFraudEngineUpdate : public ::bigip::model::Typed<AntiFraudEngineUpdate
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** install-datetime. */
-    ::std::optional<::std::string> install_datetime() const { return text_("install-datetime"); }
-    /** install-user. */
-    ::std::optional<::std::string> install_user() const { return text_("install-user"); }
+    /** install-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> install_datetime() const { return time_("install-datetime"); }
+    /** install-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> install_user() const {
+        return link_<::bigip::model::auth::User>("install-user");
+    }
     /** message. */
     ::std::optional<::std::string> message() const { return text_("message"); }
     /** tm-name. */
@@ -362,8 +367,8 @@ class AntiFraudEngineUpdate : public ::bigip::model::Typed<AntiFraudEngineUpdate
     }
     /** progress-status. Default: `none`. */
     ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
-    /** progress-status-datetime. */
-    ::std::optional<::std::string> progress_status_datetime() const { return text_("progress-status-datetime"); }
+    /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> progress_status_datetime() const { return time_("progress-status-datetime"); }
     /** readme. */
     ::std::optional<::std::string> readme() const { return text_("readme"); }
 };
@@ -456,9 +461,13 @@ class AntiFraudProfile : public ::bigip::model::Typed<AntiFraudProfile> {
         return word_<AntiFraudProfileTriggerIrule>("trigger-irule");
     }
     /** whitelist-custom-alerts. */
-    ::std::optional<::std::string> whitelist_custom_alerts() const { return text_("whitelist-custom-alerts"); }
+    ::std::optional<::std::vector<::std::string>> whitelist_custom_alerts() const {
+        return list_<::std::string>("whitelist-custom-alerts");
+    }
     /** users. */
-    ::std::optional<::std::string> users() const { return text_("users"); }
+    ::bigip::model::Parts<::bigip::model::security::AntiFraudProfileUser> users() const {
+        return parts_<::bigip::model::security::AntiFraudProfileUser>("users", "security/anti-fraud/profile/users");
+    }
     /** dummy-alert-html-maximum-length. */
     ::std::optional<::std::int64_t> dummy_alert_html_maximum_length() const {
         return integer_("dummy-alert-html-maximum-length");
@@ -475,38 +484,147 @@ class AntiFraudProfile : public ::bigip::model::Typed<AntiFraudProfile> {
     ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> local_syslog_publisher() const {
         return link_<::bigip::model::sys::LogConfigPublisher>("local-syslog-publisher");
     }
+    /** referrer-info-header. */
+    ::std::optional<::std::string> referrer_info_header() const { return text_("referrer-info-header"); }
+    /** risk-engine-path. */
+    ::std::optional<::std::string> risk_engine_path() const { return text_("risk-engine-path"); }
 };
 
 /**
  * security/anti-fraud/profile/rules.
  *
- * Kind `security/anti-fraud/profile/rules`. Access: refer.
+ * Kind `security/anti-fraud/profile/rules`. Access: read.
  */
 class AntiFraudProfileRule : public ::bigip::model::Typed<AntiFraudProfileRule> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile/rules";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AntiFraudProfileRule(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AntiFraudProfileRule>(::std::move(view), observation) {}
+    /** action. Default: `web-service`. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** duration. Default: `1440`. */
+    ::std::optional<::std::int64_t> duration() const { return integer_("duration"); }
+    /** enforce-policy. Default: `time-limited`. */
+    ::std::optional<::std::string> enforce_policy() const { return text_("enforce-policy"); }
+    /** min-score. */
+    ::std::optional<::std::int64_t> min_score() const { return integer_("min-score"); }
+    /** payload. Default:
+     * `username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%`.
+     */
+    ::std::optional<::std::string> payload() const { return text_("payload"); }
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
+    /** publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("publisher");
+    }
+    /** url. */
+    ::std::optional<::std::string> url() const { return text_("url"); }
 };
+
+/** The words of `include-query-string` of `security/anti-fraud/profile/urls`. A field gives them as a
+ * bigip::model::Word. */
+enum class AntiFraudProfileUrlIncludeQueryString {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AntiFraudProfileUrlIncludeQueryString) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
+/** The words of `inject-javascript` of `security/anti-fraud/profile/urls`. A field gives them as a bigip::model::Word.
+ */
+enum class AntiFraudProfileUrlInjectJavascript {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AntiFraudProfileUrlInjectJavascript) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
+/** The words of `mobilesafe-encryption` of `security/anti-fraud/profile/urls`. A field gives them as a
+ * bigip::model::Word. */
+enum class AntiFraudProfileUrlMobilesafeEncryption {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AntiFraudProfileUrlMobilesafeEncryption) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
+/** The words of `type` of `security/anti-fraud/profile/urls`. A field gives them as a bigip::model::Word. */
+enum class AntiFraudProfileUrlType {
+    explicit_,   /**< `explicit` */
+    wildcard,    /**< `wildcard` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AntiFraudProfileUrlType) noexcept {
+    return {{"explicit", "wildcard"}};
+}
 
 /**
  * security/anti-fraud/profile/urls.
  *
- * Kind `security/anti-fraud/profile/urls`. Access: refer.
+ * Kind `security/anti-fraud/profile/urls`. Access: read.
  */
 class AntiFraudProfileUrl : public ::bigip::model::Typed<AntiFraudProfileUrl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile/urls";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AntiFraudProfileUrl(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AntiFraudProfileUrl>(::std::move(view), observation) {}
+    /** name. */
+    ::std::optional<::std::string> name_value() const { return text_("name"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** include-query-string. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<AntiFraudProfileUrlIncludeQueryString>> include_query_string() const {
+        return word_<AntiFraudProfileUrlIncludeQueryString>("include-query-string");
+    }
+    /** inject-javascript. Default: `enabled`. */
+    ::std::optional<::bigip::model::Word<AntiFraudProfileUrlInjectJavascript>> inject_javascript() const {
+        return word_<AntiFraudProfileUrlInjectJavascript>("inject-javascript");
+    }
+    /** mobilesafe-encryption. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<AntiFraudProfileUrlMobilesafeEncryption>> mobilesafe_encryption() const {
+        return word_<AntiFraudProfileUrlMobilesafeEncryption>("mobilesafe-encryption");
+    }
+    /** priority. */
+    ::std::optional<::std::int64_t> priority() const { return integer_("priority"); }
+    /** type. Default: `explicit`. */
+    ::std::optional<::bigip::model::Word<AntiFraudProfileUrlType>> type() const {
+        return word_<AntiFraudProfileUrlType>("type");
+    }
+    /** before-load-function. */
+    ::std::optional<::std::string> before_load_function() const { return text_("before-load-function"); }
+    /** destination-urls. */
+    ::std::optional<::std::vector<::std::string>> destination_urls() const {
+        return list_<::std::string>("destination-urls");
+    }
+    /** fallback-to-base-url. */
+    ::std::optional<bool> fallback_to_base_url() const { return flag_("fallback-to-base-url"); }
 };
 
 /**
@@ -524,7 +642,10 @@ class AntiFraudProfileUser : public ::bigip::model::Typed<AntiFraudProfileUser> 
     AntiFraudProfileUser(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AntiFraudProfileUser>(::std::move(view), observation) {}
     /** modes. */
-    ::std::optional<::std::string> modes() const { return text_("modes"); }
+    ::bigip::model::Parts<::bigip::model::security::AntiFraudProfileUserMode> modes() const {
+        return parts_<::bigip::model::security::AntiFraudProfileUserMode>("modes",
+                                                                          "security/anti-fraud/profile/users/modes");
+    }
 };
 
 /**
@@ -571,10 +692,12 @@ class AntiFraudSignaturesUpdate : public ::bigip::model::Typed<AntiFraudSignatur
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** install-datetime. */
-    ::std::optional<::std::string> install_datetime() const { return text_("install-datetime"); }
-    /** install-user. */
-    ::std::optional<::std::string> install_user() const { return text_("install-user"); }
+    /** install-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> install_datetime() const { return time_("install-datetime"); }
+    /** install-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> install_user() const {
+        return link_<::bigip::model::auth::User>("install-user");
+    }
     /** message. */
     ::std::optional<::std::string> message() const { return text_("message"); }
     /** tm-name. */
@@ -585,8 +708,8 @@ class AntiFraudSignaturesUpdate : public ::bigip::model::Typed<AntiFraudSignatur
     }
     /** progress-status. Default: `none`. */
     ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
-    /** progress-status-datetime. */
-    ::std::optional<::std::string> progress_status_datetime() const { return text_("progress-status-datetime"); }
+    /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> progress_status_datetime() const { return time_("progress-status-datetime"); }
     /** readme. */
     ::std::optional<::std::string> readme() const { return text_("readme"); }
     /** update-automatically. Default: `disabled`. */
@@ -826,19 +949,19 @@ class BotDefenseAsmProfile : public ::bigip::model::Typed<BotDefenseAsmProfile> 
     /** flags. Default: `0`. */
     ::std::optional<::std::int64_t> flags() const { return integer_("flags"); }
     /** inject-javascript. Default: `disabled`. */
-    ::std::optional<::std::string> inject_javascript() const { return text_("inject-javascript"); }
+    ::std::optional<bool> inject_javascript() const { return flag_("inject-javascript"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** send-brute-force-challenge. Default: `disabled`. */
-    ::std::optional<::std::string> send_brute_force_challenge() const { return text_("send-brute-force-challenge"); }
+    ::std::optional<bool> send_brute_force_challenge() const { return flag_("send-brute-force-challenge"); }
     /** send-javascript-challenge. Default: `disabled`. */
-    ::std::optional<::std::string> send_javascript_challenge() const { return text_("send-javascript-challenge"); }
+    ::std::optional<bool> send_javascript_challenge() const { return flag_("send-javascript-challenge"); }
     /** send-javascript-efoxy. Default: `disabled`. */
-    ::std::optional<::std::string> send_javascript_efoxy() const { return text_("send-javascript-efoxy"); }
+    ::std::optional<bool> send_javascript_efoxy() const { return flag_("send-javascript-efoxy"); }
     /** send-javascript-fingerprint. Default: `disabled`. */
-    ::std::optional<::std::string> send_javascript_fingerprint() const { return text_("send-javascript-fingerprint"); }
+    ::std::optional<bool> send_javascript_fingerprint() const { return flag_("send-javascript-fingerprint"); }
     /** clientside-in-use. */
     ::std::optional<::std::string> clientside_in_use() const { return text_("clientside-in-use"); }
     /** persistent-data-validity-period. */
@@ -943,6 +1066,20 @@ class BotDefenseMicroServiceClass : public ::bigip::model::Typed<BotDefenseMicro
         : ::bigip::model::Typed<BotDefenseMicroServiceClass>(::std::move(view), observation) {}
 };
 
+/** The words of `browser-mitigation-action` of `security/bot-defense/profile`. A field gives them as a
+ * bigip::model::Word. */
+enum class BotDefenseProfileBrowserMitigationAction {
+    block,            /**< `block` */
+    honeypot_page,    /**< `honeypot-page` */
+    redirect_to_pool, /**< `redirect-to-pool` */
+    tcp_reset,        /**< `tcp-reset` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(BotDefenseProfileBrowserMitigationAction) noexcept {
+    return {{"block", "honeypot-page", "redirect-to-pool", "tcp-reset"}};
+}
+
 /** The words of `cross-domain-requests` of `security/bot-defense/profile`. A field gives them as a bigip::model::Word.
  */
 enum class BotDefenseProfileCrossDomainRequests {
@@ -1006,7 +1143,7 @@ class BotDefenseProfile : public ::bigip::model::Typed<BotDefenseProfile> {
     BotDefenseProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseProfile>(::std::move(view), observation) {}
     /** allow-browser-access. */
-    ::std::optional<::std::string> allow_browser_access() const { return text_("allow-browser-access"); }
+    ::std::optional<bool> allow_browser_access() const { return flag_("allow-browser-access"); }
     /** anomaly-category-overrides. */
     ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileAnomalyCategoryOverride>
     anomaly_category_overrides() const {
@@ -1025,7 +1162,9 @@ class BotDefenseProfile : public ::bigip::model::Typed<BotDefenseProfile> {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** browser-mitigation-action. */
-    ::std::optional<::std::string> browser_mitigation_action() const { return text_("browser-mitigation-action"); }
+    ::std::optional<::bigip::model::Word<BotDefenseProfileBrowserMitigationAction>> browser_mitigation_action() const {
+        return word_<BotDefenseProfileBrowserMitigationAction>("browser-mitigation-action");
+    }
     /** class-overrides. */
     ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileClassOverride> class_overrides() const {
         return parts_<::bigip::model::security::BotDefenseProfileClassOverride>(
@@ -1070,7 +1209,9 @@ class BotDefenseProfile : public ::bigip::model::Typed<BotDefenseProfile> {
     /** perform-challenge-in-transparent. */
     ::std::optional<bool> perform_challenge_in_transparent() const { return flag_("perform-challenge-in-transparent"); }
     /** redirect-to-pool-name. */
-    ::std::optional<::std::string> redirect_to_pool_name() const { return text_("redirect-to-pool-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> redirect_to_pool_name() const {
+        return link_<::bigip::model::ltm::Pool>("redirect-to-pool-name");
+    }
     /** signature-category-overrides. */
     ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileSignatureCategoryOverride>
     signature_category_overrides() const {
@@ -1235,6 +1376,22 @@ constexpr ::std::array<::std::string_view, 7> catalogue_words(BotDefenseProfileM
     return {{"alarm", "block", "captcha", "none", "tcp-reset", "redirect-to-pool", "honeypot-page"}};
 }
 
+/** The words of `browser-mitigation-action` of `security/bot-defense/profile/micro-services`. A field gives them as a
+ * bigip::model::Word. */
+enum class BotDefenseProfileMicroServiceBrowserMitigationAction {
+    block,            /**< `block` */
+    honeypot_page,    /**< `honeypot-page` */
+    none,             /**< `none` */
+    redirect_to_pool, /**< `redirect-to-pool` */
+    tcp_reset,        /**< `tcp-reset` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(BotDefenseProfileMicroServiceBrowserMitigationAction) noexcept {
+    return {{"block", "honeypot-page", "none", "redirect-to-pool", "tcp-reset"}};
+}
+
 /** The words of `enforcement-mode` of `security/bot-defense/profile/micro-services`. A field gives them as a
  * bigip::model::Word. */
 enum class BotDefenseProfileMicroServiceEnforcementMode {
@@ -1265,6 +1422,13 @@ class BotDefenseProfileMicroService : public ::bigip::model::Typed<BotDefensePro
     /** action. */
     ::std::optional<::bigip::model::Word<BotDefenseProfileMicroServiceAction>> action() const {
         return word_<BotDefenseProfileMicroServiceAction>("action");
+    }
+    /** allow-browser-access. */
+    ::std::optional<bool> allow_browser_access() const { return flag_("allow-browser-access"); }
+    /** browser-mitigation-action. */
+    ::std::optional<::bigip::model::Word<BotDefenseProfileMicroServiceBrowserMitigationAction>>
+    browser_mitigation_action() const {
+        return word_<BotDefenseProfileMicroServiceBrowserMitigationAction>("browser-mitigation-action");
     }
     /** class-overrides. */
     ::bigip::model::Parts<::bigip::model::security::BotDefenseProfileMicroServiceClassOverride>
@@ -1434,17 +1598,19 @@ class BotDefenseProfileSiteDomain : public ::bigip::model::Typed<BotDefenseProfi
 /**
  * security/bot-defense/profile/staged-signatures.
  *
- * Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
+ * Kind `security/bot-defense/profile/staged-signatures`. Access: read.
  */
 class BotDefenseProfileStagedSignature : public ::bigip::model::Typed<BotDefenseProfileStagedSignature> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/staged-signatures";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseProfileStagedSignature(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseProfileStagedSignature>(::std::move(view), observation) {}
+    /** since. */
+    ::std::optional<::std::string> since() const { return text_("since"); }
 };
 
 /**
@@ -1747,11 +1913,13 @@ class CloudServicesEndpoint : public ::bigip::model::Typed<CloudServicesEndpoint
     /** cache-size. Default: `0`. */
     ::std::optional<::std::int64_t> cache_size() const { return integer_("cache-size"); }
     /** compression. Default: `disabled`. */
-    ::std::optional<::std::string> compression() const { return text_("compression"); }
+    ::std::optional<bool> compression() const { return flag_("compression"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dns-resolver. */
-    ::std::optional<::std::string> dns_resolver() const { return text_("dns-resolver"); }
+    ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver() const {
+        return link_<::bigip::model::net::DnsResolver>("dns-resolver");
+    }
     /** hostname. */
     ::std::optional<::std::string> hostname() const { return text_("hostname"); }
     /** max-connections. Default: `0`. */
@@ -1759,7 +1927,9 @@ class CloudServicesEndpoint : public ::bigip::model::Typed<CloudServicesEndpoint
     /** service-class. */
     ::std::optional<::std::string> service_class() const { return text_("service-class"); }
     /** ssl-profile. */
-    ::std::optional<::std::string> ssl_profile() const { return text_("ssl-profile"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> ssl_profile() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("ssl-profile");
+    }
 };
 
 /**
@@ -2025,20 +2195,22 @@ class DatasyncUpdateFile : public ::bigip::model::Typed<DatasyncUpdateFile> {
     }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** original-create-comment. */
     ::std::optional<::std::string> original_create_comment() const { return text_("original-create-comment"); }
     /** original-create-device. */
     ::std::optional<::std::string> original_create_device() const { return text_("original-create-device"); }
-    /** original-create-time. */
-    ::std::optional<::std::string> original_create_time() const { return text_("original-create-time"); }
+    /** original-create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> original_create_time() const { return time_("original-create-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -2049,8 +2221,10 @@ class DatasyncUpdateFile : public ::bigip::model::Typed<DatasyncUpdateFile> {
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /**
@@ -2136,7 +2310,7 @@ class DeviceIdAttribute : public ::bigip::model::Typed<DeviceIdAttribute> {
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** collect. */
+    /** collect. Default: `enabled`. */
     ::std::optional<::std::vector<::bigip::model::Word<DeviceIdAttributeCollect>>> collect() const {
         return list_<::bigip::model::Word<DeviceIdAttributeCollect>>("collect");
     }
@@ -2217,7 +2391,7 @@ class DnsProfile : public ::bigip::model::Typed<DnsProfile> {
     /** query-type-filter. */
     ::std::optional<::std::string> query_type_filter() const { return text_("query-type-filter"); }
     /** query-type-inclusion. Default: `no`. */
-    ::std::optional<::std::string> query_type_inclusion() const { return text_("query-type-inclusion"); }
+    ::std::optional<bool> query_type_inclusion() const { return flag_("query-type-inclusion"); }
 };
 
 /**
@@ -2404,14 +2578,15 @@ class DosBehavioralSignature : public ::bigip::model::Typed<DosBehavioralSignatu
 
 /** The words of `risk` of `security/dos/bot-signature`. A field gives them as a bigip::model::Word. */
 enum class DosBotSignatureRisk {
+    medium,      /**< `medium` */
     high,        /**< `high` */
     low,         /**< `low` */
-    medium,      /**< `medium` */
+    na,          /**< `na` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 3> catalogue_words(DosBotSignatureRisk) noexcept {
-    return {{"high", "low", "medium"}};
+constexpr ::std::array<::std::string_view, 4> catalogue_words(DosBotSignatureRisk) noexcept {
+    return {{"medium", "high", "low", "na"}};
 }
 
 /**
@@ -2507,6 +2682,19 @@ constexpr ::std::array<::std::string_view, 3> catalogue_words(DosDeviceConfigThr
     return {{"low", "medium", "high"}};
 }
 
+/** The words of `syn-cookie-dsr-flow-reset-by` of `security/dos/device-config`. A field gives them as a
+ * bigip::model::Word. */
+enum class DosDeviceConfigSynCookieDsrFlowResetBy {
+    bigip,       /**< `bigip` */
+    client,      /**< `client` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(DosDeviceConfigSynCookieDsrFlowResetBy) noexcept {
+    return {{"bigip", "client", "none"}};
+}
+
 /**
  * security/dos/device-config.
  *
@@ -2537,10 +2725,28 @@ class DosDeviceConfig : public ::bigip::model::Typed<DosDeviceConfig> {
     ::std::optional<::bigip::model::Word<DosDeviceConfigThresholdSensitivity>> threshold_sensitivity() const {
         return word_<DosDeviceConfigThresholdSensitivity>("threshold-sensitivity");
     }
+    /** dns-dos-mitigation-percentage. */
+    ::std::optional<::std::int64_t> dns_dos_mitigation_percentage() const {
+        return integer_("dns-dos-mitigation-percentage");
+    }
     /** ip-uncommon-protolist. */
     ::bigip::model::Link<::bigip::model::security::DosIpUncommonProtolist> ip_uncommon_protolist() const {
         return link_<::bigip::model::security::DosIpUncommonProtolist>("ip-uncommon-protolist");
     }
+    /** network-dos-mitigation-percentage. */
+    ::std::optional<::std::int64_t> network_dos_mitigation_percentage() const {
+        return integer_("network-dos-mitigation-percentage");
+    }
+    /** sip-dos-mitigation-percentage. */
+    ::std::optional<::std::int64_t> sip_dos_mitigation_percentage() const {
+        return integer_("sip-dos-mitigation-percentage");
+    }
+    /** syn-cookie-dsr-flow-reset-by. */
+    ::std::optional<::bigip::model::Word<DosDeviceConfigSynCookieDsrFlowResetBy>> syn_cookie_dsr_flow_reset_by() const {
+        return word_<DosDeviceConfigSynCookieDsrFlowResetBy>("syn-cookie-dsr-flow-reset-by");
+    }
+    /** syn-cookie-whitelist. */
+    ::std::optional<bool> syn_cookie_whitelist() const { return flag_("syn-cookie-whitelist"); }
 };
 
 /**
@@ -2842,6 +3048,18 @@ class DosNetworkWhitelist : public ::bigip::model::Typed<DosNetworkWhitelist> {
     ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
+/** The words of `threshold-sensitivity` of `security/dos/profile`. A field gives them as a bigip::model::Word. */
+enum class DosProfileThresholdSensitivity {
+    medium,      /**< `medium` */
+    high,        /**< `high` */
+    low,         /**< `low` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(DosProfileThresholdSensitivity) noexcept {
+    return {{"medium", "high", "low"}};
+}
+
 /**
  * security/dos/profile.
  *
@@ -2871,23 +3089,39 @@ class DosProfile : public ::bigip::model::Typed<DosProfile> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** threshold-sensitivity. Default: `medium`. */
-    ::std::optional<::std::string> threshold_sensitivity() const { return text_("threshold-sensitivity"); }
+    ::std::optional<::bigip::model::Word<DosProfileThresholdSensitivity>> threshold_sensitivity() const {
+        return word_<DosProfileThresholdSensitivity>("threshold-sensitivity");
+    }
     /** whitelist. */
     ::bigip::model::Link<::bigip::model::Object> whitelist() const {
         return link_<::bigip::model::Object>("whitelist");
     }
     /** application. */
-    ::std::optional<::std::string> application() const { return text_("application"); }
+    ::bigip::model::Parts<::bigip::model::security::DosProfileApplication> application() const {
+        return parts_<::bigip::model::security::DosProfileApplication>("application",
+                                                                       "security/dos/profile/application");
+    }
     /** dos-network. */
-    ::std::optional<::std::string> dos_network() const { return text_("dos-network"); }
+    ::bigip::model::Parts<::bigip::model::security::DosProfileDosNetwork> dos_network() const {
+        return parts_<::bigip::model::security::DosProfileDosNetwork>("dos-network",
+                                                                      "security/dos/profile/dos-network");
+    }
     /** protocol-dns. */
-    ::std::optional<::std::string> protocol_dns() const { return text_("protocol-dns"); }
+    ::bigip::model::Parts<::bigip::model::security::DosProfileProtocolDns> protocol_dns() const {
+        return parts_<::bigip::model::security::DosProfileProtocolDns>("protocol-dns",
+                                                                       "security/dos/profile/protocol-dns");
+    }
     /** protocol-sip. */
-    ::std::optional<::std::string> protocol_sip() const { return text_("protocol-sip"); }
+    ::bigip::model::Parts<::bigip::model::security::DosProfileProtocolSip> protocol_sip() const {
+        return parts_<::bigip::model::security::DosProfileProtocolSip>("protocol-sip",
+                                                                       "security/dos/profile/protocol-sip");
+    }
     /** creation-time. */
     ::std::optional<::std::string> creation_time() const { return text_("creation-time"); }
-    /** creation-user. */
-    ::std::optional<::std::string> creation_user() const { return text_("creation-user"); }
+    /** creation-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> creation_user() const {
+        return link_<::bigip::model::auth::User>("creation-user");
+    }
     /** custom-signatures. */
     ::bigip::model::Parts<::bigip::model::security::DosProfileCustomSignature> custom_signatures() const {
         return parts_<::bigip::model::security::DosProfileCustomSignature>("custom-signatures",
@@ -2895,8 +3129,10 @@ class DosProfile : public ::bigip::model::Typed<DosProfile> {
     }
     /** last-modified-time. */
     ::std::optional<::std::string> last_modified_time() const { return text_("last-modified-time"); }
-    /** modify-user. */
-    ::std::optional<::std::string> modify_user() const { return text_("modify-user"); }
+    /** modify-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> modify_user() const {
+        return link_<::bigip::model::auth::User>("modify-user");
+    }
 };
 
 /**
@@ -3049,6 +3285,16 @@ class DosProfileProtocolDns : public ::bigip::model::Typed<DosProfileProtocolDns
     }
     /** prot-err-attack-detection. Default: `disabled`. */
     ::std::optional<::std::string> prot_err_attack_detection() const { return text_("prot-err-attack-detection"); }
+    /** dns-security. */
+    ::bigip::model::Link<::bigip::model::security::DnsProfile> dns_security() const {
+        return link_<::bigip::model::security::DnsProfile>("dns-security");
+    }
+    /** multiplier-mitigation-percentage. */
+    ::std::optional<::std::int64_t> multiplier_mitigation_percentage() const {
+        return integer_("multiplier-mitigation-percentage");
+    }
+    /** use-from-dns-profile. */
+    ::std::optional<bool> use_from_dns_profile() const { return flag_("use-from-dns-profile"); }
 };
 
 /**
@@ -3219,17 +3465,19 @@ class FirewallConfigChangeLog : public ::bigip::model::Typed<FirewallConfigChang
 /**
  * security/firewall/config-entity-id.
  *
- * Kind `security/firewall/config-entity-id`. Access: refer.
+ * Kind `security/firewall/config-entity-id`. Access: read.
  */
 class FirewallConfigEntityId : public ::bigip::model::Typed<FirewallConfigEntityId> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/config-entity-id";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     FirewallConfigEntityId(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FirewallConfigEntityId>(::std::move(view), observation) {}
+    /** entity-id. */
+    ::std::optional<::std::int64_t> entity_id() const { return integer_("entity-id"); }
 };
 
 /**
@@ -3483,7 +3731,10 @@ class FirewallManagementIpRules : public ::bigip::model::Typed<FirewallManagemen
     /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::security::FirewallManagementIpRulesRules> rules() const {
+        return parts_<::bigip::model::security::FirewallManagementIpRulesRules>(
+            "rules", "security/firewall/management-ip-rules/rules");
+    }
 };
 
 /** The words of `status` of `security/firewall/management-ip-rules/rules`. A field gives them as a bigip::model::Word.
@@ -3640,6 +3891,8 @@ class FirewallPolicy : public ::bigip::model::Typed<FirewallPolicy> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     FirewallPolicy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FirewallPolicy>(::std::move(view), observation) {}
+    /** Description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
     /** Rules. */
     ::bigip::model::Parts<::bigip::model::security::FirewallPolicyRule> rules() const {
         return parts_<::bigip::model::security::FirewallPolicyRule>("rules", "security/firewall/policy/rules");
@@ -3652,8 +3905,6 @@ class FirewallPolicy : public ::bigip::model::Typed<FirewallPolicy> {
     ::bigip::model::Link<::bigip::model::security::FirewallPolicy> copy_from() const {
         return link_<::bigip::model::security::FirewallPolicy>("copy-from");
     }
-    /** description. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -3674,6 +3925,16 @@ class FirewallPolicyEdit : public ::bigip::model::Edit {
      */
     FirewallPolicyEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
         : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Description. */
+    FirewallPolicyEdit &description(::std::string_view value) {
+        assign_("description", ::bigip::Value(value));
+        return *this;
+    }
+    /** Gives `description` back its default. */
+    FirewallPolicyEdit &clear_description() {
+        unset_("description");
+        return *this;
+    }
     /** The edits of the parts of `rules`, by name. */
     ::bigip::model::PartsEdit<::bigip::model::security::FirewallPolicyRuleEdit> rules() const {
         return parts_<::bigip::model::security::FirewallPolicyRuleEdit>("rules");
@@ -3698,16 +3959,6 @@ class FirewallPolicyEdit : public ::bigip::model::Edit {
         unset_("copy-from");
         return *this;
     }
-    /** description. */
-    FirewallPolicyEdit &description(::std::string_view value) {
-        assign_("description", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `description` back its default. */
-    FirewallPolicyEdit &clear_description() {
-        unset_("description");
-        return *this;
-    }
     /** tm-partition. */
     FirewallPolicyEdit &tm_partition(const ::bigip::model::Named<::bigip::model::auth::Partition> &target) {
         assign_("tm-partition", ::bigip::Value(target.name()));
@@ -3719,6 +3970,20 @@ class FirewallPolicyEdit : public ::bigip::model::Edit {
         return *this;
     }
 };
+
+/** The words of `action` of `security/firewall/policy/rules`. A field gives them as a bigip::model::Word. */
+enum class FirewallPolicyRuleAction {
+    none,              /**< `none` */
+    accept,            /**< `accept` */
+    accept_decisively, /**< `accept-decisively` */
+    drop,              /**< `drop` */
+    reject,            /**< `reject` */
+    unrecognised       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(FirewallPolicyRuleAction) noexcept {
+    return {{"none", "accept", "accept-decisively", "drop", "reject"}};
+}
 
 /** The words of `status` of `security/firewall/policy/rules`. A field gives them as a bigip::model::Word. */
 enum class FirewallPolicyRuleStatus {
@@ -3748,18 +4013,20 @@ class FirewallPolicyRule : public ::bigip::model::Typed<FirewallPolicyRule> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     FirewallPolicyRule(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FirewallPolicyRule>(::std::move(view), observation) {}
+    /** Description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
     /** Source address lists. */
     ::bigip::model::Links<::bigip::model::security::FirewallAddressList> source_address_lists() const {
         return links_<::bigip::model::security::FirewallAddressList>("source-address-lists");
     }
     /** action. Default: `none`. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<FirewallPolicyRuleAction>> action() const {
+        return word_<FirewallPolicyRuleAction>("action");
+    }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** description. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
     /** ip-protocol. */
     ::std::optional<::std::string> ip_protocol() const { return text_("ip-protocol"); }
     /** irule. */
@@ -3808,6 +4075,16 @@ class FirewallPolicyRuleEdit : public ::bigip::model::Edit {
      */
     FirewallPolicyRuleEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
         : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Description. */
+    FirewallPolicyRuleEdit &description(::std::string_view value) {
+        assign_("description", ::bigip::Value(value));
+        return *this;
+    }
+    /** Gives `description` back its default. */
+    FirewallPolicyRuleEdit &clear_description() {
+        unset_("description");
+        return *this;
+    }
     /** Source address lists. */
     FirewallPolicyRuleEdit &source_address_lists(
         const ::std::vector<::bigip::model::Named<::bigip::model::security::FirewallAddressList>> &targets) {
@@ -3820,8 +4097,8 @@ class FirewallPolicyRuleEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** action. Default: `none`. */
-    FirewallPolicyRuleEdit &action(::std::string_view value) {
-        assign_("action", ::bigip::Value(value));
+    FirewallPolicyRuleEdit &action(const ::bigip::model::Word<FirewallPolicyRuleAction> &value) {
+        assign_("action", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `action` back its default. */
@@ -3837,16 +4114,6 @@ class FirewallPolicyRuleEdit : public ::bigip::model::Edit {
     /** Gives `app-service` back its default. */
     FirewallPolicyRuleEdit &clear_app_service() {
         unset_("app-service");
-        return *this;
-    }
-    /** description. */
-    FirewallPolicyRuleEdit &description(::std::string_view value) {
-        assign_("description", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `description` back its default. */
-    FirewallPolicyRuleEdit &clear_description() {
-        unset_("description");
         return *this;
     }
     /** ip-protocol. */
@@ -4043,8 +4310,39 @@ class FirewallRuleList : public ::bigip::model::Typed<FirewallRuleList> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::security::FirewallRuleListRule> rules() const {
+        return parts_<::bigip::model::security::FirewallRuleListRule>("rules", "security/firewall/rule-list/rules");
+    }
 };
+
+/** The words of `action` of `security/firewall/rule-list/rules`. A field gives them as a bigip::model::Word. */
+enum class FirewallRuleListRuleAction {
+    none,              /**< `none` */
+    accept,            /**< `accept` */
+    accept_decisively, /**< `accept-decisively` */
+    drop,              /**< `drop` */
+    reject,            /**< `reject` */
+    unrecognised       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(FirewallRuleListRuleAction) noexcept {
+    return {{"none", "accept", "accept-decisively", "drop", "reject"}};
+}
+
+/** The words of `ip-protocol` of `security/firewall/rule-list/rules`. A field gives them as a bigip::model::Word. */
+enum class FirewallRuleListRuleIpProtocol {
+    any,         /**< `any` */
+    igmp,        /**< `igmp` */
+    ospf,        /**< `ospf` */
+    pim,         /**< `pim` */
+    tcp,         /**< `tcp` */
+    udp,         /**< `udp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(FirewallRuleListRuleIpProtocol) noexcept {
+    return {{"any", "igmp", "ospf", "pim", "tcp", "udp"}};
+}
 
 /** The words of `status` of `security/firewall/rule-list/rules`. A field gives them as a bigip::model::Word. */
 enum class FirewallRuleListRuleStatus {
@@ -4084,7 +4382,9 @@ class FirewallRuleListRule : public ::bigip::model::Typed<FirewallRuleListRule> 
     FirewallRuleListRule(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FirewallRuleListRule>(::std::move(view), observation) {}
     /** action. Default: `none`. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<FirewallRuleListRuleAction>> action() const {
+        return word_<FirewallRuleListRuleAction>("action");
+    }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
@@ -4092,7 +4392,9 @@ class FirewallRuleListRule : public ::bigip::model::Typed<FirewallRuleListRule> 
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ip-protocol. */
-    ::std::optional<::std::string> ip_protocol() const { return text_("ip-protocol"); }
+    ::std::optional<::bigip::model::Word<FirewallRuleListRuleIpProtocol>> ip_protocol() const {
+        return word_<FirewallRuleListRuleIpProtocol>("ip-protocol");
+    }
     /** irule. */
     ::bigip::model::Link<::bigip::model::ltm::Rule> irule() const { return link_<::bigip::model::ltm::Rule>("irule"); }
     /** irule-sample-rate. Default: `1`. */
@@ -4292,17 +4594,19 @@ class FirewallUserList : public ::bigip::model::Typed<FirewallUserList> {
 /**
  * security/firewall/uuid-default-autogenerate.
  *
- * Kind `security/firewall/uuid-default-autogenerate`. Access: refer.
+ * Kind `security/firewall/uuid-default-autogenerate`. Access: read.
  */
 class FirewallUuidDefaultAutogenerate : public ::bigip::model::Typed<FirewallUuidDefaultAutogenerate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/uuid-default-autogenerate";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     FirewallUuidDefaultAutogenerate(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FirewallUuidDefaultAutogenerate>(::std::move(view), observation) {}
+    /** mode. */
+    ::std::optional<::std::string> mode() const { return text_("mode"); }
 };
 
 /**
@@ -4403,17 +4707,19 @@ class FlowspecRouteInjectorProfileNeighbor : public ::bigip::model::Typed<Flowsp
 /**
  * security/flowspec-route-injector/profile/rules.
  *
- * Kind `security/flowspec-route-injector/profile/rules`. Access: refer.
+ * Kind `security/flowspec-route-injector/profile/rules`. Access: read.
  */
 class FlowspecRouteInjectorProfileRule : public ::bigip::model::Typed<FlowspecRouteInjectorProfileRule> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/flowspec-route-injector/profile/rules";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     FlowspecRouteInjectorProfileRule(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FlowspecRouteInjectorProfileRule>(::std::move(view), observation) {}
+    /** remove-config-upon-expiry. */
+    ::std::optional<bool> remove_config_upon_expiry() const { return flag_("remove-config-upon-expiry"); }
 };
 
 /**
@@ -4670,11 +4976,12 @@ constexpr ::std::array<::std::string_view, 2> catalogue_words(IpIntelligencePoli
 enum class IpIntelligencePolicyDefaultLogBlacklistHitOnly {
     no,          /**< `no` */
     yes,         /**< `yes` */
+    limited,     /**< `limited` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 2> catalogue_words(IpIntelligencePolicyDefaultLogBlacklistHitOnly) noexcept {
-    return {{"no", "yes"}};
+constexpr ::std::array<::std::string_view, 3> catalogue_words(IpIntelligencePolicyDefaultLogBlacklistHitOnly) noexcept {
+    return {{"no", "yes", "limited"}};
 }
 
 /**
@@ -4891,13 +5198,24 @@ class LogProfile : public ::bigip::model::Typed<LogProfile> {
         return link_<::bigip::model::sys::LogConfigPublisher>("protocol-sip-dos-publisher");
     }
     /** application. */
-    ::std::optional<::std::string> application() const { return text_("application"); }
+    ::bigip::model::Parts<::bigip::model::security::LogProfileApplication> application() const {
+        return parts_<::bigip::model::security::LogProfileApplication>("application",
+                                                                       "security/log/profile/application");
+    }
     /** network. */
-    ::std::optional<::std::string> network() const { return text_("network"); }
+    ::bigip::model::Parts<::bigip::model::security::LogProfileNetwork> network() const {
+        return parts_<::bigip::model::security::LogProfileNetwork>("network", "security/log/profile/network");
+    }
     /** protocol-dns. */
-    ::std::optional<::std::string> protocol_dns() const { return text_("protocol-dns"); }
+    ::bigip::model::Parts<::bigip::model::security::LogProfileProtocolDns> protocol_dns() const {
+        return parts_<::bigip::model::security::LogProfileProtocolDns>("protocol-dns",
+                                                                       "security/log/profile/protocol-dns");
+    }
     /** protocol-sip. */
-    ::std::optional<::std::string> protocol_sip() const { return text_("protocol-sip"); }
+    ::bigip::model::Parts<::bigip::model::security::LogProfileProtocolSip> protocol_sip() const {
+        return parts_<::bigip::model::security::LogProfileProtocolSip>("protocol-sip",
+                                                                       "security/log/profile/protocol-sip");
+    }
     /** antifraud. */
     ::bigip::model::Parts<::bigip::model::security::LogProfileAntifraud> antifraud() const {
         return parts_<::bigip::model::security::LogProfileAntifraud>("antifraud", "security/log/profile/antifraud");
@@ -5009,15 +5327,18 @@ constexpr ::std::array<::std::string_view, 3> catalogue_words(LogProfileApplicat
 
 /** The words of `remote-storage` of `security/log/profile/application`. A field gives them as a bigip::model::Word. */
 enum class LogProfileApplicationRemoteStorage {
-    none,        /**< `none` */
-    remote,      /**< `remote` */
-    splunk,      /**< `splunk` */
-    arcsight,    /**< `arcsight` */
-    unrecognised /**< A word that this version does not know. */
+    none,            /**< `none` */
+    remote,          /**< `remote` */
+    splunk,          /**< `splunk` */
+    arcsight,        /**< `arcsight` */
+    bigiq,           /**< `bigiq` */
+    grpc,            /**< `grpc` */
+    splunk_extended, /**< `splunk-extended` */
+    unrecognised     /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 4> catalogue_words(LogProfileApplicationRemoteStorage) noexcept {
-    return {{"none", "remote", "splunk", "arcsight"}};
+constexpr ::std::array<::std::string_view, 7> catalogue_words(LogProfileApplicationRemoteStorage) noexcept {
+    return {{"none", "remote", "splunk", "arcsight", "bigiq", "grpc", "splunk-extended"}};
 }
 
 /** The words of `response-logging` of `security/log/profile/application`. A field gives them as a bigip::model::Word.
@@ -5031,6 +5352,41 @@ enum class LogProfileApplicationResponseLogging {
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 3> catalogue_words(LogProfileApplicationResponseLogging) noexcept {
     return {{"none", "illegal", "all"}};
+}
+
+/** The words of `filter-gui-config-level` of `security/log/profile/application`. A field gives them as a
+ * bigip::model::Word. */
+enum class LogProfileApplicationFilterGuiConfigLevel {
+    advanced,    /**< `advanced` */
+    basic,       /**< `basic` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(LogProfileApplicationFilterGuiConfigLevel) noexcept {
+    return {{"advanced", "basic"}};
+}
+
+/** The words of `gui-config-level` of `security/log/profile/application`. A field gives them as a bigip::model::Word.
+ */
+enum class LogProfileApplicationGuiConfigLevel {
+    advanced,    /**< `advanced` */
+    basic,       /**< `basic` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(LogProfileApplicationGuiConfigLevel) noexcept {
+    return {{"advanced", "basic"}};
+}
+
+/** The words of `logger-type` of `security/log/profile/application`. A field gives them as a bigip::model::Word. */
+enum class LogProfileApplicationLoggerType {
+    local,       /**< `local` */
+    remote,      /**< `remote` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(LogProfileApplicationLoggerType) noexcept {
+    return {{"local", "remote"}};
 }
 
 /**
@@ -5070,11 +5426,13 @@ class LogProfileApplication : public ::bigip::model::Typed<LogProfileApplication
         return word_<LogProfileApplicationMaximumEntryLength>("maximum-entry-length");
     }
     /** maximum-header-size. Default: `0`. */
-    ::std::optional<::std::string> maximum_header_size() const { return text_("maximum-header-size"); }
+    ::std::optional<::bigip::model::NumberOrWord> maximum_header_size() const { return number_("maximum-header-size"); }
     /** maximum-query-size. Default: `0`. */
-    ::std::optional<::std::string> maximum_query_size() const { return text_("maximum-query-size"); }
+    ::std::optional<::bigip::model::NumberOrWord> maximum_query_size() const { return number_("maximum-query-size"); }
     /** maximum-request-size. Default: `0`. */
-    ::std::optional<::std::string> maximum_request_size() const { return text_("maximum-request-size"); }
+    ::std::optional<::bigip::model::NumberOrWord> maximum_request_size() const {
+        return number_("maximum-request-size");
+    }
     /** protocol. Default: `tcp`. */
     ::std::optional<::bigip::model::Word<LogProfileApplicationProtocol>> protocol() const {
         return word_<LogProfileApplicationProtocol>("protocol");
@@ -5090,14 +5448,20 @@ class LogProfileApplication : public ::bigip::model::Typed<LogProfileApplication
         return word_<LogProfileApplicationResponseLogging>("response-logging");
     }
     /** filter-gui-config-level. */
-    ::std::optional<::std::string> filter_gui_config_level() const { return text_("filter-gui-config-level"); }
+    ::std::optional<::bigip::model::Word<LogProfileApplicationFilterGuiConfigLevel>> filter_gui_config_level() const {
+        return word_<LogProfileApplicationFilterGuiConfigLevel>("filter-gui-config-level");
+    }
     /** gui-config-level. */
-    ::std::optional<::std::string> gui_config_level() const { return text_("gui-config-level"); }
+    ::std::optional<::bigip::model::Word<LogProfileApplicationGuiConfigLevel>> gui_config_level() const {
+        return word_<LogProfileApplicationGuiConfigLevel>("gui-config-level");
+    }
     /** logger-type. */
-    ::std::optional<::std::string> logger_type() const { return text_("logger-type"); }
+    ::std::optional<::bigip::model::Word<LogProfileApplicationLoggerType>> logger_type() const {
+        return word_<LogProfileApplicationLoggerType>("logger-type");
+    }
     /** report-challenge-failure-messages. */
-    ::std::optional<::std::string> report_challenge_failure_messages() const {
-        return text_("report-challenge-failure-messages");
+    ::std::optional<bool> report_challenge_failure_messages() const {
+        return flag_("report-challenge-failure-messages");
     }
 };
 
@@ -5256,7 +5620,7 @@ class LogStorageField : public ::bigip::model::Typed<LogStorageField> {
     /** format. Default: `s`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
     /** hidden. Default: `false`. */
-    ::std::optional<::std::string> hidden() const { return text_("hidden"); }
+    ::std::optional<bool> hidden() const { return flag_("hidden"); }
     /** id. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
 };
@@ -5375,7 +5739,9 @@ class NatPolicy : public ::bigip::model::Typed<NatPolicy> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::security::NatPolicyRule> rules() const {
+        return parts_<::bigip::model::security::NatPolicyRule>("rules", "security/nat/policy/rules");
+    }
 };
 
 /**
@@ -5509,6 +5875,10 @@ class NatSourceTranslation : public ::bigip::model::Typed<NatSourceTranslation> 
     /** exclude-addresses. */
     ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> exclude_addresses() const {
         return list_<::bigip::model::ValueOrText<::bigip::Network>>("exclude-addresses");
+    }
+    /** nat-stats-profile. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileNatStats> nat_stats_profile() const {
+        return link_<::bigip::model::ltm::ProfileNatStats>("nat-stats-profile");
     }
     /** proxy-arp. */
     ::std::optional<bool> proxy_arp() const { return flag_("proxy-arp"); }
@@ -5822,17 +6192,49 @@ class ProtectedServersNetflowTmcStat : public ::bigip::model::Typed<ProtectedSer
 /**
  * security/protected-servers/traffic-matching-criteria.
  *
- * Kind `security/protected-servers/traffic-matching-criteria`. Access: refer.
+ * Kind `security/protected-servers/traffic-matching-criteria`. Access: read.
  */
 class ProtectedServersTrafficMatchingCriteria : public ::bigip::model::Typed<ProtectedServersTrafficMatchingCriteria> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protected-servers/traffic-matching-criteria";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtectedServersTrafficMatchingCriteria(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtectedServersTrafficMatchingCriteria>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** destination-address-inline. */
+    ::std::optional<::bigip::Address> destination_address_inline() const {
+        return address_("destination-address-inline");
+    }
+    /** destination-address-list. */
+    ::bigip::model::Link<::bigip::model::Object> destination_address_list() const {
+        return link_<::bigip::model::Object>("destination-address-list");
+    }
+    /** destination-port-inline. */
+    ::std::optional<::std::int64_t> destination_port_inline() const { return integer_("destination-port-inline"); }
+    /** destination-port-list. */
+    ::bigip::model::Link<::bigip::model::Object> destination_port_list() const {
+        return link_<::bigip::model::Object>("destination-port-list");
+    }
+    /** route-domain. */
+    ::bigip::model::LinkOrWord<::bigip::model::net::RouteDomain> route_domain() const {
+        return link_or_word_<::bigip::model::net::RouteDomain>("route-domain");
+    }
+    /** source-address-inline. */
+    ::std::optional<::bigip::Address> source_address_inline() const { return address_("source-address-inline"); }
+    /** source-address-list. */
+    ::bigip::model::Link<::bigip::model::Object> source_address_list() const {
+        return link_<::bigip::model::Object>("source-address-list");
+    }
+    /** source-port-inline. */
+    ::std::optional<::std::int64_t> source_port_inline() const { return integer_("source-port-inline"); }
+    /** source-port-list. */
+    ::bigip::model::Link<::bigip::model::Object> source_port_list() const {
+        return link_<::bigip::model::Object>("source-port-list");
+    }
 };
 
 /**
@@ -5854,17 +6256,21 @@ class ProtectedZone : public ::bigip::model::Typed<ProtectedZone> {
 /**
  * security/protocol-inspection/auto-update/settings.
  *
- * Kind `security/protocol-inspection/auto-update/settings`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/settings`. Access: read.
  */
 class ProtocolInspectionAutoUpdateSettings : public ::bigip::model::Typed<ProtocolInspectionAutoUpdateSettings> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/auto-update/settings";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionAutoUpdateSettings(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionAutoUpdateSettings>(::std::move(view), observation) {}
+    /** auto-update-interval. */
+    ::std::optional<::std::string> auto_update_interval() const { return text_("auto-update-interval"); }
+    /** enabled. */
+    ::std::optional<::std::string> enabled() const { return text_("enabled"); }
 };
 
 /**
@@ -5918,7 +6324,7 @@ class ProtocolInspectionCommonConfig : public ::bigip::model::Typed<ProtocolInsp
 /**
  * security/protocol-inspection/common-config-compliance-meta.
  *
- * Kind `security/protocol-inspection/common-config-compliance-meta`. Access: refer.
+ * Kind `security/protocol-inspection/common-config-compliance-meta`. Access: read.
  */
 class ProtocolInspectionCommonConfigComplianceMeta
     : public ::bigip::model::Typed<ProtocolInspectionCommonConfigComplianceMeta> {
@@ -5926,16 +6332,20 @@ class ProtocolInspectionCommonConfigComplianceMeta
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/common-config-compliance-meta";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionCommonConfigComplianceMeta(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionCommonConfigComplianceMeta>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
 };
 
 /**
  * security/protocol-inspection/common-config-service-meta.
  *
- * Kind `security/protocol-inspection/common-config-service-meta`. Access: refer.
+ * Kind `security/protocol-inspection/common-config-service-meta`. Access: read.
  */
 class ProtocolInspectionCommonConfigServiceMeta
     : public ::bigip::model::Typed<ProtocolInspectionCommonConfigServiceMeta> {
@@ -5943,42 +6353,84 @@ class ProtocolInspectionCommonConfigServiceMeta
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/common-config-service-meta";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionCommonConfigServiceMeta(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionCommonConfigServiceMeta>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
+    /** service. */
+    ::std::optional<::std::string> service() const { return text_("service"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
  * security/protocol-inspection/compliance.
  *
- * Kind `security/protocol-inspection/compliance`. Access: refer.
+ * Kind `security/protocol-inspection/compliance`. Access: read.
  */
 class ProtocolInspectionCompliance : public ::bigip::model::Typed<ProtocolInspectionCompliance> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/compliance";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionCompliance(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionCompliance>(::std::move(view), observation) {}
+    /** accuracy. */
+    ::std::optional<::std::string> accuracy() const { return text_("accuracy"); }
+    /** action. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** deprecated. */
+    ::std::optional<::std::string> deprecated() const { return text_("deprecated"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** direction. */
+    ::std::optional<::std::string> direction() const { return text_("direction"); }
+    /** documentation. */
+    ::std::optional<::std::string> documentation() const { return text_("documentation"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
+    /** log. */
+    ::std::optional<::std::string> log() const { return text_("log"); }
+    /** performance-impact. */
+    ::std::optional<::std::string> performance_impact() const { return text_("performance-impact"); }
+    /** protocol. */
+    ::std::optional<::std::string> protocol() const { return text_("protocol"); }
+    /** risk. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
+    /** service. */
+    ::std::optional<::std::string> service() const { return text_("service"); }
+    /** subscription. */
+    ::std::optional<::std::string> subscription() const { return text_("subscription"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+    /** value-type. */
+    ::std::optional<::std::string> value_type() const { return text_("value-type"); }
 };
 
 /**
  * security/protocol-inspection/compliance-enums.
  *
- * Kind `security/protocol-inspection/compliance-enums`. Access: refer.
+ * Kind `security/protocol-inspection/compliance-enums`. Access: read.
  */
 class ProtocolInspectionComplianceEnums : public ::bigip::model::Typed<ProtocolInspectionComplianceEnums> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/compliance-enums";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionComplianceEnums(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionComplianceEnums>(::std::move(view), observation) {}
+    /** insp-id. */
+    ::std::optional<::std::int64_t> insp_id() const { return integer_("insp-id"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -6048,61 +6500,85 @@ class ProtocolInspectionLearningSuggestions : public ::bigip::model::Typed<Proto
 /** The words of `auto-add-new-inspections` of `security/protocol-inspection/profile`. A field gives them as a
  * bigip::model::Word. */
 enum class ProtocolInspectionProfileAutoAddNewInspections {
-    true_,       /**< `true` */
-    false_,      /**< `false` */
+    on,          /**< `on` */
+    off,         /**< `off` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolInspectionProfileAutoAddNewInspections) noexcept {
-    return {{"true", "false"}};
+    return {{"on", "off"}};
 }
 
 /** The words of `auto-publish-suggestion` of `security/protocol-inspection/profile`. A field gives them as a
  * bigip::model::Word. */
 enum class ProtocolInspectionProfileAutoPublishSuggestion {
-    true_,       /**< `true` */
-    false_,      /**< `false` */
+    on,          /**< `on` */
+    off,         /**< `off` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolInspectionProfileAutoPublishSuggestion) noexcept {
-    return {{"true", "false"}};
+    return {{"on", "off"}};
 }
 
 /** The words of `avr-stat-collect` of `security/protocol-inspection/profile`. A field gives them as a
  * bigip::model::Word. */
 enum class ProtocolInspectionProfileAvrStatCollect {
-    true_,       /**< `true` */
-    false_,      /**< `false` */
+    on,          /**< `on` */
+    off,         /**< `off` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolInspectionProfileAvrStatCollect) noexcept {
-    return {{"true", "false"}};
+    return {{"on", "off"}};
+}
+
+/** The words of `common-config-merge-type` of `security/protocol-inspection/profile`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProtocolInspectionProfileCommonConfigMergeType {
+    merge,       /**< `merge` */
+    replace,     /**< `replace` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolInspectionProfileCommonConfigMergeType) noexcept {
+    return {{"merge", "replace"}};
 }
 
 /** The words of `compliance-enable` of `security/protocol-inspection/profile`. A field gives them as a
  * bigip::model::Word. */
 enum class ProtocolInspectionProfileComplianceEnable {
-    true_,       /**< `true` */
-    false_,      /**< `false` */
+    on,          /**< `on` */
+    off,         /**< `off` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolInspectionProfileComplianceEnable) noexcept {
-    return {{"true", "false"}};
+    return {{"on", "off"}};
 }
 
 /** The words of `signature-enable` of `security/protocol-inspection/profile`. A field gives them as a
  * bigip::model::Word. */
 enum class ProtocolInspectionProfileSignatureEnable {
-    true_,       /**< `true` */
-    false_,      /**< `false` */
+    on,          /**< `on` */
+    off,         /**< `off` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolInspectionProfileSignatureEnable) noexcept {
-    return {{"true", "false"}};
+    return {{"on", "off"}};
+}
+
+/** The words of `system-enable` of `security/protocol-inspection/profile`. A field gives them as a bigip::model::Word.
+ */
+enum class ProtocolInspectionProfileSystemEnable {
+    on,          /**< `on` */
+    off,         /**< `off` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolInspectionProfileSystemEnable) noexcept {
+    return {{"on", "off"}};
 }
 
 /**
@@ -6142,7 +6618,10 @@ class ProtocolInspectionProfile : public ::bigip::model::Typed<ProtocolInspectio
         return link_<::bigip::model::security::ProtocolInspectionCommonConfig>("common-config");
     }
     /** common-config-merge-type. */
-    ::std::optional<::std::string> common_config_merge_type() const { return text_("common-config-merge-type"); }
+    ::std::optional<::bigip::model::Word<ProtocolInspectionProfileCommonConfigMergeType>>
+    common_config_merge_type() const {
+        return word_<ProtocolInspectionProfileCommonConfigMergeType>("common-config-merge-type");
+    }
     /** compliance-enable. */
     ::std::optional<::bigip::model::Word<ProtocolInspectionProfileComplianceEnable>> compliance_enable() const {
         return word_<ProtocolInspectionProfileComplianceEnable>("compliance-enable");
@@ -6153,14 +6632,18 @@ class ProtocolInspectionProfile : public ::bigip::model::Typed<ProtocolInspectio
     }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** services. */
-    ::std::optional<::std::vector<::std::string>> services() const { return list_<::std::string>("services"); }
     /** signature-enable. */
     ::std::optional<::bigip::model::Word<ProtocolInspectionProfileSignatureEnable>> signature_enable() const {
         return word_<ProtocolInspectionProfileSignatureEnable>("signature-enable");
     }
+    /** staging-confidence. */
+    ::std::optional<::std::int64_t> staging_confidence() const { return integer_("staging-confidence"); }
     /** staging-period. */
     ::std::optional<::std::int64_t> staging_period() const { return integer_("staging-period"); }
+    /** system-enable. */
+    ::std::optional<::bigip::model::Word<ProtocolInspectionProfileSystemEnable>> system_enable() const {
+        return word_<ProtocolInspectionProfileSystemEnable>("system-enable");
+    }
 };
 
 /**
@@ -6182,33 +6665,41 @@ class ProtocolInspectionProfileStatus : public ::bigip::model::Typed<ProtocolIns
 /**
  * security/protocol-inspection/service.
  *
- * Kind `security/protocol-inspection/service`. Access: refer.
+ * Kind `security/protocol-inspection/service`. Access: read.
  */
 class ProtocolInspectionService : public ::bigip::model::Typed<ProtocolInspectionService> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/service";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionService(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionService>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
+    /** ports. */
+    ::std::optional<::std::string> ports() const { return text_("ports"); }
 };
 
 /**
  * security/protocol-inspection/service-config-enums.
  *
- * Kind `security/protocol-inspection/service-config-enums`. Access: refer.
+ * Kind `security/protocol-inspection/service-config-enums`. Access: read.
  */
 class ProtocolInspectionServiceConfigEnums : public ::bigip::model::Typed<ProtocolInspectionServiceConfigEnums> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/service-config-enums";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionServiceConfigEnums(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionServiceConfigEnums>(::std::move(view), observation) {}
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -6355,8 +6846,8 @@ class ProtocolInspectionSignature : public ::bigip::model::Typed<ProtocolInspect
     ::std::optional<::std::string> documentation() const { return text_("documentation"); }
     /** id. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
-    /** last-updated. */
-    ::std::optional<::std::string> last_updated() const { return text_("last-updated"); }
+    /** last-updated. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> last_updated() const { return time_("last-updated"); }
     /** log. */
     ::std::optional<bool> log() const { return flag_("log"); }
     /** performance-impact. */
@@ -6383,6 +6874,8 @@ class ProtocolInspectionSignature : public ::bigip::model::Typed<ProtocolInspect
     }
     /** sig. */
     ::std::optional<::std::string> sig() const { return text_("sig"); }
+    /** subscription. */
+    ::std::optional<::std::int64_t> subscription() const { return integer_("subscription"); }
     /** systems. */
     ::std::optional<::std::string> systems() const { return text_("systems"); }
     /** user-defined. */
@@ -6408,17 +6901,39 @@ class ProtocolInspectionStaging : public ::bigip::model::Typed<ProtocolInspectio
 /**
  * security/protocol-inspection/system.
  *
- * Kind `security/protocol-inspection/system`. Access: refer.
+ * Kind `security/protocol-inspection/system`. Access: read.
  */
 class ProtocolInspectionSystem : public ::bigip::model::Typed<ProtocolInspectionSystem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/system";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionSystem(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionSystem>(::std::move(view), observation) {}
+    /** accuracy. */
+    ::std::optional<::std::string> accuracy() const { return text_("accuracy"); }
+    /** action. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** deprecated. */
+    ::std::optional<::std::string> deprecated() const { return text_("deprecated"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** documentation. */
+    ::std::optional<::std::string> documentation() const { return text_("documentation"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
+    /** log. */
+    ::std::optional<::std::string> log() const { return text_("log"); }
+    /** performance-impact. */
+    ::std::optional<::std::string> performance_impact() const { return text_("performance-impact"); }
+    /** risk. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+    /** value-type. */
+    ::std::optional<::std::string> value_type() const { return text_("value-type"); }
 };
 
 /**
@@ -6788,9 +7303,13 @@ class SshProfile : public ::bigip::model::Typed<SshProfile> {
     /** timeout. Default: `0`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** auth-info. */
-    ::std::optional<::std::string> auth_info() const { return text_("auth-info"); }
+    ::bigip::model::Parts<::bigip::model::security::SshProfileAuthInfo> auth_info() const {
+        return parts_<::bigip::model::security::SshProfileAuthInfo>("auth-info", "security/ssh/profile/auth-info");
+    }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::security::SshProfileRule> rules() const {
+        return parts_<::bigip::model::security::SshProfileRule>("rules", "security/ssh/profile/rules");
+    }
     /** lang-env-tolerance. */
     ::std::optional<::bigip::model::Word<SshProfileLangEnvTolerance>> lang_env_tolerance() const {
         return word_<SshProfileLangEnvTolerance>("lang-env-tolerance");
@@ -6846,7 +7365,7 @@ class SshProfileRule : public ::bigip::model::Typed<SshProfileRule> {
         return list_<::std::string>("identity-users");
     }
     /** log. Default: `no`. */
-    ::std::optional<::std::string> log() const { return text_("log"); }
+    ::std::optional<bool> log() const { return flag_("log"); }
 };
 
 /**
@@ -6885,6 +7404,8 @@ class Zone : public ::bigip::model::Typed<Zone> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     Zone(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Zone>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
     /** vlans. */
     ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
 };

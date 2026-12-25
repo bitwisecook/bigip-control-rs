@@ -43,6 +43,11 @@ function parameter(schema, definitions) {
     return { ...own, format: "f5ip" };
   }
   const { definitions: _, enumFromBigip: source, ...rest } = schema;
+  if (rest.properties?.["."]) {
+    // `{{ . }}` in a template is the text of the section around it.
+    const { ".": _dot, ...named } = rest.properties;
+    rest.properties = named;
+  }
   if (rest.properties && rest.anyOf) {
     // A part of a template that applies only for some values of the others.
     const parts = rest.anyOf.filter((part) => part.properties || part.allOf);

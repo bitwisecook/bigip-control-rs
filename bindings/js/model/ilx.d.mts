@@ -97,7 +97,7 @@ export class Plugin extends $kinds.KindObject<
   /** staged-directory. */
   get stagedDirectory(): string | null;
   /** extensions. */
-  get extensions(): string | null;
+  get extensions(): $kinds.Parts<PluginExtension>;
 }
 
 /**
@@ -110,6 +110,8 @@ export class PluginExtension extends $kinds.KindObject<
 > {
   static readonly KIND: "ilx/plugin/extensions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Plugin;
   /** allowed-route-domains. */
   get allowedRouteDomains(): string | null;
   /** app-service. */

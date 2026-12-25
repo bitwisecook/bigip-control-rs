@@ -68,6 +68,10 @@ export function plainOf(value: unknown): unknown {
   return Object.fromEntries(entries.map(([name, item]) => [name, plainOf(item)]));
 }
 
+/** The text of a document that a program gives as text or as an object. */
+export const textOf = (document: unknown): string =>
+  typeof document === "string" ? document : JSON.stringify(document);
+
 const sealed = new WeakSet<object>();
 
 /** A map that cannot change. */

@@ -249,8 +249,8 @@ bigip_cloud_ltm_virtual_servers_get_port(bigip_cloud_ltm_virtual_servers object,
 
 /** The kind `cloud/services/iapp`. */
 #define BIGIP_CLOUD_SERVICES_IAPP_KIND "cloud/services/iapp"
-/** The access to `cloud/services/iapp`: `refer`. */
-#define BIGIP_CLOUD_SERVICES_IAPP_ACCESS "refer"
+/** The access to `cloud/services/iapp`: `read`. */
+#define BIGIP_CLOUD_SERVICES_IAPP_ACCESS "read"
 /** True, and the struct, if an object has the kind `cloud/services/iapp`. */
 static inline bool bigip_cloud_services_iapp_of(bigip_object any,
                                                 bigip_cloud_services_iapp *object) {
@@ -269,6 +269,18 @@ static inline bigip_got bigip_cloud_services_iapp_next(const bigip_view *view, s
                                                        bigip_cloud_services_iapp *object,
                                                        bigip_error **error) {
     return bigip_model_next(view, "cloud/services/iapp", cursor, &object->object, error);
+}
+/** items. */
+static inline bigip_got bigip_cloud_services_iapp_get_items(bigip_cloud_services_iapp object,
+                                                            bigip_texts *value,
+                                                            bigip_error **error) {
+    return bigip_model_texts(object.object, "items", value, error);
+}
+/** last-update-micros. */
+static inline bigip_got
+bigip_cloud_services_iapp_get_last_update_micros(bigip_cloud_services_iapp object, int64_t *value,
+                                                 bigip_error **error) {
+    return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
 
 #ifdef __cplusplus

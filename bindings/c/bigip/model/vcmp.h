@@ -294,8 +294,15 @@ static inline bigip_got bigip_vcmp_guest_get_traffic_profile_name(bigip_vcmp_gue
 }
 /** virtual-disk. */
 static inline bigip_got bigip_vcmp_guest_get_virtual_disk(bigip_vcmp_guest object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "virtual-disk", value, error);
+                                                          bigip_vcmp_virtual_disk *target,
+                                                          bigip_error **error) {
+    return bigip_model_link(object.object, "virtual-disk", &target->object, error);
+}
+/** The full path that `virtual-disk` gives. */
+static inline bigip_got bigip_vcmp_guest_get_virtual_disk_name(bigip_vcmp_guest object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "virtual-disk", value, error);
 }
 /** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
 static inline bigip_got bigip_vcmp_guest_get_vlans(bigip_vcmp_guest object,

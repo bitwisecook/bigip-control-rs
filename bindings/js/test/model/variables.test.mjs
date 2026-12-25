@@ -1,56 +1,17 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// The value of a database variable in its own type. The same variables as bindings/c/tests/adaptor/adaptor_test.c.
+// The value of a database variable in its own type. fixtures/variables/README.md has the table of the values.
 
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
-import { gzipSync } from "node:zlib";
+import { fileURLToPath } from "node:url";
 import { Adaptor, ArchiveDriver, Connection, UnsupportedError, isBigipError } from "bigip-control";
 import { Endpoint, OutsideRange } from "bigip-control/model";
 import * as sys from "bigip-control/model/sys";
 
-const VARIABLES = `[Lab.Switch]
-default=disable
-type=enum
-enum=|enable|disable|
-value=enable
-[Lab.Color]
-default=blue
-type=enum
-enum=|green|blue|
-value=green
-[Lab.Count]
-default=-1
-type=integer
-min=-1
-max=16
-value=17
-[Lab.Large]
-default=18446744073709551615
-type=unsigned_integer
-value=7
-[Lab.Address]
-default=<null>
-type=ipaddress
-value=192.0.2.1%2
-[Lab.Password]
-default=<null>
-type=string
-value=hunter2
-`;
-
-function tarFile(path, text) {
-  const header = Buffer.alloc(512);
-  header.write(path, 0);
-  header.write("0000644", 100);
-  header.write(Buffer.byteLength(text).toString(8).padStart(11, "0"), 124);
-  header.write("        0", 148);
-  header.write("ustar\0" + "00", 257);
-  header.write(header.reduce((sum, byte) => sum + byte).toString(8).padStart(6, "0") + "\0 ", 148);
-  return Buffer.concat([header, Buffer.from(text), Buffer.alloc((512 - (Buffer.byteLength(text) % 512)) % 512)]);
-}
+const UCS = fileURLToPath(new URL("../../../../fixtures/variables/backup.ucs", import.meta.url));
 
 async function loaded(t, connection, format) {
   const adaptor = await Adaptor.open({ saved: new ArchiveDriver(connection, { format }) });
@@ -60,13 +21,7 @@ async function loaded(t, connection, format) {
 }
 
 test("a database variable has its own type, its default and its range", async t => {
-  const ucs = gzipSync(Buffer.concat([
-    tarFile("config/ucs_version", "Product: BIG-IP\nVersion: 21.1.0.4\n"),
-    tarFile("config/bigip.conf", "ltm pool /Common/p { }\n"),
-    tarFile("config/BigDB.dat", VARIABLES),
-    Buffer.alloc(1024),
-  ]));
-  const find = await loaded(t, Connection.bytes("saved.ucs", ucs), "ucs");
+  const find = await loaded(t, Connection.file(UCS), "ucs");
 
   const flag = find("lab.switch");
   assert.deepEqual([flag.value, flag.typedValue, flag.typedDefault], ["enable", true, false]);

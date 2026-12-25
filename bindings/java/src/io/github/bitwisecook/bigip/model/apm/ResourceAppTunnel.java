@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -89,12 +90,24 @@ public final class ResourceAppTunnel extends TypedObject implements Named<Resour
     /**
      * customization-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> customizationGroup() {
-        return readText("customization-group");
+    public Optional<PolicyCustomizationGroup> customizationGroup() {
+        return customizationGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #customizationGroup}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> customizationGroupLink() {
+        return readLink("customization-group", PolicyCustomizationGroup.class);
     }
 
     /**
@@ -166,12 +179,12 @@ public final class ResourceAppTunnel extends TypedObject implements Named<Resour
     /**
      * apps.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> apps() {
-        return readText("apps");
+    public Map<String, ResourceAppTunnelApp> apps() {
+        return readParts("apps", ResourceAppTunnelApp.class);
     }
 
     /** The words of <code>type</code>. */
@@ -186,6 +199,10 @@ public final class ResourceAppTunnel extends TypedObject implements Named<Resour
         REMOTE_DESKTOP("remote-desktop"),
         /** <code>web-application</code>. */
         WEB_APPLICATION("web-application"),
+        /** <code>saml</code>. */
+        SAML("saml"),
+        /** <code>webssh</code>. */
+        WEBSSH("webssh"),
         ;
 
         private final String text;

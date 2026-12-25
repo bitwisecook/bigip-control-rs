@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -41,6 +42,27 @@ public final class FirewallPolicyRuleEdit extends Edit {
     }
 
     /**
+     * Sets: Description.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit setDescription(String value) {
+        change("description", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearDescription() {
+        clearField("description");
+        return this;
+    }
+
+    /**
      * Sets: Source address lists.
      *
      * @param value the value
@@ -68,7 +90,7 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setAction(String value) {
+    public FirewallPolicyRuleEdit setAction(FirewallPolicyRule.Action value) {
         change("action", value);
         return this;
     }
@@ -80,6 +102,28 @@ public final class FirewallPolicyRuleEdit extends Edit {
      */
     public FirewallPolicyRuleEdit clearAction() {
         clearField("action");
+        return this;
+    }
+
+    /**
+     * Sets: action. Default: <code>none</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit setAction(ValueOrText<FirewallPolicyRule.Action> value) {
+        change("action", value);
+        return this;
+    }
+
+    /**
+     * Sets: action. Default: <code>none</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit setAction(String value) {
+        change("action", value);
         return this;
     }
 
@@ -102,27 +146,6 @@ public final class FirewallPolicyRuleEdit extends Edit {
      */
     public FirewallPolicyRuleEdit clearAppService() {
         clearField("app-service");
-        return this;
-    }
-
-    /**
-     * Sets: description.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FirewallPolicyRuleEdit setDescription(String value) {
-        change("description", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FirewallPolicyRuleEdit clearDescription() {
-        clearField("description");
         return this;
     }
 

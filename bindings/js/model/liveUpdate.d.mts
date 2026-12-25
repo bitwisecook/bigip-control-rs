@@ -24,10 +24,10 @@ export class AsmAttackSignaturesInstallations extends $kinds.KindObject<
   get id(): string | null;
   /** last-update-micros. */
   get lastUpdateMicros(): number | null;
-  /** load-date-time. */
-  get loadDateTime(): string | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -40,8 +40,8 @@ export class AsmAttackSignaturesUpdateFiles extends $kinds.KindObject<
 > {
   static readonly KIND: "live-update/asm-attack-signatures/update-files";
   static readonly ACCESS: "read";
-  /** create-date-time. */
-  get createDateTime(): string | null;
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** id. */
@@ -70,10 +70,10 @@ export class BehavioralWafInstallations extends $kinds.KindObject<
   get id(): string | null;
   /** last-update-micros. */
   get lastUpdateMicros(): number | null;
-  /** load-date-time. */
-  get loadDateTime(): string | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -86,8 +86,8 @@ export class BehavioralWafUpdateFiles extends $kinds.KindObject<
 > {
   static readonly KIND: "live-update/behavioral-waf/update-files";
   static readonly ACCESS: "read";
-  /** create-date-time. */
-  get createDateTime(): string | null;
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** id. */
@@ -116,10 +116,10 @@ export class BotSignaturesInstallations extends $kinds.KindObject<
   get id(): string | null;
   /** last-update-micros. */
   get lastUpdateMicros(): number | null;
-  /** load-date-time. */
-  get loadDateTime(): string | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -132,8 +132,8 @@ export class BotSignaturesUpdateFiles extends $kinds.KindObject<
 > {
   static readonly KIND: "live-update/bot-signatures/update-files";
   static readonly ACCESS: "read";
-  /** create-date-time. */
-  get createDateTime(): string | null;
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** id. */
@@ -162,10 +162,10 @@ export class BrowserChallengesInstallations extends $kinds.KindObject<
   get id(): string | null;
   /** last-update-micros. */
   get lastUpdateMicros(): number | null;
-  /** load-date-time. */
-  get loadDateTime(): string | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -178,8 +178,8 @@ export class BrowserChallengesUpdateFiles extends $kinds.KindObject<
 > {
   static readonly KIND: "live-update/browser-challenges/update-files";
   static readonly ACCESS: "read";
-  /** create-date-time. */
-  get createDateTime(): string | null;
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** id. */
@@ -232,10 +232,10 @@ export class ServerTechnologiesInstallations extends $kinds.KindObject<
   get id(): string | null;
   /** last-update-micros. */
   get lastUpdateMicros(): number | null;
-  /** load-date-time. */
-  get loadDateTime(): string | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -248,8 +248,8 @@ export class ServerTechnologiesUpdateFiles extends $kinds.KindObject<
 > {
   static readonly KIND: "live-update/server-technologies/update-files";
   static readonly ACCESS: "read";
-  /** create-date-time. */
-  get createDateTime(): string | null;
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** id. */

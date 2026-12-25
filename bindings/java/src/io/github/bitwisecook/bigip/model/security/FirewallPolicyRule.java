@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -41,6 +42,17 @@ public final class FirewallPolicyRule extends TypedObject implements Named<Firew
     }
 
     /**
+     * Description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
      * Source address lists.
      *
      * @return the object at the end of each link, in order
@@ -58,8 +70,8 @@ public final class FirewallPolicyRule extends TypedObject implements Named<Firew
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
     }
 
     /**
@@ -84,17 +96,6 @@ public final class FirewallPolicyRule extends TypedObject implements Named<Firew
             appServiceLink() {
         return readLink(
                 "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
-    }
-
-    /**
-     * description.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> description() {
-        return readText("description");
     }
 
     /**
@@ -272,6 +273,32 @@ public final class FirewallPolicyRule extends TypedObject implements Named<Firew
      */
     public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Virtual>> virtualServerLink() {
         return readLink("virtual-server", io.github.bitwisecook.bigip.model.ltm.Virtual.class);
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>accept</code>. */
+        ACCEPT("accept"),
+        /** <code>accept-decisively</code>. */
+        ACCEPT_DECISIVELY("accept-decisively"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>reject</code>. */
+        REJECT("reject"),
+        ;
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>status</code>. */

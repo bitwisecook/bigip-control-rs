@@ -11,10 +11,13 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * asm/policies/graphql-profiles.
  *
- * <p>Kind <code>asm/policies/graphql-profiles</code>. Access: refer.
+ * <p>Kind <code>asm/policies/graphql-profiles</code>. Access: read.
  */
 public final class PoliciesGraphqlProfile extends TypedObject
         implements Named<PoliciesGraphqlProfile> {
@@ -22,7 +25,7 @@ public final class PoliciesGraphqlProfile extends TypedObject
     public static final String KIND = "asm/policies/graphql-profiles";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,126 @@ public final class PoliciesGraphqlProfile extends TypedObject
      */
     public PoliciesGraphqlProfile(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * attack-signatures-check.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> attackSignaturesCheck() {
+        return readFlag("attack-signatures-check");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * has-idl-files.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> hasIdlFiles() {
+        return readFlag("has-idl-files");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * idl-files.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> idlFiles() {
+        return readList("idl-files", text -> text);
+    }
+
+    /**
+     * is-default.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isDefault() {
+        return readFlag("is-default");
+    }
+
+    /**
+     * is-referenced.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isReferenced() {
+        return readFlag("is-referenced");
+    }
+
+    /**
+     * metachar-element-check.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> metacharElementCheck() {
+        return readFlag("metachar-element-check");
+    }
+
+    /**
+     * metachar-overrides.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> metacharOverrides() {
+        return readList("metachar-overrides", text -> text);
+    }
+
+    /**
+     * sensitive-data.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> sensitiveData() {
+        return readList("sensitive-data", text -> text);
+    }
+
+    /**
+     * signature-overrides.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> signatureOverrides() {
+        return readList("signature-overrides", text -> text);
     }
 }

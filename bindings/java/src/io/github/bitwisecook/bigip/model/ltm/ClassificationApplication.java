@@ -169,7 +169,7 @@ public final class ClassificationApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> status() {
-        return readText("status");
+    public Optional<Boolean> status() {
+        return readFlag("status");
     }
 }

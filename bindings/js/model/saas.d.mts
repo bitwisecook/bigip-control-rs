@@ -77,7 +77,7 @@ export class ApAiProfile extends $kinds.KindObject<
    */
   get encryptionKey(): never;
   /** gui-advanced. */
-  get guiAdvanced(): string | null;
+  get guiAdvanced(): boolean | null;
   /** hostname. */
   get hostname(): string | null;
   /** irules. */
@@ -223,7 +223,7 @@ export class AtiProfile extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** gui-advanced. */
-  get guiAdvanced(): string | null;
+  get guiAdvanced(): boolean | null;
   /** irules. */
   get irules(): $kinds.Links<$ltm.Rule>;
   /** js-inject-exclude-paths. */
@@ -507,6 +507,29 @@ export class BdProfileMobileProtectedEndpoint extends $kinds.KindObject<
     | null;
   /** endpoint. */
   get endpoint(): string | null;
+  /** flow-label. */
+  get flowLabel():
+    | $kinds.Word<
+      | "account-creation"
+      | "add-to-cart"
+      | "checkout"
+      | "flight-search"
+      | "gift-card-validation"
+      | "login"
+      | "login-MFA"
+      | "logout"
+      | "money-transfer"
+      | "order-submit"
+      | "password-reset"
+      | "payment-billing"
+      | "product-search"
+      | "profile-update"
+      | "profile-view"
+      | "room-search"
+      | "token-refresh"
+      | "undefined"
+    >
+    | null;
   /** get. */
   get get(): boolean | null;
   /** host. */
@@ -515,6 +538,8 @@ export class BdProfileMobileProtectedEndpoint extends $kinds.KindObject<
   get mitigationAction(): $kinds.Word<"block" | "continue"> | null;
   /** post. */
   get post(): boolean | null;
+  /** put. */
+  get put(): boolean | null;
 }
 
 /**
@@ -539,6 +564,29 @@ export class BdProfileProtectedEndpoint extends $kinds.KindObject<
   get blockResponseName(): string | null;
   /** endpoint. */
   get endpoint(): string | null;
+  /** flow-label. */
+  get flowLabel():
+    | $kinds.Word<
+      | "account-creation"
+      | "add-to-cart"
+      | "checkout"
+      | "flight-search"
+      | "gift-card-validation"
+      | "login"
+      | "login-MFA"
+      | "logout"
+      | "money-transfer"
+      | "order-submit"
+      | "password-reset"
+      | "payment-billing"
+      | "product-search"
+      | "profile-update"
+      | "profile-view"
+      | "room-search"
+      | "token-refresh"
+      | "undefined"
+    >
+    | null;
   /** get-document. */
   get getDocument(): boolean | null;
   /** get-xhr-or-fetch. */
@@ -620,7 +668,7 @@ export class CsdProfile extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** gui-advanced. */
-  get guiAdvanced(): string | null;
+  get guiAdvanced(): boolean | null;
   /** irules. */
   get irules(): $kinds.Links<$ltm.Rule>;
   /** js-inject-exclude-paths. */

@@ -14,7 +14,10 @@ reason = "F5's tmsh reference gives any string for the value."
 "analytics/dns-protocol/scheduled-report" = ["email-addresses/email-address"]
 "analytics/fw-nat/scheduled-report" = ["email-addresses/email-address"]
 "analytics/ssl-orchestrator-service-virtual/scheduled-report" = ["email-addresses/email-address"]
-"api-protection/response" = ["body", "status-string"]
+"api-protection/response" = [
+  "body",
+  "status-string",
+]
 "api-protection/server" = ["url"]
 "apm/aaa/active-directory" = [
   "admin-encrypted-password",
@@ -37,7 +40,11 @@ reason = "F5's tmsh reference gives any string for the value."
   "username",
 ]
 "apm/aaa/f5-mfa-configuration" = ["registration-sms-template"]
-"apm/aaa/f5-service-connector" = ["customer-id", "customer-key", "service-url"]
+"apm/aaa/f5-service-connector" = [
+  "customer-id",
+  "customer-key",
+  "service-url",
+]
 "apm/aaa/http" = [
   "custom-body",
   "form-action",
@@ -50,7 +57,10 @@ reason = "F5's tmsh reference gives any string for the value."
   "start-uri",
   "success-match-value",
 ]
-"apm/aaa/kerberos" = ["auth-realm", "service-name"]
+"apm/aaa/kerberos" = [
+  "auth-realm",
+  "service-name",
+]
 "apm/aaa/kerberos-keytab-file" = ["source-path"]
 "apm/aaa/ldap" = [
   "admin-dn",
@@ -78,7 +88,10 @@ reason = "F5's tmsh reference gives any string for the value."
   "token-validation-scope-uri",
   "userinfo-request-uri",
 ]
-"apm/aaa/oauth-request" = ["parameters/value", "uri"]
+"apm/aaa/oauth-request" = [
+  "parameters/value",
+  "uri",
+]
 "apm/aaa/oauth-server" = [
   "client-id",
   "client-secret",
@@ -96,7 +109,11 @@ reason = "F5's tmsh reference gives any string for the value."
   "relay-state",
   "sp-host",
 ]
-"apm/aaa/saml-idp-automation" = ["idp-matching-source", "idp-obj-name-tag", "metadata-matching-tag"]
+"apm/aaa/saml-idp-automation" = [
+  "idp-matching-source",
+  "idp-obj-name-tag",
+  "metadata-matching-tag",
+]
 "apm/aaa/saml-idp-connector" = [
   "artifact-resolution-service-url",
   "basic-auth-password",
@@ -108,18 +125,34 @@ reason = "F5's tmsh reference gives any string for the value."
   "single-logout-uri",
   "sso-uri",
 ]
-"apm/aaa/securid" = ["config-files"]
 "apm/aaa/tacacsplus" = ["secret"]
-"apm/configuration/captcha" = ["challenge-url", "noscript-url", "verification-url"]
+"apm/configuration/captcha" = [
+  "challenge-url",
+  "noscript-url",
+  "verification-url",
+]
 "apm/epsec/epsec-package" = ["local-path"]
 "apm/ntlm/machine-account" = [
   "administrator-name",
   "administrator-password",
   "machine-account-name",
 ]
-"apm/oauth/jwk-config" = ["cert-thumbprint-sha1", "cert-thumbprint-sha256", "key-id", "modulus"]
-"apm/oauth/jwt-config" = ["blacklist-access-tokens/value-list/name", "issuer", "jwks-uri"]
-"apm/oauth/oauth-claim" = ["claim-description", "claim-name", "claim-value"]
+"apm/oauth/jwk-config" = [
+  "cert-thumbprint-sha1",
+  "cert-thumbprint-sha256",
+  "key-id",
+  "modulus",
+]
+"apm/oauth/jwt-config" = [
+  "blacklist-access-tokens/value-list/name",
+  "issuer",
+  "jwks-uri",
+]
+"apm/oauth/oauth-claim" = [
+  "claim-description",
+  "claim-name",
+  "claim-value",
+]
 "apm/oauth/oauth-client-app" = [
   "app-description",
   "app-name",
@@ -129,10 +162,21 @@ reason = "F5's tmsh reference gives any string for the value."
   "website-url",
 ]
 "apm/oauth/oauth-resource-server" = ["resource-server-cert-dn"]
-"apm/oauth/oauth-scope" = ["scope-description", "scope-name", "scope-value"]
-"apm/policy/agent/aaa-active-directory" = ["query-filter", "trusted-domains"]
-"apm/policy/agent/aaa-ldap" = ["filter", "search-dn", "user-dn"]
-"apm/policy/agent/aaa-oauth" = ["redirection-uri", "scope"]
+"apm/oauth/oauth-scope" = [
+  "scope-description",
+  "scope-name",
+  "scope-value",
+]
+"apm/policy/agent/aaa-active-directory" = ["query-filter"]
+"apm/policy/agent/aaa-ldap" = [
+  "filter",
+  "search-dn",
+  "user-dn",
+]
+"apm/policy/agent/aaa-oauth" = [
+  "redirection-uri",
+  "scope",
+]
 "apm/policy/agent/aaa-radius" = ["username-source"]
 "apm/policy/agent/aaa-securid" = ["username-source"]
 "apm/policy/agent/acct-radius" = ["username-source"]
@@ -158,7 +202,11 @@ reason = "F5's tmsh reference gives any string for the value."
   "entries/userinfo-claim-entries/claim-value",
   "subject",
 ]
-"apm/profile/access" = ["default-language", "domain-cookie", "primary-auth-service"]
+"apm/profile/access" = [
+  "default-language",
+  "domain-cookie",
+  "primary-auth-service",
+]
 "apm/profile/exchange" = [
   "active-sync-url",
   "auto-discover-url",
@@ -180,16 +228,21 @@ reason = "F5's tmsh reference gives any string for the value."
 ]
 "apm/report/custom-report-field" = ["alias"]
 "apm/resource/address-space" = ["cfg-uri"]
-"apm/resource/network-access" = ["client-proxy-script", "dns-suffix"]
+"apm/resource/network-access" = [
+  "client-proxy-script",
+  "dns-suffix",
+]
 "apm/resource/portal-access" = [
   "application-uri",
   "host-replace-string",
   "host-search-strings",
-  "items",
   "proxy-host",
 ]
 "apm/resource/remote-desktop/citrix-client-bundle" = ["packages"]
-"apm/resource/remote-desktop/citrix-client-package-file" = ["original-file-name", "source-path"]
+"apm/resource/remote-desktop/citrix-client-package-file" = [
+  "original-file-name",
+  "source-path",
+]
 "apm/resource/remote-desktop/quest" = [
   "customization-group/caption",
   "customization-group/detailed-description",
@@ -202,10 +255,21 @@ reason = "F5's tmsh reference gives any string for the value."
   "basic-auth-password",
   "basic-auth-username",
 ]
-"apm/saml/attribute-consuming-service" = ["service-description", "service-name"]
+"apm/saml/attribute-consuming-service" = [
+  "service-description",
+  "service-name",
+]
 "apm/saml/auth-context-class-list" = ["classes/value"]
-"apm/sso/form-based" = ["form-field", "form-password", "form-username", "success-match-value"]
-"apm/sso/form-basedv2" = ["headers/name", "headers/value"]
+"apm/sso/form-based" = [
+  "form-field",
+  "form-password",
+  "form-username",
+  "success-match-value",
+]
+"apm/sso/form-basedv2" = [
+  "headers/name",
+  "headers/value",
+]
 "apm/sso/kerberos" = [
   "account-name",
   "account-password",
@@ -216,8 +280,14 @@ reason = "F5's tmsh reference gives any string for the value."
   "user-realm-source",
   "username-source",
 ]
-"apm/sso/ntlmv1" = ["headers/hname", "ntlm-domain"]
-"apm/sso/ntlmv2" = ["headers/hname", "ntlm-domain"]
+"apm/sso/ntlmv1" = [
+  "headers/hname",
+  "ntlm-domain",
+]
+"apm/sso/ntlmv2" = [
+  "headers/hname",
+  "ntlm-domain",
+]
 "apm/sso/saml" = [
   "entity-id",
   "idp-certificate-session-var",
@@ -237,12 +307,19 @@ reason = "F5's tmsh reference gives any string for the value."
   "sp-name-qualifier",
 ]
 "auth/cert-ldap" = ["login-filter"]
-"auth/ldap" = ["include", "user-template"]
+"auth/ldap" = [
+  "include",
+  "user-template",
+]
 "auth/radius" = ["client-id"]
 "auth/user" = ["password"]
 "cli/script" = ["script-signature"]
 "cli/version" = ["active"]
-"cm/device" = ["comment", "contact", "location"]
+"cm/device" = [
+  "comment",
+  "contact",
+  "location",
+]
 "cm/trust-domain" = [
   "add-device/password",
   "add-device/sha1-fingerprint",
@@ -253,27 +330,83 @@ reason = "F5's tmsh reference gives any string for the value."
   "username",
 ]
 "gtm/global-settings/general" = ["wideip-zone-nameserver"]
-"gtm/monitor/http" = ["recv", "send"]
-"gtm/monitor/https" = ["recv", "send", "sni-server-name"]
+"gtm/monitor/http" = [
+  "recv",
+  "send",
+]
+"gtm/monitor/https" = [
+  "recv",
+  "send",
+  "sni-server-name",
+]
 "gtm/monitor/ldap" = ["base"]
-"gtm/monitor/mssql" = ["recv", "recv-column", "recv-row", "send"]
-"gtm/monitor/mysql" = ["recv", "recv-column", "recv-row", "send"]
-"gtm/monitor/oracle" = ["recv", "recv-column", "recv-row", "send"]
-"gtm/monitor/postgresql" = ["recv", "recv-column", "recv-row", "send"]
-"gtm/monitor/radius-accounting" = ["secret", "username"]
+"gtm/monitor/mssql" = [
+  "recv",
+  "recv-column",
+  "recv-row",
+  "send",
+]
+"gtm/monitor/mysql" = [
+  "recv",
+  "recv-column",
+  "recv-row",
+  "send",
+]
+"gtm/monitor/oracle" = [
+  "recv",
+  "recv-column",
+  "recv-row",
+  "send",
+]
+"gtm/monitor/postgresql" = [
+  "recv",
+  "recv-column",
+  "recv-row",
+  "send",
+]
+"gtm/monitor/radius-accounting" = [
+  "secret",
+  "username",
+]
 "gtm/monitor/sip" = ["request"]
-"gtm/monitor/soap" = ["soap-action", "url-path"]
-"gtm/monitor/tcp" = ["recv", "send"]
-"gtm/monitor/udp" = ["recv", "send"]
-"gtm/monitor/wap" = ["recv", "send"]
-"ltm/auth/kerberos-delegation" = ["client-principal", "server-principal"]
-"ltm/auth/ldap" = ["bind-pw", "filter", "group-member-attr", "user-template"]
-"ltm/auth/profile" = ["cookie-key", "cookie-name"]
+"gtm/monitor/soap" = [
+  "soap-action",
+  "url-path",
+]
+"gtm/monitor/tcp" = [
+  "recv",
+  "send",
+]
+"gtm/monitor/udp" = [
+  "recv",
+  "send",
+]
+"gtm/monitor/wap" = [
+  "recv",
+  "send",
+]
+"ltm/auth/kerberos-delegation" = [
+  "client-principal",
+  "server-principal",
+]
+"ltm/auth/ldap" = [
+  "bind-pw",
+  "filter",
+  "group-member-attr",
+  "user-template",
+]
+"ltm/auth/profile" = [
+  "cookie-key",
+  "cookie-name",
+]
 "ltm/auth/radius" = ["client-id"]
 "ltm/cipher/rule" = ["cipher"]
-"ltm/classification/urldb-feed-list" = ["password", "url", "user"]
+"ltm/classification/urldb-feed-list" = [
+  "password",
+  "url",
+  "user",
+]
 "ltm/classification/urldb-file" = ["source-path"]
-"ltm/dns/hpke/profile" = ["aead"]
 "ltm/dns/tsig-key" = ["secret"]
 "ltm/message-routing/diameter/profile/session" = [
   "dest-host-rewrite",
@@ -287,30 +420,92 @@ reason = "F5's tmsh reference gives any string for the value."
 ]
 "ltm/message-routing/diameter/route" = ["origin-realm"]
 "ltm/message-routing/generic/protocol" = ["message-terminator"]
-"ltm/message-routing/sip/route" = ["from-uri", "request-uri", "to-uri"]
-"ltm/monitor/dns" = ["qname", "recv"]
-"ltm/monitor/http" = ["recv", "recv-disable", "send"]
-"ltm/monitor/http2" = ["recv", "recv-disable", "send"]
-"ltm/monitor/https" = ["recv", "recv-disable", "send"]
+"ltm/message-routing/sip/route" = [
+  "from-uri",
+  "request-uri",
+  "to-uri",
+]
+"ltm/monitor/dns" = [
+  "qname",
+  "recv",
+]
+"ltm/monitor/http" = [
+  "recv",
+  "recv-disable",
+  "send",
+]
+"ltm/monitor/http2" = [
+  "recv",
+  "recv-disable",
+  "send",
+]
+"ltm/monitor/https" = [
+  "recv",
+  "recv-disable",
+  "send",
+]
 "ltm/monitor/ldap" = ["base"]
 "ltm/monitor/module-score" = ["snmp-community"]
-"ltm/monitor/mssql" = ["recv", "recv-column", "recv-row", "send"]
-"ltm/monitor/mysql" = ["recv", "recv-column", "recv-row", "send"]
-"ltm/monitor/oracle" = ["recv", "recv-column", "recv-row", "send"]
-"ltm/monitor/postgresql" = ["recv", "recv-column", "recv-row", "send"]
-"ltm/monitor/radius-accounting" = ["secret", "username"]
+"ltm/monitor/mssql" = [
+  "recv",
+  "recv-column",
+  "recv-row",
+  "send",
+]
+"ltm/monitor/mysql" = [
+  "recv",
+  "recv-column",
+  "recv-row",
+  "send",
+]
+"ltm/monitor/oracle" = [
+  "recv",
+  "recv-column",
+  "recv-row",
+  "send",
+]
+"ltm/monitor/postgresql" = [
+  "recv",
+  "recv-column",
+  "recv-row",
+  "send",
+]
+"ltm/monitor/radius-accounting" = [
+  "secret",
+  "username",
+]
 "ltm/monitor/sip" = ["request"]
-"ltm/monitor/soap" = ["soap-action", "url-path"]
-"ltm/monitor/tcp" = ["recv", "recv-disable", "send"]
-"ltm/monitor/udp" = ["recv", "recv-disable", "send"]
-"ltm/monitor/wap" = ["recv", "send"]
+"ltm/monitor/soap" = [
+  "soap-action",
+  "url-path",
+]
+"ltm/monitor/tcp" = [
+  "recv",
+  "recv-disable",
+  "send",
+]
+"ltm/monitor/udp" = [
+  "recv",
+  "recv-disable",
+  "send",
+]
+"ltm/monitor/wap" = [
+  "recv",
+  "send",
+]
 "ltm/monitor/wmi" = ["agent"]
 "ltm/node" = ["fqdn/name"]
 "ltm/persistence/cookie" = ["cookie-encryption-passphrase"]
-"ltm/persistence/hash" = ["hash-end-pattern", "hash-start-pattern"]
+"ltm/persistence/hash" = [
+  "hash-end-pattern",
+  "hash-start-pattern",
+]
 "ltm/pool" = ["autoscale-group-id"]
 "ltm/profile/analytics" = ["notification-email-addresses/email-address"]
-"ltm/profile/client-ssl" = ["passphrase", "proxy-ca-passphrase"]
+"ltm/profile/client-ssl" = [
+  "passphrase",
+  "proxy-ca-passphrase",
+]
 "ltm/profile/dhcpv4" = [
   "authentication/user-name/separator1",
   "authentication/user-name/separator2",
@@ -331,7 +526,10 @@ reason = "F5's tmsh reference gives any string for the value."
   "subscriber-discovery/subscriber-id/tcl",
   "subscriber-id-option/value",
 ]
-"ltm/profile/diameter" = ["origin-host-to-client", "origin-realm-to-client"]
+"ltm/profile/diameter" = [
+  "origin-host-to-client",
+  "origin-realm-to-client",
+]
 "ltm/profile/fasthttp" = ["header-insert"]
 "ltm/profile/georedundancy" = [
   "group-id",
@@ -348,7 +546,13 @@ reason = "F5's tmsh reference gives any string for the value."
   "server-agent-name",
   "via-host-name",
 ]
-"ltm/profile/icap" = ["header-from", "host", "referer", "uri", "user-agent"]
+"ltm/profile/icap" = [
+  "header-from",
+  "host",
+  "referer",
+  "uri",
+  "user-agent",
+]
 "ltm/profile/request-log" = [
   "proxy-response",
   "request-log-error-template",
@@ -398,9 +602,16 @@ reason = "F5's tmsh reference gives any string for the value."
   "field8",
   "field9",
 ]
-"ltm/profile/stream" = ["source", "target"]
+"ltm/profile/stream" = [
+  "source",
+  "target",
+]
 "ltm/profile/tcp" = ["md5-signature-passphrase"]
-"ltm/tacdb/customdb" = ["password", "url", "user"]
+"ltm/tacdb/customdb" = [
+  "password",
+  "url",
+  "user",
+]
 "ltm/tacdb/customdb-file" = ["source-path"]
 "ltm/traffic-class" = ["classification"]
 "net/ipsec/ike-peer" = [
@@ -413,7 +624,6 @@ reason = "F5's tmsh reference gives any string for the value."
   "preshared-key",
   "preshared-key-encrypted",
 ]
-"net/vlan" = ["customer-tag"]
 "pem/forwarding-endpoint" = ["persistence/hash-settings/tcl-value"]
 "pem/global-settings/quota-mgmt" = ["service-context-id"]
 "pem/profile/diameter-endpoint" = [
@@ -424,9 +634,15 @@ reason = "F5's tmsh reference gives any string for the value."
   "product-name",
   "sd-session-id-prefix",
 ]
-"pem/profile/radius-aaa" = ["password", "shared-secret"]
+"pem/profile/radius-aaa" = [
+  "password",
+  "shared-secret",
+]
 "pem/protocol/profile/gx" = ["messages/avps/parent-label"]
-"pem/protocol/profile/radius" = ["subscriber-id/prefix", "subscriber-id/suffix"]
+"pem/protocol/profile/radius" = [
+  "subscriber-id/prefix",
+  "subscriber-id/suffix",
+]
 "pem/reporting/format-script" = ["definition"]
 "saas/ap-ai/profile" = [
   "ai-header-name",
@@ -543,7 +759,10 @@ reason = "F5's tmsh reference gives any string for the value."
   "captcha-response/failure/body",
   "captcha-response/first/body",
 ]
-"security/bot-defense/signature" = ["url/search-string", "user-agent/search-string"]
+"security/bot-defense/signature" = [
+  "url/search-string",
+  "user-agent/search-string",
+]
 "security/cloud-services/connector" = [
   "activation-note",
   "clientside-key",
@@ -553,11 +772,26 @@ reason = "F5's tmsh reference gives any string for the value."
   "deployment-id",
   "params",
 ]
-"security/datasync/global-profile" = ["master-key", "params"]
-"security/dos/bot-signature" = ["url/search-string", "user-agent/search-string"]
-"security/dos/dos-signature" = ["alias", "parent-context"]
-"security/http/profile" = ["response/body", "response/url"]
-"security/ip-intelligence/feed-list" = ["feeds/poll/url", "feeds/poll/user"]
+"security/datasync/global-profile" = [
+  "master-key",
+  "params",
+]
+"security/dos/bot-signature" = [
+  "url/search-string",
+  "user-agent/search-string",
+]
+"security/dos/dos-signature" = [
+  "alias",
+  "parent-context",
+]
+"security/http/profile" = [
+  "response/body",
+  "response/url",
+]
+"security/ip-intelligence/feed-list" = [
+  "feeds/poll/url",
+  "feeds/poll/user",
+]
 "security/log/profile" = [
   "nat/format/end-inbound-session/field-list-delimiter",
   "nat/format/end-inbound-session/user-defined",
@@ -572,10 +806,21 @@ reason = "F5's tmsh reference gives any string for the value."
   "nat/format/start-outbound-session/field-list-delimiter",
   "nat/format/start-outbound-session/user-defined",
 ]
-"security/protocol-inspection/signature" = ["documentation", "reference-links", "systems"]
-"security/scrubber/profile" = ["silverline/url", "silverline/user-id"]
+"security/protocol-inspection/signature" = [
+  "documentation",
+  "reference-links",
+  "systems",
+]
+"security/scrubber/profile" = [
+  "silverline/url",
+  "silverline/user-id",
+]
 "sys/application/apl-script" = ["apl-signature"]
-"sys/application/custom-stat" = ["formula", "keyspace", "measure"]
+"sys/application/custom-stat" = [
+  "formula",
+  "keyspace",
+  "measure",
+]
 "sys/application/service" = ["variables/value"]
 "sys/autoscale-group" = ["autoscale-group-id"]
 "sys/crypto/acme-provider" = [
@@ -594,9 +839,16 @@ reason = "F5's tmsh reference gives any string for the value."
   "ou",
   "subject-alternative-name",
 ]
-"sys/crypto/cert-order-manager" = ["additional-headers", "login-name", "order-info"]
+"sys/crypto/cert-order-manager" = [
+  "additional-headers",
+  "login-name",
+  "order-info",
+]
 "sys/crypto/cert-validator/crl" = ["internal-proxy"]
-"sys/crypto/cert-validator/ocsp" = ["responder-url", "signer-key-passphrase"]
+"sys/crypto/cert-validator/ocsp" = [
+  "responder-url",
+  "signer-key-passphrase",
+]
 "sys/crypto/csr" = [
   "admin-email-address",
   "basic-constraints",
@@ -621,7 +873,10 @@ reason = "F5's tmsh reference gives any string for the value."
   "subject-alternative-name",
 ]
 "sys/dns" = ["include"]
-"sys/file/data-group" = ["data-group-description", "separator"]
+"sys/file/data-group" = [
+  "data-group-description",
+  "separator",
+]
 "sys/global-settings" = [
   "aws-access-key",
   "aws-secret-key",
@@ -635,14 +890,21 @@ reason = "F5's tmsh reference gives any string for the value."
   "remote-host/hostname",
   "username-prompt",
 ]
-"sys/httpd" = ["auth-name", "include", "ssl-include", "ssl-ocsp-default-responder"]
+"sys/httpd" = [
+  "auth-name",
+  "include",
+  "ssl-include",
+  "ssl-ocsp-default-responder",
+]
 "sys/iapp-restricted-key" = ["restricted-key"]
 "sys/iapprestricted/key" = ["restricted-key"]
-"sys/icall/istats-trigger" = ["event-name", "istats-key"]
+"sys/icall/istats-trigger" = [
+  "event-name",
+  "istats-key",
+]
 "sys/log-rotate" = [
   "common-include",
   "ilx-include",
-  "ilx-rotations",
   "ilx-size",
   "include",
   "mysql-include",
@@ -650,10 +912,19 @@ reason = "F5's tmsh reference gives any string for the value."
   "tomcat-include",
   "wa-include",
 ]
-"sys/management-dhcp" = ["client-id", "hostname"]
-"sys/management-proxy-config" = ["password", "username"]
+"sys/management-dhcp" = [
+  "client-id",
+  "hostname",
+]
+"sys/management-proxy-config" = [
+  "password",
+  "username",
+]
 "sys/ntp" = ["include"]
-"sys/outbound-smtp" = ["mailhub", "rewrite-domain"]
+"sys/outbound-smtp" = [
+  "mailhub",
+  "rewrite-domain",
+]
 "sys/smtp-server" = [
   "from-address",
   "local-host-name",
@@ -671,8 +942,1013 @@ reason = "F5's tmsh reference gives any string for the value."
   "v1-traps/community",
   "v2-traps/community",
 ]
-"sys/sshd" = ["banner-text", "include"]
+"sys/sshd" = [
+  "banner-text",
+  "include",
+]
 "sys/syslog" = ["include"]
 "sys/url-db/url-category" = ["display-name"]
-"wam/application" = ["hosts/subdomain-prefix", "ibr-prefix", "roi-report-name"]
+"wam/application" = [
+  "hosts/subdomain-prefix",
+  "ibr-prefix",
+  "roi-report-name",
+]
 "wam/policy" = ["publish-comment"]
+
+[[exception]]
+reason = "The value names a user, who can also be on a remote server."
+
+[exception.paths]
+"apm/aaa/http-connector-request" = ["username"]
+"apm/access-info" = ["logon-user"]
+"asm/events/requests" = ["username"]
+"asm/tasks/import-open-api" = ["username"]
+"auth/cert-ldap" = [
+  "bind-dn",
+  "search-base-dn",
+]
+"auth/ldap" = [
+  "bind-dn",
+  "group-dn",
+  "search-base-dn",
+]
+"cm/add-to-trust" = ["username"]
+"gtm/monitor/firepass" = ["username"]
+"gtm/monitor/ftp" = ["username"]
+"gtm/monitor/http" = ["username"]
+"gtm/monitor/https" = ["username"]
+"gtm/monitor/imap" = ["username"]
+"gtm/monitor/ldap" = ["username"]
+"gtm/monitor/mssql" = ["username"]
+"gtm/monitor/mysql" = ["username"]
+"gtm/monitor/nntp" = ["username"]
+"gtm/monitor/oracle" = ["username"]
+"gtm/monitor/pop3" = ["username"]
+"gtm/monitor/postgresql" = ["username"]
+"gtm/monitor/radius" = ["username"]
+"gtm/monitor/soap" = ["username"]
+"gtm/monitor/wmi" = ["username"]
+"ltm/auth/ldap" = [
+  "bind-dn",
+  "group-dn",
+  "search-base-dn",
+]
+"ltm/auth/ssl-cc-ldap" = ["admin-dn"]
+"ltm/monitor/firepass" = ["username"]
+"ltm/monitor/ftp" = ["username"]
+"ltm/monitor/http" = ["username"]
+"ltm/monitor/http2" = ["username"]
+"ltm/monitor/https" = ["username"]
+"ltm/monitor/imap" = ["username"]
+"ltm/monitor/ldap" = ["username"]
+"ltm/monitor/mqtt" = ["username"]
+"ltm/monitor/mssql" = ["username"]
+"ltm/monitor/mysql" = ["username"]
+"ltm/monitor/nntp" = ["username"]
+"ltm/monitor/oracle" = ["username"]
+"ltm/monitor/pop3" = ["username"]
+"ltm/monitor/postgresql" = ["username"]
+"ltm/monitor/radius" = ["username"]
+"ltm/monitor/smb" = ["username"]
+"ltm/monitor/soap" = ["username"]
+"ltm/monitor/wmi" = ["username"]
+
+[[exception]]
+reason = "The value is a secret, a key or the text of one."
+
+[exception.paths]
+"apm/aaa/ocsp" = ["sign-key-passphrase"]
+"apm/configuration/captcha" = ["secret"]
+"apm/oauth/oauth-client-app" = ["client-secret"]
+"apm/oauth/oauth-resource-server" = ["resource-server-secret"]
+"auth/cert-ldap" = ["bind-pw"]
+"auth/ldap" = ["bind-pw"]
+"auth/radius-server" = ["secret"]
+"auth/tacacs" = ["secret"]
+"auth/user" = ["encrypted-password"]
+"cm/add-to-trust" = ["password"]
+"gtm/monitor/firepass" = ["password"]
+"gtm/monitor/ftp" = ["password"]
+"gtm/monitor/http" = ["password"]
+"gtm/monitor/https" = ["password"]
+"gtm/monitor/imap" = ["password"]
+"gtm/monitor/ldap" = ["password"]
+"gtm/monitor/mssql" = ["password"]
+"gtm/monitor/mysql" = ["password"]
+"gtm/monitor/nntp" = ["password"]
+"gtm/monitor/oracle" = ["password"]
+"gtm/monitor/pop3" = ["password"]
+"gtm/monitor/postgresql" = ["password"]
+"gtm/monitor/radius" = [
+  "password",
+  "secret",
+]
+"gtm/monitor/soap" = ["password"]
+"gtm/monitor/wap" = ["secret"]
+"gtm/monitor/wmi" = ["password"]
+"ltm/auth/ocsp-responder" = ["sign-key-pass-phrase"]
+"ltm/auth/radius-server" = ["secret"]
+"ltm/auth/ssl-cc-ldap" = ["admin-password"]
+"ltm/auth/tacacs" = ["secret"]
+"ltm/monitor/firepass" = ["password"]
+"ltm/monitor/ftp" = ["password"]
+"ltm/monitor/http" = ["password"]
+"ltm/monitor/https" = ["password"]
+"ltm/monitor/imap" = ["password"]
+"ltm/monitor/ldap" = ["password"]
+"ltm/monitor/mssql" = ["password"]
+"ltm/monitor/mysql" = ["password"]
+"ltm/monitor/nntp" = ["password"]
+"ltm/monitor/oracle" = ["password"]
+"ltm/monitor/pop3" = ["password"]
+"ltm/monitor/postgresql" = ["password"]
+"ltm/monitor/radius" = [
+  "password",
+  "secret",
+]
+"ltm/monitor/smb" = ["password"]
+"ltm/monitor/soap" = ["password"]
+"ltm/monitor/wap" = ["secret"]
+"ltm/monitor/wmi" = ["password"]
+"ltm/profile/http" = ["encrypt-cookie-secret"]
+"ltm/profile/ntlm" = ["insert-cookie-passphrase"]
+"ltm/profile/sctp" = ["secret"]
+"sys/crypto/key" = ["passphrase"]
+"sys/crypto/pkcs12" = [
+  "key-passphrase",
+  "passphrase",
+]
+"sys/diags/ihealth" = ["password"]
+
+[[exception]]
+reason = "The value is a URL or a part of one."
+
+[exception.paths]
+"apm/resource/remote-desktop/citrix-client-bundle" = [
+  "download-url",
+  "windows-download-url",
+]
+"apm/sso/form-based" = ["start-uri"]
+"asm/events/requests" = ["url"]
+"cm/key" = ["source-path"]
+"gtm/monitor/wmi" = ["url"]
+"ilx/workspace" = ["from-uri"]
+"ltm/auth/ocsp-responder" = ["url"]
+"ltm/monitor/wmi" = ["url"]
+"security/dos/autodos-file-object" = ["source-path"]
+"security/dos/l4bdos-file-object" = ["source-path"]
+"sys/crypto/cert" = ["from-url"]
+"sys/crypto/cert-order-manager" = ["base-url"]
+"sys/crypto/crl" = ["from-url"]
+"sys/crypto/key" = ["from-url"]
+"sys/crypto/pkcs12" = ["from-url"]
+"sys/file/apache-ssl-cert" = ["source-path"]
+"sys/file/browser-capabilities-db" = ["source-path"]
+"sys/file/data-group" = ["source-path"]
+"sys/file/external-monitor" = ["source-path"]
+"sys/file/ifile" = ["source-path"]
+"sys/file/lwtunneltbl" = ["source-path"]
+"sys/file/rewrite-rule" = ["local-path"]
+"sys/file/ssl-cert" = ["source-path"]
+"sys/file/ssl-crl" = ["source-path"]
+"sys/file/ssl-key" = ["source-path"]
+"sys/software/update-status" = ["url-supplement"]
+"wam/ad-policy" = ["ads/url"]
+"wam/resource/concat-set" = ["url"]
+"wam/resource/url" = ["url"]
+"apm/profile/connectivity/client-policy" = ["oauth/done-uri"]
+"apm/profile/oauth" = ["client-registration-url"]
+
+[[exception]]
+reason = "The value is a checksum."
+
+[exception.paths]
+"apm/client/image" = ["checksum"]
+"cm/add-to-trust" = [
+  "md5-fingerprint",
+  "sha1-fingerprint",
+]
+"cm/cert" = [
+  "checksum",
+  "fingerprint",
+]
+"cm/key" = ["checksum"]
+"live-update/asm-attack-signatures/update-files" = ["md5"]
+"live-update/behavioral-waf/update-files" = ["md5"]
+"live-update/bot-signatures/update-files" = ["md5"]
+"live-update/browser-challenges/update-files" = ["md5"]
+"live-update/server-technologies/update-files" = ["md5"]
+"sys/crypto/cert" = ["fingerprint"]
+"sys/file/apache-ssl-cert" = [
+  "checksum",
+  "fingerprint",
+]
+"sys/file/browser-capabilities-db" = ["checksum"]
+"sys/file/data-group" = ["checksum"]
+"sys/file/device-capabilities-db" = ["checksum"]
+"sys/file/external-monitor" = ["checksum"]
+"sys/file/ifile" = ["checksum"]
+"sys/file/lwtunneltbl" = ["checksum"]
+"sys/file/ssl-cert" = [
+  "checksum",
+  "fingerprint",
+]
+"sys/file/ssl-crl" = ["checksum"]
+"sys/file/ssl-key" = ["checksum"]
+"sys/software/block-device-hotfix" = ["checksum"]
+"sys/software/block-device-image" = ["checksum"]
+"sys/software/hotfix" = ["checksum"]
+"sys/software/image" = ["checksum"]
+"apm/epsec/epsec-package" = ["checksum"]
+"apm/policy/customization-group" = ["checksum"]
+
+[[exception]]
+reason = "The value is the name or the path of a file."
+
+[exception.paths]
+"analytics/afm-sweeper/report" = ["file"]
+"analytics/application-security-anomalies/report" = ["file"]
+"analytics/application-security-incidents/report" = ["file"]
+"analytics/application-security-network/report" = ["file"]
+"analytics/application-security/report" = ["file"]
+"analytics/asm-bypass/report" = ["file"]
+"analytics/asm-cpu/report" = ["file"]
+"analytics/asm-enforced-entities/report" = ["file"]
+"analytics/asm-learning-suggestions/report" = ["file"]
+"analytics/asm-memory/report" = ["file"]
+"analytics/asm-policy-changes/report" = ["file"]
+"analytics/asm-violation/report" = ["file"]
+"analytics/bot-defense-event/report" = ["file"]
+"analytics/cpu/report" = ["file"]
+"analytics/disk-info/report" = ["file"]
+"analytics/dns-cache-resolver/report" = ["file"]
+"analytics/dns-dos/report" = ["file"]
+"analytics/dns-profile/report" = ["file"]
+"analytics/dns-protocol/report" = ["file"]
+"analytics/dns/report" = ["file"]
+"analytics/dos-l3/report" = ["file"]
+"analytics/dos-l7/report" = ["file"]
+"analytics/dos-vis-attacks/report" = ["file"]
+"analytics/dos-vis-common/report" = ["file"]
+"analytics/dos-vis-vips/report" = ["file"]
+"analytics/gtm-wideip/report" = ["file"]
+"analytics/http/report" = ["file"]
+"analytics/ip-intelligence/report" = ["file"]
+"analytics/ip-layer/report" = ["file"]
+"analytics/lsn-pool/report" = ["file"]
+"analytics/memory/report" = ["file"]
+"analytics/network/report" = ["file"]
+"analytics/pem/report" = ["file"]
+"analytics/pool-traffic/report" = ["file"]
+"analytics/proc-cpu/report" = ["file"]
+"analytics/protocol-security-http/report" = ["file"]
+"analytics/protocol-security/report" = ["file"]
+"analytics/report" = ["file"]
+"analytics/sip-dos/report" = ["file"]
+"analytics/sip/report" = ["file"]
+"analytics/ssl-orchestrator/report" = ["file"]
+"analytics/swg-blocked/report" = ["file"]
+"analytics/swg/report" = ["file"]
+"analytics/system-monitor/report" = ["file"]
+"analytics/tcp-analytics/report" = ["file"]
+"analytics/tcp/report" = ["file"]
+"analytics/tmm-dns-zone/report" = ["file"]
+"analytics/traffic-classification/report" = ["file"]
+"analytics/udp/report" = ["file"]
+"analytics/vcmp/report" = ["file"]
+"analytics/virtual/report" = ["file"]
+"apm/aaa/ocsp" = ["ca-path"]
+"asm/policies/idl-files" = ["file-name"]
+"asm/policies/json-validation-files" = ["file-name"]
+"asm/policies/xml-validation-files" = ["file-name"]
+"asm/tasks/export-data-protection" = ["filename"]
+"asm/tasks/export-policy" = ["filename"]
+"asm/tasks/export-policy-template" = ["filename"]
+"asm/tasks/export-requests" = ["filename"]
+"asm/tasks/export-signatures" = ["filename"]
+"asm/tasks/export-suggestions" = ["filename"]
+"asm/tasks/export-to-file" = ["filename"]
+"asm/tasks/import-certificate" = ["filename"]
+"asm/tasks/import-data-protection" = ["filename"]
+"asm/tasks/import-open-api" = ["filename"]
+"asm/tasks/import-policy" = ["filename"]
+"asm/tasks/import-policy-template" = ["filename"]
+"asm/tasks/import-vulnerabilities" = ["filename"]
+"asm/tasks/update-signatures" = ["filename"]
+"asm/tasks/update-threat-campaigns" = ["filename"]
+"cm/cert" = ["system-path"]
+"gtm/datacenter" = ["location"]
+"gtm/monitor/ftp" = ["filename"]
+"gtm/monitor/scripted" = ["filename"]
+"ltm/auth/ocsp-responder" = ["ca-path"]
+"ltm/classification/signature-version" = [
+  "cec-filename",
+  "conf-filename",
+  "qm-protocols-filename",
+]
+"ltm/monitor/ftp" = ["filename"]
+"ltm/monitor/scripted" = ["filename"]
+"sys/crypto/cert" = ["from-local-file"]
+"sys/crypto/crl" = ["from-local-file"]
+"sys/crypto/key" = ["from-local-file"]
+"sys/crypto/pkcs12" = ["from-local-file"]
+"sys/diags/ihealth-request" = [
+  "qkview-filename",
+  "tcpdump-filename",
+]
+
+[[exception]]
+reason = "The value names devices that Enterprise Manager manages."
+
+[exception.paths]
+"analytics/afm-sweeper/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/application-security-anomalies/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/application-security-incidents/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/application-security-network/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/application-security/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/asm-bypass/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/asm-cpu/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/asm-enforced-entities/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/asm-learning-suggestions/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/asm-memory/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/asm-policy-changes/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/asm-violation/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/bot-defense-event/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/cpu/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/disk-info/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dns-cache-resolver/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dns-dos/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dns-profile/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dns-protocol/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dns/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dos-l3/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dos-l7/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dos-vis-attacks/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dos-vis-common/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/dos-vis-vips/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/gtm-wideip/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/http/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/ip-intelligence/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/ip-layer/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/lsn-pool/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/memory/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/network/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/pem/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/pool-traffic/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/proc-cpu/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/protocol-security-http/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/protocol-security/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/sip-dos/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/sip/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/ssl-orchestrator/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/swg-blocked/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/swg/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/system-monitor/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/tcp-analytics/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/tcp/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/tmm-dns-zone/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/traffic-classification/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/udp/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/vcmp/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+"analytics/virtual/report" = [
+  "device",
+  "device-group",
+  "device-list",
+]
+
+[[exception]]
+reason = "The device makes the identifier."
+
+[exception.paths]
+"asm/action-items" = ["id"]
+"asm/advanced-settings" = ["id"]
+"asm/attack-types" = ["id"]
+"asm/certificates" = ["id"]
+"asm/events/bot-defense-events" = ["id"]
+"asm/events/bot-incidents" = ["id"]
+"asm/events/brute-force-attacks" = ["id"]
+"asm/events/incidents" = ["id"]
+"asm/events/requests" = ["id"]
+"asm/file-content-detection-formats" = ["id"]
+"asm/http-methods" = ["id"]
+"asm/incident-types" = ["id"]
+"asm/monitors/brute-force-login-pages" = ["id"]
+"asm/monitors/policy-builder/central-configuration-addresses" = ["id"]
+"asm/policies" = ["id"]
+"asm/policies/action-items" = ["id"]
+"asm/policies/audit-logs" = ["id"]
+"asm/policies/blocking-settings/evasions" = ["id"]
+"asm/policies/blocking-settings/http-protocols" = ["id"]
+"asm/policies/blocking-settings/violations" = ["id"]
+"asm/policies/blocking-settings/web-services-securities" = ["id"]
+"asm/policies/character-sets" = ["id"]
+"asm/policies/extractions" = ["id"]
+"asm/policies/graphql-profiles" = ["id"]
+"asm/policies/gwt-profiles" = ["id"]
+"asm/policies/history-revisions" = ["id"]
+"asm/policies/idl-files" = ["id"]
+"asm/policies/json-profiles" = ["id"]
+"asm/policies/json-validation-files" = ["id"]
+"asm/policies/plain-text-profiles" = ["id"]
+"asm/policies/sensitive-parameters" = ["id"]
+"asm/policies/signatures" = ["id"]
+"asm/policies/xml-validation-files" = ["id"]
+"asm/policy-building/disallowed-filetypes" = ["id"]
+"asm/policy-diffs" = ["id"]
+"asm/policy-groups" = ["id"]
+"asm/policy-templates" = ["id"]
+"asm/refinements" = ["id"]
+"asm/response-codes" = ["id"]
+"asm/saved-filters" = ["id"]
+"asm/sections" = ["id"]
+"asm/server-technologies" = ["id"]
+"asm/signature-statuses" = ["id"]
+"asm/signature-system-groups" = ["id"]
+"asm/signature-systems" = ["id"]
+"asm/sub-violations/evasions" = ["id"]
+"asm/sub-violations/http-protocols" = ["id"]
+"asm/sub-violations/web-services-securities" = ["id"]
+"asm/tags" = ["id"]
+"asm/tasks/api-protection-profile-config" = ["id"]
+"asm/tasks/apply-policy" = ["id"]
+"asm/tasks/apply-server-technologies" = ["id"]
+"asm/tasks/associate-idl-files-to-graphql-profile" = ["id"]
+"asm/tasks/associate-json-validation-files-to-json-profile" = ["id"]
+"asm/tasks/associate-xml-validation-files-to-xml-profile" = ["id"]
+"asm/tasks/bulk" = ["id"]
+"asm/tasks/check-signatures" = ["id"]
+"asm/tasks/check-threat-campaigns" = ["id"]
+"asm/tasks/export-data-protection" = ["id"]
+"asm/tasks/export-policy" = ["id"]
+"asm/tasks/export-policy-template" = ["id"]
+"asm/tasks/export-requests" = ["id"]
+"asm/tasks/export-signatures" = ["id"]
+"asm/tasks/export-suggestions" = ["id"]
+"asm/tasks/export-to-file" = ["id"]
+"asm/tasks/get-vulnerability-assessment-subscriptions" = ["id"]
+"asm/tasks/import-certificate" = ["id"]
+"asm/tasks/import-data-protection" = ["id"]
+"asm/tasks/import-open-api" = ["id"]
+"asm/tasks/import-policy" = ["id"]
+"asm/tasks/import-policy-template" = ["id"]
+"asm/tasks/import-vulnerabilities" = ["id"]
+"asm/tasks/initiate-vulnerability-assessment" = ["id"]
+"asm/tasks/policy-diff" = ["id"]
+"asm/tasks/policy-merge" = ["id"]
+"asm/tasks/resolve-vulnerabilities" = ["id"]
+"asm/tasks/terminate-vulnerability-assessment" = ["id"]
+"asm/tasks/update-enforcer" = ["id"]
+"asm/tasks/update-signatures" = ["id"]
+"asm/tasks/update-threat-campaigns" = ["id"]
+"asm/threat-campaign-statuses" = ["id"]
+"asm/threat-campaigns" = ["id"]
+"asm/violations" = ["id"]
+"asm/virtual-server-profiles" = ["id"]
+"live-update/asm-attack-signatures/installations" = ["id"]
+"live-update/asm-attack-signatures/update-files" = ["id"]
+"live-update/behavioral-waf/installations" = ["id"]
+"live-update/behavioral-waf/update-files" = ["id"]
+"live-update/bot-signatures/installations" = ["id"]
+"live-update/bot-signatures/update-files" = ["id"]
+"live-update/browser-challenges/installations" = ["id"]
+"live-update/browser-challenges/update-files" = ["id"]
+"live-update/server-technologies/installations" = ["id"]
+"live-update/server-technologies/update-files" = ["id"]
+
+[[exception]]
+reason = "The device writes the message."
+
+[exception.paths]
+"asm/action-items" = ["message"]
+"asm/policies/action-items" = ["message"]
+"asm/tasks/api-protection-profile-config" = ["result/message"]
+"asm/tasks/apply-policy" = ["result/message"]
+"asm/tasks/apply-server-technologies" = ["result/message"]
+"asm/tasks/associate-idl-files-to-graphql-profile" = ["result/message"]
+"asm/tasks/associate-json-validation-files-to-json-profile" = ["result/message"]
+"asm/tasks/associate-xml-validation-files-to-xml-profile" = ["result/message"]
+"asm/tasks/bulk" = ["result/message"]
+"asm/tasks/check-signatures" = ["result/message"]
+"asm/tasks/check-threat-campaigns" = ["result/message"]
+"asm/tasks/export-data-protection" = ["result/message"]
+"asm/tasks/export-policy" = ["result/message"]
+"asm/tasks/export-policy-template" = ["result/message"]
+"asm/tasks/export-signatures" = ["result/message"]
+"asm/tasks/get-vulnerability-assessment-subscriptions" = ["result/message"]
+"asm/tasks/import-certificate" = ["result/message"]
+"asm/tasks/import-data-protection" = ["result/message"]
+"asm/tasks/import-open-api" = ["result/message"]
+"asm/tasks/import-policy" = ["result/message"]
+"asm/tasks/import-policy-template" = ["result/message"]
+"asm/tasks/import-vulnerabilities" = ["result/message"]
+"asm/tasks/initiate-vulnerability-assessment" = ["result/message"]
+"asm/tasks/policy-diff" = ["result/message"]
+"asm/tasks/policy-merge" = ["result/message"]
+"asm/tasks/resolve-vulnerabilities" = ["result/message"]
+"asm/tasks/terminate-vulnerability-assessment" = ["result/message"]
+"asm/tasks/update-enforcer" = ["result/message"]
+"asm/tasks/update-signatures" = ["result/message"]
+"asm/tasks/update-threat-campaigns" = ["result/message"]
+
+[[exception]]
+reason = "The value is the content of a file."
+
+[exception.paths]
+"asm/certificates" = ["contents"]
+"asm/policies/idl-files" = ["contents"]
+"asm/policies/json-validation-files" = ["contents"]
+"asm/policies/xml-validation-files" = ["contents"]
+"asm/signature-statuses" = ["readme"]
+
+[[exception]]
+reason = "The value is the text of an HTTP message."
+
+[exception.paths]
+"asm/events/bot-defense-events" = ["http-request"]
+"asm/events/requests" = [
+  "raw-request/http-request",
+  "raw-request/http-request-unescaped",
+  "raw-response/http-response",
+  "raw-response/http-response-unescaped",
+]
+
+[[exception]]
+reason = "The person who configures the object writes any text."
+
+[exception.paths]
+"asm/events/requests" = ["comment"]
+
+[[exception]]
+reason = "F5 writes the text of the signature data."
+
+[exception.paths]
+"asm/refinements" = ["examples"]
+"asm/sub-violations/evasions" = [
+  "examples",
+  "full-description",
+]
+"asm/sub-violations/http-protocols" = [
+  "examples",
+  "full-description",
+]
+"asm/sub-violations/web-services-securities" = [
+  "examples",
+  "full-description",
+]
+"asm/threat-campaigns" = [
+  "collateral-damage",
+  "intent",
+  "payload-analysis",
+  "payload-tactics",
+  "prevention",
+  "remediation",
+  "target-info",
+  "threat-actor-description",
+  "threat-actor-name",
+]
+"asm/violations" = ["examples"]
+
+[[exception]]
+reason = "A lab device takes any text."
+
+[exception.paths]
+"apm/aaa/active-directory" = ["service-name"]
+"apm/aaa/http" = ["headers/value"]
+"apm/aaa/http-connector-request" = [
+  "method",
+  "request-body",
+  "request-headers",
+  "response-headers",
+  "url",
+]
+"apm/aaa/kerberos" = ["spn"]
+"apm/aaa/oauth-request" = ["headers/value"]
+"apm/aaa/okta-connector" = ["domain"]
+"apm/aaa/radius" = ["nas-identifier"]
+"apm/client-packaging" = [
+  "win-dialup/phonebook-entry",
+  "wm-ec/server",
+]
+"apm/oauth/oauth-client-app" = [
+  "software-id",
+  "software-version",
+]
+"apm/policy/agent/aaa-managed-endpoint-notification" = [
+  "message",
+  "message-title",
+]
+"apm/policy/agent/email" = [
+  "email-body",
+  "email-cc",
+  "email-from",
+  "email-rcpt",
+  "email-subject",
+]
+"apm/policy/agent/endpoint-check-machine-cert" = [
+  "issuer",
+  "store-name",
+  "subject-alt-name",
+]
+"apm/policy/agent/endpoint-windows-check-process" = ["expression"]
+"apm/policy/agent/endpoint-windows-protected-workspace" = ["server-group-name"]
+"apm/policy/agent/localdb" = ["user-name"]
+"apm/policy/agent/logon-page" = [
+  "selectvalues1",
+  "selectvalues2",
+  "selectvalues3",
+  "selectvalues4",
+  "selectvalues5",
+  "vmware-view-auth-label",
+  "vmware-view-domains",
+]
+"apm/policy/agent/proxy-select" = ["username"]
+"apm/profile/connectivity/client-policy" = [
+  "android-ec/mobilesafe-server",
+  "android-ep/mobilesafe-server",
+  "ios-ec/mobilesafe-server",
+  "ios-ep/mobilesafe-server",
+  "oauth/client-id",
+]
+"apm/resource/app-tunnel/apps" = [
+  "host",
+  "param",
+  "path",
+]
+"apm/resource/network-access/optimized-app" = ["host"]
+"apm/resource/portal-access/items" = [
+  "host",
+  "paths",
+]
+"apm/resource/remote-desktop/citrix" = ["host"]
+"apm/resource/remote-desktop/rdp" = ["host"]
+"apm/resource/remote-desktop/vmware-view" = ["host"]
+"apm/resource/webssh-resource" = ["host"]
+"apm/sso/basic" = [
+  "headers/hname",
+  "headers/hvalue",
+]
+"apm/sso/form-based" = [
+  "form-action",
+  "headers/hname",
+  "headers/hvalue",
+]
+"apm/sso/kerberos" = ["headers/hvalue"]
+"apm/sso/ntlmv1" = ["headers/hvalue"]
+"apm/sso/ntlmv2" = ["headers/hvalue"]
+"apm/sso/oauth-bearer" = [
+  "headers/hname",
+  "headers/hvalue",
+  "issuer",
+  "scope",
+  "subject",
+]
+"ltm/auth/crldp-server" = ["base-dn"]
+"ltm/auth/radius-server" = ["server"]
+"ltm/auth/ssl-cc-ldap" = [
+  "certmap-base",
+  "certmap-key",
+  "group-base",
+  "group-key",
+  "group-member-key",
+  "role-key",
+  "user-base",
+  "user-class",
+  "user-key",
+]
+"ltm/html-rule/tag-append-html" = [
+  "action/text",
+  "match/attribute-name",
+  "match/attribute-value",
+  "match/tag-name",
+]
+"ltm/html-rule/tag-prepend-html" = [
+  "action/text",
+  "match/attribute-name",
+  "match/attribute-value",
+  "match/tag-name",
+]
+"ltm/html-rule/tag-raise-event" = [
+  "match/attribute-name",
+  "match/attribute-value",
+  "match/tag-name",
+]
+"ltm/html-rule/tag-remove" = [
+  "match/attribute-name",
+  "match/attribute-value",
+  "match/tag-name",
+]
+"ltm/html-rule/tag-remove-attribute" = [
+  "action/attribute-name",
+  "match/tag-name",
+]
+"ltm/message-routing/mqtt/profile/session" = [
+  "clientid-prefix",
+  "proxy-topic-prefix",
+]
+"ltm/monitor/diameter" = [
+  "origin-realm",
+  "product-name",
+]
+"ltm/monitor/external" = ["args"]
+"ltm/monitor/firepass" = ["cipherlist"]
+"ltm/monitor/imap" = ["folder"]
+"ltm/monitor/ldap" = ["filter"]
+"ltm/monitor/mqtt" = ["clientid"]
+"ltm/monitor/mssql" = ["database"]
+"ltm/monitor/mysql" = ["database"]
+"ltm/monitor/nntp" = ["newsgroup"]
+"ltm/monitor/oracle" = ["database"]
+"ltm/monitor/postgresql" = ["database"]
+"ltm/monitor/real-server" = ["metrics"]
+"ltm/monitor/sasp" = ["service"]
+"ltm/monitor/smb" = [
+  "server",
+  "service",
+]
+"ltm/monitor/smtp" = ["domain"]
+"ltm/monitor/snmp-dca" = [
+  "community",
+  "cpu-coefficient",
+  "disk-coefficient",
+  "memory-coefficient",
+]
+"ltm/monitor/snmp-dca-base" = ["community"]
+"ltm/monitor/soap" = [
+  "namespace",
+  "parameter-name",
+  "parameter-value",
+  "return-value",
+]
+"ltm/monitor/wap" = [
+  "accounting-node",
+  "call-id",
+  "server-id",
+  "session-id",
+]
+"ltm/monitor/wmi" = [
+  "metrics",
+  "tm-command",
+]
+"ltm/node" = ["metadata/value"]
+"ltm/persistence/cookie" = ["cookie-name"]
+"ltm/pool" = ["metadata/value"]
+"ltm/profile/dhcpv4" = [
+  "relay-agent-id/suboptions/value1",
+  "relay-agent-id/suboptions/value2",
+]
+"ltm/profile/http" = [
+  "basic-auth-realm",
+  "explicit-proxy/bad-request-message",
+  "explicit-proxy/bad-response-message",
+  "explicit-proxy/connect-error-message",
+  "explicit-proxy/dns-error-message",
+  "fallback-host",
+]
+"ltm/profile/http2" = ["insert-header-name"]
+"ltm/profile/rewrite/uri-rules" = [
+  "client/host",
+  "client/scheme",
+  "server/host",
+  "server/scheme",
+]
+"ltm/profile/rtsp" = ["proxy-header"]
+"ltm/profile/sip" = ["community"]
+"ltm/profile/tcp" = ["tcp-options"]
+"ltm/rule" = ["metadata/value"]
+"ltm/snat" = ["metadata/value"]
+"ltm/virtual" = ["metadata/value"]
+"ltm/virtual-address" = ["metadata/value"]
+"security/bot-defense/profile" = [
+  "honeypot-page/body",
+  "honeypot-page/headers",
+]
+"security/bot-defense/profile/whitelist" = ["url"]
+
+[[exception]]
+reason = "The value names a session variable of the access policy."
+
+[exception.paths]
+"apm/ephemeral-auth/access-config" = ["user-ldap-dn-sess-var"]
+"apm/ephemeral-auth/radius-auth/profile" = ["radius-user-groups-sess-var"]
+"apm/kerberos/kerberos-auth" = ["group-sids-sess-var"]
+"apm/policy/agent/aaa-active-directory" = [
+  "group-names-sess-var",
+  "group-sids-sess-var",
+]
+"apm/policy/agent/aaa-saml" = ["force-authn-session-var"]
+"apm/policy/agent/kerberos" = ["group-sids-sess-var"]
+"apm/policy/agent/localdb" = ["entries/session-var"]
+"apm/policy/agent/logon-page" = [
+  "post-var-name1",
+  "post-var-name2",
+  "post-var-name3",
+  "post-var-name4",
+  "post-var-name5",
+  "sess-var-name1",
+  "sess-var-name2",
+  "sess-var-name3",
+  "sess-var-name4",
+  "sess-var-name5",
+]
+"apm/policy/agent/otp-verify" = ["otp-source"]

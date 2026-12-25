@@ -90,8 +90,8 @@ func (o APIProtectionProfileApiprotection) BlackWhiteLists() (Parts[APIProtectio
 }
 
 // CreateSecurityPolicy returns create-security-policy. create-security-policy.
-func (o APIProtectionProfileApiprotection) CreateSecurityPolicy() (string, error) {
-	return text(o.node, "create-security-policy")
+func (o APIProtectionProfileApiprotection) CreateSecurityPolicy() (bool, error) {
+	return flag(o.node, "create-security-policy")
 }
 
 // DefaultResponseLink returns the link of [APIProtectionProfileApiprotection.DefaultResponse] with its state.
@@ -202,11 +202,30 @@ func (o APIProtectionProfileApiprotection) Servers() (Parts[APIProtectionProfile
 // UsePool returns use-pool. use-pool.
 func (o APIProtectionProfileApiprotection) UsePool() (bool, error) { return flag(o.node, "use-pool") }
 
+// APIProtectionProfileApiprotectionBlackWhiteListType is a word of the method Type of [APIProtectionProfileApiprotectionBlackWhiteList]. A device of a later version
+// can give another word.
+type APIProtectionProfileApiprotectionBlackWhiteListType string
+
+// The words that the catalogue has.
+const (
+	APIProtectionProfileApiprotectionBlackWhiteListTypeBlacklist APIProtectionProfileApiprotectionBlackWhiteListType = "blacklist"
+	APIProtectionProfileApiprotectionBlackWhiteListTypeWhitelist APIProtectionProfileApiprotectionBlackWhiteListType = "whitelist"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APIProtectionProfileApiprotectionBlackWhiteListType) Known() bool {
+	switch word {
+	case APIProtectionProfileApiprotectionBlackWhiteListTypeBlacklist, APIProtectionProfileApiprotectionBlackWhiteListTypeWhitelist:
+		return true
+	}
+	return false
+}
+
 // APIProtectionProfileApiprotectionBlackWhiteList is an object of the kind api-protection/profile/apiprotection/black-white-lists.
 //
 // api-protection/profile/apiprotection/black-white-lists.
 //
-// Kind api-protection/profile/apiprotection/black-white-lists. Access: refer.
+// Kind api-protection/profile/apiprotection/black-white-lists. Access: read.
 type APIProtectionProfileApiprotectionBlackWhiteList struct{ node }
 
 // KindAPIProtectionProfileApiprotectionBlackWhiteList is the kind of [APIProtectionProfileApiprotectionBlackWhiteList], for a load.
@@ -220,6 +239,11 @@ func (APIProtectionProfileApiprotectionBlackWhiteList) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APIProtectionProfileApiprotectionBlackWhiteList) Ref() Ref[APIProtectionProfileApiprotectionBlackWhiteList] {
 	return Ref[APIProtectionProfileApiprotectionBlackWhiteList]{o.NativeKey()}
+}
+
+// Type returns type. type.
+func (o APIProtectionProfileApiprotectionBlackWhiteList) Type() (APIProtectionProfileApiprotectionBlackWhiteListType, error) {
+	return word[APIProtectionProfileApiprotectionBlackWhiteListType](o.node, "type")
 }
 
 // APIProtectionProfileApiprotectionPath is an object of the kind api-protection/profile/apiprotection/paths.
@@ -397,13 +421,13 @@ func (o APIProtectionRateLimitingConfig) Description() (string, error) {
 }
 
 // EnableQuota returns enable-quota. enable-quota. Default: true.
-func (o APIProtectionRateLimitingConfig) EnableQuota() (string, error) {
-	return text(o.node, "enable-quota")
+func (o APIProtectionRateLimitingConfig) EnableQuota() (bool, error) {
+	return flag(o.node, "enable-quota")
 }
 
 // EnableSpikeLimit returns enable-spike-limit. enable-spike-limit. Default: true.
-func (o APIProtectionRateLimitingConfig) EnableSpikeLimit() (string, error) {
-	return text(o.node, "enable-spike-limit")
+func (o APIProtectionRateLimitingConfig) EnableSpikeLimit() (bool, error) {
+	return flag(o.node, "enable-spike-limit")
 }
 
 // Keys returns the parts keys. keys.

@@ -115,8 +115,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanMemoryOnExit() {
-        return readText("clean-memory-on-exit");
+    public Optional<Boolean> cleanMemoryOnExit() {
+        return readFlag("clean-memory-on-exit");
     }
 
     /**
@@ -170,8 +170,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> storageLocationSelection() {
-        return readText("storage-location-selection");
+    public Optional<Boolean> storageLocationSelection() {
+        return readFlag("storage-location-selection");
     }
 
     /**
@@ -181,8 +181,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> storagePasswordProtection() {
-        return readText("storage-password-protection");
+    public Optional<Boolean> storagePasswordProtection() {
+        return readFlag("storage-password-protection");
     }
 
     /**
@@ -192,8 +192,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> storagePersistence() {
-        return readText("storage-persistence");
+    public Optional<Boolean> storagePersistence() {
+        return readFlag("storage-persistence");
     }
 
     /**

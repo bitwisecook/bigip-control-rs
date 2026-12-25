@@ -11,7 +11,11 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -86,36 +90,47 @@ public final class PolicyCustomizationGroup extends TypedObject
     }
 
     /**
-     * create-time.
+     * create-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> createTime() {
-        return readText("create-time");
+    public Optional<Instant> createTime() {
+        return readTime("create-time");
     }
 
     /**
-     * created-by.
+     * created-by. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> createdBy() {
-        return readText("created-by");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> createdBy() {
+        return createdByLink().map(Link::get);
     }
 
     /**
-     * last-update-time.
+     * The link of {@link #createdBy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> createdByLink() {
+        return readLink("created-by", io.github.bitwisecook.bigip.model.auth.User.class);
+    }
+
+    /**
+     * last-update-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastUpdateTime() {
-        return readText("last-update-time");
+    public Optional<Instant> lastUpdateTime() {
+        return readTime("last-update-time");
     }
 
     /**
@@ -191,30 +206,41 @@ public final class PolicyCustomizationGroup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
-     * updated-by.
+     * updated-by. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> updatedBy() {
-        return readText("updated-by");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> updatedBy() {
+        return updatedByLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #updatedBy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> updatedByLink() {
+        return readLink("updated-by", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**
      * templates.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> templates() {
-        return readText("templates");
+    public Map<String, PolicyCustomizationGroupTemplate> templates() {
+        return readParts("templates", PolicyCustomizationGroupTemplate.class);
     }
 
     /**
@@ -237,5 +263,59 @@ public final class PolicyCustomizationGroup extends TypedObject
      */
     public Optional<Link<PolicyCustomizationSource>> sourceLink() {
         return readLink("source", PolicyCustomizationSource.class);
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>logon</code>. */
+        LOGON("logon"),
+        /** <code>aaa-f5-mfa-device-registration</code>. */
+        AAA_F5_MFA_DEVICE_REGISTRATION("aaa-f5-mfa-device-registration"),
+        /** <code>aaa-f5-mfa-user-verification</code>. */
+        AAA_F5_MFA_USER_VERIFICATION("aaa-f5-mfa-user-verification"),
+        /** <code>decision-box</code>. */
+        DECISION_BOX("decision-box"),
+        /** <code>message-box</code>. */
+        MESSAGE_BOX("message-box"),
+        /** <code>oauth-authz</code>. */
+        OAUTH_AUTHZ("oauth-authz"),
+        /** <code>oauth-authz-client-app</code>. */
+        OAUTH_AUTHZ_CLIENT_APP("oauth-authz-client-app"),
+        /** <code>oauth-authz-scope</code>. */
+        OAUTH_AUTHZ_SCOPE("oauth-authz-scope"),
+        /** <code>okta-mfa</code>. */
+        OKTA_MFA("okta-mfa"),
+        /** <code>resource-app-tunnel</code>. */
+        RESOURCE_APP_TUNNEL("resource-app-tunnel"),
+        /** <code>resource-network-access</code>. */
+        RESOURCE_NETWORK_ACCESS("resource-network-access"),
+        /** <code>resource-portal-access</code>. */
+        RESOURCE_PORTAL_ACCESS("resource-portal-access"),
+        /** <code>resource-remote-desktop</code>. */
+        RESOURCE_REMOTE_DESKTOP("resource-remote-desktop"),
+        /** <code>resource-saml</code>. */
+        RESOURCE_SAML("resource-saml"),
+        /** <code>resource-webssh</code>. */
+        RESOURCE_WEBSSH("resource-webssh"),
+        /** <code>resource-webtop-link</code>. */
+        RESOURCE_WEBTOP_LINK("resource-webtop-link"),
+        /** <code>resource-webtop-section</code>. */
+        RESOURCE_WEBTOP_SECTION("resource-webtop-section"),
+        /** <code>secure-access-client</code>. */
+        SECURE_ACCESS_CLIENT("secure-access-client"),
+        /** <code>webtop</code>. */
+        WEBTOP("webtop"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

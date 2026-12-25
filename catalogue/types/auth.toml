@@ -300,6 +300,12 @@ facts = { to = ["sys/application/service"] }
 [[record]]
 part = "model"
 record = "field"
+id = "auth/remote-role#role-info"
+facts = { to = ["auth/remote-role/role-info"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "auth/remote-role/role-info#console"
 facts = { keywords = ["disabled", "tmsh"], closed = true }
 

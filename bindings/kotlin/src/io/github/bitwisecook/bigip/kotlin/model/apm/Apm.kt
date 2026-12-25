@@ -37,6 +37,7 @@ import io.github.bitwisecook.bigip.model.apm.AaaKerberosKeytabFile
 import io.github.bitwisecook.bigip.model.apm.AaaLdap
 import io.github.bitwisecook.bigip.model.apm.AaaLocaldb
 import io.github.bitwisecook.bigip.model.apm.AaaOam
+import io.github.bitwisecook.bigip.model.apm.AaaOamAccessgate
 import io.github.bitwisecook.bigip.model.apm.AaaOauthProvider
 import io.github.bitwisecook.bigip.model.apm.AaaOauthRequest
 import io.github.bitwisecook.bigip.model.apm.AaaOauthServer
@@ -49,6 +50,7 @@ import io.github.bitwisecook.bigip.model.apm.AaaSaml
 import io.github.bitwisecook.bigip.model.apm.AaaSamlIdpAutomation
 import io.github.bitwisecook.bigip.model.apm.AaaSamlIdpConnector
 import io.github.bitwisecook.bigip.model.apm.AaaSecurid
+import io.github.bitwisecook.bigip.model.apm.AaaSecuridConfigFile
 import io.github.bitwisecook.bigip.model.apm.AaaTacacsplus
 import io.github.bitwisecook.bigip.model.apm.AccessInfo
 import io.github.bitwisecook.bigip.model.apm.Acl
@@ -63,6 +65,7 @@ import io.github.bitwisecook.bigip.model.apm.EphemeralAuthAccessConfig
 import io.github.bitwisecook.bigip.model.apm.EphemeralAuthAuthConfig
 import io.github.bitwisecook.bigip.model.apm.EphemeralAuthLdapAuthProfile
 import io.github.bitwisecook.bigip.model.apm.EphemeralAuthRadiusAuthClient
+import io.github.bitwisecook.bigip.model.apm.EphemeralAuthRadiusAuthClientHostGroup
 import io.github.bitwisecook.bigip.model.apm.EphemeralAuthRadiusAuthProfile
 import io.github.bitwisecook.bigip.model.apm.EphemeralAuthRadiusAuthProfileClient
 import io.github.bitwisecook.bigip.model.apm.EphemeralAuthSshSecurityConfig
@@ -128,6 +131,7 @@ import io.github.bitwisecook.bigip.model.apm.PolicyAgentEndingRedirect
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentEndingReject
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentEndpointCheckMachineCert
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentEndpointCheckSoftware
+import io.github.bitwisecook.bigip.model.apm.PolicyAgentEndpointCheckSoftwareItem
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentEndpointLinuxCheckFile
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentEndpointLinuxCheckProcess
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentEndpointMacCheckFile
@@ -178,6 +182,7 @@ import io.github.bitwisecook.bigip.model.apm.PolicyAgentUrlFilterLookup
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentVariableAssign
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationGroup
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationGroupSet
+import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationGroupTemplate
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationLanguages
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationSource
 import io.github.bitwisecook.bigip.model.apm.PolicyImageFile
@@ -189,6 +194,7 @@ import io.github.bitwisecook.bigip.model.apm.PolicyPsyncDynamicResource
 import io.github.bitwisecook.bigip.model.apm.PolicyPsyncHistory
 import io.github.bitwisecook.bigip.model.apm.PolicyPsyncStatus
 import io.github.bitwisecook.bigip.model.apm.ProfileAccess
+import io.github.bitwisecook.bigip.model.apm.ProfileAccessDomainGroup
 import io.github.bitwisecook.bigip.model.apm.ProfileAccessEdit
 import io.github.bitwisecook.bigip.model.apm.ProfileConnectivity
 import io.github.bitwisecook.bigip.model.apm.ProfileConnectivityClientPolicy
@@ -213,6 +219,7 @@ import io.github.bitwisecook.bigip.model.apm.ReportDefaultReport
 import io.github.bitwisecook.bigip.model.apm.ReportFavoriteReport
 import io.github.bitwisecook.bigip.model.apm.ResourceAddressSpace
 import io.github.bitwisecook.bigip.model.apm.ResourceAppTunnel
+import io.github.bitwisecook.bigip.model.apm.ResourceAppTunnelApp
 import io.github.bitwisecook.bigip.model.apm.ResourceClientRateClass
 import io.github.bitwisecook.bigip.model.apm.ResourceClientTrafficClassifier
 import io.github.bitwisecook.bigip.model.apm.ResourceClientTrafficClassifierEntry
@@ -221,7 +228,9 @@ import io.github.bitwisecook.bigip.model.apm.ResourceLeasepool
 import io.github.bitwisecook.bigip.model.apm.ResourceNetworkAccess
 import io.github.bitwisecook.bigip.model.apm.ResourceNetworkAccessAddressSpaceExclude
 import io.github.bitwisecook.bigip.model.apm.ResourceNetworkAccessAddressSpaceInclude
+import io.github.bitwisecook.bigip.model.apm.ResourceNetworkAccessOptimizedApp
 import io.github.bitwisecook.bigip.model.apm.ResourcePortalAccess
+import io.github.bitwisecook.bigip.model.apm.ResourcePortalAccessItem
 import io.github.bitwisecook.bigip.model.apm.ResourceRemoteDesktopCitrix
 import io.github.bitwisecook.bigip.model.apm.ResourceRemoteDesktopCitrixClientBundle
 import io.github.bitwisecook.bigip.model.apm.ResourceRemoteDesktopCitrixClientPackageFile
@@ -255,6 +264,7 @@ import io.github.bitwisecook.bigip.model.apm.SsoSamlSpConnector
 import io.github.bitwisecook.bigip.model.apm.SwgContentType
 import io.github.bitwisecook.bigip.model.apm.SwgScheme
 import io.github.bitwisecook.bigip.model.apm.UrlFilter
+import kotlin.time.Instant
 
 /** admin-encrypted-password. */
 val AaaActiveDirectory.adminEncryptedPassword: String?
@@ -302,7 +312,7 @@ val AaaActiveDirectory.locationSpecific: Boolean?
     get() = locationSpecific().orElse(null)
 
 /** padata. Default: `none`. */
-val AaaActiveDirectory.padata: String?
+val AaaActiveDirectory.padata: ValueOrText<AaaActiveDirectory.Padata>?
     get() = padata().orElse(null)
 
 /** tm-partition. */
@@ -330,11 +340,11 @@ val AaaActiveDirectory.timeout: Long?
     get() = timeout().orNull()
 
 /** use-pool. Default: `enabled`. */
-val AaaActiveDirectory.usePool: String?
+val AaaActiveDirectory.usePool: Boolean?
     get() = usePool().orElse(null)
 
 /** kdc-validation. Default: `disabled`. */
-val AaaActiveDirectory.kdcValidation: String?
+val AaaActiveDirectory.kdcValidation: Boolean?
     get() = kdcValidation().orElse(null)
 
 /** keytab-file-obj. */
@@ -747,7 +757,7 @@ val AaaHttpConnectorRequest.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** auth. Default: `none`. */
-val AaaHttpConnectorRequest.auth: String?
+val AaaHttpConnectorRequest.auth: ValueOrText<AaaHttpConnectorRequest.Auth>?
     get() = auth().orElse(null)
 
 /** method. */
@@ -763,7 +773,7 @@ val AaaHttpConnectorRequest.requestHeaders: String?
     get() = requestHeaders().orElse(null)
 
 /** response-action. Default: `ignore`. */
-val AaaHttpConnectorRequest.responseAction: String?
+val AaaHttpConnectorRequest.responseAction: ValueOrText<AaaHttpConnectorRequest.ResponseAction>?
     get() = responseAction().orElse(null)
 
 /** response-headers. */
@@ -822,8 +832,12 @@ val AaaHttpConnectorTransport.sslProfileLink:
     get() = sslProfileLink().orElse(null)
 
 /** target-vs. */
-val AaaHttpConnectorTransport.targetVs: String?
+val AaaHttpConnectorTransport.targetVs: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = targetVs().orElse(null)
+
+/** The link of [targetVs], with the name of its target. It does not follow the link. */
+val AaaHttpConnectorTransport.targetVsLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = targetVsLink().orElse(null)
 
 /** timeout. Default: `5`. */
 val AaaHttpConnectorTransport.timeout: Long?
@@ -870,7 +884,7 @@ val AaaKerberos.spn: String?
     get() = spn().orElse(null)
 
 /** spn-format. Default: `host-based-service`. */
-val AaaKerberos.spnFormat: String?
+val AaaKerberos.spnFormat: ValueOrText<AaaKerberos.SpnFormat>?
     get() = spnFormat().orElse(null)
 
 /** app-service. */
@@ -890,17 +904,21 @@ val AaaKerberosKeytabFile.cachePath: String?
 val AaaKerberosKeytabFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val AaaKerberosKeytabFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val AaaKerberosKeytabFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val AaaKerberosKeytabFile.createdBy: String?
+/** created-by. The device sets it. */
+val AaaKerberosKeytabFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val AaaKerberosKeytabFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val AaaKerberosKeytabFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val AaaKerberosKeytabFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val AaaKerberosKeytabFile.localPath: String?
@@ -934,9 +952,13 @@ val AaaKerberosKeytabFile.sourcePath: String?
 val AaaKerberosKeytabFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val AaaKerberosKeytabFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val AaaKerberosKeytabFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val AaaKerberosKeytabFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val AaaKerberosKeytabFile.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
@@ -1131,8 +1153,8 @@ val AaaOam.transportSecurityMode: AaaOam.TransportSecurityMode?
     get() = transportSecurityMode().orElse(null)
 
 /** accessgates. */
-val AaaOam.accessgates: String?
-    get() = accessgates().orElse(null)
+val AaaOam.accessgates: Map<String, AaaOamAccessgate>
+    get() = accessgates()
 
 /** app-service. */
 val AaaOauthProvider.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -1171,7 +1193,7 @@ val AaaOauthProvider.type: ValueOrText<AaaOauthProvider.Type>?
     get() = type().orElse(null)
 
 /** allow-self-signed-jwk-cert. Default: `yes`. */
-val AaaOauthProvider.allowSelfSignedJwkCert: String?
+val AaaOauthProvider.allowSelfSignedJwkCert: Boolean?
     get() = allowSelfSignedJwkCert().orElse(null)
 
 /** auto-jwt-config-name. */
@@ -1194,9 +1216,9 @@ val AaaOauthProvider.ignoreExpiredCert: ValueOrText<AaaOauthProvider.IgnoreExpir
 val AaaOauthProvider.introspect: String?
     get() = introspect().orElse(null)
 
-/** last-discovery-time. */
-val AaaOauthProvider.lastDiscoveryTime: String?
-    get() = lastDiscoveryTime().orElse(null)
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+val AaaOauthProvider.lastDiscoveryTime: Instant?
+    get() = lastDiscoveryTime().orNull()
 
 /** manual-jwt-config-name. */
 val AaaOauthProvider.manualJwtConfigName: OauthJwtConfig?
@@ -1263,7 +1285,7 @@ val AaaOauthRequest.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth
     get() = tmPartitionLink().orElse(null)
 
 /** type. Default: `scope-data-request`. */
-val AaaOauthRequest.type: String?
+val AaaOauthRequest.type: ValueOrText<AaaOauthRequest.Type>?
     get() = type().orElse(null)
 
 /** uri. */
@@ -1357,12 +1379,20 @@ val AaaOauthServer.rules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
     get() = rules()
 
 /** client-jwe-key. */
-val AaaOauthServer.clientJweKey: String?
+val AaaOauthServer.clientJweKey: OauthJwkConfig?
     get() = clientJweKey().orElse(null)
 
+/** The link of [clientJweKey], with the name of its target. It does not follow the link. */
+val AaaOauthServer.clientJweKeyLink: Link<OauthJwkConfig>?
+    get() = clientJweKeyLink().orElse(null)
+
 /** route-domain. */
-val AaaOauthServer.routeDomain: String?
+val AaaOauthServer.routeDomain: io.github.bitwisecook.bigip.model.net.RouteDomain?
     get() = routeDomain().orElse(null)
+
+/** The link of [routeDomain], with the name of its target. It does not follow the link. */
+val AaaOauthServer.routeDomainLink: Link<io.github.bitwisecook.bigip.model.net.RouteDomain>?
+    get() = routeDomainLink().orElse(null)
 
 /** allow-certs. Default: `true`. */
 val AaaOcsp.allowCerts: Boolean?
@@ -1521,8 +1551,12 @@ val AaaOktaConnector.domain: String?
     get() = domain().orElse(null)
 
 /** transport. */
-val AaaOktaConnector.transport: String?
+val AaaOktaConnector.transport: AaaHttpConnectorTransport?
     get() = transport().orElse(null)
+
+/** The link of [transport], with the name of its target. It does not follow the link. */
+val AaaOktaConnector.transportLink: Link<AaaHttpConnectorTransport>?
+    get() = transportLink().orElse(null)
 
 /** app-service. */
 val AaaPingAccessPropertiesFile.appService:
@@ -1542,17 +1576,21 @@ val AaaPingAccessPropertiesFile.cachePath: String?
 val AaaPingAccessPropertiesFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val AaaPingAccessPropertiesFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val AaaPingAccessPropertiesFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val AaaPingAccessPropertiesFile.createdBy: String?
+/** created-by. The device sets it. */
+val AaaPingAccessPropertiesFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val AaaPingAccessPropertiesFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val AaaPingAccessPropertiesFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val AaaPingAccessPropertiesFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val AaaPingAccessPropertiesFile.localPath: String?
@@ -1587,9 +1625,13 @@ val AaaPingAccessPropertiesFile.sourcePath: String?
 val AaaPingAccessPropertiesFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val AaaPingAccessPropertiesFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val AaaPingAccessPropertiesFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val AaaPingAccessPropertiesFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** acct-port. Default: `1813`. */
 val AaaRadius.acctPort: Long?
@@ -1652,7 +1694,7 @@ val AaaRadius.poolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
     get() = poolLink().orElse(null)
 
 /** radius-charset. Default: `cp1252`. */
-val AaaRadius.radiusCharset: String?
+val AaaRadius.radiusCharset: ValueOrText<AaaRadius.RadiusCharset>?
     get() = radiusCharset().orElse(null)
 
 /** retries. Default: `3`. */
@@ -1827,12 +1869,20 @@ val AaaSaml.spCertificateLink: Link<io.github.bitwisecook.bigip.model.sys.FileSs
     get() = spCertificateLink().orElse(null)
 
 /** sp-decryption-cert. */
-val AaaSaml.spDecryptionCert: String?
+val AaaSaml.spDecryptionCert: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = spDecryptionCert().orElse(null)
 
+/** The link of [spDecryptionCert], with the name of its target. It does not follow the link. */
+val AaaSaml.spDecryptionCertLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = spDecryptionCertLink().orElse(null)
+
 /** sp-decryption-key. */
-val AaaSaml.spDecryptionKey: String?
+val AaaSaml.spDecryptionKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
     get() = spDecryptionKey().orElse(null)
+
+/** The link of [spDecryptionKey], with the name of its target. It does not follow the link. */
+val AaaSaml.spDecryptionKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = spDecryptionKeyLink().orElse(null)
 
 /** sp-host. */
 val AaaSaml.spHost: String?
@@ -2008,8 +2058,15 @@ val AaaSamlIdpConnector.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.
     get() = tmPartitionLink().orElse(null)
 
 /** secondary-idp-certificate. */
-val AaaSamlIdpConnector.secondaryIdpCertificate: String?
+val AaaSamlIdpConnector.secondaryIdpCertificate: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = secondaryIdpCertificate().orElse(null)
+
+/**
+ * The link of [secondaryIdpCertificate], with the name of its target. It does not follow the link.
+ */
+val AaaSamlIdpConnector.secondaryIdpCertificateLink:
+    Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = secondaryIdpCertificateLink().orElse(null)
 
 /** serverssl-profile-name. */
 val AaaSamlIdpConnector.serversslProfileName:
@@ -2026,7 +2083,7 @@ val AaaSamlIdpConnector.signArtifactResolutionRq: Boolean?
     get() = signArtifactResolutionRq().orElse(null)
 
 /** signature-type. Default: `rsa-sha1`. */
-val AaaSamlIdpConnector.signatureType: String?
+val AaaSamlIdpConnector.signatureType: ValueOrText<AaaSamlIdpConnector.SignatureType>?
     get() = signatureType().orElse(null)
 
 /** single-logout-binding. Default: `http-post`. */
@@ -2090,8 +2147,8 @@ val AaaSecurid.sourceIp: Address?
     get() = sourceIp().orElse(null)
 
 /** config-files. */
-val AaaSecurid.configFiles: String?
-    get() = configFiles().orElse(null)
+val AaaSecurid.configFiles: Map<String, AaaSecuridConfigFile>
+    get() = configFiles()
 
 /** address. */
 val AaaTacacsplus.address: Address?
@@ -2162,7 +2219,7 @@ val AaaTacacsplus.service: AaaTacacsplus.Service?
     get() = service().orElse(null)
 
 /** use-pool. Default: `enabled`. */
-val AaaTacacsplus.usePool: String?
+val AaaTacacsplus.usePool: Boolean?
     get() = usePool().orElse(null)
 
 /** client-ip. The device sets it. */
@@ -2258,7 +2315,7 @@ val Application.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Appli
     get() = appServiceLink().orElse(null)
 
 /** default-action. Default: `block`. */
-val Application.defaultAction: String?
+val Application.defaultAction: ValueOrText<Application.DefaultAction>?
     get() = defaultAction().orElse(null)
 
 /** description. */
@@ -2466,12 +2523,26 @@ val EphemeralAuthAccessConfig.description: String?
     get() = description().orElse(null)
 
 /** ephemeral-auth-auth-config. */
-val EphemeralAuthAccessConfig.ephemeralAuthAuthConfig: String?
+val EphemeralAuthAccessConfig.ephemeralAuthAuthConfig: EphemeralAuthAuthConfig?
     get() = ephemeralAuthAuthConfig().orElse(null)
 
+/**
+ * The link of [ephemeralAuthAuthConfig], with the name of its target. It does not follow the link.
+ */
+val EphemeralAuthAccessConfig.ephemeralAuthAuthConfigLink: Link<EphemeralAuthAuthConfig>?
+    get() = ephemeralAuthAuthConfigLink().orElse(null)
+
 /** ephemeral-auth-ssh-security-config. */
-val EphemeralAuthAccessConfig.ephemeralAuthSshSecurityConfig: String?
+val EphemeralAuthAccessConfig.ephemeralAuthSshSecurityConfig: EphemeralAuthSshSecurityConfig?
     get() = ephemeralAuthSshSecurityConfig().orElse(null)
+
+/**
+ * The link of [ephemeralAuthSshSecurityConfig], with the name of its target. It does not follow the
+ * link.
+ */
+val EphemeralAuthAccessConfig.ephemeralAuthSshSecurityConfigLink:
+    Link<EphemeralAuthSshSecurityConfig>?
+    get() = ephemeralAuthSshSecurityConfigLink().orElse(null)
 
 /** max-length. Default: `9`. */
 val EphemeralAuthAccessConfig.maxLength: Long?
@@ -2519,11 +2590,11 @@ val EphemeralAuthAuthConfig.description: String?
     get() = description().orElse(null)
 
 /** enforce-ldap-auth. Default: `true`. */
-val EphemeralAuthAuthConfig.enforceLdapAuth: String?
+val EphemeralAuthAuthConfig.enforceLdapAuth: Boolean?
     get() = enforceLdapAuth().orElse(null)
 
 /** enforce-radius-auth. Default: `false`. */
-val EphemeralAuthAuthConfig.enforceRadiusAuth: String?
+val EphemeralAuthAuthConfig.enforceRadiusAuth: Boolean?
     get() = enforceRadiusAuth().orElse(null)
 
 /** expiry. Default: `5`. */
@@ -2531,7 +2602,7 @@ val EphemeralAuthAuthConfig.expiry: Long?
     get() = expiry().orNull()
 
 /** one-time-usage. Default: `false`. */
-val EphemeralAuthAuthConfig.oneTimeUsage: String?
+val EphemeralAuthAuthConfig.oneTimeUsage: Boolean?
     get() = oneTimeUsage().orElse(null)
 
 /** app-service. */
@@ -2583,12 +2654,20 @@ val EphemeralAuthRadiusAuthClient.description: String?
     get() = description().orElse(null)
 
 /** nas-ip. Default: `any6`. */
-val EphemeralAuthRadiusAuthClient.nasIp: String?
+val EphemeralAuthRadiusAuthClient.nasIp: Address?
     get() = nasIp().orElse(null)
 
 /** vendor-name. Default: `cisco`. */
-val EphemeralAuthRadiusAuthClient.vendorName: String?
+val EphemeralAuthRadiusAuthClient.vendorName: ValueOrText<EphemeralAuthRadiusAuthClient.VendorName>?
     get() = vendorName().orElse(null)
+
+/** host-group. */
+val EphemeralAuthRadiusAuthClientHostGroup.hostGroup: String?
+    get() = hostGroup().orElse(null)
+
+/** privilege-level. */
+val EphemeralAuthRadiusAuthClientHostGroup.privilegeLevel: Long?
+    get() = privilegeLevel().orNull()
 
 /** app-service. */
 val EphemeralAuthRadiusAuthProfile.appService:
@@ -2625,7 +2704,7 @@ val EphemeralAuthRadiusAuthProfile.description: String?
     get() = description().orElse(null)
 
 /** enable-radius-attributes. */
-val EphemeralAuthRadiusAuthProfile.enableRadiusAttributes: String?
+val EphemeralAuthRadiusAuthProfile.enableRadiusAttributes: Boolean?
     get() = enableRadiusAttributes().orElse(null)
 
 /** radius-user-groups-sess-var. */
@@ -2663,13 +2742,17 @@ val EpsecEpsecPackage.cachePath: String?
 val EpsecEpsecPackage.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val EpsecEpsecPackage.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val EpsecEpsecPackage.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val EpsecEpsecPackage.createdBy: String?
+/** created-by. The device sets it. */
+val EpsecEpsecPackage.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val EpsecEpsecPackage.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** device-group. */
 val EpsecEpsecPackage.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
@@ -2679,9 +2762,9 @@ val EpsecEpsecPackage.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGr
 val EpsecEpsecPackage.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
-/** last-update-time. */
-val EpsecEpsecPackage.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val EpsecEpsecPackage.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val EpsecEpsecPackage.localPath: String?
@@ -2715,9 +2798,13 @@ val EpsecEpsecPackage.size: Long?
 val EpsecEpsecPackage.systemPackage: String?
     get() = systemPackage().orElse(null)
 
-/** updated-by. */
-val EpsecEpsecPackage.updatedBy: String?
+/** updated-by. The device sets it. */
+val EpsecEpsecPackage.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val EpsecEpsecPackage.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** version. */
 val EpsecEpsecPackage.version: String?
@@ -2736,8 +2823,12 @@ val EpsecSoftwareStatus.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.
     get() = tmPartitionLink().orElse(null)
 
 /** aaa-kerberos-server. */
-val KerberosKerberosAuth.aaaKerberosServer: String?
+val KerberosKerberosAuth.aaaKerberosServer: AaaKerberos?
     get() = aaaKerberosServer().orElse(null)
+
+/** The link of [aaaKerberosServer], with the name of its target. It does not follow the link. */
+val KerberosKerberosAuth.aaaKerberosServerLink: Link<AaaKerberos>?
+    get() = aaaKerberosServerLink().orElse(null)
 
 /** app-service. */
 val KerberosKerberosAuth.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -2749,7 +2840,7 @@ val KerberosKerberosAuth.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** extract-group-sids. Default: `false`. */
-val KerberosKerberosAuth.extractGroupSids: String?
+val KerberosKerberosAuth.extractGroupSids: Boolean?
     get() = extractGroupSids().orElse(null)
 
 /** group-sids-sess-var. */
@@ -2910,7 +3001,7 @@ val OauthJwkConfig.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Ap
     get() = appServiceLink().orElse(null)
 
 /** auto-generated. Default: `false`. */
-val OauthJwkConfig.autoGenerated: String?
+val OauthJwkConfig.autoGenerated: Boolean?
     get() = autoGenerated().orElse(null)
 
 /** cert. */
@@ -2946,7 +3037,8 @@ val OauthJwkConfig.certThumbprintSha256: String?
     get() = certThumbprintSha256().orElse(null)
 
 /** content-encryption-algorithm. Default: `a128gcm`. */
-val OauthJwkConfig.contentEncryptionAlgorithm: String?
+val OauthJwkConfig.contentEncryptionAlgorithm:
+    ValueOrText<OauthJwkConfig.ContentEncryptionAlgorithm>?
     get() = contentEncryptionAlgorithm().orElse(null)
 
 /** curve. */
@@ -2954,7 +3046,7 @@ val OauthJwkConfig.curve: String?
     get() = curve().orElse(null)
 
 /** include-x5c. Default: `no`. */
-val OauthJwkConfig.includeX5c: String?
+val OauthJwkConfig.includeX5c: Boolean?
     get() = includeX5c().orElse(null)
 
 /** jwk-config. */
@@ -2962,11 +3054,11 @@ val OauthJwkConfig.jwkConfig: String?
     get() = jwkConfig().orElse(null)
 
 /** jwt-type. Default: `jws`. */
-val OauthJwkConfig.jwtType: String?
+val OauthJwkConfig.jwtType: ValueOrText<OauthJwkConfig.JwtType>?
     get() = jwtType().orElse(null)
 
 /** key-encryption-algorithm. Default: `rsa-oaep`. */
-val OauthJwkConfig.keyEncryptionAlgorithm: String?
+val OauthJwkConfig.keyEncryptionAlgorithm: ValueOrText<OauthJwkConfig.KeyEncryptionAlgorithm>?
     get() = keyEncryptionAlgorithm().orElse(null)
 
 /** key-id. */
@@ -2988,6 +3080,10 @@ val OauthJwkConfig.modulus: String?
 /** public-exponent. */
 val OauthJwkConfig.publicExponent: String?
     get() = publicExponent().orElse(null)
+
+/** shared-secret-enc-format. */
+val OauthJwkConfig.sharedSecretEncFormat: ValueOrText<OauthJwkConfig.SharedSecretEncFormat>?
+    get() = sharedSecretEncFormat().orElse(null)
 
 /** use-client-secret. */
 val OauthJwkConfig.useClientSecret: Boolean?
@@ -3094,7 +3190,7 @@ val OauthOauthClaim.claimName: String?
     get() = claimName().orElse(null)
 
 /** claim-type. Default: `string`. */
-val OauthOauthClaim.claimType: String?
+val OauthOauthClaim.claimType: ValueOrText<OauthOauthClaim.ClaimType>?
     get() = claimType().orElse(null)
 
 /** claim-value. */
@@ -3234,9 +3330,18 @@ val OauthOauthClientApp.allowPlainCodeChallenge: Boolean?
 val OauthOauthClientApp.audience: List<String>?
     get() = audience().orElse(null)
 
+/** client-secret-auth-location. */
+val OauthOauthClientApp.clientSecretAuthLocation:
+    ValueOrText<OauthOauthClientApp.ClientSecretAuthLocation>?
+    get() = clientSecretAuthLocation().orElse(null)
+
 /** generate-jwt-refresh-token. */
 val OauthOauthClientApp.generateJwtRefreshToken: Boolean?
     get() = generateJwtRefreshToken().orElse(null)
+
+/** grant-client-credentials. */
+val OauthOauthClientApp.grantClientCredentials: Boolean?
+    get() = grantClientCredentials().orElse(null)
 
 /** id-token-claims. */
 val OauthOauthClientApp.idTokenClaims: Map<String, OauthOauthClientAppIdTokenClaim>
@@ -3478,7 +3583,7 @@ val PolicyAccessPolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.a
     get() = tmPartitionLink().orElse(null)
 
 /** type. Default: `access-policy`. */
-val PolicyAccessPolicy.type: String?
+val PolicyAccessPolicy.type: ValueOrText<PolicyAccessPolicy.Type>?
     get() = type().orElse(null)
 
 /**
@@ -3549,7 +3654,7 @@ var PolicyAccessPolicyEdit.tmPartition: Named<io.github.bitwisecook.bigip.model.
     }
 
 /** type. Default: `access-policy`. */
-var PolicyAccessPolicyEdit.type: String
+var PolicyAccessPolicyEdit.type: ValueOrText<PolicyAccessPolicy.Type>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
     set(value) {
         setType(value)
@@ -3574,7 +3679,7 @@ val PolicyAgentAaaActiveDirectory.fetchNestedGroups: Boolean?
     get() = fetchNestedGroups().orElse(null)
 
 /** fetch-primary-group. Default: `false`. */
-val PolicyAgentAaaActiveDirectory.fetchPrimaryGroup: String?
+val PolicyAgentAaaActiveDirectory.fetchPrimaryGroup: Boolean?
     get() = fetchPrimaryGroup().orElse(null)
 
 /** hints. Default: `false`. */
@@ -3595,7 +3700,7 @@ val PolicyAgentAaaActiveDirectory.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** pwd-complexity-check. Default: `false`. */
-val PolicyAgentAaaActiveDirectory.pwdComplexityCheck: String?
+val PolicyAgentAaaActiveDirectory.pwdComplexityCheck: Boolean?
     get() = pwdComplexityCheck().orElse(null)
 
 /** pwd-expiry-warn-days. Default: `0`. */
@@ -3829,7 +3934,7 @@ val PolicyAgentAaaLdap.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.a
     get() = tmPartitionLink().orElse(null)
 
 /** pwd-complexity-check. Default: `false`. */
-val PolicyAgentAaaLdap.pwdComplexityCheck: String?
+val PolicyAgentAaaLdap.pwdComplexityCheck: Boolean?
     get() = pwdComplexityCheck().orElse(null)
 
 /** search-dn. */
@@ -3949,15 +4054,15 @@ val PolicyAgentAaaManagedEndpointQuery.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** apps-info. Default: `false`. */
-val PolicyAgentAaaManagedEndpointQuery.appsInfo: String?
+val PolicyAgentAaaManagedEndpointQuery.appsInfo: Boolean?
     get() = appsInfo().orElse(null)
 
 /** location-info. Default: `false`. */
-val PolicyAgentAaaManagedEndpointQuery.locationInfo: String?
+val PolicyAgentAaaManagedEndpointQuery.locationInfo: Boolean?
     get() = locationInfo().orElse(null)
 
 /** network-info. Default: `false`. */
-val PolicyAgentAaaManagedEndpointQuery.networkInfo: String?
+val PolicyAgentAaaManagedEndpointQuery.networkInfo: Boolean?
     get() = networkInfo().orElse(null)
 
 /** tm-partition. */
@@ -3971,7 +4076,7 @@ val PolicyAgentAaaManagedEndpointQuery.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** security-info. Default: `false`. */
-val PolicyAgentAaaManagedEndpointQuery.securityInfo: String?
+val PolicyAgentAaaManagedEndpointQuery.securityInfo: Boolean?
     get() = securityInfo().orElse(null)
 
 /** server. */
@@ -3979,7 +4084,7 @@ val PolicyAgentAaaManagedEndpointQuery.server: String?
     get() = server().orElse(null)
 
 /** user-info. Default: `false`. */
-val PolicyAgentAaaManagedEndpointQuery.userInfo: String?
+val PolicyAgentAaaManagedEndpointQuery.userInfo: Boolean?
     get() = userInfo().orElse(null)
 
 /** app-service. */
@@ -4024,7 +4129,7 @@ val PolicyAgentAaaOauth.authRedirectRequestLink: Link<AaaOauthRequest>?
     get() = authRedirectRequestLink().orElse(null)
 
 /** grant-type. Default: `authorization-code`. */
-val PolicyAgentAaaOauth.grantType: String?
+val PolicyAgentAaaOauth.grantType: ValueOrText<PolicyAgentAaaOauth.GrantType>?
     get() = grantType().orElse(null)
 
 /** tm-partition. */
@@ -4090,15 +4195,16 @@ val PolicyAgentAaaOauth.jwtProviderList: String?
     get() = jwtProviderList().orElse(null)
 
 /** openid-connect. Default: `disabled`. */
-val PolicyAgentAaaOauth.openidConnect: String?
+val PolicyAgentAaaOauth.openidConnect: Boolean?
     get() = openidConnect().orElse(null)
 
 /** openid-flow-type. Default: `code`. */
-val PolicyAgentAaaOauth.openidFlowType: String?
+val PolicyAgentAaaOauth.openidFlowType: ValueOrText<PolicyAgentAaaOauth.OpenidFlowType>?
     get() = openidFlowType().orElse(null)
 
 /** openid-hybrid-response-type. Default: `code-idtoken`. */
-val PolicyAgentAaaOauth.openidHybridResponseType: String?
+val PolicyAgentAaaOauth.openidHybridResponseType:
+    ValueOrText<PolicyAgentAaaOauth.OpenidHybridResponseType>?
     get() = openidHybridResponseType().orElse(null)
 
 /** openid-userinfo-request. */
@@ -4110,11 +4216,11 @@ val PolicyAgentAaaOauth.response: String?
     get() = response().orElse(null)
 
 /** token-validation-mode. Default: `external`. */
-val PolicyAgentAaaOauth.tokenValidationMode: String?
+val PolicyAgentAaaOauth.tokenValidationMode: ValueOrText<PolicyAgentAaaOauth.TokenValidationMode>?
     get() = tokenValidationMode().orElse(null)
 
 /** using-dynamic-server. Default: `disabled`. */
-val PolicyAgentAaaOauth.usingDynamicServer: String?
+val PolicyAgentAaaOauth.usingDynamicServer: Boolean?
     get() = usingDynamicServer().orElse(null)
 
 /** app-service. */
@@ -4184,7 +4290,7 @@ val PolicyAgentAaaRadius.usernameSource: String?
     get() = usernameSource().orElse(null)
 
 /** answer-complexity-check. Default: `true`. */
-val PolicyAgentAaaRsaAa.answerComplexityCheck: String?
+val PolicyAgentAaaRsaAa.answerComplexityCheck: Boolean?
     get() = answerComplexityCheck().orElse(null)
 
 /** app-service. */
@@ -4197,15 +4303,15 @@ val PolicyAgentAaaRsaAa.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** device-auth-option. Default: `nobind`. */
-val PolicyAgentAaaRsaAa.deviceAuthOption: String?
+val PolicyAgentAaaRsaAa.deviceAuthOption: ValueOrText<PolicyAgentAaaRsaAa.DeviceAuthOption>?
     get() = deviceAuthOption().orElse(null)
 
 /** device-auth-option-remember-me. Default: `false`. */
-val PolicyAgentAaaRsaAa.deviceAuthOptionRememberMe: String?
+val PolicyAgentAaaRsaAa.deviceAuthOptionRememberMe: Boolean?
     get() = deviceAuthOptionRememberMe().orElse(null)
 
 /** enroll-action. Default: `collect`. */
-val PolicyAgentAaaRsaAa.enrollAction: String?
+val PolicyAgentAaaRsaAa.enrollAction: ValueOrText<PolicyAgentAaaRsaAa.EnrollAction>?
     get() = enrollAction().orElse(null)
 
 /** enrollment-max-risk-score. Default: `1000`. */
@@ -4217,19 +4323,22 @@ val PolicyAgentAaaRsaAa.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
 /** noresponse-challenge-action. Default: `deny`. */
-val PolicyAgentAaaRsaAa.noresponseChallengeAction: String?
+val PolicyAgentAaaRsaAa.noresponseChallengeAction:
+    ValueOrText<PolicyAgentAaaRsaAa.NoresponseChallengeAction>?
     get() = noresponseChallengeAction().orElse(null)
 
 /** noresponse-enroll-action. Default: `allow`. */
-val PolicyAgentAaaRsaAa.noresponseEnrollAction: String?
+val PolicyAgentAaaRsaAa.noresponseEnrollAction:
+    ValueOrText<PolicyAgentAaaRsaAa.NoresponseEnrollAction>?
     get() = noresponseEnrollAction().orElse(null)
 
 /** noresponse-logon-action. Default: `deny`. */
-val PolicyAgentAaaRsaAa.noresponseLogonAction: String?
+val PolicyAgentAaaRsaAa.noresponseLogonAction:
+    ValueOrText<PolicyAgentAaaRsaAa.NoresponseLogonAction>?
     get() = noresponseLogonAction().orElse(null)
 
 /** out-of-band-phone. Default: `false`. */
-val PolicyAgentAaaRsaAa.outOfBandPhone: String?
+val PolicyAgentAaaRsaAa.outOfBandPhone: Boolean?
     get() = outOfBandPhone().orElse(null)
 
 /** out-of-band-phone-delay. Default: `5`. */
@@ -4257,7 +4366,7 @@ val PolicyAgentAaaRsaAa.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.
     get() = tmPartitionLink().orElse(null)
 
 /** security-question. Default: `true`. */
-val PolicyAgentAaaRsaAa.securityQuestion: String?
+val PolicyAgentAaaRsaAa.securityQuestion: Boolean?
     get() = securityQuestion().orElse(null)
 
 /** security-question-challenge-num. Default: `1`. */
@@ -4281,7 +4390,7 @@ val PolicyAgentAaaRsaAa.securityQuestionMinAnswerLen: Long?
     get() = securityQuestionMinAnswerLen().orNull()
 
 /** security-question-rotate-on-error. Default: `true`. */
-val PolicyAgentAaaRsaAa.securityQuestionRotateOnError: String?
+val PolicyAgentAaaRsaAa.securityQuestionRotateOnError: Boolean?
     get() = securityQuestionRotateOnError().orElse(null)
 
 /** server. */
@@ -4289,15 +4398,15 @@ val PolicyAgentAaaRsaAa.server: String?
     get() = server().orElse(null)
 
 /** show-extended-error. Default: `false`. */
-val PolicyAgentAaaRsaAa.showExtendedError: String?
+val PolicyAgentAaaRsaAa.showExtendedError: Boolean?
     get() = showExtendedError().orElse(null)
 
 /** user-enrollment. Default: `false`. */
-val PolicyAgentAaaRsaAa.userEnrollment: String?
+val PolicyAgentAaaRsaAa.userEnrollment: Boolean?
     get() = userEnrollment().orElse(null)
 
 /** username-case-senstive. Default: `false`. */
-val PolicyAgentAaaRsaAa.usernameCaseSenstive: String?
+val PolicyAgentAaaRsaAa.usernameCaseSenstive: Boolean?
     get() = usernameCaseSenstive().orElse(null)
 
 /** app-service. */
@@ -4341,7 +4450,7 @@ val PolicyAgentAaaSaml.attributeConsumingServiceLink: Link<SamlAttributeConsumin
     get() = attributeConsumingServiceLink().orElse(null)
 
 /** force-authn. Default: `use-aaa-server-setting`. */
-val PolicyAgentAaaSaml.forceAuthn: String?
+val PolicyAgentAaaSaml.forceAuthn: ValueOrText<PolicyAgentAaaSaml.ForceAuthn>?
     get() = forceAuthn().orElse(null)
 
 /** force-authn-session-var. */
@@ -4460,16 +4569,12 @@ val PolicyAgentApiRateLimiting.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** enable-blacklist. Default: `enabled`. */
-val PolicyAgentApiRateLimiting.enableBlacklist: String?
+val PolicyAgentApiRateLimiting.enableBlacklist: Boolean?
     get() = enableBlacklist().orElse(null)
 
 /** enable-whitelist. Default: `disabled`. */
-val PolicyAgentApiRateLimiting.enableWhitelist: String?
+val PolicyAgentApiRateLimiting.enableWhitelist: Boolean?
     get() = enableWhitelist().orElse(null)
-
-/** rate-limiting-configs. */
-val PolicyAgentApiRateLimiting.rateLimitingConfigs: List<String>?
-    get() = rateLimitingConfigs().orElse(null)
 
 /** response. */
 val PolicyAgentApiRateLimiting.response: String?
@@ -4505,8 +4610,12 @@ val PolicyAgentApplicationFilterLookup.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** filter-name. */
-val PolicyAgentApplicationFilterLookup.filterName: String?
+val PolicyAgentApplicationFilterLookup.filterName: ApplicationFilter?
     get() = filterName().orElse(null)
+
+/** The link of [filterName], with the name of its target. It does not follow the link. */
+val PolicyAgentApplicationFilterLookup.filterNameLink: Link<ApplicationFilter>?
+    get() = filterNameLink().orElse(null)
 
 /** tm-partition. */
 val PolicyAgentApplicationFilterLookup.tmPartition:
@@ -4547,11 +4656,11 @@ val PolicyAgentCategoryLookup.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** input. Default: `sni`. */
-val PolicyAgentCategoryLookup.input: String?
+val PolicyAgentCategoryLookup.input: ValueOrText<PolicyAgentCategoryLookup.Input>?
     get() = input().orElse(null)
 
 /** lookup-type. Default: `custom-first`. */
-val PolicyAgentCategoryLookup.lookupType: String?
+val PolicyAgentCategoryLookup.lookupType: ValueOrText<PolicyAgentCategoryLookup.LookupType>?
     get() = lookupType().orElse(null)
 
 /** tm-partition. */
@@ -4564,19 +4673,19 @@ val PolicyAgentCategoryLookup.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** reset-on-failure. Default: `enable`. */
-val PolicyAgentCategoryLookup.resetOnFailure: String?
+val PolicyAgentCategoryLookup.resetOnFailure: ValueOrText<PolicyAgentCategoryLookup.ResetOnFailure>?
     get() = resetOnFailure().orElse(null)
 
 /** safe-search. Default: `enable`. */
-val PolicyAgentCategoryLookup.safeSearch: String?
+val PolicyAgentCategoryLookup.safeSearch: ValueOrText<PolicyAgentCategoryLookup.SafeSearch>?
     get() = safeSearch().orElse(null)
 
 /** type. Default: `standard`. */
-val PolicyAgentCategoryLookup.type: String?
+val PolicyAgentCategoryLookup.type: ValueOrText<PolicyAgentCategoryLookup.Type>?
     get() = type().orElse(null)
 
 /** allow-unsigned-client-info. Default: `false`. */
-val PolicyAgentClientInformation.allowUnsignedClientInfo: String?
+val PolicyAgentClientInformation.allowUnsignedClientInfo: Boolean?
     get() = allowUnsignedClientInfo().orElse(null)
 
 /** app-service. */
@@ -4590,11 +4699,16 @@ val PolicyAgentClientInformation.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** certificate-file. */
-val PolicyAgentClientInformation.certificateFile: String?
+val PolicyAgentClientInformation.certificateFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = certificateFile().orElse(null)
 
+/** The link of [certificateFile], with the name of its target. It does not follow the link. */
+val PolicyAgentClientInformation.certificateFileLink:
+    Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = certificateFileLink().orElse(null)
+
 /** type. Default: `standard`. */
-val PolicyAgentClientInformation.type: String?
+val PolicyAgentClientInformation.type: ValueOrText<PolicyAgentClientInformation.Type>?
     get() = type().orElse(null)
 
 /** app-service. */
@@ -4623,7 +4737,7 @@ val PolicyAgentDecisionBox.tmPartitionLink: Link<io.github.bitwisecook.bigip.mod
     get() = tmPartitionLink().orElse(null)
 
 /** type. Default: `decision-box`. */
-val PolicyAgentDecisionBox.type: String?
+val PolicyAgentDecisionBox.type: ValueOrText<PolicyAgentDecisionBox.Type>?
     get() = type().orElse(null)
 
 /** app-service. */
@@ -4680,8 +4794,12 @@ val PolicyAgentEmail.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.aut
     get() = tmPartitionLink().orElse(null)
 
 /** smtp-config-name. */
-val PolicyAgentEmail.smtpConfigName: String?
+val PolicyAgentEmail.smtpConfigName: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigName().orElse(null)
+
+/** The link of [smtpConfigName], with the name of its target. It does not follow the link. */
+val PolicyAgentEmail.smtpConfigNameLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigNameLink().orElse(null)
 
 /** app-service. */
 val PolicyAgentEndingAbort.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4851,7 +4969,7 @@ val PolicyAgentEndpointCheckMachineCert.subjectAltName: String?
     get() = subjectAltName().orElse(null)
 
 /** subject-match-fqdn. Default: `false`. */
-val PolicyAgentEndpointCheckMachineCert.subjectMatchFqdn: String?
+val PolicyAgentEndpointCheckMachineCert.subjectMatchFqdn: Boolean?
     get() = subjectMatchFqdn().orElse(null)
 
 /** app-service. */
@@ -4890,8 +5008,32 @@ val PolicyAgentEndpointCheckSoftware.type: PolicyAgentEndpointCheckSoftware.Type
     get() = type().orElse(null)
 
 /** items. */
-val PolicyAgentEndpointCheckSoftware.items: String?
-    get() = items().orElse(null)
+val PolicyAgentEndpointCheckSoftware.items: Map<String, PolicyAgentEndpointCheckSoftwareItem>
+    get() = items()
+
+/** db-age. */
+val PolicyAgentEndpointCheckSoftwareItem.dbAge: Long?
+    get() = dbAge().orNull()
+
+/** last-scan. */
+val PolicyAgentEndpointCheckSoftwareItem.lastScan: Long?
+    get() = lastScan().orNull()
+
+/** platform. */
+val PolicyAgentEndpointCheckSoftwareItem.platform: String?
+    get() = platform().orElse(null)
+
+/** product-id. */
+val PolicyAgentEndpointCheckSoftwareItem.productId: Long?
+    get() = productId().orNull()
+
+/** state. */
+val PolicyAgentEndpointCheckSoftwareItem.state: String?
+    get() = state().orElse(null)
+
+/** vendor-id. */
+val PolicyAgentEndpointCheckSoftwareItem.vendorId: Long?
+    get() = vendorId().orNull()
 
 /** app-service. */
 val PolicyAgentEndpointLinuxCheckFile.appService:
@@ -5046,7 +5188,7 @@ val PolicyAgentEndpointWindowsBrowserCacheCleaner.emptyRecycleBin: Boolean?
     get() = emptyRecycleBin().orElse(null)
 
 /** empty-temp-folder. Default: `false`. */
-val PolicyAgentEndpointWindowsBrowserCacheCleaner.emptyTempFolder: String?
+val PolicyAgentEndpointWindowsBrowserCacheCleaner.emptyTempFolder: Boolean?
     get() = emptyTempFolder().orElse(null)
 
 /** idle-timeout. Default: `0`. */
@@ -5058,8 +5200,7 @@ val PolicyAgentEndpointWindowsBrowserCacheCleaner.idleTimeoutScreenLock: Long?
     get() = idleTimeoutScreenLock().orNull()
 
 /** monitor-webtop. Default: `false`. */
-val PolicyAgentEndpointWindowsBrowserCacheCleaner.monitorWebtop:
-    ValueOrText<PolicyAgentEndpointWindowsBrowserCacheCleaner.MonitorWebtop>?
+val PolicyAgentEndpointWindowsBrowserCacheCleaner.monitorWebtop: Boolean?
     get() = monitorWebtop().orElse(null)
 
 /** tm-partition. */
@@ -5220,7 +5361,7 @@ val PolicyAgentEndpointWindowsProtectedWorkspace.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** clean-memory-on-exit. Default: `false`. */
-val PolicyAgentEndpointWindowsProtectedWorkspace.cleanMemoryOnExit: String?
+val PolicyAgentEndpointWindowsProtectedWorkspace.cleanMemoryOnExit: Boolean?
     get() = cleanMemoryOnExit().orElse(null)
 
 /** close-google-desktop-search. Default: `true`. */
@@ -5242,15 +5383,15 @@ val PolicyAgentEndpointWindowsProtectedWorkspace.serverGroupName: String?
     get() = serverGroupName().orElse(null)
 
 /** storage-location-selection. Default: `false`. */
-val PolicyAgentEndpointWindowsProtectedWorkspace.storageLocationSelection: String?
+val PolicyAgentEndpointWindowsProtectedWorkspace.storageLocationSelection: Boolean?
     get() = storageLocationSelection().orElse(null)
 
 /** storage-password-protection. Default: `true`. */
-val PolicyAgentEndpointWindowsProtectedWorkspace.storagePasswordProtection: String?
+val PolicyAgentEndpointWindowsProtectedWorkspace.storagePasswordProtection: Boolean?
     get() = storagePasswordProtection().orElse(null)
 
 /** storage-persistence. Default: `false`. */
-val PolicyAgentEndpointWindowsProtectedWorkspace.storagePersistence: String?
+val PolicyAgentEndpointWindowsProtectedWorkspace.storagePersistence: Boolean?
     get() = storagePersistence().orElse(null)
 
 /** usb-flash-access. Default: `none`. */
@@ -5268,7 +5409,7 @@ val PolicyAgentEventWait.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** event-name. Default: `ssl-client-hello`. */
-val PolicyAgentEventWait.eventName: String?
+val PolicyAgentEventWait.eventName: ValueOrText<PolicyAgentEventWait.EventName>?
     get() = eventName().orElse(null)
 
 /** app-service. */
@@ -5308,8 +5449,12 @@ val PolicyAgentHttpConnector.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** request-name. */
-val PolicyAgentHttpConnector.requestName: String?
+val PolicyAgentHttpConnector.requestName: AaaHttpConnectorRequest?
     get() = requestName().orElse(null)
+
+/** The link of [requestName], with the name of its target. It does not follow the link. */
+val PolicyAgentHttpConnector.requestNameLink: Link<AaaHttpConnectorRequest>?
+    get() = requestNameLink().orElse(null)
 
 /** app-service. */
 val PolicyAgentHttpHeaderModify.appService:
@@ -5341,11 +5486,12 @@ val PolicyAgentIpGeolocationLookup.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** input. Default: `client`. */
-val PolicyAgentIpGeolocationLookup.input: String?
+val PolicyAgentIpGeolocationLookup.input: ValueOrText<PolicyAgentIpGeolocationLookup.Input>?
     get() = input().orElse(null)
 
 /** reset-on-failure. Default: `enable`. */
-val PolicyAgentIpGeolocationLookup.resetOnFailure: String?
+val PolicyAgentIpGeolocationLookup.resetOnFailure:
+    ValueOrText<PolicyAgentIpGeolocationLookup.ResetOnFailure>?
     get() = resetOnFailure().orElse(null)
 
 /** app-service. */
@@ -5359,11 +5505,12 @@ val PolicyAgentIpReputationLookup.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** input. Default: `client`. */
-val PolicyAgentIpReputationLookup.input: String?
+val PolicyAgentIpReputationLookup.input: ValueOrText<PolicyAgentIpReputationLookup.Input>?
     get() = input().orElse(null)
 
 /** reset-on-failure. Default: `enable`. */
-val PolicyAgentIpReputationLookup.resetOnFailure: String?
+val PolicyAgentIpReputationLookup.resetOnFailure:
+    ValueOrText<PolicyAgentIpReputationLookup.ResetOnFailure>?
     get() = resetOnFailure().orElse(null)
 
 /** app-service. */
@@ -5388,7 +5535,7 @@ val PolicyAgentIruleEvent.tmPartitionLink: Link<io.github.bitwisecook.bigip.mode
     get() = tmPartitionLink().orElse(null)
 
 /** expect-data. Default: `http`. */
-val PolicyAgentIruleEvent.expectData: String?
+val PolicyAgentIruleEvent.expectData: ValueOrText<PolicyAgentIruleEvent.ExpectData>?
     get() = expectData().orElse(null)
 
 /** app-service. */
@@ -5413,7 +5560,7 @@ val PolicyAgentKerberos.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.
     get() = tmPartitionLink().orElse(null)
 
 /** request-based-auth. Default: `true`. */
-val PolicyAgentKerberos.requestBasedAuth: String?
+val PolicyAgentKerberos.requestBasedAuth: Boolean?
     get() = requestBasedAuth().orElse(null)
 
 /** server. */
@@ -5425,7 +5572,7 @@ val PolicyAgentKerberos.serverLink: Link<AaaKerberos>?
     get() = serverLink().orElse(null)
 
 /** extract-group-sids. Default: `false`. */
-val PolicyAgentKerberos.extractGroupSids: String?
+val PolicyAgentKerberos.extractGroupSids: Boolean?
     get() = extractGroupSids().orElse(null)
 
 /** group-sids-sess-var. */
@@ -5443,7 +5590,7 @@ val PolicyAgentL7ProtocolLookup.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** allow-create-user. Default: `false`. */
-val PolicyAgentLocaldb.allowCreateUser: String?
+val PolicyAgentLocaldb.allowCreateUser: Boolean?
     get() = allowCreateUser().orElse(null)
 
 /** app-service. */
@@ -5524,7 +5671,8 @@ val PolicyAgentLogonPage.basicAuthRealm: String?
     get() = basicAuthRealm().orElse(null)
 
 /** citrix-client-auth-type. Default: `domain-only`. */
-val PolicyAgentLogonPage.citrixClientAuthType: String?
+val PolicyAgentLogonPage.citrixClientAuthType:
+    ValueOrText<PolicyAgentLogonPage.CitrixClientAuthType>?
     get() = citrixClientAuthType().orElse(null)
 
 /** clean-sess-var1. Default: `false`. */
@@ -5576,7 +5724,7 @@ val PolicyAgentLogonPage.fieldModifiable5: Boolean?
     get() = fieldModifiable5().orElse(null)
 
 /** field-type2. Default: `password`. */
-val PolicyAgentLogonPage.fieldType2: String?
+val PolicyAgentLogonPage.fieldType2: ValueOrText<PolicyAgentLogonPage.FieldType2>?
     get() = fieldType2().orElse(null)
 
 /** field-type3. Default: `none`. */
@@ -5592,7 +5740,7 @@ val PolicyAgentLogonPage.fieldType5: ValueOrText<PolicyAgentLogonPage.FieldType5
     get() = fieldType5().orElse(null)
 
 /** fieldtype1. Default: `text`. */
-val PolicyAgentLogonPage.fieldtype1: String?
+val PolicyAgentLogonPage.fieldtype1: ValueOrText<PolicyAgentLogonPage.Fieldtype1>?
     get() = fieldtype1().orElse(null)
 
 /** http-401-auth-level. Default: `none`. */
@@ -5684,12 +5832,17 @@ val PolicyAgentLogonPage.vmwareViewDomains: String?
     get() = vmwareViewDomains().orElse(null)
 
 /** vmware-view-logon-screen. Default: `windows-password`. */
-val PolicyAgentLogonPage.vmwareViewLogonScreen: String?
+val PolicyAgentLogonPage.vmwareViewLogonScreen:
+    ValueOrText<PolicyAgentLogonPage.VmwareViewLogonScreen>?
     get() = vmwareViewLogonScreen().orElse(null)
 
 /** aaa-kerberos-server. */
-val PolicyAgentLogonPage.aaaKerberosServer: String?
+val PolicyAgentLogonPage.aaaKerberosServer: AaaKerberos?
     get() = aaaKerberosServer().orElse(null)
+
+/** The link of [aaaKerberosServer], with the name of its target. It does not follow the link. */
+val PolicyAgentLogonPage.aaaKerberosServerLink: Link<AaaKerberos>?
+    get() = aaaKerberosServerLink().orElse(null)
 
 /** session-var-name1. */
 val PolicyAgentLogonPage.sessionVarName1: NumberOrWord?
@@ -5823,8 +5976,12 @@ val PolicyAgentOktaMfa.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** connector. */
-val PolicyAgentOktaMfa.connector: String?
+val PolicyAgentOktaMfa.connector: AaaOktaConnector?
     get() = connector().orElse(null)
+
+/** The link of [connector], with the name of its target. It does not follow the link. */
+val PolicyAgentOktaMfa.connectorLink: Link<AaaOktaConnector>?
+    get() = connectorLink().orElse(null)
 
 /** customization-group. */
 val PolicyAgentOktaMfa.customizationGroup: PolicyCustomizationGroup?
@@ -5932,7 +6089,7 @@ val PolicyAgentProxySelect.poolLink: Link<io.github.bitwisecook.bigip.model.ltm.
     get() = poolLink().orElse(null)
 
 /** upstream-proxy-mode. Default: `explicit`. */
-val PolicyAgentProxySelect.upstreamProxyMode: String?
+val PolicyAgentProxySelect.upstreamProxyMode: ValueOrText<PolicyAgentProxySelect.UpstreamProxyMode>?
     get() = upstreamProxyMode().orElse(null)
 
 /** username. */
@@ -5998,8 +6155,8 @@ val PolicyAgentResponseAnalytics.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** excluded-content-types. */
-val PolicyAgentResponseAnalytics.excludedContentTypes: List<String>?
-    get() = excludedContentTypes().orElse(null)
+val PolicyAgentResponseAnalytics.excludedContentTypes: Links<SwgContentType>
+    get() = excludedContentTypes()
 
 /** tm-partition. */
 val PolicyAgentResponseAnalytics.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -6011,11 +6168,12 @@ val PolicyAgentResponseAnalytics.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** reset-on-failure. Default: `enable`. */
-val PolicyAgentResponseAnalytics.resetOnFailure: String?
+val PolicyAgentResponseAnalytics.resetOnFailure:
+    ValueOrText<PolicyAgentResponseAnalytics.ResetOnFailure>?
     get() = resetOnFailure().orElse(null)
 
 /** type. Default: `response-analytics`. */
-val PolicyAgentResponseAnalytics.type: String?
+val PolicyAgentResponseAnalytics.type: ValueOrText<PolicyAgentResponseAnalytics.Type>?
     get() = type().orElse(null)
 
 /** app-service. */
@@ -6078,7 +6236,7 @@ val PolicyAgentRouteDomainSelection.snatpoolLink:
     get() = snatpoolLink().orElse(null)
 
 /** action. Default: `ignore`. */
-val PolicyAgentServerCertResponseControl.action: String?
+val PolicyAgentServerCertResponseControl.action: NumberOrWord?
     get() = action().orElse(null)
 
 /** app-service. */
@@ -6111,8 +6269,14 @@ val PolicyAgentServiceConnect.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** connector-profile. */
-val PolicyAgentServiceConnect.connectorProfile: String?
+val PolicyAgentServiceConnect.connectorProfile:
+    io.github.bitwisecook.bigip.model.ltm.ProfileConnector?
     get() = connectorProfile().orElse(null)
+
+/** The link of [connectorProfile], with the name of its target. It does not follow the link. */
+val PolicyAgentServiceConnect.connectorProfileLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.ProfileConnector>?
+    get() = connectorProfileLink().orElse(null)
 
 /** app-service. */
 val PolicyAgentSessionCheck.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -6142,7 +6306,7 @@ val PolicyAgentSslBypassLookup.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** action. Default: `bypass`. */
-val PolicyAgentSslBypassSet.action: String?
+val PolicyAgentSslBypassSet.action: ValueOrText<PolicyAgentSslBypassSet.Action>?
     get() = action().orElse(null)
 
 /** app-service. */
@@ -6163,11 +6327,11 @@ val PolicyAgentSslBypassSet.tmPartitionLink: Link<io.github.bitwisecook.bigip.mo
     get() = tmPartitionLink().orElse(null)
 
 /** bypass-on-ssl-client-hello. Default: `false`. */
-val PolicyAgentSslBypassSet.bypassOnSslClientHello: String?
+val PolicyAgentSslBypassSet.bypassOnSslClientHello: Boolean?
     get() = bypassOnSslClientHello().orElse(null)
 
 /** incomplete-action. Default: `default`. */
-val PolicyAgentSslBypassSet.incompleteAction: String?
+val PolicyAgentSslBypassSet.incompleteAction: ValueOrText<PolicyAgentSslBypassSet.IncompleteAction>?
     get() = incompleteAction().orElse(null)
 
 /** app-service. */
@@ -6241,8 +6405,12 @@ val PolicyAgentUrlFilterLookup.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** filter-name. */
-val PolicyAgentUrlFilterLookup.filterName: String?
+val PolicyAgentUrlFilterLookup.filterName: UrlFilter?
     get() = filterName().orElse(null)
+
+/** The link of [filterName], with the name of its target. It does not follow the link. */
+val PolicyAgentUrlFilterLookup.filterNameLink: Link<UrlFilter>?
+    get() = filterNameLink().orElse(null)
 
 /** tm-partition. */
 val PolicyAgentUrlFilterLookup.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -6276,7 +6444,7 @@ val PolicyAgentVariableAssign.type: ValueOrText<PolicyAgentVariableAssign.Type>?
     get() = type().orElse(null)
 
 /** variables. */
-val PolicyAgentVariableAssign.variables: List<String>?
+val PolicyAgentVariableAssign.variables: String?
     get() = variables().orElse(null)
 
 /** app-service. */
@@ -6296,17 +6464,21 @@ val PolicyCustomizationGroup.cachePath: String?
 val PolicyCustomizationGroup.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val PolicyCustomizationGroup.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyCustomizationGroup.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val PolicyCustomizationGroup.createdBy: String?
+/** created-by. The device sets it. */
+val PolicyCustomizationGroup.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val PolicyCustomizationGroup.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val PolicyCustomizationGroup.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyCustomizationGroup.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val PolicyCustomizationGroup.localPath: String?
@@ -6334,16 +6506,20 @@ val PolicyCustomizationGroup.size: Long?
     get() = size().orNull()
 
 /** type. Default: `logon`. */
-val PolicyCustomizationGroup.type: String?
+val PolicyCustomizationGroup.type: ValueOrText<PolicyCustomizationGroup.Type>?
     get() = type().orElse(null)
 
-/** updated-by. */
-val PolicyCustomizationGroup.updatedBy: String?
+/** updated-by. The device sets it. */
+val PolicyCustomizationGroup.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
 
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val PolicyCustomizationGroup.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
+
 /** templates. */
-val PolicyCustomizationGroup.templates: String?
-    get() = templates().orElse(null)
+val PolicyCustomizationGroup.templates: Map<String, PolicyCustomizationGroupTemplate>
+    get() = templates()
 
 /** source. */
 val PolicyCustomizationGroup.source: PolicyCustomizationSource?
@@ -6437,21 +6613,25 @@ val PolicyImageFile.cachePath: String?
 val PolicyImageFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val PolicyImageFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyImageFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val PolicyImageFile.createdBy: String?
+/** created-by. The device sets it. */
+val PolicyImageFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val PolicyImageFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** extension. */
 val PolicyImageFile.extension: String?
     get() = extension().orElse(null)
 
-/** last-update-time. */
-val PolicyImageFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyImageFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val PolicyImageFile.localPath: String?
@@ -6485,9 +6665,13 @@ val PolicyImageFile.sourcePath: String?
 val PolicyImageFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val PolicyImageFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val PolicyImageFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val PolicyImageFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** Caption. */
 val PolicyPolicyItem.caption: String?
@@ -6498,7 +6682,7 @@ val PolicyPolicyItem.color: Long?
     get() = color().orNull()
 
 /** Item type. Default: `action`. */
-val PolicyPolicyItem.itemType: String?
+val PolicyPolicyItem.itemType: ValueOrText<PolicyPolicyItem.ItemType>?
     get() = itemType().orElse(null)
 
 /** Agents. */
@@ -6514,7 +6698,7 @@ val PolicyPolicyItem.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.
     get() = appServiceLink().orElse(null)
 
 /** loop. Default: `false`. */
-val PolicyPolicyItem.loop: String?
+val PolicyPolicyItem.loop: Boolean?
     get() = loop().orElse(null)
 
 /** macro. */
@@ -6557,7 +6741,7 @@ var PolicyPolicyItemEdit.color: Long
     }
 
 /** Item type. Default: `action`. */
-var PolicyPolicyItemEdit.itemType: String
+var PolicyPolicyItemEdit.itemType: ValueOrText<PolicyPolicyItem.ItemType>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("item-type")
     set(value) {
         setItemType(value)
@@ -6578,7 +6762,7 @@ var PolicyPolicyItemEdit.appService: Named<io.github.bitwisecook.bigip.model.sys
     }
 
 /** loop. Default: `false`. */
-var PolicyPolicyItemEdit.loop: String
+var PolicyPolicyItemEdit.loop: Boolean
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("loop")
     set(value) {
         setLoop(value)
@@ -6610,7 +6794,7 @@ val PolicyPsyncData.accessProfile: String?
     get() = accessProfile().orElse(null)
 
 /** created-by-psync-mgr. */
-val PolicyPsyncData.createdByPsyncMgr: String?
+val PolicyPsyncData.createdByPsyncMgr: Boolean?
     get() = createdByPsyncMgr().orElse(null)
 
 /** device-group. */
@@ -6618,7 +6802,7 @@ val PolicyPsyncData.deviceGroup: String?
     get() = deviceGroup().orElse(null)
 
 /** has-location-specific. */
-val PolicyPsyncData.hasLocationSpecific: String?
+val PolicyPsyncData.hasLocationSpecific: Boolean?
     get() = hasLocationSpecific().orElse(null)
 
 /** tm-partition. */
@@ -6670,17 +6854,21 @@ val PolicyPsyncDataFile.cachePath: String?
 val PolicyPsyncDataFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val PolicyPsyncDataFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncDataFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val PolicyPsyncDataFile.createdBy: String?
+/** created-by. The device sets it. */
+val PolicyPsyncDataFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val PolicyPsyncDataFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val PolicyPsyncDataFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncDataFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val PolicyPsyncDataFile.localPath: String?
@@ -6706,9 +6894,13 @@ val PolicyPsyncDataFile.revision: Long?
 val PolicyPsyncDataFile.size: Long?
     get() = size().orNull()
 
-/** updated-by. */
-val PolicyPsyncDataFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val PolicyPsyncDataFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val PolicyPsyncDataFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** access-profile. */
 val PolicyPsyncDynamicResource.accessProfile: ProfileAccess?
@@ -6788,7 +6980,7 @@ val PolicyPsyncHistory.syncNumber: Long?
     get() = syncNumber().orNull()
 
 /** sync-status. Default: `not-initiated`. */
-val PolicyPsyncHistory.syncStatus: String?
+val PolicyPsyncHistory.syncStatus: ValueOrText<PolicyPsyncHistory.SyncStatus>?
     get() = syncStatus().orElse(null)
 
 /** update-time. */
@@ -6799,9 +6991,9 @@ val PolicyPsyncHistory.updateTime: String?
 val PolicyPsyncStatus.accessProfile: String?
     get() = accessProfile().orElse(null)
 
-/** create-time. */
-val PolicyPsyncStatus.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncStatus.createTime: Instant?
+    get() = createTime().orNull()
 
 /** tm-partition. */
 val PolicyPsyncStatus.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -6827,9 +7019,9 @@ val PolicyPsyncStatus.syncStatus: String?
 val PolicyPsyncStatus.targetDevice: String?
     get() = targetDevice().orElse(null)
 
-/** update-time. */
-val PolicyPsyncStatus.updateTime: String?
-    get() = updateTime().orElse(null)
+/** update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncStatus.updateTime: Instant?
+    get() = updateTime().orNull()
 
 /** Access policy. */
 val ProfileAccess.accessPolicy: PolicyAccessPolicy?
@@ -7043,8 +7235,8 @@ val ProfileAccess.userIdentityMethod: ValueOrText<ProfileAccess.UserIdentityMeth
     get() = userIdentityMethod().orElse(null)
 
 /** domain-groups. */
-val ProfileAccess.domainGroups: String?
-    get() = domainGroups().orElse(null)
+val ProfileAccess.domainGroups: Map<String, ProfileAccessDomainGroup>
+    get() = domainGroups()
 
 /** log-settings. */
 val ProfileAccess.logSettings: Links<LogSetting>
@@ -7335,19 +7527,33 @@ var ProfileAccessEdit.userIdentityMethod: ValueOrText<ProfileAccess.UserIdentity
         setUserIdentityMethod(value)
     }
 
-/** domain-groups. */
-var ProfileAccessEdit.domainGroups: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("domain-groups")
-    set(value) {
-        setDomainGroups(value)
-    }
-
 /** log-settings. */
 var ProfileAccessEdit.logSettings: List<Named<LogSetting>>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log-settings")
     set(value) {
         setLogSettings(value)
     }
+
+/** httponly-cookie. */
+val ProfileAccessDomainGroup.httponlyCookie: Boolean?
+    get() = httponlyCookie().orElse(null)
+
+/** persistent-cookie. */
+val ProfileAccessDomainGroup.persistentCookie: Boolean?
+    get() = persistentCookie().orElse(null)
+
+/** samesite-cookie. */
+val ProfileAccessDomainGroup.samesiteCookie: Boolean?
+    get() = samesiteCookie().orElse(null)
+
+/** samesite-cookie-attr-value. */
+val ProfileAccessDomainGroup.samesiteCookieAttrValue:
+    ValueOrText<ProfileAccessDomainGroup.SamesiteCookieAttrValue>?
+    get() = samesiteCookieAttrValue().orElse(null)
+
+/** secure-cookie. */
+val ProfileAccessDomainGroup.secureCookie: Boolean?
+    get() = secureCookie().orElse(null)
 
 /** adaptive-compression. Default: `enabled`. */
 val ProfileConnectivity.adaptiveCompression: Boolean?
@@ -7403,7 +7609,8 @@ val ProfileConnectivity.compressIngress: Boolean?
     get() = compressIngress().orElse(null)
 
 /** compress-preferred-method. Default: `zlib`. */
-val ProfileConnectivity.compressPreferredMethod: String?
+val ProfileConnectivity.compressPreferredMethod:
+    ValueOrText<ProfileConnectivity.CompressPreferredMethod>?
     get() = compressPreferredMethod().orElse(null)
 
 /** compression. Default: `enabled`. */
@@ -7439,8 +7646,12 @@ val ProfileConnectivity.description: String?
     get() = description().orElse(null)
 
 /** fec-name. */
-val ProfileConnectivity.fecName: String?
+val ProfileConnectivity.fecName: io.github.bitwisecook.bigip.model.net.TunnelsFec?
     get() = fecName().orElse(null)
+
+/** The link of [fecName], with the name of its target. It does not follow the link. */
+val ProfileConnectivity.fecNameLink: Link<io.github.bitwisecook.bigip.model.net.TunnelsFec>?
+    get() = fecNameLink().orElse(null)
 
 /** location-specific. Default: `false`. */
 val ProfileConnectivity.locationSpecific: Boolean?
@@ -7463,15 +7674,15 @@ val ProfileConnectivity.tunnelNameLink: Link<io.github.bitwisecook.bigip.model.n
     get() = tunnelNameLink().orElse(null)
 
 /** client-policy. */
-val ProfileConnectivity.clientPolicy: String?
-    get() = clientPolicy().orElse(null)
+val ProfileConnectivity.clientPolicy: Map<String, ProfileConnectivityClientPolicy>
+    get() = clientPolicy()
 
 /** allow-tls-fallback. */
-val ProfileConnectivity.allowTlsFallback: String?
+val ProfileConnectivity.allowTlsFallback: Boolean?
     get() = allowTlsFallback().orElse(null)
 
 /** apm-clients-log-level. */
-val ProfileConnectivity.apmClientsLogLevel: String?
+val ProfileConnectivity.apmClientsLogLevel: ValueOrText<ProfileConnectivity.ApmClientsLogLevel>?
     get() = apmClientsLogLevel().orElse(null)
 
 /** from. */
@@ -7483,7 +7694,7 @@ val ProfileConnectivity.vpnProfileType: String?
     get() = vpnProfileType().orElse(null)
 
 /** location-specific. */
-val ProfileConnectivityClientPolicy.locationSpecific: String?
+val ProfileConnectivityClientPolicy.locationSpecific: Boolean?
     get() = locationSpecific().orElse(null)
 
 /** app-service. */
@@ -7728,28 +7939,49 @@ val ProfileOauth.clientRegistrationUrl: String?
     get() = clientRegistrationUrl().orElse(null)
 
 /** dynamic-client-auth-type-cert. */
-val ProfileOauth.dynamicClientAuthTypeCert: String?
+val ProfileOauth.dynamicClientAuthTypeCert: Boolean?
     get() = dynamicClientAuthTypeCert().orElse(null)
 
 /** dynamic-client-auth-type-none. */
-val ProfileOauth.dynamicClientAuthTypeNone: String?
+val ProfileOauth.dynamicClientAuthTypeNone: Boolean?
     get() = dynamicClientAuthTypeNone().orElse(null)
 
+/** dynamic-client-auth-type-secret. */
+val ProfileOauth.dynamicClientAuthTypeSecret: Boolean?
+    get() = dynamicClientAuthTypeSecret().orElse(null)
+
+/** dynamic-client-grant-client-credential. */
+val ProfileOauth.dynamicClientGrantClientCredential: Boolean?
+    get() = dynamicClientGrantClientCredential().orElse(null)
+
 /** dynamic-client-grant-code. */
-val ProfileOauth.dynamicClientGrantCode: String?
+val ProfileOauth.dynamicClientGrantCode: Boolean?
     get() = dynamicClientGrantCode().orElse(null)
 
+/** dynamic-client-grant-password. */
+val ProfileOauth.dynamicClientGrantPassword: Boolean?
+    get() = dynamicClientGrantPassword().orElse(null)
+
+/** dynamic-client-grant-token. */
+val ProfileOauth.dynamicClientGrantToken: Boolean?
+    get() = dynamicClientGrantToken().orElse(null)
+
 /** dynamic-client-openid-connect. */
-val ProfileOauth.dynamicClientOpenidConnect: String?
+val ProfileOauth.dynamicClientOpenidConnect: Boolean?
     get() = dynamicClientOpenidConnect().orElse(null)
 
 /** dynamic-client-registration. */
-val ProfileOauth.dynamicClientRegistration: String?
+val ProfileOauth.dynamicClientRegistration: Boolean?
     get() = dynamicClientRegistration().orElse(null)
 
 /** dynamic-client-scopes. */
 val ProfileOauth.dynamicClientScopes: Map<String, ProfileOauthDynamicClientScope>
     get() = dynamicClientScopes()
+
+/** dynamic-client-secret-auth-location. */
+val ProfileOauth.dynamicClientSecretAuthLocation:
+    ValueOrText<ProfileOauth.DynamicClientSecretAuthLocation>?
+    get() = dynamicClientSecretAuthLocation().orElse(null)
 
 /** dynamic-client-secret-expires-in. */
 val ProfileOauth.dynamicClientSecretExpiresIn: Long?
@@ -7926,7 +8158,7 @@ val ProfilePingAccess.serversslProfile: String?
     get() = serversslProfile().orElse(null)
 
 /** use-https. Default: `true`. */
-val ProfilePingAccess.useHttps: String?
+val ProfilePingAccess.useHttps: Boolean?
     get() = useHttps().orElse(null)
 
 /** app-service. */
@@ -8196,9 +8428,9 @@ val ResourceAddressSpace.ipv4: List<ValueOrText<Network>>?
 val ResourceAddressSpace.ipv6: List<ValueOrText<Network>>?
     get() = ipv6().orElse(null)
 
-/** last-discovery-time. */
-val ResourceAddressSpace.lastDiscoveryTime: String?
-    get() = lastDiscoveryTime().orElse(null)
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+val ResourceAddressSpace.lastDiscoveryTime: Instant?
+    get() = lastDiscoveryTime().orNull()
 
 /** max-response-size. Default: `131072`. */
 val ResourceAddressSpace.maxResponseSize: Long?
@@ -8214,7 +8446,7 @@ val ResourceAddressSpace.trustedCaBundleLink:
     get() = trustedCaBundleLink().orElse(null)
 
 /** type. Default: `custom`. */
-val ResourceAddressSpace.type: String?
+val ResourceAddressSpace.type: ValueOrText<ResourceAddressSpace.Type>?
     get() = type().orElse(null)
 
 /** acl-order. Default: `0`. */
@@ -8235,8 +8467,12 @@ val ResourceAppTunnel.applicationLaunchWarning: Boolean?
     get() = applicationLaunchWarning().orElse(null)
 
 /** customization-group. */
-val ResourceAppTunnel.customizationGroup: String?
+val ResourceAppTunnel.customizationGroup: PolicyCustomizationGroup?
     get() = customizationGroup().orElse(null)
+
+/** The link of [customizationGroup], with the name of its target. It does not follow the link. */
+val ResourceAppTunnel.customizationGroupLink: Link<PolicyCustomizationGroup>?
+    get() = customizationGroupLink().orElse(null)
 
 /** description. */
 val ResourceAppTunnel.description: String?
@@ -8263,8 +8499,76 @@ val ResourceAppTunnel.type: ValueOrText<ResourceAppTunnel.Type>?
     get() = type().orElse(null)
 
 /** apps. */
-val ResourceAppTunnel.apps: String?
-    get() = apps().orElse(null)
+val ResourceAppTunnel.apps: Map<String, ResourceAppTunnelApp>
+    get() = apps()
+
+/** compression-adaptive. */
+val ResourceAppTunnelApp.compressionAdaptive: String?
+    get() = compressionAdaptive().orElse(null)
+
+/** compression-bzip2. */
+val ResourceAppTunnelApp.compressionBzip2: String?
+    get() = compressionBzip2().orElse(null)
+
+/** compression-deflate. */
+val ResourceAppTunnelApp.compressionDeflate: String?
+    get() = compressionDeflate().orElse(null)
+
+/** compression-lzo. */
+val ResourceAppTunnelApp.compressionLzo: String?
+    get() = compressionLzo().orElse(null)
+
+/** compression-null. */
+val ResourceAppTunnelApp.compressionNull: String?
+    get() = compressionNull().orElse(null)
+
+/** deflate-level. */
+val ResourceAppTunnelApp.deflateLevel: Long?
+    get() = deflateLevel().orNull()
+
+/** description. */
+val ResourceAppTunnelApp.description: String?
+    get() = description().orElse(null)
+
+/** host. */
+val ResourceAppTunnelApp.host: String?
+    get() = host().orElse(null)
+
+/** ip. */
+val ResourceAppTunnelApp.ip: Address?
+    get() = ip().orElse(null)
+
+/** local-ip. */
+val ResourceAppTunnelApp.localIp: Address?
+    get() = localIp().orElse(null)
+
+/** log. */
+val ResourceAppTunnelApp.log: ValueOrText<ResourceAppTunnelApp.Log>?
+    get() = log().orElse(null)
+
+/** order. */
+val ResourceAppTunnelApp.order: Long?
+    get() = order().orNull()
+
+/** os-type. */
+val ResourceAppTunnelApp.osType: ValueOrText<ResourceAppTunnelApp.OsType>?
+    get() = osType().orElse(null)
+
+/** param. */
+val ResourceAppTunnelApp.param: String?
+    get() = param().orElse(null)
+
+/** path. */
+val ResourceAppTunnelApp.path: String?
+    get() = path().orElse(null)
+
+/** port-range. */
+val ResourceAppTunnelApp.portRange: String?
+    get() = portRange().orElse(null)
+
+/** protocol. */
+val ResourceAppTunnelApp.protocol: ValueOrText<ResourceAppTunnelApp.Protocol>?
+    get() = protocol().orElse(null)
 
 /** app-service. */
 val ResourceClientRateClass.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -8339,8 +8643,8 @@ val ResourceClientTrafficClassifier.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** entries. */
-val ResourceClientTrafficClassifier.entries: String?
-    get() = entries().orElse(null)
+val ResourceClientTrafficClassifier.entries: Map<String, ResourceClientTrafficClassifierEntry>
+    get() = entries()
 
 /** app-service. */
 val ResourceClientTrafficClassifierEntry.appService:
@@ -8371,6 +8675,11 @@ val ResourceClientTrafficClassifierEntry.dstMask: NumberOrWord?
 /** dst-port. */
 val ResourceClientTrafficClassifierEntry.dstPort: NumberOrWord?
     get() = dstPort().orElse(null)
+
+/** interface. */
+val ResourceClientTrafficClassifierEntry.interface_:
+    ValueOrText<ResourceClientTrafficClassifierEntry.Interface>?
+    get() = interface_().orElse(null)
 
 /** protocol. */
 val ResourceClientTrafficClassifierEntry.protocol: NumberOrWord?
@@ -8554,7 +8863,7 @@ val ResourceNetworkAccess.clientTrafficClassifierLink: Link<ResourceClientTraffi
     get() = clientTrafficClassifierLink().orElse(null)
 
 /** client-tray-icon. Default: `true`. */
-val ResourceNetworkAccess.clientTrayIcon: String?
+val ResourceNetworkAccess.clientTrayIcon: Boolean?
     get() = clientTrayIcon().orElse(null)
 
 /** compression. Default: `none`. */
@@ -8574,7 +8883,7 @@ val ResourceNetworkAccess.description: String?
     get() = description().orElse(null)
 
 /** dns-enforce-search-order. Default: `true`. */
-val ResourceNetworkAccess.dnsEnforceSearchOrder: String?
+val ResourceNetworkAccess.dnsEnforceSearchOrder: Boolean?
     get() = dnsEnforceSearchOrder().orElse(null)
 
 /** dns-primary. */
@@ -8582,7 +8891,7 @@ val ResourceNetworkAccess.dnsPrimary: Address?
     get() = dnsPrimary().orElse(null)
 
 /** dns-register-connection. */
-val ResourceNetworkAccess.dnsRegisterConnection: String?
+val ResourceNetworkAccess.dnsRegisterConnection: Boolean?
     get() = dnsRegisterConnection().orElse(null)
 
 /** dns-secondary. */
@@ -8594,7 +8903,7 @@ val ResourceNetworkAccess.dnsSuffix: String?
     get() = dnsSuffix().orElse(null)
 
 /** dns-use-dns-suffix-for-registration. */
-val ResourceNetworkAccess.dnsUseDnsSuffixForRegistration: String?
+val ResourceNetworkAccess.dnsUseDnsSuffixForRegistration: Boolean?
     get() = dnsUseDnsSuffixForRegistration().orElse(null)
 
 /** drive-mapping. */
@@ -8678,7 +8987,8 @@ val ResourceNetworkAccess.tmPartitionLink: Link<io.github.bitwisecook.bigip.mode
     get() = tmPartitionLink().orElse(null)
 
 /** preserve-source-port-strict. Default: `none`. */
-val ResourceNetworkAccess.preserveSourcePortStrict: String?
+val ResourceNetworkAccess.preserveSourcePortStrict:
+    ValueOrText<ResourceNetworkAccess.PreserveSourcePortStrict>?
     get() = preserveSourcePortStrict().orElse(null)
 
 /** provide-client-cert. Default: `true`. */
@@ -8690,7 +9000,7 @@ val ResourceNetworkAccess.proxyArp: Boolean?
     get() = proxyArp().orElse(null)
 
 /** snat. Default: `automap`. */
-val ResourceNetworkAccess.snat: String?
+val ResourceNetworkAccess.snat: ValueOrText<ResourceNetworkAccess.Snat>?
     get() = snat().orElse(null)
 
 /** snatpool. */
@@ -8730,8 +9040,8 @@ val ResourceNetworkAccess.winsSecondary: Address?
     get() = winsSecondary().orElse(null)
 
 /** optimized-app. */
-val ResourceNetworkAccess.optimizedApp: String?
-    get() = optimizedApp().orElse(null)
+val ResourceNetworkAccess.optimizedApp: Map<String, ResourceNetworkAccessOptimizedApp>
+    get() = optimizedApp()
 
 /** address-space-exclude. */
 val ResourceNetworkAccess.addressSpaceExclude: Map<String, ResourceNetworkAccessAddressSpaceExclude>
@@ -8740,6 +9050,42 @@ val ResourceNetworkAccess.addressSpaceExclude: Map<String, ResourceNetworkAccess
 /** address-space-include. */
 val ResourceNetworkAccess.addressSpaceInclude: Map<String, ResourceNetworkAccessAddressSpaceInclude>
     get() = addressSpaceInclude()
+
+/** compression-adaptive. */
+val ResourceNetworkAccessOptimizedApp.compressionAdaptive: String?
+    get() = compressionAdaptive().orElse(null)
+
+/** compression-bzip2. */
+val ResourceNetworkAccessOptimizedApp.compressionBzip2: String?
+    get() = compressionBzip2().orElse(null)
+
+/** compression-deflate. */
+val ResourceNetworkAccessOptimizedApp.compressionDeflate: String?
+    get() = compressionDeflate().orElse(null)
+
+/** compression-lzo. */
+val ResourceNetworkAccessOptimizedApp.compressionLzo: String?
+    get() = compressionLzo().orElse(null)
+
+/** compression-null. */
+val ResourceNetworkAccessOptimizedApp.compressionNull: String?
+    get() = compressionNull().orElse(null)
+
+/** deflate-level. */
+val ResourceNetworkAccessOptimizedApp.deflateLevel: Long?
+    get() = deflateLevel().orNull()
+
+/** host. */
+val ResourceNetworkAccessOptimizedApp.host: String?
+    get() = host().orElse(null)
+
+/** port-range. */
+val ResourceNetworkAccessOptimizedApp.portRange: String?
+    get() = portRange().orElse(null)
+
+/** subnet. */
+val ResourceNetworkAccessOptimizedApp.subnet: String?
+    get() = subnet().orElse(null)
 
 /** acl-order. Default: `0`. */
 val ResourcePortalAccess.aclOrder: Long?
@@ -8791,7 +9137,7 @@ val ResourcePortalAccess.htmlPatching: Boolean?
     get() = htmlPatching().orElse(null)
 
 /** java-patching. Default: `false`. */
-val ResourcePortalAccess.javaPatching: String?
+val ResourcePortalAccess.javaPatching: Boolean?
     get() = javaPatching().orElse(null)
 
 /** javascript-patching. Default: `true`. */
@@ -8799,7 +9145,7 @@ val ResourcePortalAccess.javascriptPatching: Boolean?
     get() = javascriptPatching().orElse(null)
 
 /** link-type. Default: `uri`. */
-val ResourcePortalAccess.linkType: String?
+val ResourcePortalAccess.linkType: ValueOrText<ResourcePortalAccess.LinkType>?
     get() = linkType().orElse(null)
 
 /** location-specific. Default: `true`. */
@@ -8843,12 +9189,73 @@ val ResourcePortalAccess.schemePatching: Boolean?
     get() = schemePatching().orElse(null)
 
 /** items. */
-val ResourcePortalAccess.items: String?
-    get() = items().orElse(null)
+val ResourcePortalAccess.items: Map<String, ResourcePortalAccessItem>
+    get() = items()
 
 /** ephemeral-auth. Default: `false`. */
-val ResourcePortalAccess.ephemeralAuth: String?
+val ResourcePortalAccess.ephemeralAuth: Boolean?
     get() = ephemeralAuth().orElse(null)
+
+/** client-caching-type. */
+val ResourcePortalAccessItem.clientCachingType:
+    ValueOrText<ResourcePortalAccessItem.ClientCachingType>?
+    get() = clientCachingType().orElse(null)
+
+/** compression-type. */
+val ResourcePortalAccessItem.compressionType: ValueOrText<ResourcePortalAccessItem.CompressionType>?
+    get() = compressionType().orElse(null)
+
+/** home-tab. */
+val ResourcePortalAccessItem.homeTab: Boolean?
+    get() = homeTab().orElse(null)
+
+/** host. */
+val ResourcePortalAccessItem.host: String?
+    get() = host().orElse(null)
+
+/** link-type. */
+val ResourcePortalAccessItem.linkType: ValueOrText<ResourcePortalAccessItem.LinkType>?
+    get() = linkType().orElse(null)
+
+/** log. */
+val ResourcePortalAccessItem.log: ValueOrText<ResourcePortalAccessItem.Log>?
+    get() = log().orElse(null)
+
+/** order. */
+val ResourcePortalAccessItem.order: Long?
+    get() = order().orNull()
+
+/** paths. */
+val ResourcePortalAccessItem.paths: String?
+    get() = paths().orElse(null)
+
+/** port. */
+val ResourcePortalAccessItem.port: Long?
+    get() = port().orNull()
+
+/** scheme. */
+val ResourcePortalAccessItem.scheme: ValueOrText<ResourcePortalAccessItem.Scheme>?
+    get() = scheme().orElse(null)
+
+/** session-timeout. */
+val ResourcePortalAccessItem.sessionTimeout: Boolean?
+    get() = sessionTimeout().orElse(null)
+
+/** session-update. */
+val ResourcePortalAccessItem.sessionUpdate: Boolean?
+    get() = sessionUpdate().orElse(null)
+
+/** sso. */
+val ResourcePortalAccessItem.sso: BigipObject?
+    get() = sso().orElse(null)
+
+/** The link of [sso], with the name of its target. It does not follow the link. */
+val ResourcePortalAccessItem.ssoLink: Link<BigipObject>?
+    get() = ssoLink().orElse(null)
+
+/** subnet. */
+val ResourcePortalAccessItem.subnet: String?
+    get() = subnet().orElse(null)
 
 /** acl-order. Default: `0`. */
 val ResourceRemoteDesktopCitrix.aclOrder: Long?
@@ -8865,7 +9272,7 @@ val ResourceRemoteDesktopCitrix.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** auto-launch. Default: `disabled`. */
-val ResourceRemoteDesktopCitrix.autoLaunch: String?
+val ResourceRemoteDesktopCitrix.autoLaunch: Boolean?
     get() = autoLaunch().orElse(null)
 
 /** auto-logon. Default: `disabled`. */
@@ -8873,7 +9280,7 @@ val ResourceRemoteDesktopCitrix.autoLogon: Boolean?
     get() = autoLogon().orElse(null)
 
 /** broker-auth. Default: `password`. */
-val ResourceRemoteDesktopCitrix.brokerAuth: String?
+val ResourceRemoteDesktopCitrix.brokerAuth: ValueOrText<ResourceRemoteDesktopCitrix.BrokerAuth>?
     get() = brokerAuth().orElse(null)
 
 /** custom-parameters. */
@@ -9218,19 +9625,23 @@ val ResourceRemoteDesktopRdp.redirectSound: String?
     get() = redirectSound().orElse(null)
 
 /** server-type. Default: `rdsh`. */
-val ResourceRemoteDesktopRdp.serverType: String?
+val ResourceRemoteDesktopRdp.serverType: ValueOrText<ResourceRemoteDesktopRdp.ServerType>?
     get() = serverType().orElse(null)
 
 /** sso-config-name. */
-val ResourceRemoteDesktopRdp.ssoConfigName: String?
+val ResourceRemoteDesktopRdp.ssoConfigName: BigipObject?
     get() = ssoConfigName().orElse(null)
+
+/** The link of [ssoConfigName], with the name of its target. It does not follow the link. */
+val ResourceRemoteDesktopRdp.ssoConfigNameLink: Link<BigipObject>?
+    get() = ssoConfigNameLink().orElse(null)
 
 /** terminal-type. Default: `none`. */
 val ResourceRemoteDesktopRdp.terminalType: String?
     get() = terminalType().orElse(null)
 
 /** user-defined-dst. Default: `disabled`. */
-val ResourceRemoteDesktopRdp.userDefinedDst: String?
+val ResourceRemoteDesktopRdp.userDefinedDst: Boolean?
     get() = userDefinedDst().orElse(null)
 
 /** username-source. Default: `session.logon.last.username`. */
@@ -9276,7 +9687,8 @@ val ResourceRemoteDesktopVmwareView.autoLogon: Boolean?
     get() = autoLogon().orElse(null)
 
 /** broker-auth. Default: `password`. */
-val ResourceRemoteDesktopVmwareView.brokerAuth: String?
+val ResourceRemoteDesktopVmwareView.brokerAuth:
+    ValueOrText<ResourceRemoteDesktopVmwareView.BrokerAuth>?
     get() = brokerAuth().orElse(null)
 
 /** customization-group. */
@@ -9372,7 +9784,7 @@ val ResourceSandbox.description: String?
     get() = description().orElse(null)
 
 /** location-specific. Default: `false`. */
-val ResourceSandbox.locationSpecific: String?
+val ResourceSandbox.locationSpecific: Boolean?
     get() = locationSpecific().orElse(null)
 
 /** max-size. Default: `0`. */
@@ -9388,8 +9800,8 @@ val ResourceSandbox.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth
     get() = tmPartitionLink().orElse(null)
 
 /** files. */
-val ResourceSandbox.files: String?
-    get() = files().orElse(null)
+val ResourceSandbox.files: Map<String, ResourceSandboxFile>
+    get() = files()
 
 /** content-type. */
 val ResourceSandboxFile.contentType: String?
@@ -9410,6 +9822,14 @@ val ResourceSandboxFile.folder: String?
 /** local-path. */
 val ResourceSandboxFile.localPath: String?
     get() = localPath().orElse(null)
+
+/** location-specific. */
+val ResourceSandboxFile.locationSpecific: Boolean?
+    get() = locationSpecific().orElse(null)
+
+/** secure-level. */
+val ResourceSandboxFile.secureLevel: ValueOrText<ResourceSandboxFile.SecureLevel>?
+    get() = secureLevel().orElse(null)
 
 /** app-service. */
 val ResourceWebsshResource.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -9437,11 +9857,11 @@ val ResourceWebsshResource.host: String?
     get() = host().orElse(null)
 
 /** ip. Default: `any6`. */
-val ResourceWebsshResource.ip: String?
+val ResourceWebsshResource.ip: Address?
     get() = ip().orElse(null)
 
 /** location-specific. Default: `true`. */
-val ResourceWebsshResource.locationSpecific: String?
+val ResourceWebsshResource.locationSpecific: Boolean?
     get() = locationSpecific().orElse(null)
 
 /** port. Default: `0`. */
@@ -9449,11 +9869,15 @@ val ResourceWebsshResource.port: Long?
     get() = port().orNull()
 
 /** pua-auth-name. */
-val ResourceWebsshResource.puaAuthName: String?
+val ResourceWebsshResource.puaAuthName: EphemeralAuthAuthConfig?
     get() = puaAuthName().orElse(null)
 
+/** The link of [puaAuthName], with the name of its target. It does not follow the link. */
+val ResourceWebsshResource.puaAuthNameLink: Link<EphemeralAuthAuthConfig>?
+    get() = puaAuthNameLink().orElse(null)
+
 /** publish-on-webtop. Default: `true`. */
-val ResourceWebsshResource.publishOnWebtop: String?
+val ResourceWebsshResource.publishOnWebtop: Boolean?
     get() = publishOnWebtop().orElse(null)
 
 /** app-service. */
@@ -9477,11 +9901,12 @@ val ResourceWebtop.description: String?
     get() = description().orElse(null)
 
 /** fallback-section-initial-state. Default: `expanded`. */
-val ResourceWebtop.fallbackSectionInitialState: String?
+val ResourceWebtop.fallbackSectionInitialState:
+    ValueOrText<ResourceWebtop.FallbackSectionInitialState>?
     get() = fallbackSectionInitialState().orElse(null)
 
 /** link-type. Default: `uri`. */
-val ResourceWebtop.linkType: String?
+val ResourceWebtop.linkType: ValueOrText<ResourceWebtop.LinkType>?
     get() = linkType().orElse(null)
 
 /** location-specific. Default: `false`. */
@@ -9509,11 +9934,11 @@ val ResourceWebtop.sandboxFile: String?
     get() = sandboxFile().orElse(null)
 
 /** show-search. Default: `true`. */
-val ResourceWebtop.showSearch: String?
+val ResourceWebtop.showSearch: Boolean?
     get() = showSearch().orElse(null)
 
 /** show-url-entry-field. Default: `true`. */
-val ResourceWebtop.showUrlEntryField: String?
+val ResourceWebtop.showUrlEntryField: Boolean?
     get() = showUrlEntryField().orElse(null)
 
 /** warn-when-closed. Default: `true`. */
@@ -9550,7 +9975,7 @@ val ResourceWebtopLink.description: String?
     get() = description().orElse(null)
 
 /** link-type. Default: `uri`. */
-val ResourceWebtopLink.linkType: String?
+val ResourceWebtopLink.linkType: ValueOrText<ResourceWebtopLink.LinkType>?
     get() = linkType().orElse(null)
 
 /** location-specific. Default: `false`. */
@@ -9570,7 +9995,7 @@ val ResourceWebtopLink.sandboxFile: String?
     get() = sandboxFile().orElse(null)
 
 /** ephemeral-auth. Default: `false`. */
-val ResourceWebtopLink.ephemeralAuth: String?
+val ResourceWebtopLink.ephemeralAuth: Boolean?
     get() = ephemeralAuth().orElse(null)
 
 /** app-service. */
@@ -9599,7 +10024,7 @@ val ResourceWebtopSection.displayOrder: Long?
     get() = displayOrder().orNull()
 
 /** initial-state. Default: `expanded`. */
-val ResourceWebtopSection.initialState: String?
+val ResourceWebtopSection.initialState: ValueOrText<ResourceWebtopSection.InitialState>?
     get() = initialState().orElse(null)
 
 /** tm-partition. */
@@ -9611,7 +10036,7 @@ val ResourceWebtopSection.tmPartitionLink: Link<io.github.bitwisecook.bigip.mode
     get() = tmPartitionLink().orElse(null)
 
 /** sort-resources. Default: `by-priority`. */
-val ResourceWebtopSection.sortResources: String?
+val ResourceWebtopSection.sortResources: ValueOrText<ResourceWebtopSection.SortResources>?
     get() = sortResources().orElse(null)
 
 /** app-service. */
@@ -9794,7 +10219,7 @@ val SsoBasic.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Applicat
     get() = appServiceLink().orElse(null)
 
 /** external-access-management. Default: `none`. */
-val SsoBasic.externalAccessManagement: String?
+val SsoBasic.externalAccessManagement: ValueOrText<SsoBasic.ExternalAccessManagement>?
     get() = externalAccessManagement().orElse(null)
 
 /** location-specific. Default: `false`. */
@@ -9894,7 +10319,7 @@ val SsoFormBased.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Pa
     get() = tmPartitionLink().orElse(null)
 
 /** passthru. Default: `false`. */
-val SsoFormBased.passthru: String?
+val SsoFormBased.passthru: Boolean?
     get() = passthru().orElse(null)
 
 /** password-source. Default: `session.sso.token.last.password`. */
@@ -9958,16 +10383,64 @@ val SsoFormBasedv2.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.
     get() = tmPartitionLink().orElse(null)
 
 /** passthrough-mode. Default: `false`. */
-val SsoFormBasedv2.passthroughMode: String?
+val SsoFormBasedv2.passthroughMode: Boolean?
     get() = passthroughMode().orElse(null)
 
 /** forms. */
-val SsoFormBasedv2.forms: String?
-    get() = forms().orElse(null)
+val SsoFormBasedv2.forms: Map<String, SsoFormBasedv2Form>
+    get() = forms()
+
+/** id-type. */
+val SsoFormBasedv2Form.idType: ValueOrText<SsoFormBasedv2Form.IdType>?
+    get() = idType().orElse(null)
+
+/** request-method. */
+val SsoFormBasedv2Form.requestMethod: ValueOrText<SsoFormBasedv2Form.RequestMethod>?
+    get() = requestMethod().orElse(null)
+
+/** request-negative. */
+val SsoFormBasedv2Form.requestNegative: Boolean?
+    get() = requestNegative().orElse(null)
+
+/** request-prefix. */
+val SsoFormBasedv2Form.requestPrefix: Boolean?
+    get() = requestPrefix().orElse(null)
+
+/** request-type. */
+val SsoFormBasedv2Form.requestType: ValueOrText<SsoFormBasedv2Form.RequestType>?
+    get() = requestType().orElse(null)
 
 /** request-value. */
 val SsoFormBasedv2Form.requestValue: String?
     get() = requestValue().orElse(null)
+
+/** submit-autodetect. */
+val SsoFormBasedv2Form.submitAutodetect: Boolean?
+    get() = submitAutodetect().orElse(null)
+
+/** submit-javascript-type. */
+val SsoFormBasedv2Form.submitJavascriptType: ValueOrText<SsoFormBasedv2Form.SubmitJavascriptType>?
+    get() = submitJavascriptType().orElse(null)
+
+/** submit-method. */
+val SsoFormBasedv2Form.submitMethod: ValueOrText<SsoFormBasedv2Form.SubmitMethod>?
+    get() = submitMethod().orElse(null)
+
+/** submit-negative. */
+val SsoFormBasedv2Form.submitNegative: Boolean?
+    get() = submitNegative().orElse(null)
+
+/** submit-prefix. */
+val SsoFormBasedv2Form.submitPrefix: Boolean?
+    get() = submitPrefix().orElse(null)
+
+/** submit-type. */
+val SsoFormBasedv2Form.submitType: ValueOrText<SsoFormBasedv2Form.SubmitType>?
+    get() = submitType().orElse(null)
+
+/** success-match-type. */
+val SsoFormBasedv2Form.successMatchType: ValueOrText<SsoFormBasedv2Form.SuccessMatchType>?
+    get() = successMatchType().orElse(null)
 
 /** account-name. */
 val SsoKerberos.accountName: String?
@@ -10062,7 +10535,7 @@ val SsoNtlmv1.domainSource: ValueOrText<SsoNtlmv1.DomainSource>?
     get() = domainSource().orElse(null)
 
 /** external-access-management. Default: `none`. */
-val SsoNtlmv1.externalAccessManagement: String?
+val SsoNtlmv1.externalAccessManagement: ValueOrText<SsoNtlmv1.ExternalAccessManagement>?
     get() = externalAccessManagement().orElse(null)
 
 /** location-specific. Default: `false`. */
@@ -10126,7 +10599,7 @@ val SsoNtlmv2.domainSource: ValueOrText<SsoNtlmv2.DomainSource>?
     get() = domainSource().orElse(null)
 
 /** external-access-management. Default: `none`. */
-val SsoNtlmv2.externalAccessManagement: String?
+val SsoNtlmv2.externalAccessManagement: ValueOrText<SsoNtlmv2.ExternalAccessManagement>?
     get() = externalAccessManagement().orElse(null)
 
 /** location-specific. Default: `false`. */
@@ -10202,19 +10675,23 @@ val SsoOauthBearer.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.
     get() = tmPartitionLink().orElse(null)
 
 /** apm-log-config. */
-val SsoOauthBearer.apmLogConfig: String?
+val SsoOauthBearer.apmLogConfig: LogSetting?
     get() = apmLogConfig().orElse(null)
+
+/** The link of [apmLogConfig], with the name of its target. It does not follow the link. */
+val SsoOauthBearer.apmLogConfigLink: Link<LogSetting>?
+    get() = apmLogConfigLink().orElse(null)
 
 /** audience. */
 val SsoOauthBearer.audience: List<String>?
     get() = audience().orElse(null)
 
 /** enable-token-cache. Default: `true`. */
-val SsoOauthBearer.enableTokenCache: String?
+val SsoOauthBearer.enableTokenCache: Boolean?
     get() = enableTokenCache().orElse(null)
 
 /** ignore-expired-cert. Default: `false`. */
-val SsoOauthBearer.ignoreExpiredCert: String?
+val SsoOauthBearer.ignoreExpiredCert: Boolean?
     get() = ignoreExpiredCert().orElse(null)
 
 /** issuer. */
@@ -10230,7 +10707,7 @@ val SsoOauthBearer.jwtProviderList: String?
     get() = jwtProviderList().orElse(null)
 
 /** jwt-type. Default: `jws`. */
-val SsoOauthBearer.jwtType: String?
+val SsoOauthBearer.jwtType: ValueOrText<SsoOauthBearer.JwtType>?
     get() = jwtType().orElse(null)
 
 /** scope. */
@@ -10238,7 +10715,7 @@ val SsoOauthBearer.scope: String?
     get() = scope().orElse(null)
 
 /** send-token-always. Default: `true`. */
-val SsoOauthBearer.sendTokenAlways: String?
+val SsoOauthBearer.sendTokenAlways: Boolean?
     get() = sendTokenAlways().orElse(null)
 
 /** send-token-on-400. Default: `false`. */
@@ -10254,19 +10731,23 @@ val SsoOauthBearer.sendTokenOn403: String?
     get() = sendTokenOn403().orElse(null)
 
 /** signing-key. */
-val SsoOauthBearer.signingKey: String?
+val SsoOauthBearer.signingKey: OauthJwkConfig?
     get() = signingKey().orElse(null)
+
+/** The link of [signingKey], with the name of its target. It does not follow the link. */
+val SsoOauthBearer.signingKeyLink: Link<OauthJwkConfig>?
+    get() = signingKeyLink().orElse(null)
 
 /** subject. */
 val SsoOauthBearer.subject: String?
     get() = subject().orElse(null)
 
 /** token-source. Default: `passthrough`. */
-val SsoOauthBearer.tokenSource: String?
+val SsoOauthBearer.tokenSource: ValueOrText<SsoOauthBearer.TokenSource>?
     get() = tokenSource().orElse(null)
 
 /** token-validation-mode. Default: `external`. */
-val SsoOauthBearer.tokenValidationMode: String?
+val SsoOauthBearer.tokenValidationMode: ValueOrText<SsoOauthBearer.TokenValidationMode>?
     get() = tokenValidationMode().orElse(null)
 
 /** apm-log-config. */
@@ -10657,8 +11138,15 @@ val SsoSamlSpConnector.spCertificateLink: Link<io.github.bitwisecook.bigip.model
     get() = spCertificateLink().orElse(null)
 
 /** sp-encryption-certificate. */
-val SsoSamlSpConnector.spEncryptionCertificate: String?
+val SsoSamlSpConnector.spEncryptionCertificate: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = spEncryptionCertificate().orElse(null)
+
+/**
+ * The link of [spEncryptionCertificate], with the name of its target. It does not follow the link.
+ */
+val SsoSamlSpConnector.spEncryptionCertificateLink:
+    Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = spEncryptionCertificateLink().orElse(null)
 
 /** want-assertion-encrypted. Default: `false`. */
 val SsoSamlSpConnector.wantAssertionEncrypted: Boolean?
@@ -10753,8 +11241,8 @@ val SwgScheme.swgServiceFailureAction: String?
     get() = swgServiceFailureAction().orElse(null)
 
 /** allowed-categories. */
-val UrlFilter.allowedCategories: List<String>?
-    get() = allowedCategories().orElse(null)
+val UrlFilter.allowedCategories: Links<io.github.bitwisecook.bigip.model.ltm.ClassificationCategory>
+    get() = allowedCategories()
 
 /** app-service. */
 val UrlFilter.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -10769,8 +11257,9 @@ val UrlFilter.blockedCategories: List<String>?
     get() = blockedCategories().orElse(null)
 
 /** confirmed-categories. */
-val UrlFilter.confirmedCategories: List<String>?
-    get() = confirmedCategories().orElse(null)
+val UrlFilter.confirmedCategories:
+    Links<io.github.bitwisecook.bigip.model.ltm.ClassificationCategory>
+    get() = confirmedCategories()
 
 /** description. */
 val UrlFilter.description: String?

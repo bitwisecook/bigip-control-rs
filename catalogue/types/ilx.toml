@@ -35,6 +35,12 @@ facts = { name = "appService" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "ilx/plugin#extensions"
+facts = { to = ["ilx/plugin/extensions"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "ilx/plugin#files/app-service"
 facts = { form = "link", to = ["sys/application/service"] }

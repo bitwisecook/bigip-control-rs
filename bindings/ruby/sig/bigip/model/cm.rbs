@@ -83,11 +83,11 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # email.
         def email: () -> String?
@@ -113,8 +113,8 @@ module BigIP
         # key-type. Default: <tt>rsa-private</tt>.
         def key_type: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -143,8 +143,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # version.
         def version: () -> Integer?
@@ -153,7 +153,9 @@ module BigIP
       # The state of each link of a <tt>cm/cert</tt>.
       class CertLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # cm/config-sync.
@@ -340,7 +342,7 @@ module BigIP
         def `type`: () -> (:sync_only | :sync_failover | String)?
 
         # devices.
-        def devices: () -> String?
+        def devices: () -> Hash[String, ::BigIP::Model::Cm::DeviceGroupDevice]
       end
 
       # The state of each link of a <tt>cm/device-group</tt>.
@@ -391,11 +393,11 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
@@ -406,8 +408,8 @@ module BigIP
         # key-type. Default: <tt>rsa-private</tt>.
         def key_type: () -> (:rsa_private | :dsa_private | String)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -430,14 +432,16 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>cm/key</tt>.
       class KeyObjectLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # cm/remove-from-trust.

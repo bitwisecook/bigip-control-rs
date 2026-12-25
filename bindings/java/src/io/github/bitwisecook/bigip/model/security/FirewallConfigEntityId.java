@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.OptionalLong;
+
 /**
  * security/firewall/config-entity-id.
  *
- * <p>Kind <code>security/firewall/config-entity-id</code>. Access: refer.
+ * <p>Kind <code>security/firewall/config-entity-id</code>. Access: read.
  */
 public final class FirewallConfigEntityId extends TypedObject
         implements Named<FirewallConfigEntityId> {
@@ -22,7 +24,7 @@ public final class FirewallConfigEntityId extends TypedObject
     public static final String KIND = "security/firewall/config-entity-id";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,16 @@ public final class FirewallConfigEntityId extends TypedObject
      */
     public FirewallConfigEntityId(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * entity-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong entityId() {
+        return readInteger("entity-id");
     }
 }

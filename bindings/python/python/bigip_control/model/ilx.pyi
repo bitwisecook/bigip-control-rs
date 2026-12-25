@@ -20,6 +20,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -120,7 +121,7 @@ class Plugin(Object):
     def staged_directory(self) -> str | None:
         """staged-directory."""
     @property
-    def extensions(self) -> str | None:
+    def extensions(self) -> Mapping[str, PluginExtension]:
         """extensions."""
 
 class PluginExtensionConcurrencyMode(Word):

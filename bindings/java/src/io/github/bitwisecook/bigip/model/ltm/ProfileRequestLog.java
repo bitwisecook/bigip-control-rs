@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -101,8 +103,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logRequestLoggingErrors() {
-        return readText("log-request-logging-errors");
+    public Optional<Boolean> logRequestLoggingErrors() {
+        return readFlag("log-request-logging-errors");
     }
 
     /**
@@ -112,8 +114,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logResponseByDefault() {
-        return readText("log-response-by-default");
+    public Optional<Boolean> logResponseByDefault() {
+        return readFlag("log-response-by-default");
     }
 
     /**
@@ -123,8 +125,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logResponseLoggingErrors() {
-        return readText("log-response-logging-errors");
+    public Optional<Boolean> logResponseLoggingErrors() {
+        return readFlag("log-response-logging-errors");
     }
 
     /**
@@ -156,8 +158,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyCloseOnError() {
-        return readText("proxy-close-on-error");
+    public Optional<Boolean> proxyCloseOnError() {
+        return readFlag("proxy-close-on-error");
     }
 
     /**
@@ -167,8 +169,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyRespondOnLoggingError() {
-        return readText("proxy-respond-on-logging-error");
+    public Optional<Boolean> proxyRespondOnLoggingError() {
+        return readFlag("proxy-respond-on-logging-error");
     }
 
     /**
@@ -212,8 +214,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> requestLogErrorProtocol() {
-        return readText("request-log-error-protocol");
+    public Optional<ValueOrText<RequestLogErrorProtocol>> requestLogErrorProtocol() {
+        return readOpenWord("request-log-error-protocol", RequestLogErrorProtocol.values());
     }
 
     /**
@@ -257,8 +259,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> requestLogProtocol() {
-        return readText("request-log-protocol");
+    public Optional<ValueOrText<RequestLogProtocol>> requestLogProtocol() {
+        return readOpenWord("request-log-protocol", RequestLogProtocol.values());
     }
 
     /**
@@ -313,8 +315,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> responseLogErrorProtocol() {
-        return readText("response-log-error-protocol");
+    public Optional<ValueOrText<ResponseLogErrorProtocol>> responseLogErrorProtocol() {
+        return readOpenWord("response-log-error-protocol", ResponseLogErrorProtocol.values());
     }
 
     /**
@@ -358,8 +360,8 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> responseLogProtocol() {
-        return readText("response-log-protocol");
+    public Optional<ValueOrText<ResponseLogProtocol>> responseLogProtocol() {
+        return readOpenWord("response-log-protocol", ResponseLogProtocol.values());
     }
 
     /**
@@ -393,5 +395,109 @@ public final class ProfileRequestLog extends TypedObject implements Named<Profil
      */
     public Optional<Boolean> logResponseLoggingError() {
         return readFlag("log-response-logging-error");
+    }
+
+    /** The words of <code>request-log-error-protocol</code>. */
+    public enum RequestLogErrorProtocol implements Word {
+        /** <code>mds-udp</code>. */
+        MDS_UDP("mds-udp"),
+        /** <code>TCP</code>. */
+        TCP("TCP"),
+        /** <code>UDP</code>. */
+        UDP("UDP"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>mds-tcp</code>. */
+        MDS_TCP("mds-tcp"),
+        ;
+
+        private final String text;
+
+        RequestLogErrorProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-log-protocol</code>. */
+    public enum RequestLogProtocol implements Word {
+        /** <code>mds-udp</code>. */
+        MDS_UDP("mds-udp"),
+        /** <code>TCP</code>. */
+        TCP("TCP"),
+        /** <code>UDP</code>. */
+        UDP("UDP"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>mds-tcp</code>. */
+        MDS_TCP("mds-tcp"),
+        ;
+
+        private final String text;
+
+        RequestLogProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-log-error-protocol</code>. */
+    public enum ResponseLogErrorProtocol implements Word {
+        /** <code>mds-udp</code>. */
+        MDS_UDP("mds-udp"),
+        /** <code>TCP</code>. */
+        TCP("TCP"),
+        /** <code>UDP</code>. */
+        UDP("UDP"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>mds-tcp</code>. */
+        MDS_TCP("mds-tcp"),
+        ;
+
+        private final String text;
+
+        ResponseLogErrorProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-log-protocol</code>. */
+    public enum ResponseLogProtocol implements Word {
+        /** <code>mds-udp</code>. */
+        MDS_UDP("mds-udp"),
+        /** <code>TCP</code>. */
+        TCP("TCP"),
+        /** <code>UDP</code>. */
+        UDP("UDP"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>mds-tcp</code>. */
+        MDS_TCP("mds-tcp"),
+        ;
+
+        private final String text;
+
+        ResponseLogProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

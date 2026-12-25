@@ -10,6 +10,8 @@ import * as iapps from "bigip-control/document/iapps";
 import type { DeviceLink } from "bigip-control/document";
 import type { View } from "bigip-control";
 import * as ltm from "bigip-control/model/ltm";
+import type * as net from "bigip-control/model/net";
+import * as sys from "bigip-control/model/sys";
 
 const declaration = {
   class: "ADC",
@@ -45,6 +47,16 @@ for (const service of as3.parse(declaration).all(as3.ServiceHttp)) {
     // @ts-expect-error a monitor of ICMP has no text to receive
     if (one.monitorType === "icmp") void one.receive;
   }
+}
+
+/** A block of Declarative Onboarding has the class of its native kind. */
+export function native(vlan: onboarding.Vlan, system: onboarding.System, variables: onboarding.DbVariables) {
+  vlan.object satisfies net.Vlan;
+  system.object satisfies sys.GlobalSettings;
+  for (const one of system.nativeObjects) if (one instanceof sys.Db) one.value satisfies string | null;
+  for (const one of variables.nativeObjects) one satisfies sys.Db;
+  // @ts-expect-error this class has no main object
+  void variables.object;
 }
 
 /** The object of the device has the class of the link. These functions only compile. */

@@ -7,7 +7,7 @@ import {
   Connection, type Adaptor, type AnyBigipError, type Change, type Delivery, type Device, type LoadOptions,
   type Outcome, type Preview, type ReadyPreview, type RetryAdvice, type Run, type RunState, type Transaction,
   type Draft, type ObjectStatus, type UnavailableError, defineWorkload, isBigipError,
-  type NetworkChange, type OnboardingEntry, type OnboardingPreview, type Readiness,
+  type NetworkChange, type OnboardingChanges, type OnboardingEntry, type OnboardingPreview, type Readiness,
 } from "bigip-control";
 import type * as sync from "bigip-control/sync";
 
@@ -156,6 +156,14 @@ defineWorkload({
 });
 
 // Baseline
+declare const changes: OnboardingChanges;
+for (const change of changes.fields) {
+  if (change.effect === "unclear") change.reason satisfies string;
+  // @ts-expect-error only an unclear effect has a reason
+  else void change.reason;
+  if (change.effect === "secret") change.after satisfies null;
+}
+
 declare const onboarding: OnboardingPreview;
 if (onboarding.previous.state === "applied") onboarding.previous.entries satisfies readonly OnboardingEntry[];
 for (const effect of onboarding.sideEffects) {

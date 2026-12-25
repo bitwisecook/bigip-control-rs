@@ -777,8 +777,10 @@ func (o AuthRemoteRole) Ref() Ref[AuthRemoteRole] { return Ref[AuthRemoteRole]{o
 // Description returns description. description.
 func (o AuthRemoteRole) Description() (string, error) { return text(o.node, "description") }
 
-// RoleInfo returns role-info. role-info.
-func (o AuthRemoteRole) RoleInfo() (string, error) { return text(o.node, "role-info") }
+// RoleInfo returns the parts role-info. role-info.
+func (o AuthRemoteRole) RoleInfo() (Parts[AuthRemoteRoleRoleInfo], error) {
+	return partsOf[AuthRemoteRoleRoleInfo](o.node, "role-info")
+}
 
 // AuthRemoteRoleRoleInfoConsole is a word of the method Console of [AuthRemoteRoleRoleInfo]. A device of a later version
 // can give another word.

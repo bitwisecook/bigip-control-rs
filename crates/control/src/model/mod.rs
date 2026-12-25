@@ -48,6 +48,7 @@ mod tls;
 #[cfg(feature = "model-sys")]
 mod variables;
 
+pub use bigip_adaptor::document_view::{NativeObjects, native_objects};
 pub use bigip_object::{Address, Endpoint};
 pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};
 pub use network::Network;
@@ -55,7 +56,7 @@ pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};
 
 /// The digest of the compiled catalogue that the types come from.
 pub const CATALOGUE: &str =
-    "sha256:184b51f1dcb0d15aec3573af0d67c0d1d4e3933f094ac601666b5e62f5379153";
+    "sha256:8808760d6d1973247745c0153684e017d49b6e8fd8ce52fd56f0490537f63787";
 
 /// The modules of the catalogue, each with the feature `model-<module>`.
 pub const MODULES: &[&str] = &[

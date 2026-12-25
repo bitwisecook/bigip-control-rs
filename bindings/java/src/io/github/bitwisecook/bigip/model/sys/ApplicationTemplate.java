@@ -11,8 +11,11 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -56,8 +59,8 @@ public final class ApplicationTemplate extends TypedObject implements Named<Appl
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreVerification() {
-        return readText("ignore-verification");
+    public Optional<ValueOrText<IgnoreVerification>> ignoreVerification() {
+        return readOpenWord("ignore-verification", IgnoreVerification.values());
     }
 
     /**
@@ -217,12 +220,12 @@ public final class ApplicationTemplate extends TypedObject implements Named<Appl
     /**
      * actions.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> actions() {
-        return readText("actions");
+    public Map<String, ApplicationTemplateAction> actions() {
+        return readParts("actions", ApplicationTemplateAction.class);
     }
 
     /**
@@ -234,5 +237,25 @@ public final class ApplicationTemplate extends TypedObject implements Named<Appl
      */
     public Optional<String> state() {
         return readText("state");
+    }
+
+    /** The words of <code>ignore-verification</code>. */
+    public enum IgnoreVerification implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        IgnoreVerification(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

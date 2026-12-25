@@ -22,8 +22,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # created-date-time.
-        def created_date_time: () -> String?
+        # created-date-time. Unit: seconds since 1970. The device sets it.
+        def created_date_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -32,13 +32,13 @@ module BigIP
         def message: () -> String?
 
         # severity. Default: <tt>low</tt>.
-        def severity: () -> String?
+        def severity: () -> (:high | :low | String)?
 
         # severity-enums.
         def severity_enums: () -> Array[String]?
 
         # type. Default: <tt>policy-summary</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:missing_sync_group | :policy_summary | String)?
 
         # type-enums.
         def type_enums: () -> Array[String]?
@@ -52,7 +52,7 @@ module BigIP
         ACCESS: String
 
         # format. Default: <tt>string</tt>.
-        def format: () -> String?
+        def format: () -> (:integer | :string | String)?
 
         # format-enums.
         def format_enums: () -> Array[String]?
@@ -75,6 +75,9 @@ module BigIP
 
         # units.
         def units: () -> String?
+
+        # value.
+        def value: () -> String?
       end
 
       # asm/attack-types.
@@ -107,8 +110,8 @@ module BigIP
         # contents.
         def contents: () -> String?
 
-        # expiration-datetime.
-        def expiration_datetime: () -> String?
+        # expiration-datetime. Unit: seconds since 1970. The device sets it.
+        def expiration_datetime: () -> Time?
 
         # id.
         def id: () -> String?
@@ -296,8 +299,8 @@ module BigIP
         # previous-initiated-action-status.
         def previous_initiated_action_status: () -> String?
 
-        # previous-request-datetime.
-        def previous_request_datetime: () -> String?
+        # previous-request-datetime. Unit: seconds since 1970. The device sets it.
+        def previous_request_datetime: () -> Time?
 
         # previous-support-id.
         def previous_support_id: () -> String?
@@ -311,8 +314,8 @@ module BigIP
         # reason.
         def reason: () -> String?
 
-        # request-datetime.
-        def request_datetime: () -> String?
+        # request-datetime. Unit: seconds since 1970. The device sets it.
+        def request_datetime: () -> Time?
 
         # request-status.
         def request_status: () -> String?
@@ -382,8 +385,8 @@ module BigIP
         # duration-in-seconds. Default: <tt>0</tt>.
         def duration_in_seconds: () -> Integer?
 
-        # first-request-datetime.
-        def first_request_datetime: () -> String?
+        # first-request-datetime. Unit: seconds since 1970. The device sets it.
+        def first_request_datetime: () -> Time?
 
         # id.
         def id: () -> String?
@@ -391,8 +394,8 @@ module BigIP
         # incident-name.
         def incident_name: () -> String?
 
-        # last-request-datetime.
-        def last_request_datetime: () -> String?
+        # last-request-datetime. Unit: seconds since 1970. The device sets it.
+        def last_request_datetime: () -> Time?
 
         # request-count. Default: <tt>0</tt>.
         def request_count: () -> Integer?
@@ -463,11 +466,11 @@ module BigIP
         # login-page-url.
         def login_page_url: () -> String?
 
-        # mitigation-end-time.
-        def mitigation_end_time: () -> String?
+        # mitigation-end-time. Unit: seconds since 1970. The device sets it.
+        def mitigation_end_time: () -> Time?
 
-        # mitigation-start-time.
-        def mitigation_start_time: () -> String?
+        # mitigation-start-time. Unit: seconds since 1970. The device sets it.
+        def mitigation_start_time: () -> Time?
 
         # normal-failed-logins. Default: <tt>0</tt>.
         def normal_failed_logins: () -> Integer?
@@ -525,8 +528,8 @@ module BigIP
         # duration-in-seconds. Default: <tt>0</tt>.
         def duration_in_seconds: () -> Integer?
 
-        # first-request-datetime.
-        def first_request_datetime: () -> String?
+        # first-request-datetime. Unit: seconds since 1970. The device sets it.
+        def first_request_datetime: () -> Time?
 
         # geolocation-country-code.
         def geolocation_country_code: () -> String?
@@ -553,8 +556,8 @@ module BigIP
         def is_read: () -> bool?
         def is_read?: () -> bool
 
-        # last-request-datetime.
-        def last_request_datetime: () -> String?
+        # last-request-datetime. Unit: seconds since 1970. The device sets it.
+        def last_request_datetime: () -> Time?
 
         # request-count. Default: <tt>0</tt>.
         def request_count: () -> Integer?
@@ -718,8 +721,8 @@ module BigIP
         # request-content-type.
         def request_content_type: () -> String?
 
-        # request-datetime.
-        def request_datetime: () -> String?
+        # request-datetime. Unit: seconds since 1970. The device sets it.
+        def request_datetime: () -> Time?
 
         # request-status. Default: <tt>legal</tt>.
         def request_status: () -> String?
@@ -733,8 +736,8 @@ module BigIP
         # response-content-type.
         def response_content_type: () -> String?
 
-        # response-datetime.
-        def response_datetime: () -> String?
+        # response-datetime. Unit: seconds since 1970. The device sets it.
+        def response_datetime: () -> Time?
 
         # schema. Default: <tt>http</tt>.
         def schema: () -> String?
@@ -999,58 +1002,196 @@ module BigIP
 
       # asm/policies/action-items.
       #
-      # Kind <tt>asm/policies/action-items</tt>. Access: refer.
+      # Kind <tt>asm/policies/action-items</tt>. Access: read.
       class PoliciesActionItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # created-date-time. Unit: seconds since 1970. The device sets it.
+        def created_date_time: () -> Time?
+
+        # id.
+        def id: () -> String?
+
+        # message.
+        def message: () -> String?
+
+        # severity.
+        def severity: () -> String?
+
+        # type.
+        def `type`: () -> String?
       end
 
       # asm/policies/audit-logs.
       #
-      # Kind <tt>asm/policies/audit-logs</tt>. Access: refer.
+      # Kind <tt>asm/policies/audit-logs</tt>. Access: read.
       class PoliciesAuditLog < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoliciesAuditLogLinks
+
+        # component.
+        def component: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # device-name.
+        def device_name: () -> String?
+
+        # entity-id.
+        def entity_id: () -> String?
+
+        # entity-kind.
+        def entity_kind: () -> String?
+
+        # entity-name.
+        def entity_name: () -> String?
+
+        # entity-type-display-name.
+        def entity_type_display_name: () -> String?
+
+        # event-type.
+        def event_type: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # username. The device sets it.
+        def username: () -> (::BigIP::Model::Auth::User)?
+
+        # version-event.
+        def version_event: () -> bool?
+        def version_event?: () -> bool
+      end
+
+      # The state of each link of a <tt>asm/policies/audit-logs</tt>.
+      class PoliciesAuditLogLinks < ::BigIP::Model::ObjectLinks
+        def username: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # asm/policies/blocking-settings/evasions.
       #
-      # Kind <tt>asm/policies/blocking-settings/evasions</tt>. Access: refer.
+      # Kind <tt>asm/policies/blocking-settings/evasions</tt>. Access: read.
       class PoliciesBlockingSettingsEvasion < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
+
+        # max-decoding-passes.
+        def max_decoding_passes: () -> Integer?
       end
 
       # asm/policies/blocking-settings/http-protocols.
       #
-      # Kind <tt>asm/policies/blocking-settings/http-protocols</tt>. Access: refer.
+      # Kind <tt>asm/policies/blocking-settings/http-protocols</tt>. Access: read.
       class PoliciesBlockingSettingsHttpProtocol < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
+
+        # max-cookies.
+        def max_cookies: () -> Integer?
+
+        # max-headers.
+        def max_headers: () -> Integer?
+
+        # max-params.
+        def max_params: () -> Integer?
       end
 
       # asm/policies/blocking-settings/violations.
       #
-      # Kind <tt>asm/policies/blocking-settings/violations</tt>. Access: refer.
+      # Kind <tt>asm/policies/blocking-settings/violations</tt>. Access: read.
       class PoliciesBlockingSettingsViolation < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # alarm.
+        def alarm: () -> bool?
+        def alarm?: () -> bool
+
+        # block.
+        def block: () -> bool?
+        def block?: () -> bool
+
+        # description.
+        def description: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
       end
 
       # asm/policies/blocking-settings/web-services-securities.
       #
-      # Kind <tt>asm/policies/blocking-settings/web-services-securities</tt>. Access: refer.
+      # Kind <tt>asm/policies/blocking-settings/web-services-securities</tt>. Access: read.
       class PoliciesBlockingSettingsWebServicesSecurity < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
       end
 
       # asm/policies/character-sets.
       #
-      # Kind <tt>asm/policies/character-sets</tt>. Access: refer.
+      # Kind <tt>asm/policies/character-sets</tt>. Access: read.
       class PoliciesCharacterSet < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # character-set.
+        def character_set: () -> Array[String]?
+
+        # character-set-type.
+        def character_set_type: () -> String?
+
+        # id.
+        def id: () -> String?
       end
 
       # asm/policies/content-profiles.
@@ -1071,58 +1212,252 @@ module BigIP
 
       # asm/policies/extractions.
       #
-      # Kind <tt>asm/policies/extractions</tt>. Access: refer.
+      # Kind <tt>asm/policies/extractions</tt>. Access: read.
       class PoliciesExtraction < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # extract-from-all-items.
+        def extract_from_all_items: () -> bool?
+        def extract_from_all_items?: () -> bool
+
+        # extract-level.
+        def extract_level: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # search-entire-form.
+        def search_entire_form: () -> bool?
+        def search_entire_form?: () -> bool
+
+        # search-in-links.
+        def search_in_links: () -> bool?
+        def search_in_links?: () -> bool
+
+        # search-in-response-body.
+        def search_in_response_body: () -> bool?
+        def search_in_response_body?: () -> bool
+
+        # search-in-xml.
+        def search_in_xml: () -> bool?
+        def search_in_xml?: () -> bool
+
+        # search-within-form.
+        def search_within_form: () -> bool?
+        def search_within_form?: () -> bool
       end
 
       # asm/policies/graphql-profiles.
       #
-      # Kind <tt>asm/policies/graphql-profiles</tt>. Access: refer.
+      # Kind <tt>asm/policies/graphql-profiles</tt>. Access: read.
       class PoliciesGraphqlProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # attack-signatures-check.
+        def attack_signatures_check: () -> bool?
+        def attack_signatures_check?: () -> bool
+
+        # description.
+        def description: () -> String?
+
+        # has-idl-files.
+        def has_idl_files: () -> bool?
+        def has_idl_files?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # idl-files.
+        def idl_files: () -> Array[String]?
+
+        # is-default.
+        def is_default: () -> bool?
+        def is_default?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # metachar-element-check.
+        def metachar_element_check: () -> bool?
+        def metachar_element_check?: () -> bool
+
+        # metachar-overrides.
+        def metachar_overrides: () -> Array[String]?
+
+        # sensitive-data.
+        def sensitive_data: () -> Array[String]?
+
+        # signature-overrides.
+        def signature_overrides: () -> Array[String]?
       end
 
       # asm/policies/gwt-profiles.
       #
-      # Kind <tt>asm/policies/gwt-profiles</tt>. Access: refer.
+      # Kind <tt>asm/policies/gwt-profiles</tt>. Access: read.
       class PoliciesGwtProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # attack-signatures-check.
+        def attack_signatures_check: () -> bool?
+        def attack_signatures_check?: () -> bool
+
+        # description.
+        def description: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-default.
+        def is_default: () -> bool?
+        def is_default?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # metachar-element-check.
+        def metachar_element_check: () -> bool?
+        def metachar_element_check?: () -> bool
+
+        # metachar-overrides.
+        def metachar_overrides: () -> Array[String]?
+
+        # signature-overrides.
+        def signature_overrides: () -> Array[String]?
       end
 
       # asm/policies/history-revisions.
       #
-      # Kind <tt>asm/policies/history-revisions</tt>. Access: refer.
+      # Kind <tt>asm/policies/history-revisions</tt>. Access: read.
       class PoliciesHistoryRevision < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoliciesHistoryRevisionLinks
+
+        # activated-at-datetime. Unit: seconds since 1970. The device sets it.
+        def activated_at_datetime: () -> Time?
+
+        # active-until-datetime. Unit: seconds since 1970. The device sets it.
+        def active_until_datetime: () -> Time?
+
+        # id.
+        def id: () -> String?
+
+        # is-available-to-be-restored.
+        def is_available_to_be_restored: () -> bool?
+        def is_available_to_be_restored?: () -> bool
+
+        # revision.
+        def revision: () -> Integer?
+
+        # source-host-name.
+        def source_host_name: () -> String?
+
+        # source-policy-name.
+        def source_policy_name: () -> String?
+
+        # username. The device sets it.
+        def username: () -> (::BigIP::Model::Auth::User)?
+
+        # validation-errors.
+        def validation_errors: () -> String?
+
+        # version-datetime. Unit: seconds since 1970. The device sets it.
+        def version_datetime: () -> Time?
+      end
+
+      # The state of each link of a <tt>asm/policies/history-revisions</tt>.
+      class PoliciesHistoryRevisionLinks < ::BigIP::Model::ObjectLinks
+        def username: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # asm/policies/idl-files.
       #
-      # Kind <tt>asm/policies/idl-files</tt>. Access: refer.
+      # Kind <tt>asm/policies/idl-files</tt>. Access: read.
       class PoliciesIdlFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # contents.
+        def contents: () -> String?
+
+        # file-name.
+        def file_name: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-inherited.
+        def is_inherited: () -> bool?
+        def is_inherited?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
       end
 
       # asm/policies/json-profiles.
       #
-      # Kind <tt>asm/policies/json-profiles</tt>. Access: refer.
+      # Kind <tt>asm/policies/json-profiles</tt>. Access: read.
       class PoliciesJsonProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # handle-json-values-as-parameters.
+        def handle_json_values_as_parameters: () -> bool?
+        def handle_json_values_as_parameters?: () -> bool
+
+        # has-validation-files.
+        def has_validation_files: () -> bool?
+        def has_validation_files?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # is-default.
+        def is_default: () -> bool?
+        def is_default?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # validation-files.
+        def validation_files: () -> Array[String]?
       end
 
       # asm/policies/json-validation-files.
       #
-      # Kind <tt>asm/policies/json-validation-files</tt>. Access: refer.
+      # Kind <tt>asm/policies/json-validation-files</tt>. Access: read.
       class PoliciesJsonValidationFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # contents.
+        def contents: () -> String?
+
+        # file-name.
+        def file_name: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-inherited.
+        def is_inherited: () -> bool?
+        def is_inherited?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
       end
 
       # asm/policies/open-api-files.
@@ -1135,18 +1470,46 @@ module BigIP
 
       # asm/policies/plain-text-profiles.
       #
-      # Kind <tt>asm/policies/plain-text-profiles</tt>. Access: refer.
+      # Kind <tt>asm/policies/plain-text-profiles</tt>. Access: read.
       class PoliciesPlainTextProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # attack-signatures-check.
+        def attack_signatures_check: () -> bool?
+        def attack_signatures_check?: () -> bool
+
+        # description.
+        def description: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-default.
+        def is_default: () -> bool?
+        def is_default?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # metachar-element-check.
+        def metachar_element_check: () -> bool?
+        def metachar_element_check?: () -> bool
+
+        # signature-overrides.
+        def signature_overrides: () -> Array[String]?
       end
 
       # asm/policies/sensitive-parameters.
       #
-      # Kind <tt>asm/policies/sensitive-parameters</tt>. Access: refer.
+      # Kind <tt>asm/policies/sensitive-parameters</tt>. Access: read.
       class PoliciesSensitiveParameter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
       end
 
       # asm/policies/session-tracking-statuses.
@@ -1167,10 +1530,37 @@ module BigIP
 
       # asm/policies/signatures.
       #
-      # Kind <tt>asm/policies/signatures</tt>. Access: refer.
+      # Kind <tt>asm/policies/signatures</tt>. Access: read.
       class PoliciesSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # alarm.
+        def alarm: () -> bool?
+        def alarm?: () -> bool
+
+        # block.
+        def block: () -> bool?
+        def block?: () -> bool
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # is-prior-rule-enforced.
+        def is_prior_rule_enforced: () -> bool?
+        def is_prior_rule_enforced?: () -> bool
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
+
+        # perform-staging.
+        def perform_staging: () -> bool?
+        def perform_staging?: () -> bool
       end
 
       # asm/policies/suggestions.
@@ -1215,10 +1605,27 @@ module BigIP
 
       # asm/policies/xml-validation-files.
       #
-      # Kind <tt>asm/policies/xml-validation-files</tt>. Access: refer.
+      # Kind <tt>asm/policies/xml-validation-files</tt>. Access: read.
       class PoliciesXmlValidationFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # contents.
+        def contents: () -> String?
+
+        # file-name.
+        def file_name: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-inherited.
+        def is_inherited: () -> bool?
+        def is_inherited?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
       end
 
       # WAF policy.
@@ -2068,7 +2475,7 @@ module BigIP
         def policy_type_enums: () -> Array[String]?
 
         # template-type. Default: <tt>user-defined</tt>.
-        def template_type: () -> String?
+        def template_type: () -> (:application_ready | :generic | :user_defined | String)?
 
         # template-type-enums.
         def template_type_enums: () -> Array[String]?
@@ -4929,7 +5336,7 @@ module BigIP
         def is_inheritable?: () -> bool
 
         # section-type. Default: <tt>server-technologies</tt>.
-        def section_type: () -> String?
+        def section_type: () -> (:antivirus | :attack_signatures | :content_profiles | :cookies | :csrf_protection | :data_guard | :database_protection | :evasion_techniques | :filetypes | :general_settings | :headers | :http_protocol_compliance | :ip_addresses | :parameters | :policy_building | :redirection_protection | :server_technologies | :sessions_and_logins | :threat_campaigns | :urls | :violations | :vulnerability_assessment | :websocket_protocol | String)?
 
         # section-type-enums.
         def section_type_enums: () -> Array[String]?
@@ -5125,8 +5532,8 @@ module BigIP
         def is_user_defined: () -> bool?
         def is_user_defined?: () -> bool
 
-        # load-time.
-        def load_time: () -> String?
+        # load-time. Unit: seconds since 1970. The device sets it.
+        def load_time: () -> Time?
 
         # modified-signatures.
         def modified_signatures: () -> Array[String]?
@@ -5167,8 +5574,8 @@ module BigIP
         # tag-policy.
         def tag_policy: () -> String?
 
-        # timestamp.
-        def timestamp: () -> String?
+        # timestamp. Unit: seconds since 1970. The device sets it.
+        def timestamp: () -> Time?
 
         # update-mode. Default: <tt>Scheduled</tt>.
         def update_mode: () -> String?
@@ -5393,11 +5800,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -5408,11 +5815,11 @@ module BigIP
         # policy-name.
         def policy_name: () -> String?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5425,20 +5832,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5451,11 +5858,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # get-messages-only. Default: <tt>false</tt>.
         def get_messages_only: () -> bool?
@@ -5474,11 +5881,11 @@ module BigIP
         # server-technology-references.
         def server_technology_references: () -> Array[String]?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5491,11 +5898,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -5503,11 +5910,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5520,11 +5927,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # follow-schema-links. Default: <tt>true</tt>.
         def follow_schema_links: () -> bool?
@@ -5539,11 +5946,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5556,11 +5963,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # follow-schema-links. Default: <tt>true</tt>.
         def follow_schema_links: () -> bool?
@@ -5572,11 +5979,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5598,23 +6005,23 @@ module BigIP
         # bulk-deploy-file.
         def bulk_deploy_file: () -> String?
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
         # errors.
         def errors: () -> Array[String]?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5634,11 +6041,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -5646,11 +6053,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5663,11 +6070,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -5675,11 +6082,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5692,11 +6099,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -5711,11 +6118,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5728,11 +6135,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # export-suggestions. Default: <tt>false</tt>.
         def export_suggestions: () -> bool?
@@ -5769,11 +6176,11 @@ module BigIP
         def minimal: () -> bool?
         def minimal?: () -> bool
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5786,11 +6193,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -5809,11 +6216,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5826,11 +6233,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -5855,11 +6262,11 @@ module BigIP
         # order-by.
         def order_by: () -> String?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5872,11 +6279,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -5904,11 +6311,11 @@ module BigIP
         # signatures-filter.
         def signatures_filter: () -> String?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5924,8 +6331,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -5943,11 +6350,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5960,11 +6367,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -5995,11 +6402,11 @@ module BigIP
         # rest-path-enums.
         def rest_path_enums: () -> Array[String]?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6012,11 +6419,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -6024,11 +6431,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6050,11 +6457,11 @@ module BigIP
         # certificate-type-enums.
         def certificate_type_enums: () -> Array[String]?
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # file.
         def file: () -> String?
@@ -6072,11 +6479,11 @@ module BigIP
         def save_expired_or_untrusted_certificate: () -> bool?
         def save_expired_or_untrusted_certificate?: () -> bool
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6092,11 +6499,11 @@ module BigIP
         # algorithm-selection.
         def algorithm_selection: () -> Array[String]?
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # file.
         def file: () -> String?
@@ -6119,11 +6526,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6154,11 +6561,11 @@ module BigIP
         # application-language-enums.
         def application_language_enums: () -> Array[String]?
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # file.
         def file: () -> String?
@@ -6182,11 +6589,11 @@ module BigIP
         # policy-name.
         def policy_name: () -> String?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6205,11 +6612,11 @@ module BigIP
         # application-language-enums.
         def application_language_enums: () -> Array[String]?
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # file.
         def file: () -> String?
@@ -6244,11 +6651,11 @@ module BigIP
         def retain_inheritance_settings: () -> bool?
         def retain_inheritance_settings?: () -> bool
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6264,11 +6671,11 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # file.
         def file: () -> String?
@@ -6286,11 +6693,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6309,11 +6716,11 @@ module BigIP
         # domain-names.
         def domain_names: () -> Array[String]?
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # file.
         def file: () -> String?
@@ -6342,11 +6749,11 @@ module BigIP
         # scan-id.
         def scan_id: () -> String?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6362,11 +6769,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -6374,11 +6781,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6394,11 +6801,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -6406,11 +6813,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6431,11 +6838,11 @@ module BigIP
         def add_missing_entities_to_second: () -> bool?
         def add_missing_entities_to_second?: () -> bool
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # handle-common-entities. Default: <tt>ignore</tt>.
         def handle_common_entities: () -> String?
@@ -6452,11 +6859,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6469,11 +6876,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # get-pre-resolve-messages. Default: <tt>false</tt>.
         def get_pre_resolve_messages: () -> bool?
@@ -6489,11 +6896,11 @@ module BigIP
         def stage_vulnerabilities: () -> bool?
         def stage_vulnerabilities?: () -> bool
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6509,11 +6916,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -6521,11 +6928,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6538,11 +6945,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # id.
         def id: () -> String?
@@ -6550,11 +6957,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6571,11 +6978,11 @@ module BigIP
         def allow_older_timestamp: () -> bool?
         def allow_older_timestamp?: () -> bool
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # file.
         def file: () -> String?
@@ -6597,11 +7004,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6618,11 +7025,11 @@ module BigIP
         def allow_older_timestamp: () -> bool?
         def allow_older_timestamp?: () -> bool
 
-        # end-time.
-        def end_time: () -> String?
+        # end-time. Unit: seconds since 1970. The device sets it.
+        def end_time: () -> Time?
 
-        # execution-start-time.
-        def execution_start_time: () -> String?
+        # execution-start-time. Unit: seconds since 1970. The device sets it.
+        def execution_start_time: () -> Time?
 
         # file.
         def file: () -> String?
@@ -6640,11 +7047,11 @@ module BigIP
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
 
-        # start-time.
-        def start_time: () -> String?
+        # start-time. Unit: seconds since 1970. The device sets it.
+        def start_time: () -> Time?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6660,8 +7067,8 @@ module BigIP
         # id.
         def id: () -> String?
 
-        # load-time.
-        def load_time: () -> String?
+        # load-time. Unit: seconds since 1970. The device sets it.
+        def load_time: () -> Time?
 
         # modified-threat-campaigns.
         def modified_threat_campaigns: () -> Array[String]?
@@ -6678,8 +7085,8 @@ module BigIP
         # threat-campaigns-updated. Default: <tt>0</tt>.
         def threat_campaigns_updated: () -> Integer?
 
-        # timestamp.
-        def timestamp: () -> String?
+        # timestamp. Unit: seconds since 1970. The device sets it.
+        def timestamp: () -> Time?
 
         # update-mode. Default: <tt>Scheduled</tt>.
         def update_mode: () -> String?
@@ -6707,8 +7114,8 @@ module BigIP
         # display-name.
         def display_name: () -> String?
 
-        # first-observed.
-        def first_observed: () -> String?
+        # first-observed. Unit: seconds since 1970. The device sets it.
+        def first_observed: () -> Time?
 
         # id.
         def id: () -> String?
@@ -6716,8 +7123,8 @@ module BigIP
         # intent.
         def intent: () -> String?
 
-        # last-observed.
-        def last_observed: () -> String?
+        # last-observed. Unit: seconds since 1970. The device sets it.
+        def last_observed: () -> Time?
 
         # last-update-micros. Default: <tt>0</tt>.
         def last_update_micros: () -> Integer?
@@ -6746,8 +7153,8 @@ module BigIP
         # risk-enums.
         def risk_enums: () -> Array[String]?
 
-        # source-datetime.
-        def source_datetime: () -> String?
+        # source-datetime. Unit: seconds since 1970. The device sets it.
+        def source_datetime: () -> Time?
 
         # status. Default: <tt>active</tt>.
         def status: () -> String?
@@ -6786,8 +7193,8 @@ module BigIP
         def allow_violation_access: () -> bool?
         def allow_violation_access?: () -> bool
 
-        # deleted-datetime.
-        def deleted_datetime: () -> String?
+        # deleted-datetime. Unit: seconds since 1970. The device sets it.
+        def deleted_datetime: () -> Time?
 
         # description.
         def description: () -> String?
@@ -6810,7 +7217,7 @@ module BigIP
         def risk: () -> String?
 
         # severity. Default: <tt>emergency</tt>.
-        def severity: () -> String?
+        def severity: () -> (:critical | :emergency | :error | :informational | :notice | :warning | String)?
 
         # severity-enums.
         def severity_enums: () -> Array[String]?
@@ -6819,7 +7226,7 @@ module BigIP
         def title: () -> String?
 
         # type. Default: <tt>none</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:access_violation | :cookie_violation | :input_violation | :length_violation | :negative_security_violation | :none | :rfc_violation | String)?
 
         # type-enums.
         def type_enums: () -> Array[String]?
@@ -6839,7 +7246,7 @@ module BigIP
         def profile_name: () -> String?
 
         # profile-type. Default: <tt>ipip</tt>.
-        def profile_type: () -> String?
+        def profile_type: () -> (:access | :botdefenseasm | :http | :ipip | :tcp | :websecurity | String)?
 
         # profile-type-enums.
         def profile_type_enums: () -> Array[String]?

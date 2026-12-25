@@ -6,6 +6,8 @@
 package objects
 
 import (
+	"time"
+
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
@@ -42,6 +44,40 @@ const (
 func (word APMAAAActiveDirectoryCleanupCache) Known() bool {
 	switch word {
 	case APMAAAActiveDirectoryCleanupCachePso, APMAAAActiveDirectoryCleanupCacheGroup, APMAAAActiveDirectoryCleanupCacheKerberos, APMAAAActiveDirectoryCleanupCacheNone:
+		return true
+	}
+	return false
+}
+
+// APMAAAActiveDirectoryPadata is a word of the method Padata of [APMAAAActiveDirectory]. A device of a later version
+// can give another word.
+type APMAAAActiveDirectoryPadata string
+
+// The words that the catalogue has.
+const (
+	APMAAAActiveDirectoryPadataNone                APMAAAActiveDirectoryPadata = "none"
+	APMAAAActiveDirectoryPadataAes128CtsHmacSha196 APMAAAActiveDirectoryPadata = "aes128-cts-hmac-sha1-96"
+	APMAAAActiveDirectoryPadataAes256CtsHmacSha196 APMAAAActiveDirectoryPadata = "aes256-cts-hmac-sha1-96"
+	APMAAAActiveDirectoryPadataDesCbcCrc           APMAAAActiveDirectoryPadata = "des-cbc-crc"
+	APMAAAActiveDirectoryPadataDesCbcMd4           APMAAAActiveDirectoryPadata = "des-cbc-md4"
+	APMAAAActiveDirectoryPadataDesCbcMd5           APMAAAActiveDirectoryPadata = "des-cbc-md5"
+	APMAAAActiveDirectoryPadataDesCbcRaw           APMAAAActiveDirectoryPadata = "des-cbc-raw"
+	APMAAAActiveDirectoryPadataDesHmacSha1         APMAAAActiveDirectoryPadata = "des-hmac-sha1"
+	APMAAAActiveDirectoryPadataDes3CbcEnv          APMAAAActiveDirectoryPadata = "des3-cbc-env"
+	APMAAAActiveDirectoryPadataDes3CbcRaw          APMAAAActiveDirectoryPadata = "des3-cbc-raw"
+	APMAAAActiveDirectoryPadataDes3CbcSha          APMAAAActiveDirectoryPadata = "des3-cbc-sha"
+	APMAAAActiveDirectoryPadataDes3CbcSha1         APMAAAActiveDirectoryPadata = "des3-cbc-sha1"
+	APMAAAActiveDirectoryPadataDSASha1Cms          APMAAAActiveDirectoryPadata = "dsa-sha1-cms"
+	APMAAAActiveDirectoryPadataMd5RSACms           APMAAAActiveDirectoryPadata = "md5-rsa-cms"
+	APMAAAActiveDirectoryPadataRc2CbcEnv           APMAAAActiveDirectoryPadata = "rc2-cbc-env"
+	APMAAAActiveDirectoryPadataRc4Hmac             APMAAAActiveDirectoryPadata = "rc4-hmac"
+	APMAAAActiveDirectoryPadataRc4HmacExp          APMAAAActiveDirectoryPadata = "rc4-hmac-exp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAActiveDirectoryPadata) Known() bool {
+	switch word {
+	case APMAAAActiveDirectoryPadataNone, APMAAAActiveDirectoryPadataAes128CtsHmacSha196, APMAAAActiveDirectoryPadataAes256CtsHmacSha196, APMAAAActiveDirectoryPadataDesCbcCrc, APMAAAActiveDirectoryPadataDesCbcMd4, APMAAAActiveDirectoryPadataDesCbcMd5, APMAAAActiveDirectoryPadataDesCbcRaw, APMAAAActiveDirectoryPadataDesHmacSha1, APMAAAActiveDirectoryPadataDes3CbcEnv, APMAAAActiveDirectoryPadataDes3CbcRaw, APMAAAActiveDirectoryPadataDes3CbcSha, APMAAAActiveDirectoryPadataDes3CbcSha1, APMAAAActiveDirectoryPadataDSASha1Cms, APMAAAActiveDirectoryPadataMd5RSACms, APMAAAActiveDirectoryPadataRc2CbcEnv, APMAAAActiveDirectoryPadataRc4Hmac, APMAAAActiveDirectoryPadataRc4HmacExp:
 		return true
 	}
 	return false
@@ -115,7 +151,9 @@ func (o APMAAAActiveDirectory) LocationSpecific() (bool, error) {
 }
 
 // Padata returns padata. padata. Default: none.
-func (o APMAAAActiveDirectory) Padata() (string, error) { return text(o.node, "padata") }
+func (o APMAAAActiveDirectory) Padata() (APMAAAActiveDirectoryPadata, error) {
+	return word[APMAAAActiveDirectoryPadata](o.node, "padata")
+}
 
 // TmPartitionLink returns the link of [APMAAAActiveDirectory.TmPartition] with its state.
 func (o APMAAAActiveDirectory) TmPartitionLink() Link[AuthPartition] {
@@ -138,10 +176,10 @@ func (o APMAAAActiveDirectory) PsoCacheTTL() (int64, error) { return integer(o.n
 func (o APMAAAActiveDirectory) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAAAActiveDirectory) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAAActiveDirectory) UsePool() (bool, error) { return flag(o.node, "use-pool") }
 
 // KdcValidation returns kdc-validation. kdc-validation. Default: disabled.
-func (o APMAAAActiveDirectory) KdcValidation() (string, error) { return text(o.node, "kdc-validation") }
+func (o APMAAAActiveDirectory) KdcValidation() (bool, error) { return flag(o.node, "kdc-validation") }
 
 // KeytabFileObj returns keytab-file-obj. keytab-file-obj.
 func (o APMAAAActiveDirectory) KeytabFileObj() (string, error) {
@@ -635,12 +673,13 @@ const (
 	APMAAAHTTPSuccessMatchTypeURL         APMAAAHTTPSuccessMatchType = "url"
 	APMAAAHTTPSuccessMatchTypeCookie      APMAAAHTTPSuccessMatchType = "cookie"
 	APMAAAHTTPSuccessMatchTypeExactCookie APMAAAHTTPSuccessMatchType = "exact-cookie"
+	APMAAAHTTPSuccessMatchTypeString      APMAAAHTTPSuccessMatchType = "string"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMAAAHTTPSuccessMatchType) Known() bool {
 	switch word {
-	case APMAAAHTTPSuccessMatchTypeURL, APMAAAHTTPSuccessMatchTypeCookie, APMAAAHTTPSuccessMatchTypeExactCookie:
+	case APMAAAHTTPSuccessMatchTypeURL, APMAAAHTTPSuccessMatchTypeCookie, APMAAAHTTPSuccessMatchTypeExactCookie, APMAAAHTTPSuccessMatchTypeString:
 		return true
 	}
 	return false
@@ -733,6 +772,47 @@ func (o APMAAAHTTP) FormParams() (string, error) { return text(o.node, "form-par
 // RequestTimeout returns request-timeout. request-timeout. Default: 60.
 func (o APMAAAHTTP) RequestTimeout() (int64, error) { return integer(o.node, "request-timeout") }
 
+// APMAAAHTTPConnectorRequestAuth is a word of the method Auth of [APMAAAHTTPConnectorRequest]. A device of a later version
+// can give another word.
+type APMAAAHTTPConnectorRequestAuth string
+
+// The words that the catalogue has.
+const (
+	APMAAAHTTPConnectorRequestAuthNone   APMAAAHTTPConnectorRequestAuth = "none"
+	APMAAAHTTPConnectorRequestAuthBasic  APMAAAHTTPConnectorRequestAuth = "basic"
+	APMAAAHTTPConnectorRequestAuthBearer APMAAAHTTPConnectorRequestAuth = "bearer"
+	APMAAAHTTPConnectorRequestAuthCustom APMAAAHTTPConnectorRequestAuth = "custom"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAHTTPConnectorRequestAuth) Known() bool {
+	switch word {
+	case APMAAAHTTPConnectorRequestAuthNone, APMAAAHTTPConnectorRequestAuthBasic, APMAAAHTTPConnectorRequestAuthBearer, APMAAAHTTPConnectorRequestAuthCustom:
+		return true
+	}
+	return false
+}
+
+// APMAAAHTTPConnectorRequestResponseAction is a word of the method ResponseAction of [APMAAAHTTPConnectorRequest]. A device of a later version
+// can give another word.
+type APMAAAHTTPConnectorRequestResponseAction string
+
+// The words that the catalogue has.
+const (
+	APMAAAHTTPConnectorRequestResponseActionIgnore APMAAAHTTPConnectorRequestResponseAction = "ignore"
+	APMAAAHTTPConnectorRequestResponseActionParse  APMAAAHTTPConnectorRequestResponseAction = "parse"
+	APMAAAHTTPConnectorRequestResponseActionSave   APMAAAHTTPConnectorRequestResponseAction = "save"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAHTTPConnectorRequestResponseAction) Known() bool {
+	switch word {
+	case APMAAAHTTPConnectorRequestResponseActionIgnore, APMAAAHTTPConnectorRequestResponseActionParse, APMAAAHTTPConnectorRequestResponseActionSave:
+		return true
+	}
+	return false
+}
+
 // APMAAAHTTPConnectorRequest is an object of the kind apm/aaa/http-connector-request.
 //
 // apm/aaa/http-connector-request.
@@ -762,7 +842,9 @@ func (o APMAAAHTTPConnectorRequest) AppService() (SysApplicationService, error) 
 }
 
 // Auth returns auth. auth. Default: none.
-func (o APMAAAHTTPConnectorRequest) Auth() (string, error) { return text(o.node, "auth") }
+func (o APMAAAHTTPConnectorRequest) Auth() (APMAAAHTTPConnectorRequestAuth, error) {
+	return word[APMAAAHTTPConnectorRequestAuth](o.node, "auth")
+}
 
 // Method returns method. method.
 func (o APMAAAHTTPConnectorRequest) Method() (string, error) { return text(o.node, "method") }
@@ -778,8 +860,8 @@ func (o APMAAAHTTPConnectorRequest) RequestHeaders() (string, error) {
 }
 
 // ResponseAction returns response-action. response-action. Default: ignore.
-func (o APMAAAHTTPConnectorRequest) ResponseAction() (string, error) {
-	return text(o.node, "response-action")
+func (o APMAAAHTTPConnectorRequest) ResponseAction() (APMAAAHTTPConnectorRequestResponseAction, error) {
+	return word[APMAAAHTTPConnectorRequestResponseAction](o.node, "response-action")
 }
 
 // ResponseHeaders returns response-headers. response-headers.
@@ -861,11 +943,35 @@ func (o APMAAAHTTPConnectorTransport) SSLProfile() (LTMProfileServerSSL, error) 
 	return o.SSLProfileLink().Get()
 }
 
-// TargetVs returns target-vs. target-vs.
-func (o APMAAAHTTPConnectorTransport) TargetVs() (string, error) { return text(o.node, "target-vs") }
+// TargetVsLink returns the link of [APMAAAHTTPConnectorTransport.TargetVs] with its state.
+func (o APMAAAHTTPConnectorTransport) TargetVsLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "target-vs")
+}
+
+// TargetVs follows the link target-vs. target-vs.
+func (o APMAAAHTTPConnectorTransport) TargetVs() (LTMVirtual, error) { return o.TargetVsLink().Get() }
 
 // Timeout returns timeout. timeout. Default: 5.
 func (o APMAAAHTTPConnectorTransport) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// APMAAAKerberosSpnFormat is a word of the method SpnFormat of [APMAAAKerberos]. A device of a later version
+// can give another word.
+type APMAAAKerberosSpnFormat string
+
+// The words that the catalogue has.
+const (
+	APMAAAKerberosSpnFormatHostBasedService    APMAAAKerberosSpnFormat = "host-based-service"
+	APMAAAKerberosSpnFormatKrb5NtPrincipalName APMAAAKerberosSpnFormat = "krb5-nt-principal-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAKerberosSpnFormat) Known() bool {
+	switch word {
+	case APMAAAKerberosSpnFormatHostBasedService, APMAAAKerberosSpnFormatKrb5NtPrincipalName:
+		return true
+	}
+	return false
+}
 
 // APMAAAKerberos is an object of the kind apm/aaa/kerberos.
 //
@@ -922,7 +1028,9 @@ func (o APMAAAKerberos) ServiceName() (string, error) { return text(o.node, "ser
 func (o APMAAAKerberos) Spn() (string, error) { return text(o.node, "spn") }
 
 // SpnFormat returns spn-format. spn-format. Default: host-based-service.
-func (o APMAAAKerberos) SpnFormat() (string, error) { return text(o.node, "spn-format") }
+func (o APMAAAKerberos) SpnFormat() (APMAAAKerberosSpnFormat, error) {
+	return word[APMAAAKerberosSpnFormat](o.node, "spn-format")
+}
 
 // APMAAAKerberosKeytabFile is an object of the kind apm/aaa/kerberos-keytab-file.
 //
@@ -958,15 +1066,22 @@ func (o APMAAAKerberosKeytabFile) CachePath() (string, error) { return text(o.no
 // Checksum returns checksum. checksum.
 func (o APMAAAKerberosKeytabFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMAAAKerberosKeytabFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAKerberosKeytabFile) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
+}
 
-// CreatedBy returns created-by. created-by.
-func (o APMAAAKerberosKeytabFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMAAAKerberosKeytabFile.CreatedBy] with its state.
+func (o APMAAAKerberosKeytabFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMAAAKerberosKeytabFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMAAAKerberosKeytabFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
+
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAKerberosKeytabFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -997,8 +1112,13 @@ func (o APMAAAKerberosKeytabFile) SourcePath() (string, error) { return text(o.n
 // SystemPath returns system-path. system-path.
 func (o APMAAAKerberosKeytabFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMAAAKerberosKeytabFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMAAAKerberosKeytabFile.UpdatedBy] with its state.
+func (o APMAAAKerberosKeytabFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMAAAKerberosKeytabFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [APMAAAKerberosKeytabFile.CAFile] with its state.
 func (o APMAAAKerberosKeytabFile) CAFileLink() Link[SysFileSSLCert] {
@@ -1267,8 +1387,10 @@ func (o APMAAAOAM) TransportSecurityMode() (APMAAAOAMTransportSecurityMode, erro
 	return word[APMAAAOAMTransportSecurityMode](o.node, "transport-security-mode")
 }
 
-// Accessgates returns accessgates. accessgates.
-func (o APMAAAOAM) Accessgates() (string, error) { return text(o.node, "accessgates") }
+// Accessgates returns the parts accessgates. accessgates.
+func (o APMAAAOAM) Accessgates() (Parts[APMAAAOAMAccessgate], error) {
+	return partsOf[APMAAAOAMAccessgate](o.node, "accessgates")
+}
 
 // APMAAAOAMAccessgate is an object of the kind apm/aaa/oam/accessgates.
 //
@@ -1410,8 +1532,8 @@ func (o APMAAAOauthProvider) Type() (APMAAAOauthProviderType, error) {
 }
 
 // AllowSelfSignedJwkCert returns allow-self-signed-jwk-cert. allow-self-signed-jwk-cert. Default: yes.
-func (o APMAAAOauthProvider) AllowSelfSignedJwkCert() (string, error) {
-	return text(o.node, "allow-self-signed-jwk-cert")
+func (o APMAAAOauthProvider) AllowSelfSignedJwkCert() (bool, error) {
+	return flag(o.node, "allow-self-signed-jwk-cert")
 }
 
 // AutoJWTConfigNameLink returns the link of [APMAAAOauthProvider.AutoJWTConfigName] with its state.
@@ -1437,9 +1559,9 @@ func (o APMAAAOauthProvider) IgnoreExpiredCert() (APMAAAOauthProviderIgnoreExpir
 // Introspect returns introspect. introspect. Default: undefined.
 func (o APMAAAOauthProvider) Introspect() (string, error) { return text(o.node, "introspect") }
 
-// LastDiscoveryTime returns last-discovery-time. last-discovery-time.
-func (o APMAAAOauthProvider) LastDiscoveryTime() (string, error) {
-	return text(o.node, "last-discovery-time")
+// LastDiscoveryTime returns last-discovery-time. last-discovery-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAOauthProvider) LastDiscoveryTime() (time.Time, error) {
+	return moment(o.node, "last-discovery-time")
 }
 
 // ManualJWTConfigNameLink returns the link of [APMAAAOauthProvider.ManualJWTConfigName] with its state.
@@ -1509,6 +1631,25 @@ func (word APMAAAOauthRequestMethod) Known() bool {
 	return false
 }
 
+// APMAAAOauthRequestType is a word of the method Type of [APMAAAOauthRequest]. A device of a later version
+// can give another word.
+type APMAAAOauthRequestType string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthRequestTypeScopeDataRequest       APMAAAOauthRequestType = "scope-data-request"
+	APMAAAOauthRequestTypeTokenRevocationRequest APMAAAOauthRequestType = "token-revocation-request"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthRequestType) Known() bool {
+	switch word {
+	case APMAAAOauthRequestTypeScopeDataRequest, APMAAAOauthRequestTypeTokenRevocationRequest:
+		return true
+	}
+	return false
+}
+
 // APMAAAOauthRequest is an object of the kind apm/aaa/oauth-request.
 //
 // apm/aaa/oauth-request.
@@ -1554,7 +1695,9 @@ func (o APMAAAOauthRequest) TmPartitionLink() Link[AuthPartition] {
 func (o APMAAAOauthRequest) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Type returns type. type. Default: scope-data-request.
-func (o APMAAAOauthRequest) Type() (string, error) { return text(o.node, "type") }
+func (o APMAAAOauthRequest) Type() (APMAAAOauthRequestType, error) {
+	return word[APMAAAOauthRequestType](o.node, "type")
+}
 
 // URI returns uri. uri.
 func (o APMAAAOauthRequest) URI() (string, error) { return text(o.node, "uri") }
@@ -1682,11 +1825,23 @@ func (o APMAAAOauthServer) TokenValidationInterval() (Number, error) {
 // Rules follows the links rules. rules.
 func (o APMAAAOauthServer) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "rules", "") }
 
-// ClientJweKey returns client-jwe-key. client-jwe-key.
-func (o APMAAAOauthServer) ClientJweKey() (string, error) { return text(o.node, "client-jwe-key") }
+// ClientJweKeyLink returns the link of [APMAAAOauthServer.ClientJweKey] with its state.
+func (o APMAAAOauthServer) ClientJweKeyLink() Link[APMOauthJwkConfig] {
+	return linkOf[APMOauthJwkConfig](o.node, "client-jwe-key")
+}
 
-// RouteDomain returns route-domain. route-domain.
-func (o APMAAAOauthServer) RouteDomain() (string, error) { return text(o.node, "route-domain") }
+// ClientJweKey follows the link client-jwe-key. client-jwe-key.
+func (o APMAAAOauthServer) ClientJweKey() (APMOauthJwkConfig, error) {
+	return o.ClientJweKeyLink().Get()
+}
+
+// RouteDomainLink returns the link of [APMAAAOauthServer.RouteDomain] with its state.
+func (o APMAAAOauthServer) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o APMAAAOauthServer) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
 // APMAAAOCSPCertIDDigest is a word of the method CertIDDigest of [APMAAAOCSP]. A device of a later version
 // can give another word.
@@ -1901,8 +2056,15 @@ func (o APMAAAOktaConnector) AppService() (SysApplicationService, error) {
 // Domain returns domain. domain.
 func (o APMAAAOktaConnector) Domain() (string, error) { return text(o.node, "domain") }
 
-// Transport returns transport. transport.
-func (o APMAAAOktaConnector) Transport() (string, error) { return text(o.node, "transport") }
+// TransportLink returns the link of [APMAAAOktaConnector.Transport] with its state.
+func (o APMAAAOktaConnector) TransportLink() Link[APMAAAHTTPConnectorTransport] {
+	return linkOf[APMAAAHTTPConnectorTransport](o.node, "transport")
+}
+
+// Transport follows the link transport. transport.
+func (o APMAAAOktaConnector) Transport() (APMAAAHTTPConnectorTransport, error) {
+	return o.TransportLink().Get()
+}
 
 // APMAAAPingAccessPropertiesFile is an object of the kind apm/aaa/ping-access-properties-file.
 //
@@ -1940,19 +2102,22 @@ func (o APMAAAPingAccessPropertiesFile) CachePath() (string, error) {
 // Checksum returns checksum. checksum.
 func (o APMAAAPingAccessPropertiesFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMAAAPingAccessPropertiesFile) CreateTime() (string, error) {
-	return text(o.node, "create-time")
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAPingAccessPropertiesFile) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
 }
 
-// CreatedBy returns created-by. created-by.
-func (o APMAAAPingAccessPropertiesFile) CreatedBy() (string, error) {
-	return text(o.node, "created-by")
+// CreatedByLink returns the link of [APMAAAPingAccessPropertiesFile.CreatedBy] with its state.
+func (o APMAAAPingAccessPropertiesFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
 }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMAAAPingAccessPropertiesFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMAAAPingAccessPropertiesFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
+
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAPingAccessPropertiesFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -1989,10 +2154,13 @@ func (o APMAAAPingAccessPropertiesFile) SystemPath() (string, error) {
 	return text(o.node, "system-path")
 }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMAAAPingAccessPropertiesFile) UpdatedBy() (string, error) {
-	return text(o.node, "updated-by")
+// UpdatedByLink returns the link of [APMAAAPingAccessPropertiesFile.UpdatedBy] with its state.
+func (o APMAAAPingAccessPropertiesFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
 }
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMAAAPingAccessPropertiesFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // APMAAARadiusMode is a word of the method Mode of [APMAAARadius]. A device of a later version
 // can give another word.
@@ -2009,6 +2177,25 @@ const (
 func (word APMAAARadiusMode) Known() bool {
 	switch word {
 	case APMAAARadiusModeAcct, APMAAARadiusModeAuth, APMAAARadiusModeBoth:
+		return true
+	}
+	return false
+}
+
+// APMAAARadiusRadiusCharset is a word of the method RadiusCharset of [APMAAARadius]. A device of a later version
+// can give another word.
+type APMAAARadiusRadiusCharset string
+
+// The words that the catalogue has.
+const (
+	APMAAARadiusRadiusCharsetCp1252 APMAAARadiusRadiusCharset = "cp1252"
+	APMAAARadiusRadiusCharsetUtf8   APMAAARadiusRadiusCharset = "utf8"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAARadiusRadiusCharset) Known() bool {
+	switch word {
+	case APMAAARadiusRadiusCharsetCp1252, APMAAARadiusRadiusCharsetUtf8:
 		return true
 	}
 	return false
@@ -2111,7 +2298,9 @@ func (o APMAAARadius) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, 
 func (o APMAAARadius) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // RadiusCharset returns radius-charset. radius-charset. Default: cp1252.
-func (o APMAAARadius) RadiusCharset() (string, error) { return text(o.node, "radius-charset") }
+func (o APMAAARadius) RadiusCharset() (APMAAARadiusRadiusCharset, error) {
+	return word[APMAAARadiusRadiusCharset](o.node, "radius-charset")
+}
 
 // Retries returns retries. retries. Default: 3.
 func (o APMAAARadius) Retries() (int64, error) { return integer(o.node, "retries") }
@@ -2389,11 +2578,21 @@ func (o APMAAASAML) SpCertificateLink() Link[SysFileSSLCert] {
 // SpCertificate follows the link sp-certificate. sp-certificate.
 func (o APMAAASAML) SpCertificate() (SysFileSSLCert, error) { return o.SpCertificateLink().Get() }
 
-// SpDecryptionCert returns sp-decryption-cert. sp-decryption-cert.
-func (o APMAAASAML) SpDecryptionCert() (string, error) { return text(o.node, "sp-decryption-cert") }
+// SpDecryptionCertLink returns the link of [APMAAASAML.SpDecryptionCert] with its state.
+func (o APMAAASAML) SpDecryptionCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "sp-decryption-cert")
+}
 
-// SpDecryptionKey returns sp-decryption-key. sp-decryption-key.
-func (o APMAAASAML) SpDecryptionKey() (string, error) { return text(o.node, "sp-decryption-key") }
+// SpDecryptionCert follows the link sp-decryption-cert. sp-decryption-cert.
+func (o APMAAASAML) SpDecryptionCert() (SysFileSSLCert, error) { return o.SpDecryptionCertLink().Get() }
+
+// SpDecryptionKeyLink returns the link of [APMAAASAML.SpDecryptionKey] with its state.
+func (o APMAAASAML) SpDecryptionKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "sp-decryption-key")
+}
+
+// SpDecryptionKey follows the link sp-decryption-key. sp-decryption-key.
+func (o APMAAASAML) SpDecryptionKey() (SysFileSSLKey, error) { return o.SpDecryptionKeyLink().Get() }
 
 // SpHost returns sp-host. sp-host.
 func (o APMAAASAML) SpHost() (string, error) { return text(o.node, "sp-host") }
@@ -2520,6 +2719,26 @@ const (
 func (word APMAAASAMLIdpConnectorIdentityLocation) Known() bool {
 	switch word {
 	case APMAAASAMLIdpConnectorIdentityLocationAttribute, APMAAASAMLIdpConnectorIdentityLocationSubject:
+		return true
+	}
+	return false
+}
+
+// APMAAASAMLIdpConnectorSignatureType is a word of the method SignatureType of [APMAAASAMLIdpConnector]. A device of a later version
+// can give another word.
+type APMAAASAMLIdpConnectorSignatureType string
+
+// The words that the catalogue has.
+const (
+	APMAAASAMLIdpConnectorSignatureTypeRSASha1   APMAAASAMLIdpConnectorSignatureType = "rsa-sha1"
+	APMAAASAMLIdpConnectorSignatureTypeRSASha384 APMAAASAMLIdpConnectorSignatureType = "rsa-sha384"
+	APMAAASAMLIdpConnectorSignatureTypeRSASha512 APMAAASAMLIdpConnectorSignatureType = "rsa-sha512"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAASAMLIdpConnectorSignatureType) Known() bool {
+	switch word {
+	case APMAAASAMLIdpConnectorSignatureTypeRSASha1, APMAAASAMLIdpConnectorSignatureTypeRSASha384, APMAAASAMLIdpConnectorSignatureTypeRSASha512:
 		return true
 	}
 	return false
@@ -2663,9 +2882,14 @@ func (o APMAAASAMLIdpConnector) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
-// SecondaryIdpCertificate returns secondary-idp-certificate. secondary-idp-certificate.
-func (o APMAAASAMLIdpConnector) SecondaryIdpCertificate() (string, error) {
-	return text(o.node, "secondary-idp-certificate")
+// SecondaryIdpCertificateLink returns the link of [APMAAASAMLIdpConnector.SecondaryIdpCertificate] with its state.
+func (o APMAAASAMLIdpConnector) SecondaryIdpCertificateLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "secondary-idp-certificate")
+}
+
+// SecondaryIdpCertificate follows the link secondary-idp-certificate. secondary-idp-certificate.
+func (o APMAAASAMLIdpConnector) SecondaryIdpCertificate() (SysFileSSLCert, error) {
+	return o.SecondaryIdpCertificateLink().Get()
 }
 
 // ServersslProfileNameLink returns the link of [APMAAASAMLIdpConnector.ServersslProfileName] with its state.
@@ -2684,8 +2908,8 @@ func (o APMAAASAMLIdpConnector) SignArtifactResolutionRq() (bool, error) {
 }
 
 // SignatureType returns signature-type. signature-type. Default: rsa-sha1.
-func (o APMAAASAMLIdpConnector) SignatureType() (string, error) {
-	return text(o.node, "signature-type")
+func (o APMAAASAMLIdpConnector) SignatureType() (APMAAASAMLIdpConnectorSignatureType, error) {
+	return word[APMAAASAMLIdpConnectorSignatureType](o.node, "signature-type")
 }
 
 // SingleLogoutBinding returns single-logout-binding. single-logout-binding. Default: http-post.
@@ -2767,8 +2991,10 @@ func (o APMAAASecurid) TmPartition() (AuthPartition, error) { return o.TmPartiti
 // SourceIP returns source-ip. source-ip.
 func (o APMAAASecurid) SourceIP() (model.Address, error) { return address(o.node, "source-ip") }
 
-// ConfigFiles returns config-files. config-files.
-func (o APMAAASecurid) ConfigFiles() (string, error) { return text(o.node, "config-files") }
+// ConfigFiles returns the parts config-files. config-files.
+func (o APMAAASecurid) ConfigFiles() (Parts[APMAAASecuridConfigFile], error) {
+	return partsOf[APMAAASecuridConfigFile](o.node, "config-files")
+}
 
 // APMAAASecuridConfigFile is an object of the kind apm/aaa/securid/config-files.
 //
@@ -3001,7 +3227,7 @@ func (o APMAAATacacsplus) Service() (APMAAATacacsplusService, error) {
 }
 
 // UsePool returns use-pool. use-pool. Default: enabled.
-func (o APMAAATacacsplus) UsePool() (string, error) { return text(o.node, "use-pool") }
+func (o APMAAATacacsplus) UsePool() (bool, error) { return flag(o.node, "use-pool") }
 
 // APMAccessInfo is an object of the kind apm/access-info.
 //
@@ -3132,6 +3358,25 @@ func (o APMAPMAvrConfig) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMAPMAvrConfig) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// APMApplicationDefaultAction is a word of the method DefaultAction of [APMApplication]. A device of a later version
+// can give another word.
+type APMApplicationDefaultAction string
+
+// The words that the catalogue has.
+const (
+	APMApplicationDefaultActionBlock APMApplicationDefaultAction = "block"
+	APMApplicationDefaultActionAllow APMApplicationDefaultAction = "allow"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMApplicationDefaultAction) Known() bool {
+	switch word {
+	case APMApplicationDefaultActionBlock, APMApplicationDefaultActionAllow:
+		return true
+	}
+	return false
+}
+
 // APMApplication is an object of the kind apm/application.
 //
 // apm/application.
@@ -3168,7 +3413,9 @@ func (o APMApplication) AppServiceLink() Link[SysApplicationService] {
 func (o APMApplication) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DefaultAction returns default-action. default-action. Default: block.
-func (o APMApplication) DefaultAction() (string, error) { return text(o.node, "default-action") }
+func (o APMApplication) DefaultAction() (APMApplicationDefaultAction, error) {
+	return word[APMApplicationDefaultAction](o.node, "default-action")
+}
 
 // Description returns description. description.
 func (o APMApplication) Description() (string, error) { return text(o.node, "description") }
@@ -3563,14 +3810,24 @@ func (o APMEphemeralAuthAccessConfig) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// EphemeralAuthAuthConfig returns ephemeral-auth-auth-config. ephemeral-auth-auth-config.
-func (o APMEphemeralAuthAccessConfig) EphemeralAuthAuthConfig() (string, error) {
-	return text(o.node, "ephemeral-auth-auth-config")
+// EphemeralAuthAuthConfigLink returns the link of [APMEphemeralAuthAccessConfig.EphemeralAuthAuthConfig] with its state.
+func (o APMEphemeralAuthAccessConfig) EphemeralAuthAuthConfigLink() Link[APMEphemeralAuthAuthConfig] {
+	return linkOf[APMEphemeralAuthAuthConfig](o.node, "ephemeral-auth-auth-config")
 }
 
-// EphemeralAuthSSHSecurityConfig returns ephemeral-auth-ssh-security-config. ephemeral-auth-ssh-security-config.
-func (o APMEphemeralAuthAccessConfig) EphemeralAuthSSHSecurityConfig() (string, error) {
-	return text(o.node, "ephemeral-auth-ssh-security-config")
+// EphemeralAuthAuthConfig follows the link ephemeral-auth-auth-config. ephemeral-auth-auth-config.
+func (o APMEphemeralAuthAccessConfig) EphemeralAuthAuthConfig() (APMEphemeralAuthAuthConfig, error) {
+	return o.EphemeralAuthAuthConfigLink().Get()
+}
+
+// EphemeralAuthSSHSecurityConfigLink returns the link of [APMEphemeralAuthAccessConfig.EphemeralAuthSSHSecurityConfig] with its state.
+func (o APMEphemeralAuthAccessConfig) EphemeralAuthSSHSecurityConfigLink() Link[APMEphemeralAuthSSHSecurityConfig] {
+	return linkOf[APMEphemeralAuthSSHSecurityConfig](o.node, "ephemeral-auth-ssh-security-config")
+}
+
+// EphemeralAuthSSHSecurityConfig follows the link ephemeral-auth-ssh-security-config. ephemeral-auth-ssh-security-config.
+func (o APMEphemeralAuthAccessConfig) EphemeralAuthSSHSecurityConfig() (APMEphemeralAuthSSHSecurityConfig, error) {
+	return o.EphemeralAuthSSHSecurityConfigLink().Get()
 }
 
 // MaxLength returns max-length. max-length. Default: 9.
@@ -3645,21 +3902,21 @@ func (o APMEphemeralAuthAuthConfig) AppService() (SysApplicationService, error) 
 func (o APMEphemeralAuthAuthConfig) Description() (string, error) { return text(o.node, "description") }
 
 // EnforceLDAPAuth returns enforce-ldap-auth. enforce-ldap-auth. Default: true.
-func (o APMEphemeralAuthAuthConfig) EnforceLDAPAuth() (string, error) {
-	return text(o.node, "enforce-ldap-auth")
+func (o APMEphemeralAuthAuthConfig) EnforceLDAPAuth() (bool, error) {
+	return flag(o.node, "enforce-ldap-auth")
 }
 
 // EnforceRadiusAuth returns enforce-radius-auth. enforce-radius-auth. Default: false.
-func (o APMEphemeralAuthAuthConfig) EnforceRadiusAuth() (string, error) {
-	return text(o.node, "enforce-radius-auth")
+func (o APMEphemeralAuthAuthConfig) EnforceRadiusAuth() (bool, error) {
+	return flag(o.node, "enforce-radius-auth")
 }
 
 // Expiry returns expiry. expiry. Default: 5.
 func (o APMEphemeralAuthAuthConfig) Expiry() (int64, error) { return integer(o.node, "expiry") }
 
 // OneTimeUsage returns one-time-usage. one-time-usage. Default: false.
-func (o APMEphemeralAuthAuthConfig) OneTimeUsage() (string, error) {
-	return text(o.node, "one-time-usage")
+func (o APMEphemeralAuthAuthConfig) OneTimeUsage() (bool, error) {
+	return flag(o.node, "one-time-usage")
 }
 
 // APMEphemeralAuthLDAPAuthProfile is an object of the kind apm/ephemeral-auth/ldap-auth/profile.
@@ -3720,6 +3977,28 @@ func (o APMEphemeralAuthLDAPAuthProfile) ProxyUserDn() (string, error) {
 	return text(o.node, "proxy-user-dn")
 }
 
+// APMEphemeralAuthRadiusAuthClientVendorName is a word of the method VendorName of [APMEphemeralAuthRadiusAuthClient]. A device of a later version
+// can give another word.
+type APMEphemeralAuthRadiusAuthClientVendorName string
+
+// The words that the catalogue has.
+const (
+	APMEphemeralAuthRadiusAuthClientVendorNameCisco    APMEphemeralAuthRadiusAuthClientVendorName = "cisco"
+	APMEphemeralAuthRadiusAuthClientVendorNameBluecoat APMEphemeralAuthRadiusAuthClientVendorName = "bluecoat"
+	APMEphemeralAuthRadiusAuthClientVendorNameF5       APMEphemeralAuthRadiusAuthClientVendorName = "f5"
+	APMEphemeralAuthRadiusAuthClientVendorNameJuniper  APMEphemeralAuthRadiusAuthClientVendorName = "juniper"
+	APMEphemeralAuthRadiusAuthClientVendorNamePaloalto APMEphemeralAuthRadiusAuthClientVendorName = "paloalto"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMEphemeralAuthRadiusAuthClientVendorName) Known() bool {
+	switch word {
+	case APMEphemeralAuthRadiusAuthClientVendorNameCisco, APMEphemeralAuthRadiusAuthClientVendorNameBluecoat, APMEphemeralAuthRadiusAuthClientVendorNameF5, APMEphemeralAuthRadiusAuthClientVendorNameJuniper, APMEphemeralAuthRadiusAuthClientVendorNamePaloalto:
+		return true
+	}
+	return false
+}
+
 // APMEphemeralAuthRadiusAuthClient is an object of the kind apm/ephemeral-auth/radius-auth/client.
 //
 // apm/ephemeral-auth/radius-auth/client.
@@ -3754,18 +4033,20 @@ func (o APMEphemeralAuthRadiusAuthClient) Description() (string, error) {
 }
 
 // NasIP returns nas-ip. nas-ip. Default: any6.
-func (o APMEphemeralAuthRadiusAuthClient) NasIP() (string, error) { return text(o.node, "nas-ip") }
+func (o APMEphemeralAuthRadiusAuthClient) NasIP() (model.Address, error) {
+	return address(o.node, "nas-ip")
+}
 
 // VendorName returns vendor-name. vendor-name. Default: cisco.
-func (o APMEphemeralAuthRadiusAuthClient) VendorName() (string, error) {
-	return text(o.node, "vendor-name")
+func (o APMEphemeralAuthRadiusAuthClient) VendorName() (APMEphemeralAuthRadiusAuthClientVendorName, error) {
+	return word[APMEphemeralAuthRadiusAuthClientVendorName](o.node, "vendor-name")
 }
 
 // APMEphemeralAuthRadiusAuthClientHostGroup is an object of the kind apm/ephemeral-auth/radius-auth/client/host-groups.
 //
 // apm/ephemeral-auth/radius-auth/client/host-groups.
 //
-// Kind apm/ephemeral-auth/radius-auth/client/host-groups. Access: refer.
+// Kind apm/ephemeral-auth/radius-auth/client/host-groups. Access: read.
 type APMEphemeralAuthRadiusAuthClientHostGroup struct{ node }
 
 // KindAPMEphemeralAuthRadiusAuthClientHostGroup is the kind of [APMEphemeralAuthRadiusAuthClientHostGroup], for a load.
@@ -3779,6 +4060,16 @@ func (APMEphemeralAuthRadiusAuthClientHostGroup) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMEphemeralAuthRadiusAuthClientHostGroup) Ref() Ref[APMEphemeralAuthRadiusAuthClientHostGroup] {
 	return Ref[APMEphemeralAuthRadiusAuthClientHostGroup]{o.NativeKey()}
+}
+
+// HostGroup returns host-group. host-group.
+func (o APMEphemeralAuthRadiusAuthClientHostGroup) HostGroup() (string, error) {
+	return text(o.node, "host-group")
+}
+
+// PrivilegeLevel returns privilege-level. privilege-level.
+func (o APMEphemeralAuthRadiusAuthClientHostGroup) PrivilegeLevel() (int64, error) {
+	return integer(o.node, "privilege-level")
 }
 
 // APMEphemeralAuthRadiusAuthProfile is an object of the kind apm/ephemeral-auth/radius-auth/profile.
@@ -3840,8 +4131,8 @@ func (o APMEphemeralAuthRadiusAuthProfile) Description() (string, error) {
 }
 
 // EnableRadiusAttributes returns enable-radius-attributes. enable-radius-attributes.
-func (o APMEphemeralAuthRadiusAuthProfile) EnableRadiusAttributes() (string, error) {
-	return text(o.node, "enable-radius-attributes")
+func (o APMEphemeralAuthRadiusAuthProfile) EnableRadiusAttributes() (bool, error) {
+	return flag(o.node, "enable-radius-attributes")
 }
 
 // RadiusUserGroupsSessVar returns radius-user-groups-sess-var. radius-user-groups-sess-var.
@@ -3936,11 +4227,16 @@ func (o APMEpsecEpsecPackage) CachePath() (string, error) { return text(o.node, 
 // Checksum returns checksum. checksum.
 func (o APMEpsecEpsecPackage) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMEpsecEpsecPackage) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMEpsecEpsecPackage) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o APMEpsecEpsecPackage) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMEpsecEpsecPackage.CreatedBy] with its state.
+func (o APMEpsecEpsecPackage) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMEpsecEpsecPackage) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // DeviceGroupLink returns the link of [APMEpsecEpsecPackage.DeviceGroup] with its state.
 func (o APMEpsecEpsecPackage) DeviceGroupLink() Link[CmDeviceGroup] {
@@ -3950,9 +4246,9 @@ func (o APMEpsecEpsecPackage) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o APMEpsecEpsecPackage) DeviceGroup() (CmDeviceGroup, error) { return o.DeviceGroupLink().Get() }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMEpsecEpsecPackage) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMEpsecEpsecPackage) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -3981,8 +4277,13 @@ func (o APMEpsecEpsecPackage) Size() (int64, error) { return integer(o.node, "si
 // SystemPackage returns system-package. system-package. Default: false.
 func (o APMEpsecEpsecPackage) SystemPackage() (string, error) { return text(o.node, "system-package") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMEpsecEpsecPackage) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMEpsecEpsecPackage.UpdatedBy] with its state.
+func (o APMEpsecEpsecPackage) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMEpsecEpsecPackage) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // Version returns version. version.
 func (o APMEpsecEpsecPackage) Version() (string, error) { return text(o.node, "version") }
@@ -4036,9 +4337,14 @@ func (o APMKerberosKerberosAuth) Ref() Ref[APMKerberosKerberosAuth] {
 	return Ref[APMKerberosKerberosAuth]{o.NativeKey()}
 }
 
-// AAAKerberosServer returns aaa-kerberos-server. aaa-kerberos-server.
-func (o APMKerberosKerberosAuth) AAAKerberosServer() (string, error) {
-	return text(o.node, "aaa-kerberos-server")
+// AAAKerberosServerLink returns the link of [APMKerberosKerberosAuth.AAAKerberosServer] with its state.
+func (o APMKerberosKerberosAuth) AAAKerberosServerLink() Link[APMAAAKerberos] {
+	return linkOf[APMAAAKerberos](o.node, "aaa-kerberos-server")
+}
+
+// AAAKerberosServer follows the link aaa-kerberos-server. aaa-kerberos-server.
+func (o APMKerberosKerberosAuth) AAAKerberosServer() (APMAAAKerberos, error) {
+	return o.AAAKerberosServerLink().Get()
 }
 
 // AppServiceLink returns the link of [APMKerberosKerberosAuth.AppService] with its state.
@@ -4052,8 +4358,8 @@ func (o APMKerberosKerberosAuth) AppService() (SysApplicationService, error) {
 }
 
 // ExtractGroupSids returns extract-group-sids. extract-group-sids. Default: false.
-func (o APMKerberosKerberosAuth) ExtractGroupSids() (string, error) {
-	return text(o.node, "extract-group-sids")
+func (o APMKerberosKerberosAuth) ExtractGroupSids() (bool, error) {
+	return flag(o.node, "extract-group-sids")
 }
 
 // GroupSidsSessVar returns group-sids-sess-var. group-sids-sess-var.
@@ -4342,6 +4648,71 @@ func (word APMOauthJwkConfigAlgType) Known() bool {
 	return false
 }
 
+// APMOauthJwkConfigContentEncryptionAlgorithm is a word of the method ContentEncryptionAlgorithm of [APMOauthJwkConfig]. A device of a later version
+// can give another word.
+type APMOauthJwkConfigContentEncryptionAlgorithm string
+
+// The words that the catalogue has.
+const (
+	APMOauthJwkConfigContentEncryptionAlgorithmA128gcm      APMOauthJwkConfigContentEncryptionAlgorithm = "a128gcm"
+	APMOauthJwkConfigContentEncryptionAlgorithmA128cbcHs256 APMOauthJwkConfigContentEncryptionAlgorithm = "a128cbc-hs256"
+	APMOauthJwkConfigContentEncryptionAlgorithmA192cbcHs384 APMOauthJwkConfigContentEncryptionAlgorithm = "a192cbc-hs384"
+	APMOauthJwkConfigContentEncryptionAlgorithmA256cbcHs512 APMOauthJwkConfigContentEncryptionAlgorithm = "a256cbc-hs512"
+	APMOauthJwkConfigContentEncryptionAlgorithmA256gcm      APMOauthJwkConfigContentEncryptionAlgorithm = "a256gcm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJwkConfigContentEncryptionAlgorithm) Known() bool {
+	switch word {
+	case APMOauthJwkConfigContentEncryptionAlgorithmA128gcm, APMOauthJwkConfigContentEncryptionAlgorithmA128cbcHs256, APMOauthJwkConfigContentEncryptionAlgorithmA192cbcHs384, APMOauthJwkConfigContentEncryptionAlgorithmA256cbcHs512, APMOauthJwkConfigContentEncryptionAlgorithmA256gcm:
+		return true
+	}
+	return false
+}
+
+// APMOauthJwkConfigJWTType is a word of the method JWTType of [APMOauthJwkConfig]. A device of a later version
+// can give another word.
+type APMOauthJwkConfigJWTType string
+
+// The words that the catalogue has.
+const (
+	APMOauthJwkConfigJWTTypeJws APMOauthJwkConfigJWTType = "jws"
+	APMOauthJwkConfigJWTTypeJwe APMOauthJwkConfigJWTType = "jwe"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJwkConfigJWTType) Known() bool {
+	switch word {
+	case APMOauthJwkConfigJWTTypeJws, APMOauthJwkConfigJWTTypeJwe:
+		return true
+	}
+	return false
+}
+
+// APMOauthJwkConfigKeyEncryptionAlgorithm is a word of the method KeyEncryptionAlgorithm of [APMOauthJwkConfig]. A device of a later version
+// can give another word.
+type APMOauthJwkConfigKeyEncryptionAlgorithm string
+
+// The words that the catalogue has.
+const (
+	APMOauthJwkConfigKeyEncryptionAlgorithmRSAOaep      APMOauthJwkConfigKeyEncryptionAlgorithm = "rsa-oaep"
+	APMOauthJwkConfigKeyEncryptionAlgorithmA128kw       APMOauthJwkConfigKeyEncryptionAlgorithm = "a128kw"
+	APMOauthJwkConfigKeyEncryptionAlgorithmA256kw       APMOauthJwkConfigKeyEncryptionAlgorithm = "a256kw"
+	APMOauthJwkConfigKeyEncryptionAlgorithmDir          APMOauthJwkConfigKeyEncryptionAlgorithm = "dir"
+	APMOauthJwkConfigKeyEncryptionAlgorithmEcdhEsA128kw APMOauthJwkConfigKeyEncryptionAlgorithm = "ecdh-es-a128kw"
+	APMOauthJwkConfigKeyEncryptionAlgorithmEcdhEsA256kw APMOauthJwkConfigKeyEncryptionAlgorithm = "ecdh-es-a256kw"
+	APMOauthJwkConfigKeyEncryptionAlgorithmRsa15        APMOauthJwkConfigKeyEncryptionAlgorithm = "rsa1-5"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJwkConfigKeyEncryptionAlgorithm) Known() bool {
+	switch word {
+	case APMOauthJwkConfigKeyEncryptionAlgorithmRSAOaep, APMOauthJwkConfigKeyEncryptionAlgorithmA128kw, APMOauthJwkConfigKeyEncryptionAlgorithmA256kw, APMOauthJwkConfigKeyEncryptionAlgorithmDir, APMOauthJwkConfigKeyEncryptionAlgorithmEcdhEsA128kw, APMOauthJwkConfigKeyEncryptionAlgorithmEcdhEsA256kw, APMOauthJwkConfigKeyEncryptionAlgorithmRsa15:
+		return true
+	}
+	return false
+}
+
 // APMOauthJwkConfigKeyType is a word of the method KeyType of [APMOauthJwkConfig]. A device of a later version
 // can give another word.
 type APMOauthJwkConfigKeyType string
@@ -4357,6 +4728,25 @@ const (
 func (word APMOauthJwkConfigKeyType) Known() bool {
 	switch word {
 	case APMOauthJwkConfigKeyTypeRSA, APMOauthJwkConfigKeyTypeOctet, APMOauthJwkConfigKeyTypeEllipticCurve:
+		return true
+	}
+	return false
+}
+
+// APMOauthJwkConfigSharedSecretEncFormat is a word of the method SharedSecretEncFormat of [APMOauthJwkConfig]. A device of a later version
+// can give another word.
+type APMOauthJwkConfigSharedSecretEncFormat string
+
+// The words that the catalogue has.
+const (
+	APMOauthJwkConfigSharedSecretEncFormatBase64url APMOauthJwkConfigSharedSecretEncFormat = "base64url"
+	APMOauthJwkConfigSharedSecretEncFormatNone      APMOauthJwkConfigSharedSecretEncFormat = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJwkConfigSharedSecretEncFormat) Known() bool {
+	switch word {
+	case APMOauthJwkConfigSharedSecretEncFormatBase64url, APMOauthJwkConfigSharedSecretEncFormatNone:
 		return true
 	}
 	return false
@@ -4394,7 +4784,7 @@ func (o APMOauthJwkConfig) AppService() (SysApplicationService, error) {
 }
 
 // AutoGenerated returns auto-generated. auto-generated. Default: false.
-func (o APMOauthJwkConfig) AutoGenerated() (string, error) { return text(o.node, "auto-generated") }
+func (o APMOauthJwkConfig) AutoGenerated() (bool, error) { return flag(o.node, "auto-generated") }
 
 // CertLink returns the link of [APMOauthJwkConfig.Cert] with its state.
 func (o APMOauthJwkConfig) CertLink() Link[SysFileSSLCert] {
@@ -4431,25 +4821,27 @@ func (o APMOauthJwkConfig) CertThumbprintSha256() (string, error) {
 }
 
 // ContentEncryptionAlgorithm returns content-encryption-algorithm. content-encryption-algorithm. Default: a128gcm.
-func (o APMOauthJwkConfig) ContentEncryptionAlgorithm() (string, error) {
-	return text(o.node, "content-encryption-algorithm")
+func (o APMOauthJwkConfig) ContentEncryptionAlgorithm() (APMOauthJwkConfigContentEncryptionAlgorithm, error) {
+	return word[APMOauthJwkConfigContentEncryptionAlgorithm](o.node, "content-encryption-algorithm")
 }
 
 // Curve returns curve. curve.
 func (o APMOauthJwkConfig) Curve() (string, error) { return text(o.node, "curve") }
 
 // IncludeX5c returns include-x5c. include-x5c. Default: no.
-func (o APMOauthJwkConfig) IncludeX5c() (string, error) { return text(o.node, "include-x5c") }
+func (o APMOauthJwkConfig) IncludeX5c() (bool, error) { return flag(o.node, "include-x5c") }
 
 // JwkConfig returns jwk-config. jwk-config.
 func (o APMOauthJwkConfig) JwkConfig() (string, error) { return text(o.node, "jwk-config") }
 
 // JWTType returns jwt-type. jwt-type. Default: jws.
-func (o APMOauthJwkConfig) JWTType() (string, error) { return text(o.node, "jwt-type") }
+func (o APMOauthJwkConfig) JWTType() (APMOauthJwkConfigJWTType, error) {
+	return word[APMOauthJwkConfigJWTType](o.node, "jwt-type")
+}
 
 // KeyEncryptionAlgorithm returns key-encryption-algorithm. key-encryption-algorithm. Default: rsa-oaep.
-func (o APMOauthJwkConfig) KeyEncryptionAlgorithm() (string, error) {
-	return text(o.node, "key-encryption-algorithm")
+func (o APMOauthJwkConfig) KeyEncryptionAlgorithm() (APMOauthJwkConfigKeyEncryptionAlgorithm, error) {
+	return word[APMOauthJwkConfigKeyEncryptionAlgorithm](o.node, "key-encryption-algorithm")
 }
 
 // KeyID returns key-id. key-id.
@@ -4468,6 +4860,11 @@ func (o APMOauthJwkConfig) Modulus() (string, error) { return text(o.node, "modu
 
 // PublicExponent returns public-exponent. public-exponent.
 func (o APMOauthJwkConfig) PublicExponent() (string, error) { return text(o.node, "public-exponent") }
+
+// SharedSecretEncFormat returns shared-secret-enc-format. shared-secret-enc-format.
+func (o APMOauthJwkConfig) SharedSecretEncFormat() (APMOauthJwkConfigSharedSecretEncFormat, error) {
+	return word[APMOauthJwkConfigSharedSecretEncFormat](o.node, "shared-secret-enc-format")
+}
 
 // UseClientSecret returns use-client-secret. use-client-secret.
 func (o APMOauthJwkConfig) UseClientSecret() (bool, error) { return flag(o.node, "use-client-secret") }
@@ -4738,6 +5135,27 @@ func (o APMOauthJWTProviderListProvider) Ref() Ref[APMOauthJWTProviderListProvid
 	return Ref[APMOauthJWTProviderListProvider]{o.NativeKey()}
 }
 
+// APMOauthOauthClaimClaimType is a word of the method ClaimType of [APMOauthOauthClaim]. A device of a later version
+// can give another word.
+type APMOauthOauthClaimClaimType string
+
+// The words that the catalogue has.
+const (
+	APMOauthOauthClaimClaimTypeString  APMOauthOauthClaimClaimType = "string"
+	APMOauthOauthClaimClaimTypeBoolean APMOauthOauthClaimClaimType = "boolean"
+	APMOauthOauthClaimClaimTypeCustom  APMOauthOauthClaimClaimType = "custom"
+	APMOauthOauthClaimClaimTypeNumber  APMOauthOauthClaimClaimType = "number"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthOauthClaimClaimType) Known() bool {
+	switch word {
+	case APMOauthOauthClaimClaimTypeString, APMOauthOauthClaimClaimTypeBoolean, APMOauthOauthClaimClaimTypeCustom, APMOauthOauthClaimClaimTypeNumber:
+		return true
+	}
+	return false
+}
+
 // APMOauthOauthClaim is an object of the kind apm/oauth/oauth-claim.
 //
 // apm/oauth/oauth-claim.
@@ -4775,7 +5193,9 @@ func (o APMOauthOauthClaim) ClaimDescription() (string, error) {
 func (o APMOauthOauthClaim) ClaimName() (string, error) { return text(o.node, "claim-name") }
 
 // ClaimType returns claim-type. claim-type. Default: string.
-func (o APMOauthOauthClaim) ClaimType() (string, error) { return text(o.node, "claim-type") }
+func (o APMOauthOauthClaim) ClaimType() (APMOauthOauthClaimClaimType, error) {
+	return word[APMOauthOauthClaimClaimType](o.node, "claim-type")
+}
 
 // ClaimValue returns claim-value. claim-value.
 func (o APMOauthOauthClaim) ClaimValue() (string, error) { return text(o.node, "claim-value") }
@@ -4795,6 +5215,26 @@ const (
 func (word APMOauthOauthClientAppAuthType) Known() bool {
 	switch word {
 	case APMOauthOauthClientAppAuthTypeNone, APMOauthOauthClientAppAuthTypeSecret, APMOauthOauthClientAppAuthTypeCertificate:
+		return true
+	}
+	return false
+}
+
+// APMOauthOauthClientAppClientSecretAuthLocation is a word of the method ClientSecretAuthLocation of [APMOauthOauthClientApp]. A device of a later version
+// can give another word.
+type APMOauthOauthClientAppClientSecretAuthLocation string
+
+// The words that the catalogue has.
+const (
+	APMOauthOauthClientAppClientSecretAuthLocationBody          APMOauthOauthClientAppClientSecretAuthLocation = "body"
+	APMOauthOauthClientAppClientSecretAuthLocationHeader        APMOauthOauthClientAppClientSecretAuthLocation = "header"
+	APMOauthOauthClientAppClientSecretAuthLocationHeaderAndBody APMOauthOauthClientAppClientSecretAuthLocation = "header-and-body"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthOauthClientAppClientSecretAuthLocation) Known() bool {
+	switch word {
+	case APMOauthOauthClientAppClientSecretAuthLocationBody, APMOauthOauthClientAppClientSecretAuthLocationHeader, APMOauthOauthClientAppClientSecretAuthLocationHeaderAndBody:
 		return true
 	}
 	return false
@@ -4963,9 +5403,19 @@ func (o APMOauthOauthClientApp) Audience() ([]string, error) {
 	return list(o.node, "audience", asWord[string])
 }
 
+// ClientSecretAuthLocation returns client-secret-auth-location. client-secret-auth-location.
+func (o APMOauthOauthClientApp) ClientSecretAuthLocation() (APMOauthOauthClientAppClientSecretAuthLocation, error) {
+	return word[APMOauthOauthClientAppClientSecretAuthLocation](o.node, "client-secret-auth-location")
+}
+
 // GenerateJWTRefreshToken returns generate-jwt-refresh-token. generate-jwt-refresh-token.
 func (o APMOauthOauthClientApp) GenerateJWTRefreshToken() (bool, error) {
 	return flag(o.node, "generate-jwt-refresh-token")
+}
+
+// GrantClientCredentials returns grant-client-credentials. grant-client-credentials.
+func (o APMOauthOauthClientApp) GrantClientCredentials() (bool, error) {
+	return flag(o.node, "grant-client-credentials")
 }
 
 // IDTokenClaims returns the parts id-token-claims. id-token-claims.
@@ -5363,6 +5813,35 @@ func (o APMOauthTokenDetails) UserAgent() (string, error) { return text(o.node, 
 // UserID returns user-id. user-id. The device sets it.
 func (o APMOauthTokenDetails) UserID() (string, error) { return text(o.node, "user-id") }
 
+// APMPolicyAccessPolicyType is a word of the method Type of [APMPolicyAccessPolicy]. A device of a later version
+// can give another word.
+type APMPolicyAccessPolicyType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAccessPolicyTypeAccessPolicy                 APMPolicyAccessPolicyType = "access-policy"
+	APMPolicyAccessPolicyTypeAPIProtection                APMPolicyAccessPolicyType = "api-protection"
+	APMPolicyAccessPolicyTypeAPIProtectionMacro           APMPolicyAccessPolicyType = "api-protection-macro"
+	APMPolicyAccessPolicyTypeAPIProtectionSubroutine      APMPolicyAccessPolicyType = "api-protection-subroutine"
+	APMPolicyAccessPolicyTypeAPIProtectionSubroutineMacro APMPolicyAccessPolicyType = "api-protection-subroutine-macro"
+	APMPolicyAccessPolicyTypeMacro                        APMPolicyAccessPolicyType = "macro"
+	APMPolicyAccessPolicyTypePerRqPolicy                  APMPolicyAccessPolicyType = "per-rq-policy"
+	APMPolicyAccessPolicyTypePerRqPolicyMacro             APMPolicyAccessPolicyType = "per-rq-policy-macro"
+	APMPolicyAccessPolicyTypeSSLOrchestratorPolicy        APMPolicyAccessPolicyType = "ssl-orchestrator-policy"
+	APMPolicyAccessPolicyTypeSSLOrchestratorPolicyMacro   APMPolicyAccessPolicyType = "ssl-orchestrator-policy-macro"
+	APMPolicyAccessPolicyTypeSubroutine                   APMPolicyAccessPolicyType = "subroutine"
+	APMPolicyAccessPolicyTypeSubroutineMacro              APMPolicyAccessPolicyType = "subroutine-macro"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAccessPolicyType) Known() bool {
+	switch word {
+	case APMPolicyAccessPolicyTypeAccessPolicy, APMPolicyAccessPolicyTypeAPIProtection, APMPolicyAccessPolicyTypeAPIProtectionMacro, APMPolicyAccessPolicyTypeAPIProtectionSubroutine, APMPolicyAccessPolicyTypeAPIProtectionSubroutineMacro, APMPolicyAccessPolicyTypeMacro, APMPolicyAccessPolicyTypePerRqPolicy, APMPolicyAccessPolicyTypePerRqPolicyMacro, APMPolicyAccessPolicyTypeSSLOrchestratorPolicy, APMPolicyAccessPolicyTypeSSLOrchestratorPolicyMacro, APMPolicyAccessPolicyTypeSubroutine, APMPolicyAccessPolicyTypeSubroutineMacro:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAccessPolicy is an object of the kind apm/policy/access-policy.
 //
 // apm/policy/access-policy.
@@ -5438,7 +5917,9 @@ func (o APMPolicyAccessPolicy) TmPartitionLink() Link[AuthPartition] {
 func (o APMPolicyAccessPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Type returns type. type. Default: access-policy.
-func (o APMPolicyAccessPolicy) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAccessPolicy) Type() (APMPolicyAccessPolicyType, error) {
+	return word[APMPolicyAccessPolicyType](o.node, "type")
+}
 
 // APMPolicyAccessPolicyEdit changes one apm/policy/access-policy in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -5547,8 +6028,8 @@ func (e APMPolicyAccessPolicyEdit) ClearTmPartition() APMPolicyAccessPolicyEdit 
 }
 
 // SetType sets type. type. Default: access-policy.
-func (e APMPolicyAccessPolicyEdit) SetType(value string) APMPolicyAccessPolicyEdit {
-	e.set("type", native.Text(value))
+func (e APMPolicyAccessPolicyEdit) SetType(value APMPolicyAccessPolicyType) APMPolicyAccessPolicyEdit {
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -5564,15 +6045,16 @@ type APMPolicyAgentAAAActiveDirectoryType string
 
 // The words that the catalogue has.
 const (
-	APMPolicyAgentAAAActiveDirectoryTypeQuery APMPolicyAgentAAAActiveDirectoryType = "query"
-	APMPolicyAgentAAAActiveDirectoryTypeAuth  APMPolicyAgentAAAActiveDirectoryType = "auth"
-	APMPolicyAgentAAAActiveDirectoryTypeLast  APMPolicyAgentAAAActiveDirectoryType = "last"
+	APMPolicyAgentAAAActiveDirectoryTypeLast             APMPolicyAgentAAAActiveDirectoryType = "last"
+	APMPolicyAgentAAAActiveDirectoryTypeQuery            APMPolicyAgentAAAActiveDirectoryType = "query"
+	APMPolicyAgentAAAActiveDirectoryTypeAuth             APMPolicyAgentAAAActiveDirectoryType = "auth"
+	APMPolicyAgentAAAActiveDirectoryTypeGroupSidResolver APMPolicyAgentAAAActiveDirectoryType = "group-sid-resolver"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMPolicyAgentAAAActiveDirectoryType) Known() bool {
 	switch word {
-	case APMPolicyAgentAAAActiveDirectoryTypeQuery, APMPolicyAgentAAAActiveDirectoryTypeAuth, APMPolicyAgentAAAActiveDirectoryTypeLast:
+	case APMPolicyAgentAAAActiveDirectoryTypeLast, APMPolicyAgentAAAActiveDirectoryTypeQuery, APMPolicyAgentAAAActiveDirectoryTypeAuth, APMPolicyAgentAAAActiveDirectoryTypeGroupSidResolver:
 		return true
 	}
 	return false
@@ -5617,8 +6099,8 @@ func (o APMPolicyAgentAAAActiveDirectory) FetchNestedGroups() (bool, error) {
 }
 
 // FetchPrimaryGroup returns fetch-primary-group. fetch-primary-group. Default: false.
-func (o APMPolicyAgentAAAActiveDirectory) FetchPrimaryGroup() (string, error) {
-	return text(o.node, "fetch-primary-group")
+func (o APMPolicyAgentAAAActiveDirectory) FetchPrimaryGroup() (bool, error) {
+	return flag(o.node, "fetch-primary-group")
 }
 
 // Hints returns hints. hints. Default: false.
@@ -5640,8 +6122,8 @@ func (o APMPolicyAgentAAAActiveDirectory) TmPartition() (AuthPartition, error) {
 }
 
 // PwdComplexityCheck returns pwd-complexity-check. pwd-complexity-check. Default: false.
-func (o APMPolicyAgentAAAActiveDirectory) PwdComplexityCheck() (string, error) {
-	return text(o.node, "pwd-complexity-check")
+func (o APMPolicyAgentAAAActiveDirectory) PwdComplexityCheck() (bool, error) {
+	return flag(o.node, "pwd-complexity-check")
 }
 
 // PwdExpiryWarnDays returns pwd-expiry-warn-days. pwd-expiry-warn-days. Default: 0.
@@ -6139,8 +6621,8 @@ func (o APMPolicyAgentAAALDAP) TmPartitionLink() Link[AuthPartition] {
 func (o APMPolicyAgentAAALDAP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PwdComplexityCheck returns pwd-complexity-check. pwd-complexity-check. Default: false.
-func (o APMPolicyAgentAAALDAP) PwdComplexityCheck() (string, error) {
-	return text(o.node, "pwd-complexity-check")
+func (o APMPolicyAgentAAALDAP) PwdComplexityCheck() (bool, error) {
+	return flag(o.node, "pwd-complexity-check")
 }
 
 // SearchDn returns search-dn. search-dn.
@@ -6345,18 +6827,18 @@ func (o APMPolicyAgentAAAManagedEndpointQuery) AppService() (SysApplicationServi
 }
 
 // AppsInfo returns apps-info. apps-info. Default: false.
-func (o APMPolicyAgentAAAManagedEndpointQuery) AppsInfo() (string, error) {
-	return text(o.node, "apps-info")
+func (o APMPolicyAgentAAAManagedEndpointQuery) AppsInfo() (bool, error) {
+	return flag(o.node, "apps-info")
 }
 
 // LocationInfo returns location-info. location-info. Default: false.
-func (o APMPolicyAgentAAAManagedEndpointQuery) LocationInfo() (string, error) {
-	return text(o.node, "location-info")
+func (o APMPolicyAgentAAAManagedEndpointQuery) LocationInfo() (bool, error) {
+	return flag(o.node, "location-info")
 }
 
 // NetworkInfo returns network-info. network-info. Default: false.
-func (o APMPolicyAgentAAAManagedEndpointQuery) NetworkInfo() (string, error) {
-	return text(o.node, "network-info")
+func (o APMPolicyAgentAAAManagedEndpointQuery) NetworkInfo() (bool, error) {
+	return flag(o.node, "network-info")
 }
 
 // TmPartitionLink returns the link of [APMPolicyAgentAAAManagedEndpointQuery.TmPartition] with its state.
@@ -6370,8 +6852,8 @@ func (o APMPolicyAgentAAAManagedEndpointQuery) TmPartition() (AuthPartition, err
 }
 
 // SecurityInfo returns security-info. security-info. Default: false.
-func (o APMPolicyAgentAAAManagedEndpointQuery) SecurityInfo() (string, error) {
-	return text(o.node, "security-info")
+func (o APMPolicyAgentAAAManagedEndpointQuery) SecurityInfo() (bool, error) {
+	return flag(o.node, "security-info")
 }
 
 // Server returns server. server.
@@ -6380,8 +6862,8 @@ func (o APMPolicyAgentAAAManagedEndpointQuery) Server() (string, error) {
 }
 
 // UserInfo returns user-info. user-info. Default: false.
-func (o APMPolicyAgentAAAManagedEndpointQuery) UserInfo() (string, error) {
-	return text(o.node, "user-info")
+func (o APMPolicyAgentAAAManagedEndpointQuery) UserInfo() (bool, error) {
+	return flag(o.node, "user-info")
 }
 
 // APMPolicyAgentAAAManagedEndpointStatus is an object of the kind apm/policy/agent/aaa-managed-endpoint-status.
@@ -6429,6 +6911,25 @@ func (o APMPolicyAgentAAAManagedEndpointStatus) Server() (string, error) {
 	return text(o.node, "server")
 }
 
+// APMPolicyAgentAAAOauthGrantType is a word of the method GrantType of [APMPolicyAgentAAAOauth]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAOauthGrantType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAOauthGrantTypeAuthorizationCode APMPolicyAgentAAAOauthGrantType = "authorization-code"
+	APMPolicyAgentAAAOauthGrantTypePassword          APMPolicyAgentAAAOauthGrantType = "password"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAOauthGrantType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAOauthGrantTypeAuthorizationCode, APMPolicyAgentAAAOauthGrantTypePassword:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentAAAOauthType is a word of the method Type of [APMPolicyAgentAAAOauth]. A device of a later version
 // can give another word.
 type APMPolicyAgentAAAOauthType string
@@ -6443,6 +6944,64 @@ const (
 func (word APMPolicyAgentAAAOauthType) Known() bool {
 	switch word {
 	case APMPolicyAgentAAAOauthTypeClient, APMPolicyAgentAAAOauthTypeScope:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAAOauthOpenidFlowType is a word of the method OpenidFlowType of [APMPolicyAgentAAAOauth]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAOauthOpenidFlowType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAOauthOpenidFlowTypeCode   APMPolicyAgentAAAOauthOpenidFlowType = "code"
+	APMPolicyAgentAAAOauthOpenidFlowTypeHybrid APMPolicyAgentAAAOauthOpenidFlowType = "hybrid"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAOauthOpenidFlowType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAOauthOpenidFlowTypeCode, APMPolicyAgentAAAOauthOpenidFlowTypeHybrid:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAAOauthOpenidHybridResponseType is a word of the method OpenidHybridResponseType of [APMPolicyAgentAAAOauth]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAOauthOpenidHybridResponseType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAOauthOpenidHybridResponseTypeCodeIdtoken      APMPolicyAgentAAAOauthOpenidHybridResponseType = "code-idtoken"
+	APMPolicyAgentAAAOauthOpenidHybridResponseTypeCodeIdtokenToken APMPolicyAgentAAAOauthOpenidHybridResponseType = "code-idtoken-token"
+	APMPolicyAgentAAAOauthOpenidHybridResponseTypeCodeToken        APMPolicyAgentAAAOauthOpenidHybridResponseType = "code-token"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAOauthOpenidHybridResponseType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAOauthOpenidHybridResponseTypeCodeIdtoken, APMPolicyAgentAAAOauthOpenidHybridResponseTypeCodeIdtokenToken, APMPolicyAgentAAAOauthOpenidHybridResponseTypeCodeToken:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAAOauthTokenValidationMode is a word of the method TokenValidationMode of [APMPolicyAgentAAAOauth]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAOauthTokenValidationMode string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAOauthTokenValidationModeExternal APMPolicyAgentAAAOauthTokenValidationMode = "external"
+	APMPolicyAgentAAAOauthTokenValidationModeInternal APMPolicyAgentAAAOauthTokenValidationMode = "internal"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAOauthTokenValidationMode) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAOauthTokenValidationModeExternal, APMPolicyAgentAAAOauthTokenValidationModeInternal:
 		return true
 	}
 	return false
@@ -6487,7 +7046,9 @@ func (o APMPolicyAgentAAAOauth) AuthRedirectRequest() (APMAAAOauthRequest, error
 }
 
 // GrantType returns grant-type. grant-type. Default: authorization-code.
-func (o APMPolicyAgentAAAOauth) GrantType() (string, error) { return text(o.node, "grant-type") }
+func (o APMPolicyAgentAAAOauth) GrantType() (APMPolicyAgentAAAOauthGrantType, error) {
+	return word[APMPolicyAgentAAAOauthGrantType](o.node, "grant-type")
+}
 
 // TmPartitionLink returns the link of [APMPolicyAgentAAAOauth.TmPartition] with its state.
 func (o APMPolicyAgentAAAOauth) TmPartitionLink() Link[AuthPartition] {
@@ -6559,18 +7120,16 @@ func (o APMPolicyAgentAAAOauth) JWTProviderList() (string, error) {
 }
 
 // OpenidConnect returns openid-connect. openid-connect. Default: disabled.
-func (o APMPolicyAgentAAAOauth) OpenidConnect() (string, error) {
-	return text(o.node, "openid-connect")
-}
+func (o APMPolicyAgentAAAOauth) OpenidConnect() (bool, error) { return flag(o.node, "openid-connect") }
 
 // OpenidFlowType returns openid-flow-type. openid-flow-type. Default: code.
-func (o APMPolicyAgentAAAOauth) OpenidFlowType() (string, error) {
-	return text(o.node, "openid-flow-type")
+func (o APMPolicyAgentAAAOauth) OpenidFlowType() (APMPolicyAgentAAAOauthOpenidFlowType, error) {
+	return word[APMPolicyAgentAAAOauthOpenidFlowType](o.node, "openid-flow-type")
 }
 
 // OpenidHybridResponseType returns openid-hybrid-response-type. openid-hybrid-response-type. Default: code-idtoken.
-func (o APMPolicyAgentAAAOauth) OpenidHybridResponseType() (string, error) {
-	return text(o.node, "openid-hybrid-response-type")
+func (o APMPolicyAgentAAAOauth) OpenidHybridResponseType() (APMPolicyAgentAAAOauthOpenidHybridResponseType, error) {
+	return word[APMPolicyAgentAAAOauthOpenidHybridResponseType](o.node, "openid-hybrid-response-type")
 }
 
 // OpenidUserinfoRequest returns openid-userinfo-request. openid-userinfo-request.
@@ -6582,13 +7141,13 @@ func (o APMPolicyAgentAAAOauth) OpenidUserinfoRequest() (string, error) {
 func (o APMPolicyAgentAAAOauth) Response() (string, error) { return text(o.node, "response") }
 
 // TokenValidationMode returns token-validation-mode. token-validation-mode. Default: external.
-func (o APMPolicyAgentAAAOauth) TokenValidationMode() (string, error) {
-	return text(o.node, "token-validation-mode")
+func (o APMPolicyAgentAAAOauth) TokenValidationMode() (APMPolicyAgentAAAOauthTokenValidationMode, error) {
+	return word[APMPolicyAgentAAAOauthTokenValidationMode](o.node, "token-validation-mode")
 }
 
 // UsingDynamicServer returns using-dynamic-server. using-dynamic-server. Default: disabled.
-func (o APMPolicyAgentAAAOauth) UsingDynamicServer() (string, error) {
-	return text(o.node, "using-dynamic-server")
+func (o APMPolicyAgentAAAOauth) UsingDynamicServer() (bool, error) {
+	return flag(o.node, "using-dynamic-server")
 }
 
 // APMPolicyAgentAAAOCSPCertificateType is a word of the method CertificateType of [APMPolicyAgentAAAOCSP]. A device of a later version
@@ -6722,6 +7281,107 @@ func (o APMPolicyAgentAAARadius) UsernameSource() (string, error) {
 	return text(o.node, "username-source")
 }
 
+// APMPolicyAgentAAARSAAaDeviceAuthOption is a word of the method DeviceAuthOption of [APMPolicyAgentAAARSAAa]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAARSAAaDeviceAuthOption string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAARSAAaDeviceAuthOptionNobind APMPolicyAgentAAARSAAaDeviceAuthOption = "nobind"
+	APMPolicyAgentAAARSAAaDeviceAuthOptionBind   APMPolicyAgentAAARSAAaDeviceAuthOption = "bind"
+	APMPolicyAgentAAARSAAaDeviceAuthOptionLast   APMPolicyAgentAAARSAAaDeviceAuthOption = "last"
+	APMPolicyAgentAAARSAAaDeviceAuthOptionNone   APMPolicyAgentAAARSAAaDeviceAuthOption = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAARSAAaDeviceAuthOption) Known() bool {
+	switch word {
+	case APMPolicyAgentAAARSAAaDeviceAuthOptionNobind, APMPolicyAgentAAARSAAaDeviceAuthOptionBind, APMPolicyAgentAAARSAAaDeviceAuthOptionLast, APMPolicyAgentAAARSAAaDeviceAuthOptionNone:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAARSAAaEnrollAction is a word of the method EnrollAction of [APMPolicyAgentAAARSAAa]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAARSAAaEnrollAction string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAARSAAaEnrollActionCollect   APMPolicyAgentAAARSAAaEnrollAction = "collect"
+	APMPolicyAgentAAARSAAaEnrollActionLast      APMPolicyAgentAAARSAAaEnrollAction = "last"
+	APMPolicyAgentAAARSAAaEnrollActionNocollect APMPolicyAgentAAARSAAaEnrollAction = "nocollect"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAARSAAaEnrollAction) Known() bool {
+	switch word {
+	case APMPolicyAgentAAARSAAaEnrollActionCollect, APMPolicyAgentAAARSAAaEnrollActionLast, APMPolicyAgentAAARSAAaEnrollActionNocollect:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAARSAAaNoresponseChallengeAction is a word of the method NoresponseChallengeAction of [APMPolicyAgentAAARSAAa]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAARSAAaNoresponseChallengeAction string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAARSAAaNoresponseChallengeActionDeny  APMPolicyAgentAAARSAAaNoresponseChallengeAction = "deny"
+	APMPolicyAgentAAARSAAaNoresponseChallengeActionAllow APMPolicyAgentAAARSAAaNoresponseChallengeAction = "allow"
+	APMPolicyAgentAAARSAAaNoresponseChallengeActionLast  APMPolicyAgentAAARSAAaNoresponseChallengeAction = "last"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAARSAAaNoresponseChallengeAction) Known() bool {
+	switch word {
+	case APMPolicyAgentAAARSAAaNoresponseChallengeActionDeny, APMPolicyAgentAAARSAAaNoresponseChallengeActionAllow, APMPolicyAgentAAARSAAaNoresponseChallengeActionLast:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAARSAAaNoresponseEnrollAction is a word of the method NoresponseEnrollAction of [APMPolicyAgentAAARSAAa]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAARSAAaNoresponseEnrollAction string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAARSAAaNoresponseEnrollActionAllow APMPolicyAgentAAARSAAaNoresponseEnrollAction = "allow"
+	APMPolicyAgentAAARSAAaNoresponseEnrollActionDeny  APMPolicyAgentAAARSAAaNoresponseEnrollAction = "deny"
+	APMPolicyAgentAAARSAAaNoresponseEnrollActionLast  APMPolicyAgentAAARSAAaNoresponseEnrollAction = "last"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAARSAAaNoresponseEnrollAction) Known() bool {
+	switch word {
+	case APMPolicyAgentAAARSAAaNoresponseEnrollActionAllow, APMPolicyAgentAAARSAAaNoresponseEnrollActionDeny, APMPolicyAgentAAARSAAaNoresponseEnrollActionLast:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentAAARSAAaNoresponseLogonAction is a word of the method NoresponseLogonAction of [APMPolicyAgentAAARSAAa]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAARSAAaNoresponseLogonAction string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAARSAAaNoresponseLogonActionDeny  APMPolicyAgentAAARSAAaNoresponseLogonAction = "deny"
+	APMPolicyAgentAAARSAAaNoresponseLogonActionAllow APMPolicyAgentAAARSAAaNoresponseLogonAction = "allow"
+	APMPolicyAgentAAARSAAaNoresponseLogonActionLast  APMPolicyAgentAAARSAAaNoresponseLogonAction = "last"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAARSAAaNoresponseLogonAction) Known() bool {
+	switch word {
+	case APMPolicyAgentAAARSAAaNoresponseLogonActionDeny, APMPolicyAgentAAARSAAaNoresponseLogonActionAllow, APMPolicyAgentAAARSAAaNoresponseLogonActionLast:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentAAARSAAa is an object of the kind apm/policy/agent/aaa-rsa-aa.
 //
 // apm/policy/agent/aaa-rsa-aa.
@@ -6741,8 +7401,8 @@ func (o APMPolicyAgentAAARSAAa) Ref() Ref[APMPolicyAgentAAARSAAa] {
 }
 
 // AnswerComplexityCheck returns answer-complexity-check. answer-complexity-check. Default: true.
-func (o APMPolicyAgentAAARSAAa) AnswerComplexityCheck() (string, error) {
-	return text(o.node, "answer-complexity-check")
+func (o APMPolicyAgentAAARSAAa) AnswerComplexityCheck() (bool, error) {
+	return flag(o.node, "answer-complexity-check")
 }
 
 // AppServiceLink returns the link of [APMPolicyAgentAAARSAAa.AppService] with its state.
@@ -6756,17 +7416,19 @@ func (o APMPolicyAgentAAARSAAa) AppService() (SysApplicationService, error) {
 }
 
 // DeviceAuthOption returns device-auth-option. device-auth-option. Default: nobind.
-func (o APMPolicyAgentAAARSAAa) DeviceAuthOption() (string, error) {
-	return text(o.node, "device-auth-option")
+func (o APMPolicyAgentAAARSAAa) DeviceAuthOption() (APMPolicyAgentAAARSAAaDeviceAuthOption, error) {
+	return word[APMPolicyAgentAAARSAAaDeviceAuthOption](o.node, "device-auth-option")
 }
 
 // DeviceAuthOptionRememberMe returns device-auth-option-remember-me. device-auth-option-remember-me. Default: false.
-func (o APMPolicyAgentAAARSAAa) DeviceAuthOptionRememberMe() (string, error) {
-	return text(o.node, "device-auth-option-remember-me")
+func (o APMPolicyAgentAAARSAAa) DeviceAuthOptionRememberMe() (bool, error) {
+	return flag(o.node, "device-auth-option-remember-me")
 }
 
 // EnrollAction returns enroll-action. enroll-action. Default: collect.
-func (o APMPolicyAgentAAARSAAa) EnrollAction() (string, error) { return text(o.node, "enroll-action") }
+func (o APMPolicyAgentAAARSAAa) EnrollAction() (APMPolicyAgentAAARSAAaEnrollAction, error) {
+	return word[APMPolicyAgentAAARSAAaEnrollAction](o.node, "enroll-action")
+}
 
 // EnrollmentMaxRiskScore returns enrollment-max-risk-score. enrollment-max-risk-score. Default: 1000.
 func (o APMPolicyAgentAAARSAAa) EnrollmentMaxRiskScore() (int64, error) {
@@ -6779,23 +7441,23 @@ func (o APMPolicyAgentAAARSAAa) MaxLogonAttempt() (int64, error) {
 }
 
 // NoresponseChallengeAction returns noresponse-challenge-action. noresponse-challenge-action. Default: deny.
-func (o APMPolicyAgentAAARSAAa) NoresponseChallengeAction() (string, error) {
-	return text(o.node, "noresponse-challenge-action")
+func (o APMPolicyAgentAAARSAAa) NoresponseChallengeAction() (APMPolicyAgentAAARSAAaNoresponseChallengeAction, error) {
+	return word[APMPolicyAgentAAARSAAaNoresponseChallengeAction](o.node, "noresponse-challenge-action")
 }
 
 // NoresponseEnrollAction returns noresponse-enroll-action. noresponse-enroll-action. Default: allow.
-func (o APMPolicyAgentAAARSAAa) NoresponseEnrollAction() (string, error) {
-	return text(o.node, "noresponse-enroll-action")
+func (o APMPolicyAgentAAARSAAa) NoresponseEnrollAction() (APMPolicyAgentAAARSAAaNoresponseEnrollAction, error) {
+	return word[APMPolicyAgentAAARSAAaNoresponseEnrollAction](o.node, "noresponse-enroll-action")
 }
 
 // NoresponseLogonAction returns noresponse-logon-action. noresponse-logon-action. Default: deny.
-func (o APMPolicyAgentAAARSAAa) NoresponseLogonAction() (string, error) {
-	return text(o.node, "noresponse-logon-action")
+func (o APMPolicyAgentAAARSAAa) NoresponseLogonAction() (APMPolicyAgentAAARSAAaNoresponseLogonAction, error) {
+	return word[APMPolicyAgentAAARSAAaNoresponseLogonAction](o.node, "noresponse-logon-action")
 }
 
 // OutOfBandPhone returns out-of-band-phone. out-of-band-phone. Default: false.
-func (o APMPolicyAgentAAARSAAa) OutOfBandPhone() (string, error) {
-	return text(o.node, "out-of-band-phone")
+func (o APMPolicyAgentAAARSAAa) OutOfBandPhone() (bool, error) {
+	return flag(o.node, "out-of-band-phone")
 }
 
 // OutOfBandPhoneDelay returns out-of-band-phone-delay. out-of-band-phone-delay. Default: 5.
@@ -6829,8 +7491,8 @@ func (o APMPolicyAgentAAARSAAa) TmPartition() (AuthPartition, error) {
 }
 
 // SecurityQuestion returns security-question. security-question. Default: true.
-func (o APMPolicyAgentAAARSAAa) SecurityQuestion() (string, error) {
-	return text(o.node, "security-question")
+func (o APMPolicyAgentAAARSAAa) SecurityQuestion() (bool, error) {
+	return flag(o.node, "security-question")
 }
 
 // SecurityQuestionChallengeNum returns security-question-challenge-num. security-question-challenge-num. Default: 1.
@@ -6859,26 +7521,47 @@ func (o APMPolicyAgentAAARSAAa) SecurityQuestionMinAnswerLen() (int64, error) {
 }
 
 // SecurityQuestionRotateOnError returns security-question-rotate-on-error. security-question-rotate-on-error. Default: true.
-func (o APMPolicyAgentAAARSAAa) SecurityQuestionRotateOnError() (string, error) {
-	return text(o.node, "security-question-rotate-on-error")
+func (o APMPolicyAgentAAARSAAa) SecurityQuestionRotateOnError() (bool, error) {
+	return flag(o.node, "security-question-rotate-on-error")
 }
 
 // Server returns server. server.
 func (o APMPolicyAgentAAARSAAa) Server() (string, error) { return text(o.node, "server") }
 
 // ShowExtendedError returns show-extended-error. show-extended-error. Default: false.
-func (o APMPolicyAgentAAARSAAa) ShowExtendedError() (string, error) {
-	return text(o.node, "show-extended-error")
+func (o APMPolicyAgentAAARSAAa) ShowExtendedError() (bool, error) {
+	return flag(o.node, "show-extended-error")
 }
 
 // UserEnrollment returns user-enrollment. user-enrollment. Default: false.
-func (o APMPolicyAgentAAARSAAa) UserEnrollment() (string, error) {
-	return text(o.node, "user-enrollment")
+func (o APMPolicyAgentAAARSAAa) UserEnrollment() (bool, error) {
+	return flag(o.node, "user-enrollment")
 }
 
 // UsernameCaseSenstive returns username-case-senstive. username-case-senstive. Default: false.
-func (o APMPolicyAgentAAARSAAa) UsernameCaseSenstive() (string, error) {
-	return text(o.node, "username-case-senstive")
+func (o APMPolicyAgentAAARSAAa) UsernameCaseSenstive() (bool, error) {
+	return flag(o.node, "username-case-senstive")
+}
+
+// APMPolicyAgentAAASAMLForceAuthn is a word of the method ForceAuthn of [APMPolicyAgentAAASAML]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAASAMLForceAuthn string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAASAMLForceAuthnUseAAAServerSetting APMPolicyAgentAAASAMLForceAuthn = "use-aaa-server-setting"
+	APMPolicyAgentAAASAMLForceAuthnDisable             APMPolicyAgentAAASAMLForceAuthn = "disable"
+	APMPolicyAgentAAASAMLForceAuthnEnable              APMPolicyAgentAAASAMLForceAuthn = "enable"
+	APMPolicyAgentAAASAMLForceAuthnSessionVarSetting   APMPolicyAgentAAASAMLForceAuthn = "session-var-setting"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAASAMLForceAuthn) Known() bool {
+	switch word {
+	case APMPolicyAgentAAASAMLForceAuthnUseAAAServerSetting, APMPolicyAgentAAASAMLForceAuthnDisable, APMPolicyAgentAAASAMLForceAuthnEnable, APMPolicyAgentAAASAMLForceAuthnSessionVarSetting:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentAAASAML is an object of the kind apm/policy/agent/aaa-saml.
@@ -6941,7 +7624,9 @@ func (o APMPolicyAgentAAASAML) AttributeConsumingService() (APMSAMLAttributeCons
 }
 
 // ForceAuthn returns force-authn. force-authn. Default: use-aaa-server-setting.
-func (o APMPolicyAgentAAASAML) ForceAuthn() (string, error) { return text(o.node, "force-authn") }
+func (o APMPolicyAgentAAASAML) ForceAuthn() (APMPolicyAgentAAASAMLForceAuthn, error) {
+	return word[APMPolicyAgentAAASAMLForceAuthn](o.node, "force-authn")
+}
 
 // ForceAuthnSessionVar returns force-authn-session-var. force-authn-session-var.
 func (o APMPolicyAgentAAASAML) ForceAuthnSessionVar() (string, error) {
@@ -7163,18 +7848,13 @@ func (o APMPolicyAgentAPIRateLimiting) AppService() (SysApplicationService, erro
 }
 
 // EnableBlacklist returns enable-blacklist. enable-blacklist. Default: enabled.
-func (o APMPolicyAgentAPIRateLimiting) EnableBlacklist() (string, error) {
-	return text(o.node, "enable-blacklist")
+func (o APMPolicyAgentAPIRateLimiting) EnableBlacklist() (bool, error) {
+	return flag(o.node, "enable-blacklist")
 }
 
 // EnableWhitelist returns enable-whitelist. enable-whitelist. Default: disabled.
-func (o APMPolicyAgentAPIRateLimiting) EnableWhitelist() (string, error) {
-	return text(o.node, "enable-whitelist")
-}
-
-// RateLimitingConfigs returns rate-limiting-configs. rate-limiting-configs.
-func (o APMPolicyAgentAPIRateLimiting) RateLimitingConfigs() ([]string, error) {
-	return list(o.node, "rate-limiting-configs", asWord[string])
+func (o APMPolicyAgentAPIRateLimiting) EnableWhitelist() (bool, error) {
+	return flag(o.node, "enable-whitelist")
 }
 
 // Response returns response. response.
@@ -7248,9 +7928,14 @@ func (o APMPolicyAgentApplicationFilterLookup) AppService() (SysApplicationServi
 	return o.AppServiceLink().Get()
 }
 
-// FilterName returns filter-name. filter-name.
-func (o APMPolicyAgentApplicationFilterLookup) FilterName() (string, error) {
-	return text(o.node, "filter-name")
+// FilterNameLink returns the link of [APMPolicyAgentApplicationFilterLookup.FilterName] with its state.
+func (o APMPolicyAgentApplicationFilterLookup) FilterNameLink() Link[APMApplicationFilter] {
+	return linkOf[APMApplicationFilter](o.node, "filter-name")
+}
+
+// FilterName follows the link filter-name. filter-name.
+func (o APMPolicyAgentApplicationFilterLookup) FilterName() (APMApplicationFilter, error) {
+	return o.FilterNameLink().Get()
 }
 
 // TmPartitionLink returns the link of [APMPolicyAgentApplicationFilterLookup.TmPartition] with its state.
@@ -7301,6 +7986,105 @@ func (o APMPolicyAgentApplicationLookup) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// APMPolicyAgentCategoryLookupInput is a word of the method Input of [APMPolicyAgentCategoryLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentCategoryLookupInput string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentCategoryLookupInputSNI             APMPolicyAgentCategoryLookupInput = "sni"
+	APMPolicyAgentCategoryLookupInputHTTPConnectHost APMPolicyAgentCategoryLookupInput = "http-connect-host"
+	APMPolicyAgentCategoryLookupInputHTTPURI         APMPolicyAgentCategoryLookupInput = "http-uri"
+	APMPolicyAgentCategoryLookupInputSubjectCn       APMPolicyAgentCategoryLookupInput = "subject-cn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentCategoryLookupInput) Known() bool {
+	switch word {
+	case APMPolicyAgentCategoryLookupInputSNI, APMPolicyAgentCategoryLookupInputHTTPConnectHost, APMPolicyAgentCategoryLookupInputHTTPURI, APMPolicyAgentCategoryLookupInputSubjectCn:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentCategoryLookupLookupType is a word of the method LookupType of [APMPolicyAgentCategoryLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentCategoryLookupLookupType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentCategoryLookupLookupTypeCustomFirst APMPolicyAgentCategoryLookupLookupType = "custom-first"
+	APMPolicyAgentCategoryLookupLookupTypeAll         APMPolicyAgentCategoryLookupLookupType = "all"
+	APMPolicyAgentCategoryLookupLookupTypeCustomOnly  APMPolicyAgentCategoryLookupLookupType = "custom-only"
+	APMPolicyAgentCategoryLookupLookupTypeStandard    APMPolicyAgentCategoryLookupLookupType = "standard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentCategoryLookupLookupType) Known() bool {
+	switch word {
+	case APMPolicyAgentCategoryLookupLookupTypeCustomFirst, APMPolicyAgentCategoryLookupLookupTypeAll, APMPolicyAgentCategoryLookupLookupTypeCustomOnly, APMPolicyAgentCategoryLookupLookupTypeStandard:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentCategoryLookupResetOnFailure is a word of the method ResetOnFailure of [APMPolicyAgentCategoryLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentCategoryLookupResetOnFailure string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentCategoryLookupResetOnFailureEnable  APMPolicyAgentCategoryLookupResetOnFailure = "enable"
+	APMPolicyAgentCategoryLookupResetOnFailureDisable APMPolicyAgentCategoryLookupResetOnFailure = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentCategoryLookupResetOnFailure) Known() bool {
+	switch word {
+	case APMPolicyAgentCategoryLookupResetOnFailureEnable, APMPolicyAgentCategoryLookupResetOnFailureDisable:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentCategoryLookupSafeSearch is a word of the method SafeSearch of [APMPolicyAgentCategoryLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentCategoryLookupSafeSearch string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentCategoryLookupSafeSearchEnable  APMPolicyAgentCategoryLookupSafeSearch = "enable"
+	APMPolicyAgentCategoryLookupSafeSearchDisable APMPolicyAgentCategoryLookupSafeSearch = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentCategoryLookupSafeSearch) Known() bool {
+	switch word {
+	case APMPolicyAgentCategoryLookupSafeSearchEnable, APMPolicyAgentCategoryLookupSafeSearchDisable:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentCategoryLookupType is a word of the method Type of [APMPolicyAgentCategoryLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentCategoryLookupType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentCategoryLookupTypeStandard   APMPolicyAgentCategoryLookupType = "standard"
+	APMPolicyAgentCategoryLookupTypeBranchOnly APMPolicyAgentCategoryLookupType = "branch-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentCategoryLookupType) Known() bool {
+	switch word {
+	case APMPolicyAgentCategoryLookupTypeStandard, APMPolicyAgentCategoryLookupTypeBranchOnly:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentCategoryLookup is an object of the kind apm/policy/agent/category-lookup.
 //
 // apm/policy/agent/category-lookup.
@@ -7330,11 +8114,13 @@ func (o APMPolicyAgentCategoryLookup) AppService() (SysApplicationService, error
 }
 
 // Input returns input. input. Default: sni.
-func (o APMPolicyAgentCategoryLookup) Input() (string, error) { return text(o.node, "input") }
+func (o APMPolicyAgentCategoryLookup) Input() (APMPolicyAgentCategoryLookupInput, error) {
+	return word[APMPolicyAgentCategoryLookupInput](o.node, "input")
+}
 
 // LookupType returns lookup-type. lookup-type. Default: custom-first.
-func (o APMPolicyAgentCategoryLookup) LookupType() (string, error) {
-	return text(o.node, "lookup-type")
+func (o APMPolicyAgentCategoryLookup) LookupType() (APMPolicyAgentCategoryLookupLookupType, error) {
+	return word[APMPolicyAgentCategoryLookupLookupType](o.node, "lookup-type")
 }
 
 // TmPartitionLink returns the link of [APMPolicyAgentCategoryLookup.TmPartition] with its state.
@@ -7348,17 +8134,38 @@ func (o APMPolicyAgentCategoryLookup) TmPartition() (AuthPartition, error) {
 }
 
 // ResetOnFailure returns reset-on-failure. reset-on-failure. Default: enable.
-func (o APMPolicyAgentCategoryLookup) ResetOnFailure() (string, error) {
-	return text(o.node, "reset-on-failure")
+func (o APMPolicyAgentCategoryLookup) ResetOnFailure() (APMPolicyAgentCategoryLookupResetOnFailure, error) {
+	return word[APMPolicyAgentCategoryLookupResetOnFailure](o.node, "reset-on-failure")
 }
 
 // SafeSearch returns safe-search. safe-search. Default: enable.
-func (o APMPolicyAgentCategoryLookup) SafeSearch() (string, error) {
-	return text(o.node, "safe-search")
+func (o APMPolicyAgentCategoryLookup) SafeSearch() (APMPolicyAgentCategoryLookupSafeSearch, error) {
+	return word[APMPolicyAgentCategoryLookupSafeSearch](o.node, "safe-search")
 }
 
 // Type returns type. type. Default: standard.
-func (o APMPolicyAgentCategoryLookup) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentCategoryLookup) Type() (APMPolicyAgentCategoryLookupType, error) {
+	return word[APMPolicyAgentCategoryLookupType](o.node, "type")
+}
+
+// APMPolicyAgentClientInformationType is a word of the method Type of [APMPolicyAgentClientInformation]. A device of a later version
+// can give another word.
+type APMPolicyAgentClientInformationType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentClientInformationTypeStandard  APMPolicyAgentClientInformationType = "standard"
+	APMPolicyAgentClientInformationTypeCheckData APMPolicyAgentClientInformationType = "check-data"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentClientInformationType) Known() bool {
+	switch word {
+	case APMPolicyAgentClientInformationTypeStandard, APMPolicyAgentClientInformationTypeCheckData:
+		return true
+	}
+	return false
+}
 
 // APMPolicyAgentClientInformation is an object of the kind apm/policy/agent/client-information.
 //
@@ -7379,8 +8186,8 @@ func (o APMPolicyAgentClientInformation) Ref() Ref[APMPolicyAgentClientInformati
 }
 
 // AllowUnsignedClientInfo returns allow-unsigned-client-info. allow-unsigned-client-info. Default: false.
-func (o APMPolicyAgentClientInformation) AllowUnsignedClientInfo() (string, error) {
-	return text(o.node, "allow-unsigned-client-info")
+func (o APMPolicyAgentClientInformation) AllowUnsignedClientInfo() (bool, error) {
+	return flag(o.node, "allow-unsigned-client-info")
 }
 
 // AppServiceLink returns the link of [APMPolicyAgentClientInformation.AppService] with its state.
@@ -7393,13 +8200,39 @@ func (o APMPolicyAgentClientInformation) AppService() (SysApplicationService, er
 	return o.AppServiceLink().Get()
 }
 
-// CertificateFile returns certificate-file. certificate-file.
-func (o APMPolicyAgentClientInformation) CertificateFile() (string, error) {
-	return text(o.node, "certificate-file")
+// CertificateFileLink returns the link of [APMPolicyAgentClientInformation.CertificateFile] with its state.
+func (o APMPolicyAgentClientInformation) CertificateFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "certificate-file")
+}
+
+// CertificateFile follows the link certificate-file. certificate-file.
+func (o APMPolicyAgentClientInformation) CertificateFile() (SysFileSSLCert, error) {
+	return o.CertificateFileLink().Get()
 }
 
 // Type returns type. type. Default: standard.
-func (o APMPolicyAgentClientInformation) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentClientInformation) Type() (APMPolicyAgentClientInformationType, error) {
+	return word[APMPolicyAgentClientInformationType](o.node, "type")
+}
+
+// APMPolicyAgentDecisionBoxType is a word of the method Type of [APMPolicyAgentDecisionBox]. A device of a later version
+// can give another word.
+type APMPolicyAgentDecisionBoxType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentDecisionBoxTypeDecisionBox APMPolicyAgentDecisionBoxType = "decision-box"
+	APMPolicyAgentDecisionBoxTypeConfirmBox  APMPolicyAgentDecisionBoxType = "confirm-box"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentDecisionBoxType) Known() bool {
+	switch word {
+	case APMPolicyAgentDecisionBoxTypeDecisionBox, APMPolicyAgentDecisionBoxTypeConfirmBox:
+		return true
+	}
+	return false
+}
 
 // APMPolicyAgentDecisionBox is an object of the kind apm/policy/agent/decision-box.
 //
@@ -7450,7 +8283,9 @@ func (o APMPolicyAgentDecisionBox) TmPartition() (AuthPartition, error) {
 }
 
 // Type returns type. type. Default: decision-box.
-func (o APMPolicyAgentDecisionBox) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentDecisionBox) Type() (APMPolicyAgentDecisionBoxType, error) {
+	return word[APMPolicyAgentDecisionBoxType](o.node, "type")
+}
 
 // APMPolicyAgentDynamicACL is an object of the kind apm/policy/agent/dynamic-acl.
 //
@@ -7541,9 +8376,14 @@ func (o APMPolicyAgentEmail) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMPolicyAgentEmail) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// SMTPConfigName returns smtp-config-name. smtp-config-name.
-func (o APMPolicyAgentEmail) SMTPConfigName() (string, error) {
-	return text(o.node, "smtp-config-name")
+// SMTPConfigNameLink returns the link of [APMPolicyAgentEmail.SMTPConfigName] with its state.
+func (o APMPolicyAgentEmail) SMTPConfigNameLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-name")
+}
+
+// SMTPConfigName follows the link smtp-config-name. smtp-config-name.
+func (o APMPolicyAgentEmail) SMTPConfigName() (SysSMTPServer, error) {
+	return o.SMTPConfigNameLink().Get()
 }
 
 // APMPolicyAgentEndingAbort is an object of the kind apm/policy/agent/ending-abort.
@@ -7862,8 +8702,8 @@ func (o APMPolicyAgentEndpointCheckMachineCert) SubjectAltName() (string, error)
 }
 
 // SubjectMatchFqdn returns subject-match-fqdn. subject-match-fqdn. Default: false.
-func (o APMPolicyAgentEndpointCheckMachineCert) SubjectMatchFqdn() (string, error) {
-	return text(o.node, "subject-match-fqdn")
+func (o APMPolicyAgentEndpointCheckMachineCert) SubjectMatchFqdn() (bool, error) {
+	return flag(o.node, "subject-match-fqdn")
 }
 
 // APMPolicyAgentEndpointCheckSoftwareCheckListType is a word of the method CheckListType of [APMPolicyAgentEndpointCheckSoftware]. A device of a later version
@@ -7968,14 +8808,16 @@ func (o APMPolicyAgentEndpointCheckSoftware) Type() (APMPolicyAgentEndpointCheck
 	return word[APMPolicyAgentEndpointCheckSoftwareType](o.node, "type")
 }
 
-// Items returns items. items.
-func (o APMPolicyAgentEndpointCheckSoftware) Items() (string, error) { return text(o.node, "items") }
+// Items returns the parts items. items.
+func (o APMPolicyAgentEndpointCheckSoftware) Items() (Parts[APMPolicyAgentEndpointCheckSoftwareItem], error) {
+	return partsOf[APMPolicyAgentEndpointCheckSoftwareItem](o.node, "items")
+}
 
 // APMPolicyAgentEndpointCheckSoftwareItem is an object of the kind apm/policy/agent/endpoint-check-software/items.
 //
 // apm/policy/agent/endpoint-check-software/items.
 //
-// Kind apm/policy/agent/endpoint-check-software/items. Access: refer.
+// Kind apm/policy/agent/endpoint-check-software/items. Access: read.
 type APMPolicyAgentEndpointCheckSoftwareItem struct{ node }
 
 // KindAPMPolicyAgentEndpointCheckSoftwareItem is the kind of [APMPolicyAgentEndpointCheckSoftwareItem], for a load.
@@ -7989,6 +8831,36 @@ func (APMPolicyAgentEndpointCheckSoftwareItem) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMPolicyAgentEndpointCheckSoftwareItem) Ref() Ref[APMPolicyAgentEndpointCheckSoftwareItem] {
 	return Ref[APMPolicyAgentEndpointCheckSoftwareItem]{o.NativeKey()}
+}
+
+// DBAge returns db-age. db-age.
+func (o APMPolicyAgentEndpointCheckSoftwareItem) DBAge() (int64, error) {
+	return integer(o.node, "db-age")
+}
+
+// LastScan returns last-scan. last-scan.
+func (o APMPolicyAgentEndpointCheckSoftwareItem) LastScan() (int64, error) {
+	return integer(o.node, "last-scan")
+}
+
+// Platform returns platform. platform.
+func (o APMPolicyAgentEndpointCheckSoftwareItem) Platform() (string, error) {
+	return text(o.node, "platform")
+}
+
+// ProductID returns product-id. product-id.
+func (o APMPolicyAgentEndpointCheckSoftwareItem) ProductID() (int64, error) {
+	return integer(o.node, "product-id")
+}
+
+// State returns state. state.
+func (o APMPolicyAgentEndpointCheckSoftwareItem) State() (string, error) {
+	return text(o.node, "state")
+}
+
+// VendorID returns vendor-id. vendor-id.
+func (o APMPolicyAgentEndpointCheckSoftwareItem) VendorID() (int64, error) {
+	return integer(o.node, "vendor-id")
 }
 
 // APMPolicyAgentEndpointLinuxCheckFile is an object of the kind apm/policy/agent/endpoint-linux-check-file.
@@ -8250,26 +9122,6 @@ func (word APMPolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType) Known
 	return false
 }
 
-// APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop is a word of the method MonitorWebtop of [APMPolicyAgentEndpointWindowsBrowserCacheCleaner]. A device of a later version
-// can give another word.
-type APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop string
-
-// The words that the catalogue has.
-const (
-	APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopEnable  APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop = "enable"
-	APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopDisable APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop = "disable"
-	APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopFalse   APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop = "false"
-)
-
-// Known is true for a word that the catalogue has.
-func (word APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop) Known() bool {
-	switch word {
-	case APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopEnable, APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopDisable, APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtopFalse:
-		return true
-	}
-	return false
-}
-
 // APMPolicyAgentEndpointWindowsBrowserCacheCleaner is an object of the kind apm/policy/agent/endpoint-windows-browser-cache-cleaner.
 //
 // apm/policy/agent/endpoint-windows-browser-cache-cleaner.
@@ -8316,8 +9168,8 @@ func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) EmptyRecycleBin() (boo
 }
 
 // EmptyTempFolder returns empty-temp-folder. empty-temp-folder. Default: false.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) EmptyTempFolder() (string, error) {
-	return text(o.node, "empty-temp-folder")
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) EmptyTempFolder() (bool, error) {
+	return flag(o.node, "empty-temp-folder")
 }
 
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 0.
@@ -8331,8 +9183,8 @@ func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) IdleTimeoutScreenLock(
 }
 
 // MonitorWebtop returns monitor-webtop. monitor-webtop. Default: false.
-func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) MonitorWebtop() (APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop, error) {
-	return word[APMPolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop](o.node, "monitor-webtop")
+func (o APMPolicyAgentEndpointWindowsBrowserCacheCleaner) MonitorWebtop() (bool, error) {
+	return flag(o.node, "monitor-webtop")
 }
 
 // TmPartitionLink returns the link of [APMPolicyAgentEndpointWindowsBrowserCacheCleaner.TmPartition] with its state.
@@ -8646,8 +9498,8 @@ func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) AppService() (SysApplic
 }
 
 // CleanMemoryOnExit returns clean-memory-on-exit. clean-memory-on-exit. Default: false.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) CleanMemoryOnExit() (string, error) {
-	return text(o.node, "clean-memory-on-exit")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) CleanMemoryOnExit() (bool, error) {
+	return flag(o.node, "clean-memory-on-exit")
 }
 
 // CloseGoogleDesktopSearch returns close-google-desktop-search. close-google-desktop-search. Default: true.
@@ -8671,23 +9523,42 @@ func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) ServerGroupName() (stri
 }
 
 // StorageLocationSelection returns storage-location-selection. storage-location-selection. Default: false.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) StorageLocationSelection() (string, error) {
-	return text(o.node, "storage-location-selection")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) StorageLocationSelection() (bool, error) {
+	return flag(o.node, "storage-location-selection")
 }
 
 // StoragePasswordProtection returns storage-password-protection. storage-password-protection. Default: true.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) StoragePasswordProtection() (string, error) {
-	return text(o.node, "storage-password-protection")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) StoragePasswordProtection() (bool, error) {
+	return flag(o.node, "storage-password-protection")
 }
 
 // StoragePersistence returns storage-persistence. storage-persistence. Default: false.
-func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) StoragePersistence() (string, error) {
-	return text(o.node, "storage-persistence")
+func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) StoragePersistence() (bool, error) {
+	return flag(o.node, "storage-persistence")
 }
 
 // UsbFlashAccess returns usb-flash-access. usb-flash-access. Default: none.
 func (o APMPolicyAgentEndpointWindowsProtectedWorkspace) UsbFlashAccess() (APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess, error) {
 	return word[APMPolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess](o.node, "usb-flash-access")
+}
+
+// APMPolicyAgentEventWaitEventName is a word of the method EventName of [APMPolicyAgentEventWait]. A device of a later version
+// can give another word.
+type APMPolicyAgentEventWaitEventName string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentEventWaitEventNameSSLClientHello   APMPolicyAgentEventWaitEventName = "ssl-client-hello"
+	APMPolicyAgentEventWaitEventNameSSLCertAvailable APMPolicyAgentEventWaitEventName = "ssl-cert-available"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentEventWaitEventName) Known() bool {
+	switch word {
+	case APMPolicyAgentEventWaitEventNameSSLClientHello, APMPolicyAgentEventWaitEventNameSSLCertAvailable:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentEventWait is an object of the kind apm/policy/agent/event-wait.
@@ -8719,7 +9590,9 @@ func (o APMPolicyAgentEventWait) AppService() (SysApplicationService, error) {
 }
 
 // EventName returns event-name. event-name. Default: ssl-client-hello.
-func (o APMPolicyAgentEventWait) EventName() (string, error) { return text(o.node, "event-name") }
+func (o APMPolicyAgentEventWait) EventName() (APMPolicyAgentEventWaitEventName, error) {
+	return word[APMPolicyAgentEventWaitEventName](o.node, "event-name")
+}
 
 // APMPolicyAgentExternalLogonPage is an object of the kind apm/policy/agent/external-logon-page.
 //
@@ -8795,9 +9668,14 @@ func (o APMPolicyAgentHTTPConnector) AppService() (SysApplicationService, error)
 	return o.AppServiceLink().Get()
 }
 
-// RequestName returns request-name. request-name.
-func (o APMPolicyAgentHTTPConnector) RequestName() (string, error) {
-	return text(o.node, "request-name")
+// RequestNameLink returns the link of [APMPolicyAgentHTTPConnector.RequestName] with its state.
+func (o APMPolicyAgentHTTPConnector) RequestNameLink() Link[APMAAAHTTPConnectorRequest] {
+	return linkOf[APMAAAHTTPConnectorRequest](o.node, "request-name")
+}
+
+// RequestName follows the link request-name. request-name.
+func (o APMPolicyAgentHTTPConnector) RequestName() (APMAAAHTTPConnectorRequest, error) {
+	return o.RequestNameLink().Get()
 }
 
 // APMPolicyAgentHTTPHeaderModify is an object of the kind apm/policy/agent/http-header-modify.
@@ -8838,6 +9716,44 @@ func (o APMPolicyAgentHTTPHeaderModify) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// APMPolicyAgentIPGeolocationLookupInput is a word of the method Input of [APMPolicyAgentIPGeolocationLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentIPGeolocationLookupInput string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentIPGeolocationLookupInputClient APMPolicyAgentIPGeolocationLookupInput = "client"
+	APMPolicyAgentIPGeolocationLookupInputServer APMPolicyAgentIPGeolocationLookupInput = "server"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentIPGeolocationLookupInput) Known() bool {
+	switch word {
+	case APMPolicyAgentIPGeolocationLookupInputClient, APMPolicyAgentIPGeolocationLookupInputServer:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentIPGeolocationLookupResetOnFailure is a word of the method ResetOnFailure of [APMPolicyAgentIPGeolocationLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentIPGeolocationLookupResetOnFailure string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentIPGeolocationLookupResetOnFailureEnable  APMPolicyAgentIPGeolocationLookupResetOnFailure = "enable"
+	APMPolicyAgentIPGeolocationLookupResetOnFailureDisable APMPolicyAgentIPGeolocationLookupResetOnFailure = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentIPGeolocationLookupResetOnFailure) Known() bool {
+	switch word {
+	case APMPolicyAgentIPGeolocationLookupResetOnFailureEnable, APMPolicyAgentIPGeolocationLookupResetOnFailureDisable:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentIPGeolocationLookup is an object of the kind apm/policy/agent/ip-geolocation-lookup.
 //
 // apm/policy/agent/ip-geolocation-lookup.
@@ -8867,11 +9783,51 @@ func (o APMPolicyAgentIPGeolocationLookup) AppService() (SysApplicationService, 
 }
 
 // Input returns input. input. Default: client.
-func (o APMPolicyAgentIPGeolocationLookup) Input() (string, error) { return text(o.node, "input") }
+func (o APMPolicyAgentIPGeolocationLookup) Input() (APMPolicyAgentIPGeolocationLookupInput, error) {
+	return word[APMPolicyAgentIPGeolocationLookupInput](o.node, "input")
+}
 
 // ResetOnFailure returns reset-on-failure. reset-on-failure. Default: enable.
-func (o APMPolicyAgentIPGeolocationLookup) ResetOnFailure() (string, error) {
-	return text(o.node, "reset-on-failure")
+func (o APMPolicyAgentIPGeolocationLookup) ResetOnFailure() (APMPolicyAgentIPGeolocationLookupResetOnFailure, error) {
+	return word[APMPolicyAgentIPGeolocationLookupResetOnFailure](o.node, "reset-on-failure")
+}
+
+// APMPolicyAgentIPReputationLookupInput is a word of the method Input of [APMPolicyAgentIPReputationLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentIPReputationLookupInput string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentIPReputationLookupInputClient APMPolicyAgentIPReputationLookupInput = "client"
+	APMPolicyAgentIPReputationLookupInputServer APMPolicyAgentIPReputationLookupInput = "server"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentIPReputationLookupInput) Known() bool {
+	switch word {
+	case APMPolicyAgentIPReputationLookupInputClient, APMPolicyAgentIPReputationLookupInputServer:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentIPReputationLookupResetOnFailure is a word of the method ResetOnFailure of [APMPolicyAgentIPReputationLookup]. A device of a later version
+// can give another word.
+type APMPolicyAgentIPReputationLookupResetOnFailure string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentIPReputationLookupResetOnFailureEnable  APMPolicyAgentIPReputationLookupResetOnFailure = "enable"
+	APMPolicyAgentIPReputationLookupResetOnFailureDisable APMPolicyAgentIPReputationLookupResetOnFailure = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentIPReputationLookupResetOnFailure) Known() bool {
+	switch word {
+	case APMPolicyAgentIPReputationLookupResetOnFailureEnable, APMPolicyAgentIPReputationLookupResetOnFailureDisable:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentIPReputationLookup is an object of the kind apm/policy/agent/ip-reputation-lookup.
@@ -8903,11 +9859,34 @@ func (o APMPolicyAgentIPReputationLookup) AppService() (SysApplicationService, e
 }
 
 // Input returns input. input. Default: client.
-func (o APMPolicyAgentIPReputationLookup) Input() (string, error) { return text(o.node, "input") }
+func (o APMPolicyAgentIPReputationLookup) Input() (APMPolicyAgentIPReputationLookupInput, error) {
+	return word[APMPolicyAgentIPReputationLookupInput](o.node, "input")
+}
 
 // ResetOnFailure returns reset-on-failure. reset-on-failure. Default: enable.
-func (o APMPolicyAgentIPReputationLookup) ResetOnFailure() (string, error) {
-	return text(o.node, "reset-on-failure")
+func (o APMPolicyAgentIPReputationLookup) ResetOnFailure() (APMPolicyAgentIPReputationLookupResetOnFailure, error) {
+	return word[APMPolicyAgentIPReputationLookupResetOnFailure](o.node, "reset-on-failure")
+}
+
+// APMPolicyAgentIruleEventExpectData is a word of the method ExpectData of [APMPolicyAgentIruleEvent]. A device of a later version
+// can give another word.
+type APMPolicyAgentIruleEventExpectData string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentIruleEventExpectDataHTTP             APMPolicyAgentIruleEventExpectData = "http"
+	APMPolicyAgentIruleEventExpectDataClientAccepted   APMPolicyAgentIruleEventExpectData = "client-accepted"
+	APMPolicyAgentIruleEventExpectDataSSLCertAvailable APMPolicyAgentIruleEventExpectData = "ssl-cert-available"
+	APMPolicyAgentIruleEventExpectDataSSLClientHello   APMPolicyAgentIruleEventExpectData = "ssl-client-hello"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentIruleEventExpectData) Known() bool {
+	switch word {
+	case APMPolicyAgentIruleEventExpectDataHTTP, APMPolicyAgentIruleEventExpectDataClientAccepted, APMPolicyAgentIruleEventExpectDataSSLCertAvailable, APMPolicyAgentIruleEventExpectDataSSLClientHello:
+		return true
+	}
+	return false
 }
 
 // APMPolicyAgentIruleEvent is an object of the kind apm/policy/agent/irule-event.
@@ -8952,7 +9931,9 @@ func (o APMPolicyAgentIruleEvent) TmPartition() (AuthPartition, error) {
 }
 
 // ExpectData returns expect-data. expect-data. Default: http.
-func (o APMPolicyAgentIruleEvent) ExpectData() (string, error) { return text(o.node, "expect-data") }
+func (o APMPolicyAgentIruleEvent) ExpectData() (APMPolicyAgentIruleEventExpectData, error) {
+	return word[APMPolicyAgentIruleEventExpectData](o.node, "expect-data")
+}
 
 // APMPolicyAgentKerberos is an object of the kind apm/policy/agent/kerberos.
 //
@@ -8998,8 +9979,8 @@ func (o APMPolicyAgentKerberos) TmPartition() (AuthPartition, error) {
 }
 
 // RequestBasedAuth returns request-based-auth. request-based-auth. Default: true.
-func (o APMPolicyAgentKerberos) RequestBasedAuth() (string, error) {
-	return text(o.node, "request-based-auth")
+func (o APMPolicyAgentKerberos) RequestBasedAuth() (bool, error) {
+	return flag(o.node, "request-based-auth")
 }
 
 // ServerLink returns the link of [APMPolicyAgentKerberos.Server] with its state.
@@ -9011,8 +9992,8 @@ func (o APMPolicyAgentKerberos) ServerLink() Link[APMAAAKerberos] {
 func (o APMPolicyAgentKerberos) Server() (APMAAAKerberos, error) { return o.ServerLink().Get() }
 
 // ExtractGroupSids returns extract-group-sids. extract-group-sids. Default: false.
-func (o APMPolicyAgentKerberos) ExtractGroupSids() (string, error) {
-	return text(o.node, "extract-group-sids")
+func (o APMPolicyAgentKerberos) ExtractGroupSids() (bool, error) {
+	return flag(o.node, "extract-group-sids")
 }
 
 // GroupSidsSessVar returns group-sids-sess-var. group-sids-sess-var.
@@ -9067,8 +10048,8 @@ func (o APMPolicyAgentLocaldb) Ref() Ref[APMPolicyAgentLocaldb] {
 }
 
 // AllowCreateUser returns allow-create-user. allow-create-user. Default: false.
-func (o APMPolicyAgentLocaldb) AllowCreateUser() (string, error) {
-	return text(o.node, "allow-create-user")
+func (o APMPolicyAgentLocaldb) AllowCreateUser() (bool, error) {
+	return flag(o.node, "allow-create-user")
 }
 
 // AppServiceLink returns the link of [APMPolicyAgentLocaldb.AppService] with its state.
@@ -9146,20 +10127,69 @@ func (o APMPolicyAgentLogging) Variables() ([]string, error) {
 	return list(o.node, "variables", asWord[string])
 }
 
+// APMPolicyAgentLogonPageCitrixClientAuthType is a word of the method CitrixClientAuthType of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageCitrixClientAuthType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageCitrixClientAuthTypeDomainOnly   APMPolicyAgentLogonPageCitrixClientAuthType = "domain-only"
+	APMPolicyAgentLogonPageCitrixClientAuthTypeOtpChallenge APMPolicyAgentLogonPageCitrixClientAuthType = "otp-challenge"
+	APMPolicyAgentLogonPageCitrixClientAuthTypeTwoFactor    APMPolicyAgentLogonPageCitrixClientAuthType = "two-factor"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageCitrixClientAuthType) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageCitrixClientAuthTypeDomainOnly, APMPolicyAgentLogonPageCitrixClientAuthTypeOtpChallenge, APMPolicyAgentLogonPageCitrixClientAuthTypeTwoFactor:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLogonPageFieldType2 is a word of the method FieldType2 of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageFieldType2 string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageFieldType2Password APMPolicyAgentLogonPageFieldType2 = "password"
+	APMPolicyAgentLogonPageFieldType2Checkbox APMPolicyAgentLogonPageFieldType2 = "checkbox"
+	APMPolicyAgentLogonPageFieldType2None     APMPolicyAgentLogonPageFieldType2 = "none"
+	APMPolicyAgentLogonPageFieldType2Button   APMPolicyAgentLogonPageFieldType2 = "button"
+	APMPolicyAgentLogonPageFieldType2Radio    APMPolicyAgentLogonPageFieldType2 = "radio"
+	APMPolicyAgentLogonPageFieldType2Select   APMPolicyAgentLogonPageFieldType2 = "select"
+	APMPolicyAgentLogonPageFieldType2Text     APMPolicyAgentLogonPageFieldType2 = "text"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageFieldType2) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageFieldType2Password, APMPolicyAgentLogonPageFieldType2Checkbox, APMPolicyAgentLogonPageFieldType2None, APMPolicyAgentLogonPageFieldType2Button, APMPolicyAgentLogonPageFieldType2Radio, APMPolicyAgentLogonPageFieldType2Select, APMPolicyAgentLogonPageFieldType2Text:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentLogonPageFieldType3 is a word of the method FieldType3 of [APMPolicyAgentLogonPage]. A device of a later version
 // can give another word.
 type APMPolicyAgentLogonPageFieldType3 string
 
 // The words that the catalogue has.
 const (
-	APMPolicyAgentLogonPageFieldType3Checkbox APMPolicyAgentLogonPageFieldType3 = "checkbox"
 	APMPolicyAgentLogonPageFieldType3None     APMPolicyAgentLogonPageFieldType3 = "none"
+	APMPolicyAgentLogonPageFieldType3Checkbox APMPolicyAgentLogonPageFieldType3 = "checkbox"
+	APMPolicyAgentLogonPageFieldType3Button   APMPolicyAgentLogonPageFieldType3 = "button"
+	APMPolicyAgentLogonPageFieldType3Password APMPolicyAgentLogonPageFieldType3 = "password"
+	APMPolicyAgentLogonPageFieldType3Radio    APMPolicyAgentLogonPageFieldType3 = "radio"
+	APMPolicyAgentLogonPageFieldType3Select   APMPolicyAgentLogonPageFieldType3 = "select"
+	APMPolicyAgentLogonPageFieldType3Text     APMPolicyAgentLogonPageFieldType3 = "text"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMPolicyAgentLogonPageFieldType3) Known() bool {
 	switch word {
-	case APMPolicyAgentLogonPageFieldType3Checkbox, APMPolicyAgentLogonPageFieldType3None:
+	case APMPolicyAgentLogonPageFieldType3None, APMPolicyAgentLogonPageFieldType3Checkbox, APMPolicyAgentLogonPageFieldType3Button, APMPolicyAgentLogonPageFieldType3Password, APMPolicyAgentLogonPageFieldType3Radio, APMPolicyAgentLogonPageFieldType3Select, APMPolicyAgentLogonPageFieldType3Text:
 		return true
 	}
 	return false
@@ -9171,14 +10201,19 @@ type APMPolicyAgentLogonPageFieldType4 string
 
 // The words that the catalogue has.
 const (
-	APMPolicyAgentLogonPageFieldType4Checkbox APMPolicyAgentLogonPageFieldType4 = "checkbox"
 	APMPolicyAgentLogonPageFieldType4None     APMPolicyAgentLogonPageFieldType4 = "none"
+	APMPolicyAgentLogonPageFieldType4Checkbox APMPolicyAgentLogonPageFieldType4 = "checkbox"
+	APMPolicyAgentLogonPageFieldType4Button   APMPolicyAgentLogonPageFieldType4 = "button"
+	APMPolicyAgentLogonPageFieldType4Password APMPolicyAgentLogonPageFieldType4 = "password"
+	APMPolicyAgentLogonPageFieldType4Radio    APMPolicyAgentLogonPageFieldType4 = "radio"
+	APMPolicyAgentLogonPageFieldType4Select   APMPolicyAgentLogonPageFieldType4 = "select"
+	APMPolicyAgentLogonPageFieldType4Text     APMPolicyAgentLogonPageFieldType4 = "text"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMPolicyAgentLogonPageFieldType4) Known() bool {
 	switch word {
-	case APMPolicyAgentLogonPageFieldType4Checkbox, APMPolicyAgentLogonPageFieldType4None:
+	case APMPolicyAgentLogonPageFieldType4None, APMPolicyAgentLogonPageFieldType4Checkbox, APMPolicyAgentLogonPageFieldType4Button, APMPolicyAgentLogonPageFieldType4Password, APMPolicyAgentLogonPageFieldType4Radio, APMPolicyAgentLogonPageFieldType4Select, APMPolicyAgentLogonPageFieldType4Text:
 		return true
 	}
 	return false
@@ -9190,14 +10225,43 @@ type APMPolicyAgentLogonPageFieldType5 string
 
 // The words that the catalogue has.
 const (
-	APMPolicyAgentLogonPageFieldType5Checkbox APMPolicyAgentLogonPageFieldType5 = "checkbox"
 	APMPolicyAgentLogonPageFieldType5None     APMPolicyAgentLogonPageFieldType5 = "none"
+	APMPolicyAgentLogonPageFieldType5Checkbox APMPolicyAgentLogonPageFieldType5 = "checkbox"
+	APMPolicyAgentLogonPageFieldType5Button   APMPolicyAgentLogonPageFieldType5 = "button"
+	APMPolicyAgentLogonPageFieldType5Password APMPolicyAgentLogonPageFieldType5 = "password"
+	APMPolicyAgentLogonPageFieldType5Radio    APMPolicyAgentLogonPageFieldType5 = "radio"
+	APMPolicyAgentLogonPageFieldType5Select   APMPolicyAgentLogonPageFieldType5 = "select"
+	APMPolicyAgentLogonPageFieldType5Text     APMPolicyAgentLogonPageFieldType5 = "text"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMPolicyAgentLogonPageFieldType5) Known() bool {
 	switch word {
-	case APMPolicyAgentLogonPageFieldType5Checkbox, APMPolicyAgentLogonPageFieldType5None:
+	case APMPolicyAgentLogonPageFieldType5None, APMPolicyAgentLogonPageFieldType5Checkbox, APMPolicyAgentLogonPageFieldType5Button, APMPolicyAgentLogonPageFieldType5Password, APMPolicyAgentLogonPageFieldType5Radio, APMPolicyAgentLogonPageFieldType5Select, APMPolicyAgentLogonPageFieldType5Text:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLogonPageFieldtype1 is a word of the method Fieldtype1 of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageFieldtype1 string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageFieldtype1Text     APMPolicyAgentLogonPageFieldtype1 = "text"
+	APMPolicyAgentLogonPageFieldtype1Checkbox APMPolicyAgentLogonPageFieldtype1 = "checkbox"
+	APMPolicyAgentLogonPageFieldtype1None     APMPolicyAgentLogonPageFieldtype1 = "none"
+	APMPolicyAgentLogonPageFieldtype1Button   APMPolicyAgentLogonPageFieldtype1 = "button"
+	APMPolicyAgentLogonPageFieldtype1Password APMPolicyAgentLogonPageFieldtype1 = "password"
+	APMPolicyAgentLogonPageFieldtype1Radio    APMPolicyAgentLogonPageFieldtype1 = "radio"
+	APMPolicyAgentLogonPageFieldtype1Select   APMPolicyAgentLogonPageFieldtype1 = "select"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageFieldtype1) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageFieldtype1Text, APMPolicyAgentLogonPageFieldtype1Checkbox, APMPolicyAgentLogonPageFieldtype1None, APMPolicyAgentLogonPageFieldtype1Button, APMPolicyAgentLogonPageFieldtype1Password, APMPolicyAgentLogonPageFieldtype1Radio, APMPolicyAgentLogonPageFieldtype1Select:
 		return true
 	}
 	return false
@@ -9230,14 +10294,39 @@ type APMPolicyAgentLogonPageType string
 
 // The words that the catalogue has.
 const (
-	APMPolicyAgentLogonPageTypeN401      APMPolicyAgentLogonPageType = "401"
-	APMPolicyAgentLogonPageTypeFormBased APMPolicyAgentLogonPageType = "form-based"
+	APMPolicyAgentLogonPageTypeFormBased  APMPolicyAgentLogonPageType = "form-based"
+	APMPolicyAgentLogonPageTypeN401       APMPolicyAgentLogonPageType = "401"
+	APMPolicyAgentLogonPageTypeN407       APMPolicyAgentLogonPageType = "407"
+	APMPolicyAgentLogonPageTypeCitrix     APMPolicyAgentLogonPageType = "citrix"
+	APMPolicyAgentLogonPageTypeVmwareView APMPolicyAgentLogonPageType = "vmware-view"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMPolicyAgentLogonPageType) Known() bool {
 	switch word {
-	case APMPolicyAgentLogonPageTypeN401, APMPolicyAgentLogonPageTypeFormBased:
+	case APMPolicyAgentLogonPageTypeFormBased, APMPolicyAgentLogonPageTypeN401, APMPolicyAgentLogonPageTypeN407, APMPolicyAgentLogonPageTypeCitrix, APMPolicyAgentLogonPageTypeVmwareView:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLogonPageVmwareViewLogonScreen is a word of the method VmwareViewLogonScreen of [APMPolicyAgentLogonPage]. A device of a later version
+// can give another word.
+type APMPolicyAgentLogonPageVmwareViewLogonScreen string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLogonPageVmwareViewLogonScreenWindowsPassword APMPolicyAgentLogonPageVmwareViewLogonScreen = "windows-password"
+	APMPolicyAgentLogonPageVmwareViewLogonScreenCertAuth        APMPolicyAgentLogonPageVmwareViewLogonScreen = "cert-auth"
+	APMPolicyAgentLogonPageVmwareViewLogonScreenDisclaimer      APMPolicyAgentLogonPageVmwareViewLogonScreen = "disclaimer"
+	APMPolicyAgentLogonPageVmwareViewLogonScreenRadius          APMPolicyAgentLogonPageVmwareViewLogonScreen = "radius"
+	APMPolicyAgentLogonPageVmwareViewLogonScreenRSASecurid      APMPolicyAgentLogonPageVmwareViewLogonScreen = "rsa-securid"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLogonPageVmwareViewLogonScreen) Known() bool {
+	switch word {
+	case APMPolicyAgentLogonPageVmwareViewLogonScreenWindowsPassword, APMPolicyAgentLogonPageVmwareViewLogonScreenCertAuth, APMPolicyAgentLogonPageVmwareViewLogonScreenDisclaimer, APMPolicyAgentLogonPageVmwareViewLogonScreenRadius, APMPolicyAgentLogonPageVmwareViewLogonScreenRSASecurid:
 		return true
 	}
 	return false
@@ -9287,8 +10376,8 @@ func (o APMPolicyAgentLogonPage) BasicAuthRealm() (string, error) {
 }
 
 // CitrixClientAuthType returns citrix-client-auth-type. citrix-client-auth-type. Default: domain-only.
-func (o APMPolicyAgentLogonPage) CitrixClientAuthType() (string, error) {
-	return text(o.node, "citrix-client-auth-type")
+func (o APMPolicyAgentLogonPage) CitrixClientAuthType() (APMPolicyAgentLogonPageCitrixClientAuthType, error) {
+	return word[APMPolicyAgentLogonPageCitrixClientAuthType](o.node, "citrix-client-auth-type")
 }
 
 // CleanSessVar1 returns clean-sess-var1. clean-sess-var1. Default: false.
@@ -9352,7 +10441,9 @@ func (o APMPolicyAgentLogonPage) FieldModifiable5() (bool, error) {
 }
 
 // FieldType2 returns field-type2. field-type2. Default: password.
-func (o APMPolicyAgentLogonPage) FieldType2() (string, error) { return text(o.node, "field-type2") }
+func (o APMPolicyAgentLogonPage) FieldType2() (APMPolicyAgentLogonPageFieldType2, error) {
+	return word[APMPolicyAgentLogonPageFieldType2](o.node, "field-type2")
+}
 
 // FieldType3 returns field-type3. field-type3. Default: none.
 func (o APMPolicyAgentLogonPage) FieldType3() (APMPolicyAgentLogonPageFieldType3, error) {
@@ -9370,7 +10461,9 @@ func (o APMPolicyAgentLogonPage) FieldType5() (APMPolicyAgentLogonPageFieldType5
 }
 
 // Fieldtype1 returns fieldtype1. fieldtype1. Default: text.
-func (o APMPolicyAgentLogonPage) Fieldtype1() (string, error) { return text(o.node, "fieldtype1") }
+func (o APMPolicyAgentLogonPage) Fieldtype1() (APMPolicyAgentLogonPageFieldtype1, error) {
+	return word[APMPolicyAgentLogonPageFieldtype1](o.node, "fieldtype1")
+}
 
 // HTTP401AuthLevel returns http-401-auth-level. http-401-auth-level. Default: none.
 func (o APMPolicyAgentLogonPage) HTTP401AuthLevel() (APMPolicyAgentLogonPageHTTP401AuthLevel, error) {
@@ -9481,13 +10574,18 @@ func (o APMPolicyAgentLogonPage) VmwareViewDomains() (string, error) {
 }
 
 // VmwareViewLogonScreen returns vmware-view-logon-screen. vmware-view-logon-screen. Default: windows-password.
-func (o APMPolicyAgentLogonPage) VmwareViewLogonScreen() (string, error) {
-	return text(o.node, "vmware-view-logon-screen")
+func (o APMPolicyAgentLogonPage) VmwareViewLogonScreen() (APMPolicyAgentLogonPageVmwareViewLogonScreen, error) {
+	return word[APMPolicyAgentLogonPageVmwareViewLogonScreen](o.node, "vmware-view-logon-screen")
 }
 
-// AAAKerberosServer returns aaa-kerberos-server. aaa-kerberos-server.
-func (o APMPolicyAgentLogonPage) AAAKerberosServer() (string, error) {
-	return text(o.node, "aaa-kerberos-server")
+// AAAKerberosServerLink returns the link of [APMPolicyAgentLogonPage.AAAKerberosServer] with its state.
+func (o APMPolicyAgentLogonPage) AAAKerberosServerLink() Link[APMAAAKerberos] {
+	return linkOf[APMAAAKerberos](o.node, "aaa-kerberos-server")
+}
+
+// AAAKerberosServer follows the link aaa-kerberos-server. aaa-kerberos-server.
+func (o APMPolicyAgentLogonPage) AAAKerberosServer() (APMAAAKerberos, error) {
+	return o.AAAKerberosServerLink().Get()
 }
 
 // SessionVarName1 returns session-var-name1. session-var-name1.
@@ -9708,8 +10806,15 @@ func (o APMPolicyAgentOktaMfa) AppService() (SysApplicationService, error) {
 	return o.AppServiceLink().Get()
 }
 
-// Connector returns connector. connector.
-func (o APMPolicyAgentOktaMfa) Connector() (string, error) { return text(o.node, "connector") }
+// ConnectorLink returns the link of [APMPolicyAgentOktaMfa.Connector] with its state.
+func (o APMPolicyAgentOktaMfa) ConnectorLink() Link[APMAAAOktaConnector] {
+	return linkOf[APMAAAOktaConnector](o.node, "connector")
+}
+
+// Connector follows the link connector. connector.
+func (o APMPolicyAgentOktaMfa) Connector() (APMAAAOktaConnector, error) {
+	return o.ConnectorLink().Get()
+}
 
 // CustomizationGroupLink returns the link of [APMPolicyAgentOktaMfa.CustomizationGroup] with its state.
 func (o APMPolicyAgentOktaMfa) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
@@ -9849,6 +10954,26 @@ func (o APMPolicyAgentProtocolLookup) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// APMPolicyAgentProxySelectUpstreamProxyMode is a word of the method UpstreamProxyMode of [APMPolicyAgentProxySelect]. A device of a later version
+// can give another word.
+type APMPolicyAgentProxySelectUpstreamProxyMode string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentProxySelectUpstreamProxyModeExplicit             APMPolicyAgentProxySelectUpstreamProxyMode = "explicit"
+	APMPolicyAgentProxySelectUpstreamProxyModeExplicitNoURIRewrite APMPolicyAgentProxySelectUpstreamProxyMode = "explicit-no-uri-rewrite"
+	APMPolicyAgentProxySelectUpstreamProxyModeTransparent          APMPolicyAgentProxySelectUpstreamProxyMode = "transparent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentProxySelectUpstreamProxyMode) Known() bool {
+	switch word {
+	case APMPolicyAgentProxySelectUpstreamProxyModeExplicit, APMPolicyAgentProxySelectUpstreamProxyModeExplicitNoURIRewrite, APMPolicyAgentProxySelectUpstreamProxyModeTransparent:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentProxySelect is an object of the kind apm/policy/agent/proxy-select.
 //
 // apm/policy/agent/proxy-select.
@@ -9897,8 +11022,8 @@ func (o APMPolicyAgentProxySelect) PoolLink() Link[LTMPool] { return linkOf[LTMP
 func (o APMPolicyAgentProxySelect) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // UpstreamProxyMode returns upstream-proxy-mode. upstream-proxy-mode. Default: explicit.
-func (o APMPolicyAgentProxySelect) UpstreamProxyMode() (string, error) {
-	return text(o.node, "upstream-proxy-mode")
+func (o APMPolicyAgentProxySelect) UpstreamProxyMode() (APMPolicyAgentProxySelectUpstreamProxyMode, error) {
+	return word[APMPolicyAgentProxySelectUpstreamProxyMode](o.node, "upstream-proxy-mode")
 }
 
 // Username returns username. username.
@@ -9945,16 +11070,22 @@ type APMPolicyAgentResourceAssignType string
 
 // The words that the catalogue has.
 const (
-	APMPolicyAgentResourceAssignTypeACLs                 APMPolicyAgentResourceAssignType = "acls"
 	APMPolicyAgentResourceAssignTypeGeneral              APMPolicyAgentResourceAssignType = "general"
+	APMPolicyAgentResourceAssignTypeACLs                 APMPolicyAgentResourceAssignType = "acls"
 	APMPolicyAgentResourceAssignTypeResources            APMPolicyAgentResourceAssignType = "resources"
 	APMPolicyAgentResourceAssignTypeWebtopAndWebtopLinks APMPolicyAgentResourceAssignType = "webtop-and-webtop-links"
+	APMPolicyAgentResourceAssignTypeAdGroupMapping       APMPolicyAgentResourceAssignType = "ad-group-mapping"
+	APMPolicyAgentResourceAssignTypeBwcPolicy            APMPolicyAgentResourceAssignType = "bwc-policy"
+	APMPolicyAgentResourceAssignTypeLDAPGroupMapping     APMPolicyAgentResourceAssignType = "ldap-group-mapping"
+	APMPolicyAgentResourceAssignTypePool                 APMPolicyAgentResourceAssignType = "pool"
+	APMPolicyAgentResourceAssignTypeRdgPolicy            APMPolicyAgentResourceAssignType = "rdg-policy"
+	APMPolicyAgentResourceAssignTypeSwg                  APMPolicyAgentResourceAssignType = "swg"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMPolicyAgentResourceAssignType) Known() bool {
 	switch word {
-	case APMPolicyAgentResourceAssignTypeACLs, APMPolicyAgentResourceAssignTypeGeneral, APMPolicyAgentResourceAssignTypeResources, APMPolicyAgentResourceAssignTypeWebtopAndWebtopLinks:
+	case APMPolicyAgentResourceAssignTypeGeneral, APMPolicyAgentResourceAssignTypeACLs, APMPolicyAgentResourceAssignTypeResources, APMPolicyAgentResourceAssignTypeWebtopAndWebtopLinks, APMPolicyAgentResourceAssignTypeAdGroupMapping, APMPolicyAgentResourceAssignTypeBwcPolicy, APMPolicyAgentResourceAssignTypeLDAPGroupMapping, APMPolicyAgentResourceAssignTypePool, APMPolicyAgentResourceAssignTypeRdgPolicy, APMPolicyAgentResourceAssignTypeSwg:
 		return true
 	}
 	return false
@@ -10008,6 +11139,44 @@ func (o APMPolicyAgentResourceAssign) Type() (APMPolicyAgentResourceAssignType, 
 	return word[APMPolicyAgentResourceAssignType](o.node, "type")
 }
 
+// APMPolicyAgentResponseAnalyticsResetOnFailure is a word of the method ResetOnFailure of [APMPolicyAgentResponseAnalytics]. A device of a later version
+// can give another word.
+type APMPolicyAgentResponseAnalyticsResetOnFailure string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentResponseAnalyticsResetOnFailureEnable  APMPolicyAgentResponseAnalyticsResetOnFailure = "enable"
+	APMPolicyAgentResponseAnalyticsResetOnFailureDisable APMPolicyAgentResponseAnalyticsResetOnFailure = "disable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentResponseAnalyticsResetOnFailure) Known() bool {
+	switch word {
+	case APMPolicyAgentResponseAnalyticsResetOnFailureEnable, APMPolicyAgentResponseAnalyticsResetOnFailureDisable:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentResponseAnalyticsType is a word of the method Type of [APMPolicyAgentResponseAnalytics]. A device of a later version
+// can give another word.
+type APMPolicyAgentResponseAnalyticsType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentResponseAnalyticsTypeResponseAnalytics APMPolicyAgentResponseAnalyticsType = "response-analytics"
+	APMPolicyAgentResponseAnalyticsTypeRequestAnalytics  APMPolicyAgentResponseAnalyticsType = "request-analytics"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentResponseAnalyticsType) Known() bool {
+	switch word {
+	case APMPolicyAgentResponseAnalyticsTypeResponseAnalytics, APMPolicyAgentResponseAnalyticsTypeRequestAnalytics:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentResponseAnalytics is an object of the kind apm/policy/agent/response-analytics.
 //
 // apm/policy/agent/response-analytics.
@@ -10046,9 +11215,9 @@ func (o APMPolicyAgentResponseAnalytics) AppService() (SysApplicationService, er
 	return o.AppServiceLink().Get()
 }
 
-// ExcludedContentTypes returns excluded-content-types. excluded-content-types.
-func (o APMPolicyAgentResponseAnalytics) ExcludedContentTypes() ([]string, error) {
-	return list(o.node, "excluded-content-types", asWord[string])
+// ExcludedContentTypes follows the links excluded-content-types. excluded-content-types.
+func (o APMPolicyAgentResponseAnalytics) ExcludedContentTypes() Links[APMSwgContentType] {
+	return linksOf[APMSwgContentType](o.node, "excluded-content-types", "")
 }
 
 // TmPartitionLink returns the link of [APMPolicyAgentResponseAnalytics.TmPartition] with its state.
@@ -10062,12 +11231,14 @@ func (o APMPolicyAgentResponseAnalytics) TmPartition() (AuthPartition, error) {
 }
 
 // ResetOnFailure returns reset-on-failure. reset-on-failure. Default: enable.
-func (o APMPolicyAgentResponseAnalytics) ResetOnFailure() (string, error) {
-	return text(o.node, "reset-on-failure")
+func (o APMPolicyAgentResponseAnalytics) ResetOnFailure() (APMPolicyAgentResponseAnalyticsResetOnFailure, error) {
+	return word[APMPolicyAgentResponseAnalyticsResetOnFailure](o.node, "reset-on-failure")
 }
 
 // Type returns type. type. Default: response-analytics.
-func (o APMPolicyAgentResponseAnalytics) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyAgentResponseAnalytics) Type() (APMPolicyAgentResponseAnalyticsType, error) {
+	return word[APMPolicyAgentResponseAnalyticsType](o.node, "type")
+}
 
 // APMPolicyAgentResponseSelection is an object of the kind apm/policy/agent/response-selection.
 //
@@ -10212,8 +11383,8 @@ func (o APMPolicyAgentServerCertResponseControl) Ref() Ref[APMPolicyAgentServerC
 }
 
 // Action returns action. action. Default: ignore.
-func (o APMPolicyAgentServerCertResponseControl) Action() (string, error) {
-	return text(o.node, "action")
+func (o APMPolicyAgentServerCertResponseControl) Action() (Number, error) {
+	return number(o.node, "action")
 }
 
 // AppServiceLink returns the link of [APMPolicyAgentServerCertResponseControl.AppService] with its state.
@@ -10282,9 +11453,14 @@ func (o APMPolicyAgentServiceConnect) AppService() (SysApplicationService, error
 	return o.AppServiceLink().Get()
 }
 
-// ConnectorProfile returns connector-profile. connector-profile.
-func (o APMPolicyAgentServiceConnect) ConnectorProfile() (string, error) {
-	return text(o.node, "connector-profile")
+// ConnectorProfileLink returns the link of [APMPolicyAgentServiceConnect.ConnectorProfile] with its state.
+func (o APMPolicyAgentServiceConnect) ConnectorProfileLink() Link[LTMProfileConnector] {
+	return linkOf[LTMProfileConnector](o.node, "connector-profile")
+}
+
+// ConnectorProfile follows the link connector-profile. connector-profile.
+func (o APMPolicyAgentServiceConnect) ConnectorProfile() (LTMProfileConnector, error) {
+	return o.ConnectorProfileLink().Get()
 }
 
 // APMPolicyAgentSessionCheck is an object of the kind apm/policy/agent/session-check.
@@ -10353,6 +11529,46 @@ func (o APMPolicyAgentSSLBypassLookup) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// APMPolicyAgentSSLBypassSetAction is a word of the method Action of [APMPolicyAgentSSLBypassSet]. A device of a later version
+// can give another word.
+type APMPolicyAgentSSLBypassSetAction string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentSSLBypassSetActionBypass        APMPolicyAgentSSLBypassSetAction = "bypass"
+	APMPolicyAgentSSLBypassSetActionIntercept     APMPolicyAgentSSLBypassSetAction = "intercept"
+	APMPolicyAgentSSLBypassSetActionIPBasedBypass APMPolicyAgentSSLBypassSetAction = "ip-based-bypass"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentSSLBypassSetAction) Known() bool {
+	switch word {
+	case APMPolicyAgentSSLBypassSetActionBypass, APMPolicyAgentSSLBypassSetActionIntercept, APMPolicyAgentSSLBypassSetActionIPBasedBypass:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentSSLBypassSetIncompleteAction is a word of the method IncompleteAction of [APMPolicyAgentSSLBypassSet]. A device of a later version
+// can give another word.
+type APMPolicyAgentSSLBypassSetIncompleteAction string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentSSLBypassSetIncompleteActionDefault APMPolicyAgentSSLBypassSetIncompleteAction = "default"
+	APMPolicyAgentSSLBypassSetIncompleteActionAllow   APMPolicyAgentSSLBypassSetIncompleteAction = "allow"
+	APMPolicyAgentSSLBypassSetIncompleteActionDeny    APMPolicyAgentSSLBypassSetIncompleteAction = "deny"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentSSLBypassSetIncompleteAction) Known() bool {
+	switch word {
+	case APMPolicyAgentSSLBypassSetIncompleteActionDefault, APMPolicyAgentSSLBypassSetIncompleteActionAllow, APMPolicyAgentSSLBypassSetIncompleteActionDeny:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentSSLBypassSet is an object of the kind apm/policy/agent/ssl-bypass-set.
 //
 // apm/policy/agent/ssl-bypass-set.
@@ -10372,7 +11588,9 @@ func (o APMPolicyAgentSSLBypassSet) Ref() Ref[APMPolicyAgentSSLBypassSet] {
 }
 
 // Action returns action. action. Default: bypass.
-func (o APMPolicyAgentSSLBypassSet) Action() (string, error) { return text(o.node, "action") }
+func (o APMPolicyAgentSSLBypassSet) Action() (APMPolicyAgentSSLBypassSetAction, error) {
+	return word[APMPolicyAgentSSLBypassSetAction](o.node, "action")
+}
 
 // AppServiceLink returns the link of [APMPolicyAgentSSLBypassSet.AppService] with its state.
 func (o APMPolicyAgentSSLBypassSet) AppServiceLink() Link[SysApplicationService] {
@@ -10395,13 +11613,13 @@ func (o APMPolicyAgentSSLBypassSet) TmPartition() (AuthPartition, error) {
 }
 
 // BypassOnSSLClientHello returns bypass-on-ssl-client-hello. bypass-on-ssl-client-hello. Default: false.
-func (o APMPolicyAgentSSLBypassSet) BypassOnSSLClientHello() (string, error) {
-	return text(o.node, "bypass-on-ssl-client-hello")
+func (o APMPolicyAgentSSLBypassSet) BypassOnSSLClientHello() (bool, error) {
+	return flag(o.node, "bypass-on-ssl-client-hello")
 }
 
 // IncompleteAction returns incomplete-action. incomplete-action. Default: default.
-func (o APMPolicyAgentSSLBypassSet) IncompleteAction() (string, error) {
-	return text(o.node, "incomplete-action")
+func (o APMPolicyAgentSSLBypassSet) IncompleteAction() (APMPolicyAgentSSLBypassSetIncompleteAction, error) {
+	return word[APMPolicyAgentSSLBypassSetIncompleteAction](o.node, "incomplete-action")
 }
 
 // APMPolicyAgentSSLCheck is an object of the kind apm/policy/agent/ssl-check.
@@ -10556,9 +11774,14 @@ func (o APMPolicyAgentURLFilterLookup) AppService() (SysApplicationService, erro
 	return o.AppServiceLink().Get()
 }
 
-// FilterName returns filter-name. filter-name.
-func (o APMPolicyAgentURLFilterLookup) FilterName() (string, error) {
-	return text(o.node, "filter-name")
+// FilterNameLink returns the link of [APMPolicyAgentURLFilterLookup.FilterName] with its state.
+func (o APMPolicyAgentURLFilterLookup) FilterNameLink() Link[APMURLFilter] {
+	return linkOf[APMURLFilter](o.node, "filter-name")
+}
+
+// FilterName follows the link filter-name. filter-name.
+func (o APMPolicyAgentURLFilterLookup) FilterName() (APMURLFilter, error) {
+	return o.FilterNameLink().Get()
 }
 
 // TmPartitionLink returns the link of [APMPolicyAgentURLFilterLookup.TmPartition] with its state.
@@ -10577,17 +11800,19 @@ type APMPolicyAgentVariableAssignType string
 
 // The words that the catalogue has.
 const (
-	APMPolicyAgentVariableAssignTypeCitrixSmartAccess APMPolicyAgentVariableAssignType = "citrix-smart-access"
 	APMPolicyAgentVariableAssignTypeGeneral           APMPolicyAgentVariableAssignType = "general"
+	APMPolicyAgentVariableAssignTypeCitrixSmartAccess APMPolicyAgentVariableAssignType = "citrix-smart-access"
 	APMPolicyAgentVariableAssignTypeIntranetWebtop    APMPolicyAgentVariableAssignType = "intranet-webtop"
 	APMPolicyAgentVariableAssignTypeSSOCredMapping    APMPolicyAgentVariableAssignType = "sso-cred-mapping"
 	APMPolicyAgentVariableAssignTypeVirtualKeyboard   APMPolicyAgentVariableAssignType = "virtual-keyboard"
+	APMPolicyAgentVariableAssignTypeAssignCredentials APMPolicyAgentVariableAssignType = "assign-credentials"
+	APMPolicyAgentVariableAssignTypeVmwareViewPolicy  APMPolicyAgentVariableAssignType = "vmware-view-policy"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMPolicyAgentVariableAssignType) Known() bool {
 	switch word {
-	case APMPolicyAgentVariableAssignTypeCitrixSmartAccess, APMPolicyAgentVariableAssignTypeGeneral, APMPolicyAgentVariableAssignTypeIntranetWebtop, APMPolicyAgentVariableAssignTypeSSOCredMapping, APMPolicyAgentVariableAssignTypeVirtualKeyboard:
+	case APMPolicyAgentVariableAssignTypeGeneral, APMPolicyAgentVariableAssignTypeCitrixSmartAccess, APMPolicyAgentVariableAssignTypeIntranetWebtop, APMPolicyAgentVariableAssignTypeSSOCredMapping, APMPolicyAgentVariableAssignTypeVirtualKeyboard, APMPolicyAgentVariableAssignTypeAssignCredentials, APMPolicyAgentVariableAssignTypeVmwareViewPolicy:
 		return true
 	}
 	return false
@@ -10637,8 +11862,42 @@ func (o APMPolicyAgentVariableAssign) Type() (APMPolicyAgentVariableAssignType, 
 }
 
 // Variables returns variables. variables.
-func (o APMPolicyAgentVariableAssign) Variables() ([]string, error) {
-	return list(o.node, "variables", asWord[string])
+func (o APMPolicyAgentVariableAssign) Variables() (string, error) { return text(o.node, "variables") }
+
+// APMPolicyCustomizationGroupType is a word of the method Type of [APMPolicyCustomizationGroup]. A device of a later version
+// can give another word.
+type APMPolicyCustomizationGroupType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyCustomizationGroupTypeLogon                      APMPolicyCustomizationGroupType = "logon"
+	APMPolicyCustomizationGroupTypeAAAF5MfaDeviceRegistration APMPolicyCustomizationGroupType = "aaa-f5-mfa-device-registration"
+	APMPolicyCustomizationGroupTypeAAAF5MfaUserVerification   APMPolicyCustomizationGroupType = "aaa-f5-mfa-user-verification"
+	APMPolicyCustomizationGroupTypeDecisionBox                APMPolicyCustomizationGroupType = "decision-box"
+	APMPolicyCustomizationGroupTypeMessageBox                 APMPolicyCustomizationGroupType = "message-box"
+	APMPolicyCustomizationGroupTypeOauthAuthz                 APMPolicyCustomizationGroupType = "oauth-authz"
+	APMPolicyCustomizationGroupTypeOauthAuthzClientApp        APMPolicyCustomizationGroupType = "oauth-authz-client-app"
+	APMPolicyCustomizationGroupTypeOauthAuthzScope            APMPolicyCustomizationGroupType = "oauth-authz-scope"
+	APMPolicyCustomizationGroupTypeOktaMfa                    APMPolicyCustomizationGroupType = "okta-mfa"
+	APMPolicyCustomizationGroupTypeResourceAppTunnel          APMPolicyCustomizationGroupType = "resource-app-tunnel"
+	APMPolicyCustomizationGroupTypeResourceNetworkAccess      APMPolicyCustomizationGroupType = "resource-network-access"
+	APMPolicyCustomizationGroupTypeResourcePortalAccess       APMPolicyCustomizationGroupType = "resource-portal-access"
+	APMPolicyCustomizationGroupTypeResourceRemoteDesktop      APMPolicyCustomizationGroupType = "resource-remote-desktop"
+	APMPolicyCustomizationGroupTypeResourceSAML               APMPolicyCustomizationGroupType = "resource-saml"
+	APMPolicyCustomizationGroupTypeResourceWebssh             APMPolicyCustomizationGroupType = "resource-webssh"
+	APMPolicyCustomizationGroupTypeResourceWebtopLink         APMPolicyCustomizationGroupType = "resource-webtop-link"
+	APMPolicyCustomizationGroupTypeResourceWebtopSection      APMPolicyCustomizationGroupType = "resource-webtop-section"
+	APMPolicyCustomizationGroupTypeSecureAccessClient         APMPolicyCustomizationGroupType = "secure-access-client"
+	APMPolicyCustomizationGroupTypeWebtop                     APMPolicyCustomizationGroupType = "webtop"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyCustomizationGroupType) Known() bool {
+	switch word {
+	case APMPolicyCustomizationGroupTypeLogon, APMPolicyCustomizationGroupTypeAAAF5MfaDeviceRegistration, APMPolicyCustomizationGroupTypeAAAF5MfaUserVerification, APMPolicyCustomizationGroupTypeDecisionBox, APMPolicyCustomizationGroupTypeMessageBox, APMPolicyCustomizationGroupTypeOauthAuthz, APMPolicyCustomizationGroupTypeOauthAuthzClientApp, APMPolicyCustomizationGroupTypeOauthAuthzScope, APMPolicyCustomizationGroupTypeOktaMfa, APMPolicyCustomizationGroupTypeResourceAppTunnel, APMPolicyCustomizationGroupTypeResourceNetworkAccess, APMPolicyCustomizationGroupTypeResourcePortalAccess, APMPolicyCustomizationGroupTypeResourceRemoteDesktop, APMPolicyCustomizationGroupTypeResourceSAML, APMPolicyCustomizationGroupTypeResourceWebssh, APMPolicyCustomizationGroupTypeResourceWebtopLink, APMPolicyCustomizationGroupTypeResourceWebtopSection, APMPolicyCustomizationGroupTypeSecureAccessClient, APMPolicyCustomizationGroupTypeWebtop:
+		return true
+	}
+	return false
 }
 
 // APMPolicyCustomizationGroup is an object of the kind apm/policy/customization-group.
@@ -10675,15 +11934,22 @@ func (o APMPolicyCustomizationGroup) CachePath() (string, error) { return text(o
 // Checksum returns checksum. checksum.
 func (o APMPolicyCustomizationGroup) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMPolicyCustomizationGroup) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyCustomizationGroup) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
+}
 
-// CreatedBy returns created-by. created-by.
-func (o APMPolicyCustomizationGroup) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMPolicyCustomizationGroup.CreatedBy] with its state.
+func (o APMPolicyCustomizationGroup) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMPolicyCustomizationGroup) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMPolicyCustomizationGroup) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
+
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyCustomizationGroup) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -10709,13 +11975,22 @@ func (o APMPolicyCustomizationGroup) Revision() (int64, error) { return integer(
 func (o APMPolicyCustomizationGroup) Size() (int64, error) { return integer(o.node, "size") }
 
 // Type returns type. type. Default: logon.
-func (o APMPolicyCustomizationGroup) Type() (string, error) { return text(o.node, "type") }
+func (o APMPolicyCustomizationGroup) Type() (APMPolicyCustomizationGroupType, error) {
+	return word[APMPolicyCustomizationGroupType](o.node, "type")
+}
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMPolicyCustomizationGroup) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMPolicyCustomizationGroup.UpdatedBy] with its state.
+func (o APMPolicyCustomizationGroup) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
 
-// Templates returns templates. templates.
-func (o APMPolicyCustomizationGroup) Templates() (string, error) { return text(o.node, "templates") }
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMPolicyCustomizationGroup) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
+
+// Templates returns the parts templates. templates.
+func (o APMPolicyCustomizationGroup) Templates() (Parts[APMPolicyCustomizationGroupTemplate], error) {
+	return partsOf[APMPolicyCustomizationGroupTemplate](o.node, "templates")
+}
 
 // SourceLink returns the link of [APMPolicyCustomizationGroup.Source] with its state.
 func (o APMPolicyCustomizationGroup) SourceLink() Link[APMPolicyCustomizationSource] {
@@ -10913,17 +12188,24 @@ func (o APMPolicyImageFile) CachePath() (string, error) { return text(o.node, "c
 // Checksum returns checksum. checksum.
 func (o APMPolicyImageFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMPolicyImageFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyImageFile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o APMPolicyImageFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMPolicyImageFile.CreatedBy] with its state.
+func (o APMPolicyImageFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMPolicyImageFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // Extension returns extension. extension.
 func (o APMPolicyImageFile) Extension() (string, error) { return text(o.node, "extension") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMPolicyImageFile) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyImageFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
+}
 
 // LocalPath returns local-path. local-path.
 func (o APMPolicyImageFile) LocalPath() (string, error) { return text(o.node, "local-path") }
@@ -10951,8 +12233,34 @@ func (o APMPolicyImageFile) SourcePath() (string, error) { return text(o.node, "
 // SystemPath returns system-path. system-path.
 func (o APMPolicyImageFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMPolicyImageFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMPolicyImageFile.UpdatedBy] with its state.
+func (o APMPolicyImageFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMPolicyImageFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
+
+// APMPolicyPolicyItemItemType is a word of the method ItemType of [APMPolicyPolicyItem]. A device of a later version
+// can give another word.
+type APMPolicyPolicyItemItemType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyPolicyItemItemTypeAction      APMPolicyPolicyItemItemType = "action"
+	APMPolicyPolicyItemItemTypeLast        APMPolicyPolicyItemItemType = "last"
+	APMPolicyPolicyItemItemTypeMacroCall   APMPolicyPolicyItemItemType = "macro-call"
+	APMPolicyPolicyItemItemTypeTerminalOut APMPolicyPolicyItemItemType = "terminal-out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyPolicyItemItemType) Known() bool {
+	switch word {
+	case APMPolicyPolicyItemItemTypeAction, APMPolicyPolicyItemItemTypeLast, APMPolicyPolicyItemItemTypeMacroCall, APMPolicyPolicyItemItemTypeTerminalOut:
+		return true
+	}
+	return false
+}
 
 // APMPolicyPolicyItem is an object of the kind apm/policy/policy-item.
 //
@@ -10979,7 +12287,9 @@ func (o APMPolicyPolicyItem) Caption() (string, error) { return text(o.node, "ca
 func (o APMPolicyPolicyItem) Color() (int64, error) { return integer(o.node, "color") }
 
 // ItemType returns item-type. Item type. Default: action.
-func (o APMPolicyPolicyItem) ItemType() (string, error) { return text(o.node, "item-type") }
+func (o APMPolicyPolicyItem) ItemType() (APMPolicyPolicyItemItemType, error) {
+	return word[APMPolicyPolicyItemItemType](o.node, "item-type")
+}
 
 // Agents follows the links agents. Agents.
 func (o APMPolicyPolicyItem) Agents() Links[Object] { return linksOf[Object](o.node, "agents", "") }
@@ -10995,7 +12305,7 @@ func (o APMPolicyPolicyItem) AppService() (SysApplicationService, error) {
 }
 
 // Loop returns loop. loop. Default: false.
-func (o APMPolicyPolicyItem) Loop() (string, error) { return text(o.node, "loop") }
+func (o APMPolicyPolicyItem) Loop() (bool, error) { return flag(o.node, "loop") }
 
 // Macro returns macro. macro.
 func (o APMPolicyPolicyItem) Macro() (string, error) { return text(o.node, "macro") }
@@ -11046,8 +12356,8 @@ func (e APMPolicyPolicyItemEdit) ClearColor() APMPolicyPolicyItemEdit {
 }
 
 // SetItemType sets item-type. Item type. Default: action.
-func (e APMPolicyPolicyItemEdit) SetItemType(value string) APMPolicyPolicyItemEdit {
-	e.set("item-type", native.Text(value))
+func (e APMPolicyPolicyItemEdit) SetItemType(value APMPolicyPolicyItemItemType) APMPolicyPolicyItemEdit {
+	e.set("item-type", native.Text(string(value)))
 	return e
 }
 
@@ -11082,8 +12392,8 @@ func (e APMPolicyPolicyItemEdit) ClearAppService() APMPolicyPolicyItemEdit {
 }
 
 // SetLoop sets loop. loop. Default: false.
-func (e APMPolicyPolicyItemEdit) SetLoop(value string) APMPolicyPolicyItemEdit {
-	e.set("loop", native.Text(value))
+func (e APMPolicyPolicyItemEdit) SetLoop(value bool) APMPolicyPolicyItemEdit {
+	e.toggle("loop", value, "true", "false")
 	return e
 }
 
@@ -11151,16 +12461,16 @@ func (o APMPolicyPsyncData) Ref() Ref[APMPolicyPsyncData] {
 func (o APMPolicyPsyncData) AccessProfile() (string, error) { return text(o.node, "access-profile") }
 
 // CreatedByPsyncMgr returns created-by-psync-mgr. created-by-psync-mgr.
-func (o APMPolicyPsyncData) CreatedByPsyncMgr() (string, error) {
-	return text(o.node, "created-by-psync-mgr")
+func (o APMPolicyPsyncData) CreatedByPsyncMgr() (bool, error) {
+	return flag(o.node, "created-by-psync-mgr")
 }
 
 // DeviceGroup returns device-group. device-group.
 func (o APMPolicyPsyncData) DeviceGroup() (string, error) { return text(o.node, "device-group") }
 
 // HasLocationSpecific returns has-location-specific. has-location-specific.
-func (o APMPolicyPsyncData) HasLocationSpecific() (string, error) {
-	return text(o.node, "has-location-specific")
+func (o APMPolicyPsyncData) HasLocationSpecific() (bool, error) {
+	return flag(o.node, "has-location-specific")
 }
 
 // TmPartitionLink returns the link of [APMPolicyPsyncData.TmPartition] with its state.
@@ -11231,15 +12541,20 @@ func (o APMPolicyPsyncDataFile) CachePath() (string, error) { return text(o.node
 // Checksum returns checksum. checksum.
 func (o APMPolicyPsyncDataFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMPolicyPsyncDataFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyPsyncDataFile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o APMPolicyPsyncDataFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMPolicyPsyncDataFile.CreatedBy] with its state.
+func (o APMPolicyPsyncDataFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMPolicyPsyncDataFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMPolicyPsyncDataFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
+
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyPsyncDataFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -11264,8 +12579,13 @@ func (o APMPolicyPsyncDataFile) Revision() (int64, error) { return integer(o.nod
 // Size returns size. size.
 func (o APMPolicyPsyncDataFile) Size() (int64, error) { return integer(o.node, "size") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMPolicyPsyncDataFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMPolicyPsyncDataFile.UpdatedBy] with its state.
+func (o APMPolicyPsyncDataFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMPolicyPsyncDataFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // APMPolicyPsyncDynamicResource is an object of the kind apm/policy/psync-dynamic-resource.
 //
@@ -11313,6 +12633,34 @@ func (o APMPolicyPsyncDynamicResource) ResourceName() (string, error) {
 // ResourceType returns resource-type. resource-type.
 func (o APMPolicyPsyncDynamicResource) ResourceType() (string, error) {
 	return text(o.node, "resource-type")
+}
+
+// APMPolicyPsyncHistorySyncStatus is a word of the method SyncStatus of [APMPolicyPsyncHistory]. A device of a later version
+// can give another word.
+type APMPolicyPsyncHistorySyncStatus string
+
+// The words that the catalogue has.
+const (
+	APMPolicyPsyncHistorySyncStatusNotInitiated                   APMPolicyPsyncHistorySyncStatus = "not-initiated"
+	APMPolicyPsyncHistorySyncStatusAborted                        APMPolicyPsyncHistorySyncStatus = "aborted"
+	APMPolicyPsyncHistorySyncStatusCompleted                      APMPolicyPsyncHistorySyncStatus = "completed"
+	APMPolicyPsyncHistorySyncStatusCreateFailedOnTarget           APMPolicyPsyncHistorySyncStatus = "create-failed-on-target"
+	APMPolicyPsyncHistorySyncStatusInitiated                      APMPolicyPsyncHistorySyncStatus = "initiated"
+	APMPolicyPsyncHistorySyncStatusInvalid                        APMPolicyPsyncHistorySyncStatus = "invalid"
+	APMPolicyPsyncHistorySyncStatusPendingCreationOnTarget        APMPolicyPsyncHistorySyncStatus = "pending-creation-on-target"
+	APMPolicyPsyncHistorySyncStatusPendingLocationSpecificUpdates APMPolicyPsyncHistorySyncStatus = "pending-location-specific-updates"
+	APMPolicyPsyncHistorySyncStatusSuccessSecondary               APMPolicyPsyncHistorySyncStatus = "success-secondary"
+	APMPolicyPsyncHistorySyncStatusSyncBlobArrivedOnTarget        APMPolicyPsyncHistorySyncStatus = "sync-blob-arrived-on-target"
+	APMPolicyPsyncHistorySyncStatusUserChangesFailed              APMPolicyPsyncHistorySyncStatus = "user-changes-failed"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyPsyncHistorySyncStatus) Known() bool {
+	switch word {
+	case APMPolicyPsyncHistorySyncStatusNotInitiated, APMPolicyPsyncHistorySyncStatusAborted, APMPolicyPsyncHistorySyncStatusCompleted, APMPolicyPsyncHistorySyncStatusCreateFailedOnTarget, APMPolicyPsyncHistorySyncStatusInitiated, APMPolicyPsyncHistorySyncStatusInvalid, APMPolicyPsyncHistorySyncStatusPendingCreationOnTarget, APMPolicyPsyncHistorySyncStatusPendingLocationSpecificUpdates, APMPolicyPsyncHistorySyncStatusSuccessSecondary, APMPolicyPsyncHistorySyncStatusSyncBlobArrivedOnTarget, APMPolicyPsyncHistorySyncStatusUserChangesFailed:
+		return true
+	}
+	return false
 }
 
 // APMPolicyPsyncHistory is an object of the kind apm/policy/psync-history.
@@ -11387,7 +12735,9 @@ func (o APMPolicyPsyncHistory) SyncDescription() (string, error) {
 func (o APMPolicyPsyncHistory) SyncNumber() (int64, error) { return integer(o.node, "sync-number") }
 
 // SyncStatus returns sync-status. sync-status. Default: not-initiated.
-func (o APMPolicyPsyncHistory) SyncStatus() (string, error) { return text(o.node, "sync-status") }
+func (o APMPolicyPsyncHistory) SyncStatus() (APMPolicyPsyncHistorySyncStatus, error) {
+	return word[APMPolicyPsyncHistorySyncStatus](o.node, "sync-status")
+}
 
 // UpdateTime returns update-time. update-time.
 func (o APMPolicyPsyncHistory) UpdateTime() (string, error) { return text(o.node, "update-time") }
@@ -11413,8 +12763,8 @@ func (o APMPolicyPsyncStatus) Ref() Ref[APMPolicyPsyncStatus] {
 // AccessProfile returns access-profile. access-profile.
 func (o APMPolicyPsyncStatus) AccessProfile() (string, error) { return text(o.node, "access-profile") }
 
-// CreateTime returns create-time. create-time.
-func (o APMPolicyPsyncStatus) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyPsyncStatus) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
 // TmPartitionLink returns the link of [APMPolicyPsyncStatus.TmPartition] with its state.
 func (o APMPolicyPsyncStatus) TmPartitionLink() Link[AuthPartition] {
@@ -11438,8 +12788,8 @@ func (o APMPolicyPsyncStatus) SyncStatus() (string, error) { return text(o.node,
 // TargetDevice returns target-device. target-device.
 func (o APMPolicyPsyncStatus) TargetDevice() (string, error) { return text(o.node, "target-device") }
 
-// UpdateTime returns update-time. update-time.
-func (o APMPolicyPsyncStatus) UpdateTime() (string, error) { return text(o.node, "update-time") }
+// UpdateTime returns update-time. update-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyPsyncStatus) UpdateTime() (time.Time, error) { return moment(o.node, "update-time") }
 
 // APMPolicyWindowsGroupPolicyFile is an object of the kind apm/policy/windows-group-policy-file.
 //
@@ -11484,14 +12834,15 @@ type APMProfileAccessGenerationAction string
 
 // The words that the catalogue has.
 const (
-	APMProfileAccessGenerationActionIncrement APMProfileAccessGenerationAction = "increment"
 	APMProfileAccessGenerationActionNoop      APMProfileAccessGenerationAction = "noop"
+	APMProfileAccessGenerationActionIncrement APMProfileAccessGenerationAction = "increment"
+	APMProfileAccessGenerationActionSync      APMProfileAccessGenerationAction = "sync"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMProfileAccessGenerationAction) Known() bool {
 	switch word {
-	case APMProfileAccessGenerationActionIncrement, APMProfileAccessGenerationActionNoop:
+	case APMProfileAccessGenerationActionNoop, APMProfileAccessGenerationActionIncrement, APMProfileAccessGenerationActionSync:
 		return true
 	}
 	return false
@@ -11535,12 +12886,14 @@ const (
 	APMProfileAccessTypeSwgExplicit          APMProfileAccessType = "swg-explicit"
 	APMProfileAccessTypeSwgTransparent       APMProfileAccessType = "swg-transparent"
 	APMProfileAccessTypeSystemAuthentication APMProfileAccessType = "system-authentication"
+	APMProfileAccessTypeAPIProtection        APMProfileAccessType = "api-protection"
+	APMProfileAccessTypeSSLOrchestrator      APMProfileAccessType = "ssl-orchestrator"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMProfileAccessType) Known() bool {
 	switch word {
-	case APMProfileAccessTypeAll, APMProfileAccessTypeIdentityService, APMProfileAccessTypeLTMAPM, APMProfileAccessTypeOauthResourceServer, APMProfileAccessTypeRdgRap, APMProfileAccessTypeSSLVPN, APMProfileAccessTypeSSO, APMProfileAccessTypeSwgExplicit, APMProfileAccessTypeSwgTransparent, APMProfileAccessTypeSystemAuthentication:
+	case APMProfileAccessTypeAll, APMProfileAccessTypeIdentityService, APMProfileAccessTypeLTMAPM, APMProfileAccessTypeOauthResourceServer, APMProfileAccessTypeRdgRap, APMProfileAccessTypeSSLVPN, APMProfileAccessTypeSSO, APMProfileAccessTypeSwgExplicit, APMProfileAccessTypeSwgTransparent, APMProfileAccessTypeSystemAuthentication, APMProfileAccessTypeAPIProtection, APMProfileAccessTypeSSLOrchestrator:
 		return true
 	}
 	return false
@@ -11552,14 +12905,16 @@ type APMProfileAccessUserIdentityMethod string
 
 // The words that the catalogue has.
 const (
-	APMProfileAccessUserIdentityMethodHTTP      APMProfileAccessUserIdentityMethod = "http"
-	APMProfileAccessUserIdentityMethodIPAddress APMProfileAccessUserIdentityMethod = "ip-address"
+	APMProfileAccessUserIdentityMethodHTTP        APMProfileAccessUserIdentityMethod = "http"
+	APMProfileAccessUserIdentityMethodIPAddress   APMProfileAccessUserIdentityMethod = "ip-address"
+	APMProfileAccessUserIdentityMethodCredentials APMProfileAccessUserIdentityMethod = "credentials"
+	APMProfileAccessUserIdentityMethodOauthToken  APMProfileAccessUserIdentityMethod = "oauth-token"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMProfileAccessUserIdentityMethod) Known() bool {
 	switch word {
-	case APMProfileAccessUserIdentityMethodHTTP, APMProfileAccessUserIdentityMethodIPAddress:
+	case APMProfileAccessUserIdentityMethodHTTP, APMProfileAccessUserIdentityMethodIPAddress, APMProfileAccessUserIdentityMethodCredentials, APMProfileAccessUserIdentityMethodOauthToken:
 		return true
 	}
 	return false
@@ -11817,8 +13172,10 @@ func (o APMProfileAccess) UserIdentityMethod() (APMProfileAccessUserIdentityMeth
 	return word[APMProfileAccessUserIdentityMethod](o.node, "user-identity-method")
 }
 
-// DomainGroups returns domain-groups. domain-groups.
-func (o APMProfileAccess) DomainGroups() (string, error) { return text(o.node, "domain-groups") }
+// DomainGroups returns the parts domain-groups. domain-groups.
+func (o APMProfileAccess) DomainGroups() (Parts[APMProfileAccessDomainGroup], error) {
+	return partsOf[APMProfileAccessDomainGroup](o.node, "domain-groups")
+}
 
 // LogSettings follows the links log-settings. log-settings.
 func (o APMProfileAccess) LogSettings() Links[APMLogSetting] {
@@ -12291,18 +13648,6 @@ func (e APMProfileAccessEdit) ClearUserIdentityMethod() APMProfileAccessEdit {
 	return e
 }
 
-// SetDomainGroups sets domain-groups. domain-groups.
-func (e APMProfileAccessEdit) SetDomainGroups(value string) APMProfileAccessEdit {
-	e.set("domain-groups", native.Text(value))
-	return e
-}
-
-// ClearDomainGroups gives domain-groups its default.
-func (e APMProfileAccessEdit) ClearDomainGroups() APMProfileAccessEdit {
-	e.clear("domain-groups")
-	return e
-}
-
 // SetLogSettings sets log-settings. log-settings.
 func (e APMProfileAccessEdit) SetLogSettings(targets ...Named[APMLogSetting]) APMProfileAccessEdit {
 	linksTo(e.edit, "log-settings", targets)
@@ -12315,11 +13660,31 @@ func (e APMProfileAccessEdit) ClearLogSettings() APMProfileAccessEdit {
 	return e
 }
 
+// APMProfileAccessDomainGroupSamesiteCookieAttrValue is a word of the method SamesiteCookieAttrValue of [APMProfileAccessDomainGroup]. A device of a later version
+// can give another word.
+type APMProfileAccessDomainGroupSamesiteCookieAttrValue string
+
+// The words that the catalogue has.
+const (
+	APMProfileAccessDomainGroupSamesiteCookieAttrValueLax    APMProfileAccessDomainGroupSamesiteCookieAttrValue = "lax"
+	APMProfileAccessDomainGroupSamesiteCookieAttrValueNone   APMProfileAccessDomainGroupSamesiteCookieAttrValue = "none"
+	APMProfileAccessDomainGroupSamesiteCookieAttrValueStrict APMProfileAccessDomainGroupSamesiteCookieAttrValue = "strict"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileAccessDomainGroupSamesiteCookieAttrValue) Known() bool {
+	switch word {
+	case APMProfileAccessDomainGroupSamesiteCookieAttrValueLax, APMProfileAccessDomainGroupSamesiteCookieAttrValueNone, APMProfileAccessDomainGroupSamesiteCookieAttrValueStrict:
+		return true
+	}
+	return false
+}
+
 // APMProfileAccessDomainGroup is an object of the kind apm/profile/access/domain-groups.
 //
 // apm/profile/access/domain-groups.
 //
-// Kind apm/profile/access/domain-groups. Access: refer.
+// Kind apm/profile/access/domain-groups. Access: read.
 type APMProfileAccessDomainGroup struct{ node }
 
 // KindAPMProfileAccessDomainGroup is the kind of [APMProfileAccessDomainGroup], for a load.
@@ -12331,6 +13696,72 @@ func (APMProfileAccessDomainGroup) Kind() string { return KindAPMProfileAccessDo
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMProfileAccessDomainGroup) Ref() Ref[APMProfileAccessDomainGroup] {
 	return Ref[APMProfileAccessDomainGroup]{o.NativeKey()}
+}
+
+// HttponlyCookie returns httponly-cookie. httponly-cookie.
+func (o APMProfileAccessDomainGroup) HttponlyCookie() (bool, error) {
+	return flag(o.node, "httponly-cookie")
+}
+
+// PersistentCookie returns persistent-cookie. persistent-cookie.
+func (o APMProfileAccessDomainGroup) PersistentCookie() (bool, error) {
+	return flag(o.node, "persistent-cookie")
+}
+
+// SamesiteCookie returns samesite-cookie. samesite-cookie.
+func (o APMProfileAccessDomainGroup) SamesiteCookie() (bool, error) {
+	return flag(o.node, "samesite-cookie")
+}
+
+// SamesiteCookieAttrValue returns samesite-cookie-attr-value. samesite-cookie-attr-value.
+func (o APMProfileAccessDomainGroup) SamesiteCookieAttrValue() (APMProfileAccessDomainGroupSamesiteCookieAttrValue, error) {
+	return word[APMProfileAccessDomainGroupSamesiteCookieAttrValue](o.node, "samesite-cookie-attr-value")
+}
+
+// SecureCookie returns secure-cookie. secure-cookie.
+func (o APMProfileAccessDomainGroup) SecureCookie() (bool, error) {
+	return flag(o.node, "secure-cookie")
+}
+
+// APMProfileConnectivityCompressPreferredMethod is a word of the method CompressPreferredMethod of [APMProfileConnectivity]. A device of a later version
+// can give another word.
+type APMProfileConnectivityCompressPreferredMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityCompressPreferredMethodZlib    APMProfileConnectivityCompressPreferredMethod = "zlib"
+	APMProfileConnectivityCompressPreferredMethodDeflate APMProfileConnectivityCompressPreferredMethod = "deflate"
+	APMProfileConnectivityCompressPreferredMethodGzip    APMProfileConnectivityCompressPreferredMethod = "gzip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityCompressPreferredMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityCompressPreferredMethodZlib, APMProfileConnectivityCompressPreferredMethodDeflate, APMProfileConnectivityCompressPreferredMethodGzip:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityAPMClientsLogLevel is a word of the method APMClientsLogLevel of [APMProfileConnectivity]. A device of a later version
+// can give another word.
+type APMProfileConnectivityAPMClientsLogLevel string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityAPMClientsLogLevelDebug       APMProfileConnectivityAPMClientsLogLevel = "debug"
+	APMProfileConnectivityAPMClientsLogLevelErrorObject APMProfileConnectivityAPMClientsLogLevel = "error"
+	APMProfileConnectivityAPMClientsLogLevelTrace       APMProfileConnectivityAPMClientsLogLevel = "trace"
+	APMProfileConnectivityAPMClientsLogLevelWarning     APMProfileConnectivityAPMClientsLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityAPMClientsLogLevel) Known() bool {
+	switch word {
+	case APMProfileConnectivityAPMClientsLogLevelDebug, APMProfileConnectivityAPMClientsLogLevelErrorObject, APMProfileConnectivityAPMClientsLogLevelTrace, APMProfileConnectivityAPMClientsLogLevelWarning:
+		return true
+	}
+	return false
 }
 
 // APMProfileConnectivity is an object of the kind apm/profile/connectivity.
@@ -12417,8 +13848,8 @@ func (o APMProfileConnectivity) CompressIngress() (bool, error) {
 }
 
 // CompressPreferredMethod returns compress-preferred-method. compress-preferred-method. Default: zlib.
-func (o APMProfileConnectivity) CompressPreferredMethod() (string, error) {
-	return text(o.node, "compress-preferred-method")
+func (o APMProfileConnectivity) CompressPreferredMethod() (APMProfileConnectivityCompressPreferredMethod, error) {
+	return word[APMProfileConnectivityCompressPreferredMethod](o.node, "compress-preferred-method")
 }
 
 // Compression returns compression. compression. Default: enabled.
@@ -12457,8 +13888,13 @@ func (o APMProfileConnectivity) DeflateCompressionLevel() (int64, error) {
 // Description returns description. description.
 func (o APMProfileConnectivity) Description() (string, error) { return text(o.node, "description") }
 
-// FecName returns fec-name. fec-name.
-func (o APMProfileConnectivity) FecName() (string, error) { return text(o.node, "fec-name") }
+// FecNameLink returns the link of [APMProfileConnectivity.FecName] with its state.
+func (o APMProfileConnectivity) FecNameLink() Link[NetTunnelsFec] {
+	return linkOf[NetTunnelsFec](o.node, "fec-name")
+}
+
+// FecName follows the link fec-name. fec-name.
+func (o APMProfileConnectivity) FecName() (NetTunnelsFec, error) { return o.FecNameLink().Get() }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
 func (o APMProfileConnectivity) LocationSpecific() (bool, error) {
@@ -12485,17 +13921,19 @@ func (o APMProfileConnectivity) TunnelName() (NetTunnelsTunnel, error) {
 	return o.TunnelNameLink().Get()
 }
 
-// ClientPolicy returns client-policy. client-policy.
-func (o APMProfileConnectivity) ClientPolicy() (string, error) { return text(o.node, "client-policy") }
+// ClientPolicy returns the parts client-policy. client-policy.
+func (o APMProfileConnectivity) ClientPolicy() (Parts[APMProfileConnectivityClientPolicy], error) {
+	return partsOf[APMProfileConnectivityClientPolicy](o.node, "client-policy")
+}
 
 // AllowTLSFallback returns allow-tls-fallback. allow-tls-fallback.
-func (o APMProfileConnectivity) AllowTLSFallback() (string, error) {
-	return text(o.node, "allow-tls-fallback")
+func (o APMProfileConnectivity) AllowTLSFallback() (bool, error) {
+	return flag(o.node, "allow-tls-fallback")
 }
 
 // APMClientsLogLevel returns apm-clients-log-level. apm-clients-log-level.
-func (o APMProfileConnectivity) APMClientsLogLevel() (string, error) {
-	return text(o.node, "apm-clients-log-level")
+func (o APMProfileConnectivity) APMClientsLogLevel() (APMProfileConnectivityAPMClientsLogLevel, error) {
+	return word[APMProfileConnectivityAPMClientsLogLevel](o.node, "apm-clients-log-level")
 }
 
 // From returns from. from.
@@ -12527,8 +13965,8 @@ func (o APMProfileConnectivityClientPolicy) Ref() Ref[APMProfileConnectivityClie
 }
 
 // LocationSpecific returns location-specific. location-specific.
-func (o APMProfileConnectivityClientPolicy) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMProfileConnectivityClientPolicy) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // APMProfileEca is an object of the kind apm/profile/eca.
@@ -12843,6 +14281,26 @@ func (word APMProfileOauthAllowPlainCodeChallenge) Known() bool {
 	return false
 }
 
+// APMProfileOauthDynamicClientSecretAuthLocation is a word of the method DynamicClientSecretAuthLocation of [APMProfileOauth]. A device of a later version
+// can give another word.
+type APMProfileOauthDynamicClientSecretAuthLocation string
+
+// The words that the catalogue has.
+const (
+	APMProfileOauthDynamicClientSecretAuthLocationBody          APMProfileOauthDynamicClientSecretAuthLocation = "body"
+	APMProfileOauthDynamicClientSecretAuthLocationHeader        APMProfileOauthDynamicClientSecretAuthLocation = "header"
+	APMProfileOauthDynamicClientSecretAuthLocationHeaderAndBody APMProfileOauthDynamicClientSecretAuthLocation = "header-and-body"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileOauthDynamicClientSecretAuthLocation) Known() bool {
+	switch word {
+	case APMProfileOauthDynamicClientSecretAuthLocationBody, APMProfileOauthDynamicClientSecretAuthLocationHeader, APMProfileOauthDynamicClientSecretAuthLocationHeaderAndBody:
+		return true
+	}
+	return false
+}
+
 // APMProfileOauthJWTEcSignatureFormat is a word of the method JWTEcSignatureFormat of [APMProfileOauth]. A device of a later version
 // can give another word.
 type APMProfileOauthJWTEcSignatureFormat string
@@ -12992,33 +14450,58 @@ func (o APMProfileOauth) ClientRegistrationURL() (string, error) {
 }
 
 // DynamicClientAuthTypeCert returns dynamic-client-auth-type-cert. dynamic-client-auth-type-cert.
-func (o APMProfileOauth) DynamicClientAuthTypeCert() (string, error) {
-	return text(o.node, "dynamic-client-auth-type-cert")
+func (o APMProfileOauth) DynamicClientAuthTypeCert() (bool, error) {
+	return flag(o.node, "dynamic-client-auth-type-cert")
 }
 
 // DynamicClientAuthTypeNone returns dynamic-client-auth-type-none. dynamic-client-auth-type-none.
-func (o APMProfileOauth) DynamicClientAuthTypeNone() (string, error) {
-	return text(o.node, "dynamic-client-auth-type-none")
+func (o APMProfileOauth) DynamicClientAuthTypeNone() (bool, error) {
+	return flag(o.node, "dynamic-client-auth-type-none")
+}
+
+// DynamicClientAuthTypeSecret returns dynamic-client-auth-type-secret. dynamic-client-auth-type-secret.
+func (o APMProfileOauth) DynamicClientAuthTypeSecret() (bool, error) {
+	return flag(o.node, "dynamic-client-auth-type-secret")
+}
+
+// DynamicClientGrantClientCredential returns dynamic-client-grant-client-credential. dynamic-client-grant-client-credential.
+func (o APMProfileOauth) DynamicClientGrantClientCredential() (bool, error) {
+	return flag(o.node, "dynamic-client-grant-client-credential")
 }
 
 // DynamicClientGrantCode returns dynamic-client-grant-code. dynamic-client-grant-code.
-func (o APMProfileOauth) DynamicClientGrantCode() (string, error) {
-	return text(o.node, "dynamic-client-grant-code")
+func (o APMProfileOauth) DynamicClientGrantCode() (bool, error) {
+	return flag(o.node, "dynamic-client-grant-code")
+}
+
+// DynamicClientGrantPassword returns dynamic-client-grant-password. dynamic-client-grant-password.
+func (o APMProfileOauth) DynamicClientGrantPassword() (bool, error) {
+	return flag(o.node, "dynamic-client-grant-password")
+}
+
+// DynamicClientGrantToken returns dynamic-client-grant-token. dynamic-client-grant-token.
+func (o APMProfileOauth) DynamicClientGrantToken() (bool, error) {
+	return flag(o.node, "dynamic-client-grant-token")
 }
 
 // DynamicClientOpenidConnect returns dynamic-client-openid-connect. dynamic-client-openid-connect.
-func (o APMProfileOauth) DynamicClientOpenidConnect() (string, error) {
-	return text(o.node, "dynamic-client-openid-connect")
+func (o APMProfileOauth) DynamicClientOpenidConnect() (bool, error) {
+	return flag(o.node, "dynamic-client-openid-connect")
 }
 
 // DynamicClientRegistration returns dynamic-client-registration. dynamic-client-registration.
-func (o APMProfileOauth) DynamicClientRegistration() (string, error) {
-	return text(o.node, "dynamic-client-registration")
+func (o APMProfileOauth) DynamicClientRegistration() (bool, error) {
+	return flag(o.node, "dynamic-client-registration")
 }
 
 // DynamicClientScopes returns the parts dynamic-client-scopes. dynamic-client-scopes.
 func (o APMProfileOauth) DynamicClientScopes() (Parts[APMProfileOauthDynamicClientScope], error) {
 	return partsOf[APMProfileOauthDynamicClientScope](o.node, "dynamic-client-scopes")
+}
+
+// DynamicClientSecretAuthLocation returns dynamic-client-secret-auth-location. dynamic-client-secret-auth-location.
+func (o APMProfileOauth) DynamicClientSecretAuthLocation() (APMProfileOauthDynamicClientSecretAuthLocation, error) {
+	return word[APMProfileOauthDynamicClientSecretAuthLocation](o.node, "dynamic-client-secret-auth-location")
 }
 
 // DynamicClientSecretExpiresIn returns dynamic-client-secret-expires-in. dynamic-client-secret-expires-in.
@@ -13389,7 +14872,7 @@ func (o APMProfilePingAccess) ServersslProfile() (string, error) {
 }
 
 // UseHTTPS returns use-https. use-https. Default: true.
-func (o APMProfilePingAccess) UseHTTPS() (string, error) { return text(o.node, "use-https") }
+func (o APMProfilePingAccess) UseHTTPS() (bool, error) { return flag(o.node, "use-https") }
 
 // APMProfileRemoteDesktop is an object of the kind apm/profile/remote-desktop.
 //
@@ -13802,6 +15285,26 @@ func (o APMReportFavoriteReport) Source() (string, error) { return text(o.node, 
 // User returns user. user.
 func (o APMReportFavoriteReport) User() (string, error) { return text(o.node, "user") }
 
+// APMResourceAddressSpaceType is a word of the method Type of [APMResourceAddressSpace]. A device of a later version
+// can give another word.
+type APMResourceAddressSpaceType string
+
+// The words that the catalogue has.
+const (
+	APMResourceAddressSpaceTypeCustom    APMResourceAddressSpaceType = "custom"
+	APMResourceAddressSpaceTypeMicrosoft APMResourceAddressSpaceType = "microsoft"
+	APMResourceAddressSpaceTypeZoom      APMResourceAddressSpaceType = "zoom"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceAddressSpaceType) Known() bool {
+	switch word {
+	case APMResourceAddressSpaceTypeCustom, APMResourceAddressSpaceTypeMicrosoft, APMResourceAddressSpaceTypeZoom:
+		return true
+	}
+	return false
+}
+
 // APMResourceAddressSpace is an object of the kind apm/resource/address-space.
 //
 // apm/resource/address-space.
@@ -13854,9 +15357,9 @@ func (o APMResourceAddressSpace) Ipv6() ([]ValueOrText[model.Network], error) {
 	return list(o.node, "ipv6", orText(model.ParseNetwork))
 }
 
-// LastDiscoveryTime returns last-discovery-time. last-discovery-time.
-func (o APMResourceAddressSpace) LastDiscoveryTime() (string, error) {
-	return text(o.node, "last-discovery-time")
+// LastDiscoveryTime returns last-discovery-time. last-discovery-time. Unit: seconds since 1970. The device sets it.
+func (o APMResourceAddressSpace) LastDiscoveryTime() (time.Time, error) {
+	return moment(o.node, "last-discovery-time")
 }
 
 // MaxResponseSize returns max-response-size. max-response-size. Default: 131072.
@@ -13875,7 +15378,9 @@ func (o APMResourceAddressSpace) TrustedCABundle() (SysFileSSLCert, error) {
 }
 
 // Type returns type. type. Default: custom.
-func (o APMResourceAddressSpace) Type() (string, error) { return text(o.node, "type") }
+func (o APMResourceAddressSpace) Type() (APMResourceAddressSpaceType, error) {
+	return word[APMResourceAddressSpaceType](o.node, "type")
+}
 
 // APMResourceAppTunnelType is a word of the method Type of [APMResourceAppTunnel]. A device of a later version
 // can give another word.
@@ -13888,12 +15393,14 @@ const (
 	APMResourceAppTunnelTypeNetworkAccess  APMResourceAppTunnelType = "network-access"
 	APMResourceAppTunnelTypeRemoteDesktop  APMResourceAppTunnelType = "remote-desktop"
 	APMResourceAppTunnelTypeWebApplication APMResourceAppTunnelType = "web-application"
+	APMResourceAppTunnelTypeSAML           APMResourceAppTunnelType = "saml"
+	APMResourceAppTunnelTypeWebssh         APMResourceAppTunnelType = "webssh"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMResourceAppTunnelType) Known() bool {
 	switch word {
-	case APMResourceAppTunnelTypeAppTunnel, APMResourceAppTunnelTypeLast, APMResourceAppTunnelTypeNetworkAccess, APMResourceAppTunnelTypeRemoteDesktop, APMResourceAppTunnelTypeWebApplication:
+	case APMResourceAppTunnelTypeAppTunnel, APMResourceAppTunnelTypeLast, APMResourceAppTunnelTypeNetworkAccess, APMResourceAppTunnelTypeRemoteDesktop, APMResourceAppTunnelTypeWebApplication, APMResourceAppTunnelTypeSAML, APMResourceAppTunnelTypeWebssh:
 		return true
 	}
 	return false
@@ -13935,9 +15442,14 @@ func (o APMResourceAppTunnel) ApplicationLaunchWarning() (bool, error) {
 	return flag(o.node, "application-launch-warning")
 }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMResourceAppTunnel) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMResourceAppTunnel.CustomizationGroup] with its state.
+func (o APMResourceAppTunnel) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMResourceAppTunnel) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // Description returns description. description.
@@ -13964,14 +15476,100 @@ func (o APMResourceAppTunnel) Type() (APMResourceAppTunnelType, error) {
 	return word[APMResourceAppTunnelType](o.node, "type")
 }
 
-// Apps returns apps. apps.
-func (o APMResourceAppTunnel) Apps() (string, error) { return text(o.node, "apps") }
+// Apps returns the parts apps. apps.
+func (o APMResourceAppTunnel) Apps() (Parts[APMResourceAppTunnelApp], error) {
+	return partsOf[APMResourceAppTunnelApp](o.node, "apps")
+}
+
+// APMResourceAppTunnelAppLog is a word of the method Log of [APMResourceAppTunnelApp]. A device of a later version
+// can give another word.
+type APMResourceAppTunnelAppLog string
+
+// The words that the catalogue has.
+const (
+	APMResourceAppTunnelAppLogConfig  APMResourceAppTunnelAppLog = "config"
+	APMResourceAppTunnelAppLogNone    APMResourceAppTunnelAppLog = "none"
+	APMResourceAppTunnelAppLogPacket  APMResourceAppTunnelAppLog = "packet"
+	APMResourceAppTunnelAppLogSummary APMResourceAppTunnelAppLog = "summary"
+	APMResourceAppTunnelAppLogVerbose APMResourceAppTunnelAppLog = "verbose"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceAppTunnelAppLog) Known() bool {
+	switch word {
+	case APMResourceAppTunnelAppLogConfig, APMResourceAppTunnelAppLogNone, APMResourceAppTunnelAppLogPacket, APMResourceAppTunnelAppLogSummary, APMResourceAppTunnelAppLogVerbose:
+		return true
+	}
+	return false
+}
+
+// APMResourceAppTunnelAppOsType is a word of the method OsType of [APMResourceAppTunnelApp]. A device of a later version
+// can give another word.
+type APMResourceAppTunnelAppOsType string
+
+// The words that the catalogue has.
+const (
+	APMResourceAppTunnelAppOsTypeAndroid APMResourceAppTunnelAppOsType = "android"
+	APMResourceAppTunnelAppOsTypeIos     APMResourceAppTunnelAppOsType = "ios"
+	APMResourceAppTunnelAppOsTypeMAC     APMResourceAppTunnelAppOsType = "mac"
+	APMResourceAppTunnelAppOsTypeUnix    APMResourceAppTunnelAppOsType = "unix"
+	APMResourceAppTunnelAppOsTypeWindows APMResourceAppTunnelAppOsType = "windows"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceAppTunnelAppOsType) Known() bool {
+	switch word {
+	case APMResourceAppTunnelAppOsTypeAndroid, APMResourceAppTunnelAppOsTypeIos, APMResourceAppTunnelAppOsTypeMAC, APMResourceAppTunnelAppOsTypeUnix, APMResourceAppTunnelAppOsTypeWindows:
+		return true
+	}
+	return false
+}
+
+// APMResourceAppTunnelAppProtocol is a word of the method Protocol of [APMResourceAppTunnelApp]. A device of a later version
+// can give another word.
+type APMResourceAppTunnelAppProtocol string
+
+// The words that the catalogue has.
+const (
+	APMResourceAppTunnelAppProtocolExchComm    APMResourceAppTunnelAppProtocol = "exch-comm"
+	APMResourceAppTunnelAppProtocolExchIMAP    APMResourceAppTunnelAppProtocol = "exch-imap"
+	APMResourceAppTunnelAppProtocolExchLDAP    APMResourceAppTunnelAppProtocol = "exch-ldap"
+	APMResourceAppTunnelAppProtocolExchMtax400 APMResourceAppTunnelAppProtocol = "exch-mtax400"
+	APMResourceAppTunnelAppProtocolExchNNTP    APMResourceAppTunnelAppProtocol = "exch-nntp"
+	APMResourceAppTunnelAppProtocolExchPop3    APMResourceAppTunnelAppProtocol = "exch-pop3"
+	APMResourceAppTunnelAppProtocolExchSMTP    APMResourceAppTunnelAppProtocol = "exch-smtp"
+	APMResourceAppTunnelAppProtocolFTP         APMResourceAppTunnelAppProtocol = "ftp"
+	APMResourceAppTunnelAppProtocolHTTP        APMResourceAppTunnelAppProtocol = "http"
+	APMResourceAppTunnelAppProtocolHTTPS       APMResourceAppTunnelAppProtocol = "https"
+	APMResourceAppTunnelAppProtocolIca         APMResourceAppTunnelAppProtocol = "ica"
+	APMResourceAppTunnelAppProtocolIcasr       APMResourceAppTunnelAppProtocol = "icasr"
+	APMResourceAppTunnelAppProtocolIMAP        APMResourceAppTunnelAppProtocol = "imap"
+	APMResourceAppTunnelAppProtocolLDAP        APMResourceAppTunnelAppProtocol = "ldap"
+	APMResourceAppTunnelAppProtocolMsfs        APMResourceAppTunnelAppProtocol = "msfs"
+	APMResourceAppTunnelAppProtocolMsrpc       APMResourceAppTunnelAppProtocol = "msrpc"
+	APMResourceAppTunnelAppProtocolNone        APMResourceAppTunnelAppProtocol = "none"
+	APMResourceAppTunnelAppProtocolPop         APMResourceAppTunnelAppProtocol = "pop"
+	APMResourceAppTunnelAppProtocolRdp         APMResourceAppTunnelAppProtocol = "rdp"
+	APMResourceAppTunnelAppProtocolSMTP        APMResourceAppTunnelAppProtocol = "smtp"
+	APMResourceAppTunnelAppProtocolSSH         APMResourceAppTunnelAppProtocol = "ssh"
+	APMResourceAppTunnelAppProtocolTelnet      APMResourceAppTunnelAppProtocol = "telnet"
+	APMResourceAppTunnelAppProtocolVnc         APMResourceAppTunnelAppProtocol = "vnc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceAppTunnelAppProtocol) Known() bool {
+	switch word {
+	case APMResourceAppTunnelAppProtocolExchComm, APMResourceAppTunnelAppProtocolExchIMAP, APMResourceAppTunnelAppProtocolExchLDAP, APMResourceAppTunnelAppProtocolExchMtax400, APMResourceAppTunnelAppProtocolExchNNTP, APMResourceAppTunnelAppProtocolExchPop3, APMResourceAppTunnelAppProtocolExchSMTP, APMResourceAppTunnelAppProtocolFTP, APMResourceAppTunnelAppProtocolHTTP, APMResourceAppTunnelAppProtocolHTTPS, APMResourceAppTunnelAppProtocolIca, APMResourceAppTunnelAppProtocolIcasr, APMResourceAppTunnelAppProtocolIMAP, APMResourceAppTunnelAppProtocolLDAP, APMResourceAppTunnelAppProtocolMsfs, APMResourceAppTunnelAppProtocolMsrpc, APMResourceAppTunnelAppProtocolNone, APMResourceAppTunnelAppProtocolPop, APMResourceAppTunnelAppProtocolRdp, APMResourceAppTunnelAppProtocolSMTP, APMResourceAppTunnelAppProtocolSSH, APMResourceAppTunnelAppProtocolTelnet, APMResourceAppTunnelAppProtocolVnc:
+		return true
+	}
+	return false
+}
 
 // APMResourceAppTunnelApp is an object of the kind apm/resource/app-tunnel/apps.
 //
 // apm/resource/app-tunnel/apps.
 //
-// Kind apm/resource/app-tunnel/apps. Access: refer.
+// Kind apm/resource/app-tunnel/apps. Access: read.
 type APMResourceAppTunnelApp struct{ node }
 
 // KindAPMResourceAppTunnelApp is the kind of [APMResourceAppTunnelApp], for a load.
@@ -13983,6 +15581,75 @@ func (APMResourceAppTunnelApp) Kind() string { return KindAPMResourceAppTunnelAp
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMResourceAppTunnelApp) Ref() Ref[APMResourceAppTunnelApp] {
 	return Ref[APMResourceAppTunnelApp]{o.NativeKey()}
+}
+
+// CompressionAdaptive returns compression-adaptive. compression-adaptive.
+func (o APMResourceAppTunnelApp) CompressionAdaptive() (string, error) {
+	return text(o.node, "compression-adaptive")
+}
+
+// CompressionBzip2 returns compression-bzip2. compression-bzip2.
+func (o APMResourceAppTunnelApp) CompressionBzip2() (string, error) {
+	return text(o.node, "compression-bzip2")
+}
+
+// CompressionDeflate returns compression-deflate. compression-deflate.
+func (o APMResourceAppTunnelApp) CompressionDeflate() (string, error) {
+	return text(o.node, "compression-deflate")
+}
+
+// CompressionLzo returns compression-lzo. compression-lzo.
+func (o APMResourceAppTunnelApp) CompressionLzo() (string, error) {
+	return text(o.node, "compression-lzo")
+}
+
+// CompressionNull returns compression-null. compression-null.
+func (o APMResourceAppTunnelApp) CompressionNull() (string, error) {
+	return text(o.node, "compression-null")
+}
+
+// DeflateLevel returns deflate-level. deflate-level.
+func (o APMResourceAppTunnelApp) DeflateLevel() (int64, error) {
+	return integer(o.node, "deflate-level")
+}
+
+// Description returns description. description.
+func (o APMResourceAppTunnelApp) Description() (string, error) { return text(o.node, "description") }
+
+// Host returns host. host.
+func (o APMResourceAppTunnelApp) Host() (string, error) { return text(o.node, "host") }
+
+// IP returns ip. ip.
+func (o APMResourceAppTunnelApp) IP() (model.Address, error) { return address(o.node, "ip") }
+
+// LocalIP returns local-ip. local-ip.
+func (o APMResourceAppTunnelApp) LocalIP() (model.Address, error) { return address(o.node, "local-ip") }
+
+// Log returns log. log.
+func (o APMResourceAppTunnelApp) Log() (APMResourceAppTunnelAppLog, error) {
+	return word[APMResourceAppTunnelAppLog](o.node, "log")
+}
+
+// Order returns order. order.
+func (o APMResourceAppTunnelApp) Order() (int64, error) { return integer(o.node, "order") }
+
+// OsType returns os-type. os-type.
+func (o APMResourceAppTunnelApp) OsType() (APMResourceAppTunnelAppOsType, error) {
+	return word[APMResourceAppTunnelAppOsType](o.node, "os-type")
+}
+
+// Param returns param. param.
+func (o APMResourceAppTunnelApp) Param() (string, error) { return text(o.node, "param") }
+
+// Path returns path. path.
+func (o APMResourceAppTunnelApp) Path() (string, error) { return text(o.node, "path") }
+
+// PortRange returns port-range. port-range.
+func (o APMResourceAppTunnelApp) PortRange() (string, error) { return text(o.node, "port-range") }
+
+// Protocol returns protocol. protocol.
+func (o APMResourceAppTunnelApp) Protocol() (APMResourceAppTunnelAppProtocol, error) {
+	return word[APMResourceAppTunnelAppProtocol](o.node, "protocol")
 }
 
 // APMResourceClientRateClassMode is a word of the method Mode of [APMResourceClientRateClass]. A device of a later version
@@ -14138,8 +15805,30 @@ func (o APMResourceClientTrafficClassifier) TmPartition() (AuthPartition, error)
 	return o.TmPartitionLink().Get()
 }
 
-// Entries returns entries. entries.
-func (o APMResourceClientTrafficClassifier) Entries() (string, error) { return text(o.node, "entries") }
+// Entries returns the parts entries. entries.
+func (o APMResourceClientTrafficClassifier) Entries() (Parts[APMResourceClientTrafficClassifierEntry], error) {
+	return partsOf[APMResourceClientTrafficClassifierEntry](o.node, "entries")
+}
+
+// APMResourceClientTrafficClassifierEntryInterface is a word of the method Interface of [APMResourceClientTrafficClassifierEntry]. A device of a later version
+// can give another word.
+type APMResourceClientTrafficClassifierEntryInterface string
+
+// The words that the catalogue has.
+const (
+	APMResourceClientTrafficClassifierEntryInterfaceAll   APMResourceClientTrafficClassifierEntryInterface = "all"
+	APMResourceClientTrafficClassifierEntryInterfaceLocal APMResourceClientTrafficClassifierEntryInterface = "local"
+	APMResourceClientTrafficClassifierEntryInterfaceVPN   APMResourceClientTrafficClassifierEntryInterface = "vpn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceClientTrafficClassifierEntryInterface) Known() bool {
+	switch word {
+	case APMResourceClientTrafficClassifierEntryInterfaceAll, APMResourceClientTrafficClassifierEntryInterfaceLocal, APMResourceClientTrafficClassifierEntryInterfaceVPN:
+		return true
+	}
+	return false
+}
 
 // APMResourceClientTrafficClassifierEntry is an object of the kind apm/resource/client-traffic-classifier/entries.
 //
@@ -14194,6 +15883,11 @@ func (o APMResourceClientTrafficClassifierEntry) DstMask() (Number, error) {
 // DstPort returns dst-port. dst-port.
 func (o APMResourceClientTrafficClassifierEntry) DstPort() (Number, error) {
 	return number(o.node, "dst-port")
+}
+
+// Interface returns interface. interface.
+func (o APMResourceClientTrafficClassifierEntry) Interface() (APMResourceClientTrafficClassifierEntryInterface, error) {
+	return word[APMResourceClientTrafficClassifierEntryInterface](o.node, "interface")
 }
 
 // Protocol returns protocol. protocol.
@@ -14345,6 +16039,44 @@ func (word APMResourceNetworkAccessCompression) Known() bool {
 	return false
 }
 
+// APMResourceNetworkAccessPreserveSourcePortStrict is a word of the method PreserveSourcePortStrict of [APMResourceNetworkAccess]. A device of a later version
+// can give another word.
+type APMResourceNetworkAccessPreserveSourcePortStrict string
+
+// The words that the catalogue has.
+const (
+	APMResourceNetworkAccessPreserveSourcePortStrictNone APMResourceNetworkAccessPreserveSourcePortStrict = "none"
+	APMResourceNetworkAccessPreserveSourcePortStrictAll  APMResourceNetworkAccessPreserveSourcePortStrict = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceNetworkAccessPreserveSourcePortStrict) Known() bool {
+	switch word {
+	case APMResourceNetworkAccessPreserveSourcePortStrictNone, APMResourceNetworkAccessPreserveSourcePortStrictAll:
+		return true
+	}
+	return false
+}
+
+// APMResourceNetworkAccessSNAT is a word of the method SNAT of [APMResourceNetworkAccess]. A device of a later version
+// can give another word.
+type APMResourceNetworkAccessSNAT string
+
+// The words that the catalogue has.
+const (
+	APMResourceNetworkAccessSNATAutomap APMResourceNetworkAccessSNAT = "automap"
+	APMResourceNetworkAccessSNATNone    APMResourceNetworkAccessSNAT = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceNetworkAccessSNAT) Known() bool {
+	switch word {
+	case APMResourceNetworkAccessSNATAutomap, APMResourceNetworkAccessSNATNone:
+		return true
+	}
+	return false
+}
+
 // APMResourceNetworkAccessSupportedIPVersion is a word of the method SupportedIPVersion of [APMResourceNetworkAccess]. A device of a later version
 // can give another word.
 type APMResourceNetworkAccessSupportedIPVersion string
@@ -14370,17 +16102,19 @@ type APMResourceNetworkAccessType string
 
 // The words that the catalogue has.
 const (
+	APMResourceNetworkAccessTypeNetworkAccess  APMResourceNetworkAccessType = "network-access"
 	APMResourceNetworkAccessTypeAppTunnel      APMResourceNetworkAccessType = "app-tunnel"
 	APMResourceNetworkAccessTypeLast           APMResourceNetworkAccessType = "last"
-	APMResourceNetworkAccessTypeNetworkAccess  APMResourceNetworkAccessType = "network-access"
 	APMResourceNetworkAccessTypeRemoteDesktop  APMResourceNetworkAccessType = "remote-desktop"
 	APMResourceNetworkAccessTypeWebApplication APMResourceNetworkAccessType = "web-application"
+	APMResourceNetworkAccessTypeSAML           APMResourceNetworkAccessType = "saml"
+	APMResourceNetworkAccessTypeWebssh         APMResourceNetworkAccessType = "webssh"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMResourceNetworkAccessType) Known() bool {
 	switch word {
-	case APMResourceNetworkAccessTypeAppTunnel, APMResourceNetworkAccessTypeLast, APMResourceNetworkAccessTypeNetworkAccess, APMResourceNetworkAccessTypeRemoteDesktop, APMResourceNetworkAccessTypeWebApplication:
+	case APMResourceNetworkAccessTypeNetworkAccess, APMResourceNetworkAccessTypeAppTunnel, APMResourceNetworkAccessTypeLast, APMResourceNetworkAccessTypeRemoteDesktop, APMResourceNetworkAccessTypeWebApplication, APMResourceNetworkAccessTypeSAML, APMResourceNetworkAccessTypeWebssh:
 		return true
 	}
 	return false
@@ -14541,8 +16275,8 @@ func (o APMResourceNetworkAccess) ClientTrafficClassifier() (APMResourceClientTr
 }
 
 // ClientTrayIcon returns client-tray-icon. client-tray-icon. Default: true.
-func (o APMResourceNetworkAccess) ClientTrayIcon() (string, error) {
-	return text(o.node, "client-tray-icon")
+func (o APMResourceNetworkAccess) ClientTrayIcon() (bool, error) {
+	return flag(o.node, "client-tray-icon")
 }
 
 // Compression returns compression. compression. Default: none.
@@ -14564,8 +16298,8 @@ func (o APMResourceNetworkAccess) CustomizationGroup() (APMPolicyCustomizationGr
 func (o APMResourceNetworkAccess) Description() (string, error) { return text(o.node, "description") }
 
 // DNSEnforceSearchOrder returns dns-enforce-search-order. dns-enforce-search-order. Default: true.
-func (o APMResourceNetworkAccess) DNSEnforceSearchOrder() (string, error) {
-	return text(o.node, "dns-enforce-search-order")
+func (o APMResourceNetworkAccess) DNSEnforceSearchOrder() (bool, error) {
+	return flag(o.node, "dns-enforce-search-order")
 }
 
 // DNSPrimary returns dns-primary. dns-primary.
@@ -14574,8 +16308,8 @@ func (o APMResourceNetworkAccess) DNSPrimary() (model.Address, error) {
 }
 
 // DNSRegisterConnection returns dns-register-connection. dns-register-connection.
-func (o APMResourceNetworkAccess) DNSRegisterConnection() (string, error) {
-	return text(o.node, "dns-register-connection")
+func (o APMResourceNetworkAccess) DNSRegisterConnection() (bool, error) {
+	return flag(o.node, "dns-register-connection")
 }
 
 // DNSSecondary returns dns-secondary. dns-secondary.
@@ -14587,8 +16321,8 @@ func (o APMResourceNetworkAccess) DNSSecondary() (model.Address, error) {
 func (o APMResourceNetworkAccess) DNSSuffix() (string, error) { return text(o.node, "dns-suffix") }
 
 // DNSUseDNSSuffixForRegistration returns dns-use-dns-suffix-for-registration. dns-use-dns-suffix-for-registration.
-func (o APMResourceNetworkAccess) DNSUseDNSSuffixForRegistration() (string, error) {
-	return text(o.node, "dns-use-dns-suffix-for-registration")
+func (o APMResourceNetworkAccess) DNSUseDNSSuffixForRegistration() (bool, error) {
+	return flag(o.node, "dns-use-dns-suffix-for-registration")
 }
 
 // DriveMapping returns drive-mapping. drive-mapping.
@@ -14688,8 +16422,8 @@ func (o APMResourceNetworkAccess) TmPartition() (AuthPartition, error) {
 }
 
 // PreserveSourcePortStrict returns preserve-source-port-strict. preserve-source-port-strict. Default: none.
-func (o APMResourceNetworkAccess) PreserveSourcePortStrict() (string, error) {
-	return text(o.node, "preserve-source-port-strict")
+func (o APMResourceNetworkAccess) PreserveSourcePortStrict() (APMResourceNetworkAccessPreserveSourcePortStrict, error) {
+	return word[APMResourceNetworkAccessPreserveSourcePortStrict](o.node, "preserve-source-port-strict")
 }
 
 // ProvideClientCert returns provide-client-cert. provide-client-cert. Default: true.
@@ -14701,7 +16435,9 @@ func (o APMResourceNetworkAccess) ProvideClientCert() (bool, error) {
 func (o APMResourceNetworkAccess) ProxyARP() (bool, error) { return flag(o.node, "proxy-arp") }
 
 // SNAT returns snat. snat. Default: automap.
-func (o APMResourceNetworkAccess) SNAT() (string, error) { return text(o.node, "snat") }
+func (o APMResourceNetworkAccess) SNAT() (APMResourceNetworkAccessSNAT, error) {
+	return word[APMResourceNetworkAccessSNAT](o.node, "snat")
+}
 
 // SnatpoolLink returns the link of [APMResourceNetworkAccess.Snatpool] with its state.
 func (o APMResourceNetworkAccess) SnatpoolLink() Link[LTMSnatpool] {
@@ -14746,9 +16482,9 @@ func (o APMResourceNetworkAccess) WinsSecondary() (model.Address, error) {
 	return address(o.node, "wins-secondary")
 }
 
-// OptimizedApp returns optimized-app. optimized-app.
-func (o APMResourceNetworkAccess) OptimizedApp() (string, error) {
-	return text(o.node, "optimized-app")
+// OptimizedApp returns the parts optimized-app. optimized-app.
+func (o APMResourceNetworkAccess) OptimizedApp() (Parts[APMResourceNetworkAccessOptimizedApp], error) {
+	return partsOf[APMResourceNetworkAccessOptimizedApp](o.node, "optimized-app")
 }
 
 // AddressSpaceExclude returns the parts address-space-exclude. address-space-exclude.
@@ -14805,7 +16541,7 @@ func (o APMResourceNetworkAccessAddressSpaceInclude) Ref() Ref[APMResourceNetwor
 //
 // apm/resource/network-access/optimized-app.
 //
-// Kind apm/resource/network-access/optimized-app. Access: refer.
+// Kind apm/resource/network-access/optimized-app. Access: read.
 type APMResourceNetworkAccessOptimizedApp struct{ node }
 
 // KindAPMResourceNetworkAccessOptimizedApp is the kind of [APMResourceNetworkAccessOptimizedApp], for a load.
@@ -14819,6 +16555,66 @@ func (APMResourceNetworkAccessOptimizedApp) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMResourceNetworkAccessOptimizedApp) Ref() Ref[APMResourceNetworkAccessOptimizedApp] {
 	return Ref[APMResourceNetworkAccessOptimizedApp]{o.NativeKey()}
+}
+
+// CompressionAdaptive returns compression-adaptive. compression-adaptive.
+func (o APMResourceNetworkAccessOptimizedApp) CompressionAdaptive() (string, error) {
+	return text(o.node, "compression-adaptive")
+}
+
+// CompressionBzip2 returns compression-bzip2. compression-bzip2.
+func (o APMResourceNetworkAccessOptimizedApp) CompressionBzip2() (string, error) {
+	return text(o.node, "compression-bzip2")
+}
+
+// CompressionDeflate returns compression-deflate. compression-deflate.
+func (o APMResourceNetworkAccessOptimizedApp) CompressionDeflate() (string, error) {
+	return text(o.node, "compression-deflate")
+}
+
+// CompressionLzo returns compression-lzo. compression-lzo.
+func (o APMResourceNetworkAccessOptimizedApp) CompressionLzo() (string, error) {
+	return text(o.node, "compression-lzo")
+}
+
+// CompressionNull returns compression-null. compression-null.
+func (o APMResourceNetworkAccessOptimizedApp) CompressionNull() (string, error) {
+	return text(o.node, "compression-null")
+}
+
+// DeflateLevel returns deflate-level. deflate-level.
+func (o APMResourceNetworkAccessOptimizedApp) DeflateLevel() (int64, error) {
+	return integer(o.node, "deflate-level")
+}
+
+// Host returns host. host.
+func (o APMResourceNetworkAccessOptimizedApp) Host() (string, error) { return text(o.node, "host") }
+
+// PortRange returns port-range. port-range.
+func (o APMResourceNetworkAccessOptimizedApp) PortRange() (string, error) {
+	return text(o.node, "port-range")
+}
+
+// Subnet returns subnet. subnet.
+func (o APMResourceNetworkAccessOptimizedApp) Subnet() (string, error) { return text(o.node, "subnet") }
+
+// APMResourcePortalAccessLinkType is a word of the method LinkType of [APMResourcePortalAccess]. A device of a later version
+// can give another word.
+type APMResourcePortalAccessLinkType string
+
+// The words that the catalogue has.
+const (
+	APMResourcePortalAccessLinkTypeURI           APMResourcePortalAccessLinkType = "uri"
+	APMResourcePortalAccessLinkTypeHostedContent APMResourcePortalAccessLinkType = "hosted-content"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourcePortalAccessLinkType) Known() bool {
+	switch word {
+	case APMResourcePortalAccessLinkTypeURI, APMResourcePortalAccessLinkTypeHostedContent:
+		return true
+	}
+	return false
 }
 
 // APMResourcePortalAccessPatchingType is a word of the method PatchingType of [APMResourcePortalAccess]. A device of a later version
@@ -14909,7 +16705,7 @@ func (o APMResourcePortalAccess) HostSearchStrings() (string, error) {
 func (o APMResourcePortalAccess) HTMLPatching() (bool, error) { return flag(o.node, "html-patching") }
 
 // JavaPatching returns java-patching. java-patching. Default: false.
-func (o APMResourcePortalAccess) JavaPatching() (string, error) { return text(o.node, "java-patching") }
+func (o APMResourcePortalAccess) JavaPatching() (bool, error) { return flag(o.node, "java-patching") }
 
 // JavascriptPatching returns javascript-patching. javascript-patching. Default: true.
 func (o APMResourcePortalAccess) JavascriptPatching() (bool, error) {
@@ -14917,7 +16713,9 @@ func (o APMResourcePortalAccess) JavascriptPatching() (bool, error) {
 }
 
 // LinkType returns link-type. link-type. Default: uri.
-func (o APMResourcePortalAccess) LinkType() (string, error) { return text(o.node, "link-type") }
+func (o APMResourcePortalAccess) LinkType() (APMResourcePortalAccessLinkType, error) {
+	return word[APMResourcePortalAccessLinkType](o.node, "link-type")
+}
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
 func (o APMResourcePortalAccess) LocationSpecific() (bool, error) {
@@ -14963,19 +16761,119 @@ func (o APMResourcePortalAccess) SchemePatching() (bool, error) {
 	return flag(o.node, "scheme-patching")
 }
 
-// Items returns items. items.
-func (o APMResourcePortalAccess) Items() (string, error) { return text(o.node, "items") }
+// Items returns the parts items. items.
+func (o APMResourcePortalAccess) Items() (Parts[APMResourcePortalAccessItem], error) {
+	return partsOf[APMResourcePortalAccessItem](o.node, "items")
+}
 
 // EphemeralAuth returns ephemeral-auth. ephemeral-auth. Default: false.
-func (o APMResourcePortalAccess) EphemeralAuth() (string, error) {
-	return text(o.node, "ephemeral-auth")
+func (o APMResourcePortalAccess) EphemeralAuth() (bool, error) { return flag(o.node, "ephemeral-auth") }
+
+// APMResourcePortalAccessItemClientCachingType is a word of the method ClientCachingType of [APMResourcePortalAccessItem]. A device of a later version
+// can give another word.
+type APMResourcePortalAccessItemClientCachingType string
+
+// The words that the catalogue has.
+const (
+	APMResourcePortalAccessItemClientCachingTypeCacheAll APMResourcePortalAccessItemClientCachingType = "cache-all"
+	APMResourcePortalAccessItemClientCachingTypeDefault  APMResourcePortalAccessItemClientCachingType = "default"
+	APMResourcePortalAccessItemClientCachingTypeNoCache  APMResourcePortalAccessItemClientCachingType = "no-cache"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourcePortalAccessItemClientCachingType) Known() bool {
+	switch word {
+	case APMResourcePortalAccessItemClientCachingTypeCacheAll, APMResourcePortalAccessItemClientCachingTypeDefault, APMResourcePortalAccessItemClientCachingTypeNoCache:
+		return true
+	}
+	return false
+}
+
+// APMResourcePortalAccessItemCompressionType is a word of the method CompressionType of [APMResourcePortalAccessItem]. A device of a later version
+// can give another word.
+type APMResourcePortalAccessItemCompressionType string
+
+// The words that the catalogue has.
+const (
+	APMResourcePortalAccessItemCompressionTypeGzip APMResourcePortalAccessItemCompressionType = "gzip"
+	APMResourcePortalAccessItemCompressionTypeNone APMResourcePortalAccessItemCompressionType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourcePortalAccessItemCompressionType) Known() bool {
+	switch word {
+	case APMResourcePortalAccessItemCompressionTypeGzip, APMResourcePortalAccessItemCompressionTypeNone:
+		return true
+	}
+	return false
+}
+
+// APMResourcePortalAccessItemLinkType is a word of the method LinkType of [APMResourcePortalAccessItem]. A device of a later version
+// can give another word.
+type APMResourcePortalAccessItemLinkType string
+
+// The words that the catalogue has.
+const (
+	APMResourcePortalAccessItemLinkTypeHostedContent APMResourcePortalAccessItemLinkType = "hosted-content"
+	APMResourcePortalAccessItemLinkTypeURI           APMResourcePortalAccessItemLinkType = "uri"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourcePortalAccessItemLinkType) Known() bool {
+	switch word {
+	case APMResourcePortalAccessItemLinkTypeHostedContent, APMResourcePortalAccessItemLinkTypeURI:
+		return true
+	}
+	return false
+}
+
+// APMResourcePortalAccessItemLog is a word of the method Log of [APMResourcePortalAccessItem]. A device of a later version
+// can give another word.
+type APMResourcePortalAccessItemLog string
+
+// The words that the catalogue has.
+const (
+	APMResourcePortalAccessItemLogConfig  APMResourcePortalAccessItemLog = "config"
+	APMResourcePortalAccessItemLogNone    APMResourcePortalAccessItemLog = "none"
+	APMResourcePortalAccessItemLogPacket  APMResourcePortalAccessItemLog = "packet"
+	APMResourcePortalAccessItemLogSummary APMResourcePortalAccessItemLog = "summary"
+	APMResourcePortalAccessItemLogVerbose APMResourcePortalAccessItemLog = "verbose"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourcePortalAccessItemLog) Known() bool {
+	switch word {
+	case APMResourcePortalAccessItemLogConfig, APMResourcePortalAccessItemLogNone, APMResourcePortalAccessItemLogPacket, APMResourcePortalAccessItemLogSummary, APMResourcePortalAccessItemLogVerbose:
+		return true
+	}
+	return false
+}
+
+// APMResourcePortalAccessItemScheme is a word of the method Scheme of [APMResourcePortalAccessItem]. A device of a later version
+// can give another word.
+type APMResourcePortalAccessItemScheme string
+
+// The words that the catalogue has.
+const (
+	APMResourcePortalAccessItemSchemeAny   APMResourcePortalAccessItemScheme = "any"
+	APMResourcePortalAccessItemSchemeHTTP  APMResourcePortalAccessItemScheme = "http"
+	APMResourcePortalAccessItemSchemeHTTPS APMResourcePortalAccessItemScheme = "https"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourcePortalAccessItemScheme) Known() bool {
+	switch word {
+	case APMResourcePortalAccessItemSchemeAny, APMResourcePortalAccessItemSchemeHTTP, APMResourcePortalAccessItemSchemeHTTPS:
+		return true
+	}
+	return false
 }
 
 // APMResourcePortalAccessItem is an object of the kind apm/resource/portal-access/items.
 //
 // apm/resource/portal-access/items.
 //
-// Kind apm/resource/portal-access/items. Access: refer.
+// Kind apm/resource/portal-access/items. Access: read.
 type APMResourcePortalAccessItem struct{ node }
 
 // KindAPMResourcePortalAccessItem is the kind of [APMResourcePortalAccessItem], for a load.
@@ -14987,6 +16885,86 @@ func (APMResourcePortalAccessItem) Kind() string { return KindAPMResourcePortalA
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMResourcePortalAccessItem) Ref() Ref[APMResourcePortalAccessItem] {
 	return Ref[APMResourcePortalAccessItem]{o.NativeKey()}
+}
+
+// ClientCachingType returns client-caching-type. client-caching-type.
+func (o APMResourcePortalAccessItem) ClientCachingType() (APMResourcePortalAccessItemClientCachingType, error) {
+	return word[APMResourcePortalAccessItemClientCachingType](o.node, "client-caching-type")
+}
+
+// CompressionType returns compression-type. compression-type.
+func (o APMResourcePortalAccessItem) CompressionType() (APMResourcePortalAccessItemCompressionType, error) {
+	return word[APMResourcePortalAccessItemCompressionType](o.node, "compression-type")
+}
+
+// HomeTab returns home-tab. home-tab.
+func (o APMResourcePortalAccessItem) HomeTab() (bool, error) { return flag(o.node, "home-tab") }
+
+// Host returns host. host.
+func (o APMResourcePortalAccessItem) Host() (string, error) { return text(o.node, "host") }
+
+// LinkType returns link-type. link-type.
+func (o APMResourcePortalAccessItem) LinkType() (APMResourcePortalAccessItemLinkType, error) {
+	return word[APMResourcePortalAccessItemLinkType](o.node, "link-type")
+}
+
+// Log returns log. log.
+func (o APMResourcePortalAccessItem) Log() (APMResourcePortalAccessItemLog, error) {
+	return word[APMResourcePortalAccessItemLog](o.node, "log")
+}
+
+// Order returns order. order.
+func (o APMResourcePortalAccessItem) Order() (int64, error) { return integer(o.node, "order") }
+
+// Paths returns paths. paths.
+func (o APMResourcePortalAccessItem) Paths() (string, error) { return text(o.node, "paths") }
+
+// Port returns port. port.
+func (o APMResourcePortalAccessItem) Port() (int64, error) { return integer(o.node, "port") }
+
+// Scheme returns scheme. scheme.
+func (o APMResourcePortalAccessItem) Scheme() (APMResourcePortalAccessItemScheme, error) {
+	return word[APMResourcePortalAccessItemScheme](o.node, "scheme")
+}
+
+// SessionTimeout returns session-timeout. session-timeout.
+func (o APMResourcePortalAccessItem) SessionTimeout() (bool, error) {
+	return flag(o.node, "session-timeout")
+}
+
+// SessionUpdate returns session-update. session-update.
+func (o APMResourcePortalAccessItem) SessionUpdate() (bool, error) {
+	return flag(o.node, "session-update")
+}
+
+// SSOLink returns the link of [APMResourcePortalAccessItem.SSO] with its state.
+func (o APMResourcePortalAccessItem) SSOLink() Link[Object] { return linkOf[Object](o.node, "sso") }
+
+// SSO follows the link sso. sso.
+func (o APMResourcePortalAccessItem) SSO() (Object, error) { return o.SSOLink().Get() }
+
+// Subnet returns subnet. subnet.
+func (o APMResourcePortalAccessItem) Subnet() (string, error) { return text(o.node, "subnet") }
+
+// APMResourceRemoteDesktopCitrixBrokerAuth is a word of the method BrokerAuth of [APMResourceRemoteDesktopCitrix]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopCitrixBrokerAuth string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopCitrixBrokerAuthPassword  APMResourceRemoteDesktopCitrixBrokerAuth = "password"
+	APMResourceRemoteDesktopCitrixBrokerAuthAnonymous APMResourceRemoteDesktopCitrixBrokerAuth = "anonymous"
+	APMResourceRemoteDesktopCitrixBrokerAuthKerberos  APMResourceRemoteDesktopCitrixBrokerAuth = "kerberos"
+	APMResourceRemoteDesktopCitrixBrokerAuthSmartcard APMResourceRemoteDesktopCitrixBrokerAuth = "smartcard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopCitrixBrokerAuth) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopCitrixBrokerAuthPassword, APMResourceRemoteDesktopCitrixBrokerAuthAnonymous, APMResourceRemoteDesktopCitrixBrokerAuthKerberos, APMResourceRemoteDesktopCitrixBrokerAuthSmartcard:
+		return true
+	}
+	return false
 }
 
 // APMResourceRemoteDesktopCitrixDomainSource is a word of the method DomainSource of [APMResourceRemoteDesktopCitrix]. A device of a later version
@@ -15080,16 +17058,16 @@ func (o APMResourceRemoteDesktopCitrix) AppService() (SysApplicationService, err
 }
 
 // AutoLaunch returns auto-launch. auto-launch. Default: disabled.
-func (o APMResourceRemoteDesktopCitrix) AutoLaunch() (string, error) {
-	return text(o.node, "auto-launch")
+func (o APMResourceRemoteDesktopCitrix) AutoLaunch() (bool, error) {
+	return flag(o.node, "auto-launch")
 }
 
 // AutoLogon returns auto-logon. auto-logon. Default: disabled.
 func (o APMResourceRemoteDesktopCitrix) AutoLogon() (bool, error) { return flag(o.node, "auto-logon") }
 
 // BrokerAuth returns broker-auth. broker-auth. Default: password.
-func (o APMResourceRemoteDesktopCitrix) BrokerAuth() (string, error) {
-	return text(o.node, "broker-auth")
+func (o APMResourceRemoteDesktopCitrix) BrokerAuth() (APMResourceRemoteDesktopCitrixBrokerAuth, error) {
+	return word[APMResourceRemoteDesktopCitrixBrokerAuth](o.node, "broker-auth")
 }
 
 // CustomParameters returns custom-parameters. custom-parameters.
@@ -15441,6 +17419,25 @@ func (word APMResourceRemoteDesktopRdpPasswordSource) Known() bool {
 	return false
 }
 
+// APMResourceRemoteDesktopRdpServerType is a word of the method ServerType of [APMResourceRemoteDesktopRdp]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopRdpServerType string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopRdpServerTypeRdsh  APMResourceRemoteDesktopRdpServerType = "rdsh"
+	APMResourceRemoteDesktopRdpServerTypeRdweb APMResourceRemoteDesktopRdpServerType = "rdweb"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopRdpServerType) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopRdpServerTypeRdsh, APMResourceRemoteDesktopRdpServerTypeRdweb:
+		return true
+	}
+	return false
+}
+
 // APMResourceRemoteDesktopRdpUsernameSource is a word of the method UsernameSource of [APMResourceRemoteDesktopRdp]. A device of a later version
 // can give another word.
 type APMResourceRemoteDesktopRdpUsernameSource string
@@ -15632,11 +17629,18 @@ func (o APMResourceRemoteDesktopRdp) RedirectSound() (string, error) {
 }
 
 // ServerType returns server-type. server-type. Default: rdsh.
-func (o APMResourceRemoteDesktopRdp) ServerType() (string, error) { return text(o.node, "server-type") }
+func (o APMResourceRemoteDesktopRdp) ServerType() (APMResourceRemoteDesktopRdpServerType, error) {
+	return word[APMResourceRemoteDesktopRdpServerType](o.node, "server-type")
+}
 
-// SSOConfigName returns sso-config-name. sso-config-name.
-func (o APMResourceRemoteDesktopRdp) SSOConfigName() (string, error) {
-	return text(o.node, "sso-config-name")
+// SSOConfigNameLink returns the link of [APMResourceRemoteDesktopRdp.SSOConfigName] with its state.
+func (o APMResourceRemoteDesktopRdp) SSOConfigNameLink() Link[Object] {
+	return linkOf[Object](o.node, "sso-config-name")
+}
+
+// SSOConfigName follows the link sso-config-name. sso-config-name.
+func (o APMResourceRemoteDesktopRdp) SSOConfigName() (Object, error) {
+	return o.SSOConfigNameLink().Get()
 }
 
 // TerminalType returns terminal-type. terminal-type. Default: none.
@@ -15645,8 +17649,8 @@ func (o APMResourceRemoteDesktopRdp) TerminalType() (string, error) {
 }
 
 // UserDefinedDst returns user-defined-dst. user-defined-dst. Default: disabled.
-func (o APMResourceRemoteDesktopRdp) UserDefinedDst() (string, error) {
-	return text(o.node, "user-defined-dst")
+func (o APMResourceRemoteDesktopRdp) UserDefinedDst() (bool, error) {
+	return flag(o.node, "user-defined-dst")
 }
 
 // UsernameSource returns username-source. username-source. Default: session.logon.last.username.
@@ -15674,6 +17678,25 @@ func (o APMResourceRemoteDesktopRdp) WindowWidth() (int64, error) {
 
 // Workdir returns workdir. workdir.
 func (o APMResourceRemoteDesktopRdp) Workdir() (string, error) { return text(o.node, "workdir") }
+
+// APMResourceRemoteDesktopVmwareViewBrokerAuth is a word of the method BrokerAuth of [APMResourceRemoteDesktopVmwareView]. A device of a later version
+// can give another word.
+type APMResourceRemoteDesktopVmwareViewBrokerAuth string
+
+// The words that the catalogue has.
+const (
+	APMResourceRemoteDesktopVmwareViewBrokerAuthPassword APMResourceRemoteDesktopVmwareViewBrokerAuth = "password"
+	APMResourceRemoteDesktopVmwareViewBrokerAuthSAML     APMResourceRemoteDesktopVmwareViewBrokerAuth = "saml"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceRemoteDesktopVmwareViewBrokerAuth) Known() bool {
+	switch word {
+	case APMResourceRemoteDesktopVmwareViewBrokerAuthPassword, APMResourceRemoteDesktopVmwareViewBrokerAuthSAML:
+		return true
+	}
+	return false
+}
 
 // APMResourceRemoteDesktopVmwareViewDomainSource is a word of the method DomainSource of [APMResourceRemoteDesktopVmwareView]. A device of a later version
 // can give another word.
@@ -15773,8 +17796,8 @@ func (o APMResourceRemoteDesktopVmwareView) AutoLogon() (bool, error) {
 }
 
 // BrokerAuth returns broker-auth. broker-auth. Default: password.
-func (o APMResourceRemoteDesktopVmwareView) BrokerAuth() (string, error) {
-	return text(o.node, "broker-auth")
+func (o APMResourceRemoteDesktopVmwareView) BrokerAuth() (APMResourceRemoteDesktopVmwareViewBrokerAuth, error) {
+	return word[APMResourceRemoteDesktopVmwareViewBrokerAuth](o.node, "broker-auth")
 }
 
 // CustomizationGroupLink returns the link of [APMResourceRemoteDesktopVmwareView.CustomizationGroup] with its state.
@@ -15892,8 +17915,8 @@ func (o APMResourceSandbox) BaseURI() (string, error) { return text(o.node, "bas
 func (o APMResourceSandbox) Description() (string, error) { return text(o.node, "description") }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMResourceSandbox) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceSandbox) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // MaxSize returns max-size. max-size. Default: 0.
@@ -15907,8 +17930,10 @@ func (o APMResourceSandbox) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMResourceSandbox) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// Files returns files. files.
-func (o APMResourceSandbox) Files() (string, error) { return text(o.node, "files") }
+// Files returns the parts files. files.
+func (o APMResourceSandbox) Files() (Parts[APMResourceSandboxFile], error) {
+	return partsOf[APMResourceSandboxFile](o.node, "files")
+}
 
 // APMResourceSandboxFileFileType is a word of the method FileType of [APMResourceSandboxFile]. A device of a later version
 // can give another word.
@@ -15925,6 +17950,26 @@ const (
 func (word APMResourceSandboxFileFileType) Known() bool {
 	switch word {
 	case APMResourceSandboxFileFileTypeCitrixBundle, APMResourceSandboxFileFileTypeCustomization, APMResourceSandboxFileFileTypeUnknown:
+		return true
+	}
+	return false
+}
+
+// APMResourceSandboxFileSecureLevel is a word of the method SecureLevel of [APMResourceSandboxFile]. A device of a later version
+// can give another word.
+type APMResourceSandboxFileSecureLevel string
+
+// The words that the catalogue has.
+const (
+	APMResourceSandboxFileSecureLevelPolicy  APMResourceSandboxFileSecureLevel = "policy"
+	APMResourceSandboxFileSecureLevelPublic  APMResourceSandboxFileSecureLevel = "public"
+	APMResourceSandboxFileSecureLevelSession APMResourceSandboxFileSecureLevel = "session"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceSandboxFileSecureLevel) Known() bool {
+	switch word {
+	case APMResourceSandboxFileSecureLevelPolicy, APMResourceSandboxFileSecureLevelPublic, APMResourceSandboxFileSecureLevelSession:
 		return true
 	}
 	return false
@@ -15964,6 +18009,16 @@ func (o APMResourceSandboxFile) Folder() (string, error) { return text(o.node, "
 
 // LocalPath returns local-path. local-path.
 func (o APMResourceSandboxFile) LocalPath() (string, error) { return text(o.node, "local-path") }
+
+// LocationSpecific returns location-specific. location-specific.
+func (o APMResourceSandboxFile) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
+}
+
+// SecureLevel returns secure-level. secure-level.
+func (o APMResourceSandboxFile) SecureLevel() (APMResourceSandboxFileSecureLevel, error) {
+	return word[APMResourceSandboxFileSecureLevel](o.node, "secure-level")
+}
 
 // APMResourceWebsshResource is an object of the kind apm/resource/webssh-resource.
 //
@@ -16010,24 +18065,67 @@ func (o APMResourceWebsshResource) Description() (string, error) { return text(o
 func (o APMResourceWebsshResource) Host() (string, error) { return text(o.node, "host") }
 
 // IP returns ip. ip. Default: any6.
-func (o APMResourceWebsshResource) IP() (string, error) { return text(o.node, "ip") }
+func (o APMResourceWebsshResource) IP() (model.Address, error) { return address(o.node, "ip") }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceWebsshResource) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceWebsshResource) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // Port returns port. port. Default: 0.
 func (o APMResourceWebsshResource) Port() (int64, error) { return integer(o.node, "port") }
 
-// PuaAuthName returns pua-auth-name. pua-auth-name.
-func (o APMResourceWebsshResource) PuaAuthName() (string, error) {
-	return text(o.node, "pua-auth-name")
+// PuaAuthNameLink returns the link of [APMResourceWebsshResource.PuaAuthName] with its state.
+func (o APMResourceWebsshResource) PuaAuthNameLink() Link[APMEphemeralAuthAuthConfig] {
+	return linkOf[APMEphemeralAuthAuthConfig](o.node, "pua-auth-name")
+}
+
+// PuaAuthName follows the link pua-auth-name. pua-auth-name.
+func (o APMResourceWebsshResource) PuaAuthName() (APMEphemeralAuthAuthConfig, error) {
+	return o.PuaAuthNameLink().Get()
 }
 
 // PublishOnWebtop returns publish-on-webtop. publish-on-webtop. Default: true.
-func (o APMResourceWebsshResource) PublishOnWebtop() (string, error) {
-	return text(o.node, "publish-on-webtop")
+func (o APMResourceWebsshResource) PublishOnWebtop() (bool, error) {
+	return flag(o.node, "publish-on-webtop")
+}
+
+// APMResourceWebtopFallbackSectionInitialState is a word of the method FallbackSectionInitialState of [APMResourceWebtop]. A device of a later version
+// can give another word.
+type APMResourceWebtopFallbackSectionInitialState string
+
+// The words that the catalogue has.
+const (
+	APMResourceWebtopFallbackSectionInitialStateExpanded  APMResourceWebtopFallbackSectionInitialState = "expanded"
+	APMResourceWebtopFallbackSectionInitialStateCollapsed APMResourceWebtopFallbackSectionInitialState = "collapsed"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceWebtopFallbackSectionInitialState) Known() bool {
+	switch word {
+	case APMResourceWebtopFallbackSectionInitialStateExpanded, APMResourceWebtopFallbackSectionInitialStateCollapsed:
+		return true
+	}
+	return false
+}
+
+// APMResourceWebtopLinkType is a word of the method LinkType of [APMResourceWebtop]. A device of a later version
+// can give another word.
+type APMResourceWebtopLinkType string
+
+// The words that the catalogue has.
+const (
+	APMResourceWebtopLinkTypeURI           APMResourceWebtopLinkType = "uri"
+	APMResourceWebtopLinkTypeHostedContent APMResourceWebtopLinkType = "hosted-content"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceWebtopLinkType) Known() bool {
+	switch word {
+	case APMResourceWebtopLinkTypeURI, APMResourceWebtopLinkTypeHostedContent:
+		return true
+	}
+	return false
 }
 
 // APMResourceWebtopWebtopType is a word of the method WebtopType of [APMResourceWebtop]. A device of a later version
@@ -16091,12 +18189,14 @@ func (o APMResourceWebtop) CustomizationGroup() (APMPolicyCustomizationGroup, er
 func (o APMResourceWebtop) Description() (string, error) { return text(o.node, "description") }
 
 // FallbackSectionInitialState returns fallback-section-initial-state. fallback-section-initial-state. Default: expanded.
-func (o APMResourceWebtop) FallbackSectionInitialState() (string, error) {
-	return text(o.node, "fallback-section-initial-state")
+func (o APMResourceWebtop) FallbackSectionInitialState() (APMResourceWebtopFallbackSectionInitialState, error) {
+	return word[APMResourceWebtopFallbackSectionInitialState](o.node, "fallback-section-initial-state")
 }
 
 // LinkType returns link-type. link-type. Default: uri.
-func (o APMResourceWebtop) LinkType() (string, error) { return text(o.node, "link-type") }
+func (o APMResourceWebtop) LinkType() (APMResourceWebtopLinkType, error) {
+	return word[APMResourceWebtopLinkType](o.node, "link-type")
+}
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
 func (o APMResourceWebtop) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
@@ -16121,11 +18221,11 @@ func (o APMResourceWebtop) PortalAccessStartURI() (string, error) {
 func (o APMResourceWebtop) SandboxFile() (string, error) { return text(o.node, "sandbox-file") }
 
 // ShowSearch returns show-search. show-search. Default: true.
-func (o APMResourceWebtop) ShowSearch() (string, error) { return text(o.node, "show-search") }
+func (o APMResourceWebtop) ShowSearch() (bool, error) { return flag(o.node, "show-search") }
 
 // ShowURLEntryField returns show-url-entry-field. show-url-entry-field. Default: true.
-func (o APMResourceWebtop) ShowURLEntryField() (string, error) {
-	return text(o.node, "show-url-entry-field")
+func (o APMResourceWebtop) ShowURLEntryField() (bool, error) {
+	return flag(o.node, "show-url-entry-field")
 }
 
 // WarnWhenClosed returns warn-when-closed. warn-when-closed. Default: true.
@@ -16134,6 +18234,25 @@ func (o APMResourceWebtop) WarnWhenClosed() (bool, error) { return flag(o.node, 
 // WebtopType returns webtop-type. webtop-type. Default: last.
 func (o APMResourceWebtop) WebtopType() (APMResourceWebtopWebtopType, error) {
 	return word[APMResourceWebtopWebtopType](o.node, "webtop-type")
+}
+
+// APMResourceWebtopLinkLinkType is a word of the method LinkType of [APMResourceWebtopLink]. A device of a later version
+// can give another word.
+type APMResourceWebtopLinkLinkType string
+
+// The words that the catalogue has.
+const (
+	APMResourceWebtopLinkLinkTypeURI           APMResourceWebtopLinkLinkType = "uri"
+	APMResourceWebtopLinkLinkTypeHostedContent APMResourceWebtopLinkLinkType = "hosted-content"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceWebtopLinkLinkType) Known() bool {
+	switch word {
+	case APMResourceWebtopLinkLinkTypeURI, APMResourceWebtopLinkLinkTypeHostedContent:
+		return true
+	}
+	return false
 }
 
 // APMResourceWebtopLink is an object of the kind apm/resource/webtop-link.
@@ -16183,7 +18302,9 @@ func (o APMResourceWebtopLink) CustomizationGroup() (APMPolicyCustomizationGroup
 func (o APMResourceWebtopLink) Description() (string, error) { return text(o.node, "description") }
 
 // LinkType returns link-type. link-type. Default: uri.
-func (o APMResourceWebtopLink) LinkType() (string, error) { return text(o.node, "link-type") }
+func (o APMResourceWebtopLink) LinkType() (APMResourceWebtopLinkLinkType, error) {
+	return word[APMResourceWebtopLinkLinkType](o.node, "link-type")
+}
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
 func (o APMResourceWebtopLink) LocationSpecific() (bool, error) {
@@ -16202,7 +18323,45 @@ func (o APMResourceWebtopLink) TmPartition() (AuthPartition, error) { return o.T
 func (o APMResourceWebtopLink) SandboxFile() (string, error) { return text(o.node, "sandbox-file") }
 
 // EphemeralAuth returns ephemeral-auth. ephemeral-auth. Default: false.
-func (o APMResourceWebtopLink) EphemeralAuth() (string, error) { return text(o.node, "ephemeral-auth") }
+func (o APMResourceWebtopLink) EphemeralAuth() (bool, error) { return flag(o.node, "ephemeral-auth") }
+
+// APMResourceWebtopSectionInitialState is a word of the method InitialState of [APMResourceWebtopSection]. A device of a later version
+// can give another word.
+type APMResourceWebtopSectionInitialState string
+
+// The words that the catalogue has.
+const (
+	APMResourceWebtopSectionInitialStateExpanded  APMResourceWebtopSectionInitialState = "expanded"
+	APMResourceWebtopSectionInitialStateCollapsed APMResourceWebtopSectionInitialState = "collapsed"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceWebtopSectionInitialState) Known() bool {
+	switch word {
+	case APMResourceWebtopSectionInitialStateExpanded, APMResourceWebtopSectionInitialStateCollapsed:
+		return true
+	}
+	return false
+}
+
+// APMResourceWebtopSectionSortResources is a word of the method SortResources of [APMResourceWebtopSection]. A device of a later version
+// can give another word.
+type APMResourceWebtopSectionSortResources string
+
+// The words that the catalogue has.
+const (
+	APMResourceWebtopSectionSortResourcesByPriority     APMResourceWebtopSectionSortResources = "by-priority"
+	APMResourceWebtopSectionSortResourcesAlphabetically APMResourceWebtopSectionSortResources = "alphabetically"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceWebtopSectionSortResources) Known() bool {
+	switch word {
+	case APMResourceWebtopSectionSortResourcesByPriority, APMResourceWebtopSectionSortResourcesAlphabetically:
+		return true
+	}
+	return false
+}
 
 // APMResourceWebtopSection is an object of the kind apm/resource/webtop-section.
 //
@@ -16251,8 +18410,8 @@ func (o APMResourceWebtopSection) DisplayOrder() (int64, error) {
 }
 
 // InitialState returns initial-state. initial-state. Default: expanded.
-func (o APMResourceWebtopSection) InitialState() (string, error) {
-	return text(o.node, "initial-state")
+func (o APMResourceWebtopSection) InitialState() (APMResourceWebtopSectionInitialState, error) {
+	return word[APMResourceWebtopSectionInitialState](o.node, "initial-state")
 }
 
 // TmPartitionLink returns the link of [APMResourceWebtopSection.TmPartition] with its state.
@@ -16266,8 +18425,8 @@ func (o APMResourceWebtopSection) TmPartition() (AuthPartition, error) {
 }
 
 // SortResources returns sort-resources. sort-resources. Default: by-priority.
-func (o APMResourceWebtopSection) SortResources() (string, error) {
-	return text(o.node, "sort-resources")
+func (o APMResourceWebtopSection) SortResources() (APMResourceWebtopSectionSortResources, error) {
+	return word[APMResourceWebtopSectionSortResources](o.node, "sort-resources")
 }
 
 // APMRiskClass is an object of the kind apm/risk-class.
@@ -16577,6 +18736,25 @@ func (APMSession) Kind() string { return KindAPMSession }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMSession) Ref() Ref[APMSession] { return Ref[APMSession]{o.NativeKey()} }
 
+// APMSSOBasicExternalAccessManagement is a word of the method ExternalAccessManagement of [APMSSOBasic]. A device of a later version
+// can give another word.
+type APMSSOBasicExternalAccessManagement string
+
+// The words that the catalogue has.
+const (
+	APMSSOBasicExternalAccessManagementNone APMSSOBasicExternalAccessManagement = "none"
+	APMSSOBasicExternalAccessManagementOAM  APMSSOBasicExternalAccessManagement = "oam"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOBasicExternalAccessManagement) Known() bool {
+	switch word {
+	case APMSSOBasicExternalAccessManagementNone, APMSSOBasicExternalAccessManagementOAM:
+		return true
+	}
+	return false
+}
+
 // APMSSOBasicPasswordSource is a word of the method PasswordSource of [APMSSOBasic]. A device of a later version
 // can give another word.
 type APMSSOBasicPasswordSource string
@@ -16648,8 +18826,8 @@ func (o APMSSOBasic) AppServiceLink() Link[SysApplicationService] {
 func (o APMSSOBasic) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
-func (o APMSSOBasic) ExternalAccessManagement() (string, error) {
-	return text(o.node, "external-access-management")
+func (o APMSSOBasic) ExternalAccessManagement() (APMSSOBasicExternalAccessManagement, error) {
+	return word[APMSSOBasicExternalAccessManagement](o.node, "external-access-management")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
@@ -16855,7 +19033,7 @@ func (o APMSSOFormBased) TmPartitionLink() Link[AuthPartition] {
 func (o APMSSOFormBased) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Passthru returns passthru. passthru. Default: false.
-func (o APMSSOFormBased) Passthru() (string, error) { return text(o.node, "passthru") }
+func (o APMSSOFormBased) Passthru() (bool, error) { return flag(o.node, "passthru") }
 
 // PasswordSource returns password-source. password-source. Default: session.sso.token.last.password.
 func (o APMSSOFormBased) PasswordSource() (APMSSOFormBasedPasswordSource, error) {
@@ -16966,10 +19144,152 @@ func (o APMSSOFormBasedv2) TmPartitionLink() Link[AuthPartition] {
 func (o APMSSOFormBasedv2) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PassthroughMode returns passthrough-mode. passthrough-mode. Default: false.
-func (o APMSSOFormBasedv2) PassthroughMode() (string, error) { return text(o.node, "passthrough-mode") }
+func (o APMSSOFormBasedv2) PassthroughMode() (bool, error) { return flag(o.node, "passthrough-mode") }
 
-// Forms returns forms. forms.
-func (o APMSSOFormBasedv2) Forms() (string, error) { return text(o.node, "forms") }
+// Forms returns the parts forms. forms.
+func (o APMSSOFormBasedv2) Forms() (Parts[APMSSOFormBasedv2Form], error) {
+	return partsOf[APMSSOFormBasedv2Form](o.node, "forms")
+}
+
+// APMSSOFormBasedv2FormIDType is a word of the method IDType of [APMSSOFormBasedv2Form]. A device of a later version
+// can give another word.
+type APMSSOFormBasedv2FormIDType string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedv2FormIDTypeAction APMSSOFormBasedv2FormIDType = "action"
+	APMSSOFormBasedv2FormIDTypeID     APMSSOFormBasedv2FormIDType = "id"
+	APMSSOFormBasedv2FormIDTypeInputs APMSSOFormBasedv2FormIDType = "inputs"
+	APMSSOFormBasedv2FormIDTypeName   APMSSOFormBasedv2FormIDType = "name"
+	APMSSOFormBasedv2FormIDTypeOrder  APMSSOFormBasedv2FormIDType = "order"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedv2FormIDType) Known() bool {
+	switch word {
+	case APMSSOFormBasedv2FormIDTypeAction, APMSSOFormBasedv2FormIDTypeID, APMSSOFormBasedv2FormIDTypeInputs, APMSSOFormBasedv2FormIDTypeName, APMSSOFormBasedv2FormIDTypeOrder:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedv2FormRequestMethod is a word of the method RequestMethod of [APMSSOFormBasedv2Form]. A device of a later version
+// can give another word.
+type APMSSOFormBasedv2FormRequestMethod string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedv2FormRequestMethodGet  APMSSOFormBasedv2FormRequestMethod = "get"
+	APMSSOFormBasedv2FormRequestMethodPost APMSSOFormBasedv2FormRequestMethod = "post"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedv2FormRequestMethod) Known() bool {
+	switch word {
+	case APMSSOFormBasedv2FormRequestMethodGet, APMSSOFormBasedv2FormRequestMethodPost:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedv2FormRequestType is a word of the method RequestType of [APMSSOFormBasedv2Form]. A device of a later version
+// can give another word.
+type APMSSOFormBasedv2FormRequestType string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedv2FormRequestTypeCookie APMSSOFormBasedv2FormRequestType = "cookie"
+	APMSSOFormBasedv2FormRequestTypeHeader APMSSOFormBasedv2FormRequestType = "header"
+	APMSSOFormBasedv2FormRequestTypeURI    APMSSOFormBasedv2FormRequestType = "uri"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedv2FormRequestType) Known() bool {
+	switch word {
+	case APMSSOFormBasedv2FormRequestTypeCookie, APMSSOFormBasedv2FormRequestTypeHeader, APMSSOFormBasedv2FormRequestTypeURI:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedv2FormSubmitJavascriptType is a word of the method SubmitJavascriptType of [APMSSOFormBasedv2Form]. A device of a later version
+// can give another word.
+type APMSSOFormBasedv2FormSubmitJavascriptType string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedv2FormSubmitJavascriptTypeAuto   APMSSOFormBasedv2FormSubmitJavascriptType = "auto"
+	APMSSOFormBasedv2FormSubmitJavascriptTypeCustom APMSSOFormBasedv2FormSubmitJavascriptType = "custom"
+	APMSSOFormBasedv2FormSubmitJavascriptTypeExtra  APMSSOFormBasedv2FormSubmitJavascriptType = "extra"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedv2FormSubmitJavascriptType) Known() bool {
+	switch word {
+	case APMSSOFormBasedv2FormSubmitJavascriptTypeAuto, APMSSOFormBasedv2FormSubmitJavascriptTypeCustom, APMSSOFormBasedv2FormSubmitJavascriptTypeExtra:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedv2FormSubmitMethod is a word of the method SubmitMethod of [APMSSOFormBasedv2Form]. A device of a later version
+// can give another word.
+type APMSSOFormBasedv2FormSubmitMethod string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedv2FormSubmitMethodGet  APMSSOFormBasedv2FormSubmitMethod = "get"
+	APMSSOFormBasedv2FormSubmitMethodPost APMSSOFormBasedv2FormSubmitMethod = "post"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedv2FormSubmitMethod) Known() bool {
+	switch word {
+	case APMSSOFormBasedv2FormSubmitMethodGet, APMSSOFormBasedv2FormSubmitMethodPost:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedv2FormSubmitType is a word of the method SubmitType of [APMSSOFormBasedv2Form]. A device of a later version
+// can give another word.
+type APMSSOFormBasedv2FormSubmitType string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedv2FormSubmitTypeCookie APMSSOFormBasedv2FormSubmitType = "cookie"
+	APMSSOFormBasedv2FormSubmitTypeHeader APMSSOFormBasedv2FormSubmitType = "header"
+	APMSSOFormBasedv2FormSubmitTypeURI    APMSSOFormBasedv2FormSubmitType = "uri"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedv2FormSubmitType) Known() bool {
+	switch word {
+	case APMSSOFormBasedv2FormSubmitTypeCookie, APMSSOFormBasedv2FormSubmitTypeHeader, APMSSOFormBasedv2FormSubmitTypeURI:
+		return true
+	}
+	return false
+}
+
+// APMSSOFormBasedv2FormSuccessMatchType is a word of the method SuccessMatchType of [APMSSOFormBasedv2Form]. A device of a later version
+// can give another word.
+type APMSSOFormBasedv2FormSuccessMatchType string
+
+// The words that the catalogue has.
+const (
+	APMSSOFormBasedv2FormSuccessMatchTypeCookie APMSSOFormBasedv2FormSuccessMatchType = "cookie"
+	APMSSOFormBasedv2FormSuccessMatchTypeNone   APMSSOFormBasedv2FormSuccessMatchType = "none"
+	APMSSOFormBasedv2FormSuccessMatchTypeURL    APMSSOFormBasedv2FormSuccessMatchType = "url"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOFormBasedv2FormSuccessMatchType) Known() bool {
+	switch word {
+	case APMSSOFormBasedv2FormSuccessMatchTypeCookie, APMSSOFormBasedv2FormSuccessMatchTypeNone, APMSSOFormBasedv2FormSuccessMatchTypeURL:
+		return true
+	}
+	return false
+}
 
 // APMSSOFormBasedv2Form is an object of the kind apm/sso/form-basedv2/forms.
 //
@@ -16989,8 +19309,62 @@ func (o APMSSOFormBasedv2Form) Ref() Ref[APMSSOFormBasedv2Form] {
 	return Ref[APMSSOFormBasedv2Form]{o.NativeKey()}
 }
 
+// IDType returns id-type. id-type.
+func (o APMSSOFormBasedv2Form) IDType() (APMSSOFormBasedv2FormIDType, error) {
+	return word[APMSSOFormBasedv2FormIDType](o.node, "id-type")
+}
+
+// RequestMethod returns request-method. request-method.
+func (o APMSSOFormBasedv2Form) RequestMethod() (APMSSOFormBasedv2FormRequestMethod, error) {
+	return word[APMSSOFormBasedv2FormRequestMethod](o.node, "request-method")
+}
+
+// RequestNegative returns request-negative. request-negative.
+func (o APMSSOFormBasedv2Form) RequestNegative() (bool, error) {
+	return flag(o.node, "request-negative")
+}
+
+// RequestPrefix returns request-prefix. request-prefix.
+func (o APMSSOFormBasedv2Form) RequestPrefix() (bool, error) { return flag(o.node, "request-prefix") }
+
+// RequestType returns request-type. request-type.
+func (o APMSSOFormBasedv2Form) RequestType() (APMSSOFormBasedv2FormRequestType, error) {
+	return word[APMSSOFormBasedv2FormRequestType](o.node, "request-type")
+}
+
 // RequestValue returns request-value. request-value.
 func (o APMSSOFormBasedv2Form) RequestValue() (string, error) { return text(o.node, "request-value") }
+
+// SubmitAutodetect returns submit-autodetect. submit-autodetect.
+func (o APMSSOFormBasedv2Form) SubmitAutodetect() (bool, error) {
+	return flag(o.node, "submit-autodetect")
+}
+
+// SubmitJavascriptType returns submit-javascript-type. submit-javascript-type.
+func (o APMSSOFormBasedv2Form) SubmitJavascriptType() (APMSSOFormBasedv2FormSubmitJavascriptType, error) {
+	return word[APMSSOFormBasedv2FormSubmitJavascriptType](o.node, "submit-javascript-type")
+}
+
+// SubmitMethod returns submit-method. submit-method.
+func (o APMSSOFormBasedv2Form) SubmitMethod() (APMSSOFormBasedv2FormSubmitMethod, error) {
+	return word[APMSSOFormBasedv2FormSubmitMethod](o.node, "submit-method")
+}
+
+// SubmitNegative returns submit-negative. submit-negative.
+func (o APMSSOFormBasedv2Form) SubmitNegative() (bool, error) { return flag(o.node, "submit-negative") }
+
+// SubmitPrefix returns submit-prefix. submit-prefix.
+func (o APMSSOFormBasedv2Form) SubmitPrefix() (bool, error) { return flag(o.node, "submit-prefix") }
+
+// SubmitType returns submit-type. submit-type.
+func (o APMSSOFormBasedv2Form) SubmitType() (APMSSOFormBasedv2FormSubmitType, error) {
+	return word[APMSSOFormBasedv2FormSubmitType](o.node, "submit-type")
+}
+
+// SuccessMatchType returns success-match-type. success-match-type.
+func (o APMSSOFormBasedv2Form) SuccessMatchType() (APMSSOFormBasedv2FormSuccessMatchType, error) {
+	return word[APMSSOFormBasedv2FormSuccessMatchType](o.node, "success-match-type")
+}
 
 // APMSSOKerberosSendAuthorization is a word of the method SendAuthorization of [APMSSOKerberos]. A device of a later version
 // can give another word.
@@ -17108,6 +19482,25 @@ func (word APMSSONtlmv1DomainSource) Known() bool {
 	return false
 }
 
+// APMSSONtlmv1ExternalAccessManagement is a word of the method ExternalAccessManagement of [APMSSONtlmv1]. A device of a later version
+// can give another word.
+type APMSSONtlmv1ExternalAccessManagement string
+
+// The words that the catalogue has.
+const (
+	APMSSONtlmv1ExternalAccessManagementNone APMSSONtlmv1ExternalAccessManagement = "none"
+	APMSSONtlmv1ExternalAccessManagementOAM  APMSSONtlmv1ExternalAccessManagement = "oam"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSONtlmv1ExternalAccessManagement) Known() bool {
+	switch word {
+	case APMSSONtlmv1ExternalAccessManagementNone, APMSSONtlmv1ExternalAccessManagementOAM:
+		return true
+	}
+	return false
+}
+
 // APMSSONtlmv1PasswordSource is a word of the method PasswordSource of [APMSSONtlmv1]. A device of a later version
 // can give another word.
 type APMSSONtlmv1PasswordSource string
@@ -17184,8 +19577,8 @@ func (o APMSSONtlmv1) DomainSource() (APMSSONtlmv1DomainSource, error) {
 }
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
-func (o APMSSONtlmv1) ExternalAccessManagement() (string, error) {
-	return text(o.node, "external-access-management")
+func (o APMSSONtlmv1) ExternalAccessManagement() (APMSSONtlmv1ExternalAccessManagement, error) {
+	return word[APMSSONtlmv1ExternalAccessManagement](o.node, "external-access-management")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
@@ -17238,6 +19631,25 @@ const (
 func (word APMSSONtlmv2DomainSource) Known() bool {
 	switch word {
 	case APMSSONtlmv2DomainSourceSessionLogonLastDomain, APMSSONtlmv2DomainSourceNone:
+		return true
+	}
+	return false
+}
+
+// APMSSONtlmv2ExternalAccessManagement is a word of the method ExternalAccessManagement of [APMSSONtlmv2]. A device of a later version
+// can give another word.
+type APMSSONtlmv2ExternalAccessManagement string
+
+// The words that the catalogue has.
+const (
+	APMSSONtlmv2ExternalAccessManagementNone APMSSONtlmv2ExternalAccessManagement = "none"
+	APMSSONtlmv2ExternalAccessManagementOAM  APMSSONtlmv2ExternalAccessManagement = "oam"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSONtlmv2ExternalAccessManagement) Known() bool {
+	switch word {
+	case APMSSONtlmv2ExternalAccessManagementNone, APMSSONtlmv2ExternalAccessManagementOAM:
 		return true
 	}
 	return false
@@ -17319,8 +19731,8 @@ func (o APMSSONtlmv2) DomainSource() (APMSSONtlmv2DomainSource, error) {
 }
 
 // ExternalAccessManagement returns external-access-management. external-access-management. Default: none.
-func (o APMSSONtlmv2) ExternalAccessManagement() (string, error) {
-	return text(o.node, "external-access-management")
+func (o APMSSONtlmv2) ExternalAccessManagement() (APMSSONtlmv2ExternalAccessManagement, error) {
+	return word[APMSSONtlmv2ExternalAccessManagement](o.node, "external-access-management")
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
@@ -17357,6 +19769,63 @@ func (o APMSSONtlmv2) UsernameConversion() (bool, error) { return flag(o.node, "
 // UsernameSource returns username-source. username-source. Default: session.sso.token.last.username.
 func (o APMSSONtlmv2) UsernameSource() (APMSSONtlmv2UsernameSource, error) {
 	return word[APMSSONtlmv2UsernameSource](o.node, "username-source")
+}
+
+// APMSSOOauthBearerJWTType is a word of the method JWTType of [APMSSOOauthBearer]. A device of a later version
+// can give another word.
+type APMSSOOauthBearerJWTType string
+
+// The words that the catalogue has.
+const (
+	APMSSOOauthBearerJWTTypeJws APMSSOOauthBearerJWTType = "jws"
+	APMSSOOauthBearerJWTTypeJwe APMSSOOauthBearerJWTType = "jwe"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOOauthBearerJWTType) Known() bool {
+	switch word {
+	case APMSSOOauthBearerJWTTypeJws, APMSSOOauthBearerJWTTypeJwe:
+		return true
+	}
+	return false
+}
+
+// APMSSOOauthBearerTokenSource is a word of the method TokenSource of [APMSSOOauthBearer]. A device of a later version
+// can give another word.
+type APMSSOOauthBearerTokenSource string
+
+// The words that the catalogue has.
+const (
+	APMSSOOauthBearerTokenSourcePassthrough APMSSOOauthBearerTokenSource = "passthrough"
+	APMSSOOauthBearerTokenSourceGenerate    APMSSOOauthBearerTokenSource = "generate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOOauthBearerTokenSource) Known() bool {
+	switch word {
+	case APMSSOOauthBearerTokenSourcePassthrough, APMSSOOauthBearerTokenSourceGenerate:
+		return true
+	}
+	return false
+}
+
+// APMSSOOauthBearerTokenValidationMode is a word of the method TokenValidationMode of [APMSSOOauthBearer]. A device of a later version
+// can give another word.
+type APMSSOOauthBearerTokenValidationMode string
+
+// The words that the catalogue has.
+const (
+	APMSSOOauthBearerTokenValidationModeExternal APMSSOOauthBearerTokenValidationMode = "external"
+	APMSSOOauthBearerTokenValidationModeInternal APMSSOOauthBearerTokenValidationMode = "internal"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMSSOOauthBearerTokenValidationMode) Known() bool {
+	switch word {
+	case APMSSOOauthBearerTokenValidationModeExternal, APMSSOOauthBearerTokenValidationModeInternal:
+		return true
+	}
+	return false
 }
 
 // APMSSOOauthBearer is an object of the kind apm/sso/oauth-bearer.
@@ -17407,8 +19876,13 @@ func (o APMSSOOauthBearer) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMSSOOauthBearer) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// APMLogConfig returns apm-log-config. apm-log-config.
-func (o APMSSOOauthBearer) APMLogConfig() (string, error) { return text(o.node, "apm-log-config") }
+// APMLogConfigLink returns the link of [APMSSOOauthBearer.APMLogConfig] with its state.
+func (o APMSSOOauthBearer) APMLogConfigLink() Link[APMLogSetting] {
+	return linkOf[APMLogSetting](o.node, "apm-log-config")
+}
+
+// APMLogConfig follows the link apm-log-config. apm-log-config.
+func (o APMSSOOauthBearer) APMLogConfig() (APMLogSetting, error) { return o.APMLogConfigLink().Get() }
 
 // Audience returns audience. audience.
 func (o APMSSOOauthBearer) Audience() ([]string, error) {
@@ -17416,13 +19890,13 @@ func (o APMSSOOauthBearer) Audience() ([]string, error) {
 }
 
 // EnableTokenCache returns enable-token-cache. enable-token-cache. Default: true.
-func (o APMSSOOauthBearer) EnableTokenCache() (string, error) {
-	return text(o.node, "enable-token-cache")
+func (o APMSSOOauthBearer) EnableTokenCache() (bool, error) {
+	return flag(o.node, "enable-token-cache")
 }
 
 // IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert. Default: false.
-func (o APMSSOOauthBearer) IgnoreExpiredCert() (string, error) {
-	return text(o.node, "ignore-expired-cert")
+func (o APMSSOOauthBearer) IgnoreExpiredCert() (bool, error) {
+	return flag(o.node, "ignore-expired-cert")
 }
 
 // Issuer returns issuer. issuer.
@@ -17439,15 +19913,15 @@ func (o APMSSOOauthBearer) JWTProviderList() (string, error) {
 }
 
 // JWTType returns jwt-type. jwt-type. Default: jws.
-func (o APMSSOOauthBearer) JWTType() (string, error) { return text(o.node, "jwt-type") }
+func (o APMSSOOauthBearer) JWTType() (APMSSOOauthBearerJWTType, error) {
+	return word[APMSSOOauthBearerJWTType](o.node, "jwt-type")
+}
 
 // Scope returns scope. scope.
 func (o APMSSOOauthBearer) Scope() (string, error) { return text(o.node, "scope") }
 
 // SendTokenAlways returns send-token-always. send-token-always. Default: true.
-func (o APMSSOOauthBearer) SendTokenAlways() (string, error) {
-	return text(o.node, "send-token-always")
-}
+func (o APMSSOOauthBearer) SendTokenAlways() (bool, error) { return flag(o.node, "send-token-always") }
 
 // SendTokenOn400 returns send-token-on-400. send-token-on-400. Default: false.
 func (o APMSSOOauthBearer) SendTokenOn400() (string, error) { return text(o.node, "send-token-on-400") }
@@ -17458,18 +19932,25 @@ func (o APMSSOOauthBearer) SendTokenOn401() (string, error) { return text(o.node
 // SendTokenOn403 returns send-token-on-403. send-token-on-403. Default: false.
 func (o APMSSOOauthBearer) SendTokenOn403() (string, error) { return text(o.node, "send-token-on-403") }
 
-// SigningKey returns signing-key. signing-key.
-func (o APMSSOOauthBearer) SigningKey() (string, error) { return text(o.node, "signing-key") }
+// SigningKeyLink returns the link of [APMSSOOauthBearer.SigningKey] with its state.
+func (o APMSSOOauthBearer) SigningKeyLink() Link[APMOauthJwkConfig] {
+	return linkOf[APMOauthJwkConfig](o.node, "signing-key")
+}
+
+// SigningKey follows the link signing-key. signing-key.
+func (o APMSSOOauthBearer) SigningKey() (APMOauthJwkConfig, error) { return o.SigningKeyLink().Get() }
 
 // Subject returns subject. subject.
 func (o APMSSOOauthBearer) Subject() (string, error) { return text(o.node, "subject") }
 
 // TokenSource returns token-source. token-source. Default: passthrough.
-func (o APMSSOOauthBearer) TokenSource() (string, error) { return text(o.node, "token-source") }
+func (o APMSSOOauthBearer) TokenSource() (APMSSOOauthBearerTokenSource, error) {
+	return word[APMSSOOauthBearerTokenSource](o.node, "token-source")
+}
 
 // TokenValidationMode returns token-validation-mode. token-validation-mode. Default: external.
-func (o APMSSOOauthBearer) TokenValidationMode() (string, error) {
-	return text(o.node, "token-validation-mode")
+func (o APMSSOOauthBearer) TokenValidationMode() (APMSSOOauthBearerTokenValidationMode, error) {
+	return word[APMSSOOauthBearerTokenValidationMode](o.node, "token-validation-mode")
 }
 
 // APMSSOOauthBearerJWTAccessTokenClaim is an object of the kind apm/sso/oauth-bearer/jwt-access-token-claims.
@@ -17619,19 +20100,20 @@ type APMSSOSAMLSubjectType string
 
 // The words that the catalogue has.
 const (
-	APMSSOSAMLSubjectTypeEmailAddress APMSSOSAMLSubjectType = "email-address"
-	APMSSOSAMLSubjectTypeKerberos     APMSSOSAMLSubjectType = "kerberos"
-	APMSSOSAMLSubjectTypeTransient    APMSSOSAMLSubjectType = "transient"
-	APMSSOSAMLSubjectTypeEntity       APMSSOSAMLSubjectType = "entity"
-	APMSSOSAMLSubjectTypePersistent   APMSSOSAMLSubjectType = "persistent"
-	APMSSOSAMLSubjectTypeUnspecified  APMSSOSAMLSubjectType = "unspecified"
-	APMSSOSAMLSubjectTypeX509Subject  APMSSOSAMLSubjectType = "x509-subject"
+	APMSSOSAMLSubjectTypeEmailAddress           APMSSOSAMLSubjectType = "email-address"
+	APMSSOSAMLSubjectTypeKerberos               APMSSOSAMLSubjectType = "kerberos"
+	APMSSOSAMLSubjectTypeTransient              APMSSOSAMLSubjectType = "transient"
+	APMSSOSAMLSubjectTypeEntity                 APMSSOSAMLSubjectType = "entity"
+	APMSSOSAMLSubjectTypePersistent             APMSSOSAMLSubjectType = "persistent"
+	APMSSOSAMLSubjectTypeUnspecified            APMSSOSAMLSubjectType = "unspecified"
+	APMSSOSAMLSubjectTypeX509Subject            APMSSOSAMLSubjectType = "x509-subject"
+	APMSSOSAMLSubjectTypeWinDomainQualifiedName APMSSOSAMLSubjectType = "win-domain-qualified-name"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMSSOSAMLSubjectType) Known() bool {
 	switch word {
-	case APMSSOSAMLSubjectTypeEmailAddress, APMSSOSAMLSubjectTypeKerberos, APMSSOSAMLSubjectTypeTransient, APMSSOSAMLSubjectTypeEntity, APMSSOSAMLSubjectTypePersistent, APMSSOSAMLSubjectTypeUnspecified, APMSSOSAMLSubjectTypeX509Subject:
+	case APMSSOSAMLSubjectTypeEmailAddress, APMSSOSAMLSubjectTypeKerberos, APMSSOSAMLSubjectTypeTransient, APMSSOSAMLSubjectTypeEntity, APMSSOSAMLSubjectTypePersistent, APMSSOSAMLSubjectTypeUnspecified, APMSSOSAMLSubjectTypeX509Subject, APMSSOSAMLSubjectTypeWinDomainQualifiedName:
 		return true
 	}
 	return false
@@ -18198,9 +20680,14 @@ func (o APMSSOSAMLSpConnector) SpCertificate() (SysFileSSLCert, error) {
 	return o.SpCertificateLink().Get()
 }
 
-// SpEncryptionCertificate returns sp-encryption-certificate. sp-encryption-certificate.
-func (o APMSSOSAMLSpConnector) SpEncryptionCertificate() (string, error) {
-	return text(o.node, "sp-encryption-certificate")
+// SpEncryptionCertificateLink returns the link of [APMSSOSAMLSpConnector.SpEncryptionCertificate] with its state.
+func (o APMSSOSAMLSpConnector) SpEncryptionCertificateLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "sp-encryption-certificate")
+}
+
+// SpEncryptionCertificate follows the link sp-encryption-certificate. sp-encryption-certificate.
+func (o APMSSOSAMLSpConnector) SpEncryptionCertificate() (SysFileSSLCert, error) {
+	return o.SpEncryptionCertificateLink().Get()
 }
 
 // WantAssertionEncrypted returns want-assertion-encrypted. want-assertion-encrypted. Default: false.
@@ -18354,9 +20841,9 @@ func (APMURLFilter) Kind() string { return KindAPMURLFilter }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMURLFilter) Ref() Ref[APMURLFilter] { return Ref[APMURLFilter]{o.NativeKey()} }
 
-// AllowedCategories returns allowed-categories. allowed-categories.
-func (o APMURLFilter) AllowedCategories() ([]string, error) {
-	return list(o.node, "allowed-categories", asWord[string])
+// AllowedCategories follows the links allowed-categories. allowed-categories.
+func (o APMURLFilter) AllowedCategories() Links[LTMClassificationCategory] {
+	return linksOf[LTMClassificationCategory](o.node, "allowed-categories", "")
 }
 
 // AppServiceLink returns the link of [APMURLFilter.AppService] with its state.
@@ -18372,9 +20859,9 @@ func (o APMURLFilter) BlockedCategories() ([]string, error) {
 	return list(o.node, "blocked-categories", asWord[string])
 }
 
-// ConfirmedCategories returns confirmed-categories. confirmed-categories.
-func (o APMURLFilter) ConfirmedCategories() ([]string, error) {
-	return list(o.node, "confirmed-categories", asWord[string])
+// ConfirmedCategories follows the links confirmed-categories. confirmed-categories.
+func (o APMURLFilter) ConfirmedCategories() Links[LTMClassificationCategory] {
+	return linksOf[LTMClassificationCategory](o.node, "confirmed-categories", "")
 }
 
 // Description returns description. description.

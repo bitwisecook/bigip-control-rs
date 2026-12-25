@@ -80,6 +80,7 @@ fn index_file(interface: &Interface) -> String {
     out.push_str(
         "#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod network;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n#[cfg(feature = \"model-sys\")]\nmod variables;\n\n",
     );
+    out.push_str("pub use bigip_adaptor::document_view::{NativeObjects, native_objects};\n");
     out.push_str("pub use bigip_object::{Address, Endpoint};\n");
     out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\npub use network::Network;\n");
     out.push_str(
@@ -229,7 +230,9 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
             (None, Item::Text) => plain("Vec<Cow<'v, str>>", "list"),
             (None, item) => plain(&format!("Vec<OrKeyword<'v, {}>>", item_type(item)), "items"),
         },
-        Shape::Attachments | Shape::Parts | Shape::Text => plain("Cow<'v, str>", "text"),
+        Shape::Attachments | Shape::Parts | Shape::Text | Shape::Target => {
+            plain("Cow<'v, str>", "text")
+        }
     }
 }
 
@@ -292,9 +295,13 @@ fn write_form(form: Form) -> (&'static str, &'static str) {
             "paths: impl IntoIterator<Item = impl AsRef<str>>",
             "links(paths)",
         ),
-        Form::Parts | Form::List | Form::Text | Form::Monitors | Form::Code | Form::Structure => {
-            ("value: impl Into<Box<str>>", "Value::Text(value.into())")
-        }
+        Form::Parts
+        | Form::List
+        | Form::Text
+        | Form::Target
+        | Form::Monitors
+        | Form::Code
+        | Form::Structure => ("value: impl Into<Box<str>>", "Value::Text(value.into())"),
     }
 }
 

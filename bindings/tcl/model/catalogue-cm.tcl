@@ -28,8 +28,8 @@
         certificate_key_size {certificate-key-size integer 1 {} {} 0 {}}
         certificate_text {certificate-text text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         email {email text 1 {} {} 0 {}}
         expiration_date {expiration-date integer 1 {} {} 0 {}}
         expiration_string {expiration-string text 1 {} {} 0 {}}
@@ -38,7 +38,7 @@
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
         issuer {issuer text 1 {} {} 0 {}}
         key_type {key-type text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
@@ -48,7 +48,7 @@
         subject {subject text 1 {} {} 0 {}}
         subject_alternative_name {subject-alternative-name text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         version {version integer 1 {} {} 0 {}}
     }}
     ConfigSync {refer {
@@ -103,7 +103,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         save_on_auto_sync {save-on-auto-sync switch 1 {} {true false} 1 {}}
         type {type words 1 {} {sync-only sync-failover} 1 {}}
-        devices {devices text 1 {} {} 0 {}}
+        devices {devices parts 1 cm/device-group/devices {} 0 {}}
     }}
     DeviceGroupDevice {read {
         set_sync_leader {set-sync-leader flag 1 {} {} 0 {}}
@@ -115,12 +115,12 @@
         cache_path {cache-path text 1 {} {} 0 {}}
         certificate_text {certificate-text text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
         key_size {key-size integer 1 {} {} 0 {}}
         key_type {key-type words 1 {} {rsa-private dsa-private} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
@@ -128,7 +128,7 @@
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     RemoveFromTrust {read {
         ca_device {ca-device flag 1 {} {} 0 {}}

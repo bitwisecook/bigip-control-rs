@@ -134,7 +134,9 @@ class Plugin : public ::bigip::model::Typed<Plugin> {
     /** staged-directory. */
     ::std::optional<::std::string> staged_directory() const { return text_("staged-directory"); }
     /** extensions. */
-    ::std::optional<::std::string> extensions() const { return text_("extensions"); }
+    ::bigip::model::Parts<::bigip::model::ilx::PluginExtension> extensions() const {
+        return parts_<::bigip::model::ilx::PluginExtension>("extensions", "ilx/plugin/extensions");
+    }
 };
 
 /** The words of `concurrency-mode` of `ilx/plugin/extensions`. A field gives them as a bigip::model::Word. */

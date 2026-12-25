@@ -11,8 +11,11 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -192,8 +195,8 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> compressPreferredMethod() {
-        return readText("compress-preferred-method");
+    public Optional<ValueOrText<CompressPreferredMethod>> compressPreferredMethod() {
+        return readOpenWord("compress-preferred-method", CompressPreferredMethod.values());
     }
 
     /**
@@ -288,12 +291,23 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
     /**
      * fec-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fecName() {
-        return readText("fec-name");
+    public Optional<io.github.bitwisecook.bigip.model.net.TunnelsFec> fecName() {
+        return fecNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fecName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.TunnelsFec>> fecNameLink() {
+        return readLink("fec-name", io.github.bitwisecook.bigip.model.net.TunnelsFec.class);
     }
 
     /**
@@ -354,12 +368,12 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
     /**
      * client-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> clientPolicy() {
-        return readText("client-policy");
+    public Map<String, ProfileConnectivityClientPolicy> clientPolicy() {
+        return readParts("client-policy", ProfileConnectivityClientPolicy.class);
     }
 
     /**
@@ -369,8 +383,8 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowTlsFallback() {
-        return readText("allow-tls-fallback");
+    public Optional<Boolean> allowTlsFallback() {
+        return readFlag("allow-tls-fallback");
     }
 
     /**
@@ -380,8 +394,8 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> apmClientsLogLevel() {
-        return readText("apm-clients-log-level");
+    public Optional<ValueOrText<ApmClientsLogLevel>> apmClientsLogLevel() {
+        return readOpenWord("apm-clients-log-level", ApmClientsLogLevel.values());
     }
 
     /**
@@ -404,5 +418,51 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
      */
     public Optional<String> vpnProfileType() {
         return readText("vpn-profile-type");
+    }
+
+    /** The words of <code>compress-preferred-method</code>. */
+    public enum CompressPreferredMethod implements Word {
+        /** <code>zlib</code>. */
+        ZLIB("zlib"),
+        /** <code>deflate</code>. */
+        DEFLATE("deflate"),
+        /** <code>gzip</code>. */
+        GZIP("gzip"),
+        ;
+
+        private final String text;
+
+        CompressPreferredMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>apm-clients-log-level</code>. */
+    public enum ApmClientsLogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>trace</code>. */
+        TRACE("trace"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        ;
+
+        private final String text;
+
+        ApmClientsLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
@@ -731,8 +732,8 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nexthop() {
-        return readText("nexthop");
+    public Optional<Address> nexthop() {
+        return readAddress("nexthop");
     }
 
     /**
@@ -742,8 +743,8 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> node() {
-        return readText("node");
+    public Optional<Address> node() {
+        return readAddress("node");
     }
 
     /**

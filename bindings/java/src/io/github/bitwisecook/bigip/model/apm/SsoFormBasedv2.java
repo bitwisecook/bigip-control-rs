@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -135,19 +136,19 @@ public final class SsoFormBasedv2 extends TypedObject implements Named<SsoFormBa
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> passthroughMode() {
-        return readText("passthrough-mode");
+    public Optional<Boolean> passthroughMode() {
+        return readFlag("passthrough-mode");
     }
 
     /**
      * forms.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> forms() {
-        return readText("forms");
+    public Map<String, SsoFormBasedv2Form> forms() {
+        return readParts("forms", SsoFormBasedv2Form.class);
     }
 
     /** The words of <code>log-level</code>. */

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,8 +125,8 @@ public final class DosL3Report extends TypedObject implements Named<DosL3Report>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class DosL3Report extends TypedObject implements Named<DosL3Report>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -203,7 +205,115 @@ public final class DosL3Report extends TypedObject implements Named<DosL3Report>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>allowed-requests</code>. */
+        ALLOWED_REQUESTS("allowed-requests"),
+        /** <code>allowed-requests-per-second</code>. */
+        ALLOWED_REQUESTS_PER_SECOND("allowed-requests-per-second"),
+        /** <code>attacks-count</code>. */
+        ATTACKS_COUNT("attacks-count"),
+        /** <code>dropped-requests</code>. */
+        DROPPED_REQUESTS("dropped-requests"),
+        /** <code>dropped-requests-per-second</code>. */
+        DROPPED_REQUESTS_PER_SECOND("dropped-requests-per-second"),
+        /** <code>total-requests</code>. */
+        TOTAL_REQUESTS("total-requests"),
+        /** <code>total-requests-per-second</code>. */
+        TOTAL_REQUESTS_PER_SECOND("total-requests-per-second"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>action</code>. */
+        ACTION("action"),
+        /** <code>activity-type</code>. */
+        ACTIVITY_TYPE("activity-type"),
+        /** <code>application</code>. */
+        APPLICATION("application"),
+        /** <code>attack-id</code>. */
+        ATTACK_ID("attack-id"),
+        /** <code>category</code>. */
+        CATEGORY("category"),
+        /** <code>client-ip</code>. */
+        CLIENT_IP("client-ip"),
+        /** <code>country</code>. */
+        COUNTRY("country"),
+        /** <code>country-code</code>. */
+        COUNTRY_CODE("country-code"),
+        /** <code>dest-country</code>. */
+        DEST_COUNTRY("dest-country"),
+        /** <code>dest-country-code</code>. */
+        DEST_COUNTRY_CODE("dest-country-code"),
+        /** <code>dos-profile</code>. */
+        DOS_PROFILE("dos-profile"),
+        /** <code>mitigation</code>. */
+        MITIGATION("mitigation"),
+        /** <code>server-ip</code>. */
+        SERVER_IP("server-ip"),
+        /** <code>suspected-ip</code>. */
+        SUSPECTED_IP("suspected-ip"),
+        /** <code>trigger</code>. */
+        TRIGGER("trigger"),
+        /** <code>vector</code>. */
+        VECTOR("vector"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** <code>vlan</code>. */
+        VLAN("vlan"),
+        /** <code>vlan-group</code>. */
+        VLAN_GROUP("vlan-group"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

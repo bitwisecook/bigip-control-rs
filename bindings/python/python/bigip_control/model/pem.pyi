@@ -23,6 +23,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -378,7 +379,7 @@ class Policy(Object):
     def transactional(self) -> bool | None:
         """transactional. Default: ``disabled``."""
     @property
-    def rules(self) -> str | None:
+    def rules(self) -> Mapping[str, PolicyRule]:
         """rules."""
 
 class PolicyRuleLinks(ObjectLinks):
@@ -446,7 +447,7 @@ class PolicyRule(Object):
     def tcp_optimization_uplink(self) -> str | None:
         """tcp-optimization-uplink."""
     @property
-    def flow_info_filters(self) -> str | None:
+    def flow_info_filters(self) -> Mapping[str, PolicyRuleFlowInfoFilter]:
         """flow-info-filters."""
 
 class PolicyRuleFlowInfoFilterL2Endpoint(Word):

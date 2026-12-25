@@ -10,18 +10,23 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * analytics/device-traffic/report.
  *
- * <p>Kind <code>analytics/device-traffic/report</code>. Access: refer.
+ * <p>Kind <code>analytics/device-traffic/report</code>. Access: read.
  */
 public final class DeviceTrafficReport extends TypedObject implements Named<DeviceTrafficReport> {
     /** The kind. */
     public static final String KIND = "analytics/device-traffic/report";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +37,183 @@ public final class DeviceTrafficReport extends TypedObject implements Named<Devi
      */
     public DeviceTrafficReport(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * email-addresses.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
+    }
+
+    /**
+     * file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> file() {
+        return readText("file");
+    }
+
+    /**
+     * format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
+    }
+
+    /**
+     * limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> limit() {
+        return readText("limit");
+    }
+
+    /**
+     * measures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
+    }
+
+    /**
+     * range.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> range() {
+        return readText("range");
+    }
+
+    /**
+     * smtp-config-override.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> smtpConfigOverride() {
+        return readText("smtp-config-override");
+    }
+
+    /**
+     * view-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>avg-client-concurrent-connections</code>. */
+        AVG_CLIENT_CONCURRENT_CONNECTIONS("avg-client-concurrent-connections"),
+        /** <code>avg-server-concurrent-connections</code>. */
+        AVG_SERVER_CONCURRENT_CONNECTIONS("avg-server-concurrent-connections"),
+        /** <code>client-bits-in</code>. */
+        CLIENT_BITS_IN("client-bits-in"),
+        /** <code>client-bits-out</code>. */
+        CLIENT_BITS_OUT("client-bits-out"),
+        /** <code>client-connections</code>. */
+        CLIENT_CONNECTIONS("client-connections"),
+        /** <code>client-packets-in</code>. */
+        CLIENT_PACKETS_IN("client-packets-in"),
+        /** <code>client-packets-out</code>. */
+        CLIENT_PACKETS_OUT("client-packets-out"),
+        /** <code>max-client-concurrent-connections</code>. */
+        MAX_CLIENT_CONCURRENT_CONNECTIONS("max-client-concurrent-connections"),
+        /** <code>max-server-concurrent-connections</code>. */
+        MAX_SERVER_CONCURRENT_CONNECTIONS("max-server-concurrent-connections"),
+        /** <code>requests</code>. */
+        REQUESTS("requests"),
+        /** <code>server-bits-in</code>. */
+        SERVER_BITS_IN("server-bits-in"),
+        /** <code>server-bits-out</code>. */
+        SERVER_BITS_OUT("server-bits-out"),
+        /** <code>server-connections</code>. */
+        SERVER_CONNECTIONS("server-connections"),
+        /** <code>server-packets-in</code>. */
+        SERVER_PACKETS_IN("server-packets-in"),
+        /** <code>server-packets-out</code>. */
+        SERVER_PACKETS_OUT("server-packets-out"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>cpu-num</code>. */
+        CPU_NUM("cpu-num"),
+        /** <code>slot-id</code>. */
+        SLOT_ID("slot-id"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -1,0 +1,17 @@
+{
+  "class": "Device",
+  "schemaVersion": "1.47.0",
+  "Common": {
+    "class": "Tenant",
+    "wrong-type": { "class": "VLAN", "tag": "fixture-hush-tag", "interfaces": [] },
+    "no-value": { "class": "VLAN", "tag": "/Credentials/1/tag", "interfaces": [] },
+    "no-vlan": { "class": "SelfIp", "address": "192.0.2.1/24" },
+    "no-object": {
+      "class": "RouteMap",
+      "entries": [{ "name": 1, "action": "permit", "match": { "asPath": "none-such" } }]
+    },
+    "later-class": { "class": "Later", "size": 5 },
+    "later-word": { "class": "License", "licenseType": "later" },
+    "fixture-hush-community": { "class": "SnmpCommunity", "ipv6": "fixture-hush-flag" }
+  }
+}

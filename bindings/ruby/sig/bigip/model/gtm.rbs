@@ -544,7 +544,7 @@ module BigIP
         def vlans_enabled?: () -> bool
 
         # profiles.
-        def profiles: () -> String?
+        def profiles: () -> Hash[String, ::BigIP::Model::Gtm::ListenerProfile]
 
         # rules.
         def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
@@ -3875,7 +3875,7 @@ module BigIP
         def load_balancing_mode: () -> (:global_availability | :round_robin | String)?
 
         # members.
-        def members: () -> String?
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::ProberPoolMember]
       end
 
       # The state of each link of a <tt>gtm/prober-pool</tt>.
@@ -4243,6 +4243,18 @@ module BigIP
 
         # translation-port. Default: <tt>0</tt>.
         def translation_port: () -> Integer?
+
+        # from.
+        def from: () -> Array[String]?
+
+        # min.
+        def min: () -> Integer?
+
+        # of.
+        def of: () -> Array[String]?
+
+        # require.
+        def require: () -> Integer?
       end
 
       # The state of each link of a <tt>gtm/server/virtual-servers</tt>.

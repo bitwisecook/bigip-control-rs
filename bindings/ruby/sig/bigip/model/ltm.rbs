@@ -155,7 +155,8 @@ module BigIP
         def check_host_attr?: () -> bool
 
         # check-roles-group. Default: <tt>disabled</tt>.
-        def check_roles_group: () -> String?
+        def check_roles_group: () -> bool?
+        def check_roles_group?: () -> bool
 
         # debug. Default: <tt>disabled</tt>.
         def debug: () -> bool?
@@ -206,7 +207,7 @@ module BigIP
         def servers: () -> Array[::BigIP::Address | String]?
 
         # ssl. Default: <tt>disabled</tt>.
-        def ssl: () -> (:disabled | :enabled | String)?
+        def ssl: () -> (:disabled | :enabled | :start_tls | String)?
 
         # ssl-ca-cert-file.
         def ssl_ca_cert_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -241,7 +242,7 @@ module BigIP
         def `include`: () -> String?
 
         # referrals. Default: <tt>yes</tt>.
-        def referrals: () -> String?
+        def referrals: () -> (:yes | :no | String)?
       end
 
       # The state of each link of a <tt>ltm/auth/ldap</tt>.
@@ -319,7 +320,7 @@ module BigIP
         def sign_key_pass_phrase: () -> String?
 
         # sign-other.
-        def sign_other: () -> String?
+        def sign_other: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # signer.
         def signer: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -335,7 +336,7 @@ module BigIP
         def url: () -> String?
 
         # va-file.
-        def va_file: () -> String?
+        def va_file: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # validity-period. Default: <tt>300</tt>.
         def validity_period: () -> Integer?
@@ -349,7 +350,7 @@ module BigIP
         def verify_cert?: () -> bool
 
         # verify-other.
-        def verify_other: () -> String?
+        def verify_other: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # verify-sig. Default: <tt>enabled</tt>.
         def verify_sig: () -> bool?
@@ -362,7 +363,10 @@ module BigIP
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def sign_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
+        def sign_other: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def signer: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def va_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def verify_other: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
       # ltm/auth/profile.
@@ -915,7 +919,8 @@ module BigIP
         def risk: () -> Integer?
 
         # status. Default: <tt>enabled</tt>.
-        def status: () -> String?
+        def status: () -> bool?
+        def status?: () -> bool
       end
 
       # The state of each link of a <tt>ltm/classification/application</tt>.
@@ -1050,8 +1055,8 @@ module BigIP
         # last-attempt-automatic-mode.
         def last_attempt_automatic_mode: () -> String?
 
-        # last-attempt-datetime.
-        def last_attempt_datetime: () -> String?
+        # last-attempt-datetime. Unit: seconds since 1970. The device sets it.
+        def last_attempt_datetime: () -> Time?
 
         # last-attempt-user.
         def last_attempt_user: () -> String?
@@ -1059,11 +1064,11 @@ module BigIP
         # last-update-automatic-mode.
         def last_update_automatic_mode: () -> String?
 
-        # last-update-datetime.
-        def last_update_datetime: () -> String?
+        # last-update-datetime. Unit: seconds since 1970. The device sets it.
+        def last_update_datetime: () -> Time?
 
-        # last-update-user.
-        def last_update_user: () -> String?
+        # last-update-user. The device sets it.
+        def last_update_user: () -> (::BigIP::Model::Auth::User)?
 
         # message.
         def message: () -> String?
@@ -1077,6 +1082,7 @@ module BigIP
 
       # The state of each link of a <tt>ltm/classification/signature-definition</tt>.
       class ClassificationSignatureDefinitionLinks < ::BigIP::Model::ObjectLinks
+        def last_update_user: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -1147,8 +1153,8 @@ module BigIP
         # qm-protocols-version.
         def qm_protocols_version: () -> String?
 
-        # updated-time.
-        def updated_time: () -> String?
+        # updated-time. Unit: seconds since 1970. The device sets it.
+        def updated_time: () -> Time?
       end
 
       # The state of each link of a <tt>ltm/classification/signature-version</tt>.
@@ -1287,7 +1293,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # default-url-category.
-        def default_url_category: () -> String?
+        def default_url_category: () -> (::BigIP::Model::Ltm::ClassificationUrlCategory | ::BigIP::Model::Sys::UrlDbUrlCategory)?
 
         # description.
         def description: () -> String?
@@ -1322,6 +1328,7 @@ module BigIP
       # The state of each link of a <tt>ltm/classification/urldb-feed-list</tt>.
       class ClassificationUrldbFeedListLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def default_url_category: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ClassificationUrlCategory | ::BigIP::Model::Sys::UrlDbUrlCategory]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -1344,17 +1351,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -1374,8 +1381,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -1388,7 +1395,9 @@ module BigIP
       # The state of each link of a <tt>ltm/classification/urldb-file</tt>.
       class ClassificationUrldbFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -1854,7 +1863,8 @@ module BigIP
         def prefetch?: () -> bool
 
         # qname-minimisation. Default: <tt>no</tt>.
-        def qname_minimisation: () -> String?
+        def qname_minimisation: () -> bool?
+        def qname_minimisation?: () -> bool
       end
 
       # The state of each link of a <tt>ltm/dns/cache/resolver</tt>.
@@ -2028,7 +2038,8 @@ module BigIP
         def prefetch?: () -> bool
 
         # qname-minimisation. Default: <tt>no</tt>.
-        def qname_minimisation: () -> String?
+        def qname_minimisation: () -> bool?
+        def qname_minimisation?: () -> bool
       end
 
       # The state of each link of a <tt>ltm/dns/cache/validating-resolver</tt>.
@@ -2315,7 +2326,7 @@ module BigIP
         def links: () -> DnsTsigKeyLinks
 
         # algorithm. Default: <tt>hmacmd5</tt>.
-        def algorithm: () -> (:hmacmd5 | :hmacsha1 | :hmacsha256 | String)?
+        def algorithm: () -> (:hmacmd5 | :hmacsha1 | :hmacsha256 | :hmacsha512 | String)?
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -3017,7 +3028,7 @@ module BigIP
         def description: () -> String?
 
         # dictionary-name.
-        def dictionary_name: () -> String?
+        def dictionary_name: () -> (::BigIP::Model::Ltm::DataGroupInternal)?
 
         # ha-message-sweeper-interval.
         def ha_message_sweeper_interval: () -> Integer?
@@ -3043,7 +3054,8 @@ module BigIP
         def max_retries: () -> Integer?
 
         # mirror.
-        def mirror: () -> String?
+        def mirror: () -> bool?
+        def mirror?: () -> bool
 
         # mirrored.
         def mirrored: () -> bool?
@@ -3080,6 +3092,7 @@ module BigIP
       class MessageRoutingDiameterProfileRouterLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::MessageRoutingDiameterProfileRouter]
+        def dictionary_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::DataGroupInternal]
         def routes: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::MessageRoutingDiameterRoute]]
         def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
@@ -3540,7 +3553,8 @@ module BigIP
         def max_retries: () -> Integer?
 
         # mirror.
-        def mirror: () -> String?
+        def mirror: () -> bool?
+        def mirror?: () -> bool
 
         # mirrored.
         def mirrored: () -> bool?
@@ -3749,7 +3763,8 @@ module BigIP
         def keepalive_int: () -> Integer?
 
         # peered-session-mode.
-        def peered_session_mode: () -> String?
+        def peered_session_mode: () -> bool?
+        def peered_session_mode?: () -> bool
 
         # proxy-topic-prefix.
         def proxy_topic_prefix: () -> String?
@@ -3959,10 +3974,12 @@ module BigIP
         def mirrored_message_sweeper_interval: () -> Integer?
 
         # nonregister-subscriber-callout.
-        def nonregister_subscriber_callout: () -> String?
+        def nonregister_subscriber_callout: () -> bool?
+        def nonregister_subscriber_callout?: () -> bool
 
         # nonregister-subscriber-listener.
-        def nonregister_subscriber_listener: () -> String?
+        def nonregister_subscriber_listener: () -> bool?
+        def nonregister_subscriber_listener?: () -> bool
 
         # nonregistered-subscriber-callout.
         def nonregistered_subscriber_callout: () -> bool?
@@ -5332,7 +5349,8 @@ module BigIP
         def clientid: () -> String?
 
         # debug.
-        def debug: () -> String?
+        def debug: () -> bool?
+        def debug?: () -> bool
 
         # defaults-from.
         def defaults_from: () -> (::BigIP::Model::Ltm::MonitorMqtt)?
@@ -5354,7 +5372,7 @@ module BigIP
         def mqtt_version: () -> String?
 
         # snat-pool.
-        def snat_pool: () -> String?
+        def snat_pool: () -> (::BigIP::Model::Ltm::Snatpool)?
 
         # time-until-up.
         def time_until_up: () -> Integer?
@@ -5373,6 +5391,7 @@ module BigIP
       class MonitorMqttLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::MonitorMqtt]
+        def snat_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # ltm/monitor/mssql.
@@ -6597,7 +6616,7 @@ module BigIP
         def parameter_name: () -> String?
 
         # parameter-type.
-        def parameter_type: () -> (:bool | :long | String)?
+        def parameter_type: () -> (:bool | :long | :int | :string | String)?
 
         # parameter-value.
         def parameter_value: () -> String?
@@ -6612,7 +6631,7 @@ module BigIP
         def protocol: () -> (:http | :https | String)?
 
         # return-type.
-        def return_type: () -> (:bool | :char | :double | :long | :short | String)?
+        def return_type: () -> (:bool | :char | :double | :long | :short | :float | :int | :string | String)?
 
         # return-value.
         def return_value: () -> String?
@@ -7161,7 +7180,8 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # arp. Default: <tt>enabled</tt>.
-        def arp: () -> String?
+        def arp: () -> bool?
+        def arp?: () -> bool
 
         # auto-lasthop. Default: <tt>default</tt>.
         def auto_lasthop: () -> (:default | :enabled | :disabled | String)?
@@ -7254,7 +7274,7 @@ module BigIP
         def description: () -> String?
 
         # Connection rate limit. Default: <tt>disabled</tt>.
-        def rate_limit: () -> String?
+        def rate_limit: () -> (Integer | :disabled | String)?
 
         # Dynamic ratio. Default: <tt>1</tt>.
         def dynamic_ratio: () -> Integer?
@@ -7331,7 +7351,7 @@ module BigIP
         def clear_description: () -> self
 
         # Connection rate limit. Default: <tt>disabled</tt>.
-        def rate_limit=: ((String | ::BigIP::Model::later) value) -> void
+        def rate_limit=: ((Integer | :disabled | ::BigIP::Model::later) value) -> void
         # Gives <tt>rate-limit</tt> its default.
         def clear_rate_limit: () -> self
 
@@ -8129,8 +8149,8 @@ module BigIP
         # hints. Default: <tt>0</tt>.
         def hints: () -> String?
 
-        # last-modified.
-        def last_modified: () -> String?
+        # last-modified. Unit: seconds since 1970. The device sets it.
+        def last_modified: () -> Time?
 
         # legacy.
         def legacy: () -> bool?
@@ -8182,10 +8202,10 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # strategy. Default: <tt>first-match</tt>.
-        def strategy: () -> String?
+        def strategy: () -> (:first_match | :all_match | :best_match | String)?
 
         # operands.
-        def operands: () -> String?
+        def operands: () -> Hash[String, ::BigIP::Model::Ltm::PolicyStrategyOperand]
       end
 
       # The state of each link of a <tt>ltm/policy-strategy</tt>.
@@ -8755,10 +8775,10 @@ module BigIP
         def netmask: () -> String?
 
         # nexthop.
-        def nexthop: () -> String?
+        def nexthop: () -> ::BigIP::Address?
 
         # node.
-        def node: () -> String?
+        def node: () -> ::BigIP::Address?
 
         # offset.
         def offset: () -> Integer?
@@ -9664,7 +9684,7 @@ module BigIP
         def description: () -> String?
 
         # Connection rate limit. Default: <tt>disabled</tt>.
-        def rate_limit: () -> String?
+        def rate_limit: () -> (Integer | :disabled | String)?
 
         # Priority group. Default: <tt>0</tt>.
         def priority_group: () -> Integer?
@@ -9745,7 +9765,7 @@ module BigIP
         def clear_description: () -> self
 
         # Connection rate limit. Default: <tt>disabled</tt>.
-        def rate_limit=: ((String | ::BigIP::Model::later) value) -> void
+        def rate_limit=: ((Integer | :disabled | ::BigIP::Model::later) value) -> void
         # Gives <tt>rate-limit</tt> its default.
         def clear_rate_limit: () -> self
 
@@ -9973,10 +9993,22 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # alerts.
-        def alerts: () -> String?
+        def alerts: () -> Hash[String, ::BigIP::Model::Ltm::ProfileAnalyticsAlert]
 
         # traffic-capture.
-        def traffic_capture: () -> String?
+        def traffic_capture: () -> Hash[String, ::BigIP::Model::Ltm::ProfileAnalyticsTrafficCapture]
+
+        # countries-for-stat-collection.
+        def countries_for_stat_collection: () -> Array[String]?
+
+        # ips-for-stat-collection.
+        def ips_for_stat_collection: () -> Array[String]?
+
+        # subnets-for-stat-collection.
+        def subnets_for_stat_collection: () -> Array[String]?
+
+        # urls-for-stat-collection.
+        def urls_for_stat_collection: () -> Array[String]?
       end
 
       # The state of each link of a <tt>ltm/profile/analytics</tt>.
@@ -10106,13 +10138,15 @@ module BigIP
         def description: () -> String?
 
         # location-specific. Default: <tt>false</tt>.
-        def location_specific: () -> String?
+        def location_specific: () -> bool?
+        def location_specific?: () -> bool
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # update-crl.
-        def update_crl: () -> String?
+        def update_crl: () -> bool?
+        def update_crl?: () -> bool
       end
 
       # The state of each link of a <tt>ltm/profile/certificate-authority</tt>.
@@ -10141,7 +10175,7 @@ module BigIP
         def avr_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # avr-stat-collect. Default: <tt>off</tt>.
-        def avr_stat_collect: () -> String?
+        def avr_stat_collect: () -> (:on | :off | String)?
 
         # defaults-from.
         def defaults_from: () -> (::BigIP::Model::Ltm::ProfileClassification)?
@@ -10156,7 +10190,7 @@ module BigIP
         def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # log-unclassified-domain. Default: <tt>off</tt>.
-        def log_unclassified_domain: () -> String?
+        def log_unclassified_domain: () -> (:on | :off | String)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -10309,10 +10343,12 @@ module BigIP
         def handshake_timeout: () -> String?
 
         # CA key chain comes from the parent. The device sets it.
-        def inherit_ca_certkeychain: () -> String?
+        def inherit_ca_certkeychain: () -> bool?
+        def inherit_ca_certkeychain?: () -> bool
 
         # Key chain comes from the parent. Default: <tt>false</tt>. The device sets it.
-        def inherit_certkeychain: () -> String?
+        def inherit_certkeychain: () -> bool?
+        def inherit_certkeychain?: () -> bool
 
         # Log publisher.
         def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
@@ -10495,7 +10531,7 @@ module BigIP
         def c3d_client_fallback_cert: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # c3d-ocsp.
-        def c3d_ocsp: () -> (::BigIP::Model::Sys::CryptoCertValidatorOcsp)?
+        def c3d_ocsp: () -> (::BigIP::Model::Ltm::ProfileOcspStaplingParams | ::BigIP::Model::Sys::CryptoCertValidatorOcsp)?
 
         # cert-key-chain.
         def cert_key_chain: () -> Hash[String, ::BigIP::Model::Ltm::ProfileClientSslCertKeyChain]
@@ -10523,7 +10559,7 @@ module BigIP
         def source_ip_blacklist: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::DataGroupExternal | ::BigIP::Model::Ltm::DataGroupInternal]
         def source_ip_whitelist: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::DataGroupExternal | ::BigIP::Model::Ltm::DataGroupInternal]
         def c3d_client_fallback_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
-        def c3d_ocsp: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::CryptoCertValidatorOcsp]
+        def c3d_ocsp: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileOcspStaplingParams | ::BigIP::Model::Sys::CryptoCertValidatorOcsp]
       end
 
       # The changes to one <tt>ltm/profile/client-ssl</tt> in a transaction. Assign a field to set it, and call its
@@ -10927,7 +10963,7 @@ module BigIP
         def clear_c3d_client_fallback_cert: () -> self
 
         # c3d-ocsp.
-        def c3d_ocsp=: ((::BigIP::Model::Sys::CryptoCertValidatorOcsp | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        def c3d_ocsp=: ((::BigIP::Model::Ltm::ProfileOcspStaplingParams | ::BigIP::Model::Sys::CryptoCertValidatorOcsp | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>c3d-ocsp</tt> its default.
         def clear_c3d_ocsp: () -> self
 
@@ -11547,7 +11583,7 @@ module BigIP
         def server_timestamp?: () -> bool
 
         # unclean-shutdown. Default: <tt>disabled</tt>.
-        def unclean_shutdown: () -> (:disabled | :enabled | String)?
+        def unclean_shutdown: () -> (:disabled | :enabled | :fast | String)?
       end
 
       # The state of each link of a <tt>ltm/profile/fasthttp</tt>.
@@ -11593,7 +11629,7 @@ module BigIP
         def idle_timeout: () -> (Integer | :immediate | :indefinite | String)?
 
         # ip-df-mode. Default: <tt>preserve</tt>.
-        def ip_df_mode: () -> (:preserve | :set | :clear | String)?
+        def ip_df_mode: () -> (:preserve | :set | :clear | :pmtu | String)?
 
         # ip-tos-to-client. Default: <tt>65535</tt>.
         def ip_tos_to_client: () -> (Integer | :pass_through | String)?
@@ -11747,10 +11783,11 @@ module BigIP
         def other_pva_whento_offload: () -> (:after_packets_per_direction | :after_packets_both_direction | String)?
 
         # pva-offload-dynamic-priority.
-        def pva_offload_dynamic_priority: () -> (:enable | :disable | String)?
+        def pva_offload_dynamic_priority: () -> bool?
+        def pva_offload_dynamic_priority?: () -> bool
 
         # pva-offload-initial-priority.
-        def pva_offload_initial_priority: () -> (:low | :medium | :high | String)?
+        def pva_offload_initial_priority: () -> (:low | :medium | :high | :none | String)?
 
         # reset-on-client-fin.
         def reset_on_client_fin: () -> bool?
@@ -11821,7 +11858,7 @@ module BigIP
         def clear_idle_timeout: () -> self
 
         # ip-df-mode. Default: <tt>preserve</tt>.
-        def ip_df_mode=: ((:preserve | :set | :clear | String | ::BigIP::Model::later) value) -> void
+        def ip_df_mode=: ((:preserve | :set | :clear | :pmtu | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>ip-df-mode</tt> its default.
         def clear_ip_df_mode: () -> self
 
@@ -12051,12 +12088,12 @@ module BigIP
         def clear_other_pva_whento_offload: () -> self
 
         # pva-offload-dynamic-priority.
-        def pva_offload_dynamic_priority=: ((:enable | :disable | String | ::BigIP::Model::later) value) -> void
+        def pva_offload_dynamic_priority=: ((bool | ::BigIP::Model::later) value) -> void
         # Gives <tt>pva-offload-dynamic-priority</tt> its default.
         def clear_pva_offload_dynamic_priority: () -> self
 
         # pva-offload-initial-priority.
-        def pva_offload_initial_priority=: ((:low | :medium | :high | String | ::BigIP::Model::later) value) -> void
+        def pva_offload_initial_priority=: ((:low | :medium | :high | :none | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>pva-offload-initial-priority</tt> its default.
         def clear_pva_offload_initial_priority: () -> self
 
@@ -12111,7 +12148,7 @@ module BigIP
         def description: () -> String?
 
         # error-action. Default: <tt>dont-forward</tt>.
-        def error_action: () -> String?
+        def error_action: () -> (:dont_forward | :drop_connection | String)?
 
         # full-logon-parsing. Default: <tt>true</tt>.
         def full_logon_parsing: () -> bool?
@@ -12178,7 +12215,8 @@ module BigIP
         def inherit_parent_profile?: () -> bool
 
         # inherit-vlan-list. Default: <tt>disabled</tt>.
-        def inherit_vlan_list: () -> String?
+        def inherit_vlan_list: () -> bool?
+        def inherit_vlan_list?: () -> bool
 
         # log-profile.
         def log_profile: () -> (::BigIP::Model::Ltm::AlgLogProfile)?
@@ -12421,10 +12459,10 @@ module BigIP
         def redirect_rewrite: () -> (:all | :matching | :nodes | :none | String)?
 
         # request-chunking. Default: <tt>preserve</tt>.
-        def request_chunking: () -> String?
+        def request_chunking: () -> (:preserve | :rechunk | :sustain | :selective | String)?
 
         # response-chunking. Default: <tt>preserve</tt>.
-        def response_chunking: () -> String?
+        def response_chunking: () -> (:preserve | :rechunk | :sustain | :unchunk | :selective | String)?
 
         # response-headers-permitted.
         def response_headers_permitted: () -> Array[String]?
@@ -12551,12 +12589,12 @@ module BigIP
         def clear_redirect_rewrite: () -> self
 
         # request-chunking. Default: <tt>preserve</tt>.
-        def request_chunking=: ((String | ::BigIP::Model::later) value) -> void
+        def request_chunking=: ((:preserve | :rechunk | :sustain | :selective | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>request-chunking</tt> its default.
         def clear_request_chunking: () -> self
 
         # response-chunking. Default: <tt>preserve</tt>.
-        def response_chunking=: ((String | ::BigIP::Model::later) value) -> void
+        def response_chunking=: ((:preserve | :rechunk | :sustain | :unchunk | :selective | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>response-chunking</tt> its default.
         def clear_response_chunking: () -> self
 
@@ -12818,7 +12856,8 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # default-state. Default: <tt>enabled</tt>.
-        def default_state: () -> String?
+        def default_state: () -> bool?
+        def default_state?: () -> bool
 
         # defaults-from.
         def defaults_from: () -> (::BigIP::Model::Ltm::ProfileHttpProxyConnect)?
@@ -12894,7 +12933,8 @@ module BigIP
         def write_size: () -> Integer?
 
         # include-content-length.
-        def include_content_length: () -> String?
+        def include_content_length: () -> bool?
+        def include_content_length?: () -> bool
       end
 
       # The state of each link of a <tt>ltm/profile/http2</tt>.
@@ -12980,7 +13020,7 @@ module BigIP
         def clear_write_size: () -> self
 
         # include-content-length.
-        def include_content_length=: ((String | ::BigIP::Model::later) value) -> void
+        def include_content_length=: ((bool | ::BigIP::Model::later) value) -> void
         # Gives <tt>include-content-length</tt> its default.
         def clear_include_content_length: () -> self
       end
@@ -13221,7 +13261,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # ip-ttl-mode.
-        def ip_ttl_mode: () -> String?
+        def ip_ttl_mode: () -> (:preserve | :proxy | :set | String)?
 
         # ip-ttl-v4.
         def ip_ttl_v4: () -> Integer?
@@ -13592,10 +13632,13 @@ module BigIP
 
       # ltm/profile/nat-stats.
       #
-      # Kind <tt>ltm/profile/nat-stats</tt>. Access: refer.
+      # Kind <tt>ltm/profile/nat-stats</tt>. Access: read.
       class ProfileNatStats < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
       end
 
       # ltm/profile/netflow.
@@ -13618,7 +13661,7 @@ module BigIP
         def description: () -> String?
 
         # netflow-version. Default: <tt>version-5</tt>.
-        def netflow_version: () -> String?
+        def netflow_version: () -> (:version_5 | :either_version | :version_9 | String)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -13743,7 +13786,7 @@ module BigIP
         def cache_error_timeout: () -> Integer?
 
         # cache-timeout. Default: <tt>-1</tt>.
-        def cache_timeout: () -> String?
+        def cache_timeout: () -> (Integer | :indefinite | String)?
 
         # clock-skew. Default: <tt>300</tt>.
         def clock_skew: () -> Integer?
@@ -13764,7 +13807,7 @@ module BigIP
         def responder_url: () -> String?
 
         # sign-hash. Default: <tt>sha256</tt>.
-        def sign_hash: () -> String?
+        def sign_hash: () -> (:sha256 | :sha1 | String)?
 
         # signer-cert.
         def signer_cert: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -13779,7 +13822,8 @@ module BigIP
         def status_age: () -> Integer?
 
         # strict-resp-cert-check. Default: <tt>disabled</tt>.
-        def strict_resp_cert_check: () -> String?
+        def strict_resp_cert_check: () -> bool?
+        def strict_resp_cert_check?: () -> bool
 
         # timeout. Default: <tt>8</tt>.
         def timeout: () -> Integer?
@@ -14270,22 +14314,27 @@ module BigIP
         def description: () -> String?
 
         # log-request-logging-errors. Default: <tt>no</tt>.
-        def log_request_logging_errors: () -> String?
+        def log_request_logging_errors: () -> bool?
+        def log_request_logging_errors?: () -> bool
 
         # log-response-by-default. Default: <tt>yes</tt>.
-        def log_response_by_default: () -> String?
+        def log_response_by_default: () -> bool?
+        def log_response_by_default?: () -> bool
 
         # log-response-logging-errors. Default: <tt>disabled</tt>.
-        def log_response_logging_errors: () -> String?
+        def log_response_logging_errors: () -> bool?
+        def log_response_logging_errors?: () -> bool
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # proxy-close-on-error. Default: <tt>no</tt>.
-        def proxy_close_on_error: () -> String?
+        def proxy_close_on_error: () -> bool?
+        def proxy_close_on_error?: () -> bool
 
         # proxy-respond-on-logging-error. Default: <tt>no</tt>.
-        def proxy_respond_on_logging_error: () -> String?
+        def proxy_respond_on_logging_error: () -> bool?
+        def proxy_respond_on_logging_error?: () -> bool
 
         # proxy-response.
         def proxy_response: () -> String?
@@ -14294,7 +14343,7 @@ module BigIP
         def request_log_error_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # request-log-error-protocol. Default: <tt>mds-udp</tt>.
-        def request_log_error_protocol: () -> String?
+        def request_log_error_protocol: () -> (:mds_udp | :tcp | :udp | :none | :mds_tcp | String)?
 
         # request-log-error-template.
         def request_log_error_template: () -> String?
@@ -14303,7 +14352,7 @@ module BigIP
         def request_log_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # request-log-protocol. Default: <tt>mds-udp</tt>.
-        def request_log_protocol: () -> String?
+        def request_log_protocol: () -> (:mds_udp | :tcp | :udp | :none | :mds_tcp | String)?
 
         # request-log-template.
         def request_log_template: () -> String?
@@ -14316,7 +14365,7 @@ module BigIP
         def response_log_error_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # response-log-error-protocol. Default: <tt>mds-udp</tt>.
-        def response_log_error_protocol: () -> String?
+        def response_log_error_protocol: () -> (:mds_udp | :tcp | :udp | :none | :mds_tcp | String)?
 
         # response-log-error-template.
         def response_log_error_template: () -> String?
@@ -14325,7 +14374,7 @@ module BigIP
         def response_log_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # response-log-protocol. Default: <tt>mds-udp</tt>.
-        def response_log_protocol: () -> String?
+        def response_log_protocol: () -> (:mds_udp | :tcp | :udp | :none | :mds_tcp | String)?
 
         # response-log-template.
         def response_log_template: () -> String?
@@ -14456,7 +14505,7 @@ module BigIP
         def split_tunneling?: () -> bool
 
         # uri-rules.
-        def uri_rules: () -> String?
+        def uri_rules: () -> Hash[String, ::BigIP::Model::Ltm::ProfileRewriteUriRule]
       end
 
       # The state of each link of a <tt>ltm/profile/rewrite</tt>.
@@ -14574,7 +14623,8 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # client-side-multihoming. Default: <tt>disabled</tt>.
-        def client_side_multihoming: () -> String?
+        def client_side_multihoming: () -> bool?
+        def client_side_multihoming?: () -> bool
 
         # cookie-expiration. Default: <tt>60</tt>.
         def cookie_expiration: () -> Integer?
@@ -14655,7 +14705,8 @@ module BigIP
         def send_partial?: () -> bool
 
         # server-side-multihoming. Default: <tt>disabled</tt>.
-        def server_side_multihoming: () -> String?
+        def server_side_multihoming: () -> bool?
+        def server_side_multihoming?: () -> bool
 
         # tcp-shutdown.
         def tcp_shutdown: () -> bool?
@@ -14903,6 +14954,49 @@ module BigIP
         # unclean-shutdown.
         def unclean_shutdown: () -> bool?
         def unclean_shutdown?: () -> bool
+
+        # c3d-ca-cert.
+        def c3d_ca_cert: () -> (::BigIP::Model::Sys::FileSslCert)?
+
+        # c3d-ca-key.
+        def c3d_ca_key: () -> (::BigIP::Model::Sys::FileSslKey)?
+
+        # c3d-cache-forged-cert.
+        def c3d_cache_forged_cert: () -> bool?
+        def c3d_cache_forged_cert?: () -> bool
+
+        # c3d-override-cert-start-date.
+        def c3d_override_cert_start_date: () -> bool?
+        def c3d_override_cert_start_date?: () -> bool
+
+        # log-publisher.
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+
+        # log-ssl-c3d-events.
+        def log_ssl_c3d_events: () -> (:alert | :crit | :debug | :emerg | :err | :info | :notice | String)?
+
+        # log-ssl-client-authentication-events.
+        def log_ssl_client_authentication_events: () -> (:alert | :crit | :debug | :emerg | :err | :info | :notice | String)?
+
+        # log-ssl-forward-proxy-events.
+        def log_ssl_forward_proxy_events: () -> (:alert | :crit | :debug | :emerg | :err | :info | :notice | String)?
+
+        # log-ssl-handshake-events.
+        def log_ssl_handshake_events: () -> (:alert | :crit | :debug | :emerg | :err | :info | :notice | String)?
+
+        # revoked-cert-status-response-control.
+        def revoked_cert_status_response_control: () -> (:ignore | :mask | String)?
+
+        # ssl-c3d.
+        def ssl_c3d: () -> bool?
+        def ssl_c3d?: () -> bool
+
+        # ssl-forward-proxy-verified-handshake.
+        def ssl_forward_proxy_verified_handshake: () -> bool?
+        def ssl_forward_proxy_verified_handshake?: () -> bool
+
+        # unknown-cert-status-response-control.
+        def unknown_cert_status_response_control: () -> (:drop | :mask | String)?
       end
 
       # The state of each link of a <tt>ltm/profile/server-ssl</tt>.
@@ -14917,6 +15011,9 @@ module BigIP
         def crl_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCrl]
         def ocsp: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::CryptoCertValidatorOcsp]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def c3d_ca_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def c3d_ca_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # The changes to one <tt>ltm/profile/server-ssl</tt> in a transaction. Assign a field to set it, and call its
@@ -15173,6 +15270,71 @@ module BigIP
         def unclean_shutdown=: ((bool | ::BigIP::Model::later) value) -> void
         # Gives <tt>unclean-shutdown</tt> its default.
         def clear_unclean_shutdown: () -> self
+
+        # c3d-ca-cert.
+        def c3d_ca_cert=: ((::BigIP::Model::Sys::FileSslCert | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>c3d-ca-cert</tt> its default.
+        def clear_c3d_ca_cert: () -> self
+
+        # c3d-ca-key.
+        def c3d_ca_key=: ((::BigIP::Model::Sys::FileSslKey | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>c3d-ca-key</tt> its default.
+        def clear_c3d_ca_key: () -> self
+
+        # c3d-cache-forged-cert.
+        def c3d_cache_forged_cert=: ((bool | ::BigIP::Model::later) value) -> void
+        # Gives <tt>c3d-cache-forged-cert</tt> its default.
+        def clear_c3d_cache_forged_cert: () -> self
+
+        # c3d-override-cert-start-date.
+        def c3d_override_cert_start_date=: ((bool | ::BigIP::Model::later) value) -> void
+        # Gives <tt>c3d-override-cert-start-date</tt> its default.
+        def clear_c3d_override_cert_start_date: () -> self
+
+        # log-publisher.
+        def log_publisher=: ((::BigIP::Model::Sys::LogConfigPublisher | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>log-publisher</tt> its default.
+        def clear_log_publisher: () -> self
+
+        # log-ssl-c3d-events.
+        def log_ssl_c3d_events=: ((:alert | :crit | :debug | :emerg | :err | :info | :notice | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>log-ssl-c3d-events</tt> its default.
+        def clear_log_ssl_c3d_events: () -> self
+
+        # log-ssl-client-authentication-events.
+        def log_ssl_client_authentication_events=: ((:alert | :crit | :debug | :emerg | :err | :info | :notice | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>log-ssl-client-authentication-events</tt> its default.
+        def clear_log_ssl_client_authentication_events: () -> self
+
+        # log-ssl-forward-proxy-events.
+        def log_ssl_forward_proxy_events=: ((:alert | :crit | :debug | :emerg | :err | :info | :notice | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>log-ssl-forward-proxy-events</tt> its default.
+        def clear_log_ssl_forward_proxy_events: () -> self
+
+        # log-ssl-handshake-events.
+        def log_ssl_handshake_events=: ((:alert | :crit | :debug | :emerg | :err | :info | :notice | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>log-ssl-handshake-events</tt> its default.
+        def clear_log_ssl_handshake_events: () -> self
+
+        # revoked-cert-status-response-control.
+        def revoked_cert_status_response_control=: ((:ignore | :mask | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>revoked-cert-status-response-control</tt> its default.
+        def clear_revoked_cert_status_response_control: () -> self
+
+        # ssl-c3d.
+        def ssl_c3d=: ((bool | ::BigIP::Model::later) value) -> void
+        # Gives <tt>ssl-c3d</tt> its default.
+        def clear_ssl_c3d: () -> self
+
+        # ssl-forward-proxy-verified-handshake.
+        def ssl_forward_proxy_verified_handshake=: ((bool | ::BigIP::Model::later) value) -> void
+        # Gives <tt>ssl-forward-proxy-verified-handshake</tt> its default.
+        def clear_ssl_forward_proxy_verified_handshake: () -> self
+
+        # unknown-cert-status-response-control.
+        def unknown_cert_status_response_control=: ((:drop | :mask | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>unknown-cert-status-response-control</tt> its default.
+        def clear_unknown_cert_status_response_control: () -> self
       end
 
       # ltm/profile/service.
@@ -15189,7 +15351,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # type. Default: <tt>inline</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:inline | :captive_portal | :icap | :inline_http | :inline_http_explicit | :tap | String)?
       end
 
       # The state of each link of a <tt>ltm/profile/service</tt>.
@@ -15444,10 +15606,11 @@ module BigIP
         def http_header: () -> String?
 
         # local-peer.
-        def local_peer: () -> String?
+        def local_peer: () -> bool?
+        def local_peer?: () -> bool
 
         # session-lookup-type.
-        def session_lookup_type: () -> String?
+        def session_lookup_type: () -> (:http_header | :session_flow | String)?
       end
 
       # The state of each link of a <tt>ltm/profile/splitsessionclient</tt>.
@@ -15489,10 +15652,11 @@ module BigIP
         def http_header: () -> String?
 
         # local-peer.
-        def local_peer: () -> String?
+        def local_peer: () -> bool?
+        def local_peer?: () -> bool
 
         # session-lookup-type.
-        def session_lookup_type: () -> String?
+        def session_lookup_type: () -> (:http_header | :session_flow | String)?
 
         # splitsessionclient.
         def splitsessionclient: () -> (::BigIP::Model::Ltm::ProfileSplitsessionclient)?
@@ -17352,7 +17516,8 @@ module BigIP
         def rule_filter: () -> Array[String]?
 
         # state. Default: <tt>disabled</tt>.
-        def state: () -> String?
+        def state: () -> bool?
+        def state?: () -> bool
 
         # vs-filter.
         def vs_filter: () -> Array[String]?
@@ -17594,17 +17759,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -17624,8 +17789,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -17638,7 +17803,9 @@ module BigIP
       # The state of each link of a <tt>ltm/tacdb/customdb-file</tt>.
       class TacdbCustomdbFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -17652,8 +17819,8 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> TacdbLicenseddbLinks
 
-        # last-sync-datetime.
-        def last_sync_datetime: () -> String?
+        # last-sync-datetime. Unit: seconds since 1970. The device sets it.
+        def last_sync_datetime: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -17689,17 +17856,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -17719,14 +17886,16 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>ltm/tacdb/licenseddb-file</tt>.
       class TacdbLicenseddbFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # ltm/tacdb/query.
@@ -17819,7 +17988,7 @@ module BigIP
         def protocol: () -> String?
 
         # route-domain. Default: <tt>any</tt>.
-        def route_domain: () -> String?
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain | :any | String)?
 
         # source-address-inline.
         def source_address_inline: () -> ::BigIP::Network?
@@ -17842,6 +18011,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def destination_address_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::AddressList]
         def destination_port_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::PortList]
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
         def source_address_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::AddressList]
         def source_port_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::PortList]
       end
@@ -17895,7 +18065,7 @@ module BigIP
         def cmp_enabled?: () -> bool
 
         # Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <tt>any</tt>.
-        def ip_protocol: () -> String?
+        def ip_protocol: () -> (:any | :tcp | String)?
 
         # Connection limit. Maximum concurrent connections handled by this listener. Default: <tt>0</tt>.
         def connection_limit: () -> Integer?
@@ -17966,7 +18136,7 @@ module BigIP
         def rate_class: () -> (::BigIP::Model::Net::RateShapingClass)?
 
         # Connection rate limit. Maximum accepted connection rate per second. Default: <tt>disabled</tt>.
-        def rate_limit: () -> String?
+        def rate_limit: () -> (Integer | :disabled | String)?
 
         # Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
         def rate_limit_dst_mask: () -> Integer?
@@ -18035,7 +18205,8 @@ module BigIP
         def ip_intelligence_policy: () -> (::BigIP::Model::Security::IpIntelligencePolicy)?
 
         # mobile-app-tunnel. Deprecated since version 13.1. Default: <tt>disabled</tt>.
-        def mobile_app_tunnel: () -> String?
+        def mobile_app_tunnel: () -> bool?
+        def mobile_app_tunnel?: () -> bool
 
         # tm-partition. Administrative partition indicated by this property.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -18099,11 +18270,11 @@ module BigIP
         # traffic-classes.
         def traffic_classes: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::TrafficClass]
 
-        # creation-time. The device sets it.
-        def creation_time: () -> String?
+        # creation-time. Unit: seconds since 1970. The device sets it.
+        def creation_time: () -> Time?
 
-        # last-modified-time. The device sets it.
-        def last_modified_time: () -> String?
+        # last-modified-time. Unit: seconds since 1970. The device sets it.
+        def last_modified_time: () -> Time?
       end
 
       # The state of each link of a <tt>ltm/virtual</tt>.
@@ -18165,7 +18336,7 @@ module BigIP
         def clear_cmp_enabled: () -> self
 
         # Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <tt>any</tt>.
-        def ip_protocol=: ((String | ::BigIP::Model::later) value) -> void
+        def ip_protocol=: ((:any | :tcp | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>ip-protocol</tt> its default.
         def clear_ip_protocol: () -> self
 
@@ -18275,7 +18446,7 @@ module BigIP
         def clear_rate_class: () -> self
 
         # Connection rate limit. Maximum accepted connection rate per second. Default: <tt>disabled</tt>.
-        def rate_limit=: ((String | ::BigIP::Model::later) value) -> void
+        def rate_limit=: ((Integer | :disabled | ::BigIP::Model::later) value) -> void
         # Gives <tt>rate-limit</tt> its default.
         def clear_rate_limit: () -> self
 
@@ -18375,7 +18546,7 @@ module BigIP
         def clear_ip_intelligence_policy: () -> self
 
         # mobile-app-tunnel. Deprecated since version 13.1. Default: <tt>disabled</tt>.
-        def mobile_app_tunnel=: ((String | ::BigIP::Model::later) value) -> void
+        def mobile_app_tunnel=: ((bool | ::BigIP::Model::later) value) -> void
         # Gives <tt>mobile-app-tunnel</tt> its default.
         def clear_mobile_app_tunnel: () -> self
 

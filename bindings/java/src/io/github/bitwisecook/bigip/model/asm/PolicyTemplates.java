@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -111,8 +113,8 @@ public final class PolicyTemplates extends TypedObject implements Named<PolicyTe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> templateType() {
-        return readText("template-type");
+    public Optional<ValueOrText<TemplateType>> templateType() {
+        return readOpenWord("template-type", TemplateType.values());
     }
 
     /**
@@ -135,5 +137,27 @@ public final class PolicyTemplates extends TypedObject implements Named<PolicyTe
      */
     public Optional<String> title() {
         return readText("title");
+    }
+
+    /** The words of <code>template-type</code>. */
+    public enum TemplateType implements Word {
+        /** <code>application-ready</code>. */
+        APPLICATION_READY("application-ready"),
+        /** <code>generic</code>. */
+        GENERIC("generic"),
+        /** <code>user-defined</code>. */
+        USER_DEFINED("user-defined"),
+        ;
+
+        private final String text;
+
+        TemplateType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

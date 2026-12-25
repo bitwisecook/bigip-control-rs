@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -97,6 +98,17 @@ public final class BdProfileProtectedEndpoint extends TypedObject
     }
 
     /**
+     * flow-label.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<FlowLabel>> flowLabel() {
+        return readOpenWord("flow-label", FlowLabel.values());
+    }
+
+    /**
      * get-document.
      *
      * @return the value, or empty when it is not set
@@ -171,6 +183,58 @@ public final class BdProfileProtectedEndpoint extends TypedObject
      */
     public Optional<String> redirectResponseName() {
         return readText("redirect-response-name");
+    }
+
+    /** The words of <code>flow-label</code>. */
+    public enum FlowLabel implements Word {
+        /** <code>account-creation</code>. */
+        ACCOUNT_CREATION("account-creation"),
+        /** <code>add-to-cart</code>. */
+        ADD_TO_CART("add-to-cart"),
+        /** <code>checkout</code>. */
+        CHECKOUT("checkout"),
+        /** <code>flight-search</code>. */
+        FLIGHT_SEARCH("flight-search"),
+        /** <code>gift-card-validation</code>. */
+        GIFT_CARD_VALIDATION("gift-card-validation"),
+        /** <code>login</code>. */
+        LOGIN("login"),
+        /** <code>login-MFA</code>. */
+        LOGIN_MFA("login-MFA"),
+        /** <code>logout</code>. */
+        LOGOUT("logout"),
+        /** <code>money-transfer</code>. */
+        MONEY_TRANSFER("money-transfer"),
+        /** <code>order-submit</code>. */
+        ORDER_SUBMIT("order-submit"),
+        /** <code>password-reset</code>. */
+        PASSWORD_RESET("password-reset"),
+        /** <code>payment-billing</code>. */
+        PAYMENT_BILLING("payment-billing"),
+        /** <code>product-search</code>. */
+        PRODUCT_SEARCH("product-search"),
+        /** <code>profile-update</code>. */
+        PROFILE_UPDATE("profile-update"),
+        /** <code>profile-view</code>. */
+        PROFILE_VIEW("profile-view"),
+        /** <code>room-search</code>. */
+        ROOM_SEARCH("room-search"),
+        /** <code>token-refresh</code>. */
+        TOKEN_REFRESH("token-refresh"),
+        /** <code>undefined</code>. */
+        UNDEFINED("undefined"),
+        ;
+
+        private final String text;
+
+        FlowLabel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>mitigation-action</code>. */

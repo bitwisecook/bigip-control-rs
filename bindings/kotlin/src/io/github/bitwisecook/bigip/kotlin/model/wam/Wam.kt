@@ -278,16 +278,16 @@ val Policy.state: String?
     get() = state().orElse(null)
 
 /** nodes. */
-val Policy.nodes: String?
-    get() = nodes().orElse(null)
+val Policy.nodes: Map<String, PolicyNodes>
+    get() = nodes()
 
 /** invalidations. */
-val PolicyNodes.invalidations: String?
-    get() = invalidations().orElse(null)
+val PolicyNodes.invalidations: Map<String, PolicyNodesInvalidations>
+    get() = invalidations()
 
 /** matching. */
-val PolicyNodes.matching: String?
-    get() = matching().orElse(null)
+val PolicyNodes.matching: Map<String, PolicyNodesMatching>
+    get() = matching()
 
 /** proxy. */
 val PolicyNodes.proxy: String?
@@ -298,12 +298,12 @@ val PolicyNodes.proxyOverride: String?
     get() = proxyOverride().orElse(null)
 
 /** substitutions. */
-val PolicyNodes.substitutions: String?
-    get() = substitutions().orElse(null)
+val PolicyNodes.substitutions: Map<String, PolicyNodesSubstitutions>
+    get() = substitutions()
 
 /** variation. */
-val PolicyNodes.variation: String?
-    get() = variation().orElse(null)
+val PolicyNodes.variation: Map<String, PolicyNodesVariation>
+    get() = variation()
 
 /** always-proxy. */
 val PolicyNodes.alwaysProxy: Boolean?
@@ -699,8 +699,8 @@ val PolicyNodesInvalidations.description: String?
     get() = description().orElse(null)
 
 /** cache-content. */
-val PolicyNodesInvalidations.cacheContent: String?
-    get() = cacheContent().orElse(null)
+val PolicyNodesInvalidations.cacheContent: Map<String, PolicyNodesInvalidationsCacheContent>
+    get() = cacheContent()
 
 /** request. */
 val PolicyNodesInvalidations.request: String?

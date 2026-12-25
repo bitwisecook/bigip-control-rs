@@ -77,23 +77,47 @@ public final class EphemeralAuthAccessConfig extends TypedObject
     /**
      * ephemeral-auth-auth-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ephemeralAuthAuthConfig() {
-        return readText("ephemeral-auth-auth-config");
+    public Optional<EphemeralAuthAuthConfig> ephemeralAuthAuthConfig() {
+        return ephemeralAuthAuthConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ephemeralAuthAuthConfig}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<EphemeralAuthAuthConfig>> ephemeralAuthAuthConfigLink() {
+        return readLink("ephemeral-auth-auth-config", EphemeralAuthAuthConfig.class);
     }
 
     /**
      * ephemeral-auth-ssh-security-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ephemeralAuthSshSecurityConfig() {
-        return readText("ephemeral-auth-ssh-security-config");
+    public Optional<EphemeralAuthSshSecurityConfig> ephemeralAuthSshSecurityConfig() {
+        return ephemeralAuthSshSecurityConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ephemeralAuthSshSecurityConfig}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<EphemeralAuthSshSecurityConfig>> ephemeralAuthSshSecurityConfigLink() {
+        return readLink("ephemeral-auth-ssh-security-config", EphemeralAuthSshSecurityConfig.class);
     }
 
     /**

@@ -298,7 +298,8 @@ static napi_value device_baseline(napi_env env, napi_callback_info info) {
     } reads[] = {
         {"readiness", OP_READINESS}, {"license", OP_LICENSE}, {"firstContact", OP_FIRST_CONTACT},
         {"network", OP_NETWORK}, {"software", OP_SOFTWARE}, {"onboardingExtension", OP_DO_EXTENSION},
-        {"onboardingPreview", OP_DO_PREVIEW}, {"onboardingTask", OP_DO_TASK},
+        {"onboardingPreview", OP_DO_PREVIEW}, {"onboardingChanges", OP_DO_CHANGES},
+        {"onboardingTask", OP_DO_TASK},
     };
     ARGS(5)
     bool sync;
@@ -317,7 +318,8 @@ static napi_value device_baseline(napi_env env, napi_callback_info info) {
     }
     self->op = reads[kind].op;
     if (self->op == OP_NETWORK && (self->service = text_arg(env, args[4], &self->texts)) == NULL) goto refused;
-    if (self->op == OP_DO_PREVIEW && (self->document = text_arg(env, args[4], &self->texts)) == NULL) goto refused;
+    if ((self->op == OP_DO_PREVIEW || self->op == OP_DO_CHANGES) &&
+        (self->document = text_arg(env, args[4], &self->texts)) == NULL) goto refused;
     if (self->op == OP_DO_TASK && (self->id = text_arg(env, args[4], &self->texts)) == NULL) goto refused;
     if (self->op == OP_FIRST_CONTACT && !token_arg(env, args[4], &self->texts, &self->token)) goto refused;
     return run_job(env, self, sync);

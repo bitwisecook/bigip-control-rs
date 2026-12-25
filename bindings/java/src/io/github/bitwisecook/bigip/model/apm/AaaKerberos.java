@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -156,7 +158,27 @@ public final class AaaKerberos extends TypedObject implements Named<AaaKerberos>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> spnFormat() {
-        return readText("spn-format");
+    public Optional<ValueOrText<SpnFormat>> spnFormat() {
+        return readOpenWord("spn-format", SpnFormat.values());
+    }
+
+    /** The words of <code>spn-format</code>. */
+    public enum SpnFormat implements Word {
+        /** <code>host-based-service</code>. */
+        HOST_BASED_SERVICE("host-based-service"),
+        /** <code>krb5-nt-principal-name</code>. */
+        KRB5_NT_PRINCIPAL_NAME("krb5-nt-principal-name"),
+        ;
+
+        private final String text;
+
+        SpnFormat(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

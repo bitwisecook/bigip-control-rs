@@ -485,6 +485,11 @@ bigip_result bigip_device_onboarding_extension(const bigip_device *device, const
  *  has names and no values. bindings/c/docs/index.md has its members. Free it with bigip_text_free(). */
 bigip_result bigip_device_onboarding_preview(const bigip_device *device, const char *document,
                                              const bigip_call *call, char **json, bigip_error **error);
+/** Reads the objects that the DO document names, and gives the values of now and after for each native
+ *  field that the document sets. It changes nothing. The JSON has no secret. bindings/c/docs/index.md
+ *  has its members. Free it with bigip_text_free(). */
+bigip_result bigip_device_onboarding_changes(const bigip_device *device, const char *document,
+                                             const bigip_call *call, char **json, bigip_error **error);
 /** Reads the result of one DO task from its UUID. JSON contains id, state (running, succeeded, failed or
  *  unknown), result_code, rolled_back and message_id. Free the result with bigip_text_free(). */
 bigip_result bigip_device_onboarding_task(const bigip_device *device, const char *id,
@@ -527,6 +532,34 @@ bigip_result bigip_declared_view(const char *authority, const char *document, bi
  */
 bigip_result bigip_view_declared(const bigip_view *view, size_t index, const bigip_key **key,
                                  bigip_error **error);
+/**
+ * The view of the native objects that an engine document sets, with their types and their links. No
+ * I/O, and no device. The document does not have to be one that the engine accepts.
+ *
+ * A field that the document does not give is unread. A secret has no text, and an SNMP community has
+ * a name such as `hidden-1`.
+ * @param engine `do`, for Declarative Onboarding, or `declarative-api`.
+ * @param authority Name for the objects, or NULL.
+ * @param document JSON text of the document.
+ * @param device Name of the object of the device itself, such as `/Common/bigip1.example.test`, or
+ *   NULL. Without it, an object that is the device gives the error `bigip.document.device`.
+ * @param view View. Free it with bigip_view_free().
+ * @param error Error if the text is not JSON. It has no value of the document.
+ */
+bigip_result bigip_document_view(const char *engine, const char *authority, const char *document,
+                                 const char *device, bigip_view **view, bigip_error **error);
+/**
+ * An object that a block sets, in a view from bigip_document_view(). An object without a name fails,
+ * and does not hide the next one.
+ * @param view View of the document.
+ * @param pointer JSON pointer of the block, such as `/Common/internal`. A block whose name is a secret
+ *   has a name such as `hidden-1`, by its place among them in the document.
+ * @param index Index of the object. The main object of the block is the first one.
+ * @param key Object, lent until the view is freed. NULL after the last one.
+ * @param error Error if the call fails.
+ */
+bigip_result bigip_view_document_object(const bigip_view *view, const char *pointer, size_t index,
+                                        const bigip_key **key, bigip_error **error);
 void bigip_view_free(bigip_view *view);
 const char *bigip_view_authority(const bigip_view *view);
 size_t bigip_view_count(const bigip_view *view);
@@ -541,6 +574,20 @@ const bigip_observation *bigip_view_at(const bigip_view *view, size_t index);
 /** Object or part of a key, or NULL if the view does not have it. */
 const bigip_observation *bigip_view_get(const bigip_view *view, const bigip_key *key);
 
+/**
+ * The object with a full path and one of some kinds, such as the target of a link in a document. It
+ * fails with `bigip.view.not-loaded` if the load did not read a kind that the object can have, and
+ * with `bigip.view.not-found` if the device does not have the object. No I/O.
+ * @param view View of the device.
+ * @param kinds Kinds that the object can have, such as `ltm/pool`. `ltm/monitor/` with a star at its
+ *     end is each kind of monitor.
+ * @param count Number of kinds. 0 is each kind.
+ * @param path Full path of the object, such as `/Common/http`.
+ * @param key Object, lent until the view is freed.
+ * @param error Error if the call fails.
+ */
+bigip_result bigip_view_named(const bigip_view *view, const char *const *kinds, size_t count,
+                              const char *path, const bigip_key **key, bigip_error **error);
 /** Number of kinds that the device refused in a partial load. */
 size_t bigip_view_refused_count(const bigip_view *view);
 /** One kind that the device refused, or NULL. bigip_view_check_kind() gives its error. */

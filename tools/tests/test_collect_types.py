@@ -83,9 +83,13 @@ def test_the_lab_decides_the_structure_and_the_shape() -> None:
 
 def test_a_fact_of_the_catalogue_stays() -> None:
     page = {"form": "text", "keywords": ["fast", "slow"], "closed": True}
-    assert tool.changed({"form": "integer"}, page) == {}
-    assert "closed" not in tool.changed({"form": "text", "default": "medium"}, page)
-    assert tool.changed({"form": "text", "default": "fast"}, page) == {
+    assert tool.changed("ltm/thing#size", {"form": "integer"}, page) == {}
+    assert "closed" not in tool.changed(
+        "ltm/thing#size", {"form": "text", "default": "medium"}, page
+    )
+    assert tool.changed(
+        "ltm/thing#size", {"form": "text", "default": "fast"}, page
+    ) == {
         "keywords": ["fast", "slow"],
         "closed": True,
     }
@@ -223,3 +227,68 @@ def test_a_link_can_have_the_word_all() -> None:
     link = {"form": "link", "to": ["auth/partition"]}
     facts = tool.joined({"form": "text"}, link, {"all"}, {"all"})
     assert facts == link | {"keywords": ["all"]}
+
+
+def test_a_block_with_members_stays_a_block_beside_a_kind(tmp_path: Path) -> None:
+    page = tmp_path / "security" / "security_profile"
+    page.mkdir(parents=True)
+    syntax = "MODIFY\n  modify profile [name]\n    urls [add | delete] {\n      [name] {\n        priority [integer]\n      }\n    }"
+    page.joinpath("index.json").write_text(json.dumps({"tmsh": {"syntax": syntax}}))
+    links = tool.Links(TABLE, {"security/profile", "security/profile/urls"})
+    assert "security/profile/urls#priority" in tool.reference_facts(tmp_path, links)
+    found = tool.reference_facts(tmp_path, links, {"security/profile#urls"})
+    assert found["security/profile#urls/priority"]["form"] == "integer"
+
+
+def test_the_word_any_can_stand_beside_a_number() -> None:
+    page = {"form": "integer", "keywords": ["any"]}
+    assert tool.joined({"form": "text"}, page, {"any"}, {"any"}) == page
+
+
+def test_an_underscore_of_a_page_is_a_hyphen_or_a_placeholder(tmp_path: Path) -> None:
+    page = tmp_path / "ltm" / "ltm_thing"
+    page.mkdir(parents=True)
+    syntax = "MODIFY\n  modify thing [name]\n    high_mark [integer]\n    action_spec\n"
+    page.joinpath("index.json").write_text(json.dumps({"tmsh": {"syntax": syntax}}))
+    found = tool.reference_facts(tmp_path, tool.Links(TABLE, KINDS))
+    assert found == {"ltm/thing#high-mark": {"form": "integer"}}
+
+
+def test_an_array_of_the_rest_tables_takes_the_form_of_its_entries() -> None:
+    known = {"form": "structure", "order": "01019"}
+    parts = {"form": "parts", "to": ["net/vlan/interfaces"]}
+    assert tool.changed("net/vlan#interfaces", known, parts) == parts
+    assert tool.changed("ltm/policy#rules", known, parts) == {}
+    assert tool.changed("net/vlan#interfaces", known, {"form": "text"}) == {}
+
+
+def test_a_word_with_a_space_needs_a_row(tmp_path: Path) -> None:
+    table = tmp_path / "type-facts.tsv"
+    table.write_text('property\tform\twords\nltm/thing#mode\topen\tfast "very slow"\n')
+    stated = tool.stated_facts(table, KINDS)["ltm/thing#mode"]
+    facts = {"form": "text", "keywords": ["fast", "very slow"]}
+    assert stated["keywords"] == facts["keywords"]
+    tool.check_words("ltm/thing#mode", facts, stated)
+    with pytest.raises(SystemExit, match="'very slow' has a space"):
+        tool.check_words("ltm/thing#mode", facts, {})
+
+
+def test_a_mention_is_a_link_that_does_not_hold_its_object(tmp_path: Path) -> None:
+    table = tmp_path / "type-facts.tsv"
+    table.write_text("property\tform\twords\nltm/thing#made-by\tmention\tltm/pool\n")
+    assert tool.stated_facts(table, KINDS)["ltm/thing#made-by"] == {
+        "form": "link",
+        "to": ["ltm/pool"],
+        "mention": "true",
+    }
+
+
+def test_a_date_with_a_time_is_a_point_in_time() -> None:
+    assert tool.shape_facts({"date-time", "none"}, set()) == {"form": "time"}
+    assert tool.shape_facts({"date-time", "text"}, set()) == {}
+
+
+def test_a_word_beside_an_address_can_be_the_default() -> None:
+    facts = {"form": "address", "keywords": ["any6"]}
+    assert tool.with_default(facts, "any6")["default"] == "any6"
+    assert tool.with_default(facts, "192.0.2.1")["unstated"] == "unread"

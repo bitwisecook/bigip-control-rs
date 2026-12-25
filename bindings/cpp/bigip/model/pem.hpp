@@ -472,7 +472,9 @@ class Policy : public ::bigip::model::Typed<Policy> {
     /** transactional. Default: `disabled`. */
     ::std::optional<bool> transactional() const { return flag_("transactional"); }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::pem::PolicyRule> rules() const {
+        return parts_<::bigip::model::pem::PolicyRule>("rules", "pem/policy/rules");
+    }
 };
 
 /**
@@ -524,7 +526,10 @@ class PolicyRule : public ::bigip::model::Typed<PolicyRule> {
     /** tcp-optimization-uplink. */
     ::std::optional<::std::string> tcp_optimization_uplink() const { return text_("tcp-optimization-uplink"); }
     /** flow-info-filters. */
-    ::std::optional<::std::string> flow_info_filters() const { return text_("flow-info-filters"); }
+    ::bigip::model::Parts<::bigip::model::pem::PolicyRuleFlowInfoFilter> flow_info_filters() const {
+        return parts_<::bigip::model::pem::PolicyRuleFlowInfoFilter>("flow-info-filters",
+                                                                     "pem/policy/rules/flow-info-filters");
+    }
 };
 
 /** The words of `l2-endpoint` of `pem/policy/rules/flow-info-filters`. A field gives them as a bigip::model::Word. */

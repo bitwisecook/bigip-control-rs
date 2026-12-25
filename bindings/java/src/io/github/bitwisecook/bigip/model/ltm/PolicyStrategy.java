@@ -11,7 +11,10 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -90,18 +93,40 @@ public final class PolicyStrategy extends TypedObject implements Named<PolicyStr
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> strategy() {
-        return readText("strategy");
+    public Optional<ValueOrText<Strategy>> strategy() {
+        return readOpenWord("strategy", Strategy.values());
     }
 
     /**
      * operands.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> operands() {
-        return readText("operands");
+    public Map<String, PolicyStrategyOperand> operands() {
+        return readParts("operands", PolicyStrategyOperand.class);
+    }
+
+    /** The words of <code>strategy</code>. */
+    public enum Strategy implements Word {
+        /** <code>first-match</code>. */
+        FIRST_MATCH("first-match"),
+        /** <code>all-match</code>. */
+        ALL_MATCH("all-match"),
+        /** <code>best-match</code>. */
+        BEST_MATCH("best-match"),
+        ;
+
+        private final String text;
+
+        Strategy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

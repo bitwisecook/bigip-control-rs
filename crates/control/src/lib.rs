@@ -60,6 +60,10 @@ pub mod baseline {
             Entry, Extension, Footprint, History, InspectionFailure, Preview, SideEffect, Task,
             TaskId, TaskState,
         };
+        pub use bigip_adaptor::document_view::{
+            DocumentChanges, DocumentObject, DocumentProperty, DocumentView, Effect, FieldChange,
+            Unclear, document_view,
+        };
         /// A declaration from typed objects or from JSON, with its links.
         pub mod declaration {
             pub use bigip_application::document::{Finding, Level, Link, Rule, Target};
@@ -323,6 +327,18 @@ pub mod application {
         pub use bigip_adaptor::codec::declared::{Applied, ApplyError, Fault, Rehearsal};
         pub use bigip_application::declared::*;
     }
+
+    /// AS3 declarations, and what a deployment of one tenant changes.
+    #[cfg(feature = "document-types")]
+    pub mod as3 {
+        pub use bigip_application::as3::*;
+        pub use bigip_planner::as3::files::{FileState, Reason, TemporaryFile};
+        pub use bigip_planner::as3::{Effect, ObjectChange, Review};
+    }
+
+    /// Templates of FAST. AS3 deploys what FAST renders.
+    #[cfg(feature = "document-types")]
+    pub use bigip_application::fast;
 
     pub use crate::blocking::{TrafficControl, TrafficScopes};
     pub use bigip_application::{document, iapps, iapps_lx};

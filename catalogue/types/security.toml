@@ -312,6 +312,18 @@ facts = { name = "collect" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/anti-fraud/engine-update#install-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/engine-update#progress-status-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/anti-fraud/profile#alert-client-side-caching"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -2257,7 +2269,7 @@ facts = { name = "package" }
 part = "model"
 record = "member"
 id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis"
-facts = { form = "blocks", key = "name" }
+facts = { form = "block" }
 
 [[record]]
 part = "rest"
@@ -2268,14 +2280,26 @@ facts = { name = "behaviourAnalysis" }
 [[record]]
 part = "model"
 record = "member"
-id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis/name"
-facts = { form = "text" }
+id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis/run"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis/name"
-facts = { name = "name" }
+id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis/run"
+facts = { name = "run" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis/score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis/score"
+facts = { name = "score" }
 
 [[record]]
 part = "model"
@@ -2412,6 +2436,54 @@ facts = { name = "path" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm"
+facts = { name = "mitm" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/certificate-custom-config"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/certificate-custom-config"
+facts = { name = "certificateCustomConfig" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/dns-custom-config"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/dns-custom-config"
+facts = { name = "dnsCustomConfig" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains"
+facts = { name = "domains" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#mobilesafe/mitm/domains/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -2420,6 +2492,126 @@ part = "rest"
 record = "member"
 id = "security/anti-fraud/profile#mobilesafe/mitm/domains/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/certificate"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/certificate"
+facts = { name = "certificate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/certificate/forging-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/certificate/forging-score"
+facts = { name = "forgingScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/certificate/hash"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/certificate/hash"
+facts = { name = "hash" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/dns"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/dns"
+facts = { name = "dns" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/dns/ip-ranges"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/dns/ip-ranges"
+facts = { name = "ipRanges" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/dns/spoofing-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/dns/spoofing-score"
+facts = { name = "spoofingScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security"
+facts = { name = "osSecurity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android"
+facts = { name = "android" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/untrusted-apps-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/untrusted-apps-score"
+facts = { name = "untrustedAppsScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions"
+facts = { name = "versions" }
 
 [[record]]
 part = "model"
@@ -2436,6 +2628,90 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/priority"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/priority"
+facts = { name = "priority" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/priority/from"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/priority/from"
+facts = { name = "from" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/priority/score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/priority/score"
+facts = { name = "score" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/priority/to"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/priority/to"
+facts = { name = "to" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/custom-config"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/custom-config"
+facts = { name = "customConfig" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios"
+facts = { name = "ios" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions"
+facts = { name = "versions" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -2444,6 +2720,150 @@ part = "rest"
 record = "member"
 id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/priority"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/priority"
+facts = { name = "priority" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/priority/from"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/priority/from"
+facts = { name = "from" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/priority/score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/priority/score"
+facts = { name = "score" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/priority/to"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/priority/to"
+facts = { name = "to" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/rooting-jailbreak"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/rooting-jailbreak"
+facts = { name = "rootingJailbreak" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/rooting-jailbreak/custom-config"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/rooting-jailbreak/custom-config"
+facts = { name = "customConfig" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/rooting-jailbreak/jailbreak-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/rooting-jailbreak/jailbreak-score"
+facts = { name = "jailbreakScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/rooting-jailbreak/rooting-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/rooting-jailbreak/rooting-score"
+facts = { name = "rootingScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing"
+facts = { name = "phishing" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/alert-path"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/alert-path"
+facts = { name = "alertPath" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/allowed-elements"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/allowed-elements"
+facts = { name = "allowedElements" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/allowed-referrers"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/allowed-referrers"
+facts = { name = "allowedReferrers" }
 
 [[record]]
 part = "model"
@@ -2460,6 +2880,42 @@ facts = { name = "applicationCss" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#phishing/application-css-locations"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/application-css-locations"
+facts = { name = "applicationCssLocations" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/css-attribute-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/css-attribute-name"
+facts = { name = "cssAttributeName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/css-location"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/css-location"
+facts = { name = "cssLocation" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#phishing/expiration-checks"
 facts = { form = "text", keywords = ["enabled", "disabled"] }
 
@@ -2471,9 +2927,153 @@ facts = { name = "expirationChecks" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/image-location"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/image-location"
+facts = { name = "imageLocation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-css-element"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-css-element"
+facts = { name = "injectCssElement" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-css-element/tag"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-css-element/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-css-link"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-css-link"
+facts = { name = "injectCssLink" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-css-link/tag"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-css-link/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-inline-javascript"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-inline-javascript"
+facts = { name = "injectInlineJavascript" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-inline-javascript/tag"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/inject-inline-javascript/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/protected-elements"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/protected-elements"
+facts = { name = "protectedElements" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/referrer-checks"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/referrer-checks"
+facts = { name = "referrerChecks" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/profile#referrer-info-header"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/anti-fraud/profile#referrer-info-header"
+facts = { name = "referrerInfoHeader" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/profile#risk-engine-path"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/anti-fraud/profile#risk-engine-path"
+facts = { name = "riskEnginePath" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "security/anti-fraud/profile#risk-engine-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules"
+facts = { name = "rules" }
 
 [[record]]
 part = "model"
@@ -2486,6 +3086,114 @@ part = "rest"
 record = "member"
 id = "security/anti-fraud/profile#rules/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event"
+facts = { name = "event" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/action"
+facts = { form = "text", keywords = ["block-user", "forensic", "inspection", "redirect", "remediation", "route", "web-service"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/duration"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/duration"
+facts = { name = "duration" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/enforce-policy"
+facts = { form = "text", keywords = ["enforce", "time-limited", "unlimited"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/enforce-policy"
+facts = { name = "enforcePolicy" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/min-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/min-score"
+facts = { name = "minScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/payload"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/payload"
+facts = { name = "payload" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/pool"
+facts = { form = "link", to = ["ltm/pool"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/pool"
+facts = { name = "pool" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/publisher"
+facts = { form = "link", to = ["sys/log-config/publisher"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/publisher"
+facts = { name = "publisher" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/url"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/event/url"
+facts = { name = "url" }
 
 [[record]]
 part = "model"
@@ -2520,6 +3228,186 @@ facts = { keywords = ["enabled", "disabled"] }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#urls"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls"
+facts = { name = "urls" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption"
+facts = { name = "appLayerEncryption" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/add-decoy-inputs"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/add-decoy-inputs"
+facts = { name = "addDecoyInputs" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/auto-complete-block"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/auto-complete-block"
+facts = { name = "autoCompleteBlock" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/auto-complete-whitelist-functions"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/auto-complete-whitelist-functions"
+facts = { name = "autoCompleteWhitelistFunctions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/custom-encryption-function"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/custom-encryption-function"
+facts = { name = "customEncryptionFunction" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/fake-strokes"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/fake-strokes"
+facts = { name = "fakeStrokes" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/full-ajax-encryption"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/full-ajax-encryption"
+facts = { name = "fullAjaxEncryption" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/hide-password-revealer"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/hide-password-revealer"
+facts = { name = "hidePasswordRevealer" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/html-field-obfuscation"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/html-field-obfuscation"
+facts = { name = "htmlFieldObfuscation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/real-time-encryption"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/real-time-encryption"
+facts = { name = "realTimeEncryption" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/remove-element-ids"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/remove-element-ids"
+facts = { name = "removeElementIds" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/remove-event-listeners"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/remove-event-listeners"
+facts = { name = "removeEventListeners" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/stolen-creds"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/stolen-creds"
+facts = { name = "stolenCreds" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/substitute-value-function"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-layer-encryption/substitute-value-function"
+facts = { name = "substituteValueFunction" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#urls/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -2528,6 +3416,378 @@ part = "rest"
 record = "member"
 id = "security/anti-fraud/profile#urls/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions"
+facts = { name = "autoTransactions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/attach-ajax-payload-to-alerts"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/attach-ajax-payload-to-alerts"
+facts = { name = "attachAjaxPayloadToAlerts" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/bot-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/bot-score"
+facts = { name = "botScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/browser"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/browser"
+facts = { name = "browser" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/click-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/click-score"
+facts = { name = "clickScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/full-ajax-integrity"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/full-ajax-integrity"
+facts = { name = "fullAjaxIntegrity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/integrity-fail-max-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/integrity-fail-max-score"
+facts = { name = "integrityFailMaxScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/integrity-fail-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/integrity-fail-score"
+facts = { name = "integrityFailScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/min-mouse-move-count"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/min-mouse-move-count"
+facts = { name = "minMouseMoveCount" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/min-mouse-over-count"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/min-mouse-over-count"
+facts = { name = "minMouseOverCount" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/min-report-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/min-report-score"
+facts = { name = "minReportScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/min-time-to-request"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/min-time-to-request"
+facts = { name = "minTimeToRequest" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/non-browser"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/non-browser"
+facts = { name = "nonBrowser" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/not-human-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/not-human-score"
+facts = { name = "notHumanScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/strong-integrity"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/strong-integrity"
+facts = { name = "strongIntegrity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/strong-integrity-user-functions"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/strong-integrity-user-functions"
+facts = { name = "strongIntegrityUserFunctions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/submit-buttons"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/submit-buttons"
+facts = { name = "submitButtons" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/tampered-cookie-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/tampered-cookie-score"
+facts = { name = "tamperedCookieScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/time-fail-score"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/auto-transactions/time-fail-score"
+facts = { name = "timeFailScore" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/before-load-function"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/before-load-function"
+facts = { name = "beforeLoadFunction" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts"
+facts = { name = "customAlerts" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/attach-request-part"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/attach-request-part"
+facts = { name = "attachRequestPart" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/component"
+facts = { form = "text", keywords = ["auto-transactions", "malware", "mobilesafe", "phishing"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/component"
+facts = { name = "component" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/header-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/header-name"
+facts = { name = "headerName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/malware-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/malware-name"
+facts = { name = "malwareName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/message"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/message"
+facts = { name = "message" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/search-in"
+facts = { form = "text", keywords = ["client-ip", "header", "payload", "query-string"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/search-in"
+facts = { name = "searchIn" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/custom-alerts/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/destination-urls"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/destination-urls"
+facts = { name = "destinationUrls" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/fallback-to-base-url"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/fallback-to-base-url"
+facts = { name = "fallbackToBaseUrl" }
 
 [[record]]
 part = "model"
@@ -2556,6 +3816,450 @@ facts = { name = "injectJavascript" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#urls/inject-javascript-removal"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-javascript-removal"
+facts = { name = "injectJavascriptRemoval" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-javascript-removal/tag"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-javascript-removal/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-main-javascript"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-main-javascript"
+facts = { name = "injectMainJavascript" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-main-javascript/tag"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-main-javascript/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response"
+facts = { name = "loginResponse" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/domain-cookie"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/domain-cookie"
+facts = { name = "domainCookie" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/exclude-string"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/exclude-string"
+facts = { name = "excludeString" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/header"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/header"
+facts = { name = "header" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/include-string"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/include-string"
+facts = { name = "includeString" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/status-code"
+facts = { form = "integer", keywords = ["none"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/status-code"
+facts = { name = "statusCode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/validation"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/login-response/validation"
+facts = { name = "validation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware"
+facts = { name = "malware" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/attach-html-to-alerts"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/attach-html-to-alerts"
+facts = { name = "attachHtmlToAlerts" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/auto-learn-form-tags"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/auto-learn-form-tags"
+facts = { name = "autoLearnFormTags" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/auto-learn-input-tags"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/auto-learn-input-tags"
+facts = { name = "autoLearnInputTags" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/auto-learn-script-tags"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/auto-learn-script-tags"
+facts = { name = "autoLearnScriptTags" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/blocked-enter-key-detection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/blocked-enter-key-detection"
+facts = { name = "blockedEnterKeyDetection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/deferred-execution"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/deferred-execution"
+facts = { name = "deferredExecution" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/domain-availability"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/domain-availability"
+facts = { name = "domainAvailability" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/enable-symbols"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/enable-symbols"
+facts = { name = "enableSymbols" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/external-injection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/external-injection"
+facts = { name = "externalInjection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/generic-malware"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/generic-malware"
+facts = { name = "genericMalware" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/manual-count-form-tags"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/manual-count-form-tags"
+facts = { name = "manualCountFormTags" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/manual-count-input-tags"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/manual-count-input-tags"
+facts = { name = "manualCountInputTags" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/manual-count-script-tags"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/manual-count-script-tags"
+facts = { name = "manualCountScriptTags" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/password-exfiltration-detection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/password-exfiltration-detection"
+facts = { name = "passwordExfiltrationDetection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/rat-detection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/rat-detection"
+facts = { name = "ratDetection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/removed-scripts-detection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/removed-scripts-detection"
+facts = { name = "removedScriptsDetection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/same-domain-scripts-validation"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/same-domain-scripts-validation"
+facts = { name = "sameDomainScriptsValidation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/self-bait"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/self-bait"
+facts = { name = "selfBait" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/source-integrity"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/source-integrity"
+facts = { name = "sourceIntegrity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/vbklip-detection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/vbklip-detection"
+facts = { name = "vbklipDetection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/visibility-check"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/visibility-check"
+facts = { name = "visibilityCheck" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/visibility-check-items"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/visibility-check-items"
+facts = { name = "visibilityCheckItems" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/web-rootkit-detection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/web-rootkit-detection"
+facts = { name = "webRootkitDetection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/whitelist-dom-signatures"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/whitelist-dom-signatures"
+facts = { name = "whitelistDomSignatures" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/whitelist-words"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/malware/whitelist-words"
+facts = { name = "whitelistWords" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#urls/mobilesafe-encryption"
 facts = { form = "text", keywords = ["enabled", "disabled"] }
 
@@ -2564,6 +4268,420 @@ part = "rest"
 record = "member"
 id = "security/anti-fraud/profile#urls/mobilesafe-encryption"
 facts = { name = "mobilesafeEncryption" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters"
+facts = { name = "parameters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/ajax-mapping"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/ajax-mapping"
+facts = { name = "ajaxMapping" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/attach-to-vtoken-report"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/attach-to-vtoken-report"
+facts = { name = "attachToVtokenReport" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/check-integrity"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/check-integrity"
+facts = { name = "checkIntegrity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/encrypt"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/encrypt"
+facts = { name = "encrypt" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/identify-as-username"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/identify-as-username"
+facts = { name = "identifyAsUsername" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/method"
+facts = { form = "text", keywords = ["GET", "POST"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/method"
+facts = { name = "method" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/mobilesafe-encrypt"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/mobilesafe-encrypt"
+facts = { name = "mobilesafeEncrypt" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/mobilesafe-entangle"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/mobilesafe-entangle"
+facts = { name = "mobilesafeEntangle" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/obfuscate"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/obfuscate"
+facts = { name = "obfuscate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/priority"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/priority"
+facts = { name = "priority" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/protect-by-selector"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/protect-by-selector"
+facts = { name = "protectBySelector" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/search-in"
+facts = { form = "text", keywords = ["payload", "query-string", "any"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/search-in"
+facts = { name = "searchIn" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/substitute-value"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/substitute-value"
+facts = { name = "substituteValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/type"
+facts = { form = "text", keywords = ["explicit", "wildcard"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/parameters/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing"
+facts = { name = "phishing" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/capture-users"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/capture-users"
+facts = { name = "captureUsers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/copy-detection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/copy-detection"
+facts = { name = "copyDetection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/css-protection"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/css-protection"
+facts = { name = "cssProtection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/field-types-to-send"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/field-types-to-send"
+facts = { name = "fieldTypesToSend" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-css-element"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-css-element"
+facts = { name = "injectCssElement" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-css-element/tag"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-css-element/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-css-link"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-css-link"
+facts = { name = "injectCssLink" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-css-link/tag"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-css-link/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-inline-javascript"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-inline-javascript"
+facts = { name = "injectInlineJavascript" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-inline-javascript/tag"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/phishing/inject-inline-javascript/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/priority"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/priority"
+facts = { name = "priority" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/type"
+facts = { form = "text", keywords = ["explicit", "wildcard"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/profile#users"
+facts = { to = ["security/anti-fraud/profile/users"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/profile#whitelist-custom-alerts"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/profile/users#modes"
+facts = { to = ["security/anti-fraud/profile/users/modes"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile/users/modes#mode"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile/users/modes#mode"
+facts = { name = "mode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile/users/modes#mode/duration"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile/users/modes#mode/duration"
+facts = { name = "duration" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile/users/modes#mode/enforce-policy"
+facts = { form = "text", keywords = ["enforce", "time-limited", "unlimited"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile/users/modes#mode/enforce-policy"
+facts = { name = "enforcePolicy" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile/users/modes#mode/first-login-time"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile/users/modes#mode/first-login-time"
+facts = { name = "firstLoginTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/signatures-update#install-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/signatures-update#progress-status-datetime"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -2796,6 +4914,12 @@ facts = { name = "clientsideInUse" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/bot-defense/asm-profile#inject-javascript"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/bot-defense/asm-profile#persistent-data-validity-period"
 facts = { form = "integer", unstated = "unread" }
 
@@ -2804,6 +4928,30 @@ part = "rest"
 record = "field"
 id = "security/bot-defense/asm-profile#persistent-data-validity-period"
 facts = { name = "persistentDataValidityPeriod" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/asm-profile#send-brute-force-challenge"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/asm-profile#send-javascript-challenge"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/asm-profile#send-javascript-efoxy"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/asm-profile#send-javascript-fingerprint"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "model"
@@ -3085,7 +5233,7 @@ facts = { name = "action" }
 part = "model"
 record = "field"
 id = "security/bot-defense/profile#allow-browser-access"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3205,7 +5353,7 @@ facts = { name = "type" }
 part = "model"
 record = "field"
 id = "security/bot-defense/profile#browser-mitigation-action"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["block", "honeypot-page", "redirect-to-pool", "tcp-reset"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3469,7 +5617,7 @@ facts = { name = "statusCode" }
 part = "model"
 record = "member"
 id = "security/bot-defense/profile#honeypot-page/type"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["custom"] }
 
 [[record]]
 part = "rest"
@@ -3637,7 +5785,7 @@ facts = { name = "performChallengeInTransparent" }
 part = "model"
 record = "field"
 id = "security/bot-defense/profile#redirect-to-pool-name"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3877,7 +6025,7 @@ facts = { name = "verification" }
 part = "model"
 record = "member"
 id = "security/bot-defense/profile/class-overrides#verification/action"
-facts = { form = "text", keywords = ["browser-challenge-free-verification", "browser-verify-after-access-detection", "browser-verify-before-access", "none"] }
+facts = { form = "text", keywords = ["browser-challenge-free-verification", "browser-verify-after-access-detection", "browser-verify-before-access", "none", "browser-verify-after-access-blocking", "mobile-verify-integrity"] }
 
 [[record]]
 part = "rest"
@@ -3896,6 +6044,30 @@ part = "rest"
 record = "field"
 id = "security/bot-defense/profile/micro-services#action"
 facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/micro-services#allow-browser-access"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/micro-services#allow-browser-access"
+facts = { name = "allowBrowserAccess" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/micro-services#browser-mitigation-action"
+facts = { form = "text", keywords = ["block", "honeypot-page", "none", "redirect-to-pool", "tcp-reset"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/micro-services#browser-mitigation-action"
+facts = { name = "browserMitigationAction" }
 
 [[record]]
 part = "model"
@@ -4124,6 +6296,18 @@ part = "rest"
 record = "field"
 id = "security/bot-defense/profile/signature-overrides#rate-limit-tps"
 facts = { name = "rateLimitTps" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/staged-signatures#since"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/staged-signatures#since"
+facts = { name = "since" }
 
 [[record]]
 part = "model"
@@ -4501,7 +6685,7 @@ facts = { name = "parameters" }
 part = "model"
 record = "field"
 id = "security/cloud-services/application#service-class"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["globapp"] }
 
 [[record]]
 part = "rest"
@@ -4741,7 +6925,7 @@ facts = { name = "cacheSize" }
 part = "model"
 record = "field"
 id = "security/cloud-services/endpoint#compression"
-facts = { form = "text", default = "disabled" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -4765,7 +6949,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "security/cloud-services/endpoint#dns-resolver"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/dns-resolver"] }
 
 [[record]]
 part = "rest"
@@ -4813,7 +6997,7 @@ facts = { name = "serviceClass" }
 part = "model"
 record = "field"
 id = "security/cloud-services/endpoint#ssl-profile"
-facts = { form = "text" }
+facts = { form = "link", to = ["ltm/profile/server-ssl"] }
 
 [[record]]
 part = "rest"
@@ -4952,6 +7136,12 @@ part = "model"
 record = "field"
 id = "security/datasync/local-profile#offline-until-gen"
 facts = { keywords = ["enable", "disable", "disabled", "enabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/update-file#original-create-time"
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "model"
@@ -5125,7 +7315,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "security/device-id/attribute#collect"
-facts = { form = "list", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+facts = { form = "list", keywords = ["enabled", "disabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -5150,6 +7340,12 @@ part = "model"
 record = "field"
 id = "security/device/device-context#nat-policy"
 facts = { to = ["security/nat/policy"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dns/profile#query-type-inclusion"
+facts = { closed = true, keywords = ["yes", "no"] }
 
 [[record]]
 part = "model"
@@ -5275,7 +7471,7 @@ facts = { form = "list" }
 part = "model"
 record = "field"
 id = "security/dos/bot-signature#risk"
-facts = { keywords = ["high", "low", "medium"] }
+facts = { keywords = ["medium", "high", "low", "na"] }
 
 [[record]]
 part = "model"
@@ -5414,6 +7610,18 @@ part = "rest"
 record = "member"
 id = "security/dos/device-config#custom-signatures/threshold-mode"
 facts = { name = "thresholdMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/device-config#dns-dos-mitigation-percentage"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/device-config#dns-dos-mitigation-percentage"
+facts = { name = "dnsDosMitigationPercentage" }
 
 [[record]]
 part = "model"
@@ -5622,20 +7830,20 @@ facts = { name = "floor" }
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/multiplier_mitigation_percentage"
-facts = { form = "integer" }
+id = "security/dos/device-config#dos-device-vector/multiplier-mitigation-percentage"
+facts = { form = "integer", keywords = ["inherited-default"] }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/multiplier_mitigation_percentage"
+id = "security/dos/device-config#dos-device-vector/multiplier-mitigation-percentage"
 facts = { name = "multiplierMitigationPercentage" }
 
 [[record]]
 part = "model"
 record = "member"
 id = "security/dos/device-config#dos-device-vector/packet-types"
-facts = { form = "blocks", key = "name" }
+facts = { form = "list", keywords = ["atomic-frag", "bad-packet", "dns-a-query", "dns-aaaa-query", "dns-any-query", "dns-axfr-query", "dns-cname-query", "dns-ixfr-query", "dns-mx-query", "dns-ns-query", "dns-other-query", "dns-oversize", "dns-ptr-query", "dns-response-flood", "dns-soa-query", "dns-srv-query", "dns-txt-query", "exthdr", "host-unrch", "igmp", "ip-overlap-frag", "ipfrag", "ipv4-all", "ipv4-any-other", "ipv4-icmp", "ipv6-all", "ipv6-any-other", "ipv6-icmp", "no-l4", "rthdr0", "sip-ack-method", "sip-bye-method", "sip-cancel-method", "sip-invite-method", "sip-malformed", "sip-message-method", "sip-notify-method", "sip-options-method", "sip-other-method", "sip-prack-method", "sip-publish-method", "sip-register-method", "sip-subscribe-method", "sip-uri-limit", "suspicious", "tcp-rst", "tcp-syn-only", "tcp-synack", "tcp-winsize", "tidcmp", "udp"], closed = true }
 
 [[record]]
 part = "rest"
@@ -5646,158 +7854,314 @@ facts = { name = "packetTypes" }
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/per-dst-ip-detection-pps"
+id = "security/dos/device-config#dos-device-vector/per-dst-ip-detection-pps"
 facts = { form = "integer" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/per-dst-ip-detection-pps"
+id = "security/dos/device-config#dos-device-vector/per-dst-ip-detection-pps"
 facts = { name = "perDstIpDetectionPps" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/per-dst-ip-limit-pps"
+id = "security/dos/device-config#dos-device-vector/per-dst-ip-limit-pps"
 facts = { form = "integer" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/per-dst-ip-limit-pps"
+id = "security/dos/device-config#dos-device-vector/per-dst-ip-limit-pps"
 facts = { name = "perDstIpLimitPps" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/per-source-ip-detection-pps"
+id = "security/dos/device-config#dos-device-vector/per-source-ip-detection-pps"
 facts = { form = "integer" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/per-source-ip-detection-pps"
+id = "security/dos/device-config#dos-device-vector/per-source-ip-detection-pps"
 facts = { name = "perSourceIpDetectionPps" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/per-source-ip-limit-pps"
+id = "security/dos/device-config#dos-device-vector/per-source-ip-limit-pps"
 facts = { form = "integer" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/per-source-ip-limit-pps"
+id = "security/dos/device-config#dos-device-vector/per-source-ip-limit-pps"
 facts = { name = "perSourceIpLimitPps" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/scrubbing-category"
+id = "security/dos/device-config#dos-device-vector/scrubbing-category"
 facts = { form = "link", to = ["security/ip-intelligence/blacklist-category"] }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/scrubbing-category"
+id = "security/dos/device-config#dos-device-vector/scrubbing-category"
 facts = { name = "scrubbingCategory" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/scrubbing-detection-seconds"
+id = "security/dos/device-config#dos-device-vector/scrubbing-detection-seconds"
 facts = { form = "integer" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/scrubbing-detection-seconds"
+id = "security/dos/device-config#dos-device-vector/scrubbing-detection-seconds"
 facts = { name = "scrubbingDetectionSeconds" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/scrubbing-duration"
+id = "security/dos/device-config#dos-device-vector/scrubbing-duration"
 facts = { form = "integer" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/scrubbing-duration"
+id = "security/dos/device-config#dos-device-vector/scrubbing-duration"
 facts = { name = "scrubbingDuration" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/simulate-auto-threshold"
-facts = { form = "text", keywords = ["enable", "disable"], closed = true }
+id = "security/dos/device-config#dos-device-vector/simulate-auto-threshold"
+facts = { form = "text", keywords = ["disabled"] }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/simulate-auto-threshold"
+id = "security/dos/device-config#dos-device-vector/simulate-auto-threshold"
 facts = { name = "simulateAutoThreshold" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/state"
+id = "security/dos/device-config#dos-device-vector/state"
 facts = { form = "text", keywords = ["disabled", "learn-only", "detect-only", "mitigate"], closed = true }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/state"
+id = "security/dos/device-config#dos-device-vector/state"
 facts = { name = "state" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/suspicious"
+id = "security/dos/device-config#dos-device-vector/suspicious"
 facts = { form = "text", keywords = ["false", "true"], closed = true }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/suspicious"
+id = "security/dos/device-config#dos-device-vector/suspicious"
 facts = { name = "suspicious" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/threshold-mode"
+id = "security/dos/device-config#dos-device-vector/threshold-mode"
 facts = { form = "text", keywords = ["manual", "stress-based-mitigation", "fully-automatic", "manual-multiplier-mitigation"], closed = true }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/threshold-mode"
+id = "security/dos/device-config#dos-device-vector/threshold-mode"
 facts = { name = "thresholdMode" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/tscookie"
+id = "security/dos/device-config#dos-device-vector/tscookie"
 facts = { form = "text", keywords = ["disable", "enable"], closed = true }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/tscookie"
+id = "security/dos/device-config#dos-device-vector/tscookie"
 facts = { name = "tscookie" }
 
 [[record]]
 part = "model"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/valid-domains"
+id = "security/dos/device-config#dos-device-vector/valid-domains"
 facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/dos/device-config#dos-device-vector/packet-types/valid-domains"
+id = "security/dos/device-config#dos-device-vector/valid-domains"
 facts = { name = "validDomains" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures"
+facts = { name = "dynamicSignatures" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/detection"
+facts = { form = "text", keywords = ["disabled", "enabled", "learn-only"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/detection"
+facts = { name = "detection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/dns"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/dns"
+facts = { name = "dns" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/dns/detection"
+facts = { form = "text", keywords = ["disabled", "enabled", "learn-only"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/dns/detection"
+facts = { name = "detection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/dns/mitigation"
+facts = { form = "text", keywords = ["none", "low", "medium", "high", "manual-multiplier"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/dns/mitigation"
+facts = { name = "mitigation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/mitigation"
+facts = { form = "text", keywords = ["none", "low", "medium", "high"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/mitigation"
+facts = { name = "mitigation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network"
+facts = { name = "network" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/detection"
+facts = { form = "text", keywords = ["disabled", "enabled", "learn-only"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/detection"
+facts = { name = "detection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/mitigation"
+facts = { form = "text", keywords = ["none", "low", "medium", "high", "manual-multiplier"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/mitigation"
+facts = { name = "mitigation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/scrubber-advertisement-period"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/scrubber-advertisement-period"
+facts = { name = "scrubberAdvertisementPeriod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/scrubber-category"
+facts = { form = "link", to = ["security/ip-intelligence/blacklist-category"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/scrubber-category"
+facts = { name = "scrubberCategory" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/scrubber-enable"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/network/scrubber-enable"
+facts = { name = "scrubberEnable" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/scrubber-advertisement-period"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/scrubber-advertisement-period"
+facts = { name = "scrubberAdvertisementPeriod" }
 
 [[record]]
 part = "model"
@@ -5840,6 +8204,54 @@ part = "model"
 record = "field"
 id = "security/dos/device-config#log-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/device-config#network-dos-mitigation-percentage"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/device-config#network-dos-mitigation-percentage"
+facts = { name = "networkDosMitigationPercentage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/device-config#sip-dos-mitigation-percentage"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/device-config#sip-dos-mitigation-percentage"
+facts = { name = "sipDosMitigationPercentage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/device-config#syn-cookie-dsr-flow-reset-by"
+facts = { form = "text", keywords = ["bigip", "client", "none"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/device-config#syn-cookie-dsr-flow-reset-by"
+facts = { name = "synCookieDsrFlowResetBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/device-config#syn-cookie-whitelist"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/device-config#syn-cookie-whitelist"
+facts = { name = "synCookieWhitelist" }
 
 [[record]]
 part = "model"
@@ -6468,6 +8880,12 @@ facts = { name = "vlans" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/dos/profile#application"
+facts = { to = ["security/dos/profile/application"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/dos/profile#creation-time"
 facts = { form = "text", unstated = "unread" }
 
@@ -6481,7 +8899,7 @@ facts = { name = "creationTime" }
 part = "model"
 record = "field"
 id = "security/dos/profile#creation-user"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", mention = "true", to = ["auth/user"], unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -6500,6 +8918,12 @@ part = "rest"
 record = "field"
 id = "security/dos/profile#custom-signatures"
 facts = { name = "customSignatures" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#dos-network"
+facts = { to = ["security/dos/profile/dos-network"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -6523,13 +8947,31 @@ facts = { name = "lastModifiedTime" }
 part = "model"
 record = "field"
 id = "security/dos/profile#modify-user"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", mention = "true", to = ["auth/user"], unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
 record = "field"
 id = "security/dos/profile#modify-user"
 facts = { name = "modifyUser" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#protocol-dns"
+facts = { to = ["security/dos/profile/protocol-dns"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#protocol-sip"
+facts = { to = ["security/dos/profile/protocol-sip"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#threshold-sensitivity"
+facts = { keywords = ["medium", "high", "low"] }
 
 [[record]]
 part = "model"
@@ -6876,6 +9318,18 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/dos/profile/application#geolocations/black-listed"
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#geolocations/black-listed"
+facts = { name = "blackListed" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/dos/profile/application#geolocations/name"
 facts = { form = "text" }
 
@@ -6884,6 +9338,18 @@ part = "rest"
 record = "member"
 id = "security/dos/profile/application#geolocations/name"
 facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#geolocations/white-listed"
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#geolocations/white-listed"
+facts = { name = "whiteListed" }
 
 [[record]]
 part = "model"
@@ -7031,6 +9497,90 @@ facts = { name = "name" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-android-rooted-device"
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-android-rooted-device"
+facts = { name = "allowAndroidRootedDevice" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-any-android-package"
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-any-android-package"
+facts = { name = "allowAnyAndroidPackage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-any-ios-package"
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-any-ios-package"
+facts = { name = "allowAnyIosPackage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-emulators"
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-emulators"
+facts = { name = "allowEmulators" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-jailbroken-devices"
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/allow-jailbroken-devices"
+facts = { name = "allowJailbrokenDevices" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/client-side-challenge-mode"
+facts = { form = "text", keywords = ["cshui", "pass"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/client-side-challenge-mode"
+facts = { name = "clientSideChallengeMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/enabled"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#mobile-detection/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "security/dos/profile/application#rtbh-duration-sec"
 facts = { form = "integer", unstated = "unread" }
@@ -7111,7 +9661,7 @@ facts = { name = "behavioral" }
 part = "model"
 record = "member"
 id = "security/dos/profile/application#stress-based/behavioral/accelerated-signatures"
-facts = { form = "text", keywords = ["enables", "disabled"] }
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
 
 [[record]]
 part = "rest"
@@ -7159,7 +9709,7 @@ facts = { name = "signatures" }
 part = "model"
 record = "member"
 id = "security/dos/profile/application#stress-based/behavioral/signatures-approved-only"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -9204,6 +11754,66 @@ facts = { name = "validDomains" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/dos/profile/protocol-dns#dns-security"
+facts = { form = "link", to = ["security/dns/profile"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile/protocol-dns#dns-security"
+facts = { name = "dnsSecurity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/protocol-dns#dynamic-signatures/detection"
+facts = { form = "text", keywords = ["disabled", "enabled", "learn-only"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/protocol-dns#dynamic-signatures/detection"
+facts = { name = "detection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/protocol-dns#dynamic-signatures/mitigation"
+facts = { form = "text", keywords = ["high", "low", "manual-multiplier", "medium", "none"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/protocol-dns#dynamic-signatures/mitigation"
+facts = { name = "mitigation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile/protocol-dns#multiplier-mitigation-percentage"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile/protocol-dns#multiplier-mitigation-percentage"
+facts = { name = "multiplierMitigationPercentage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile/protocol-dns#use-from-dns-profile"
+facts = { form = "text", closed = true, keywords = ["yes", "no"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile/protocol-dns#use-from-dns-profile"
+facts = { name = "useFromDnsProfile" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/dos/profile/protocol-sip#multiplier-mitigation-percentage"
 facts = { form = "integer", unstated = "unread" }
 
@@ -9732,6 +12342,18 @@ facts = { to = ["sys/log-config/publisher"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/firewall/config-entity-id#entity-id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/firewall/config-entity-id#entity-id"
+facts = { name = "entityId" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/firewall/global-fqdn-policy#app-service"
 facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
@@ -9764,6 +12386,12 @@ part = "model"
 record = "field"
 id = "security/firewall/global-rules#staged-policy"
 facts = { to = ["security/firewall/policy"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/firewall/management-ip-rules#rules"
+facts = { to = ["security/firewall/management-ip-rules/rules"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -10081,7 +12709,7 @@ facts = { to = ["security/firewall/policy"], form = "link" }
 part = "model"
 record = "field"
 id = "security/firewall/policy/rules#action"
-facts = { keywords = ["accept", "accept-decisively", "drop", "reject"] }
+facts = { keywords = ["none", "accept", "accept-decisively", "drop", "reject"] }
 
 [[record]]
 part = "model"
@@ -10500,6 +13128,54 @@ facts = { name = "identity" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/policy/rules#source/identity/subscriber-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscriber-groups"
+facts = { name = "subscriberGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscriber-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscriber-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscribers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscribers"
+facts = { name = "subscribers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscribers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscribers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/policy/rules#source/identity/user-groups"
 facts = { form = "blocks", key = "name" }
 
@@ -10789,7 +13465,7 @@ facts = { name = "ipProtocol" }
 part = "model"
 record = "member"
 id = "security/firewall/port-misuse-policy#rules/l7-protocol"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["aim", "bgp", "cstrike", "dc", "dhcp", "diameter"] }
 
 [[record]]
 part = "rest"
@@ -10813,7 +13489,7 @@ facts = { name = "logOnL7Mismatch" }
 part = "model"
 record = "member"
 id = "security/firewall/port-misuse-policy#rules/port"
-facts = { form = "text" }
+facts = { form = "integer" }
 
 [[record]]
 part = "rest"
@@ -10824,8 +13500,14 @@ facts = { name = "port" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/firewall/rule-list#rules"
+facts = { to = ["security/firewall/rule-list/rules"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/firewall/rule-list/rules#action"
-facts = { keywords = ["accept", "accept-decisively", "drop", "reject"] }
+facts = { keywords = ["none", "accept", "accept-decisively", "drop", "reject"] }
 
 [[record]]
 part = "model"
@@ -11070,6 +13752,12 @@ facts = { name = "description" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/firewall/rule-list/rules#ip-protocol"
+facts = { keywords = ["any", "igmp", "ospf", "pim", "tcp", "udp"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/firewall/rule-list/rules#ips-profile"
 facts = { form = "link", to = ["security/protocol-inspection/profile"], unstated = "unread" }
 
@@ -11250,6 +13938,90 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/rule-list/rules#source/identity"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity"
+facts = { name = "identity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscriber-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscriber-groups"
+facts = { name = "subscriberGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscriber-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscriber-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscribers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscribers"
+facts = { name = "subscribers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscribers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscribers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-groups"
+facts = { name = "userGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/rule-list/rules#source/identity/user-lists"
 facts = { form = "links", to = ["security/firewall/user-list"] }
 
@@ -11258,6 +14030,30 @@ part = "rest"
 record = "member"
 id = "security/firewall/rule-list/rules#source/identity/user-lists"
 facts = { name = "userLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/users"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/users"
+facts = { name = "users" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/users/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/users/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -11420,6 +14216,18 @@ part = "rest"
 record = "member"
 id = "security/firewall/user-list#users/name"
 facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/firewall/uuid-default-autogenerate#mode"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/firewall/uuid-default-autogenerate#mode"
+facts = { name = "mode" }
 
 [[record]]
 part = "model"
@@ -11756,6 +14564,30 @@ part = "rest"
 record = "field"
 id = "security/flowspec-route-injector/profile/neighbor#router-id"
 facts = { name = "routerId" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/flowspec-route-injector/profile/rules#action/type"
+facts = { form = "text", keywords = ["drop", "qos", "rate-limit", "redirect"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/flowspec-route-injector/profile/rules#action/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/flowspec-route-injector/profile/rules#remove-config-upon-expiry"
+facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/flowspec-route-injector/profile/rules#remove-config-upon-expiry"
+facts = { name = "removeConfigUponExpiry" }
 
 [[record]]
 part = "model"
@@ -12475,7 +15307,7 @@ facts = { name = "appService" }
 part = "model"
 record = "member"
 id = "security/ip-intelligence/policy#blacklist-categories/log-blacklist-hit-only"
-facts = { form = "text", keywords = ["no", "yes", "use-policy-setting"] }
+facts = { form = "text", keywords = ["use-policy-setting", "no", "yes", "limited"] }
 
 [[record]]
 part = "rest"
@@ -12529,7 +15361,7 @@ facts = { keywords = ["accept", "drop"], closed = true }
 part = "model"
 record = "field"
 id = "security/ip-intelligence/policy#default-log-blacklist-hit-only"
-facts = { keywords = ["no", "yes"] }
+facts = { keywords = ["no", "yes", "limited"] }
 
 [[record]]
 part = "model"
@@ -12548,6 +15380,12 @@ part = "rest"
 record = "field"
 id = "security/log/profile#antifraud"
 facts = { name = "antifraud" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile#application"
+facts = { to = ["security/log/profile/application"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -12613,7 +15451,7 @@ facts = { name = "filter" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-alarm"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12625,7 +15463,7 @@ facts = { name = "logAlarm" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-block"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12649,7 +15487,7 @@ facts = { name = "logBotSignatureMatchedRequests" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-browser"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12661,7 +15499,7 @@ facts = { name = "logBrowser" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-browser-verification-action"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12673,7 +15511,7 @@ facts = { name = "logBrowserVerificationAction" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-captcha"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12697,7 +15535,7 @@ facts = { name = "logCaptchaChallengedRequests" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-challenge-failure-request"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12721,7 +15559,7 @@ facts = { name = "logChallengedRequests" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-device-id-collection-request"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12733,7 +15571,7 @@ facts = { name = "logDeviceIdCollectionRequest" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-honey-pot-page"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12769,7 +15607,7 @@ facts = { name = "logLegalRequests" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-malicious-bot"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12781,7 +15619,7 @@ facts = { name = "logMaliciousBot" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-mobile-application"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12793,7 +15631,7 @@ facts = { name = "logMobileApplication" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-none"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12805,7 +15643,7 @@ facts = { name = "logNone" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-rate-limit"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12817,7 +15655,7 @@ facts = { name = "logRateLimit" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-redirect-to-pool"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12829,7 +15667,7 @@ facts = { name = "logRedirectToPool" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-suspicious-browser"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12841,7 +15679,7 @@ facts = { name = "logSuspiciousBrowser" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-tcp-reset"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12853,7 +15691,7 @@ facts = { name = "logTcpReset" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-trusted-bot"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12865,7 +15703,7 @@ facts = { name = "logTrustedBot" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-unknown"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12877,7 +15715,7 @@ facts = { name = "logUnknown" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/filter/log-untrusted-bot"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12925,7 +15763,7 @@ facts = { name = "remotePublisher" }
 part = "model"
 record = "member"
 id = "security/log/profile#bot-defense/send-remote-challenge-failure-messages"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -12955,7 +15793,7 @@ facts = { name = "classification" }
 part = "model"
 record = "member"
 id = "security/log/profile#classification/log-all-classification-matches"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -13835,6 +16673,12 @@ facts = { name = "logPublisher" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "security/log/profile#network"
+facts = { to = ["security/log/profile/network"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "security/log/profile#packet-filter"
 facts = { form = "block" }
@@ -13908,6 +16752,12 @@ facts = { name = "logPublisher" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/log/profile#protocol-dns"
+facts = { to = ["security/log/profile/protocol-dns"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/log/profile#protocol-dns-dos-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
 
@@ -13927,7 +16777,7 @@ facts = { name = "protocolInspection" }
 part = "model"
 record = "member"
 id = "security/log/profile#protocol-inspection/log-packet"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -13946,6 +16796,12 @@ part = "rest"
 record = "member"
 id = "security/log/profile#protocol-inspection/log-publisher"
 facts = { name = "logPublisher" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile#protocol-sip"
+facts = { to = ["security/log/profile/protocol-sip"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -14016,6 +16872,18 @@ facts = { name = "sshProxy" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/log/profile#ssh-proxy/allowed-channel-action"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/allowed-channel-action"
+facts = { name = "allowedChannelAction" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/log/profile#ssh-proxy/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -14024,6 +16892,18 @@ part = "rest"
 record = "member"
 id = "security/log/profile#ssh-proxy/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/disallowed-channel-action"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/disallowed-channel-action"
+facts = { name = "disallowedChannelAction" }
 
 [[record]]
 part = "model"
@@ -14052,6 +16932,102 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/log/profile#ssh-proxy/non-ssh-traffic"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/non-ssh-traffic"
+facts = { name = "nonSshTraffic" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/partial-client-side-auth"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/partial-client-side-auth"
+facts = { name = "partialClientSideAuth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/partial-server-side-auth"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/partial-server-side-auth"
+facts = { name = "partialServerSideAuth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/ssh-timeout"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/ssh-timeout"
+facts = { name = "sshTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/successful-client-side-auth"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/successful-client-side-auth"
+facts = { name = "successfulClientSideAuth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/successful-server-side-auth"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/successful-server-side-auth"
+facts = { name = "successfulServerSideAuth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/unsuccessful-client-side-auth"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/unsuccessful-client-side-auth"
+facts = { name = "unsuccessfulClientSideAuth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/unsuccessful-server-side-auth"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/unsuccessful-server-side-auth"
+facts = { name = "unsuccessfulServerSideAuth" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/log/profile#traffic-statistics"
 facts = { form = "block" }
 
@@ -14065,7 +17041,7 @@ facts = { name = "trafficStatistics" }
 part = "model"
 record = "member"
 id = "security/log/profile#traffic-statistics/active-flows"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14149,7 +17125,7 @@ facts = { name = "logSyncookiesWhitelist" }
 part = "model"
 record = "member"
 id = "security/log/profile#traffic-statistics/missed-flows"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14161,7 +17137,7 @@ facts = { name = "missedFlows" }
 part = "model"
 record = "member"
 id = "security/log/profile#traffic-statistics/reaped-flows"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14173,7 +17149,7 @@ facts = { name = "reapedFlows" }
 part = "model"
 record = "member"
 id = "security/log/profile#traffic-statistics/syncookies"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14185,7 +17161,7 @@ facts = { name = "syncookies" }
 part = "model"
 record = "member"
 id = "security/log/profile#traffic-statistics/syncookies-whitelist"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14323,7 +17299,7 @@ facts = { name = "filter" }
 part = "model"
 record = "field"
 id = "security/log/profile/application#filter-gui-config-level"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["advanced", "basic"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -14455,7 +17431,7 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 part = "model"
 record = "field"
 id = "security/log/profile/application#gui-config-level"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["advanced", "basic"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -14473,7 +17449,7 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 part = "model"
 record = "field"
 id = "security/log/profile/application#logger-type"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["local", "remote"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -14496,6 +17472,24 @@ facts = { keywords = ["1k", "2k", "10k", "64k"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "security/log/profile/application#maximum-header-size"
+facts = { keywords = ["any"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile/application#maximum-query-size"
+facts = { keywords = ["any"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile/application#maximum-request-size"
+facts = { keywords = ["any"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/log/profile/application#protocol"
 facts = { keywords = ["udp", "tcp", "tcp-rfc3195"], closed = true }
 
@@ -14503,7 +17497,7 @@ facts = { keywords = ["udp", "tcp", "tcp-rfc3195"], closed = true }
 part = "model"
 record = "field"
 id = "security/log/profile/application#remote-storage"
-facts = { keywords = ["none", "remote", "splunk", "arcsight"] }
+facts = { keywords = ["none", "remote", "splunk", "arcsight", "bigiq", "grpc", "splunk-extended"] }
 
 [[record]]
 part = "model"
@@ -14515,7 +17509,7 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 part = "model"
 record = "field"
 id = "security/log/profile/application#report-challenge-failure-messages"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -14616,6 +17610,18 @@ facts = { name = "logAclMatchReject" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/log/profile/network#filter/log-acl-to-box-deny"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/network#filter/log-acl-to-box-deny"
+facts = { name = "logAclToBoxDeny" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/log/profile/network#filter/log-geo-always"
 facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
 
@@ -14672,6 +17678,18 @@ part = "rest"
 record = "member"
 id = "security/log/profile/network#filter/log-translation-fields"
 facts = { name = "logTranslationFields" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/network#filter/log-user-always"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/network#filter/log-user-always"
+facts = { name = "logUserAlways" }
 
 [[record]]
 part = "model"
@@ -15137,6 +18155,12 @@ facts = { to = ["sys/log-config/publisher"], form = "link" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "security/log/storage-field#hidden"
+facts = { closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "model"
 record = "member"
 id = "security/nat/destination-translation#addresses"
 facts = { form = "blocks", key = "name" }
@@ -15212,6 +18236,12 @@ part = "model"
 record = "field"
 id = "security/nat/destination-translation#type"
 facts = { keywords = ["static-nat", "static-pat"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/nat/policy#rules"
+facts = { to = ["security/nat/policy/rules"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -15738,6 +18768,18 @@ facts = { name = "timeout" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/nat/source-translation#nat-stats-profile"
+facts = { form = "link", to = ["ltm/profile/nat-stats"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/nat/source-translation#nat-stats-profile"
+facts = { name = "natStatsProfile" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/nat/source-translation#pat-mode"
 facts = { keywords = ["deterministic", "napt", "pba"], closed = true }
 
@@ -15756,14 +18798,14 @@ facts = { name = "pcp" }
 [[record]]
 part = "model"
 record = "member"
-id = "security/nat/source-translation#pcp/dslite_tunnel"
-facts = { form = "link", to = ["net/tunnels/tunnel"] }
+id = "security/nat/source-translation#pcp/dslite"
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "security/nat/source-translation#pcp/dslite_tunnel"
-facts = { name = "dsliteTunnel" }
+id = "security/nat/source-translation#pcp/dslite"
+facts = { name = "dslite" }
 
 [[record]]
 part = "model"
@@ -15848,6 +18890,18 @@ part = "rest"
 record = "member"
 id = "security/nat/source-translation#port-block-allocation/client-block-limit"
 facts = { name = "clientBlockLimit" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/source-translation#port-block-allocation/periodic-refresh-log"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/source-translation#port-block-allocation/periodic-refresh-log"
+facts = { name = "periodicRefreshLog" }
 
 [[record]]
 part = "model"
@@ -16165,7 +19219,7 @@ facts = { name = "user" }
 part = "model"
 record = "member"
 id = "security/presentation/tmui/profile-list#user/creation-time"
-facts = { form = "text" }
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "rest"
@@ -16177,7 +19231,7 @@ facts = { name = "creationTime" }
 part = "model"
 record = "member"
 id = "security/presentation/tmui/profile-list#user/creation-user"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["auth/user"], device = "true" }
 
 [[record]]
 part = "rest"
@@ -16189,7 +19243,7 @@ facts = { name = "creationUser" }
 part = "model"
 record = "member"
 id = "security/presentation/tmui/profile-list#user/modify-time"
-facts = { form = "text" }
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "rest"
@@ -16201,7 +19255,7 @@ facts = { name = "modifyTime" }
 part = "model"
 record = "member"
 id = "security/presentation/tmui/profile-list#user/modify-user"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["auth/user"], device = "true" }
 
 [[record]]
 part = "rest"
@@ -16584,6 +19638,150 @@ facts = { name = "trafficType" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/protected-servers/traffic-matching-criteria#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#destination-address-inline"
+facts = { form = "address", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#destination-address-inline"
+facts = { name = "destinationAddressInline" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#destination-address-list"
+facts = { form = "link", to = ["net/address-list", "security/firewall/address-list"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#destination-address-list"
+facts = { name = "destinationAddressList" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#destination-port-inline"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#destination-port-inline"
+facts = { name = "destinationPortInline" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#destination-port-list"
+facts = { form = "link", to = ["net/port-list", "security/firewall/port-list"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#destination-port-list"
+facts = { name = "destinationPortList" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#route-domain"
+facts = { form = "link", to = ["net/route-domain"], keywords = ["any"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#route-domain"
+facts = { name = "routeDomain" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#source-address-inline"
+facts = { form = "address", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#source-address-inline"
+facts = { name = "sourceAddressInline" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#source-address-list"
+facts = { form = "link", to = ["net/address-list", "security/firewall/address-list"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#source-address-list"
+facts = { name = "sourceAddressList" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#source-port-inline"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#source-port-inline"
+facts = { name = "sourcePortInline" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#source-port-list"
+facts = { form = "link", to = ["net/port-list", "security/firewall/port-list"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protected-servers/traffic-matching-criteria#source-port-list"
+facts = { name = "sourcePortList" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/auto-update/settings#auto-update-interval"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/auto-update/settings#auto-update-interval"
+facts = { name = "autoUpdateInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/auto-update/settings#enabled"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/auto-update/settings#enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/protocol-inspection/auto-update/status#last-updated-time"
 facts = { form = "text", unstated = "unread", device = "true" }
 
@@ -16667,6 +19865,306 @@ facts = { name = "service" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "security/protocol-inspection/common-config-compliance-meta#compliances"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/common-config-compliance-meta#compliances"
+facts = { name = "compliances" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/common-config-compliance-meta#compliances/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/common-config-compliance-meta#compliances/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/common-config-compliance-meta#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/common-config-compliance-meta#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/common-config-compliance-meta#id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/common-config-compliance-meta#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/common-config-service-meta#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/common-config-service-meta#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/common-config-service-meta#id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/common-config-service-meta#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/common-config-service-meta#service"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/common-config-service-meta#service"
+facts = { name = "service" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/common-config-service-meta#value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/common-config-service-meta#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#accuracy"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#accuracy"
+facts = { name = "accuracy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#action"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#deprecated"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#deprecated"
+facts = { name = "deprecated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#direction"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#direction"
+facts = { name = "direction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#documentation"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#documentation"
+facts = { name = "documentation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#log"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#log"
+facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#performance-impact"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#performance-impact"
+facts = { name = "performanceImpact" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#protocol"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#protocol"
+facts = { name = "protocol" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#risk"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#service"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#service"
+facts = { name = "service" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#subscription"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#subscription"
+facts = { name = "subscription" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance#value-type"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance#value-type"
+facts = { name = "valueType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance-enums#insp-id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance-enums#insp-id"
+facts = { name = "inspId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/compliance-enums#value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/compliance-enums#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#app-service"
 facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
@@ -16681,7 +20179,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#auto-add-new-inspections"
-facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["on", "off"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16693,7 +20191,7 @@ facts = { name = "autoAddNewInspections" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#auto-publish-suggestion"
-facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["on", "off"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16705,7 +20203,7 @@ facts = { name = "autoPublishSuggestion" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#avr-stat-collect"
-facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["on", "off"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16729,7 +20227,7 @@ facts = { name = "commonConfig" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#common-config-merge-type"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["merge", "replace"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16741,7 +20239,7 @@ facts = { name = "commonConfigMergeType" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#compliance-enable"
-facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["on", "off"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16775,27 +20273,219 @@ facts = { name = "description" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/protocol-inspection/profile#services"
-facts = { form = "list", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/protocol-inspection/profile#services"
 facts = { name = "services" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance"
+facts = { name = "compliance" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/action"
+facts = { form = "text", keywords = ["accept", "drop", "reject"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/id"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/log"
+facts = { form = "text", closed = true, keywords = ["yes", "no"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/log"
+facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/name"
+facts = { form = "link", to = ["security/protocol-inspection/compliance"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/compliance/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/name"
+facts = { form = "link", to = ["security/protocol-inspection/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/ports/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature"
+facts = { name = "signature" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature/action"
+facts = { form = "text", keywords = ["accept", "drop", "reject"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature/id"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature/id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature/log"
+facts = { form = "text", closed = true, keywords = ["yes", "no"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature/log"
+facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature/name"
+facts = { form = "link", to = ["security/protocol-inspection/signature"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/signature/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#services/status"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#services/status"
+facts = { name = "status" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#signature-enable"
-facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["on", "off"], unstated = "unread" }
 
 [[record]]
 part = "rest"
 record = "field"
 id = "security/protocol-inspection/profile#signature-enable"
 facts = { name = "signatureEnable" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/profile#staging-confidence"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/profile#staging-confidence"
+facts = { name = "stagingConfidence" }
 
 [[record]]
 part = "model"
@@ -16808,6 +20498,138 @@ part = "rest"
 record = "field"
 id = "security/protocol-inspection/profile#staging-period"
 facts = { name = "stagingPeriod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#system"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#system"
+facts = { name = "system" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/profile#system-enable"
+facts = { form = "text", closed = true, keywords = ["on", "off"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/profile#system-enable"
+facts = { name = "systemEnable" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#system/action"
+facts = { form = "text", keywords = ["accept", "drop", "reject"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#system/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#system/id"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#system/id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#system/log"
+facts = { form = "text", closed = true, keywords = ["yes", "no"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#system/log"
+facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#system/name"
+facts = { form = "link", to = ["security/protocol-inspection/system"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#system/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/protocol-inspection/profile#system/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/protocol-inspection/profile#system/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/service#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/service#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/service#id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/service#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/service#ports"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/service#ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/service-config-enums#value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/service-config-enums#value"
+facts = { name = "value" }
 
 [[record]]
 part = "model"
@@ -16909,7 +20731,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/signature#last-updated"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -17028,6 +20850,18 @@ facts = { name = "sig" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/protocol-inspection/signature#subscription"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/signature#subscription"
+facts = { name = "subscription" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/protocol-inspection/signature#systems"
 facts = { form = "text", unstated = "unread" }
 
@@ -17048,6 +20882,138 @@ part = "rest"
 record = "field"
 id = "security/protocol-inspection/signature#user-defined"
 facts = { name = "userDefined" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#accuracy"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#accuracy"
+facts = { name = "accuracy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#action"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#deprecated"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#deprecated"
+facts = { name = "deprecated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#documentation"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#documentation"
+facts = { name = "documentation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#log"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#log"
+facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#performance-impact"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#performance-impact"
+facts = { name = "performanceImpact" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#risk"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/system#value-type"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/system#value-type"
+facts = { name = "valueType" }
 
 [[record]]
 part = "model"
@@ -18636,6 +22602,12 @@ facts = { name = "log" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/ssh/profile#auth-info"
+facts = { to = ["security/ssh/profile/auth-info"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/ssh/profile#lang-env-tolerance"
 facts = { form = "text", keywords = ["any", "common", "default-value", "none"], closed = true, unstated = "unread" }
 
@@ -18644,6 +22616,12 @@ part = "rest"
 record = "field"
 id = "security/ssh/profile#lang-env-tolerance"
 facts = { name = "langEnvTolerance" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/ssh/profile#rules"
+facts = { to = ["security/ssh/profile/rules"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -18811,6 +22789,18 @@ facts = { form = "text", keywords = ["no", "yes"], closed = true }
 part = "rest"
 record = "member"
 id = "security/ssh/profile/rules#actions/local-forward-action/log"
+facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/profile/rules#actions/log"
+facts = { form = "text", closed = true, keywords = ["yes", "no"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/profile/rules#actions/log"
 facts = { name = "log" }
 
 [[record]]
@@ -19184,6 +23174,24 @@ part = "model"
 record = "field"
 id = "security/ssh/profile/rules#identity-users"
 facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/ssh/profile/rules#log"
+facts = { closed = true, keywords = ["yes", "no"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/zone#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/zone#description"
+facts = { name = "description" }
 
 [[record]]
 part = "model"

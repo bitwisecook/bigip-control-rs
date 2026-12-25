@@ -335,7 +335,7 @@ module BigIP
         def transactional?: () -> bool
 
         # rules.
-        def rules: () -> String?
+        def rules: () -> Hash[String, ::BigIP::Model::Pem::PolicyRule]
       end
 
       # The state of each link of a <tt>pem/policy</tt>.
@@ -405,7 +405,7 @@ module BigIP
         def tcp_optimization_uplink: () -> String?
 
         # flow-info-filters.
-        def flow_info_filters: () -> String?
+        def flow_info_filters: () -> Hash[String, ::BigIP::Model::Pem::PolicyRuleFlowInfoFilter]
       end
 
       # The state of each link of a <tt>pem/policy/rules</tt>.

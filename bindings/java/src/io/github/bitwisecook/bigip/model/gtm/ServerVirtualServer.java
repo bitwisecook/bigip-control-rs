@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.MonitorRule;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -240,5 +241,49 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
      */
     public OptionalLong translationPort() {
         return readInteger("translation-port");
+    }
+
+    /**
+     * from.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> from() {
+        return readList("from", text -> text);
+    }
+
+    /**
+     * min.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong min() {
+        return readInteger("min");
+    }
+
+    /**
+     * of.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> of() {
+        return readList("of", text -> text);
+    }
+
+    /**
+     * require.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong require() {
+        return readInteger("require");
     }
 }

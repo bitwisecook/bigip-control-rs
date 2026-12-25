@@ -28,7 +28,7 @@
         plugin_id {plugin-id integer 1 {} {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         staged_directory {staged-directory text 1 {} {} 0 {}}
-        extensions {extensions text 1 {} {} 0 {}}
+        extensions {extensions parts 1 ilx/plugin/extensions {} 0 {}}
     }}
     PluginExtension {read {
         allowed_route_domains {allowed-route-domains text 1 {} {} 0 {}}

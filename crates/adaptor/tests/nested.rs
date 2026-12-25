@@ -1,0 +1,194 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Each nested block of the catalogue gives the same typed fields over REST,
+//! over tmsh and in an archive.
+
+use std::fmt::Write as _;
+use std::sync::Arc;
+
+use bigip_adaptor::{
+    Bound, Read, ReadPlan, View, assemble, codec::archive::ArchiveCodec, codec::rest::native,
+    codec::tmsh::read_text, load, schema,
+};
+use bigip_call::Call;
+use bigip_object::{Field, Form, Kind, KindSchema, ObjectRef, Observation};
+use bigip_transport_file::Bytes;
+use serde_json::{Map, Value, json};
+
+/// One value of a field as text and as JSON.
+fn value(field: &Field) -> Option<(String, Value)> {
+    let word = |text: &str| Some((text.to_owned(), json!(text)));
+    match &field.form {
+        Form::Text => match field.keywords.first() {
+            Some(first) => word(first),
+            None => word("some-word"),
+        },
+        Form::Integer => Some(("7".into(), json!(7))),
+        Form::Time => word("2026-12-24T21:42:12Z"),
+        Form::Address => word("192.0.2.1"),
+        Form::Network => word("192.0.2.0/24"),
+        Form::Target => word("*:80"),
+        Form::Endpoint(_) => word("192.0.2.1:80"),
+        Form::Monitors(_) | Form::Link(_) => word("/Common/one"),
+        Form::Links(_) => Some((
+            "{ /Common/one /Common/two }".into(),
+            json!(["/Common/one", "/Common/two"]),
+        )),
+        Form::List(_) => Some(("{ 1 2 }".into(), json!(["1", "2"]))),
+        Form::Block(kind) => {
+            let (text, value) = body(schema().get(kind)?, None);
+            Some((format!("{{\n{text}}}"), value))
+        }
+        Form::Blocks(kind) => {
+            let known = schema().get(kind)?;
+            let mut text = String::new();
+            let mut all = vec![];
+            for at in 0..2 {
+                let key = known.key.as_deref().and_then(|key| known.get(key));
+                let name = match key.map(|key| &key.form) {
+                    None => at.to_string(),
+                    Some(Form::Link(_)) => format!("/Common/key{at}"),
+                    Some(Form::Integer) => (at + 10).to_string(),
+                    Some(_) => format!("key{at}"),
+                };
+                let (inner, mut value) = body(known, known.key.as_deref());
+                if key.is_some() {
+                    value["name"] = json!(name);
+                }
+                writeln!(text, "{name} {{\n{inner}}}").unwrap();
+                all.push(value);
+            }
+            Some((format!("{{\n{text}}}"), json!(all)))
+        }
+        _ => None,
+    }
+}
+
+fn body(known: &KindSchema, key: Option<&str>) -> (String, Value) {
+    let mut text = String::new();
+    let mut all = Map::new();
+    for field in &known.fields {
+        if Some(&*field.name) == key || field.not_in_text {
+            continue;
+        }
+        if field.form == Form::Flag {
+            writeln!(text, "{}", field.tmsh).unwrap();
+            all.insert(field.rest.to_string(), json!(true));
+        } else if let Some((shown, value)) = value(field) {
+            writeln!(text, "{} {shown}", field.tmsh).unwrap();
+            all.insert(field.rest.to_string(), value);
+        }
+    }
+    (text, Value::Object(all))
+}
+
+fn flat(object: &Observation, path: &str, found: &mut Vec<String>) {
+    for (field, blocks) in &object.blocks {
+        for (at, block) in blocks.iter().enumerate() {
+            let name = block.key.name.as_deref().unwrap_or_default();
+            let path = format!("{path}{field}[{at} {name}].");
+            let known = schema().get(&block.key.kind).unwrap();
+            for (name, state) in &block.fields {
+                let is_block = known
+                    .get(name)
+                    .is_none_or(|f| matches!(f.form, Form::Block(_) | Form::Blocks(_)));
+                if !is_block {
+                    found.push(format!("{path}{name}={state:?}"));
+                }
+            }
+            flat(block, &path, found);
+        }
+    }
+}
+
+fn shown(view: &View, key: &ObjectRef) -> Vec<String> {
+    let mut found = vec![];
+    flat(view.observation(key).unwrap(), "", &mut found);
+    found
+}
+
+/// The object over tmsh, in an archive and over REST.
+fn views(kind: &Kind, name: &str, text: &str, reply: &Map<String, Value>) -> Option<[View; 3]> {
+    let config = format!("{} {name} {{\n{text}}}\n", kind.as_str());
+    let read = Read::kind(&kind.path());
+    let plan = ReadPlan {
+        kinds: [kind.clone()].into(),
+        ..ReadPlan::default()
+    };
+    let tmsh = assemble("east", read_text(&config, "/", &plan, "tmsh"), &read).ok()?;
+
+    let bytes = Arc::new(Bytes::new("site.scf", config.into_bytes()));
+    let codec = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+    let archive = load(&Call::new(), "east", &codec, &read).ok()?;
+
+    let mut reply = reply.clone();
+    reply.insert("fullPath".into(), json!(name));
+    let mut batch = read_text("", "/", &ReadPlan::default(), "rest");
+    let mut one = native(kind, &Value::Object(reply)).ok()?;
+    one.input.name = one.input.name.filter(|name| !name.is_empty());
+    batch.inputs.push(one);
+    let rest = assemble("east", batch, &read).ok()?;
+    Some([tmsh, archive, rest])
+}
+
+#[test]
+fn each_nested_block_is_the_same_from_each_source() {
+    let (mut faults, mut skipped) = (vec![], vec![]);
+    let (mut kinds, mut fields) = (0, 0);
+    let catalogue = bigip_adaptor::catalogue();
+    for entry in catalogue.kinds() {
+        let kind = Kind::new(&entry.id);
+        let Some(known) = schema().get(&kind) else {
+            continue;
+        };
+        let has_block = |f: &Field| matches!(f.form, Form::Block(_) | Form::Blocks(_));
+        // The text of a kind with code is the code.
+        if known.code.is_some()
+            || entry.part_of.is_some()
+            || entry.id.ends_with('*')
+            || !known.fields.iter().any(has_block)
+        {
+            continue;
+        }
+        let (mut text, mut reply) = (String::new(), Map::new());
+        for field in known.fields.iter().filter(|f| has_block(f)) {
+            if let Some((shown, value)) = value(field) {
+                writeln!(text, "{} {shown}", field.tmsh).unwrap();
+                reply.insert(field.rest.to_string(), value);
+            }
+        }
+        // A kind has names in folders, bare names, or one object without a name.
+        let views = ["/P/one", "one", ""].iter().find_map(|name| {
+            let views = views(&kind, name, &text, &reply)?;
+            let key = ObjectRef {
+                name: (!name.is_empty()).then(|| (*name).into()),
+                ..ObjectRef::new(kind.clone(), name)
+            };
+            let there = views.iter().all(|v| v.observation(&key).is_some());
+            there.then_some((views, key))
+        });
+        let Some(([over_tmsh, archive, over_rest], key)) = views else {
+            skipped.push(entry.id);
+            continue;
+        };
+        let expected = shown(&over_tmsh, &key);
+        kinds += 1;
+        fields += expected.len();
+        for (view, source) in [(&archive, "archive"), (&over_rest, "rest")] {
+            let found = shown(view, &key);
+            if let Some((one, two)) = expected.iter().zip(&found).find(|(a, b)| a != b) {
+                faults.push(format!("{} {source}: {one} | {two}", entry.id));
+            } else if expected.len() != found.len() {
+                faults.push(format!(
+                    "{} {source}: {} {}",
+                    entry.id,
+                    expected.len(),
+                    found.len()
+                ));
+            }
+        }
+    }
+    println!("{kinds} kinds, {fields} fields, skipped {skipped:?}");
+    assert!(faults.is_empty(), "{} {}", faults.len(), faults.join("\n"));
+}

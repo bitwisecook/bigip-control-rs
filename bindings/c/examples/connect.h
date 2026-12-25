@@ -32,6 +32,18 @@ static inline bool got(bigip_got found, bigip_error **error) {
     return found == BIGIP_GOT_VALUE;
 }
 
+// The text of a file. The caller frees it.
+static inline char *read_text(const char *path) {
+    FILE *file = fopen(path, "rb");
+    if (!file || fseek(file, 0, SEEK_END) != 0) stop("Cannot open the file");
+    const long size = ftell(file);
+    char *text = size < 0 ? NULL : calloc((size_t)size + 1, 1);
+    rewind(file);
+    if (!text || fread(text, 1, (size_t)size, file) != (size_t)size) stop("Cannot read the file");
+    fclose(file);
+    return text;
+}
+
 static inline const char *setting(const char *name, const char *fallback) {
     const char *value = getenv(name);
     if (value && *value) return value;

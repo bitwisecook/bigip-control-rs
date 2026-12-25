@@ -60,6 +60,10 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         ["ltm", "policy", "rules"] | ["security", "firewall", "policy", "rules"] => {
             Ok(Place::Subcollection("rules", "rules"))
         }
+        // A PATCH of the owner would replace the whole list.
+        ["sys", "snmp", "communities"] => Ok(Place::Subcollection("communities", "communities")),
+        ["sys", "snmp", "traps"] => Ok(Place::Subcollection("traps", "traps")),
+        ["sys", "snmp", "users"] => Ok(Place::Subcollection("users", "users")),
         _ => Err(unsupported(
             owner,
             format!("no REST route adds, changes or removes an entry of {path}"),
@@ -75,7 +79,12 @@ fn name(op: &Operation) -> &str {
 /// group as it is, also with a quotation mark, and gives it back so. A backslash
 /// before the mark becomes a part of the name.
 fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<String, Json>, Problem> {
-    let mut body = Map::from_iter([("name".to_owned(), json!(name(op)))]);
+    // The lab showed only this form of the name in a new entry of SNMP.
+    let name = match name(op).strip_prefix("/Common/") {
+        Some(short) if op.target.kind.path().starts_with("sys/snmp/") => short,
+        _ => name(op),
+    };
+    let mut body = Map::from_iter([("name".to_owned(), json!(name))]);
     for (field, value) in fields {
         if crate::codec::ssl::needless(&op.target.kind, field, value) {
             continue;

@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -92,8 +93,8 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> grantType() {
-        return readText("grant-type");
+    public Optional<ValueOrText<GrantType>> grantType() {
+        return readOpenWord("grant-type", GrantType.values());
     }
 
     /**
@@ -271,8 +272,8 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> openidConnect() {
-        return readText("openid-connect");
+    public Optional<Boolean> openidConnect() {
+        return readFlag("openid-connect");
     }
 
     /**
@@ -282,8 +283,8 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> openidFlowType() {
-        return readText("openid-flow-type");
+    public Optional<ValueOrText<OpenidFlowType>> openidFlowType() {
+        return readOpenWord("openid-flow-type", OpenidFlowType.values());
     }
 
     /**
@@ -293,8 +294,8 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> openidHybridResponseType() {
-        return readText("openid-hybrid-response-type");
+    public Optional<ValueOrText<OpenidHybridResponseType>> openidHybridResponseType() {
+        return readOpenWord("openid-hybrid-response-type", OpenidHybridResponseType.values());
     }
 
     /**
@@ -326,8 +327,8 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tokenValidationMode() {
-        return readText("token-validation-mode");
+    public Optional<ValueOrText<TokenValidationMode>> tokenValidationMode() {
+        return readOpenWord("token-validation-mode", TokenValidationMode.values());
     }
 
     /**
@@ -337,8 +338,28 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> usingDynamicServer() {
-        return readText("using-dynamic-server");
+    public Optional<Boolean> usingDynamicServer() {
+        return readFlag("using-dynamic-server");
+    }
+
+    /** The words of <code>grant-type</code>. */
+    public enum GrantType implements Word {
+        /** <code>authorization-code</code>. */
+        AUTHORIZATION_CODE("authorization-code"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        ;
+
+        private final String text;
+
+        GrantType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>type</code>. */
@@ -353,6 +374,68 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
         private final String text;
 
         Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>openid-flow-type</code>. */
+    public enum OpenidFlowType implements Word {
+        /** <code>code</code>. */
+        CODE("code"),
+        /** <code>hybrid</code>. */
+        HYBRID("hybrid"),
+        ;
+
+        private final String text;
+
+        OpenidFlowType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>openid-hybrid-response-type</code>. */
+    public enum OpenidHybridResponseType implements Word {
+        /** <code>code-idtoken</code>. */
+        CODE_IDTOKEN("code-idtoken"),
+        /** <code>code-idtoken-token</code>. */
+        CODE_IDTOKEN_TOKEN("code-idtoken-token"),
+        /** <code>code-token</code>. */
+        CODE_TOKEN("code-token"),
+        ;
+
+        private final String text;
+
+        OpenidHybridResponseType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>token-validation-mode</code>. */
+    public enum TokenValidationMode implements Word {
+        /** <code>external</code>. */
+        EXTERNAL("external"),
+        /** <code>internal</code>. */
+        INTERNAL("internal"),
+        ;
+
+        private final String text;
+
+        TokenValidationMode(String text) {
             this.text = text;
         }
 

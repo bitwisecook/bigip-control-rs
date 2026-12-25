@@ -8,13 +8,20 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.LinkOrWord;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/protected-servers/traffic-matching-criteria.
  *
- * <p>Kind <code>security/protected-servers/traffic-matching-criteria</code>. Access: refer.
+ * <p>Kind <code>security/protected-servers/traffic-matching-criteria</code>. Access: read.
  */
 public final class ProtectedServersTrafficMatchingCriteria extends TypedObject
         implements Named<ProtectedServersTrafficMatchingCriteria> {
@@ -22,7 +29,7 @@ public final class ProtectedServersTrafficMatchingCriteria extends TypedObject
     public static final String KIND = "security/protected-servers/traffic-matching-criteria";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +40,164 @@ public final class ProtectedServersTrafficMatchingCriteria extends TypedObject
      */
     public ProtectedServersTrafficMatchingCriteria(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * destination-address-inline.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> destinationAddressInline() {
+        return readAddress("destination-address-inline");
+    }
+
+    /**
+     * destination-address-list.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> destinationAddressList() {
+        return destinationAddressListLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #destinationAddressList}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> destinationAddressListLink() {
+        return readLink("destination-address-list", BigipObject.class);
+    }
+
+    /**
+     * destination-port-inline.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong destinationPortInline() {
+        return readInteger("destination-port-inline");
+    }
+
+    /**
+     * destination-port-list.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> destinationPortList() {
+        return destinationPortListLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #destinationPortList}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> destinationPortListLink() {
+        return readLink("destination-port-list", BigipObject.class);
+    }
+
+    /**
+     * route-domain.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LinkOrWord<io.github.bitwisecook.bigip.model.net.RouteDomain>> routeDomain() {
+        return readLinkOrWord(
+                "route-domain", io.github.bitwisecook.bigip.model.net.RouteDomain.class);
+    }
+
+    /**
+     * source-address-inline.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> sourceAddressInline() {
+        return readAddress("source-address-inline");
+    }
+
+    /**
+     * source-address-list.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> sourceAddressList() {
+        return sourceAddressListLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sourceAddressList}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> sourceAddressListLink() {
+        return readLink("source-address-list", BigipObject.class);
+    }
+
+    /**
+     * source-port-inline.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sourcePortInline() {
+        return readInteger("source-port-inline");
+    }
+
+    /**
+     * source-port-list.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> sourcePortList() {
+        return sourcePortListLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sourcePortList}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> sourcePortListLink() {
+        return readLink("source-port-list", BigipObject.class);
     }
 }

@@ -18,6 +18,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -34,8 +35,8 @@ class AsmAttackSignaturesInstallations(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros."""
     @property
-    def load_date_time(self) -> str | None:
-        """load-date-time."""
+    def load_date_time(self) -> datetime | None:
+        """load-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> str | None:
         """status."""
@@ -47,8 +48,8 @@ class AsmAttackSignaturesUpdateFiles(Object):
     """
 
     @property
-    def create_date_time(self) -> str | None:
-        """create-date-time."""
+    def create_date_time(self) -> datetime | None:
+        """create-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -81,8 +82,8 @@ class BehavioralWafInstallations(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros."""
     @property
-    def load_date_time(self) -> str | None:
-        """load-date-time."""
+    def load_date_time(self) -> datetime | None:
+        """load-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> str | None:
         """status."""
@@ -94,8 +95,8 @@ class BehavioralWafUpdateFiles(Object):
     """
 
     @property
-    def create_date_time(self) -> str | None:
-        """create-date-time."""
+    def create_date_time(self) -> datetime | None:
+        """create-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -128,8 +129,8 @@ class BotSignaturesInstallations(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros."""
     @property
-    def load_date_time(self) -> str | None:
-        """load-date-time."""
+    def load_date_time(self) -> datetime | None:
+        """load-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> str | None:
         """status."""
@@ -141,8 +142,8 @@ class BotSignaturesUpdateFiles(Object):
     """
 
     @property
-    def create_date_time(self) -> str | None:
-        """create-date-time."""
+    def create_date_time(self) -> datetime | None:
+        """create-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -175,8 +176,8 @@ class BrowserChallengesInstallations(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros."""
     @property
-    def load_date_time(self) -> str | None:
-        """load-date-time."""
+    def load_date_time(self) -> datetime | None:
+        """load-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> str | None:
         """status."""
@@ -188,8 +189,8 @@ class BrowserChallengesUpdateFiles(Object):
     """
 
     @property
-    def create_date_time(self) -> str | None:
-        """create-date-time."""
+    def create_date_time(self) -> datetime | None:
+        """create-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -234,8 +235,8 @@ class ServerTechnologiesInstallations(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros."""
     @property
-    def load_date_time(self) -> str | None:
-        """load-date-time."""
+    def load_date_time(self) -> datetime | None:
+        """load-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> str | None:
         """status."""
@@ -247,8 +248,8 @@ class ServerTechnologiesUpdateFiles(Object):
     """
 
     @property
-    def create_date_time(self) -> str | None:
-        """create-date-time."""
+    def create_date_time(self) -> datetime | None:
+        """create-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""

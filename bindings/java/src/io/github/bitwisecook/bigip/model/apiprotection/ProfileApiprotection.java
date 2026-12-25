@@ -117,8 +117,8 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> createSecurityPolicy() {
-        return readText("create-security-policy");
+    public Optional<Boolean> createSecurityPolicy() {
+        return readFlag("create-security-policy");
     }
 
     /**

@@ -11,8 +11,10 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -181,8 +183,8 @@ public final class ResourcePortalAccess extends TypedObject implements Named<Res
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> javaPatching() {
-        return readText("java-patching");
+    public Optional<Boolean> javaPatching() {
+        return readFlag("java-patching");
     }
 
     /**
@@ -203,8 +205,8 @@ public final class ResourcePortalAccess extends TypedObject implements Named<Res
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> linkType() {
-        return readText("link-type");
+    public Optional<ValueOrText<LinkType>> linkType() {
+        return readOpenWord("link-type", LinkType.values());
     }
 
     /**
@@ -320,12 +322,12 @@ public final class ResourcePortalAccess extends TypedObject implements Named<Res
     /**
      * items.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> items() {
-        return readText("items");
+    public Map<String, ResourcePortalAccessItem> items() {
+        return readParts("items", ResourcePortalAccessItem.class);
     }
 
     /**
@@ -335,8 +337,28 @@ public final class ResourcePortalAccess extends TypedObject implements Named<Res
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ephemeralAuth() {
-        return readText("ephemeral-auth");
+    public Optional<Boolean> ephemeralAuth() {
+        return readFlag("ephemeral-auth");
+    }
+
+    /** The words of <code>link-type</code>. */
+    public enum LinkType implements Word {
+        /** <code>uri</code>. */
+        URI("uri"),
+        /** <code>hosted-content</code>. */
+        HOSTED_CONTENT("hosted-content"),
+        ;
+
+        private final String text;
+
+        LinkType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>patching-type</code>. */

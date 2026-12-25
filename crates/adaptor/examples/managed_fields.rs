@@ -21,15 +21,19 @@ fn form(form: &Form) -> (&'static str, Vec<String>) {
     match form {
         Form::Text => ("text", vec![]),
         Form::Integer => ("integer", vec![]),
+        Form::Time => ("time", vec![]),
         Form::Flag => ("flag", vec![]),
         Form::Address => ("address", vec![]),
         Form::Endpoint(to) => ("endpoint", paths(to)),
         Form::Network => ("network", vec![]),
+        Form::Target => ("target", vec![]),
         Form::Link(to) => ("link", paths(to)),
         Form::List(_) => ("list", vec![]),
         Form::Links(to) => ("links", paths(to)),
         Form::Monitors(to) => ("monitors", paths(to)),
         Form::Parts(kind) => ("parts", vec![kind.path()]),
+        Form::Block(kind) => ("block", vec![kind.path()]),
+        Form::Blocks(kind) => ("blocks", vec![kind.path()]),
     }
 }
 
@@ -70,8 +74,10 @@ fn fields(kind: &KindSchema, writes: &'static str) -> Map<String, Value> {
     for field in &kind.fields {
         let (form, to) = form(&field.form);
         // How a caller writes it: `change` at any time, `create` only in a
-        // new object, `none` when only the device sets it.
-        let write = match (field.device, field.fixed) {
+        // new object, `none` when only the device sets it, or when no lab
+        // result shows yet that the device keeps a change.
+        let read_only = field.device || field.unproven_write || field.form.block().is_some();
+        let write = match (read_only, field.fixed) {
             (true, _) => "none",
             (_, true) => "create",
             _ => writes,
@@ -109,6 +115,10 @@ pub fn list() -> Value {
     let described = catalogue().schema();
     let runtime = catalogue().records_of(Part::Model, "runtime");
     let runtime: BTreeSet<_> = runtime.map(|record| &*record.id).collect();
+    let blocks: BTreeSet<_> = schema()
+        .kinds()
+        .flat_map(|kind| kind.fields.iter().filter_map(|field| field.form.block()))
+        .collect();
     let kinds: BTreeMap<String, Value> = schema()
         .kinds()
         .filter_map(|kind| {
@@ -118,8 +128,11 @@ pub fn list() -> Value {
             }
             // The library itself describes some entries, such as the profiles
             // of a virtual server.
-            let reviewed = if described.get(&kind.kind).is_some() {
-                catalogue().kind(&path)?.reviewed
+            let reviewed = if let Some(entry) = catalogue().kind(&path) {
+                entry.reviewed
+            } else if blocks.contains(&kind.kind) {
+                // A nested block is a value of its object, and no object.
+                return None;
             } else {
                 let (owner, entry) = path.rsplit_once('/')?;
                 if entry == "step" || !owner.contains('/') {

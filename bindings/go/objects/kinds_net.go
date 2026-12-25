@@ -210,9 +210,9 @@ func (o NetBwcPriorityGroup) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o NetBwcPriorityGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// PriorityClasses returns priority-classes. priority-classes.
-func (o NetBwcPriorityGroup) PriorityClasses() (string, error) {
-	return text(o.node, "priority-classes")
+// PriorityClasses returns the parts priority-classes. priority-classes.
+func (o NetBwcPriorityGroup) PriorityClasses() (Parts[NetBwcPriorityGroupPriorityClass], error) {
+	return partsOf[NetBwcPriorityGroupPriorityClass](o.node, "priority-classes")
 }
 
 // NetBwcPriorityGroupPriorityClass is an object of the kind net/bwc/priority-group/priority-classes.
@@ -639,6 +639,25 @@ func (o NetDagGlobals) ICMPMonitorPriority() (NetDagGlobalsICMPMonitorPriority, 
 	return word[NetDagGlobalsICMPMonitorPriority](o.node, "icmp-monitor-priority")
 }
 
+// NetDNSResolverQnameMinimisation is a word of the method QnameMinimisation of [NetDNSResolver]. A device of a later version
+// can give another word.
+type NetDNSResolverQnameMinimisation string
+
+// The words that the catalogue has.
+const (
+	NetDNSResolverQnameMinimisationNo  NetDNSResolverQnameMinimisation = "no"
+	NetDNSResolverQnameMinimisationYes NetDNSResolverQnameMinimisation = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSResolverQnameMinimisation) Known() bool {
+	switch word {
+	case NetDNSResolverQnameMinimisationNo, NetDNSResolverQnameMinimisationYes:
+		return true
+	}
+	return false
+}
+
 // NetDNSResolver is an object of the kind net/dns-resolver.
 //
 // net/dns-resolver.
@@ -736,8 +755,179 @@ func (o NetDNSResolver) OutboundMsgRetry() (int64, error) {
 func (o NetDNSResolver) Prefetch() (string, error) { return text(o.node, "prefetch") }
 
 // QnameMinimisation returns qname-minimisation. qname-minimisation. Default: no.
-func (o NetDNSResolver) QnameMinimisation() (string, error) {
-	return text(o.node, "qname-minimisation")
+func (o NetDNSResolver) QnameMinimisation() (NetDNSResolverQnameMinimisation, error) {
+	return word[NetDNSResolverQnameMinimisation](o.node, "qname-minimisation")
+}
+
+// NetDNSValidatingResolverAnswerDefaultZones is a word of the method AnswerDefaultZones of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverAnswerDefaultZones string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverAnswerDefaultZonesNo  NetDNSValidatingResolverAnswerDefaultZones = "no"
+	NetDNSValidatingResolverAnswerDefaultZonesYes NetDNSValidatingResolverAnswerDefaultZones = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverAnswerDefaultZones) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverAnswerDefaultZonesNo, NetDNSValidatingResolverAnswerDefaultZonesYes:
+		return true
+	}
+	return false
+}
+
+// NetDNSValidatingResolverPrefetch is a word of the method Prefetch of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverPrefetch string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverPrefetchNo  NetDNSValidatingResolverPrefetch = "no"
+	NetDNSValidatingResolverPrefetchYes NetDNSValidatingResolverPrefetch = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverPrefetch) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverPrefetchNo, NetDNSValidatingResolverPrefetchYes:
+		return true
+	}
+	return false
+}
+
+// NetDNSValidatingResolverPrefetchKey is a word of the method PrefetchKey of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverPrefetchKey string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverPrefetchKeyNo  NetDNSValidatingResolverPrefetchKey = "no"
+	NetDNSValidatingResolverPrefetchKeyYes NetDNSValidatingResolverPrefetchKey = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverPrefetchKey) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverPrefetchKeyNo, NetDNSValidatingResolverPrefetchKeyYes:
+		return true
+	}
+	return false
+}
+
+// NetDNSValidatingResolverQnameMinimisation is a word of the method QnameMinimisation of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverQnameMinimisation string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverQnameMinimisationNo  NetDNSValidatingResolverQnameMinimisation = "no"
+	NetDNSValidatingResolverQnameMinimisationYes NetDNSValidatingResolverQnameMinimisation = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverQnameMinimisation) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverQnameMinimisationNo, NetDNSValidatingResolverQnameMinimisationYes:
+		return true
+	}
+	return false
+}
+
+// NetDNSValidatingResolverRandomizeQueryNameCase is a word of the method RandomizeQueryNameCase of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverRandomizeQueryNameCase string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverRandomizeQueryNameCaseNo  NetDNSValidatingResolverRandomizeQueryNameCase = "no"
+	NetDNSValidatingResolverRandomizeQueryNameCaseYes NetDNSValidatingResolverRandomizeQueryNameCase = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverRandomizeQueryNameCase) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverRandomizeQueryNameCaseNo, NetDNSValidatingResolverRandomizeQueryNameCaseYes:
+		return true
+	}
+	return false
+}
+
+// NetDNSValidatingResolverUseIpv4 is a word of the method UseIpv4 of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverUseIpv4 string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverUseIpv4No  NetDNSValidatingResolverUseIpv4 = "no"
+	NetDNSValidatingResolverUseIpv4Yes NetDNSValidatingResolverUseIpv4 = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverUseIpv4) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverUseIpv4No, NetDNSValidatingResolverUseIpv4Yes:
+		return true
+	}
+	return false
+}
+
+// NetDNSValidatingResolverUseIpv6 is a word of the method UseIpv6 of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverUseIpv6 string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverUseIpv6No  NetDNSValidatingResolverUseIpv6 = "no"
+	NetDNSValidatingResolverUseIpv6Yes NetDNSValidatingResolverUseIpv6 = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverUseIpv6) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverUseIpv6No, NetDNSValidatingResolverUseIpv6Yes:
+		return true
+	}
+	return false
+}
+
+// NetDNSValidatingResolverUseTCP is a word of the method UseTCP of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverUseTCP string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverUseTCPNo  NetDNSValidatingResolverUseTCP = "no"
+	NetDNSValidatingResolverUseTCPYes NetDNSValidatingResolverUseTCP = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverUseTCP) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverUseTCPNo, NetDNSValidatingResolverUseTCPYes:
+		return true
+	}
+	return false
+}
+
+// NetDNSValidatingResolverUseUDP is a word of the method UseUDP of [NetDNSValidatingResolver]. A device of a later version
+// can give another word.
+type NetDNSValidatingResolverUseUDP string
+
+// The words that the catalogue has.
+const (
+	NetDNSValidatingResolverUseUDPNo  NetDNSValidatingResolverUseUDP = "no"
+	NetDNSValidatingResolverUseUDPYes NetDNSValidatingResolverUseUDP = "yes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetDNSValidatingResolverUseUDP) Known() bool {
+	switch word {
+	case NetDNSValidatingResolverUseUDPNo, NetDNSValidatingResolverUseUDPYes:
+		return true
+	}
+	return false
 }
 
 // NetDNSValidatingResolver is an object of the kind net/dns-validating-resolver.
@@ -759,8 +949,8 @@ func (o NetDNSValidatingResolver) Ref() Ref[NetDNSValidatingResolver] {
 }
 
 // AnswerDefaultZones returns answer-default-zones. answer-default-zones. Default: no.
-func (o NetDNSValidatingResolver) AnswerDefaultZones() (string, error) {
-	return text(o.node, "answer-default-zones")
+func (o NetDNSValidatingResolver) AnswerDefaultZones() (NetDNSValidatingResolverAnswerDefaultZones, error) {
+	return word[NetDNSValidatingResolverAnswerDefaultZones](o.node, "answer-default-zones")
 }
 
 // AppServiceLink returns the link of [NetDNSValidatingResolver.AppService] with its state.
@@ -800,23 +990,34 @@ func (o NetDNSValidatingResolver) OutboundMsgRetry() (int64, error) {
 }
 
 // Prefetch returns prefetch. prefetch. Default: no.
-func (o NetDNSValidatingResolver) Prefetch() (string, error) { return text(o.node, "prefetch") }
+func (o NetDNSValidatingResolver) Prefetch() (NetDNSValidatingResolverPrefetch, error) {
+	return word[NetDNSValidatingResolverPrefetch](o.node, "prefetch")
+}
 
 // PrefetchKey returns prefetch-key. prefetch-key. Default: yes.
-func (o NetDNSValidatingResolver) PrefetchKey() (string, error) { return text(o.node, "prefetch-key") }
+func (o NetDNSValidatingResolver) PrefetchKey() (NetDNSValidatingResolverPrefetchKey, error) {
+	return word[NetDNSValidatingResolverPrefetchKey](o.node, "prefetch-key")
+}
 
 // QnameMinimisation returns qname-minimisation. qname-minimisation. Default: no.
-func (o NetDNSValidatingResolver) QnameMinimisation() (string, error) {
-	return text(o.node, "qname-minimisation")
+func (o NetDNSValidatingResolver) QnameMinimisation() (NetDNSValidatingResolverQnameMinimisation, error) {
+	return word[NetDNSValidatingResolverQnameMinimisation](o.node, "qname-minimisation")
 }
 
 // RandomizeQueryNameCase returns randomize-query-name-case. randomize-query-name-case. Default: yes.
-func (o NetDNSValidatingResolver) RandomizeQueryNameCase() (string, error) {
-	return text(o.node, "randomize-query-name-case")
+func (o NetDNSValidatingResolver) RandomizeQueryNameCase() (NetDNSValidatingResolverRandomizeQueryNameCase, error) {
+	return word[NetDNSValidatingResolverRandomizeQueryNameCase](o.node, "randomize-query-name-case")
 }
 
-// RouteDomain returns route-domain. route-domain.
-func (o NetDNSValidatingResolver) RouteDomain() (string, error) { return text(o.node, "route-domain") }
+// RouteDomainLink returns the link of [NetDNSValidatingResolver.RouteDomain] with its state.
+func (o NetDNSValidatingResolver) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetDNSValidatingResolver) RouteDomain() (NetRouteDomain, error) {
+	return o.RouteDomainLink().Get()
+}
 
 // TrustAnchors returns trust-anchors. trust-anchors.
 func (o NetDNSValidatingResolver) TrustAnchors() ([]string, error) {
@@ -824,16 +1025,24 @@ func (o NetDNSValidatingResolver) TrustAnchors() ([]string, error) {
 }
 
 // UseIpv4 returns use-ipv4. use-ipv4. Default: yes.
-func (o NetDNSValidatingResolver) UseIpv4() (string, error) { return text(o.node, "use-ipv4") }
+func (o NetDNSValidatingResolver) UseIpv4() (NetDNSValidatingResolverUseIpv4, error) {
+	return word[NetDNSValidatingResolverUseIpv4](o.node, "use-ipv4")
+}
 
 // UseIpv6 returns use-ipv6. use-ipv6. Default: yes.
-func (o NetDNSValidatingResolver) UseIpv6() (string, error) { return text(o.node, "use-ipv6") }
+func (o NetDNSValidatingResolver) UseIpv6() (NetDNSValidatingResolverUseIpv6, error) {
+	return word[NetDNSValidatingResolverUseIpv6](o.node, "use-ipv6")
+}
 
 // UseTCP returns use-tcp. use-tcp. Default: yes.
-func (o NetDNSValidatingResolver) UseTCP() (string, error) { return text(o.node, "use-tcp") }
+func (o NetDNSValidatingResolver) UseTCP() (NetDNSValidatingResolverUseTCP, error) {
+	return word[NetDNSValidatingResolverUseTCP](o.node, "use-tcp")
+}
 
 // UseUDP returns use-udp. use-udp. Default: yes.
-func (o NetDNSValidatingResolver) UseUDP() (string, error) { return text(o.node, "use-udp") }
+func (o NetDNSValidatingResolver) UseUDP() (NetDNSValidatingResolverUseUDP, error) {
+	return word[NetDNSValidatingResolverUseUDP](o.node, "use-udp")
+}
 
 // NetF5optics is an object of the kind net/f5optics.
 //
@@ -894,8 +1103,10 @@ func (o NetFdbTunnel) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o NetFdbTunnel) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// Records returns records. records.
-func (o NetFdbTunnel) Records() (string, error) { return text(o.node, "records") }
+// Records returns the parts records. records.
+func (o NetFdbTunnel) Records() (Parts[NetFdbTunnelRecord], error) {
+	return partsOf[NetFdbTunnelRecord](o.node, "records")
+}
 
 // NetFdbTunnelRecord is an object of the kind net/fdb/tunnel/records.
 //
@@ -1707,18 +1918,24 @@ type NetIpsecIkePeerPhase1EncryptAlgorithm string
 
 // The words that the catalogue has.
 const (
-	NetIpsecIkePeerPhase1EncryptAlgorithmN3des    NetIpsecIkePeerPhase1EncryptAlgorithm = "3des"
-	NetIpsecIkePeerPhase1EncryptAlgorithmAes      NetIpsecIkePeerPhase1EncryptAlgorithm = "aes"
-	NetIpsecIkePeerPhase1EncryptAlgorithmBlowfish NetIpsecIkePeerPhase1EncryptAlgorithm = "blowfish"
-	NetIpsecIkePeerPhase1EncryptAlgorithmCamellia NetIpsecIkePeerPhase1EncryptAlgorithm = "camellia"
-	NetIpsecIkePeerPhase1EncryptAlgorithmCast128  NetIpsecIkePeerPhase1EncryptAlgorithm = "cast128"
-	NetIpsecIkePeerPhase1EncryptAlgorithmDes      NetIpsecIkePeerPhase1EncryptAlgorithm = "des"
+	NetIpsecIkePeerPhase1EncryptAlgorithmN3des     NetIpsecIkePeerPhase1EncryptAlgorithm = "3des"
+	NetIpsecIkePeerPhase1EncryptAlgorithmAes       NetIpsecIkePeerPhase1EncryptAlgorithm = "aes"
+	NetIpsecIkePeerPhase1EncryptAlgorithmAesGcm128 NetIpsecIkePeerPhase1EncryptAlgorithm = "aes-gcm128"
+	NetIpsecIkePeerPhase1EncryptAlgorithmAesGcm192 NetIpsecIkePeerPhase1EncryptAlgorithm = "aes-gcm192"
+	NetIpsecIkePeerPhase1EncryptAlgorithmAesGcm256 NetIpsecIkePeerPhase1EncryptAlgorithm = "aes-gcm256"
+	NetIpsecIkePeerPhase1EncryptAlgorithmAes128    NetIpsecIkePeerPhase1EncryptAlgorithm = "aes128"
+	NetIpsecIkePeerPhase1EncryptAlgorithmAes192    NetIpsecIkePeerPhase1EncryptAlgorithm = "aes192"
+	NetIpsecIkePeerPhase1EncryptAlgorithmAes256    NetIpsecIkePeerPhase1EncryptAlgorithm = "aes256"
+	NetIpsecIkePeerPhase1EncryptAlgorithmBlowfish  NetIpsecIkePeerPhase1EncryptAlgorithm = "blowfish"
+	NetIpsecIkePeerPhase1EncryptAlgorithmCamellia  NetIpsecIkePeerPhase1EncryptAlgorithm = "camellia"
+	NetIpsecIkePeerPhase1EncryptAlgorithmCast128   NetIpsecIkePeerPhase1EncryptAlgorithm = "cast128"
+	NetIpsecIkePeerPhase1EncryptAlgorithmDes       NetIpsecIkePeerPhase1EncryptAlgorithm = "des"
 )
 
 // Known is true for a word that the catalogue has.
 func (word NetIpsecIkePeerPhase1EncryptAlgorithm) Known() bool {
 	switch word {
-	case NetIpsecIkePeerPhase1EncryptAlgorithmN3des, NetIpsecIkePeerPhase1EncryptAlgorithmAes, NetIpsecIkePeerPhase1EncryptAlgorithmBlowfish, NetIpsecIkePeerPhase1EncryptAlgorithmCamellia, NetIpsecIkePeerPhase1EncryptAlgorithmCast128, NetIpsecIkePeerPhase1EncryptAlgorithmDes:
+	case NetIpsecIkePeerPhase1EncryptAlgorithmN3des, NetIpsecIkePeerPhase1EncryptAlgorithmAes, NetIpsecIkePeerPhase1EncryptAlgorithmAesGcm128, NetIpsecIkePeerPhase1EncryptAlgorithmAesGcm192, NetIpsecIkePeerPhase1EncryptAlgorithmAesGcm256, NetIpsecIkePeerPhase1EncryptAlgorithmAes128, NetIpsecIkePeerPhase1EncryptAlgorithmAes192, NetIpsecIkePeerPhase1EncryptAlgorithmAes256, NetIpsecIkePeerPhase1EncryptAlgorithmBlowfish, NetIpsecIkePeerPhase1EncryptAlgorithmCamellia, NetIpsecIkePeerPhase1EncryptAlgorithmCast128, NetIpsecIkePeerPhase1EncryptAlgorithmDes:
 		return true
 	}
 	return false
@@ -1730,17 +1947,20 @@ type NetIpsecIkePeerPhase1HashAlgorithm string
 
 // The words that the catalogue has.
 const (
-	NetIpsecIkePeerPhase1HashAlgorithmMd5    NetIpsecIkePeerPhase1HashAlgorithm = "md5"
-	NetIpsecIkePeerPhase1HashAlgorithmSha1   NetIpsecIkePeerPhase1HashAlgorithm = "sha1"
-	NetIpsecIkePeerPhase1HashAlgorithmSha256 NetIpsecIkePeerPhase1HashAlgorithm = "sha256"
-	NetIpsecIkePeerPhase1HashAlgorithmSha384 NetIpsecIkePeerPhase1HashAlgorithm = "sha384"
-	NetIpsecIkePeerPhase1HashAlgorithmSha512 NetIpsecIkePeerPhase1HashAlgorithm = "sha512"
+	NetIpsecIkePeerPhase1HashAlgorithmAesGcm128 NetIpsecIkePeerPhase1HashAlgorithm = "aes-gcm128"
+	NetIpsecIkePeerPhase1HashAlgorithmAesGcm192 NetIpsecIkePeerPhase1HashAlgorithm = "aes-gcm192"
+	NetIpsecIkePeerPhase1HashAlgorithmAesGcm256 NetIpsecIkePeerPhase1HashAlgorithm = "aes-gcm256"
+	NetIpsecIkePeerPhase1HashAlgorithmMd5       NetIpsecIkePeerPhase1HashAlgorithm = "md5"
+	NetIpsecIkePeerPhase1HashAlgorithmSha1      NetIpsecIkePeerPhase1HashAlgorithm = "sha1"
+	NetIpsecIkePeerPhase1HashAlgorithmSha256    NetIpsecIkePeerPhase1HashAlgorithm = "sha256"
+	NetIpsecIkePeerPhase1HashAlgorithmSha384    NetIpsecIkePeerPhase1HashAlgorithm = "sha384"
+	NetIpsecIkePeerPhase1HashAlgorithmSha512    NetIpsecIkePeerPhase1HashAlgorithm = "sha512"
 )
 
 // Known is true for a word that the catalogue has.
 func (word NetIpsecIkePeerPhase1HashAlgorithm) Known() bool {
 	switch word {
-	case NetIpsecIkePeerPhase1HashAlgorithmMd5, NetIpsecIkePeerPhase1HashAlgorithmSha1, NetIpsecIkePeerPhase1HashAlgorithmSha256, NetIpsecIkePeerPhase1HashAlgorithmSha384, NetIpsecIkePeerPhase1HashAlgorithmSha512:
+	case NetIpsecIkePeerPhase1HashAlgorithmAesGcm128, NetIpsecIkePeerPhase1HashAlgorithmAesGcm192, NetIpsecIkePeerPhase1HashAlgorithmAesGcm256, NetIpsecIkePeerPhase1HashAlgorithmMd5, NetIpsecIkePeerPhase1HashAlgorithmSha1, NetIpsecIkePeerPhase1HashAlgorithmSha256, NetIpsecIkePeerPhase1HashAlgorithmSha384, NetIpsecIkePeerPhase1HashAlgorithmSha512:
 		return true
 	}
 	return false
@@ -1809,6 +2029,25 @@ const (
 func (word NetIpsecIkePeerVersion) Known() bool {
 	switch word {
 	case NetIpsecIkePeerVersionV1, NetIpsecIkePeerVersionV2:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIkePeerIsAccessIpsec is a word of the method IsAccessIpsec of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerIsAccessIpsec string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerIsAccessIpsecFalse NetIpsecIkePeerIsAccessIpsec = "false"
+	NetIpsecIkePeerIsAccessIpsecTrue  NetIpsecIkePeerIsAccessIpsec = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerIsAccessIpsec) Known() bool {
+	switch word {
+	case NetIpsecIkePeerIsAccessIpsecFalse, NetIpsecIkePeerIsAccessIpsecTrue:
 		return true
 	}
 	return false
@@ -2007,28 +2246,33 @@ func (o NetIpsecIkePeer) DebugPayloads() (string, error) { return text(o.node, "
 // IPMacro returns ip-macro. ip-macro.
 func (o NetIpsecIkePeer) IPMacro() (string, error) { return text(o.node, "ip-macro") }
 
-// Ip4DHCP returns ip4-dhcp. ip4-dhcp.
+// Ip4DHCP returns ip4-dhcp. ip4-dhcp. Default: any6.
 func (o NetIpsecIkePeer) Ip4DHCP() (model.Address, error) { return address(o.node, "ip4-dhcp") }
 
-// Ip4DNS returns ip4-dns. ip4-dns.
+// Ip4DNS returns ip4-dns. ip4-dns. Default: any6.
 func (o NetIpsecIkePeer) Ip4DNS() (model.Address, error) { return address(o.node, "ip4-dns") }
 
-// Ip6DHCP returns ip6-dhcp. ip6-dhcp.
+// Ip6DHCP returns ip6-dhcp. ip6-dhcp. Default: any6.
 func (o NetIpsecIkePeer) Ip6DHCP() (model.Address, error) { return address(o.node, "ip6-dhcp") }
 
-// Ip6DNS returns ip6-dns. ip6-dns.
+// Ip6DNS returns ip6-dns. ip6-dns. Default: any6.
 func (o NetIpsecIkePeer) Ip6DNS() (model.Address, error) { return address(o.node, "ip6-dns") }
 
 // IsAccessIpsec returns is-access-ipsec. is-access-ipsec. Default: false.
-func (o NetIpsecIkePeer) IsAccessIpsec() (string, error) { return text(o.node, "is-access-ipsec") }
+func (o NetIpsecIkePeer) IsAccessIpsec() (NetIpsecIkePeerIsAccessIpsec, error) {
+	return word[NetIpsecIkePeerIsAccessIpsec](o.node, "is-access-ipsec")
+}
 
 // LocalPort returns local-port. local-port. Default: 0.
 func (o NetIpsecIkePeer) LocalPort() (int64, error) { return integer(o.node, "local-port") }
 
-// OCSPCertValidator returns ocsp-cert-validator. ocsp-cert-validator.
-func (o NetIpsecIkePeer) OCSPCertValidator() (string, error) {
-	return text(o.node, "ocsp-cert-validator")
+// OCSPCertValidatorLink returns the link of [NetIpsecIkePeer.OCSPCertValidator] with its state.
+func (o NetIpsecIkePeer) OCSPCertValidatorLink() Link[Object] {
+	return linkOf[Object](o.node, "ocsp-cert-validator")
 }
+
+// OCSPCertValidator follows the link ocsp-cert-validator. ocsp-cert-validator.
+func (o NetIpsecIkePeer) OCSPCertValidator() (Object, error) { return o.OCSPCertValidatorLink().Get() }
 
 // OCSPHaReauth returns ocsp-ha-reauth. ocsp-ha-reauth. Unit: minutes. Default: 0.
 func (o NetIpsecIkePeer) OCSPHaReauth() (int64, error) { return integer(o.node, "ocsp-ha-reauth") }
@@ -2046,7 +2290,7 @@ func (o NetIpsecIkePeer) OCSPReauthFailOpen() (bool, error) {
 	return flag(o.node, "ocsp-reauth-fail-open")
 }
 
-// PeerDynamicIP returns peer-dynamic-ip. peer-dynamic-ip.
+// PeerDynamicIP returns peer-dynamic-ip. peer-dynamic-ip. Default: any6.
 func (o NetIpsecIkePeer) PeerDynamicIP() (model.Address, error) {
 	return address(o.node, "peer-dynamic-ip")
 }
@@ -2228,6 +2472,44 @@ func (word NetIpsecIpsecPolicyMode) Known() bool {
 	return false
 }
 
+// NetIpsecIpsecPolicyProtocol is a word of the method Protocol of [NetIpsecIpsecPolicy]. A device of a later version
+// can give another word.
+type NetIpsecIpsecPolicyProtocol string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIpsecPolicyProtocolAh  NetIpsecIpsecPolicyProtocol = "ah"
+	NetIpsecIpsecPolicyProtocolEsp NetIpsecIpsecPolicyProtocol = "esp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIpsecPolicyProtocol) Known() bool {
+	switch word {
+	case NetIpsecIpsecPolicyProtocolAh, NetIpsecIpsecPolicyProtocolEsp:
+		return true
+	}
+	return false
+}
+
+// NetIpsecIpsecPolicyIsAccessIpsec is a word of the method IsAccessIpsec of [NetIpsecIpsecPolicy]. A device of a later version
+// can give another word.
+type NetIpsecIpsecPolicyIsAccessIpsec string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIpsecPolicyIsAccessIpsecFalse NetIpsecIpsecPolicyIsAccessIpsec = "false"
+	NetIpsecIpsecPolicyIsAccessIpsecTrue  NetIpsecIpsecPolicyIsAccessIpsec = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIpsecPolicyIsAccessIpsec) Known() bool {
+	switch word {
+	case NetIpsecIpsecPolicyIsAccessIpsecFalse, NetIpsecIpsecPolicyIsAccessIpsecTrue:
+		return true
+	}
+	return false
+}
+
 // NetIpsecIpsecPolicy is an object of the kind net/ipsec/ipsec-policy.
 //
 // net/ipsec/ipsec-policy.
@@ -2303,7 +2585,9 @@ func (o NetIpsecIpsecPolicy) TmPartitionLink() Link[AuthPartition] {
 func (o NetIpsecIpsecPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Protocol returns protocol. protocol. Default: esp.
-func (o NetIpsecIpsecPolicy) Protocol() (string, error) { return text(o.node, "protocol") }
+func (o NetIpsecIpsecPolicy) Protocol() (NetIpsecIpsecPolicyProtocol, error) {
+	return word[NetIpsecIpsecPolicyProtocol](o.node, "protocol")
+}
 
 // TunnelLocalAddress returns tunnel-local-address. tunnel-local-address.
 func (o NetIpsecIpsecPolicy) TunnelLocalAddress() (model.Address, error) {
@@ -2331,7 +2615,9 @@ func (o NetIpsecIpsecPolicy) IkePhase2PerfectForwardSecrecies() ([]string, error
 }
 
 // IsAccessIpsec returns is-access-ipsec. is-access-ipsec. Default: false.
-func (o NetIpsecIpsecPolicy) IsAccessIpsec() (string, error) { return text(o.node, "is-access-ipsec") }
+func (o NetIpsecIpsecPolicy) IsAccessIpsec() (NetIpsecIpsecPolicyIsAccessIpsec, error) {
+	return word[NetIpsecIpsecPolicyIsAccessIpsec](o.node, "is-access-ipsec")
+}
 
 // NetIpsecIpsecSa is an object of the kind net/ipsec/ipsec-sa.
 //
@@ -2482,6 +2768,25 @@ func (o NetIpsecManualSecurityAssociation) SourceAddress() (model.Address, error
 // Spi returns spi. spi.
 func (o NetIpsecManualSecurityAssociation) Spi() (int64, error) { return integer(o.node, "spi") }
 
+// NetIpsecTrafficSelectorAction is a word of the method Action of [NetIpsecTrafficSelector]. A device of a later version
+// can give another word.
+type NetIpsecTrafficSelectorAction string
+
+// The words that the catalogue has.
+const (
+	NetIpsecTrafficSelectorActionDiscard NetIpsecTrafficSelectorAction = "discard"
+	NetIpsecTrafficSelectorActionProtect NetIpsecTrafficSelectorAction = "protect"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecTrafficSelectorAction) Known() bool {
+	switch word {
+	case NetIpsecTrafficSelectorActionDiscard, NetIpsecTrafficSelectorActionProtect:
+		return true
+	}
+	return false
+}
+
 // NetIpsecTrafficSelectorDirection is a word of the method Direction of [NetIpsecTrafficSelector]. A device of a later version
 // can give another word.
 type NetIpsecTrafficSelectorDirection string
@@ -2497,6 +2802,25 @@ const (
 func (word NetIpsecTrafficSelectorDirection) Known() bool {
 	switch word {
 	case NetIpsecTrafficSelectorDirectionBoth, NetIpsecTrafficSelectorDirectionIn, NetIpsecTrafficSelectorDirectionOut:
+		return true
+	}
+	return false
+}
+
+// NetIpsecTrafficSelectorIsAccessIpsec is a word of the method IsAccessIpsec of [NetIpsecTrafficSelector]. A device of a later version
+// can give another word.
+type NetIpsecTrafficSelectorIsAccessIpsec string
+
+// The words that the catalogue has.
+const (
+	NetIpsecTrafficSelectorIsAccessIpsecFalse NetIpsecTrafficSelectorIsAccessIpsec = "false"
+	NetIpsecTrafficSelectorIsAccessIpsecTrue  NetIpsecTrafficSelectorIsAccessIpsec = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecTrafficSelectorIsAccessIpsec) Known() bool {
+	switch word {
+	case NetIpsecTrafficSelectorIsAccessIpsecFalse, NetIpsecTrafficSelectorIsAccessIpsecTrue:
 		return true
 	}
 	return false
@@ -2521,7 +2845,9 @@ func (o NetIpsecTrafficSelector) Ref() Ref[NetIpsecTrafficSelector] {
 }
 
 // Action returns action. action. Default: protect.
-func (o NetIpsecTrafficSelector) Action() (string, error) { return text(o.node, "action") }
+func (o NetIpsecTrafficSelector) Action() (NetIpsecTrafficSelectorAction, error) {
+	return word[NetIpsecTrafficSelectorAction](o.node, "action")
+}
 
 // AppServiceLink returns the link of [NetIpsecTrafficSelector.AppService] with its state.
 func (o NetIpsecTrafficSelector) AppServiceLink() Link[SysApplicationService] {
@@ -2586,8 +2912,8 @@ func (o NetIpsecTrafficSelector) SourceAddress() (model.Network, error) {
 func (o NetIpsecTrafficSelector) SourcePort() (int64, error) { return integer(o.node, "source-port") }
 
 // IsAccessIpsec returns is-access-ipsec. is-access-ipsec. Default: false.
-func (o NetIpsecTrafficSelector) IsAccessIpsec() (string, error) {
-	return text(o.node, "is-access-ipsec")
+func (o NetIpsecTrafficSelector) IsAccessIpsec() (NetIpsecTrafficSelectorIsAccessIpsec, error) {
+	return word[NetIpsecTrafficSelectorIsAccessIpsec](o.node, "is-access-ipsec")
 }
 
 // NetIpv6SubscriberPrefix is an object of the kind net/ipv6-subscriber-prefix.
@@ -3703,9 +4029,14 @@ func (o NetRouteDomain) RoutingProtocol() ([]string, error) {
 	return list(o.node, "routing-protocol", asWord[string])
 }
 
-// SecurityPacketFilterPolicy returns security-packet-filter-policy. security-packet-filter-policy.
-func (o NetRouteDomain) SecurityPacketFilterPolicy() (string, error) {
-	return text(o.node, "security-packet-filter-policy")
+// SecurityPacketFilterPolicyLink returns the link of [NetRouteDomain.SecurityPacketFilterPolicy] with its state.
+func (o NetRouteDomain) SecurityPacketFilterPolicyLink() Link[SecurityPacketFilterPolicy] {
+	return linkOf[SecurityPacketFilterPolicy](o.node, "security-packet-filter-policy")
+}
+
+// SecurityPacketFilterPolicy follows the link security-packet-filter-policy. security-packet-filter-policy.
+func (o NetRouteDomain) SecurityPacketFilterPolicy() (SecurityPacketFilterPolicy, error) {
+	return o.SecurityPacketFilterPolicyLink().Get()
 }
 
 // NetRouteDomainFwActive is an object of the kind net/route-domain/fw-active.
@@ -4101,8 +4432,10 @@ func (o NetRouterAdvertisement) VLANLink() Link[NetVLAN] { return linkOf[NetVLAN
 // VLAN follows the link vlan. vlan.
 func (o NetRouterAdvertisement) VLAN() (NetVLAN, error) { return o.VLANLink().Get() }
 
-// Prefixes returns prefixes. prefixes.
-func (o NetRouterAdvertisement) Prefixes() (string, error) { return text(o.node, "prefixes") }
+// Prefixes returns the parts prefixes. prefixes.
+func (o NetRouterAdvertisement) Prefixes() (Parts[NetRouterAdvertisementPrefix], error) {
+	return partsOf[NetRouterAdvertisementPrefix](o.node, "prefixes")
+}
 
 // NetRouterAdvertisementPrefix is an object of the kind net/router-advertisement/prefixes.
 //
@@ -4281,8 +4614,13 @@ func (o NetRoutingAsPath) Entries() (Parts[NetRoutingAsPathEntry], error) {
 	return partsOf[NetRoutingAsPathEntry](o.node, "entries")
 }
 
-// RouteDomain returns route-domain. route-domain.
-func (o NetRoutingAsPath) RouteDomain() (string, error) { return text(o.node, "route-domain") }
+// RouteDomainLink returns the link of [NetRoutingAsPath.RouteDomain] with its state.
+func (o NetRoutingAsPath) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o NetRoutingAsPath) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
 // NetRoutingAsPathEntry is an object of the kind net/routing/as-path/entries.
 //
@@ -4513,8 +4851,13 @@ func (o NetRoutingBGP) PeerGroup() (Parts[NetRoutingBGPPeerGroup], error) {
 	return partsOf[NetRoutingBGPPeerGroup](o.node, "peer-group")
 }
 
-// Profile returns profile. profile.
-func (o NetRoutingBGP) Profile() (string, error) { return text(o.node, "profile") }
+// ProfileLink returns the link of [NetRoutingBGP.Profile] with its state.
+func (o NetRoutingBGP) ProfileLink() Link[NetRoutingProfileBGP] {
+	return linkOf[NetRoutingProfileBGP](o.node, "profile")
+}
+
+// Profile follows the link profile. profile.
+func (o NetRoutingBGP) Profile() (NetRoutingProfileBGP, error) { return o.ProfileLink().Get() }
 
 // RouteDomainLink returns the link of [NetRoutingBGP.RouteDomain] with its state.
 func (o NetRoutingBGP) RouteDomainLink() Link[NetRouteDomain] {
@@ -4524,7 +4867,7 @@ func (o NetRoutingBGP) RouteDomainLink() Link[NetRouteDomain] {
 // RouteDomain follows the link route-domain. route-domain.
 func (o NetRoutingBGP) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
-// RouterID returns router-id. router-id.
+// RouterID returns router-id. router-id. Default: any6.
 func (o NetRoutingBGP) RouterID() (model.Address, error) { return address(o.node, "router-id") }
 
 // ScanTime returns scan-time. scan-time. Default: 60.
@@ -4693,6 +5036,26 @@ func (o NetRoutingBGPNetwork) RouteMapLink() Link[NetRoutingRouteMap] {
 // RouteMap follows the link route-map. route-map.
 func (o NetRoutingBGPNetwork) RouteMap() (NetRoutingRouteMap, error) { return o.RouteMapLink().Get() }
 
+// NetRoutingBGPPeerGroupFallOver is a word of the method FallOver of [NetRoutingBGPPeerGroup]. A device of a later version
+// can give another word.
+type NetRoutingBGPPeerGroupFallOver string
+
+// The words that the catalogue has.
+const (
+	NetRoutingBGPPeerGroupFallOverBfd         NetRoutingBGPPeerGroupFallOver = "bfd"
+	NetRoutingBGPPeerGroupFallOverBfdMultihop NetRoutingBGPPeerGroupFallOver = "bfd-multihop"
+	NetRoutingBGPPeerGroupFallOverNone        NetRoutingBGPPeerGroupFallOver = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingBGPPeerGroupFallOver) Known() bool {
+	switch word {
+	case NetRoutingBGPPeerGroupFallOverBfd, NetRoutingBGPPeerGroupFallOverBfdMultihop, NetRoutingBGPPeerGroupFallOverNone:
+		return true
+	}
+	return false
+}
+
 // NetRoutingBGPPeerGroup is an object of the kind net/routing/bgp/peer-group.
 //
 // net/routing/bgp/peer-group.
@@ -4753,7 +5116,9 @@ func (o NetRoutingBGPPeerGroup) EnforceMultihop() (bool, error) {
 }
 
 // FallOver returns fall-over. fall-over.
-func (o NetRoutingBGPPeerGroup) FallOver() (string, error) { return text(o.node, "fall-over") }
+func (o NetRoutingBGPPeerGroup) FallOver() (NetRoutingBGPPeerGroupFallOver, error) {
+	return word[NetRoutingBGPPeerGroupFallOver](o.node, "fall-over")
+}
 
 // HoldTime returns hold-time. hold-time.
 func (o NetRoutingBGPPeerGroup) HoldTime() (int64, error) { return integer(o.node, "hold-time") }
@@ -4781,6 +5146,25 @@ func (o NetRoutingBGPPeerGroup) UpdateSource() (string, error) { return text(o.n
 
 // Version returns version. version.
 func (o NetRoutingBGPPeerGroup) Version() (int64, error) { return integer(o.node, "version") }
+
+// NetRoutingCommunityListType is a word of the method Type of [NetRoutingCommunityList]. A device of a later version
+// can give another word.
+type NetRoutingCommunityListType string
+
+// The words that the catalogue has.
+const (
+	NetRoutingCommunityListTypeExpanded NetRoutingCommunityListType = "expanded"
+	NetRoutingCommunityListTypeStandard NetRoutingCommunityListType = "standard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingCommunityListType) Known() bool {
+	switch word {
+	case NetRoutingCommunityListTypeExpanded, NetRoutingCommunityListTypeStandard:
+		return true
+	}
+	return false
+}
 
 // NetRoutingCommunityList is an object of the kind net/routing/community-list.
 //
@@ -4829,7 +5213,9 @@ func (o NetRoutingCommunityList) RouteDomain() (NetRouteDomain, error) {
 }
 
 // Type returns type. type. Default: standard.
-func (o NetRoutingCommunityList) Type() (string, error) { return text(o.node, "type") }
+func (o NetRoutingCommunityList) Type() (NetRoutingCommunityListType, error) {
+	return word[NetRoutingCommunityListType](o.node, "type")
+}
 
 // NetRoutingCommunityListEntry is an object of the kind net/routing/community-list/entries.
 //
@@ -4982,6 +5368,25 @@ func (o NetRoutingDebug) RouteDomainLink() Link[NetRouteDomain] {
 // RouteDomain follows the link route-domain. route-domain.
 func (o NetRoutingDebug) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
+// NetRoutingExtcommunityListType is a word of the method Type of [NetRoutingExtcommunityList]. A device of a later version
+// can give another word.
+type NetRoutingExtcommunityListType string
+
+// The words that the catalogue has.
+const (
+	NetRoutingExtcommunityListTypeExpanded NetRoutingExtcommunityListType = "expanded"
+	NetRoutingExtcommunityListTypeStandard NetRoutingExtcommunityListType = "standard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingExtcommunityListType) Known() bool {
+	switch word {
+	case NetRoutingExtcommunityListTypeExpanded, NetRoutingExtcommunityListTypeStandard:
+		return true
+	}
+	return false
+}
+
 // NetRoutingExtcommunityList is an object of the kind net/routing/extcommunity-list.
 //
 // net/routing/extcommunity-list.
@@ -5029,7 +5434,9 @@ func (o NetRoutingExtcommunityList) RouteDomain() (NetRouteDomain, error) {
 }
 
 // Type returns type. type. Default: standard.
-func (o NetRoutingExtcommunityList) Type() (string, error) { return text(o.node, "type") }
+func (o NetRoutingExtcommunityList) Type() (NetRoutingExtcommunityListType, error) {
+	return word[NetRoutingExtcommunityListType](o.node, "type")
+}
 
 // NetRoutingExtcommunityListEntry is an object of the kind net/routing/extcommunity-list/entries.
 //
@@ -5737,6 +6144,25 @@ func (NetSfcStats) Kind() string { return KindNetSfcStats }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetSfcStats) Ref() Ref[NetSfcStats] { return Ref[NetSfcStats]{o.NativeKey()} }
 
+// NetSfcChainChainType is a word of the method ChainType of [NetSfcChain]. A device of a later version
+// can give another word.
+type NetSfcChainChainType string
+
+// The words that the catalogue has.
+const (
+	NetSfcChainChainTypeAsymmetric NetSfcChainChainType = "asymmetric"
+	NetSfcChainChainTypeSymmetric  NetSfcChainChainType = "symmetric"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetSfcChainChainType) Known() bool {
+	switch word {
+	case NetSfcChainChainTypeAsymmetric, NetSfcChainChainTypeSymmetric:
+		return true
+	}
+	return false
+}
+
 // NetSfcChain is an object of the kind net/sfc/chain.
 //
 // net/sfc/chain.
@@ -5762,7 +6188,9 @@ func (o NetSfcChain) AppServiceLink() Link[SysApplicationService] {
 func (o NetSfcChain) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ChainType returns chain-type. chain-type. Default: symmetric.
-func (o NetSfcChain) ChainType() (string, error) { return text(o.node, "chain-type") }
+func (o NetSfcChain) ChainType() (NetSfcChainChainType, error) {
+	return word[NetSfcChainChainType](o.node, "chain-type")
+}
 
 // Description returns description. description.
 func (o NetSfcChain) Description() (string, error) { return text(o.node, "description") }
@@ -5858,6 +6286,25 @@ func (o NetSfcChainHop) SourceInterfaceLink() Link[NetVLAN] {
 // SourceInterface follows the link source-interface. source-interface.
 func (o NetSfcChainHop) SourceInterface() (NetVLAN, error) { return o.SourceInterfaceLink().Get() }
 
+// NetSfcHopHopkey is a word of the method Hopkey of [NetSfcHop]. A device of a later version
+// can give another word.
+type NetSfcHopHopkey string
+
+// The words that the catalogue has.
+const (
+	NetSfcHopHopkeyInterface    NetSfcHopHopkey = "interface"
+	NetSfcHopHopkeyServiceIndex NetSfcHopHopkey = "service-index"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetSfcHopHopkey) Known() bool {
+	switch word {
+	case NetSfcHopHopkeyInterface, NetSfcHopHopkeyServiceIndex:
+		return true
+	}
+	return false
+}
+
 // NetSfcHop is an object of the kind net/sfc/hop.
 //
 // net/sfc/hop.
@@ -5886,7 +6333,7 @@ func (o NetSfcHop) AppService() (SysApplicationService, error) { return o.AppSer
 func (o NetSfcHop) Description() (string, error) { return text(o.node, "description") }
 
 // Hopkey returns hopkey. hopkey. Default: service-index.
-func (o NetSfcHop) Hopkey() (string, error) { return text(o.node, "hopkey") }
+func (o NetSfcHop) Hopkey() (NetSfcHopHopkey, error) { return word[NetSfcHopHopkey](o.node, "hopkey") }
 
 // NexthopEndpointIP returns nexthop-endpoint-ip. nexthop-endpoint-ip. Default: any6.
 func (o NetSfcHop) NexthopEndpointIP() (string, error) { return text(o.node, "nexthop-endpoint-ip") }
@@ -5933,7 +6380,7 @@ func (o NetSfcSf) EgressInterface() (string, error) { return text(o.node, "egres
 // IngressInterface returns ingress-interface. ingress-interface.
 func (o NetSfcSf) IngressInterface() (string, error) { return text(o.node, "ingress-interface") }
 
-// IPAddress returns ip-address. ip-address.
+// IPAddress returns ip-address. ip-address. Default: any6.
 func (o NetSfcSf) IPAddress() (model.Address, error) { return address(o.node, "ip-address") }
 
 // NshAware returns nsh-aware. nsh-aware. Default: disabled.
@@ -6501,14 +6948,15 @@ type NetTunnelsGREEncapsulation string
 
 // The words that the catalogue has.
 const (
-	NetTunnelsGREEncapsulationStandard NetTunnelsGREEncapsulation = "standard"
-	NetTunnelsGREEncapsulationNvgre    NetTunnelsGREEncapsulation = "nvgre"
+	NetTunnelsGREEncapsulationNvgre                       NetTunnelsGREEncapsulation = "nvgre"
+	NetTunnelsGREEncapsulationStandard                    NetTunnelsGREEncapsulation = "standard"
+	NetTunnelsGREEncapsulationTransparentEthernetBridging NetTunnelsGREEncapsulation = "transparent-ethernet-bridging"
 )
 
 // Known is true for a word that the catalogue has.
 func (word NetTunnelsGREEncapsulation) Known() bool {
 	switch word {
-	case NetTunnelsGREEncapsulationStandard, NetTunnelsGREEncapsulationNvgre:
+	case NetTunnelsGREEncapsulationNvgre, NetTunnelsGREEncapsulationStandard, NetTunnelsGREEncapsulationTransparentEthernetBridging:
 		return true
 	}
 	return false
@@ -6848,6 +7296,44 @@ func (o NetTunnelsMap) TmPartition() (AuthPartition, error) { return o.TmPartiti
 // PortOffset returns port-offset. port-offset. Default: 6.
 func (o NetTunnelsMap) PortOffset() (int64, error) { return integer(o.node, "port-offset") }
 
+// NetTunnelsPPPIpcp is a word of the method Ipcp of [NetTunnelsPPP]. A device of a later version
+// can give another word.
+type NetTunnelsPPPIpcp string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsPPPIpcpDisabled NetTunnelsPPPIpcp = "disabled"
+	NetTunnelsPPPIpcpEnabled  NetTunnelsPPPIpcp = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsPPPIpcp) Known() bool {
+	switch word {
+	case NetTunnelsPPPIpcpDisabled, NetTunnelsPPPIpcpEnabled:
+		return true
+	}
+	return false
+}
+
+// NetTunnelsPPPIpv6cp is a word of the method Ipv6cp of [NetTunnelsPPP]. A device of a later version
+// can give another word.
+type NetTunnelsPPPIpv6cp string
+
+// The words that the catalogue has.
+const (
+	NetTunnelsPPPIpv6cpDisabled NetTunnelsPPPIpv6cp = "disabled"
+	NetTunnelsPPPIpv6cpEnabled  NetTunnelsPPPIpv6cp = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetTunnelsPPPIpv6cp) Known() bool {
+	switch word {
+	case NetTunnelsPPPIpv6cpDisabled, NetTunnelsPPPIpv6cpEnabled:
+		return true
+	}
+	return false
+}
+
 // NetTunnelsPPP is an object of the kind net/tunnels/ppp.
 //
 // net/tunnels/ppp.
@@ -6884,10 +7370,14 @@ func (o NetTunnelsPPP) DefaultsFrom() (NetTunnelsPPP, error) { return o.Defaults
 func (o NetTunnelsPPP) Description() (string, error) { return text(o.node, "description") }
 
 // Ipcp returns ipcp. ipcp. Default: enabled.
-func (o NetTunnelsPPP) Ipcp() (string, error) { return text(o.node, "ipcp") }
+func (o NetTunnelsPPP) Ipcp() (NetTunnelsPPPIpcp, error) {
+	return word[NetTunnelsPPPIpcp](o.node, "ipcp")
+}
 
 // Ipv6cp returns ipv6cp. ipv6cp. Default: enabled.
-func (o NetTunnelsPPP) Ipv6cp() (string, error) { return text(o.node, "ipv6cp") }
+func (o NetTunnelsPPP) Ipv6cp() (NetTunnelsPPPIpv6cp, error) {
+	return word[NetTunnelsPPPIpv6cp](o.node, "ipv6cp")
+}
 
 // LcpEchoFailure returns lcp-echo-failure. lcp-echo-failure. Default: 4.
 func (o NetTunnelsPPP) LcpEchoFailure() (int64, error) { return integer(o.node, "lcp-echo-failure") }
@@ -7705,8 +8195,8 @@ func (o NetVLAN) AutoLasthop() (NetVLANAutoLasthop, error) {
 // CmpHash returns cmp-hash. cmp-hash. Default: default.
 func (o NetVLAN) CmpHash() (NetVLANCmpHash, error) { return word[NetVLANCmpHash](o.node, "cmp-hash") }
 
-// CustomerTag returns customer-tag. customer-tag.
-func (o NetVLAN) CustomerTag() (string, error) { return text(o.node, "customer-tag") }
+// CustomerTag returns customer-tag. customer-tag. Default: none.
+func (o NetVLAN) CustomerTag() (Number, error) { return number(o.node, "customer-tag") }
 
 // DagRoundRobin returns dag-round-robin. dag-round-robin. Default: disabled.
 func (o NetVLAN) DagRoundRobin() (bool, error) { return flag(o.node, "dag-round-robin") }
@@ -7764,8 +8254,10 @@ func (o NetVLAN) SyncacheThreshold() (int64, error) { return integer(o.node, "sy
 // Tag returns tag. tag. Default: 0.
 func (o NetVLAN) Tag() (Number, error) { return number(o.node, "tag") }
 
-// Interfaces returns interfaces. interfaces.
-func (o NetVLAN) Interfaces() (string, error) { return text(o.node, "interfaces") }
+// Interfaces returns the parts interfaces. interfaces.
+func (o NetVLAN) Interfaces() (Parts[NetVLANInterface], error) {
+	return partsOf[NetVLANInterface](o.node, "interfaces")
+}
 
 // DagAdjustment returns dag-adjustment. dag-adjustment. Default: xor-5mid-xor-5low.
 func (o NetVLAN) DagAdjustment() (NetVLANDagAdjustment, error) {
@@ -7833,6 +8325,25 @@ const (
 func (word NetVLANGroupMode) Known() bool {
 	switch word {
 	case NetVLANGroupModeOpaque, NetVLANGroupModeTranslucent, NetVLANGroupModeTransparent, NetVLANGroupModeVirtualWire:
+		return true
+	}
+	return false
+}
+
+// NetVLANGroupVwirePropagateLinkstatus is a word of the method VwirePropagateLinkstatus of [NetVLANGroup]. A device of a later version
+// can give another word.
+type NetVLANGroupVwirePropagateLinkstatus string
+
+// The words that the catalogue has.
+const (
+	NetVLANGroupVwirePropagateLinkstatusDisabled NetVLANGroupVwirePropagateLinkstatus = "disabled"
+	NetVLANGroupVwirePropagateLinkstatusEnabled  NetVLANGroupVwirePropagateLinkstatus = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetVLANGroupVwirePropagateLinkstatus) Known() bool {
+	switch word {
+	case NetVLANGroupVwirePropagateLinkstatusDisabled, NetVLANGroupVwirePropagateLinkstatusEnabled:
 		return true
 	}
 	return false
@@ -7907,8 +8418,8 @@ func (o NetVLANGroup) ProxyExcludes() ([]string, error) {
 }
 
 // VwirePropagateLinkstatus returns vwire-propagate-linkstatus. vwire-propagate-linkstatus. Default: disabled.
-func (o NetVLANGroup) VwirePropagateLinkstatus() (string, error) {
-	return text(o.node, "vwire-propagate-linkstatus")
+func (o NetVLANGroup) VwirePropagateLinkstatus() (NetVLANGroupVwirePropagateLinkstatus, error) {
+	return word[NetVLANGroupVwirePropagateLinkstatus](o.node, "vwire-propagate-linkstatus")
 }
 
 // NetVLANInterfaceTagMode is a word of the method TagMode of [NetVLANInterface]. A device of a later version
@@ -7998,8 +8509,10 @@ func (o NetWccp) CacheTimeout() (int64, error) { return integer(o.node, "cache-t
 // Description returns description. description.
 func (o NetWccp) Description() (string, error) { return text(o.node, "description") }
 
-// Services returns services. services.
-func (o NetWccp) Services() (string, error) { return text(o.node, "services") }
+// Services returns the parts services. services.
+func (o NetWccp) Services() (Parts[NetWccpService], error) {
+	return partsOf[NetWccpService](o.node, "services")
+}
 
 // NetWccpServiceHashFields is a word of the method HashFields of [NetWccpService]. A device of a later version
 // can give another word.

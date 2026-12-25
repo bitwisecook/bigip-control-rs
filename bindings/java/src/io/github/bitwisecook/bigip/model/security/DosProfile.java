@@ -12,6 +12,8 @@ import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -125,8 +127,8 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> thresholdSensitivity() {
-        return readText("threshold-sensitivity");
+    public Optional<ValueOrText<ThresholdSensitivity>> thresholdSensitivity() {
+        return readOpenWord("threshold-sensitivity", ThresholdSensitivity.values());
     }
 
     /**
@@ -154,45 +156,45 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
     /**
      * application.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> application() {
-        return readText("application");
+    public Map<String, DosProfileApplication> application() {
+        return readParts("application", DosProfileApplication.class);
     }
 
     /**
      * dos-network.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dosNetwork() {
-        return readText("dos-network");
+    public Map<String, DosProfileDosNetwork> dosNetwork() {
+        return readParts("dos-network", DosProfileDosNetwork.class);
     }
 
     /**
      * protocol-dns.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolDns() {
-        return readText("protocol-dns");
+    public Map<String, DosProfileProtocolDns> protocolDns() {
+        return readParts("protocol-dns", DosProfileProtocolDns.class);
     }
 
     /**
      * protocol-sip.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolSip() {
-        return readText("protocol-sip");
+    public Map<String, DosProfileProtocolSip> protocolSip() {
+        return readParts("protocol-sip", DosProfileProtocolSip.class);
     }
 
     /**
@@ -207,14 +209,25 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
     }
 
     /**
-     * creation-user.
+     * creation-user. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> creationUser() {
-        return readText("creation-user");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> creationUser() {
+        return creationUserLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #creationUser}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> creationUserLink() {
+        return readLink("creation-user", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**
@@ -240,13 +253,46 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
     }
 
     /**
-     * modify-user.
+     * modify-user. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> modifyUser() {
-        return readText("modify-user");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> modifyUser() {
+        return modifyUserLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #modifyUser}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> modifyUserLink() {
+        return readLink("modify-user", io.github.bitwisecook.bigip.model.auth.User.class);
+    }
+
+    /** The words of <code>threshold-sensitivity</code>. */
+    public enum ThresholdSensitivity implements Word {
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>low</code>. */
+        LOW("low"),
+        ;
+
+        private final String text;
+
+        ThresholdSensitivity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

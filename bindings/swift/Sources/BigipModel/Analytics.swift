@@ -186,8 +186,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -196,8 +196,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -221,8 +221,122 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-connections-age`
+            case avgConnectionsAge
+            /// `evicted-connections`
+            case evictedConnections
+            /// `total-bytes-in`
+            case totalBytesIn
+            /// `total-bytes-out`
+            case totalBytesOut
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-connections-age": self = .avgConnectionsAge
+                case "evicted-connections": self = .evictedConnections
+                case "total-bytes-in": self = .totalBytesIn
+                case "total-bytes-out": self = .totalBytesOut
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgConnectionsAge: "avg-connections-age"
+                case .evictedConnections: "evicted-connections"
+                case .totalBytesIn: "total-bytes-in"
+                case .totalBytesOut: "total-bytes-out"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `context-type`
+            case contextType
+            /// `eviction-reason`
+            case evictionReason
+            /// `client-ip`
+            case clientIp
+            /// `policy-name`
+            case policyName
+            /// `context-name`
+            case contextName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "context-type": self = .contextType
+                case "eviction-reason": self = .evictionReason
+                case "client-ip": self = .clientIp
+                case "policy-name": self = .policyName
+                case "context-name": self = .contextName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .contextType: "context-type"
+                case .evictionReason: "eviction-reason"
+                case .clientIp: "client-ip"
+                case .policyName: "policy-name"
+                case .contextName: "context-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -256,9 +370,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -271,9 +385,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -286,9 +400,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -296,9 +410,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -486,8 +600,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -501,8 +615,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -511,13 +625,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -536,8 +650,114 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `rejected-requests`
+            case rejectedRequests
+            /// `total-attacks`
+            case totalAttacks
+            /// `total-violations`
+            case totalViolations
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "rejected-requests": self = .rejectedRequests
+                case "total-attacks": self = .totalAttacks
+                case "total-violations": self = .totalViolations
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .rejectedRequests: "rejected-requests"
+                case .totalAttacks: "total-attacks"
+                case .totalViolations: "total-violations"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `anomaly-type`
+            case anomalyType
+            /// `application`
+            case application
+            /// `policy`
+            case policy
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "anomaly-type": self = .anomalyType
+                case "application": self = .application
+                case "policy": self = .policy
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .anomalyType: "anomaly-type"
+                case .application: "application"
+                case .policy: "policy"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -571,9 +791,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -586,9 +806,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -601,9 +821,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -611,9 +831,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -735,8 +955,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -750,8 +970,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -760,13 +980,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -785,8 +1005,114 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `rejected-requests`
+            case rejectedRequests
+            /// `total-attacks`
+            case totalAttacks
+            /// `total-violations`
+            case totalViolations
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "rejected-requests": self = .rejectedRequests
+                case "total-attacks": self = .totalAttacks
+                case "total-violations": self = .totalViolations
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .rejectedRequests: "rejected-requests"
+                case .totalAttacks: "total-attacks"
+                case .totalViolations: "total-violations"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `anomaly-type`
+            case anomalyType
+            /// `application`
+            case application
+            /// `policy`
+            case policy
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "anomaly-type": self = .anomalyType
+                case "application": self = .application
+                case "policy": self = .policy
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .anomalyType: "anomaly-type"
+                case .application: "application"
+                case .policy: "policy"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -826,8 +1152,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -841,8 +1167,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -851,13 +1177,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -876,8 +1202,114 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `events`
+            case events
+            /// `throughput`
+            case throughput
+            /// `tps`
+            case tps
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "events": self = .events
+                case "throughput": self = .throughput
+                case "tps": self = .tps
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .events: "events"
+                case .throughput: "throughput"
+                case .tps: "tps"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `application`
+            case application
+            /// `virtual`
+            case virtual
+            /// `request-type`
+            case requestType
+            /// `policy`
+            case policy
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "virtual": self = .virtual
+                case "request-type": self = .requestType
+                case "policy": self = .policy
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .virtual: "virtual"
+                case .requestType: "request-type"
+                case .policy: "policy"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -911,9 +1343,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -926,9 +1358,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -941,9 +1373,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -951,9 +1383,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -1075,8 +1507,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -1090,8 +1522,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -1100,13 +1532,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -1125,8 +1557,166 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `requests`
+            case requests
+            /// `occurrences`
+            case occurrences
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "requests": self = .requests
+                case "occurrences": self = .occurrences
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .requests: "requests"
+                case .occurrences: "occurrences"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `application`
+            case application
+            /// `virtual`
+            case virtual
+            /// `request-type`
+            case requestType
+            /// `severity`
+            case severity
+            /// `rating`
+            case rating
+            /// `attack-type`
+            case attackType
+            /// `ip-address-intelligence`
+            case ipAddressIntelligence
+            /// `ip`
+            case ip
+            /// `violation`
+            case violation
+            /// `country`
+            case country
+            /// `method`
+            case method
+            /// `protocol`
+            case protocol_
+            /// `session-id`
+            case sessionId
+            /// `url`
+            case url
+            /// `virus`
+            case virus
+            /// `username`
+            case username
+            /// `policy`
+            case policy
+            /// `response-code`
+            case responseCode
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "virtual": self = .virtual
+                case "request-type": self = .requestType
+                case "severity": self = .severity
+                case "rating": self = .rating
+                case "attack-type": self = .attackType
+                case "ip-address-intelligence": self = .ipAddressIntelligence
+                case "ip": self = .ip
+                case "violation": self = .violation
+                case "country": self = .country
+                case "method": self = .method
+                case "protocol": self = .protocol_
+                case "session-id": self = .sessionId
+                case "url": self = .url
+                case "virus": self = .virus
+                case "username": self = .username
+                case "policy": self = .policy
+                case "response-code": self = .responseCode
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .virtual: "virtual"
+                case .requestType: "request-type"
+                case .severity: "severity"
+                case .rating: "rating"
+                case .attackType: "attack-type"
+                case .ipAddressIntelligence: "ip-address-intelligence"
+                case .ip: "ip"
+                case .violation: "violation"
+                case .country: "country"
+                case .method: "method"
+                case .protocol_: "protocol"
+                case .sessionId: "session-id"
+                case .url: "url"
+                case .virus: "virus"
+                case .username: "username"
+                case .policy: "policy"
+                case .responseCode: "response-code"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1160,9 +1750,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -1175,9 +1765,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -1190,9 +1780,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -1200,9 +1790,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -1324,8 +1914,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -1339,8 +1929,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -1349,13 +1939,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -1374,8 +1964,106 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `backlog-messages`
+            case backlogMessages
+            /// `http-requests`
+            case httpRequests
+            /// `transactions-bypass`
+            case transactionsBypass
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "backlog-messages": self = .backlogMessages
+                case "http-requests": self = .httpRequests
+                case "transactions-bypass": self = .transactionsBypass
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .backlogMessages: "backlog-messages"
+                case .httpRequests: "http-requests"
+                case .transactionsBypass: "transactions-bypass"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `slot`
+            case slot
+            /// `memory`
+            case memory
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "slot": self = .slot
+                case "memory": self = .memory
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .slot: "slot"
+                case .memory: "memory"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1409,9 +2097,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -1424,9 +2112,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -1439,9 +2127,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -1449,9 +2137,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -1573,8 +2261,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -1588,8 +2276,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -1598,13 +2286,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -1623,8 +2311,102 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `bd-cpu-utilization`
+            case bdCpuUtilization
+            /// `tmm-cpu-utilization`
+            case tmmCpuUtilization
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bd-cpu-utilization": self = .bdCpuUtilization
+                case "tmm-cpu-utilization": self = .tmmCpuUtilization
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bdCpuUtilization: "bd-cpu-utilization"
+                case .tmmCpuUtilization: "tmm-cpu-utilization"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `virtual`
+            case virtual
+            /// `slot`
+            case slot
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "virtual": self = .virtual
+                case "slot": self = .slot
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .virtual: "virtual"
+                case .slot: "slot"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1658,9 +2440,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -1673,9 +2455,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -1688,9 +2470,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -1698,9 +2480,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -1822,8 +2604,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -1837,8 +2619,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -1847,13 +2629,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -1874,6 +2656,70 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `enforced-entities-count`
+            case enforcedEntitiesCount
+            /// `not-enforced-entities-count`
+            case notEnforcedEntitiesCount
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enforced-entities-count": self = .enforcedEntitiesCount
+                case "not-enforced-entities-count": self = .notEnforcedEntitiesCount
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enforcedEntitiesCount: "enforced-entities-count"
+                case .notEnforcedEntitiesCount: "not-enforced-entities-count"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1913,8 +2759,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -1928,8 +2774,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -1938,13 +2784,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -1965,6 +2811,78 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `accepted-suggestions-count`
+            case acceptedSuggestionsCount
+            /// `ignored-suggestions-count`
+            case ignoredSuggestionsCount
+            /// `pending-high-score-suggestions-count`
+            case pendingHighScoreSuggestionsCount
+            /// `pending-low-score-suggestions-count`
+            case pendingLowScoreSuggestionsCount
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "accepted-suggestions-count": self = .acceptedSuggestionsCount
+                case "ignored-suggestions-count": self = .ignoredSuggestionsCount
+                case "pending-high-score-suggestions-count": self = .pendingHighScoreSuggestionsCount
+                case "pending-low-score-suggestions-count": self = .pendingLowScoreSuggestionsCount
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .acceptedSuggestionsCount: "accepted-suggestions-count"
+                case .ignoredSuggestionsCount: "ignored-suggestions-count"
+                case .pendingHighScoreSuggestionsCount: "pending-high-score-suggestions-count"
+                case .pendingLowScoreSuggestionsCount: "pending-low-score-suggestions-count"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2004,8 +2922,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -2019,8 +2937,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -2029,13 +2947,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -2056,6 +2974,78 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `bd-memory-utilization`
+            case bdMemoryUtilization
+            /// `tmm-memory-util`
+            case tmmMemoryUtil
+            /// `bd-swap-size`
+            case bdSwapSize
+            /// `total-swap-size`
+            case totalSwapSize
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bd-memory-utilization": self = .bdMemoryUtilization
+                case "tmm-memory-util": self = .tmmMemoryUtil
+                case "bd-swap-size": self = .bdSwapSize
+                case "total-swap-size": self = .totalSwapSize
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bdMemoryUtilization: "bd-memory-utilization"
+                case .tmmMemoryUtil: "tmm-memory-util"
+                case .bdSwapSize: "bd-swap-size"
+                case .totalSwapSize: "total-swap-size"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2089,9 +3079,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -2104,9 +3094,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -2119,9 +3109,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -2129,9 +3119,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -2253,8 +3243,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -2268,8 +3258,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -2278,13 +3268,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -2303,8 +3293,98 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `policy-changes-count`
+            case policyChangesCount
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "policy-changes-count": self = .policyChangesCount
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .policyChangesCount: "policy-changes-count"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `policy`
+            case policy
+            /// `user`
+            case user
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "policy": self = .policy
+                case "user": self = .user
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .policy: "policy"
+                case .user: "user"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2343,11 +3423,6 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
-        /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
-        }
-
         /// email-addresses.
         public var emailAddresses: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
@@ -2359,8 +3434,8 @@ extension Analytics {
         }
 
         /// format.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit. Default: `0`.
@@ -2369,13 +3444,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
-        }
-
-        /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// range.
@@ -2394,8 +3464,138 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `occurrences`
+            case occurrences
+            /// `requests`
+            case requests
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "occurrences": self = .occurrences
+                case "requests": self = .requests
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .occurrences: "occurrences"
+                case .requests: "requests"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `application`
+            case application
+            /// `attack-type`
+            case attackType
+            /// `microservice`
+            case microservice
+            /// `policy`
+            case policy
+            /// `protocol`
+            case protocol_
+            /// `request-type`
+            case requestType
+            /// `severity`
+            case severity
+            /// `violation`
+            case violation
+            /// `violation-rating`
+            case violationRating
+            /// `virtual`
+            case virtual
+            /// `virus`
+            case virus
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "attack-type": self = .attackType
+                case "microservice": self = .microservice
+                case "policy": self = .policy
+                case "protocol": self = .protocol_
+                case "request-type": self = .requestType
+                case "severity": self = .severity
+                case "violation": self = .violation
+                case "violation-rating": self = .violationRating
+                case "virtual": self = .virtual
+                case "virus": self = .virus
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .attackType: "attack-type"
+                case .microservice: "microservice"
+                case .policy: "policy"
+                case .protocol_: "protocol"
+                case .requestType: "request-type"
+                case .severity: "severity"
+                case .violation: "violation"
+                case .violationRating: "violation-rating"
+                case .virtual: "virtual"
+                case .virus: "virus"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2434,9 +3634,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -2542,11 +3742,6 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
-        /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
-        }
-
         /// email-addresses.
         public var emailAddresses: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
@@ -2558,8 +3753,8 @@ extension Analytics {
         }
 
         /// format.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit. Default: `0`.
@@ -2568,13 +3763,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
-        }
-
-        /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// range.
@@ -2593,24 +3783,292 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `occurrences`
+            case occurrences
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "occurrences": self = .occurrences
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .occurrences: "occurrences"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `bot-category`
+            case botCategory
+            /// `bot-classification`
+            case botClassification
+            /// `implied-mitigation-action`
+            case impliedMitigationAction
+            /// `micro-service-type`
+            case microServiceType
+            /// `mobile-app-emulation-mode`
+            case mobileAppEmulationMode
+            /// `mobile-app-jailbroken`
+            case mobileAppJailbroken
+            /// `mobile-app-version`
+            case mobileAppVersion
+            /// `mobile-is-human-behavior`
+            case mobileIsHumanBehavior
+            /// `profile`
+            case profile
+            /// `virtual`
+            case virtual
+            /// `micro-service-name`
+            case microServiceName
+            /// `mobile-app-name`
+            case mobileAppName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bot-category": self = .botCategory
+                case "bot-classification": self = .botClassification
+                case "implied-mitigation-action": self = .impliedMitigationAction
+                case "micro-service-type": self = .microServiceType
+                case "mobile-app-emulation-mode": self = .mobileAppEmulationMode
+                case "mobile-app-jailbroken": self = .mobileAppJailbroken
+                case "mobile-app-version": self = .mobileAppVersion
+                case "mobile-is-human-behavior": self = .mobileIsHumanBehavior
+                case "profile": self = .profile
+                case "virtual": self = .virtual
+                case "micro-service-name": self = .microServiceName
+                case "mobile-app-name": self = .mobileAppName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .botCategory: "bot-category"
+                case .botClassification: "bot-classification"
+                case .impliedMitigationAction: "implied-mitigation-action"
+                case .microServiceType: "micro-service-type"
+                case .mobileAppEmulationMode: "mobile-app-emulation-mode"
+                case .mobileAppJailbroken: "mobile-app-jailbroken"
+                case .mobileAppVersion: "mobile-app-version"
+                case .mobileIsHumanBehavior: "mobile-is-human-behavior"
+                case .profile: "profile"
+                case .virtual: "virtual"
+                case .microServiceName: "micro-service-name"
+                case .mobileAppName: "mobile-app-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// analytics/cpu-per-vip/report.
     ///
-    /// Kind `analytics/cpu-per-vip/report`. Access: refer.
+    /// Kind `analytics/cpu-per-vip/report`. Access: read.
     public struct CpuPerVipReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/cpu-per-vip/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// limit.
+        public var limit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("limit") }
+        }
+
+        /// measures.
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-1min`
+            case avg1min
+            /// `avg-5min`
+            case avg5min
+            /// `avg-5sec`
+            case avg5sec
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-1min": self = .avg1min
+                case "avg-5min": self = .avg5min
+                case "avg-5sec": self = .avg5sec
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avg1min: "avg-1min"
+                case .avg5min: "avg-5min"
+                case .avg5sec: "avg-5sec"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `slot`
+            case slot
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "slot": self = .slot
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .slot: "slot"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2650,8 +4108,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -2665,8 +4123,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -2675,13 +4133,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -2700,8 +4158,106 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `cpu-usage`
+            case cpuUsage
+            /// `io`
+            case io
+            /// `stolen`
+            case stolen
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "cpu-usage": self = .cpuUsage
+                case "io": self = .io
+                case "stolen": self = .stolen
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .cpuUsage: "cpu-usage"
+                case .io: "io"
+                case .stolen: "stolen"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `slot`
+            case slot
+            /// `cpu`
+            case cpu
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "slot": self = .slot
+                case "cpu": self = .cpu
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .slot: "slot"
+                case .cpu: "cpu"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2735,9 +4291,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -2750,9 +4306,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -2765,9 +4321,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -2775,9 +4331,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -2865,17 +4421,203 @@ extension Analytics {
 
     /// analytics/device-traffic/report.
     ///
-    /// Kind `analytics/device-traffic/report`. Access: refer.
+    /// Kind `analytics/device-traffic/report`. Access: read.
     public struct DeviceTrafficReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/device-traffic/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// limit.
+        public var limit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("limit") }
+        }
+
+        /// measures.
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-client-concurrent-connections`
+            case avgClientConcurrentConnections
+            /// `avg-server-concurrent-connections`
+            case avgServerConcurrentConnections
+            /// `client-bits-in`
+            case clientBitsIn
+            /// `client-bits-out`
+            case clientBitsOut
+            /// `client-connections`
+            case clientConnections
+            /// `client-packets-in`
+            case clientPacketsIn
+            /// `client-packets-out`
+            case clientPacketsOut
+            /// `max-client-concurrent-connections`
+            case maxClientConcurrentConnections
+            /// `max-server-concurrent-connections`
+            case maxServerConcurrentConnections
+            /// `requests`
+            case requests
+            /// `server-bits-in`
+            case serverBitsIn
+            /// `server-bits-out`
+            case serverBitsOut
+            /// `server-connections`
+            case serverConnections
+            /// `server-packets-in`
+            case serverPacketsIn
+            /// `server-packets-out`
+            case serverPacketsOut
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-client-concurrent-connections": self = .avgClientConcurrentConnections
+                case "avg-server-concurrent-connections": self = .avgServerConcurrentConnections
+                case "client-bits-in": self = .clientBitsIn
+                case "client-bits-out": self = .clientBitsOut
+                case "client-connections": self = .clientConnections
+                case "client-packets-in": self = .clientPacketsIn
+                case "client-packets-out": self = .clientPacketsOut
+                case "max-client-concurrent-connections": self = .maxClientConcurrentConnections
+                case "max-server-concurrent-connections": self = .maxServerConcurrentConnections
+                case "requests": self = .requests
+                case "server-bits-in": self = .serverBitsIn
+                case "server-bits-out": self = .serverBitsOut
+                case "server-connections": self = .serverConnections
+                case "server-packets-in": self = .serverPacketsIn
+                case "server-packets-out": self = .serverPacketsOut
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgClientConcurrentConnections: "avg-client-concurrent-connections"
+                case .avgServerConcurrentConnections: "avg-server-concurrent-connections"
+                case .clientBitsIn: "client-bits-in"
+                case .clientBitsOut: "client-bits-out"
+                case .clientConnections: "client-connections"
+                case .clientPacketsIn: "client-packets-in"
+                case .clientPacketsOut: "client-packets-out"
+                case .maxClientConcurrentConnections: "max-client-concurrent-connections"
+                case .maxServerConcurrentConnections: "max-server-concurrent-connections"
+                case .requests: "requests"
+                case .serverBitsIn: "server-bits-in"
+                case .serverBitsOut: "server-bits-out"
+                case .serverConnections: "server-connections"
+                case .serverPacketsIn: "server-packets-in"
+                case .serverPacketsOut: "server-packets-out"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `cpu-num`
+            case cpuNum
+            /// `slot-id`
+            case slotId
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "cpu-num": self = .cpuNum
+                case "slot-id": self = .slotId
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .cpuNum: "cpu-num"
+                case .slotId: "slot-id"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2904,9 +4646,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -3013,8 +4755,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -3028,8 +4770,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -3038,13 +4780,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -3065,6 +4807,98 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `total-ios`
+            case totalIos
+            /// `read-operations`
+            case readOperations
+            /// `read-merged`
+            case readMerged
+            /// `write-operations`
+            case writeOperations
+            /// `write-merged`
+            case writeMerged
+            /// `read-bytes`
+            case readBytes
+            /// `write-bytes`
+            case writeBytes
+            /// `max-read-latency`
+            case maxReadLatency
+            /// `average-read-latency`
+            case averageReadLatency
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "total-ios": self = .totalIos
+                case "read-operations": self = .readOperations
+                case "read-merged": self = .readMerged
+                case "write-operations": self = .writeOperations
+                case "write-merged": self = .writeMerged
+                case "read-bytes": self = .readBytes
+                case "write-bytes": self = .writeBytes
+                case "max-read-latency": self = .maxReadLatency
+                case "average-read-latency": self = .averageReadLatency
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .totalIos: "total-ios"
+                case .readOperations: "read-operations"
+                case .readMerged: "read-merged"
+                case .writeOperations: "write-operations"
+                case .writeMerged: "write-merged"
+                case .readBytes: "read-bytes"
+                case .writeBytes: "write-bytes"
+                case .maxReadLatency: "max-read-latency"
+                case .averageReadLatency: "average-read-latency"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3098,9 +4932,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -3113,9 +4947,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -3128,9 +4962,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -3138,9 +4972,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -3277,8 +5111,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -3287,8 +5121,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -3314,6 +5148,70 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `hit-ratio`
+            case hitRatio
+            /// `rpz-rewrite`
+            case rpzRewrite
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "hit-ratio": self = .hitRatio
+                case "rpz-rewrite": self = .rpzRewrite
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .hitRatio: "hit-ratio"
+                case .rpzRewrite: "rpz-rewrite"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3459,8 +5357,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -3469,8 +5367,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -3494,8 +5392,266 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `average-a-reqs`
+            case averageAReqs
+            /// `average-aaaa-reqs`
+            case averageAaaaReqs
+            /// `average-any-reqs`
+            case averageAnyReqs
+            /// `average-cname-reqs`
+            case averageCnameReqs
+            /// `average-dns64fails`
+            case averageDns64fails
+            /// `average-dns64reqs`
+            case averageDns64reqs
+            /// `average-dns64trans`
+            case averageDns64trans
+            /// `average-drops`
+            case averageDrops
+            /// `average-fast-dns-allowed`
+            case averageFastDnsAllowed
+            /// `average-fast-dns-drops`
+            case averageFastDnsDrops
+            /// `average-fast-dns-queries`
+            case averageFastDnsQueries
+            /// `average-fast-dns-resp-ne`
+            case averageFastDnsRespNe
+            /// `average-fast-dns-resp-nx`
+            case averageFastDnsRespNx
+            /// `average-fast-dns-resp-rf`
+            case averageFastDnsRespRf
+            /// `average-fast-dns-resp-tc`
+            case averageFastDnsRespTc
+            /// `average-fast-dns-responses`
+            case averageFastDnsResponses
+            /// `average-hdr-aa`
+            case averageHdrAa
+            /// `average-hdr-ad`
+            case averageHdrAd
+            /// `average-hdr-ra`
+            case averageHdrRa
+            /// `average-hdr-tc`
+            case averageHdrTc
+            /// `average-hints`
+            case averageHints
+            /// `average-hit-ratio`
+            case averageHitRatio
+            /// `average-hw-inspected`
+            case averageHwInspected
+            /// `average-improperly-formatted`
+            case averageImproperlyFormatted
+            /// `average-invalid-authority`
+            case averageInvalidAuthority
+            /// `average-malformed`
+            case averageMalformed
+            /// `average-mx-reqs`
+            case averageMxReqs
+            /// `average-naptr-reqs`
+            case averageNaptrReqs
+            /// `average-ns-reqs`
+            case averageNsReqs
+            /// `average-other-reqs`
+            case averageOtherReqs
+            /// `average-ptr-reqs`
+            case averagePtrReqs
+            /// `average-queries`
+            case averageQueries
+            /// `average-r-noerror`
+            case averageRNoerror
+            /// `average-r-nxdomain`
+            case averageRNxdomain
+            /// `average-r-refused`
+            case averageRRefused
+            /// `average-r-servfail`
+            case averageRServfail
+            /// `average-rejects`
+            case averageRejects
+            /// `average-responses`
+            case averageResponses
+            /// `average-soa-reqs`
+            case averageSoaReqs
+            /// `average-srv-reqs`
+            case averageSrvReqs
+            /// `average-success-queries`
+            case averageSuccessQueries
+            /// `average-todns`
+            case averageTodns
+            /// `average-txt-reqs`
+            case averageTxtReqs
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "average-a-reqs": self = .averageAReqs
+                case "average-aaaa-reqs": self = .averageAaaaReqs
+                case "average-any-reqs": self = .averageAnyReqs
+                case "average-cname-reqs": self = .averageCnameReqs
+                case "average-dns64fails": self = .averageDns64fails
+                case "average-dns64reqs": self = .averageDns64reqs
+                case "average-dns64trans": self = .averageDns64trans
+                case "average-drops": self = .averageDrops
+                case "average-fast-dns-allowed": self = .averageFastDnsAllowed
+                case "average-fast-dns-drops": self = .averageFastDnsDrops
+                case "average-fast-dns-queries": self = .averageFastDnsQueries
+                case "average-fast-dns-resp-ne": self = .averageFastDnsRespNe
+                case "average-fast-dns-resp-nx": self = .averageFastDnsRespNx
+                case "average-fast-dns-resp-rf": self = .averageFastDnsRespRf
+                case "average-fast-dns-resp-tc": self = .averageFastDnsRespTc
+                case "average-fast-dns-responses": self = .averageFastDnsResponses
+                case "average-hdr-aa": self = .averageHdrAa
+                case "average-hdr-ad": self = .averageHdrAd
+                case "average-hdr-ra": self = .averageHdrRa
+                case "average-hdr-tc": self = .averageHdrTc
+                case "average-hints": self = .averageHints
+                case "average-hit-ratio": self = .averageHitRatio
+                case "average-hw-inspected": self = .averageHwInspected
+                case "average-improperly-formatted": self = .averageImproperlyFormatted
+                case "average-invalid-authority": self = .averageInvalidAuthority
+                case "average-malformed": self = .averageMalformed
+                case "average-mx-reqs": self = .averageMxReqs
+                case "average-naptr-reqs": self = .averageNaptrReqs
+                case "average-ns-reqs": self = .averageNsReqs
+                case "average-other-reqs": self = .averageOtherReqs
+                case "average-ptr-reqs": self = .averagePtrReqs
+                case "average-queries": self = .averageQueries
+                case "average-r-noerror": self = .averageRNoerror
+                case "average-r-nxdomain": self = .averageRNxdomain
+                case "average-r-refused": self = .averageRRefused
+                case "average-r-servfail": self = .averageRServfail
+                case "average-rejects": self = .averageRejects
+                case "average-responses": self = .averageResponses
+                case "average-soa-reqs": self = .averageSoaReqs
+                case "average-srv-reqs": self = .averageSrvReqs
+                case "average-success-queries": self = .averageSuccessQueries
+                case "average-todns": self = .averageTodns
+                case "average-txt-reqs": self = .averageTxtReqs
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .averageAReqs: "average-a-reqs"
+                case .averageAaaaReqs: "average-aaaa-reqs"
+                case .averageAnyReqs: "average-any-reqs"
+                case .averageCnameReqs: "average-cname-reqs"
+                case .averageDns64fails: "average-dns64fails"
+                case .averageDns64reqs: "average-dns64reqs"
+                case .averageDns64trans: "average-dns64trans"
+                case .averageDrops: "average-drops"
+                case .averageFastDnsAllowed: "average-fast-dns-allowed"
+                case .averageFastDnsDrops: "average-fast-dns-drops"
+                case .averageFastDnsQueries: "average-fast-dns-queries"
+                case .averageFastDnsRespNe: "average-fast-dns-resp-ne"
+                case .averageFastDnsRespNx: "average-fast-dns-resp-nx"
+                case .averageFastDnsRespRf: "average-fast-dns-resp-rf"
+                case .averageFastDnsRespTc: "average-fast-dns-resp-tc"
+                case .averageFastDnsResponses: "average-fast-dns-responses"
+                case .averageHdrAa: "average-hdr-aa"
+                case .averageHdrAd: "average-hdr-ad"
+                case .averageHdrRa: "average-hdr-ra"
+                case .averageHdrTc: "average-hdr-tc"
+                case .averageHints: "average-hints"
+                case .averageHitRatio: "average-hit-ratio"
+                case .averageHwInspected: "average-hw-inspected"
+                case .averageImproperlyFormatted: "average-improperly-formatted"
+                case .averageInvalidAuthority: "average-invalid-authority"
+                case .averageMalformed: "average-malformed"
+                case .averageMxReqs: "average-mx-reqs"
+                case .averageNaptrReqs: "average-naptr-reqs"
+                case .averageNsReqs: "average-ns-reqs"
+                case .averageOtherReqs: "average-other-reqs"
+                case .averagePtrReqs: "average-ptr-reqs"
+                case .averageQueries: "average-queries"
+                case .averageRNoerror: "average-r-noerror"
+                case .averageRNxdomain: "average-r-nxdomain"
+                case .averageRRefused: "average-r-refused"
+                case .averageRServfail: "average-r-servfail"
+                case .averageRejects: "average-rejects"
+                case .averageResponses: "average-responses"
+                case .averageSoaReqs: "average-soa-reqs"
+                case .averageSrvReqs: "average-srv-reqs"
+                case .averageSuccessQueries: "average-success-queries"
+                case .averageTodns: "average-todns"
+                case .averageTxtReqs: "average-txt-reqs"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `name`
+            case nameValue
+            /// `vs-name`
+            case vsName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "name": self = .nameValue
+                case "vs-name": self = .vsName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .nameValue: "name"
+                case .vsName: "vs-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3615,9 +5771,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -3690,17 +5846,121 @@ extension Analytics {
 
     /// analytics/dns-rpz/report.
     ///
-    /// Kind `analytics/dns-rpz/report`. Access: refer.
+    /// Kind `analytics/dns-rpz/report`. Access: read.
     public struct DnsRpzReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/dns-rpz/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// limit.
+        public var limit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("limit") }
+        }
+
+        /// measures.
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `queries`
+            case queries
+            /// `rpz-queries`
+            case rpzQueries
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "queries": self = .queries
+                case "rpz-queries": self = .rpzQueries
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .queries: "queries"
+                case .rpzQueries: "rpz-queries"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3755,8 +6015,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -3765,8 +6025,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -3790,8 +6050,158 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `attacks-count`
+            case attacksCount
+            /// `packets`
+            case packets
+            /// `packets-per-second`
+            case packetsPerSecond
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "attacks-count": self = .attacksCount
+                case "packets": self = .packets
+                case "packets-per-second": self = .packetsPerSecond
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .attacksCount: "attacks-count"
+                case .packets: "packets"
+                case .packetsPerSecond: "packets-per-second"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `activity-type`
+            case activityType
+            /// `application`
+            case application
+            /// `attack-id`
+            case attackId
+            /// `client-ip`
+            case clientIp
+            /// `country`
+            case country
+            /// `country-code`
+            case countryCode
+            /// `dns-transaction-outcome`
+            case dnsTransactionOutcome
+            /// `dos-profile`
+            case dosProfile
+            /// `mitigation`
+            case mitigation
+            /// `query-type`
+            case queryType
+            /// `suspected-ip`
+            case suspectedIp
+            /// `trigger`
+            case trigger
+            /// `vector`
+            case vector
+            /// `virtual`
+            case virtual
+            /// `domain-name`
+            case domainName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "activity-type": self = .activityType
+                case "application": self = .application
+                case "attack-id": self = .attackId
+                case "client-ip": self = .clientIp
+                case "country": self = .country
+                case "country-code": self = .countryCode
+                case "dns-transaction-outcome": self = .dnsTransactionOutcome
+                case "dos-profile": self = .dosProfile
+                case "mitigation": self = .mitigation
+                case "query-type": self = .queryType
+                case "suspected-ip": self = .suspectedIp
+                case "trigger": self = .trigger
+                case "vector": self = .vector
+                case "virtual": self = .virtual
+                case "domain-name": self = .domainName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .activityType: "activity-type"
+                case .application: "application"
+                case .attackId: "attack-id"
+                case .clientIp: "client-ip"
+                case .country: "country"
+                case .countryCode: "country-code"
+                case .dnsTransactionOutcome: "dns-transaction-outcome"
+                case .dosProfile: "dos-profile"
+                case .mitigation: "mitigation"
+                case .queryType: "query-type"
+                case .suspectedIp: "suspected-ip"
+                case .trigger: "trigger"
+                case .vector: "vector"
+                case .virtual: "virtual"
+                case .domainName: "domain-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3825,9 +6235,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -3840,9 +6250,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -3855,9 +6265,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -3865,9 +6275,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -4004,8 +6414,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -4014,8 +6424,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -4039,8 +6449,190 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `allowed-requests`
+            case allowedRequests
+            /// `allowed-requests-per-second`
+            case allowedRequestsPerSecond
+            /// `attacks-count`
+            case attacksCount
+            /// `dropped-requests`
+            case droppedRequests
+            /// `dropped-requests-per-second`
+            case droppedRequestsPerSecond
+            /// `total-requests`
+            case totalRequests
+            /// `total-requests-per-second`
+            case totalRequestsPerSecond
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "allowed-requests": self = .allowedRequests
+                case "allowed-requests-per-second": self = .allowedRequestsPerSecond
+                case "attacks-count": self = .attacksCount
+                case "dropped-requests": self = .droppedRequests
+                case "dropped-requests-per-second": self = .droppedRequestsPerSecond
+                case "total-requests": self = .totalRequests
+                case "total-requests-per-second": self = .totalRequestsPerSecond
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .allowedRequests: "allowed-requests"
+                case .allowedRequestsPerSecond: "allowed-requests-per-second"
+                case .attacksCount: "attacks-count"
+                case .droppedRequests: "dropped-requests"
+                case .droppedRequestsPerSecond: "dropped-requests-per-second"
+                case .totalRequests: "total-requests"
+                case .totalRequestsPerSecond: "total-requests-per-second"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `action`
+            case action
+            /// `activity-type`
+            case activityType
+            /// `application`
+            case application
+            /// `attack-id`
+            case attackId
+            /// `category`
+            case category
+            /// `client-ip`
+            case clientIp
+            /// `country`
+            case country
+            /// `country-code`
+            case countryCode
+            /// `dest-country`
+            case destCountry
+            /// `dest-country-code`
+            case destCountryCode
+            /// `dos-profile`
+            case dosProfile
+            /// `mitigation`
+            case mitigation
+            /// `server-ip`
+            case serverIp
+            /// `suspected-ip`
+            case suspectedIp
+            /// `trigger`
+            case trigger
+            /// `vector`
+            case vector
+            /// `virtual`
+            case virtual
+            /// `vlan`
+            case vlan
+            /// `vlan-group`
+            case vlanGroup
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "action": self = .action
+                case "activity-type": self = .activityType
+                case "application": self = .application
+                case "attack-id": self = .attackId
+                case "category": self = .category
+                case "client-ip": self = .clientIp
+                case "country": self = .country
+                case "country-code": self = .countryCode
+                case "dest-country": self = .destCountry
+                case "dest-country-code": self = .destCountryCode
+                case "dos-profile": self = .dosProfile
+                case "mitigation": self = .mitigation
+                case "server-ip": self = .serverIp
+                case "suspected-ip": self = .suspectedIp
+                case "trigger": self = .trigger
+                case "vector": self = .vector
+                case "virtual": self = .virtual
+                case "vlan": self = .vlan
+                case "vlan-group": self = .vlanGroup
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .action: "action"
+                case .activityType: "activity-type"
+                case .application: "application"
+                case .attackId: "attack-id"
+                case .category: "category"
+                case .clientIp: "client-ip"
+                case .country: "country"
+                case .countryCode: "country-code"
+                case .destCountry: "dest-country"
+                case .destCountryCode: "dest-country-code"
+                case .dosProfile: "dos-profile"
+                case .mitigation: "mitigation"
+                case .serverIp: "server-ip"
+                case .suspectedIp: "suspected-ip"
+                case .trigger: "trigger"
+                case .vector: "vector"
+                case .virtual: "virtual"
+                case .vlan: "vlan"
+                case .vlanGroup: "vlan-group"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4074,9 +6666,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -4089,9 +6681,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -4104,9 +6696,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -4114,9 +6706,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -4238,8 +6830,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -4253,8 +6845,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -4263,13 +6855,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -4288,8 +6880,354 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `average-concurrent-sessions`
+            case averageConcurrentSessions
+            /// `average-new-sessions`
+            case averageNewSessions
+            /// `average-page-load-time`
+            case averagePageLoadTime
+            /// `average-request-throughput`
+            case averageRequestThroughput
+            /// `average-response-throughput`
+            case averageResponseThroughput
+            /// `average-server-latency`
+            case averageServerLatency
+            /// `average-tps`
+            case averageTps
+            /// `client-side-sampled-transactions`
+            case clientSideSampledTransactions
+            /// `max-page-load-time`
+            case maxPageLoadTime
+            /// `max-request-throughput`
+            case maxRequestThroughput
+            /// `max-response-throughput`
+            case maxResponseThroughput
+            /// `max-server-latency`
+            case maxServerLatency
+            /// `max-tps`
+            case maxTps
+            /// `transactions`
+            case transactions
+            /// `min-server-latency`
+            case minServerLatency
+            /// `average-request-size`
+            case averageRequestSize
+            /// `average-response-size`
+            case averageResponseSize
+            /// `average-application-response-time`
+            case averageApplicationResponseTime
+            /// `min-application-response-time`
+            case minApplicationResponseTime
+            /// `max-application-response-time`
+            case maxApplicationResponseTime
+            /// `average-client-ttfb`
+            case averageClientTtfb
+            /// `min-client-ttfb`
+            case minClientTtfb
+            /// `max-client-ttfb`
+            case maxClientTtfb
+            /// `average-clientside-network-latency`
+            case averageClientsideNetworkLatency
+            /// `min-clientside-network-latency`
+            case minClientsideNetworkLatency
+            /// `max-clientside-network-latency`
+            case maxClientsideNetworkLatency
+            /// `average-serverside-network-latency`
+            case averageServersideNetworkLatency
+            /// `min-serverside-network-latency`
+            case minServersideNetworkLatency
+            /// `max-serverside-network-latency`
+            case maxServersideNetworkLatency
+            /// `average-request-duration`
+            case averageRequestDuration
+            /// `min-request-duration`
+            case minRequestDuration
+            /// `max-request-duration`
+            case maxRequestDuration
+            /// `average-response-duration`
+            case averageResponseDuration
+            /// `min-response-duration`
+            case minResponseDuration
+            /// `max-response-duration`
+            case maxResponseDuration
+            /// `attacks-count`
+            case attacksCount
+            /// `valid`
+            case valid
+            /// `average-valid-tps`
+            case averageValidTps
+            /// `mitigated`
+            case mitigated
+            /// `average-mitigated-tps`
+            case averageMitigatedTps
+            /// `blocked`
+            case blocked
+            /// `average-blocked-tps`
+            case averageBlockedTps
+            /// `incomplete`
+            case incomplete
+            /// `average-incomplete-tps`
+            case averageIncompleteTps
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "average-concurrent-sessions": self = .averageConcurrentSessions
+                case "average-new-sessions": self = .averageNewSessions
+                case "average-page-load-time": self = .averagePageLoadTime
+                case "average-request-throughput": self = .averageRequestThroughput
+                case "average-response-throughput": self = .averageResponseThroughput
+                case "average-server-latency": self = .averageServerLatency
+                case "average-tps": self = .averageTps
+                case "client-side-sampled-transactions": self = .clientSideSampledTransactions
+                case "max-page-load-time": self = .maxPageLoadTime
+                case "max-request-throughput": self = .maxRequestThroughput
+                case "max-response-throughput": self = .maxResponseThroughput
+                case "max-server-latency": self = .maxServerLatency
+                case "max-tps": self = .maxTps
+                case "transactions": self = .transactions
+                case "min-server-latency": self = .minServerLatency
+                case "average-request-size": self = .averageRequestSize
+                case "average-response-size": self = .averageResponseSize
+                case "average-application-response-time": self = .averageApplicationResponseTime
+                case "min-application-response-time": self = .minApplicationResponseTime
+                case "max-application-response-time": self = .maxApplicationResponseTime
+                case "average-client-ttfb": self = .averageClientTtfb
+                case "min-client-ttfb": self = .minClientTtfb
+                case "max-client-ttfb": self = .maxClientTtfb
+                case "average-clientside-network-latency": self = .averageClientsideNetworkLatency
+                case "min-clientside-network-latency": self = .minClientsideNetworkLatency
+                case "max-clientside-network-latency": self = .maxClientsideNetworkLatency
+                case "average-serverside-network-latency": self = .averageServersideNetworkLatency
+                case "min-serverside-network-latency": self = .minServersideNetworkLatency
+                case "max-serverside-network-latency": self = .maxServersideNetworkLatency
+                case "average-request-duration": self = .averageRequestDuration
+                case "min-request-duration": self = .minRequestDuration
+                case "max-request-duration": self = .maxRequestDuration
+                case "average-response-duration": self = .averageResponseDuration
+                case "min-response-duration": self = .minResponseDuration
+                case "max-response-duration": self = .maxResponseDuration
+                case "attacks-count": self = .attacksCount
+                case "valid": self = .valid
+                case "average-valid-tps": self = .averageValidTps
+                case "mitigated": self = .mitigated
+                case "average-mitigated-tps": self = .averageMitigatedTps
+                case "blocked": self = .blocked
+                case "average-blocked-tps": self = .averageBlockedTps
+                case "incomplete": self = .incomplete
+                case "average-incomplete-tps": self = .averageIncompleteTps
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .averageConcurrentSessions: "average-concurrent-sessions"
+                case .averageNewSessions: "average-new-sessions"
+                case .averagePageLoadTime: "average-page-load-time"
+                case .averageRequestThroughput: "average-request-throughput"
+                case .averageResponseThroughput: "average-response-throughput"
+                case .averageServerLatency: "average-server-latency"
+                case .averageTps: "average-tps"
+                case .clientSideSampledTransactions: "client-side-sampled-transactions"
+                case .maxPageLoadTime: "max-page-load-time"
+                case .maxRequestThroughput: "max-request-throughput"
+                case .maxResponseThroughput: "max-response-throughput"
+                case .maxServerLatency: "max-server-latency"
+                case .maxTps: "max-tps"
+                case .transactions: "transactions"
+                case .minServerLatency: "min-server-latency"
+                case .averageRequestSize: "average-request-size"
+                case .averageResponseSize: "average-response-size"
+                case .averageApplicationResponseTime: "average-application-response-time"
+                case .minApplicationResponseTime: "min-application-response-time"
+                case .maxApplicationResponseTime: "max-application-response-time"
+                case .averageClientTtfb: "average-client-ttfb"
+                case .minClientTtfb: "min-client-ttfb"
+                case .maxClientTtfb: "max-client-ttfb"
+                case .averageClientsideNetworkLatency: "average-clientside-network-latency"
+                case .minClientsideNetworkLatency: "min-clientside-network-latency"
+                case .maxClientsideNetworkLatency: "max-clientside-network-latency"
+                case .averageServersideNetworkLatency: "average-serverside-network-latency"
+                case .minServersideNetworkLatency: "min-serverside-network-latency"
+                case .maxServersideNetworkLatency: "max-serverside-network-latency"
+                case .averageRequestDuration: "average-request-duration"
+                case .minRequestDuration: "min-request-duration"
+                case .maxRequestDuration: "max-request-duration"
+                case .averageResponseDuration: "average-response-duration"
+                case .minResponseDuration: "min-response-duration"
+                case .maxResponseDuration: "max-response-duration"
+                case .attacksCount: "attacks-count"
+                case .valid: "valid"
+                case .averageValidTps: "average-valid-tps"
+                case .mitigated: "mitigated"
+                case .averageMitigatedTps: "average-mitigated-tps"
+                case .blocked: "blocked"
+                case .averageBlockedTps: "average-blocked-tps"
+                case .incomplete: "incomplete"
+                case .averageIncompleteTps: "average-incomplete-tps"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `activity-type`
+            case activityType
+            /// `application`
+            case application
+            /// `attack-id`
+            case attackId
+            /// `behavioral-signature`
+            case behavioralSignature
+            /// `browser`
+            case browser
+            /// `client-ip`
+            case clientIp
+            /// `client-subnet`
+            case clientSubnet
+            /// `country`
+            case country
+            /// `country-code`
+            case countryCode
+            /// `device-id`
+            case deviceId
+            /// `dos-profile`
+            case dosProfile
+            /// `http-method`
+            case httpMethod
+            /// `http-transaction-outcome`
+            case httpTransactionOutcome
+            /// `mitigation`
+            case mitigation
+            /// `os`
+            case os
+            /// `pool-member`
+            case poolMember
+            /// `response-code`
+            case responseCode
+            /// `suspected-ip`
+            case suspectedIp
+            /// `trigger`
+            case trigger
+            /// `url`
+            case url
+            /// `user-agent`
+            case userAgent
+            /// `vector`
+            case vector
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "activity-type": self = .activityType
+                case "application": self = .application
+                case "attack-id": self = .attackId
+                case "behavioral-signature": self = .behavioralSignature
+                case "browser": self = .browser
+                case "client-ip": self = .clientIp
+                case "client-subnet": self = .clientSubnet
+                case "country": self = .country
+                case "country-code": self = .countryCode
+                case "device-id": self = .deviceId
+                case "dos-profile": self = .dosProfile
+                case "http-method": self = .httpMethod
+                case "http-transaction-outcome": self = .httpTransactionOutcome
+                case "mitigation": self = .mitigation
+                case "os": self = .os
+                case "pool-member": self = .poolMember
+                case "response-code": self = .responseCode
+                case "suspected-ip": self = .suspectedIp
+                case "trigger": self = .trigger
+                case "url": self = .url
+                case "user-agent": self = .userAgent
+                case "vector": self = .vector
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .activityType: "activity-type"
+                case .application: "application"
+                case .attackId: "attack-id"
+                case .behavioralSignature: "behavioral-signature"
+                case .browser: "browser"
+                case .clientIp: "client-ip"
+                case .clientSubnet: "client-subnet"
+                case .country: "country"
+                case .countryCode: "country-code"
+                case .deviceId: "device-id"
+                case .dosProfile: "dos-profile"
+                case .httpMethod: "http-method"
+                case .httpTransactionOutcome: "http-transaction-outcome"
+                case .mitigation: "mitigation"
+                case .os: "os"
+                case .poolMember: "pool-member"
+                case .responseCode: "response-code"
+                case .suspectedIp: "suspected-ip"
+                case .trigger: "trigger"
+                case .url: "url"
+                case .userAgent: "user-agent"
+                case .vector: "vector"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4329,8 +7267,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -4344,8 +7282,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -4354,13 +7292,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -4379,8 +7317,138 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `event-start`
+            case eventStart
+            /// `event-end`
+            case eventEnd
+            /// `total-blocked`
+            case totalBlocked
+            /// `concurrent-ips`
+            case concurrentIps
+            /// `severity`
+            case severity
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "event-start": self = .eventStart
+                case "event-end": self = .eventEnd
+                case "total-blocked": self = .totalBlocked
+                case "concurrent-ips": self = .concurrentIps
+                case "severity": self = .severity
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .eventStart: "event-start"
+                case .eventEnd: "event-end"
+                case .totalBlocked: "total-blocked"
+                case .concurrentIps: "concurrent-ips"
+                case .severity: "severity"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `attack-id`
+            case attackId
+            /// `event-idx`
+            case eventIdx
+            /// `protocol`
+            case protocol_
+            /// `virtual`
+            case virtual
+            /// `dos-profile`
+            case dosProfile
+            /// `trigger`
+            case trigger
+            /// `vector`
+            case vector
+            /// `mitigation`
+            case mitigation
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "attack-id": self = .attackId
+                case "event-idx": self = .eventIdx
+                case "protocol": self = .protocol_
+                case "virtual": self = .virtual
+                case "dos-profile": self = .dosProfile
+                case "trigger": self = .trigger
+                case "vector": self = .vector
+                case "mitigation": self = .mitigation
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .attackId: "attack-id"
+                case .eventIdx: "event-idx"
+                case .protocol_: "protocol"
+                case .virtual: "virtual"
+                case .dosProfile: "dos-profile"
+                case .trigger: "trigger"
+                case .vector: "vector"
+                case .mitigation: "mitigation"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4420,8 +7488,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -4435,8 +7503,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -4445,13 +7513,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -4470,8 +7538,190 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `attacks-count`
+            case attacksCount
+            /// `average-tps`
+            case averageTps
+            /// `dns-hits-count`
+            case dnsHitsCount
+            /// `http-transactions`
+            case httpTransactions
+            /// `network-allowed-requests`
+            case networkAllowedRequests
+            /// `network-allowed-requests-per-second`
+            case networkAllowedRequestsPerSecond
+            /// `network-dropped-requests`
+            case networkDroppedRequests
+            /// `network-dropped-requests-per-second`
+            case networkDroppedRequestsPerSecond
+            /// `network-total-requests`
+            case networkTotalRequests
+            /// `network-total-requests-per-second`
+            case networkTotalRequestsPerSecond
+            /// `packets-per-second`
+            case packetsPerSecond
+            /// `sip-hits-count`
+            case sipHitsCount
+            /// `sip-requests-per-sec`
+            case sipRequestsPerSec
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "attacks-count": self = .attacksCount
+                case "average-tps": self = .averageTps
+                case "dns-hits-count": self = .dnsHitsCount
+                case "http-transactions": self = .httpTransactions
+                case "network-allowed-requests": self = .networkAllowedRequests
+                case "network-allowed-requests-per-second": self = .networkAllowedRequestsPerSecond
+                case "network-dropped-requests": self = .networkDroppedRequests
+                case "network-dropped-requests-per-second": self = .networkDroppedRequestsPerSecond
+                case "network-total-requests": self = .networkTotalRequests
+                case "network-total-requests-per-second": self = .networkTotalRequestsPerSecond
+                case "packets-per-second": self = .packetsPerSecond
+                case "sip-hits-count": self = .sipHitsCount
+                case "sip-requests-per-sec": self = .sipRequestsPerSec
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .attacksCount: "attacks-count"
+                case .averageTps: "average-tps"
+                case .dnsHitsCount: "dns-hits-count"
+                case .httpTransactions: "http-transactions"
+                case .networkAllowedRequests: "network-allowed-requests"
+                case .networkAllowedRequestsPerSecond: "network-allowed-requests-per-second"
+                case .networkDroppedRequests: "network-dropped-requests"
+                case .networkDroppedRequestsPerSecond: "network-dropped-requests-per-second"
+                case .networkTotalRequests: "network-total-requests"
+                case .networkTotalRequestsPerSecond: "network-total-requests-per-second"
+                case .packetsPerSecond: "packets-per-second"
+                case .sipHitsCount: "sip-hits-count"
+                case .sipRequestsPerSec: "sip-requests-per-sec"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `activity-type`
+            case activityType
+            /// `application`
+            case application
+            /// `attack-id`
+            case attackId
+            /// `client-ip`
+            case clientIp
+            /// `country`
+            case country
+            /// `country-code`
+            case countryCode
+            /// `dos-profile`
+            case dosProfile
+            /// `mitigation`
+            case mitigation
+            /// `protocol`
+            case protocol_
+            /// `suspected-ip`
+            case suspectedIp
+            /// `trigger`
+            case trigger
+            /// `vector`
+            case vector
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "activity-type": self = .activityType
+                case "application": self = .application
+                case "attack-id": self = .attackId
+                case "client-ip": self = .clientIp
+                case "country": self = .country
+                case "country-code": self = .countryCode
+                case "dos-profile": self = .dosProfile
+                case "mitigation": self = .mitigation
+                case "protocol": self = .protocol_
+                case "suspected-ip": self = .suspectedIp
+                case "trigger": self = .trigger
+                case "vector": self = .vector
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .activityType: "activity-type"
+                case .application: "application"
+                case .attackId: "attack-id"
+                case .clientIp: "client-ip"
+                case .country: "country"
+                case .countryCode: "country-code"
+                case .dosProfile: "dos-profile"
+                case .mitigation: "mitigation"
+                case .protocol_: "protocol"
+                case .suspectedIp: "suspected-ip"
+                case .trigger: "trigger"
+                case .vector: "vector"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4511,8 +7761,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -4526,8 +7776,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -4536,13 +7786,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -4564,21 +7814,393 @@ extension Analytics {
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-abandoned-conns`
+            case avgAbandonedConns
+            /// `avg-client-in-pps`
+            case avgClientInPps
+            /// `avg-client-in-throughput`
+            case avgClientInThroughput
+            /// `avg-client-out-pps`
+            case avgClientOutPps
+            /// `avg-client-out-throughput`
+            case avgClientOutThroughput
+            /// `avg-client-side-concurrent-conns`
+            case avgClientSideConcurrentConns
+            /// `avg-expired-conns`
+            case avgExpiredConns
+            /// `avg-failed-conns`
+            case avgFailedConns
+            /// `avg-new-client-conns`
+            case avgNewClientConns
+            /// `avg-new-server-conns`
+            case avgNewServerConns
+            /// `avg-server-in-pps`
+            case avgServerInPps
+            /// `avg-server-in-throughput`
+            case avgServerInThroughput
+            /// `avg-server-latency`
+            case avgServerLatency
+            /// `avg-server-latency-health`
+            case avgServerLatencyHealth
+            /// `avg-server-out-pps`
+            case avgServerOutPps
+            /// `avg-server-out-throughput`
+            case avgServerOutThroughput
+            /// `avg-server-side-concurrent-conns`
+            case avgServerSideConcurrentConns
+            /// `avg-throughput-health`
+            case avgThroughputHealth
+            /// `concurrent-attacking-ips`
+            case concurrentAttackingIps
+            /// `concurrent-blocked-ips`
+            case concurrentBlockedIps
+            /// `concurrent-conns-health`
+            case concurrentConnsHealth
+            /// `concurrent-ips`
+            case concurrentIps
+            /// `max-concurrent-attacks`
+            case maxConcurrentAttacks
+            /// `max-concurrent-attacks-overtime`
+            case maxConcurrentAttacksOvertime
+            /// `max-concurrent-client-conns`
+            case maxConcurrentClientConns
+            /// `max-concurrent-server-conns`
+            case maxConcurrentServerConns
+            /// `special-concurrent-ips-for-all-vips`
+            case specialConcurrentIpsForAllVips
+            /// `total-abandoned-conns`
+            case totalAbandonedConns
+            /// `total-client-in-bytes`
+            case totalClientInBytes
+            /// `total-client-out-bytes`
+            case totalClientOutBytes
+            /// `total-expired-conns`
+            case totalExpiredConns
+            /// `total-failed-conns`
+            case totalFailedConns
+            /// `total-health`
+            case totalHealth
+            /// `total-new-client-conns`
+            case totalNewClientConns
+            /// `total-new-server-conns`
+            case totalNewServerConns
+            /// `total-server-in-bytes`
+            case totalServerInBytes
+            /// `total-server-out-bytes`
+            case totalServerOutBytes
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-abandoned-conns": self = .avgAbandonedConns
+                case "avg-client-in-pps": self = .avgClientInPps
+                case "avg-client-in-throughput": self = .avgClientInThroughput
+                case "avg-client-out-pps": self = .avgClientOutPps
+                case "avg-client-out-throughput": self = .avgClientOutThroughput
+                case "avg-client-side-concurrent-conns": self = .avgClientSideConcurrentConns
+                case "avg-expired-conns": self = .avgExpiredConns
+                case "avg-failed-conns": self = .avgFailedConns
+                case "avg-new-client-conns": self = .avgNewClientConns
+                case "avg-new-server-conns": self = .avgNewServerConns
+                case "avg-server-in-pps": self = .avgServerInPps
+                case "avg-server-in-throughput": self = .avgServerInThroughput
+                case "avg-server-latency": self = .avgServerLatency
+                case "avg-server-latency-health": self = .avgServerLatencyHealth
+                case "avg-server-out-pps": self = .avgServerOutPps
+                case "avg-server-out-throughput": self = .avgServerOutThroughput
+                case "avg-server-side-concurrent-conns": self = .avgServerSideConcurrentConns
+                case "avg-throughput-health": self = .avgThroughputHealth
+                case "concurrent-attacking-ips": self = .concurrentAttackingIps
+                case "concurrent-blocked-ips": self = .concurrentBlockedIps
+                case "concurrent-conns-health": self = .concurrentConnsHealth
+                case "concurrent-ips": self = .concurrentIps
+                case "max-concurrent-attacks": self = .maxConcurrentAttacks
+                case "max-concurrent-attacks-overtime": self = .maxConcurrentAttacksOvertime
+                case "max-concurrent-client-conns": self = .maxConcurrentClientConns
+                case "max-concurrent-server-conns": self = .maxConcurrentServerConns
+                case "special-concurrent-ips-for-all-vips": self = .specialConcurrentIpsForAllVips
+                case "total-abandoned-conns": self = .totalAbandonedConns
+                case "total-client-in-bytes": self = .totalClientInBytes
+                case "total-client-out-bytes": self = .totalClientOutBytes
+                case "total-expired-conns": self = .totalExpiredConns
+                case "total-failed-conns": self = .totalFailedConns
+                case "total-health": self = .totalHealth
+                case "total-new-client-conns": self = .totalNewClientConns
+                case "total-new-server-conns": self = .totalNewServerConns
+                case "total-server-in-bytes": self = .totalServerInBytes
+                case "total-server-out-bytes": self = .totalServerOutBytes
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgAbandonedConns: "avg-abandoned-conns"
+                case .avgClientInPps: "avg-client-in-pps"
+                case .avgClientInThroughput: "avg-client-in-throughput"
+                case .avgClientOutPps: "avg-client-out-pps"
+                case .avgClientOutThroughput: "avg-client-out-throughput"
+                case .avgClientSideConcurrentConns: "avg-client-side-concurrent-conns"
+                case .avgExpiredConns: "avg-expired-conns"
+                case .avgFailedConns: "avg-failed-conns"
+                case .avgNewClientConns: "avg-new-client-conns"
+                case .avgNewServerConns: "avg-new-server-conns"
+                case .avgServerInPps: "avg-server-in-pps"
+                case .avgServerInThroughput: "avg-server-in-throughput"
+                case .avgServerLatency: "avg-server-latency"
+                case .avgServerLatencyHealth: "avg-server-latency-health"
+                case .avgServerOutPps: "avg-server-out-pps"
+                case .avgServerOutThroughput: "avg-server-out-throughput"
+                case .avgServerSideConcurrentConns: "avg-server-side-concurrent-conns"
+                case .avgThroughputHealth: "avg-throughput-health"
+                case .concurrentAttackingIps: "concurrent-attacking-ips"
+                case .concurrentBlockedIps: "concurrent-blocked-ips"
+                case .concurrentConnsHealth: "concurrent-conns-health"
+                case .concurrentIps: "concurrent-ips"
+                case .maxConcurrentAttacks: "max-concurrent-attacks"
+                case .maxConcurrentAttacksOvertime: "max-concurrent-attacks-overtime"
+                case .maxConcurrentClientConns: "max-concurrent-client-conns"
+                case .maxConcurrentServerConns: "max-concurrent-server-conns"
+                case .specialConcurrentIpsForAllVips: "special-concurrent-ips-for-all-vips"
+                case .totalAbandonedConns: "total-abandoned-conns"
+                case .totalClientInBytes: "total-client-in-bytes"
+                case .totalClientOutBytes: "total-client-out-bytes"
+                case .totalExpiredConns: "total-expired-conns"
+                case .totalFailedConns: "total-failed-conns"
+                case .totalHealth: "total-health"
+                case .totalNewClientConns: "total-new-client-conns"
+                case .totalNewServerConns: "total-new-server-conns"
+                case .totalServerInBytes: "total-server-in-bytes"
+                case .totalServerOutBytes: "total-server-out-bytes"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// analytics/fw-nat/report.
     ///
-    /// Kind `analytics/fw-nat/report`. Access: refer.
+    /// Kind `analytics/fw-nat/report`. Access: read.
     public struct FwNatReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/fw-nat/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// limit.
+        public var limit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("limit") }
+        }
+
+        /// measures.
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-source-translation-requests`
+            case avgSourceTranslationRequests
+            /// `avg-source-translation-request-failures`
+            case avgSourceTranslationRequestFailures
+            /// `avg-destination-translation-requests`
+            case avgDestinationTranslationRequests
+            /// `avg-destination-translation-request-failures`
+            case avgDestinationTranslationRequestFailures
+            /// `avg-active-translations`
+            case avgActiveTranslations
+            /// `avg-backup-pool-translations`
+            case avgBackupPoolTranslations
+            /// `avg-log-attempts`
+            case avgLogAttempts
+            /// `avg-log-failures`
+            case avgLogFailures
+            /// `avg-active-port-blocks`
+            case avgActivePortBlocks
+            /// `avg-port-block-allocations`
+            case avgPortBlockAllocations
+            /// `avg-port-block-deallocations`
+            case avgPortBlockDeallocations
+            /// `avg-zombie-port-blocks-created`
+            case avgZombiePortBlocksCreated
+            /// `avg-zombie-port-blocks-deleted`
+            case avgZombiePortBlocksDeleted
+            /// `avg-active-clients-reached-limit`
+            case avgActiveClientsReachedLimit
+            /// `avg-clients-reached-limit`
+            case avgClientsReachedLimit
+            /// `avg-pcp-request`
+            case avgPcpRequest
+            /// `avg-pcp-response`
+            case avgPcpResponse
+            /// `avg-pcp-error`
+            case avgPcpError
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-source-translation-requests": self = .avgSourceTranslationRequests
+                case "avg-source-translation-request-failures": self = .avgSourceTranslationRequestFailures
+                case "avg-destination-translation-requests": self = .avgDestinationTranslationRequests
+                case "avg-destination-translation-request-failures": self = .avgDestinationTranslationRequestFailures
+                case "avg-active-translations": self = .avgActiveTranslations
+                case "avg-backup-pool-translations": self = .avgBackupPoolTranslations
+                case "avg-log-attempts": self = .avgLogAttempts
+                case "avg-log-failures": self = .avgLogFailures
+                case "avg-active-port-blocks": self = .avgActivePortBlocks
+                case "avg-port-block-allocations": self = .avgPortBlockAllocations
+                case "avg-port-block-deallocations": self = .avgPortBlockDeallocations
+                case "avg-zombie-port-blocks-created": self = .avgZombiePortBlocksCreated
+                case "avg-zombie-port-blocks-deleted": self = .avgZombiePortBlocksDeleted
+                case "avg-active-clients-reached-limit": self = .avgActiveClientsReachedLimit
+                case "avg-clients-reached-limit": self = .avgClientsReachedLimit
+                case "avg-pcp-request": self = .avgPcpRequest
+                case "avg-pcp-response": self = .avgPcpResponse
+                case "avg-pcp-error": self = .avgPcpError
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgSourceTranslationRequests: "avg-source-translation-requests"
+                case .avgSourceTranslationRequestFailures: "avg-source-translation-request-failures"
+                case .avgDestinationTranslationRequests: "avg-destination-translation-requests"
+                case .avgDestinationTranslationRequestFailures: "avg-destination-translation-request-failures"
+                case .avgActiveTranslations: "avg-active-translations"
+                case .avgBackupPoolTranslations: "avg-backup-pool-translations"
+                case .avgLogAttempts: "avg-log-attempts"
+                case .avgLogFailures: "avg-log-failures"
+                case .avgActivePortBlocks: "avg-active-port-blocks"
+                case .avgPortBlockAllocations: "avg-port-block-allocations"
+                case .avgPortBlockDeallocations: "avg-port-block-deallocations"
+                case .avgZombiePortBlocksCreated: "avg-zombie-port-blocks-created"
+                case .avgZombiePortBlocksDeleted: "avg-zombie-port-blocks-deleted"
+                case .avgActiveClientsReachedLimit: "avg-active-clients-reached-limit"
+                case .avgClientsReachedLimit: "avg-clients-reached-limit"
+                case .avgPcpRequest: "avg-pcp-request"
+                case .avgPcpResponse: "avg-pcp-response"
+                case .avgPcpError: "avg-pcp-error"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4607,9 +8229,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -4842,8 +8464,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -4852,8 +8474,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -4879,6 +8501,98 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `alternate`
+            case alternate
+            /// `cname-resolutions`
+            case cnameResolutions
+            /// `dropped`
+            case dropped
+            /// `fallback`
+            case fallback
+            /// `preferred`
+            case preferred
+            /// `requests`
+            case requests
+            /// `resolutions`
+            case resolutions
+            /// `return-from-dns`
+            case returnFromDns
+            /// `return-to-dns`
+            case returnToDns
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "alternate": self = .alternate
+                case "cname-resolutions": self = .cnameResolutions
+                case "dropped": self = .dropped
+                case "fallback": self = .fallback
+                case "preferred": self = .preferred
+                case "requests": self = .requests
+                case "resolutions": self = .resolutions
+                case "return-from-dns": self = .returnFromDns
+                case "return-to-dns": self = .returnToDns
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .alternate: "alternate"
+                case .cnameResolutions: "cname-resolutions"
+                case .dropped: "dropped"
+                case .fallback: "fallback"
+                case .preferred: "preferred"
+                case .requests: "requests"
+                case .resolutions: "resolutions"
+                case .returnFromDns: "return-from-dns"
+                case .returnToDns: "return-to-dns"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5009,8 +8723,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -5024,8 +8738,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -5034,13 +8748,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -5059,8 +8773,354 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `average-concurrent-sessions`
+            case averageConcurrentSessions
+            /// `average-new-sessions`
+            case averageNewSessions
+            /// `average-page-load-time`
+            case averagePageLoadTime
+            /// `average-request-throughput`
+            case averageRequestThroughput
+            /// `average-response-throughput`
+            case averageResponseThroughput
+            /// `average-server-latency`
+            case averageServerLatency
+            /// `average-tps`
+            case averageTps
+            /// `client-side-sampled-transactions`
+            case clientSideSampledTransactions
+            /// `max-page-load-time`
+            case maxPageLoadTime
+            /// `max-request-throughput`
+            case maxRequestThroughput
+            /// `max-response-throughput`
+            case maxResponseThroughput
+            /// `max-server-latency`
+            case maxServerLatency
+            /// `max-tps`
+            case maxTps
+            /// `transactions`
+            case transactions
+            /// `min-server-latency`
+            case minServerLatency
+            /// `average-request-size`
+            case averageRequestSize
+            /// `average-response-size`
+            case averageResponseSize
+            /// `average-application-response-time`
+            case averageApplicationResponseTime
+            /// `min-application-response-time`
+            case minApplicationResponseTime
+            /// `max-application-response-time`
+            case maxApplicationResponseTime
+            /// `average-client-ttfb`
+            case averageClientTtfb
+            /// `min-client-ttfb`
+            case minClientTtfb
+            /// `max-client-ttfb`
+            case maxClientTtfb
+            /// `average-clientside-network-latency`
+            case averageClientsideNetworkLatency
+            /// `min-clientside-network-latency`
+            case minClientsideNetworkLatency
+            /// `max-clientside-network-latency`
+            case maxClientsideNetworkLatency
+            /// `average-serverside-network-latency`
+            case averageServersideNetworkLatency
+            /// `min-serverside-network-latency`
+            case minServersideNetworkLatency
+            /// `max-serverside-network-latency`
+            case maxServersideNetworkLatency
+            /// `average-request-duration`
+            case averageRequestDuration
+            /// `min-request-duration`
+            case minRequestDuration
+            /// `max-request-duration`
+            case maxRequestDuration
+            /// `average-response-duration`
+            case averageResponseDuration
+            /// `min-response-duration`
+            case minResponseDuration
+            /// `max-response-duration`
+            case maxResponseDuration
+            /// `attacks-count`
+            case attacksCount
+            /// `valid`
+            case valid
+            /// `average-valid-tps`
+            case averageValidTps
+            /// `mitigated`
+            case mitigated
+            /// `average-mitigated-tps`
+            case averageMitigatedTps
+            /// `blocked`
+            case blocked
+            /// `average-blocked-tps`
+            case averageBlockedTps
+            /// `incomplete`
+            case incomplete
+            /// `average-incomplete-tps`
+            case averageIncompleteTps
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "average-concurrent-sessions": self = .averageConcurrentSessions
+                case "average-new-sessions": self = .averageNewSessions
+                case "average-page-load-time": self = .averagePageLoadTime
+                case "average-request-throughput": self = .averageRequestThroughput
+                case "average-response-throughput": self = .averageResponseThroughput
+                case "average-server-latency": self = .averageServerLatency
+                case "average-tps": self = .averageTps
+                case "client-side-sampled-transactions": self = .clientSideSampledTransactions
+                case "max-page-load-time": self = .maxPageLoadTime
+                case "max-request-throughput": self = .maxRequestThroughput
+                case "max-response-throughput": self = .maxResponseThroughput
+                case "max-server-latency": self = .maxServerLatency
+                case "max-tps": self = .maxTps
+                case "transactions": self = .transactions
+                case "min-server-latency": self = .minServerLatency
+                case "average-request-size": self = .averageRequestSize
+                case "average-response-size": self = .averageResponseSize
+                case "average-application-response-time": self = .averageApplicationResponseTime
+                case "min-application-response-time": self = .minApplicationResponseTime
+                case "max-application-response-time": self = .maxApplicationResponseTime
+                case "average-client-ttfb": self = .averageClientTtfb
+                case "min-client-ttfb": self = .minClientTtfb
+                case "max-client-ttfb": self = .maxClientTtfb
+                case "average-clientside-network-latency": self = .averageClientsideNetworkLatency
+                case "min-clientside-network-latency": self = .minClientsideNetworkLatency
+                case "max-clientside-network-latency": self = .maxClientsideNetworkLatency
+                case "average-serverside-network-latency": self = .averageServersideNetworkLatency
+                case "min-serverside-network-latency": self = .minServersideNetworkLatency
+                case "max-serverside-network-latency": self = .maxServersideNetworkLatency
+                case "average-request-duration": self = .averageRequestDuration
+                case "min-request-duration": self = .minRequestDuration
+                case "max-request-duration": self = .maxRequestDuration
+                case "average-response-duration": self = .averageResponseDuration
+                case "min-response-duration": self = .minResponseDuration
+                case "max-response-duration": self = .maxResponseDuration
+                case "attacks-count": self = .attacksCount
+                case "valid": self = .valid
+                case "average-valid-tps": self = .averageValidTps
+                case "mitigated": self = .mitigated
+                case "average-mitigated-tps": self = .averageMitigatedTps
+                case "blocked": self = .blocked
+                case "average-blocked-tps": self = .averageBlockedTps
+                case "incomplete": self = .incomplete
+                case "average-incomplete-tps": self = .averageIncompleteTps
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .averageConcurrentSessions: "average-concurrent-sessions"
+                case .averageNewSessions: "average-new-sessions"
+                case .averagePageLoadTime: "average-page-load-time"
+                case .averageRequestThroughput: "average-request-throughput"
+                case .averageResponseThroughput: "average-response-throughput"
+                case .averageServerLatency: "average-server-latency"
+                case .averageTps: "average-tps"
+                case .clientSideSampledTransactions: "client-side-sampled-transactions"
+                case .maxPageLoadTime: "max-page-load-time"
+                case .maxRequestThroughput: "max-request-throughput"
+                case .maxResponseThroughput: "max-response-throughput"
+                case .maxServerLatency: "max-server-latency"
+                case .maxTps: "max-tps"
+                case .transactions: "transactions"
+                case .minServerLatency: "min-server-latency"
+                case .averageRequestSize: "average-request-size"
+                case .averageResponseSize: "average-response-size"
+                case .averageApplicationResponseTime: "average-application-response-time"
+                case .minApplicationResponseTime: "min-application-response-time"
+                case .maxApplicationResponseTime: "max-application-response-time"
+                case .averageClientTtfb: "average-client-ttfb"
+                case .minClientTtfb: "min-client-ttfb"
+                case .maxClientTtfb: "max-client-ttfb"
+                case .averageClientsideNetworkLatency: "average-clientside-network-latency"
+                case .minClientsideNetworkLatency: "min-clientside-network-latency"
+                case .maxClientsideNetworkLatency: "max-clientside-network-latency"
+                case .averageServersideNetworkLatency: "average-serverside-network-latency"
+                case .minServersideNetworkLatency: "min-serverside-network-latency"
+                case .maxServersideNetworkLatency: "max-serverside-network-latency"
+                case .averageRequestDuration: "average-request-duration"
+                case .minRequestDuration: "min-request-duration"
+                case .maxRequestDuration: "max-request-duration"
+                case .averageResponseDuration: "average-response-duration"
+                case .minResponseDuration: "min-response-duration"
+                case .maxResponseDuration: "max-response-duration"
+                case .attacksCount: "attacks-count"
+                case .valid: "valid"
+                case .averageValidTps: "average-valid-tps"
+                case .mitigated: "mitigated"
+                case .averageMitigatedTps: "average-mitigated-tps"
+                case .blocked: "blocked"
+                case .averageBlockedTps: "average-blocked-tps"
+                case .incomplete: "incomplete"
+                case .averageIncompleteTps: "average-incomplete-tps"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `activity-type`
+            case activityType
+            /// `application`
+            case application
+            /// `attack-id`
+            case attackId
+            /// `behavioral-signature`
+            case behavioralSignature
+            /// `browser`
+            case browser
+            /// `client-ip`
+            case clientIp
+            /// `client-subnet`
+            case clientSubnet
+            /// `country`
+            case country
+            /// `country-code`
+            case countryCode
+            /// `device-id`
+            case deviceId
+            /// `dos-profile`
+            case dosProfile
+            /// `http-method`
+            case httpMethod
+            /// `http-transaction-outcome`
+            case httpTransactionOutcome
+            /// `mitigation`
+            case mitigation
+            /// `os`
+            case os
+            /// `pool-member`
+            case poolMember
+            /// `response-code`
+            case responseCode
+            /// `suspected-ip`
+            case suspectedIp
+            /// `trigger`
+            case trigger
+            /// `url`
+            case url
+            /// `user-agent`
+            case userAgent
+            /// `vector`
+            case vector
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "activity-type": self = .activityType
+                case "application": self = .application
+                case "attack-id": self = .attackId
+                case "behavioral-signature": self = .behavioralSignature
+                case "browser": self = .browser
+                case "client-ip": self = .clientIp
+                case "client-subnet": self = .clientSubnet
+                case "country": self = .country
+                case "country-code": self = .countryCode
+                case "device-id": self = .deviceId
+                case "dos-profile": self = .dosProfile
+                case "http-method": self = .httpMethod
+                case "http-transaction-outcome": self = .httpTransactionOutcome
+                case "mitigation": self = .mitigation
+                case "os": self = .os
+                case "pool-member": self = .poolMember
+                case "response-code": self = .responseCode
+                case "suspected-ip": self = .suspectedIp
+                case "trigger": self = .trigger
+                case "url": self = .url
+                case "user-agent": self = .userAgent
+                case "vector": self = .vector
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .activityType: "activity-type"
+                case .application: "application"
+                case .attackId: "attack-id"
+                case .behavioralSignature: "behavioral-signature"
+                case .browser: "browser"
+                case .clientIp: "client-ip"
+                case .clientSubnet: "client-subnet"
+                case .country: "country"
+                case .countryCode: "country-code"
+                case .deviceId: "device-id"
+                case .dosProfile: "dos-profile"
+                case .httpMethod: "http-method"
+                case .httpTransactionOutcome: "http-transaction-outcome"
+                case .mitigation: "mitigation"
+                case .os: "os"
+                case .poolMember: "pool-member"
+                case .responseCode: "response-code"
+                case .suspectedIp: "suspected-ip"
+                case .trigger: "trigger"
+                case .url: "url"
+                case .userAgent: "user-agent"
+                case .vector: "vector"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5094,9 +9154,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -5109,9 +9169,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -5124,9 +9184,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -5134,9 +9194,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -5273,8 +9333,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -5283,8 +9343,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -5308,8 +9368,130 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `count-class`
+            case countClass
+            /// `request-count`
+            case requestCount
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "count-class": self = .countClass
+                case "request-count": self = .requestCount
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .countClass: "count-class"
+                case .requestCount: "request-count"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `actions`
+            case actions
+            /// `context-type`
+            case contextType
+            /// `hit-type`
+            case hitType
+            /// `policy`
+            case policy
+            /// `protocol`
+            case protocol_
+            /// `source-ip`
+            case sourceIp
+            /// `vlan`
+            case vlan
+            /// `class-name`
+            case className
+            /// `context-name`
+            case contextName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "actions": self = .actions
+                case "context-type": self = .contextType
+                case "hit-type": self = .hitType
+                case "policy": self = .policy
+                case "protocol": self = .protocol_
+                case "source-ip": self = .sourceIp
+                case "vlan": self = .vlan
+                case "class-name": self = .className
+                case "context-name": self = .contextName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .actions: "actions"
+                case .contextType: "context-type"
+                case .hitType: "hit-type"
+                case .policy: "policy"
+                case .protocol_: "protocol"
+                case .sourceIp: "source-ip"
+                case .vlan: "vlan"
+                case .className: "class-name"
+                case .contextName: "context-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5343,9 +9525,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -5358,9 +9540,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -5373,9 +9555,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -5383,9 +9565,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -5522,8 +9704,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -5532,8 +9714,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -5559,6 +9741,122 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `transmitted-pkts`
+            case transmittedPkts
+            /// `received-pkts`
+            case receivedPkts
+            /// `dropped-pkts`
+            case droppedPkts
+            /// `err-invalid-len`
+            case errInvalidLen
+            /// `err-memory`
+            case errMemory
+            /// `err-retransmitted`
+            case errRetransmitted
+            /// `err-protocol`
+            case errProtocol
+            /// `err-options`
+            case errOptions
+            /// `err-checksum`
+            case errChecksum
+            /// `received-frags`
+            case receivedFrags
+            /// `received_dropped_frags`
+            case receivedDroppedFrags
+            /// `transmitted-frags`
+            case transmittedFrags
+            /// `transmitted-dropped-frags`
+            case transmittedDroppedFrags
+            /// `reassembled-frags`
+            case reassembledFrags
+            /// `reassembled-dropped-frags`
+            case reassembledDroppedFrags
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "transmitted-pkts": self = .transmittedPkts
+                case "received-pkts": self = .receivedPkts
+                case "dropped-pkts": self = .droppedPkts
+                case "err-invalid-len": self = .errInvalidLen
+                case "err-memory": self = .errMemory
+                case "err-retransmitted": self = .errRetransmitted
+                case "err-protocol": self = .errProtocol
+                case "err-options": self = .errOptions
+                case "err-checksum": self = .errChecksum
+                case "received-frags": self = .receivedFrags
+                case "received_dropped_frags": self = .receivedDroppedFrags
+                case "transmitted-frags": self = .transmittedFrags
+                case "transmitted-dropped-frags": self = .transmittedDroppedFrags
+                case "reassembled-frags": self = .reassembledFrags
+                case "reassembled-dropped-frags": self = .reassembledDroppedFrags
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .transmittedPkts: "transmitted-pkts"
+                case .receivedPkts: "received-pkts"
+                case .droppedPkts: "dropped-pkts"
+                case .errInvalidLen: "err-invalid-len"
+                case .errMemory: "err-memory"
+                case .errRetransmitted: "err-retransmitted"
+                case .errProtocol: "err-protocol"
+                case .errOptions: "err-options"
+                case .errChecksum: "err-checksum"
+                case .receivedFrags: "received-frags"
+                case .receivedDroppedFrags: "received_dropped_frags"
+                case .transmittedFrags: "transmitted-frags"
+                case .transmittedDroppedFrags: "transmitted-dropped-frags"
+                case .reassembledFrags: "reassembled-frags"
+                case .reassembledDroppedFrags: "reassembled-dropped-frags"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5592,9 +9890,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -5607,9 +9905,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -5622,9 +9920,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -5632,9 +9930,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -5771,8 +10069,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -5781,8 +10079,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -5808,6 +10106,126 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `active-translations`
+            case activeTranslations
+            /// `translation-request`
+            case translationRequest
+            /// `translation-failure`
+            case translationFailure
+            /// `translation-from-backup`
+            case translationFromBackup
+            /// `active-pb`
+            case activePb
+            /// `pb-allocations`
+            case pbAllocations
+            /// `pb-freed`
+            case pbFreed
+            /// `zombie-block-created`
+            case zombieBlockCreated
+            /// `zombie-block-deleted`
+            case zombieBlockDeleted
+            /// `active-pb-clients-reached-limit`
+            case activePbClientsReachedLimit
+            /// `pb-client-reached-limit`
+            case pbClientReachedLimit
+            /// `pcp-requests`
+            case pcpRequests
+            /// `pcp-responses`
+            case pcpResponses
+            /// `pcp-errors`
+            case pcpErrors
+            /// `log-attempts`
+            case logAttempts
+            /// `log-failures`
+            case logFailures
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "active-translations": self = .activeTranslations
+                case "translation-request": self = .translationRequest
+                case "translation-failure": self = .translationFailure
+                case "translation-from-backup": self = .translationFromBackup
+                case "active-pb": self = .activePb
+                case "pb-allocations": self = .pbAllocations
+                case "pb-freed": self = .pbFreed
+                case "zombie-block-created": self = .zombieBlockCreated
+                case "zombie-block-deleted": self = .zombieBlockDeleted
+                case "active-pb-clients-reached-limit": self = .activePbClientsReachedLimit
+                case "pb-client-reached-limit": self = .pbClientReachedLimit
+                case "pcp-requests": self = .pcpRequests
+                case "pcp-responses": self = .pcpResponses
+                case "pcp-errors": self = .pcpErrors
+                case "log-attempts": self = .logAttempts
+                case "log-failures": self = .logFailures
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .activeTranslations: "active-translations"
+                case .translationRequest: "translation-request"
+                case .translationFailure: "translation-failure"
+                case .translationFromBackup: "translation-from-backup"
+                case .activePb: "active-pb"
+                case .pbAllocations: "pb-allocations"
+                case .pbFreed: "pb-freed"
+                case .zombieBlockCreated: "zombie-block-created"
+                case .zombieBlockDeleted: "zombie-block-deleted"
+                case .activePbClientsReachedLimit: "active-pb-clients-reached-limit"
+                case .pbClientReachedLimit: "pb-client-reached-limit"
+                case .pcpRequests: "pcp-requests"
+                case .pcpResponses: "pcp-responses"
+                case .pcpErrors: "pcp-errors"
+                case .logAttempts: "log-attempts"
+                case .logFailures: "log-failures"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5841,9 +10259,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -5856,9 +10274,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -5871,9 +10289,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -5881,9 +10299,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -5971,17 +10389,155 @@ extension Analytics {
 
     /// analytics/memory-per-process/report.
     ///
-    /// Kind `analytics/memory-per-process/report`. Access: refer.
+    /// Kind `analytics/memory-per-process/report`. Access: read.
     public struct MemoryPerProcessReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/memory-per-process/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// limit.
+        public var limit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("limit") }
+        }
+
+        /// measures.
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `rss`
+            case rss
+            /// `vsz`
+            case vsz
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "rss": self = .rss
+                case "vsz": self = .vsz
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .rss: "rss"
+                case .vsz: "vsz"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `pid`
+            case pid
+            /// `slot`
+            case slot
+            /// `proc-name`
+            case procName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pid": self = .pid
+                case "slot": self = .slot
+                case "proc-name": self = .procName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .pid: "pid"
+                case .slot: "slot"
+                case .procName: "proc-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6021,8 +10577,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -6036,8 +10592,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -6051,8 +10607,8 @@ extension Analytics {
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -6073,6 +10629,40 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6106,9 +10696,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -6121,9 +10711,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -6136,9 +10726,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -6146,9 +10736,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -6285,8 +10875,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -6295,8 +10885,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -6320,8 +10910,270 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `acl-matches`
+            case aclMatches
+            /// `errors`
+            case errors
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "acl-matches": self = .aclMatches
+                case "errors": self = .errors
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .aclMatches: "acl-matches"
+                case .errors: "errors"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `l3l4-errors-error-reason`
+            case l3l4ErrorsErrorReason
+            /// `l3l4-errors-network-protocol`
+            case l3l4ErrorsNetworkProtocol
+            /// `l3l4-errors-action`
+            case l3l4ErrorsAction
+            /// `l3l4-errors-source-ip`
+            case l3l4ErrorsSourceIp
+            /// `l3l4-errors-destination-ip`
+            case l3l4ErrorsDestinationIp
+            /// `l3l4-errors-vlan`
+            case l3l4ErrorsVlan
+            /// `acl-enforced-application`
+            case aclEnforcedApplication
+            /// `acl-enforced-destination-ip`
+            case aclEnforcedDestinationIp
+            /// `acl-enforced-destination-port`
+            case aclEnforcedDestinationPort
+            /// `acl-enforced-policy`
+            case aclEnforcedPolicy
+            /// `acl-enforced-rule`
+            case aclEnforcedRule
+            /// `acl-enforced-rule-action`
+            case aclEnforcedRuleAction
+            /// `acl-enforced-rule-context`
+            case aclEnforcedRuleContext
+            /// `acl-enforced-rule-context-type`
+            case aclEnforcedRuleContextType
+            /// `acl-enforced-self-ip`
+            case aclEnforcedSelfIp
+            /// `acl-enforced-server-ip`
+            case aclEnforcedServerIp
+            /// `acl-enforced-source-ip`
+            case aclEnforcedSourceIp
+            /// `acl-enforced-source-port`
+            case aclEnforcedSourcePort
+            /// `acl-enforced-translation-pool`
+            case aclEnforcedTranslationPool
+            /// `acl-enforced-translation-type`
+            case aclEnforcedTranslationType
+            /// `acl-enforced-vlan`
+            case aclEnforcedVlan
+            /// `acl-mgmt-application`
+            case aclMgmtApplication
+            /// `acl-mgmt-destination-ip`
+            case aclMgmtDestinationIp
+            /// `acl-mgmt-destination-port`
+            case aclMgmtDestinationPort
+            /// `acl-mgmt-rule`
+            case aclMgmtRule
+            /// `acl-mgmt-rule-action`
+            case aclMgmtRuleAction
+            /// `acl-mgmt-rule-context`
+            case aclMgmtRuleContext
+            /// `acl-mgmt-source-ip`
+            case aclMgmtSourceIp
+            /// `acl-mgmt-source-port`
+            case aclMgmtSourcePort
+            /// `acl-staged-application`
+            case aclStagedApplication
+            /// `acl-staged-destination-ip`
+            case aclStagedDestinationIp
+            /// `acl-staged-destination-port`
+            case aclStagedDestinationPort
+            /// `acl-staged-policy`
+            case aclStagedPolicy
+            /// `acl-staged-rule`
+            case aclStagedRule
+            /// `acl-staged-rule-action`
+            case aclStagedRuleAction
+            /// `acl-staged-rule-context`
+            case aclStagedRuleContext
+            /// `acl-staged-rule-context-type`
+            case aclStagedRuleContextType
+            /// `acl-staged-self-ip`
+            case aclStagedSelfIp
+            /// `acl-staged-server-ip`
+            case aclStagedServerIp
+            /// `acl-staged-source-ip`
+            case aclStagedSourceIp
+            /// `acl-staged-source-port`
+            case aclStagedSourcePort
+            /// `acl-staged-translation-pool`
+            case aclStagedTranslationPool
+            /// `acl-staged-translation-type`
+            case aclStagedTranslationType
+            /// `acl-staged-vlan`
+            case aclStagedVlan
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "l3l4-errors-error-reason": self = .l3l4ErrorsErrorReason
+                case "l3l4-errors-network-protocol": self = .l3l4ErrorsNetworkProtocol
+                case "l3l4-errors-action": self = .l3l4ErrorsAction
+                case "l3l4-errors-source-ip": self = .l3l4ErrorsSourceIp
+                case "l3l4-errors-destination-ip": self = .l3l4ErrorsDestinationIp
+                case "l3l4-errors-vlan": self = .l3l4ErrorsVlan
+                case "acl-enforced-application": self = .aclEnforcedApplication
+                case "acl-enforced-destination-ip": self = .aclEnforcedDestinationIp
+                case "acl-enforced-destination-port": self = .aclEnforcedDestinationPort
+                case "acl-enforced-policy": self = .aclEnforcedPolicy
+                case "acl-enforced-rule": self = .aclEnforcedRule
+                case "acl-enforced-rule-action": self = .aclEnforcedRuleAction
+                case "acl-enforced-rule-context": self = .aclEnforcedRuleContext
+                case "acl-enforced-rule-context-type": self = .aclEnforcedRuleContextType
+                case "acl-enforced-self-ip": self = .aclEnforcedSelfIp
+                case "acl-enforced-server-ip": self = .aclEnforcedServerIp
+                case "acl-enforced-source-ip": self = .aclEnforcedSourceIp
+                case "acl-enforced-source-port": self = .aclEnforcedSourcePort
+                case "acl-enforced-translation-pool": self = .aclEnforcedTranslationPool
+                case "acl-enforced-translation-type": self = .aclEnforcedTranslationType
+                case "acl-enforced-vlan": self = .aclEnforcedVlan
+                case "acl-mgmt-application": self = .aclMgmtApplication
+                case "acl-mgmt-destination-ip": self = .aclMgmtDestinationIp
+                case "acl-mgmt-destination-port": self = .aclMgmtDestinationPort
+                case "acl-mgmt-rule": self = .aclMgmtRule
+                case "acl-mgmt-rule-action": self = .aclMgmtRuleAction
+                case "acl-mgmt-rule-context": self = .aclMgmtRuleContext
+                case "acl-mgmt-source-ip": self = .aclMgmtSourceIp
+                case "acl-mgmt-source-port": self = .aclMgmtSourcePort
+                case "acl-staged-application": self = .aclStagedApplication
+                case "acl-staged-destination-ip": self = .aclStagedDestinationIp
+                case "acl-staged-destination-port": self = .aclStagedDestinationPort
+                case "acl-staged-policy": self = .aclStagedPolicy
+                case "acl-staged-rule": self = .aclStagedRule
+                case "acl-staged-rule-action": self = .aclStagedRuleAction
+                case "acl-staged-rule-context": self = .aclStagedRuleContext
+                case "acl-staged-rule-context-type": self = .aclStagedRuleContextType
+                case "acl-staged-self-ip": self = .aclStagedSelfIp
+                case "acl-staged-server-ip": self = .aclStagedServerIp
+                case "acl-staged-source-ip": self = .aclStagedSourceIp
+                case "acl-staged-source-port": self = .aclStagedSourcePort
+                case "acl-staged-translation-pool": self = .aclStagedTranslationPool
+                case "acl-staged-translation-type": self = .aclStagedTranslationType
+                case "acl-staged-vlan": self = .aclStagedVlan
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .l3l4ErrorsErrorReason: "l3l4-errors-error-reason"
+                case .l3l4ErrorsNetworkProtocol: "l3l4-errors-network-protocol"
+                case .l3l4ErrorsAction: "l3l4-errors-action"
+                case .l3l4ErrorsSourceIp: "l3l4-errors-source-ip"
+                case .l3l4ErrorsDestinationIp: "l3l4-errors-destination-ip"
+                case .l3l4ErrorsVlan: "l3l4-errors-vlan"
+                case .aclEnforcedApplication: "acl-enforced-application"
+                case .aclEnforcedDestinationIp: "acl-enforced-destination-ip"
+                case .aclEnforcedDestinationPort: "acl-enforced-destination-port"
+                case .aclEnforcedPolicy: "acl-enforced-policy"
+                case .aclEnforcedRule: "acl-enforced-rule"
+                case .aclEnforcedRuleAction: "acl-enforced-rule-action"
+                case .aclEnforcedRuleContext: "acl-enforced-rule-context"
+                case .aclEnforcedRuleContextType: "acl-enforced-rule-context-type"
+                case .aclEnforcedSelfIp: "acl-enforced-self-ip"
+                case .aclEnforcedServerIp: "acl-enforced-server-ip"
+                case .aclEnforcedSourceIp: "acl-enforced-source-ip"
+                case .aclEnforcedSourcePort: "acl-enforced-source-port"
+                case .aclEnforcedTranslationPool: "acl-enforced-translation-pool"
+                case .aclEnforcedTranslationType: "acl-enforced-translation-type"
+                case .aclEnforcedVlan: "acl-enforced-vlan"
+                case .aclMgmtApplication: "acl-mgmt-application"
+                case .aclMgmtDestinationIp: "acl-mgmt-destination-ip"
+                case .aclMgmtDestinationPort: "acl-mgmt-destination-port"
+                case .aclMgmtRule: "acl-mgmt-rule"
+                case .aclMgmtRuleAction: "acl-mgmt-rule-action"
+                case .aclMgmtRuleContext: "acl-mgmt-rule-context"
+                case .aclMgmtSourceIp: "acl-mgmt-source-ip"
+                case .aclMgmtSourcePort: "acl-mgmt-source-port"
+                case .aclStagedApplication: "acl-staged-application"
+                case .aclStagedDestinationIp: "acl-staged-destination-ip"
+                case .aclStagedDestinationPort: "acl-staged-destination-port"
+                case .aclStagedPolicy: "acl-staged-policy"
+                case .aclStagedRule: "acl-staged-rule"
+                case .aclStagedRuleAction: "acl-staged-rule-action"
+                case .aclStagedRuleContext: "acl-staged-rule-context"
+                case .aclStagedRuleContextType: "acl-staged-rule-context-type"
+                case .aclStagedSelfIp: "acl-staged-self-ip"
+                case .aclStagedServerIp: "acl-staged-server-ip"
+                case .aclStagedSourceIp: "acl-staged-source-ip"
+                case .aclStagedSourcePort: "acl-staged-source-port"
+                case .aclStagedTranslationPool: "acl-staged-translation-pool"
+                case .aclStagedTranslationType: "acl-staged-translation-type"
+                case .aclStagedVlan: "acl-staged-vlan"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6355,9 +11207,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -6370,9 +11222,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -6385,9 +11237,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -6395,9 +11247,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -6575,8 +11427,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -6585,8 +11437,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -6610,8 +11462,186 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `hitcount`
+            case hitcount
+            /// `total-bytes-in`
+            case totalBytesIn
+            /// `total-bytes-out`
+            case totalBytesOut
+            /// `total-flows-opened`
+            case totalFlowsOpened
+            /// `total-flows-closed`
+            case totalFlowsClosed
+            /// `total-subscribers-login`
+            case totalSubscribersLogin
+            /// `total-subscribers-logout`
+            case totalSubscribersLogout
+            /// `avg-distinct-apps`
+            case avgDistinctApps
+            /// `avg-distinct-categories`
+            case avgDistinctCategories
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "hitcount": self = .hitcount
+                case "total-bytes-in": self = .totalBytesIn
+                case "total-bytes-out": self = .totalBytesOut
+                case "total-flows-opened": self = .totalFlowsOpened
+                case "total-flows-closed": self = .totalFlowsClosed
+                case "total-subscribers-login": self = .totalSubscribersLogin
+                case "total-subscribers-logout": self = .totalSubscribersLogout
+                case "avg-distinct-apps": self = .avgDistinctApps
+                case "avg-distinct-categories": self = .avgDistinctCategories
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .hitcount: "hitcount"
+                case .totalBytesIn: "total-bytes-in"
+                case .totalBytesOut: "total-bytes-out"
+                case .totalFlowsOpened: "total-flows-opened"
+                case .totalFlowsClosed: "total-flows-closed"
+                case .totalSubscribersLogin: "total-subscribers-login"
+                case .totalSubscribersLogout: "total-subscribers-logout"
+                case .avgDistinctApps: "avg-distinct-apps"
+                case .avgDistinctCategories: "avg-distinct-categories"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `application`
+            case application
+            /// `category`
+            case category
+            /// `url-category`
+            case urlCategory
+            /// `policy`
+            case policy
+            /// `service`
+            case service
+            /// `action`
+            case action
+            /// `tower`
+            case tower
+            /// `subscribers`
+            case subscribers
+            /// `ip-list`
+            case ipList
+            /// `device-os`
+            case deviceOs
+            /// `called-station`
+            case calledStation
+            /// `calling-station`
+            case callingStation
+            /// `subscriber-type`
+            case subscriberType
+            /// `subscriber-name`
+            case subscriberName
+            /// `device-name`
+            case deviceName
+            /// `user-name`
+            case userName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "category": self = .category
+                case "url-category": self = .urlCategory
+                case "policy": self = .policy
+                case "service": self = .service
+                case "action": self = .action
+                case "tower": self = .tower
+                case "subscribers": self = .subscribers
+                case "ip-list": self = .ipList
+                case "device-os": self = .deviceOs
+                case "called-station": self = .calledStation
+                case "calling-station": self = .callingStation
+                case "subscriber-type": self = .subscriberType
+                case "subscriber-name": self = .subscriberName
+                case "device-name": self = .deviceName
+                case "user-name": self = .userName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .category: "category"
+                case .urlCategory: "url-category"
+                case .policy: "policy"
+                case .service: "service"
+                case .action: "action"
+                case .tower: "tower"
+                case .subscribers: "subscribers"
+                case .ipList: "ip-list"
+                case .deviceOs: "device-os"
+                case .calledStation: "called-station"
+                case .callingStation: "calling-station"
+                case .subscriberType: "subscriber-type"
+                case .subscriberName: "subscriber-name"
+                case .deviceName: "device-name"
+                case .userName: "user-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6645,9 +11675,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -6660,9 +11690,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -6675,9 +11705,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -6685,9 +11715,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -6824,8 +11854,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -6834,8 +11864,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -6859,8 +11889,122 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `max-server-concurrent-connections`
+            case maxServerConcurrentConnections
+            /// `server-bits-in`
+            case serverBitsIn
+            /// `server-bits-out`
+            case serverBitsOut
+            /// `server-concurrent-connections`
+            case serverConcurrentConnections
+            /// `server-connections`
+            case serverConnections
+            /// `server-packets-in`
+            case serverPacketsIn
+            /// `server-packets-out`
+            case serverPacketsOut
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "max-server-concurrent-connections": self = .maxServerConcurrentConnections
+                case "server-bits-in": self = .serverBitsIn
+                case "server-bits-out": self = .serverBitsOut
+                case "server-concurrent-connections": self = .serverConcurrentConnections
+                case "server-connections": self = .serverConnections
+                case "server-packets-in": self = .serverPacketsIn
+                case "server-packets-out": self = .serverPacketsOut
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .maxServerConcurrentConnections: "max-server-concurrent-connections"
+                case .serverBitsIn: "server-bits-in"
+                case .serverBitsOut: "server-bits-out"
+                case .serverConcurrentConnections: "server-concurrent-connections"
+                case .serverConnections: "server-connections"
+                case .serverPacketsIn: "server-packets-in"
+                case .serverPacketsOut: "server-packets-out"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `pool-address`
+            case poolAddress
+            /// `pool-name`
+            case poolName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pool-address": self = .poolAddress
+                case "pool-name": self = .poolName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .poolAddress: "pool-address"
+                case .poolName: "pool-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6894,9 +12038,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -6909,9 +12053,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -6924,9 +12068,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -6934,9 +12078,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -7184,8 +12328,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -7194,8 +12338,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -7219,8 +12363,102 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `cpu-usage`
+            case cpuUsage
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "cpu-usage": self = .cpuUsage
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .cpuUsage: "cpu-usage"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `blade-num`
+            case bladeNum
+            /// `process-id`
+            case processId
+            /// `process-name`
+            case processName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "blade-num": self = .bladeNum
+                case "process-id": self = .processId
+                case "process-name": self = .processName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bladeNum: "blade-num"
+                case .processId: "process-id"
+                case .processName: "process-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7254,9 +12492,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -7269,9 +12507,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -7284,9 +12522,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -7294,9 +12532,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -7384,17 +12622,231 @@ extension Analytics {
 
     /// analytics/protocol-inspection/report.
     ///
-    /// Kind `analytics/protocol-inspection/report`. Access: refer.
+    /// Kind `analytics/protocol-inspection/report`. Access: read.
     public struct ProtocolInspectionReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/protocol-inspection/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// limit.
+        public var limit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("limit") }
+        }
+
+        /// measures.
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `dest-ip-count`
+            case destIpCount
+            /// `last-updated`
+            case lastUpdated
+            /// `occurrences`
+            case occurrences
+            /// `source-ip-count`
+            case sourceIpCount
+            /// `virtual-count`
+            case virtualCount
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dest-ip-count": self = .destIpCount
+                case "last-updated": self = .lastUpdated
+                case "occurrences": self = .occurrences
+                case "source-ip-count": self = .sourceIpCount
+                case "virtual-count": self = .virtualCount
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .destIpCount: "dest-ip-count"
+                case .lastUpdated: "last-updated"
+                case .occurrences: "occurrences"
+                case .sourceIpCount: "source-ip-count"
+                case .virtualCount: "virtual-count"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `accuracy`
+            case accuracy
+            /// `action`
+            case action
+            /// `attack-type`
+            case attackType
+            /// `dest-ip`
+            case destIp
+            /// `dest-port`
+            case destPort
+            /// `inspection-id`
+            case inspectionId
+            /// `perfimpact`
+            case perfimpact
+            /// `profile`
+            case profile
+            /// `protocol`
+            case protocol_
+            /// `reference`
+            case reference
+            /// `risk`
+            case risk
+            /// `service`
+            case service
+            /// `source-country`
+            case sourceCountry
+            /// `src-ip`
+            case srcIp
+            /// `subscriber`
+            case subscriber
+            /// `support-id`
+            case supportId
+            /// `virtual`
+            case virtual
+            /// `vlan`
+            case vlan
+            /// `inspection-name`
+            case inspectionName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "accuracy": self = .accuracy
+                case "action": self = .action
+                case "attack-type": self = .attackType
+                case "dest-ip": self = .destIp
+                case "dest-port": self = .destPort
+                case "inspection-id": self = .inspectionId
+                case "perfimpact": self = .perfimpact
+                case "profile": self = .profile
+                case "protocol": self = .protocol_
+                case "reference": self = .reference
+                case "risk": self = .risk
+                case "service": self = .service
+                case "source-country": self = .sourceCountry
+                case "src-ip": self = .srcIp
+                case "subscriber": self = .subscriber
+                case "support-id": self = .supportId
+                case "virtual": self = .virtual
+                case "vlan": self = .vlan
+                case "inspection-name": self = .inspectionName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accuracy: "accuracy"
+                case .action: "action"
+                case .attackType: "attack-type"
+                case .destIp: "dest-ip"
+                case .destPort: "dest-port"
+                case .inspectionId: "inspection-id"
+                case .perfimpact: "perfimpact"
+                case .profile: "profile"
+                case .protocol_: "protocol"
+                case .reference: "reference"
+                case .risk: "risk"
+                case .service: "service"
+                case .sourceCountry: "source-country"
+                case .srcIp: "src-ip"
+                case .subscriber: "subscriber"
+                case .supportId: "support-id"
+                case .virtual: "virtual"
+                case .vlan: "vlan"
+                case .inspectionName: "inspection-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7449,8 +12901,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -7459,8 +12911,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -7484,8 +12936,118 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `occurrences`
+            case occurrences
+            /// `requests`
+            case requests
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "occurrences": self = .occurrences
+                case "requests": self = .requests
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .occurrences: "occurrences"
+                case .requests: "requests"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `action`
+            case action
+            /// `application`
+            case application
+            /// `client-ip`
+            case clientIp
+            /// `url`
+            case url
+            /// `violation`
+            case violation
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "action": self = .action
+                case "application": self = .application
+                case "client-ip": self = .clientIp
+                case "url": self = .url
+                case "violation": self = .violation
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .action: "action"
+                case .application: "application"
+                case .clientIp: "client-ip"
+                case .url: "url"
+                case .violation: "violation"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7519,9 +13081,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -7534,9 +13096,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -7549,9 +13111,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -7559,9 +13121,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -7683,8 +13245,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -7698,8 +13260,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -7708,13 +13270,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -7733,8 +13295,118 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `requests`
+            case requests
+            /// `occurrences`
+            case occurrences
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "requests": self = .requests
+                case "occurrences": self = .occurrences
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .requests: "requests"
+                case .occurrences: "occurrences"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `application`
+            case application
+            /// `virtual-server`
+            case virtualServer
+            /// `ip`
+            case ip
+            /// `violation`
+            case violation
+            /// `request-type`
+            case requestType
+            /// `protocol-type`
+            case protocolType
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "virtual-server": self = .virtualServer
+                case "ip": self = .ip
+                case "violation": self = .violation
+                case "request-type": self = .requestType
+                case "protocol-type": self = .protocolType
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .virtualServer: "virtual-server"
+                case .ip: "ip"
+                case .violation: "violation"
+                case .requestType: "request-type"
+                case .protocolType: "protocol-type"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7768,9 +13440,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -7783,9 +13455,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -7798,9 +13470,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -7808,9 +13480,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -7932,8 +13604,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -7947,8 +13619,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -7957,13 +13629,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -7982,8 +13654,354 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `average-concurrent-sessions`
+            case averageConcurrentSessions
+            /// `average-new-sessions`
+            case averageNewSessions
+            /// `average-page-load-time`
+            case averagePageLoadTime
+            /// `average-request-throughput`
+            case averageRequestThroughput
+            /// `average-response-throughput`
+            case averageResponseThroughput
+            /// `average-server-latency`
+            case averageServerLatency
+            /// `average-tps`
+            case averageTps
+            /// `client-side-sampled-transactions`
+            case clientSideSampledTransactions
+            /// `max-page-load-time`
+            case maxPageLoadTime
+            /// `max-request-throughput`
+            case maxRequestThroughput
+            /// `max-response-throughput`
+            case maxResponseThroughput
+            /// `max-server-latency`
+            case maxServerLatency
+            /// `max-tps`
+            case maxTps
+            /// `transactions`
+            case transactions
+            /// `min-server-latency`
+            case minServerLatency
+            /// `average-request-size`
+            case averageRequestSize
+            /// `average-response-size`
+            case averageResponseSize
+            /// `average-application-response-time`
+            case averageApplicationResponseTime
+            /// `min-application-response-time`
+            case minApplicationResponseTime
+            /// `max-application-response-time`
+            case maxApplicationResponseTime
+            /// `average-client-ttfb`
+            case averageClientTtfb
+            /// `min-client-ttfb`
+            case minClientTtfb
+            /// `max-client-ttfb`
+            case maxClientTtfb
+            /// `average-clientside-network-latency`
+            case averageClientsideNetworkLatency
+            /// `min-clientside-network-latency`
+            case minClientsideNetworkLatency
+            /// `max-clientside-network-latency`
+            case maxClientsideNetworkLatency
+            /// `average-serverside-network-latency`
+            case averageServersideNetworkLatency
+            /// `min-serverside-network-latency`
+            case minServersideNetworkLatency
+            /// `max-serverside-network-latency`
+            case maxServersideNetworkLatency
+            /// `average-request-duration`
+            case averageRequestDuration
+            /// `min-request-duration`
+            case minRequestDuration
+            /// `max-request-duration`
+            case maxRequestDuration
+            /// `average-response-duration`
+            case averageResponseDuration
+            /// `min-response-duration`
+            case minResponseDuration
+            /// `max-response-duration`
+            case maxResponseDuration
+            /// `attacks-count`
+            case attacksCount
+            /// `valid`
+            case valid
+            /// `average-valid-tps`
+            case averageValidTps
+            /// `mitigated`
+            case mitigated
+            /// `average-mitigated-tps`
+            case averageMitigatedTps
+            /// `blocked`
+            case blocked
+            /// `average-blocked-tps`
+            case averageBlockedTps
+            /// `incomplete`
+            case incomplete
+            /// `average-incomplete-tps`
+            case averageIncompleteTps
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "average-concurrent-sessions": self = .averageConcurrentSessions
+                case "average-new-sessions": self = .averageNewSessions
+                case "average-page-load-time": self = .averagePageLoadTime
+                case "average-request-throughput": self = .averageRequestThroughput
+                case "average-response-throughput": self = .averageResponseThroughput
+                case "average-server-latency": self = .averageServerLatency
+                case "average-tps": self = .averageTps
+                case "client-side-sampled-transactions": self = .clientSideSampledTransactions
+                case "max-page-load-time": self = .maxPageLoadTime
+                case "max-request-throughput": self = .maxRequestThroughput
+                case "max-response-throughput": self = .maxResponseThroughput
+                case "max-server-latency": self = .maxServerLatency
+                case "max-tps": self = .maxTps
+                case "transactions": self = .transactions
+                case "min-server-latency": self = .minServerLatency
+                case "average-request-size": self = .averageRequestSize
+                case "average-response-size": self = .averageResponseSize
+                case "average-application-response-time": self = .averageApplicationResponseTime
+                case "min-application-response-time": self = .minApplicationResponseTime
+                case "max-application-response-time": self = .maxApplicationResponseTime
+                case "average-client-ttfb": self = .averageClientTtfb
+                case "min-client-ttfb": self = .minClientTtfb
+                case "max-client-ttfb": self = .maxClientTtfb
+                case "average-clientside-network-latency": self = .averageClientsideNetworkLatency
+                case "min-clientside-network-latency": self = .minClientsideNetworkLatency
+                case "max-clientside-network-latency": self = .maxClientsideNetworkLatency
+                case "average-serverside-network-latency": self = .averageServersideNetworkLatency
+                case "min-serverside-network-latency": self = .minServersideNetworkLatency
+                case "max-serverside-network-latency": self = .maxServersideNetworkLatency
+                case "average-request-duration": self = .averageRequestDuration
+                case "min-request-duration": self = .minRequestDuration
+                case "max-request-duration": self = .maxRequestDuration
+                case "average-response-duration": self = .averageResponseDuration
+                case "min-response-duration": self = .minResponseDuration
+                case "max-response-duration": self = .maxResponseDuration
+                case "attacks-count": self = .attacksCount
+                case "valid": self = .valid
+                case "average-valid-tps": self = .averageValidTps
+                case "mitigated": self = .mitigated
+                case "average-mitigated-tps": self = .averageMitigatedTps
+                case "blocked": self = .blocked
+                case "average-blocked-tps": self = .averageBlockedTps
+                case "incomplete": self = .incomplete
+                case "average-incomplete-tps": self = .averageIncompleteTps
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .averageConcurrentSessions: "average-concurrent-sessions"
+                case .averageNewSessions: "average-new-sessions"
+                case .averagePageLoadTime: "average-page-load-time"
+                case .averageRequestThroughput: "average-request-throughput"
+                case .averageResponseThroughput: "average-response-throughput"
+                case .averageServerLatency: "average-server-latency"
+                case .averageTps: "average-tps"
+                case .clientSideSampledTransactions: "client-side-sampled-transactions"
+                case .maxPageLoadTime: "max-page-load-time"
+                case .maxRequestThroughput: "max-request-throughput"
+                case .maxResponseThroughput: "max-response-throughput"
+                case .maxServerLatency: "max-server-latency"
+                case .maxTps: "max-tps"
+                case .transactions: "transactions"
+                case .minServerLatency: "min-server-latency"
+                case .averageRequestSize: "average-request-size"
+                case .averageResponseSize: "average-response-size"
+                case .averageApplicationResponseTime: "average-application-response-time"
+                case .minApplicationResponseTime: "min-application-response-time"
+                case .maxApplicationResponseTime: "max-application-response-time"
+                case .averageClientTtfb: "average-client-ttfb"
+                case .minClientTtfb: "min-client-ttfb"
+                case .maxClientTtfb: "max-client-ttfb"
+                case .averageClientsideNetworkLatency: "average-clientside-network-latency"
+                case .minClientsideNetworkLatency: "min-clientside-network-latency"
+                case .maxClientsideNetworkLatency: "max-clientside-network-latency"
+                case .averageServersideNetworkLatency: "average-serverside-network-latency"
+                case .minServersideNetworkLatency: "min-serverside-network-latency"
+                case .maxServersideNetworkLatency: "max-serverside-network-latency"
+                case .averageRequestDuration: "average-request-duration"
+                case .minRequestDuration: "min-request-duration"
+                case .maxRequestDuration: "max-request-duration"
+                case .averageResponseDuration: "average-response-duration"
+                case .minResponseDuration: "min-response-duration"
+                case .maxResponseDuration: "max-response-duration"
+                case .attacksCount: "attacks-count"
+                case .valid: "valid"
+                case .averageValidTps: "average-valid-tps"
+                case .mitigated: "mitigated"
+                case .averageMitigatedTps: "average-mitigated-tps"
+                case .blocked: "blocked"
+                case .averageBlockedTps: "average-blocked-tps"
+                case .incomplete: "incomplete"
+                case .averageIncompleteTps: "average-incomplete-tps"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `activity-type`
+            case activityType
+            /// `application`
+            case application
+            /// `attack-id`
+            case attackId
+            /// `behavioral-signature`
+            case behavioralSignature
+            /// `browser`
+            case browser
+            /// `client-ip`
+            case clientIp
+            /// `client-subnet`
+            case clientSubnet
+            /// `country`
+            case country
+            /// `country-code`
+            case countryCode
+            /// `device-id`
+            case deviceId
+            /// `dos-profile`
+            case dosProfile
+            /// `http-method`
+            case httpMethod
+            /// `http-transaction-outcome`
+            case httpTransactionOutcome
+            /// `mitigation`
+            case mitigation
+            /// `os`
+            case os
+            /// `pool-member`
+            case poolMember
+            /// `response-code`
+            case responseCode
+            /// `suspected-ip`
+            case suspectedIp
+            /// `trigger`
+            case trigger
+            /// `url`
+            case url
+            /// `user-agent`
+            case userAgent
+            /// `vector`
+            case vector
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "activity-type": self = .activityType
+                case "application": self = .application
+                case "attack-id": self = .attackId
+                case "behavioral-signature": self = .behavioralSignature
+                case "browser": self = .browser
+                case "client-ip": self = .clientIp
+                case "client-subnet": self = .clientSubnet
+                case "country": self = .country
+                case "country-code": self = .countryCode
+                case "device-id": self = .deviceId
+                case "dos-profile": self = .dosProfile
+                case "http-method": self = .httpMethod
+                case "http-transaction-outcome": self = .httpTransactionOutcome
+                case "mitigation": self = .mitigation
+                case "os": self = .os
+                case "pool-member": self = .poolMember
+                case "response-code": self = .responseCode
+                case "suspected-ip": self = .suspectedIp
+                case "trigger": self = .trigger
+                case "url": self = .url
+                case "user-agent": self = .userAgent
+                case "vector": self = .vector
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .activityType: "activity-type"
+                case .application: "application"
+                case .attackId: "attack-id"
+                case .behavioralSignature: "behavioral-signature"
+                case .browser: "browser"
+                case .clientIp: "client-ip"
+                case .clientSubnet: "client-subnet"
+                case .country: "country"
+                case .countryCode: "country-code"
+                case .deviceId: "device-id"
+                case .dosProfile: "dos-profile"
+                case .httpMethod: "http-method"
+                case .httpTransactionOutcome: "http-transaction-outcome"
+                case .mitigation: "mitigation"
+                case .os: "os"
+                case .poolMember: "pool-member"
+                case .responseCode: "response-code"
+                case .suspectedIp: "suspected-ip"
+                case .trigger: "trigger"
+                case .url: "url"
+                case .userAgent: "user-agent"
+                case .vector: "vector"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8038,8 +14056,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -8048,8 +14066,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -8073,8 +14091,166 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `attacks-count`
+            case attacksCount
+            /// `requests-count`
+            case requestsCount
+            /// `requests-per-sec`
+            case requestsPerSec
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "attacks-count": self = .attacksCount
+                case "requests-count": self = .requestsCount
+                case "requests-per-sec": self = .requestsPerSec
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .attacksCount: "attacks-count"
+                case .requestsCount: "requests-count"
+                case .requestsPerSec: "requests-per-sec"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `activity-type`
+            case activityType
+            /// `application`
+            case application
+            /// `attack-id`
+            case attackId
+            /// `callee`
+            case callee
+            /// `caller`
+            case caller
+            /// `client-ip`
+            case clientIp
+            /// `country`
+            case country
+            /// `country-code`
+            case countryCode
+            /// `dos-profile`
+            case dosProfile
+            /// `mitigation`
+            case mitigation
+            /// `sip-method`
+            case sipMethod
+            /// `sip-transaction-outcome`
+            case sipTransactionOutcome
+            /// `suspected-ip`
+            case suspectedIp
+            /// `trigger`
+            case trigger
+            /// `vector`
+            case vector
+            /// `virtual`
+            case virtual
+            /// `vlan`
+            case vlan
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "activity-type": self = .activityType
+                case "application": self = .application
+                case "attack-id": self = .attackId
+                case "callee": self = .callee
+                case "caller": self = .caller
+                case "client-ip": self = .clientIp
+                case "country": self = .country
+                case "country-code": self = .countryCode
+                case "dos-profile": self = .dosProfile
+                case "mitigation": self = .mitigation
+                case "sip-method": self = .sipMethod
+                case "sip-transaction-outcome": self = .sipTransactionOutcome
+                case "suspected-ip": self = .suspectedIp
+                case "trigger": self = .trigger
+                case "vector": self = .vector
+                case "virtual": self = .virtual
+                case "vlan": self = .vlan
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .activityType: "activity-type"
+                case .application: "application"
+                case .attackId: "attack-id"
+                case .callee: "callee"
+                case .caller: "caller"
+                case .clientIp: "client-ip"
+                case .country: "country"
+                case .countryCode: "country-code"
+                case .dosProfile: "dos-profile"
+                case .mitigation: "mitigation"
+                case .sipMethod: "sip-method"
+                case .sipTransactionOutcome: "sip-transaction-outcome"
+                case .suspectedIp: "suspected-ip"
+                case .trigger: "trigger"
+                case .vector: "vector"
+                case .virtual: "virtual"
+                case .vlan: "vlan"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8108,9 +14284,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -8123,9 +14299,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -8138,9 +14314,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -8148,9 +14324,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -8287,8 +14463,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -8297,8 +14473,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -8322,8 +14498,166 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `attacks-count`
+            case attacksCount
+            /// `requests-count`
+            case requestsCount
+            /// `requests-per-sec`
+            case requestsPerSec
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "attacks-count": self = .attacksCount
+                case "requests-count": self = .requestsCount
+                case "requests-per-sec": self = .requestsPerSec
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .attacksCount: "attacks-count"
+                case .requestsCount: "requests-count"
+                case .requestsPerSec: "requests-per-sec"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `activity-type`
+            case activityType
+            /// `application`
+            case application
+            /// `attack-id`
+            case attackId
+            /// `callee`
+            case callee
+            /// `caller`
+            case caller
+            /// `client-ip`
+            case clientIp
+            /// `country`
+            case country
+            /// `country-code`
+            case countryCode
+            /// `dos-profile`
+            case dosProfile
+            /// `mitigation`
+            case mitigation
+            /// `sip-method`
+            case sipMethod
+            /// `sip-transaction-outcome`
+            case sipTransactionOutcome
+            /// `suspected-ip`
+            case suspectedIp
+            /// `trigger`
+            case trigger
+            /// `vector`
+            case vector
+            /// `virtual`
+            case virtual
+            /// `vlan`
+            case vlan
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "activity-type": self = .activityType
+                case "application": self = .application
+                case "attack-id": self = .attackId
+                case "callee": self = .callee
+                case "caller": self = .caller
+                case "client-ip": self = .clientIp
+                case "country": self = .country
+                case "country-code": self = .countryCode
+                case "dos-profile": self = .dosProfile
+                case "mitigation": self = .mitigation
+                case "sip-method": self = .sipMethod
+                case "sip-transaction-outcome": self = .sipTransactionOutcome
+                case "suspected-ip": self = .suspectedIp
+                case "trigger": self = .trigger
+                case "vector": self = .vector
+                case "virtual": self = .virtual
+                case "vlan": self = .vlan
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .activityType: "activity-type"
+                case .application: "application"
+                case .attackId: "attack-id"
+                case .callee: "callee"
+                case .caller: "caller"
+                case .clientIp: "client-ip"
+                case .country: "country"
+                case .countryCode: "country-code"
+                case .dosProfile: "dos-profile"
+                case .mitigation: "mitigation"
+                case .sipMethod: "sip-method"
+                case .sipTransactionOutcome: "sip-transaction-outcome"
+                case .suspectedIp: "suspected-ip"
+                case .trigger: "trigger"
+                case .vector: "vector"
+                case .virtual: "virtual"
+                case .vlan: "vlan"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8357,9 +14691,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -8372,9 +14706,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -8387,9 +14721,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -8397,9 +14731,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -8487,17 +14821,133 @@ extension Analytics {
 
     /// analytics/ssl-orchestrator-service-virtual/report.
     ///
-    /// Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
+    /// Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: read.
     public struct SslOrchestratorServiceVirtualReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "analytics/ssl-orchestrator-service-virtual/report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// email-addresses.
+        public var emailAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// format.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// limit.
+        public var limit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("limit") }
+        }
+
+        /// measures.
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
+        }
+
+        /// range.
+        public var range: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("range") }
+        }
+
+        /// smtp-config-override.
+        public var smtpConfigOverride: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-server-side-concurrent-conns`
+            case avgServerSideConcurrentConns
+            /// `max-server-side-concurrent-conns`
+            case maxServerSideConcurrentConns
+            /// `server-side-bits-in`
+            case serverSideBitsIn
+            /// `server-side-bits-out`
+            case serverSideBitsOut
+            /// `server-side-conns`
+            case serverSideConns
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-server-side-concurrent-conns": self = .avgServerSideConcurrentConns
+                case "max-server-side-concurrent-conns": self = .maxServerSideConcurrentConns
+                case "server-side-bits-in": self = .serverSideBitsIn
+                case "server-side-bits-out": self = .serverSideBitsOut
+                case "server-side-conns": self = .serverSideConns
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgServerSideConcurrentConns: "avg-server-side-concurrent-conns"
+                case .maxServerSideConcurrentConns: "max-server-side-concurrent-conns"
+                case .serverSideBitsIn: "server-side-bits-in"
+                case .serverSideBitsOut: "server-side-bits-out"
+                case .serverSideConns: "server-side-conns"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8526,9 +14976,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -8650,8 +15100,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -8660,8 +15110,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -8685,8 +15135,190 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `client-bytes-in`
+            case clientBytesIn
+            /// `client-bytes-in-per-sec`
+            case clientBytesInPerSec
+            /// `client-bytes-out`
+            case clientBytesOut
+            /// `client-bytes-per-sec`
+            case clientBytesPerSec
+            /// `duration`
+            case duration
+            /// `hits-count`
+            case hitsCount
+            /// `hits-count-per-sec`
+            case hitsCountPerSec
+            /// `server-bytes-in`
+            case serverBytesIn
+            /// `server-bytes-in-per-sec`
+            case serverBytesInPerSec
+            /// `server-bytes-out`
+            case serverBytesOut
+            /// `server-bytes-out-per-sec`
+            case serverBytesOutPerSec
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "client-bytes-in": self = .clientBytesIn
+                case "client-bytes-in-per-sec": self = .clientBytesInPerSec
+                case "client-bytes-out": self = .clientBytesOut
+                case "client-bytes-per-sec": self = .clientBytesPerSec
+                case "duration": self = .duration
+                case "hits-count": self = .hitsCount
+                case "hits-count-per-sec": self = .hitsCountPerSec
+                case "server-bytes-in": self = .serverBytesIn
+                case "server-bytes-in-per-sec": self = .serverBytesInPerSec
+                case "server-bytes-out": self = .serverBytesOut
+                case "server-bytes-out-per-sec": self = .serverBytesOutPerSec
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .clientBytesIn: "client-bytes-in"
+                case .clientBytesInPerSec: "client-bytes-in-per-sec"
+                case .clientBytesOut: "client-bytes-out"
+                case .clientBytesPerSec: "client-bytes-per-sec"
+                case .duration: "duration"
+                case .hitsCount: "hits-count"
+                case .hitsCountPerSec: "hits-count-per-sec"
+                case .serverBytesIn: "server-bytes-in"
+                case .serverBytesInPerSec: "server-bytes-in-per-sec"
+                case .serverBytesOut: "server-bytes-out"
+                case .serverBytesOutPerSec: "server-bytes-out-per-sec"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `application`
+            case application
+            /// `application-family`
+            case applicationFamily
+            /// `client-cipher-version`
+            case clientCipherVersion
+            /// `decryption-status`
+            case decryptionStatus
+            /// `dest-country`
+            case destCountry
+            /// `ip-reputation`
+            case ipReputation
+            /// `policy-action`
+            case policyAction
+            /// `server-cipher-version`
+            case serverCipherVersion
+            /// `service-path`
+            case servicePath
+            /// `site-ip`
+            case siteIp
+            /// `traffic-type`
+            case trafficType
+            /// `url-category`
+            case urlCategory
+            /// `virtual`
+            case virtual
+            /// `client-cipher-name`
+            case clientCipherName
+            /// `server-cipher-name`
+            case serverCipherName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "application-family": self = .applicationFamily
+                case "client-cipher-version": self = .clientCipherVersion
+                case "decryption-status": self = .decryptionStatus
+                case "dest-country": self = .destCountry
+                case "ip-reputation": self = .ipReputation
+                case "policy-action": self = .policyAction
+                case "server-cipher-version": self = .serverCipherVersion
+                case "service-path": self = .servicePath
+                case "site-ip": self = .siteIp
+                case "traffic-type": self = .trafficType
+                case "url-category": self = .urlCategory
+                case "virtual": self = .virtual
+                case "client-cipher-name": self = .clientCipherName
+                case "server-cipher-name": self = .serverCipherName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .applicationFamily: "application-family"
+                case .clientCipherVersion: "client-cipher-version"
+                case .decryptionStatus: "decryption-status"
+                case .destCountry: "dest-country"
+                case .ipReputation: "ip-reputation"
+                case .policyAction: "policy-action"
+                case .serverCipherVersion: "server-cipher-version"
+                case .servicePath: "service-path"
+                case .siteIp: "site-ip"
+                case .trafficType: "traffic-type"
+                case .urlCategory: "url-category"
+                case .virtual: "virtual"
+                case .clientCipherName: "client-cipher-name"
+                case .serverCipherName: "server-cipher-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8720,9 +15352,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -8735,9 +15367,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -8750,9 +15382,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -8760,9 +15392,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -8884,8 +15516,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -8899,8 +15531,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -8909,13 +15541,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -8934,8 +15566,126 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `blocked-count`
+            case blockedCount
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "blocked-count": self = .blockedCount
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .blockedCount: "blocked-count"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `ssl_bypass`
+            case sslBypass
+            /// `client_ip`
+            case clientIp
+            /// `url`
+            case url
+            /// `category`
+            case category
+            /// `url_filter`
+            case urlFilter
+            /// `filter_policy`
+            case filterPolicy
+            /// `security-category`
+            case securityCategory
+            /// `username`
+            case username
+            /// `host-name`
+            case hostName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "ssl_bypass": self = .sslBypass
+                case "client_ip": self = .clientIp
+                case "url": self = .url
+                case "category": self = .category
+                case "url_filter": self = .urlFilter
+                case "filter_policy": self = .filterPolicy
+                case "security-category": self = .securityCategory
+                case "username": self = .username
+                case "host-name": self = .hostName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .sslBypass: "ssl_bypass"
+                case .clientIp: "client_ip"
+                case .url: "url"
+                case .category: "category"
+                case .urlFilter: "url_filter"
+                case .filterPolicy: "filter_policy"
+                case .securityCategory: "security-category"
+                case .username: "username"
+                case .hostName: "host-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8969,9 +15719,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -8984,9 +15734,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -8999,9 +15749,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -9009,9 +15759,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -9133,8 +15883,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -9148,8 +15898,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -9158,13 +15908,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -9183,8 +15933,126 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `request-count`
+            case requestCount
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "request-count": self = .requestCount
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .requestCount: "request-count"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `action`
+            case action
+            /// `ssl_bypass`
+            case sslBypass
+            /// `client_ip`
+            case clientIp
+            /// `url`
+            case url
+            /// `category`
+            case category
+            /// `url_filter`
+            case urlFilter
+            /// `filter_policy`
+            case filterPolicy
+            /// `username`
+            case username
+            /// `host-name`
+            case hostName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "action": self = .action
+                case "ssl_bypass": self = .sslBypass
+                case "client_ip": self = .clientIp
+                case "url": self = .url
+                case "category": self = .category
+                case "url_filter": self = .urlFilter
+                case "filter_policy": self = .filterPolicy
+                case "username": self = .username
+                case "host-name": self = .hostName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .action: "action"
+                case .sslBypass: "ssl_bypass"
+                case .clientIp: "client_ip"
+                case .url: "url"
+                case .category: "category"
+                case .urlFilter: "url_filter"
+                case .filterPolicy: "filter_policy"
+                case .username: "username"
+                case .hostName: "host-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9218,9 +16086,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -9233,9 +16101,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -9248,9 +16116,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -9258,9 +16126,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -9382,8 +16250,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -9397,8 +16265,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -9407,13 +16275,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -9434,6 +16302,110 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-concurrent-connections`
+            case avgConcurrentConnections
+            /// `avg-cpu`
+            case avgCpu
+            /// `avg-memory`
+            case avgMemory
+            /// `avg-throughput`
+            case avgThroughput
+            /// `concurrent-connections-health`
+            case concurrentConnectionsHealth
+            /// `cpu-health`
+            case cpuHealth
+            /// `max-concurrent-connections`
+            case maxConcurrentConnections
+            /// `max-cpu`
+            case maxCpu
+            /// `max-memory`
+            case maxMemory
+            /// `max-throughput`
+            case maxThroughput
+            /// `memory-health`
+            case memoryHealth
+            /// `throughput-health`
+            case throughputHealth
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-concurrent-connections": self = .avgConcurrentConnections
+                case "avg-cpu": self = .avgCpu
+                case "avg-memory": self = .avgMemory
+                case "avg-throughput": self = .avgThroughput
+                case "concurrent-connections-health": self = .concurrentConnectionsHealth
+                case "cpu-health": self = .cpuHealth
+                case "max-concurrent-connections": self = .maxConcurrentConnections
+                case "max-cpu": self = .maxCpu
+                case "max-memory": self = .maxMemory
+                case "max-throughput": self = .maxThroughput
+                case "memory-health": self = .memoryHealth
+                case "throughput-health": self = .throughputHealth
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgConcurrentConnections: "avg-concurrent-connections"
+                case .avgCpu: "avg-cpu"
+                case .avgMemory: "avg-memory"
+                case .avgThroughput: "avg-throughput"
+                case .concurrentConnectionsHealth: "concurrent-connections-health"
+                case .cpuHealth: "cpu-health"
+                case .maxConcurrentConnections: "max-concurrent-connections"
+                case .maxCpu: "max-cpu"
+                case .maxMemory: "max-memory"
+                case .maxThroughput: "max-throughput"
+                case .memoryHealth: "memory-health"
+                case .throughputHealth: "throughput-health"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9488,8 +16460,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -9498,8 +16470,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -9523,8 +16495,242 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-connection-goodput-received`
+            case avgConnectionGoodputReceived
+            /// `avg-connection-goodput-sent`
+            case avgConnectionGoodputSent
+            /// `connections-closed`
+            case connectionsClosed
+            /// `connections-length-mean`
+            case connectionsLengthMean
+            /// `connections-opened`
+            case connectionsOpened
+            /// `delaystate-3whs`
+            case delaystate3whs
+            /// `delaystate-app`
+            case delaystateApp
+            /// `delaystate-closing`
+            case delaystateClosing
+            /// `delaystate-cwnd`
+            case delaystateCwnd
+            /// `delaystate-nagle`
+            case delaystateNagle
+            /// `delaystate-ratepace`
+            case delaystateRatepace
+            /// `delaystate-retx`
+            case delaystateRetx
+            /// `delaystate-rwnd`
+            case delaystateRwnd
+            /// `delaystate-sndbuf`
+            case delaystateSndbuf
+            /// `delaystate-waitforack`
+            case delaystateWaitforack
+            /// `goodput-received`
+            case goodputReceived
+            /// `goodput-sent`
+            case goodputSent
+            /// `max-connection-goodput-received`
+            case maxConnectionGoodputReceived
+            /// `max-connection-goodput-sent`
+            case maxConnectionGoodputSent
+            /// `min-connection-goodput-received`
+            case minConnectionGoodputReceived
+            /// `min-connection-goodput-sent`
+            case minConnectionGoodputSent
+            /// `packet-loss-rate`
+            case packetLossRate
+            /// `packets-lost`
+            case packetsLost
+            /// `packets-received`
+            case packetsReceived
+            /// `packets-sent`
+            case packetsSent
+            /// `rtt-avg`
+            case rttAvg
+            /// `rtt-max`
+            case rttMax
+            /// `rtt-min`
+            case rttMin
+            /// `rttvar-mean`
+            case rttvarMean
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-connection-goodput-received": self = .avgConnectionGoodputReceived
+                case "avg-connection-goodput-sent": self = .avgConnectionGoodputSent
+                case "connections-closed": self = .connectionsClosed
+                case "connections-length-mean": self = .connectionsLengthMean
+                case "connections-opened": self = .connectionsOpened
+                case "delaystate-3whs": self = .delaystate3whs
+                case "delaystate-app": self = .delaystateApp
+                case "delaystate-closing": self = .delaystateClosing
+                case "delaystate-cwnd": self = .delaystateCwnd
+                case "delaystate-nagle": self = .delaystateNagle
+                case "delaystate-ratepace": self = .delaystateRatepace
+                case "delaystate-retx": self = .delaystateRetx
+                case "delaystate-rwnd": self = .delaystateRwnd
+                case "delaystate-sndbuf": self = .delaystateSndbuf
+                case "delaystate-waitforack": self = .delaystateWaitforack
+                case "goodput-received": self = .goodputReceived
+                case "goodput-sent": self = .goodputSent
+                case "max-connection-goodput-received": self = .maxConnectionGoodputReceived
+                case "max-connection-goodput-sent": self = .maxConnectionGoodputSent
+                case "min-connection-goodput-received": self = .minConnectionGoodputReceived
+                case "min-connection-goodput-sent": self = .minConnectionGoodputSent
+                case "packet-loss-rate": self = .packetLossRate
+                case "packets-lost": self = .packetsLost
+                case "packets-received": self = .packetsReceived
+                case "packets-sent": self = .packetsSent
+                case "rtt-avg": self = .rttAvg
+                case "rtt-max": self = .rttMax
+                case "rtt-min": self = .rttMin
+                case "rttvar-mean": self = .rttvarMean
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgConnectionGoodputReceived: "avg-connection-goodput-received"
+                case .avgConnectionGoodputSent: "avg-connection-goodput-sent"
+                case .connectionsClosed: "connections-closed"
+                case .connectionsLengthMean: "connections-length-mean"
+                case .connectionsOpened: "connections-opened"
+                case .delaystate3whs: "delaystate-3whs"
+                case .delaystateApp: "delaystate-app"
+                case .delaystateClosing: "delaystate-closing"
+                case .delaystateCwnd: "delaystate-cwnd"
+                case .delaystateNagle: "delaystate-nagle"
+                case .delaystateRatepace: "delaystate-ratepace"
+                case .delaystateRetx: "delaystate-retx"
+                case .delaystateRwnd: "delaystate-rwnd"
+                case .delaystateSndbuf: "delaystate-sndbuf"
+                case .delaystateWaitforack: "delaystate-waitforack"
+                case .goodputReceived: "goodput-received"
+                case .goodputSent: "goodput-sent"
+                case .maxConnectionGoodputReceived: "max-connection-goodput-received"
+                case .maxConnectionGoodputSent: "max-connection-goodput-sent"
+                case .minConnectionGoodputReceived: "min-connection-goodput-received"
+                case .minConnectionGoodputSent: "min-connection-goodput-sent"
+                case .packetLossRate: "packet-loss-rate"
+                case .packetsLost: "packets-lost"
+                case .packetsReceived: "packets-received"
+                case .packetsSent: "packets-sent"
+                case .rttAvg: "rtt-avg"
+                case .rttMax: "rtt-max"
+                case .rttMin: "rtt-min"
+                case .rttvarMean: "rttvar-mean"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `application`
+            case application
+            /// `city-postcode`
+            case cityPostcode
+            /// `continent-code`
+            case continentCode
+            /// `country-region`
+            case countryRegion
+            /// `nexthop`
+            case nexthop
+            /// `remote-address`
+            case remoteAddress
+            /// `request-side`
+            case requestSide
+            /// `subnet`
+            case subnet
+            /// `user-key`
+            case userKey
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "city-postcode": self = .cityPostcode
+                case "continent-code": self = .continentCode
+                case "country-region": self = .countryRegion
+                case "nexthop": self = .nexthop
+                case "remote-address": self = .remoteAddress
+                case "request-side": self = .requestSide
+                case "subnet": self = .subnet
+                case "user-key": self = .userKey
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .cityPostcode: "city-postcode"
+                case .continentCode: "continent-code"
+                case .countryRegion: "country-region"
+                case .nexthop: "nexthop"
+                case .remoteAddress: "remote-address"
+                case .requestSide: "request-side"
+                case .subnet: "subnet"
+                case .userKey: "user-key"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9558,9 +16764,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -9573,9 +16779,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -9588,9 +16794,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -9598,9 +16804,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -9722,8 +16928,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -9737,8 +16943,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -9747,13 +16953,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -9772,8 +16978,162 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-active-conns`
+            case avgActiveConns
+            /// `max-active-conns`
+            case maxActiveConns
+            /// `total-accepts`
+            case totalAccepts
+            /// `total-accept_fails`
+            case totalAcceptFails
+            /// `total-new-conns`
+            case totalNewConns
+            /// `total-failed-conns`
+            case totalFailedConns
+            /// `total-expired-conns`
+            case totalExpiredConns
+            /// `total-abandoned-connections`
+            case totalAbandonedConnections
+            /// `total-rst-packets`
+            case totalRstPackets
+            /// `total-malformed-segments`
+            case totalMalformedSegments
+            /// `total-oo-segs`
+            case totalOoSegs
+            /// `total-rx-cookie`
+            case totalRxCookie
+            /// `total-rxbadcookies`
+            case totalRxbadcookies
+            /// `total-hw-cookies`
+            case totalHwCookies
+            /// `total-syncacheover`
+            case totalSyncacheover
+            /// `total-txrexmits`
+            case totalTxrexmits
+            /// `total-sndpack`
+            case totalSndpack
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-active-conns": self = .avgActiveConns
+                case "max-active-conns": self = .maxActiveConns
+                case "total-accepts": self = .totalAccepts
+                case "total-accept_fails": self = .totalAcceptFails
+                case "total-new-conns": self = .totalNewConns
+                case "total-failed-conns": self = .totalFailedConns
+                case "total-expired-conns": self = .totalExpiredConns
+                case "total-abandoned-connections": self = .totalAbandonedConnections
+                case "total-rst-packets": self = .totalRstPackets
+                case "total-malformed-segments": self = .totalMalformedSegments
+                case "total-oo-segs": self = .totalOoSegs
+                case "total-rx-cookie": self = .totalRxCookie
+                case "total-rxbadcookies": self = .totalRxbadcookies
+                case "total-hw-cookies": self = .totalHwCookies
+                case "total-syncacheover": self = .totalSyncacheover
+                case "total-txrexmits": self = .totalTxrexmits
+                case "total-sndpack": self = .totalSndpack
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgActiveConns: "avg-active-conns"
+                case .maxActiveConns: "max-active-conns"
+                case .totalAccepts: "total-accepts"
+                case .totalAcceptFails: "total-accept_fails"
+                case .totalNewConns: "total-new-conns"
+                case .totalFailedConns: "total-failed-conns"
+                case .totalExpiredConns: "total-expired-conns"
+                case .totalAbandonedConnections: "total-abandoned-connections"
+                case .totalRstPackets: "total-rst-packets"
+                case .totalMalformedSegments: "total-malformed-segments"
+                case .totalOoSegs: "total-oo-segs"
+                case .totalRxCookie: "total-rx-cookie"
+                case .totalRxbadcookies: "total-rxbadcookies"
+                case .totalHwCookies: "total-hw-cookies"
+                case .totalSyncacheover: "total-syncacheover"
+                case .totalTxrexmits: "total-txrexmits"
+                case .totalSndpack: "total-sndpack"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `virtual`
+            case virtual
+            /// `tcp`
+            case tcp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "virtual": self = .virtual
+                case "tcp": self = .tcp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .virtual: "virtual"
+                case .tcp: "tcp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9807,9 +17167,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -9822,9 +17182,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -9837,9 +17197,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -9847,9 +17207,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -9986,8 +17346,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -9996,8 +17356,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -10023,6 +17383,142 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `a-queries`
+            case aQueries
+            /// `aaaa-queries`
+            case aaaaQueries
+            /// `any-queries`
+            case anyQueries
+            /// `axfr-queries`
+            case axfrQueries
+            /// `cname-queries`
+            case cnameQueries
+            /// `ixfr-queries`
+            case ixfrQueries
+            /// `mx-queries`
+            case mxQueries
+            /// `ns-queries`
+            case nsQueries
+            /// `other-queries`
+            case otherQueries
+            /// `queries`
+            case queries
+            /// `responses`
+            case responses
+            /// `soa-queries`
+            case soaQueries
+            /// `srv-queries`
+            case srvQueries
+            /// `tsig-bad-key`
+            case tsigBadKey
+            /// `tsig-bad-sig`
+            case tsigBadSig
+            /// `tsig-bad-time`
+            case tsigBadTime
+            /// `tsig-missing`
+            case tsigMissing
+            /// `tsig-not-required`
+            case tsigNotRequired
+            /// `tsig-verified`
+            case tsigVerified
+            /// `txt-queries`
+            case txtQueries
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "a-queries": self = .aQueries
+                case "aaaa-queries": self = .aaaaQueries
+                case "any-queries": self = .anyQueries
+                case "axfr-queries": self = .axfrQueries
+                case "cname-queries": self = .cnameQueries
+                case "ixfr-queries": self = .ixfrQueries
+                case "mx-queries": self = .mxQueries
+                case "ns-queries": self = .nsQueries
+                case "other-queries": self = .otherQueries
+                case "queries": self = .queries
+                case "responses": self = .responses
+                case "soa-queries": self = .soaQueries
+                case "srv-queries": self = .srvQueries
+                case "tsig-bad-key": self = .tsigBadKey
+                case "tsig-bad-sig": self = .tsigBadSig
+                case "tsig-bad-time": self = .tsigBadTime
+                case "tsig-missing": self = .tsigMissing
+                case "tsig-not-required": self = .tsigNotRequired
+                case "tsig-verified": self = .tsigVerified
+                case "txt-queries": self = .txtQueries
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .aQueries: "a-queries"
+                case .aaaaQueries: "aaaa-queries"
+                case .anyQueries: "any-queries"
+                case .axfrQueries: "axfr-queries"
+                case .cnameQueries: "cname-queries"
+                case .ixfrQueries: "ixfr-queries"
+                case .mxQueries: "mx-queries"
+                case .nsQueries: "ns-queries"
+                case .otherQueries: "other-queries"
+                case .queries: "queries"
+                case .responses: "responses"
+                case .soaQueries: "soa-queries"
+                case .srvQueries: "srv-queries"
+                case .tsigBadKey: "tsig-bad-key"
+                case .tsigBadSig: "tsig-bad-sig"
+                case .tsigBadTime: "tsig-bad-time"
+                case .tsigMissing: "tsig-missing"
+                case .tsigNotRequired: "tsig-not-required"
+                case .tsigVerified: "tsig-verified"
+                case .txtQueries: "txt-queries"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10062,8 +17558,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -10077,8 +17573,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -10087,13 +17583,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -10112,8 +17608,166 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `average-throughput`
+            case averageThroughput
+            /// `average-throughput-in`
+            case averageThroughputIn
+            /// `average-throughput-out`
+            case averageThroughputOut
+            /// `flows`
+            case flows
+            /// `total-bytes`
+            case totalBytes
+            /// `total-bytes-in`
+            case totalBytesIn
+            /// `total-bytes-out`
+            case totalBytesOut
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "average-throughput": self = .averageThroughput
+                case "average-throughput-in": self = .averageThroughputIn
+                case "average-throughput-out": self = .averageThroughputOut
+                case "flows": self = .flows
+                case "total-bytes": self = .totalBytes
+                case "total-bytes-in": self = .totalBytesIn
+                case "total-bytes-out": self = .totalBytesOut
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .averageThroughput: "average-throughput"
+                case .averageThroughputIn: "average-throughput-in"
+                case .averageThroughputOut: "average-throughput-out"
+                case .flows: "flows"
+                case .totalBytes: "total-bytes"
+                case .totalBytesIn: "total-bytes-in"
+                case .totalBytesOut: "total-bytes-out"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `application`
+            case application
+            /// `application-category`
+            case applicationCategory
+            /// `destination-country`
+            case destinationCountry
+            /// `destination-ip`
+            case destinationIp
+            /// `destination-port`
+            case destinationPort
+            /// `profiles`
+            case profiles
+            /// `risk`
+            case risk
+            /// `source-country`
+            case sourceCountry
+            /// `source-ip`
+            case sourceIp
+            /// `url-category`
+            case urlCategory
+            /// `virtual`
+            case virtual
+            /// `action-name`
+            case actionName
+            /// `user-name`
+            case userName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "application-category": self = .applicationCategory
+                case "destination-country": self = .destinationCountry
+                case "destination-ip": self = .destinationIp
+                case "destination-port": self = .destinationPort
+                case "profiles": self = .profiles
+                case "risk": self = .risk
+                case "source-country": self = .sourceCountry
+                case "source-ip": self = .sourceIp
+                case "url-category": self = .urlCategory
+                case "virtual": self = .virtual
+                case "action-name": self = .actionName
+                case "user-name": self = .userName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .applicationCategory: "application-category"
+                case .destinationCountry: "destination-country"
+                case .destinationIp: "destination-ip"
+                case .destinationPort: "destination-port"
+                case .profiles: "profiles"
+                case .risk: "risk"
+                case .sourceCountry: "source-country"
+                case .sourceIp: "source-ip"
+                case .urlCategory: "url-category"
+                case .virtual: "virtual"
+                case .actionName: "action-name"
+                case .userName: "user-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10147,9 +17801,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -10162,9 +17816,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -10177,9 +17831,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -10187,9 +17841,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -10326,8 +17980,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -10336,8 +17990,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -10361,8 +18015,146 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `avg-active-conns`
+            case avgActiveConns
+            /// `max-active-conns`
+            case maxActiveConns
+            /// `total-accepts`
+            case totalAccepts
+            /// `total-accept_fails`
+            case totalAcceptFails
+            /// `total-new-conns`
+            case totalNewConns
+            /// `total-failed-conns`
+            case totalFailedConns
+            /// `total-expired-conns`
+            case totalExpiredConns
+            /// `total-received-datagrams`
+            case totalReceivedDatagrams
+            /// `total-malformed-datagrams`
+            case totalMalformedDatagrams
+            /// `total-icmp-unreachable`
+            case totalIcmpUnreachable
+            /// `total-bad-sum-datagrams`
+            case totalBadSumDatagrams
+            /// `total-no-sum-datagrams`
+            case totalNoSumDatagrams
+            /// `total-transmitted-datagrams`
+            case totalTransmittedDatagrams
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-active-conns": self = .avgActiveConns
+                case "max-active-conns": self = .maxActiveConns
+                case "total-accepts": self = .totalAccepts
+                case "total-accept_fails": self = .totalAcceptFails
+                case "total-new-conns": self = .totalNewConns
+                case "total-failed-conns": self = .totalFailedConns
+                case "total-expired-conns": self = .totalExpiredConns
+                case "total-received-datagrams": self = .totalReceivedDatagrams
+                case "total-malformed-datagrams": self = .totalMalformedDatagrams
+                case "total-icmp-unreachable": self = .totalIcmpUnreachable
+                case "total-bad-sum-datagrams": self = .totalBadSumDatagrams
+                case "total-no-sum-datagrams": self = .totalNoSumDatagrams
+                case "total-transmitted-datagrams": self = .totalTransmittedDatagrams
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgActiveConns: "avg-active-conns"
+                case .maxActiveConns: "max-active-conns"
+                case .totalAccepts: "total-accepts"
+                case .totalAcceptFails: "total-accept_fails"
+                case .totalNewConns: "total-new-conns"
+                case .totalFailedConns: "total-failed-conns"
+                case .totalExpiredConns: "total-expired-conns"
+                case .totalReceivedDatagrams: "total-received-datagrams"
+                case .totalMalformedDatagrams: "total-malformed-datagrams"
+                case .totalIcmpUnreachable: "total-icmp-unreachable"
+                case .totalBadSumDatagrams: "total-bad-sum-datagrams"
+                case .totalNoSumDatagrams: "total-no-sum-datagrams"
+                case .totalTransmittedDatagrams: "total-transmitted-datagrams"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `virtual`
+            case virtual
+            /// `udp`
+            case udp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "virtual": self = .virtual
+                case "udp": self = .udp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .virtual: "virtual"
+                case .udp: "udp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10396,9 +18188,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -10411,9 +18203,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -10426,9 +18218,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -10436,9 +18228,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -10606,8 +18398,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -10616,8 +18408,8 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
@@ -10641,8 +18433,310 @@ extension Analytics {
         }
 
         /// view-by.
-        public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        public var viewBy: ViewBy? {
+            get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `network-bytes-in`
+            case networkBytesIn
+            /// `network-bytes-out`
+            case networkBytesOut
+            /// `network-average-in-throughput`
+            case networkAverageInThroughput
+            /// `network-average-out-throughput`
+            case networkAverageOutThroughput
+            /// `average-guest-cpu-usage`
+            case averageGuestCpuUsage
+            /// `diskio-bytes-read`
+            case diskioBytesRead
+            /// `diskio-bytes-written`
+            case diskioBytesWritten
+            /// `diskio-requests-read`
+            case diskioRequestsRead
+            /// `diskio-requests-written`
+            case diskioRequestsWritten
+            /// `average-process-cpu-usage`
+            case averageProcessCpuUsage
+            /// `traffic-client-new-connections`
+            case trafficClientNewConnections
+            /// `traffic-client-avg-connections`
+            case trafficClientAvgConnections
+            /// `traffic-client-packets-in`
+            case trafficClientPacketsIn
+            /// `traffic-client-packets-out`
+            case trafficClientPacketsOut
+            /// `traffic-client-bytes-in`
+            case trafficClientBytesIn
+            /// `traffic-client-bytes-out`
+            case trafficClientBytesOut
+            /// `traffic-server-new-connections`
+            case trafficServerNewConnections
+            /// `traffic-server-avg-connections`
+            case trafficServerAvgConnections
+            /// `traffic-server-packets-in`
+            case trafficServerPacketsIn
+            /// `traffic-server-packets-out`
+            case trafficServerPacketsOut
+            /// `traffic-server-bytes-in`
+            case trafficServerBytesIn
+            /// `traffic-server-bytes-out`
+            case trafficServerBytesOut
+            /// `total-assisted-connections`
+            case totalAssistedConnections
+            /// `current-assisted-connections`
+            case currentAssistedConnections
+            /// `hardware-syncookies-generated`
+            case hardwareSyncookiesGenerated
+            /// `hardware-syncookies-detected`
+            case hardwareSyncookiesDetected
+            /// `hw-accel-client-packets-in`
+            case hwAccelClientPacketsIn
+            /// `hw-accel-client-packets-out`
+            case hwAccelClientPacketsOut
+            /// `hw-accel-client-bytes-in`
+            case hwAccelClientBytesIn
+            /// `hw-accel-client-bytes-out`
+            case hwAccelClientBytesOut
+            /// `hw-accel-client-max-connections`
+            case hwAccelClientMaxConnections
+            /// `hw-accel-client-new-connections`
+            case hwAccelClientNewConnections
+            /// `hw-accel-client-current-connections`
+            case hwAccelClientCurrentConnections
+            /// `hw-accel-server-packets-in`
+            case hwAccelServerPacketsIn
+            /// `hw-accel-server-packets-out`
+            case hwAccelServerPacketsOut
+            /// `hw-accel-server-bytes-in`
+            case hwAccelServerBytesIn
+            /// `hw-accel-server-bytes-out`
+            case hwAccelServerBytesOut
+            /// `hw-accel-server-max-connections`
+            case hwAccelServerMaxConnections
+            /// `hw-accel-server-new-connections`
+            case hwAccelServerNewConnections
+            /// `hw-accel-server-current-connections`
+            case hwAccelServerCurrentConnections
+            /// `tmm-total-ram`
+            case tmmTotalRam
+            /// `tmm-used-ram`
+            case tmmUsedRam
+            /// `tmm-free-ram`
+            case tmmFreeRam
+            /// `other-total-ram`
+            case otherTotalRam
+            /// `other-used-ram`
+            case otherUsedRam
+            /// `other-free-ram`
+            case otherFreeRam
+            /// `system-total-ram`
+            case systemTotalRam
+            /// `system-used-ram`
+            case systemUsedRam
+            /// `system-free-ram`
+            case systemFreeRam
+            /// `swap-total-ram`
+            case swapTotalRam
+            /// `swap-used-ram`
+            case swapUsedRam
+            /// `swap-free-ram`
+            case swapFreeRam
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "network-bytes-in": self = .networkBytesIn
+                case "network-bytes-out": self = .networkBytesOut
+                case "network-average-in-throughput": self = .networkAverageInThroughput
+                case "network-average-out-throughput": self = .networkAverageOutThroughput
+                case "average-guest-cpu-usage": self = .averageGuestCpuUsage
+                case "diskio-bytes-read": self = .diskioBytesRead
+                case "diskio-bytes-written": self = .diskioBytesWritten
+                case "diskio-requests-read": self = .diskioRequestsRead
+                case "diskio-requests-written": self = .diskioRequestsWritten
+                case "average-process-cpu-usage": self = .averageProcessCpuUsage
+                case "traffic-client-new-connections": self = .trafficClientNewConnections
+                case "traffic-client-avg-connections": self = .trafficClientAvgConnections
+                case "traffic-client-packets-in": self = .trafficClientPacketsIn
+                case "traffic-client-packets-out": self = .trafficClientPacketsOut
+                case "traffic-client-bytes-in": self = .trafficClientBytesIn
+                case "traffic-client-bytes-out": self = .trafficClientBytesOut
+                case "traffic-server-new-connections": self = .trafficServerNewConnections
+                case "traffic-server-avg-connections": self = .trafficServerAvgConnections
+                case "traffic-server-packets-in": self = .trafficServerPacketsIn
+                case "traffic-server-packets-out": self = .trafficServerPacketsOut
+                case "traffic-server-bytes-in": self = .trafficServerBytesIn
+                case "traffic-server-bytes-out": self = .trafficServerBytesOut
+                case "total-assisted-connections": self = .totalAssistedConnections
+                case "current-assisted-connections": self = .currentAssistedConnections
+                case "hardware-syncookies-generated": self = .hardwareSyncookiesGenerated
+                case "hardware-syncookies-detected": self = .hardwareSyncookiesDetected
+                case "hw-accel-client-packets-in": self = .hwAccelClientPacketsIn
+                case "hw-accel-client-packets-out": self = .hwAccelClientPacketsOut
+                case "hw-accel-client-bytes-in": self = .hwAccelClientBytesIn
+                case "hw-accel-client-bytes-out": self = .hwAccelClientBytesOut
+                case "hw-accel-client-max-connections": self = .hwAccelClientMaxConnections
+                case "hw-accel-client-new-connections": self = .hwAccelClientNewConnections
+                case "hw-accel-client-current-connections": self = .hwAccelClientCurrentConnections
+                case "hw-accel-server-packets-in": self = .hwAccelServerPacketsIn
+                case "hw-accel-server-packets-out": self = .hwAccelServerPacketsOut
+                case "hw-accel-server-bytes-in": self = .hwAccelServerBytesIn
+                case "hw-accel-server-bytes-out": self = .hwAccelServerBytesOut
+                case "hw-accel-server-max-connections": self = .hwAccelServerMaxConnections
+                case "hw-accel-server-new-connections": self = .hwAccelServerNewConnections
+                case "hw-accel-server-current-connections": self = .hwAccelServerCurrentConnections
+                case "tmm-total-ram": self = .tmmTotalRam
+                case "tmm-used-ram": self = .tmmUsedRam
+                case "tmm-free-ram": self = .tmmFreeRam
+                case "other-total-ram": self = .otherTotalRam
+                case "other-used-ram": self = .otherUsedRam
+                case "other-free-ram": self = .otherFreeRam
+                case "system-total-ram": self = .systemTotalRam
+                case "system-used-ram": self = .systemUsedRam
+                case "system-free-ram": self = .systemFreeRam
+                case "swap-total-ram": self = .swapTotalRam
+                case "swap-used-ram": self = .swapUsedRam
+                case "swap-free-ram": self = .swapFreeRam
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .networkBytesIn: "network-bytes-in"
+                case .networkBytesOut: "network-bytes-out"
+                case .networkAverageInThroughput: "network-average-in-throughput"
+                case .networkAverageOutThroughput: "network-average-out-throughput"
+                case .averageGuestCpuUsage: "average-guest-cpu-usage"
+                case .diskioBytesRead: "diskio-bytes-read"
+                case .diskioBytesWritten: "diskio-bytes-written"
+                case .diskioRequestsRead: "diskio-requests-read"
+                case .diskioRequestsWritten: "diskio-requests-written"
+                case .averageProcessCpuUsage: "average-process-cpu-usage"
+                case .trafficClientNewConnections: "traffic-client-new-connections"
+                case .trafficClientAvgConnections: "traffic-client-avg-connections"
+                case .trafficClientPacketsIn: "traffic-client-packets-in"
+                case .trafficClientPacketsOut: "traffic-client-packets-out"
+                case .trafficClientBytesIn: "traffic-client-bytes-in"
+                case .trafficClientBytesOut: "traffic-client-bytes-out"
+                case .trafficServerNewConnections: "traffic-server-new-connections"
+                case .trafficServerAvgConnections: "traffic-server-avg-connections"
+                case .trafficServerPacketsIn: "traffic-server-packets-in"
+                case .trafficServerPacketsOut: "traffic-server-packets-out"
+                case .trafficServerBytesIn: "traffic-server-bytes-in"
+                case .trafficServerBytesOut: "traffic-server-bytes-out"
+                case .totalAssistedConnections: "total-assisted-connections"
+                case .currentAssistedConnections: "current-assisted-connections"
+                case .hardwareSyncookiesGenerated: "hardware-syncookies-generated"
+                case .hardwareSyncookiesDetected: "hardware-syncookies-detected"
+                case .hwAccelClientPacketsIn: "hw-accel-client-packets-in"
+                case .hwAccelClientPacketsOut: "hw-accel-client-packets-out"
+                case .hwAccelClientBytesIn: "hw-accel-client-bytes-in"
+                case .hwAccelClientBytesOut: "hw-accel-client-bytes-out"
+                case .hwAccelClientMaxConnections: "hw-accel-client-max-connections"
+                case .hwAccelClientNewConnections: "hw-accel-client-new-connections"
+                case .hwAccelClientCurrentConnections: "hw-accel-client-current-connections"
+                case .hwAccelServerPacketsIn: "hw-accel-server-packets-in"
+                case .hwAccelServerPacketsOut: "hw-accel-server-packets-out"
+                case .hwAccelServerBytesIn: "hw-accel-server-bytes-in"
+                case .hwAccelServerBytesOut: "hw-accel-server-bytes-out"
+                case .hwAccelServerMaxConnections: "hw-accel-server-max-connections"
+                case .hwAccelServerNewConnections: "hw-accel-server-new-connections"
+                case .hwAccelServerCurrentConnections: "hw-accel-server-current-connections"
+                case .tmmTotalRam: "tmm-total-ram"
+                case .tmmUsedRam: "tmm-used-ram"
+                case .tmmFreeRam: "tmm-free-ram"
+                case .otherTotalRam: "other-total-ram"
+                case .otherUsedRam: "other-used-ram"
+                case .otherFreeRam: "other-free-ram"
+                case .systemTotalRam: "system-total-ram"
+                case .systemUsedRam: "system-used-ram"
+                case .systemFreeRam: "system-free-ram"
+                case .swapTotalRam: "swap-total-ram"
+                case .swapUsedRam: "swap-used-ram"
+                case .swapFreeRam: "swap-free-ram"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `view-by`.
+        public enum ViewBy: BigipModel.Word {
+            /// `guest`
+            case guest
+            /// `slot`
+            case slot
+            /// `interface`
+            case interface
+            /// `process-name`
+            case processName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "guest": self = .guest
+                case "slot": self = .slot
+                case "interface": self = .interface
+                case "process-name": self = .processName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .guest: "guest"
+                case .slot: "slot"
+                case .interface: "interface"
+                case .processName: "process-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10676,9 +18770,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -10691,9 +18785,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -10706,9 +18800,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -10716,9 +18810,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.
@@ -10840,8 +18934,8 @@ extension Analytics {
         }
 
         /// drilldown.
-        public var drilldown: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("drilldown") }
+        public var drilldown: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
@@ -10855,8 +18949,8 @@ extension Analytics {
         }
 
         /// format. Default: `csv-aggregated`.
-        public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("format") }
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
         }
 
         /// limit.
@@ -10865,13 +18959,13 @@ extension Analytics {
         }
 
         /// measures.
-        public var measures: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        public var measures: [Measures]? {
+            get throws(BigipErrors.BigipError) { try _words("measures") }
         }
 
         /// order-by.
-        public var orderBy: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("order-by") }
+        public var orderBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
@@ -10892,6 +18986,138 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `csv-aggregated`
+            case csvAggregated
+            /// `csv-time-series`
+            case csvTimeSeries
+            /// `pdf`
+            case pdf
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "csv-aggregated": self = .csvAggregated
+                case "csv-time-series": self = .csvTimeSeries
+                case "pdf": self = .pdf
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .csvAggregated: "csv-aggregated"
+                case .csvTimeSeries: "csv-time-series"
+                case .pdf: "pdf"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `measures`.
+        public enum Measures: BigipModel.Word {
+            /// `total-client-packets-in`
+            case totalClientPacketsIn
+            /// `total-client-packets-out`
+            case totalClientPacketsOut
+            /// `total-server-packets-in`
+            case totalServerPacketsIn
+            /// `total-server-packets-out`
+            case totalServerPacketsOut
+            /// `total-client-bits-in`
+            case totalClientBitsIn
+            /// `total-client-bits-out`
+            case totalClientBitsOut
+            /// `total-server-bits-in`
+            case totalServerBitsIn
+            /// `total-server-bits-out`
+            case totalServerBitsOut
+            /// `total-client-conns`
+            case totalClientConns
+            /// `avg-client-concurrent-conns`
+            case avgClientConcurrentConns
+            /// `max-client-concurrent-conns`
+            case maxClientConcurrentConns
+            /// `total-server-conns`
+            case totalServerConns
+            /// `avg-server-concurrent-conns`
+            case avgServerConcurrentConns
+            /// `max-server-concurrent-conns`
+            case maxServerConcurrentConns
+            /// `total-syncookies`
+            case totalSyncookies
+            /// `total-syncookies-accepts`
+            case totalSyncookiesAccepts
+            /// `total-syncookies-rejects`
+            case totalSyncookiesRejects
+            /// `total-hw-syncookies`
+            case totalHwSyncookies
+            /// `total-hw-syncookies-accepts`
+            case totalHwSyncookiesAccepts
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "total-client-packets-in": self = .totalClientPacketsIn
+                case "total-client-packets-out": self = .totalClientPacketsOut
+                case "total-server-packets-in": self = .totalServerPacketsIn
+                case "total-server-packets-out": self = .totalServerPacketsOut
+                case "total-client-bits-in": self = .totalClientBitsIn
+                case "total-client-bits-out": self = .totalClientBitsOut
+                case "total-server-bits-in": self = .totalServerBitsIn
+                case "total-server-bits-out": self = .totalServerBitsOut
+                case "total-client-conns": self = .totalClientConns
+                case "avg-client-concurrent-conns": self = .avgClientConcurrentConns
+                case "max-client-concurrent-conns": self = .maxClientConcurrentConns
+                case "total-server-conns": self = .totalServerConns
+                case "avg-server-concurrent-conns": self = .avgServerConcurrentConns
+                case "max-server-concurrent-conns": self = .maxServerConcurrentConns
+                case "total-syncookies": self = .totalSyncookies
+                case "total-syncookies-accepts": self = .totalSyncookiesAccepts
+                case "total-syncookies-rejects": self = .totalSyncookiesRejects
+                case "total-hw-syncookies": self = .totalHwSyncookies
+                case "total-hw-syncookies-accepts": self = .totalHwSyncookiesAccepts
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .totalClientPacketsIn: "total-client-packets-in"
+                case .totalClientPacketsOut: "total-client-packets-out"
+                case .totalServerPacketsIn: "total-server-packets-in"
+                case .totalServerPacketsOut: "total-server-packets-out"
+                case .totalClientBitsIn: "total-client-bits-in"
+                case .totalClientBitsOut: "total-client-bits-out"
+                case .totalServerBitsIn: "total-server-bits-in"
+                case .totalServerBitsOut: "total-server-bits-out"
+                case .totalClientConns: "total-client-conns"
+                case .avgClientConcurrentConns: "avg-client-concurrent-conns"
+                case .maxClientConcurrentConns: "max-client-concurrent-conns"
+                case .totalServerConns: "total-server-conns"
+                case .avgServerConcurrentConns: "avg-server-concurrent-conns"
+                case .maxServerConcurrentConns: "max-server-concurrent-conns"
+                case .totalSyncookies: "total-syncookies"
+                case .totalSyncookiesAccepts: "total-syncookies-accepts"
+                case .totalSyncookiesRejects: "total-syncookies-rejects"
+                case .totalHwSyncookies: "total-hw-syncookies"
+                case .totalHwSyncookiesAccepts: "total-hw-syncookies-accepts"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10925,9 +19151,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _texts("email-addresses") }
         }
 
-        /// first-time.
-        public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-time") }
+        /// first-time. Unit: seconds since 1970.
+        public var firstTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-time") }
         }
 
         /// frequency.
@@ -10940,9 +19166,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _flag("include-total") }
         }
 
-        /// last-failure-time. Default: `0`.
-        public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
+        /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastFailureTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-failure-time") }
         }
 
         /// last-run-error-message.
@@ -10955,9 +19181,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
-        /// last-sent-time. Default: `0`.
-        public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
+        /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
+        public var lastSentTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sent-time") }
         }
 
         /// module-name.
@@ -10965,9 +19191,9 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
-        /// next-time.
-        public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("next-time") }
+        /// next-time. Unit: seconds since 1970. The device sets it.
+        public var nextTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("next-time") }
         }
 
         /// tm-partition.

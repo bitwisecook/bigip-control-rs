@@ -69,8 +69,8 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appsInfo() {
-        return readText("apps-info");
+    public Optional<Boolean> appsInfo() {
+        return readFlag("apps-info");
     }
 
     /**
@@ -80,8 +80,8 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> locationInfo() {
-        return readText("location-info");
+    public Optional<Boolean> locationInfo() {
+        return readFlag("location-info");
     }
 
     /**
@@ -91,8 +91,8 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> networkInfo() {
-        return readText("network-info");
+    public Optional<Boolean> networkInfo() {
+        return readFlag("network-info");
     }
 
     /**
@@ -124,8 +124,8 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> securityInfo() {
-        return readText("security-info");
+    public Optional<Boolean> securityInfo() {
+        return readFlag("security-info");
     }
 
     /**
@@ -146,7 +146,7 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> userInfo() {
-        return readText("user-info");
+    public Optional<Boolean> userInfo() {
+        return readFlag("user-info");
     }
 }

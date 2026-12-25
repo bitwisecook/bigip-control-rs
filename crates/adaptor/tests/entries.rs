@@ -1123,3 +1123,82 @@ gtm pool a /P/four {
         ]
     );
 }
+
+/// The entries of SNMP have a folder in a file and over REST, and none in the
+/// list of tmsh. BIG-IP has no kind of its own for them, so tmsh changes them
+/// through `sys snmp`, and a REST change goes to the address of the entry: a
+/// PATCH of `sys/snmp` would replace the whole list.
+#[test]
+fn an_entry_of_snmp_is_changed_on_its_own() {
+    let device = "sys snmp {\n    communities {\n        one {\n            access ro\n            community-name kept\n        }\n    }\n    traps {\n        out {\n            port 162\n        }\n    }\n    users {\n        reader {\n            access ro\n        }\n    }\n}\n";
+    let snmp = ObjectRef {
+        kind: Kind::new("sys/snmp"),
+        name: None,
+        parent: None,
+    };
+    let entry = |list: &str, name: &str| snmp.clone().part(&*format!("sys/snmp/{list}"), name);
+    let set = |list: &str, name: &str, field: &str, value: Value| Edit::Set {
+        key: entry(list, name),
+        path: FieldPath::new([field]),
+        value,
+    };
+    let edits = [
+        add(
+            entry("communities", "/Common/two"),
+            &[("source", "192.0.2.92".into())],
+        ),
+        set("communities", "/Common/one", "access", "rw".into()),
+        set("traps", "/Common/out", "port", Value::Integer(1162)),
+        Edit::Delete {
+            key: entry("users", "/Common/reader"),
+        },
+    ];
+    let baselines = baselines_of(device, &edits);
+    let plan = plan(&baselines, &edits);
+    assert_eq!(plan.blockers, []);
+    let change = ChangeSet {
+        baselines: baselines.into_values().collect(),
+        operations: plan.operations,
+    };
+    let units_of = |units: Vec<bigip_adaptor::port::Unit>| -> Vec<Step> {
+        units.into_iter().flat_map(|unit| unit.steps).collect()
+    };
+    let command = |text: &str| Step::Tmsh {
+        command: format!("modify sys snmp {text}"),
+    };
+    assert_eq!(
+        units_of(units(&change).unwrap()),
+        [
+            command("users delete { /Common/reader }"),
+            command("communities modify { /Common/one { access rw } }"),
+            command("traps modify { /Common/out { port 1162 } }"),
+            command("communities add { /Common/two { source 192.0.2.92 } }"),
+        ]
+    );
+    let request = |method: &str, path: &str, body: serde_json::Value| Step::Rest {
+        method: method.into(),
+        path: format!("/mgmt/tm/sys/snmp/{path}"),
+        body,
+    };
+    assert_eq!(
+        units_of(bigip_adaptor::codec::rest::units(&change).unwrap()),
+        [
+            request("DELETE", "users/~Common~reader", serde_json::Value::Null),
+            request(
+                "PATCH",
+                "communities/~Common~one",
+                serde_json::json!({"access": "rw"})
+            ),
+            request(
+                "PATCH",
+                "traps/~Common~out",
+                serde_json::json!({"port": 1162})
+            ),
+            request(
+                "POST",
+                "communities",
+                serde_json::json!({"name": "two", "source": "192.0.2.92"}),
+            ),
+        ]
+    );
+}

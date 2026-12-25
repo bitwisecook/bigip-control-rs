@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use bigip_call::clock::Moment;
+use bigip_call::clock::{self, Moment};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{FieldState, Input, Kind, ObjectRef, Observation, Value, ValueRange};
 
@@ -453,6 +453,9 @@ impl Cached {
             if state.filling.insert(entry.clone()) {
                 state.misses += 1;
                 break (epoch, state.cleared);
+            }
+            if !clock::can_wait() {
+                return Err(clock::no_wait());
             }
             let wait = call.remaining().map_or(TICK, |left| left.min(TICK));
             drop(shared.filled.wait_timeout(state, wait));
@@ -930,6 +933,35 @@ impl Transactions for Watched {
         held: &[(ObjectRef, String)],
     ) -> Result<Vec<Step>, Problem> {
         self.inner.release_steps_for(unit, held)
+    }
+
+    fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        self.during("compare", || self.inner.compare_tenant(call, key, action))
+    }
+
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        self.inner.render_fast(call, request)
+    }
+
+    fn tidy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+        outcome: &Outcome,
+    ) -> Option<Receipt> {
+        self.inner.tidy(call, unit, attempt, receipt, outcome)
     }
 
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {

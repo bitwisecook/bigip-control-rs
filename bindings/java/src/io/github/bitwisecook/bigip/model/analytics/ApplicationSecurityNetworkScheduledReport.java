@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -76,14 +77,14 @@ public final class ApplicationSecurityNetworkScheduledReport extends TypedObject
     }
 
     /**
-     * first-time.
+     * first-time. Unit: seconds since 1970.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> firstTime() {
-        return readText("first-time");
+    public Optional<Instant> firstTime() {
+        return readTime("first-time");
     }
 
     /**
@@ -109,14 +110,14 @@ public final class ApplicationSecurityNetworkScheduledReport extends TypedObject
     }
 
     /**
-     * last-failure-time. Default: <code>0</code>.
+     * last-failure-time. Unit: seconds since 1970. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastFailureTime() {
-        return readText("last-failure-time");
+    public Optional<Instant> lastFailureTime() {
+        return readTime("last-failure-time");
     }
 
     /**
@@ -142,14 +143,14 @@ public final class ApplicationSecurityNetworkScheduledReport extends TypedObject
     }
 
     /**
-     * last-sent-time. Default: <code>0</code>.
+     * last-sent-time. Unit: seconds since 1970. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastSentTime() {
-        return readText("last-sent-time");
+    public Optional<Instant> lastSentTime() {
+        return readTime("last-sent-time");
     }
 
     /**
@@ -164,14 +165,14 @@ public final class ApplicationSecurityNetworkScheduledReport extends TypedObject
     }
 
     /**
-     * next-time.
+     * next-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nextTime() {
-        return readText("next-time");
+    public Optional<Instant> nextTime() {
+        return readTime("next-time");
     }
 
     /**

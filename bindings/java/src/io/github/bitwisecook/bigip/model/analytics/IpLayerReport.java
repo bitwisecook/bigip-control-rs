@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,8 +125,8 @@ public final class IpLayerReport extends TypedObject implements Named<IpLayerRep
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class IpLayerReport extends TypedObject implements Named<IpLayerRep
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -205,5 +207,74 @@ public final class IpLayerReport extends TypedObject implements Named<IpLayerRep
      */
     public Optional<String> viewBy() {
         return readText("view-by");
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>transmitted-pkts</code>. */
+        TRANSMITTED_PKTS("transmitted-pkts"),
+        /** <code>received-pkts</code>. */
+        RECEIVED_PKTS("received-pkts"),
+        /** <code>dropped-pkts</code>. */
+        DROPPED_PKTS("dropped-pkts"),
+        /** <code>err-invalid-len</code>. */
+        ERR_INVALID_LEN("err-invalid-len"),
+        /** <code>err-memory</code>. */
+        ERR_MEMORY("err-memory"),
+        /** <code>err-retransmitted</code>. */
+        ERR_RETRANSMITTED("err-retransmitted"),
+        /** <code>err-protocol</code>. */
+        ERR_PROTOCOL("err-protocol"),
+        /** <code>err-options</code>. */
+        ERR_OPTIONS("err-options"),
+        /** <code>err-checksum</code>. */
+        ERR_CHECKSUM("err-checksum"),
+        /** <code>received-frags</code>. */
+        RECEIVED_FRAGS("received-frags"),
+        /** <code>received_dropped_frags</code>. */
+        RECEIVED_DROPPED_FRAGS("received_dropped_frags"),
+        /** <code>transmitted-frags</code>. */
+        TRANSMITTED_FRAGS("transmitted-frags"),
+        /** <code>transmitted-dropped-frags</code>. */
+        TRANSMITTED_DROPPED_FRAGS("transmitted-dropped-frags"),
+        /** <code>reassembled-frags</code>. */
+        REASSEMBLED_FRAGS("reassembled-frags"),
+        /** <code>reassembled-dropped-frags</code>. */
+        REASSEMBLED_DROPPED_FRAGS("reassembled-dropped-frags"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

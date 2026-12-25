@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! An edit of the source of a firewall rule, over REST and tmsh, in
+//! An edit of the source or the description of a firewall rule, over REST and tmsh, in
 //! automatic and on-demand mode.
 
 use std::collections::BTreeMap;
@@ -15,7 +15,10 @@ use bigip_call::Call;
 use bigip_execution::{Executor, MemoryStore, RunRecord, RunState};
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Edit, FieldPath};
-use bigip_transport_fixture::{Device, Point, firewall::Rule};
+use bigip_transport_fixture::{
+    Device, Point,
+    firewall::{Module, Rule},
+};
 
 const POLICY: &str = "/P/edge";
 const OLD: &str = "/P/partners";
@@ -33,6 +36,7 @@ impl Bench {
         let rule = |list: &str| Rule {
             action: "accept".into(),
             lists: vec![list.into()],
+            description: None,
         };
         let rules = BTreeMap::from([
             ("allow-dns".to_owned(), rule(OLD)),
@@ -67,18 +71,26 @@ impl Bench {
     }
 
     fn preview(&self) -> Preview {
+        self.preview_of(&edits())
+    }
+
+    fn preview_of(&self, edits: &[Edit]) -> Preview {
         let view = self.appliance.load(&Call::new(), &[policy()]).unwrap();
-        self.appliance.preview(&view, &edits())
+        self.appliance.preview(&view, edits)
     }
 
     fn drive(&self) -> RunRecord {
-        let preview = self.preview();
+        self.drive_of(&edits())
+    }
+
+    fn drive_of(&self, edits: &[Edit]) -> RunRecord {
+        let preview = self.preview_of(edits);
         assert!(preview.is_ready(), "{:?}", preview.blockers);
         let preview = (self.appliance)
-            .qualify(&Call::new(), &preview, &edits())
+            .qualify(&Call::new(), &preview, edits)
             .unwrap();
         let executor = Executor::new(&self.store, &self.appliance);
-        let run = executor.admit("edit", &preview, &edits()).unwrap();
+        let run = executor.admit("edit", &preview, edits).unwrap();
         executor.drive(&Call::new(), &run).unwrap()
     }
 
@@ -127,6 +139,31 @@ fn the_edit_is_in_effect_when_the_run_commits() {
             assert_eq!(bench.enforced(), [NEW, OLD]);
             assert_eq!(bench.runs(), runs);
         }
+    }
+}
+
+/// The device shows the text with its backslashes, and the program reads and
+/// writes it without them.
+#[test]
+fn the_description_of_a_rule_keeps_its_quotation_marks() {
+    const PLAIN: &str = r#"a "b" \ c?"#;
+    const SHOWN: &str = r#"a \"b\" \\ c\?"#;
+    for tmsh in [false, true] {
+        let bench = Bench::new(tmsh, [false; 2]);
+        let edit = Edit::Set {
+            key: policy(),
+            path: FieldPath::new(["rules", "allow-dns", "description"]),
+            value: Value::Text(PLAIN.into()),
+        };
+        let record = bench.drive_of(&[edit]);
+        assert_eq!(record.state, RunState::Committed, "{record:#?}");
+        assert_eq!(bench.enforced(), [OLD, OLD]);
+        let rule = bench.device.state().firewall.stored[POLICY]["allow-dns"].clone();
+        assert_eq!(rule.description.as_deref(), Some(SHOWN));
+        let view = bench.appliance.load(&Call::new(), &[policy()]).unwrap();
+        let mut rules = view.get(&policy()).unwrap().parts();
+        let rule = rules.find(|rule| rule.name() == Some("allow-dns")).unwrap();
+        assert_eq!(rule.value("description"), Some(&Value::Text(PLAIN.into())));
     }
 }
 
@@ -233,4 +270,51 @@ fn a_new_schedule_is_refused_only_while_the_compile_waits_for_a_run() {
             assert_eq!(refused, on_demand[0], "tmsh {tmsh}, {blockers:?}");
         }
     }
+}
+
+#[test]
+fn a_list_needs_no_apply_only_on_a_device_without_the_firewall() {
+    let key = ObjectRef::new("net/port-list", "/P/web");
+    let add = [Edit::Add {
+        key: key.clone(),
+        fields: BTreeMap::from([("description".into(), "web".into())]),
+    }];
+    for tmsh in [false, true] {
+        let bench = Bench::new(tmsh, [true; 2]);
+        let preview = || {
+            let view = bench
+                .appliance
+                .load(&Call::new(), std::slice::from_ref(&key))
+                .unwrap();
+            bench.appliance.preview(&view, &add)
+        };
+        assert_eq!(preview().units_for_execution().len(), 2, "tmsh: {tmsh}");
+
+        bench.device.state().firewall.module = Module::Missing;
+        let without = preview();
+        // No lab record permits this create yet. The cycle does not refuse it.
+        let mut codes = without.blockers.iter().map(|b| b.code.as_str());
+        assert!(
+            codes.all(|code| code == "bigip.qualify.capability"),
+            "tmsh: {tmsh}"
+        );
+        assert_eq!(without.units_for_execution().len(), 1, "tmsh: {tmsh}");
+    }
+}
+
+#[test]
+fn an_account_that_cannot_see_the_compiler_is_refused() {
+    let key = ObjectRef::new("net/port-list", "/P/web");
+    let bench = Bench::new(true, [true; 2]);
+    bench.device.state().firewall.module = Module::Hidden;
+    let view = bench
+        .appliance
+        .load(&Call::new(), std::slice::from_ref(&key))
+        .unwrap();
+    let add = [Edit::Add {
+        key,
+        fields: BTreeMap::new(),
+    }];
+    let preview = bench.appliance.preview(&view, &add);
+    assert_eq!(preview.blockers[0].code, "bigip.cycle.unknown");
 }
