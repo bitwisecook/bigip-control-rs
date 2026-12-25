@@ -17,8 +17,8 @@ use std::time::Duration;
 pub use bigip_secrets::SecretValue;
 use bigip_secrets::zeroize::Zeroize as _;
 use bigip_transport::ShellRequest;
+pub use bigip_transport_ssh::{Copied, SshConnection, SshError};
 use bigip_transport_ssh::{Deadline, ShellSession, run};
-pub use bigip_transport_ssh::{SshConnection, SshError};
 
 use super::export;
 
@@ -193,16 +193,14 @@ async fn collect_file(
 }
 
 /// The text of the configuration in a UCS.
-fn ucs_text(bytes: &[u8], passphrase: Option<&str>) -> Result<String, SshError> {
+fn ucs_text(bytes: &[u8], passphrase: Option<&str>) -> Result<String, bigip_archive::open::Error> {
     let give = || Ok(passphrase.unwrap_or_default().to_owned());
     let options = bigip_archive::open::Options {
         format: Some(bigip_archive::open::Format::Ucs),
         passphrase: passphrase.is_some().then_some(&give),
         ..Default::default()
     };
-    let archive =
-        bigip_archive::open(bytes, &options).map_err(|error| SshError::Archive(Box::new(error)))?;
-    Ok(archive.text())
+    Ok(bigip_archive::open(bytes, &options)?.text())
 }
 
 /// The files to save on the appliance and copy from it.
@@ -244,7 +242,11 @@ pub struct Collected {
 /// passphrase, [`SshError::Passphrase`] for a passphrase that
 /// tmsh cannot take, and [`SshError::Exists`] if the appliance has a file with
 /// the name. Returns [`SshError::Kept`] if a new file can still be on the
-/// appliance.
+/// appliance, and [`SshError::Archive`] with the copied UCS if only its
+/// configuration cannot be read.
+///
+/// For a UCS, BIG-IP first saves its running configuration, so changes that
+/// nobody saved become permanent.
 pub fn fetch(
     from: &SshConnection,
     collect: Collect,
@@ -332,10 +334,18 @@ pub fn fetch_with(
         }
         let ucs = ucs.transpose()?;
         device.close().await;
-        let text = match (&scf, &ucs) {
-            (Some(scf), _) => String::from_utf8_lossy(scf).into_owned(),
-            (None, Some(ucs)) => ucs_text(ucs, passphrase)?,
-            (None, None) => String::new(),
+        let (text, ucs) = match (scf, ucs) {
+            (Some(scf), ucs) => (String::from_utf8_lossy(&scf).into_owned(), ucs),
+            (None, Some(ucs)) => match ucs_text(&ucs, passphrase) {
+                Ok(text) => (text, Some(ucs)),
+                Err(error) => {
+                    return Err(SshError::Archive {
+                        source: Box::new(error),
+                        copy: Copied(ucs),
+                    });
+                }
+            },
+            (None, None) => (String::new(), None),
         };
         Ok(Collected {
             scf: text,

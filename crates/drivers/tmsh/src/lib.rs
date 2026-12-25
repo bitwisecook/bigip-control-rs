@@ -60,9 +60,9 @@ impl<C: TmshCarrier> TmshDriver<C> {
         &self.carrier
     }
 
-    /// Runs `list` of one object, from the root folder. tmsh then writes each
-    /// name relative to `/`, such as `Tenant/pool`. An empty name is for the
-    /// one object of a kind without names, such as `sys dns`.
+    /// Runs `list` of one object, from the folder of [`list_folder`]. tmsh then
+    /// writes each name relative to that folder, such as `Tenant/pool`. An empty
+    /// name is for the one object of a kind without names, such as `sys dns`.
     ///
     /// `name` is tmsh text: put the quotes of tmsh around it first, with the
     /// one implementation in the text reader.
@@ -74,7 +74,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
     /// The problem of the carrier, or the native error output.
     pub fn list(&self, call: &Call, component: &str, name: &str) -> Result<String, Problem> {
         let space = if name.is_empty() { "" } else { " " };
-        let command = format!("cd / ; list {component}{space}{name}");
+        let folder = list_folder(component);
+        let command = format!("cd {folder} ; list {component}{space}{name}");
         let options = options(component);
         match self.list_text(call, format!("{command}{options}")) {
             Err(problem)
@@ -98,6 +99,14 @@ impl<C: TmshCarrier> TmshDriver<C> {
     /// # Errors
     /// As [`Self::list`].
     pub fn list_all(&self, call: &Call, component: &str) -> Result<Listing, Problem> {
+        let folder = list_folder(component);
+        if folder != "/" {
+            let text = self.list(call, component, "")?;
+            return Ok(Listing {
+                text,
+                folder: folder.into(),
+            });
+        }
         let recursive = self.list_text(
             call,
             format!("cd / ; list {component} recursive{}", options(component)),
@@ -582,6 +591,17 @@ fn without_progress(text: &str) -> String {
     let kept = lines.join("\n");
     let kept = kept.trim();
     if kept.is_empty() { text.trim() } else { kept }.into()
+}
+
+/// The folder where `list` gives all of a component. In the root folder,
+/// 21.1.0.4 shows `none` for the communities, traps, users and disk monitors of
+/// `sys snmp`, which are in `/Common`.
+#[must_use]
+pub fn list_folder(component: &str) -> &'static str {
+    match component {
+        "sys snmp" => "/Common",
+        _ => "/",
+    }
 }
 
 /// The option that makes `list` give each setting. With it, tmsh does not find a WAF

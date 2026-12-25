@@ -295,3 +295,55 @@ fn the_revert_of_a_delete_writes_only_the_own_values() {
         }
     }
 }
+
+/// One member of a nested block changes, the other ones stay, and the revert
+/// gives the old value back.
+#[test]
+fn a_member_of_a_block_changes_and_goes_back() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, driver);
+        let hsts = json!({"mode": "enabled", "maximumAge": 100, "includeSubdomains": "enabled",
+            "preload": "enabled"});
+        for (name, parent) in [("/P/base", "/Common/http"), ("/P/web", "/P/base")] {
+            let fields = json!({"defaultsFrom": parent, "hsts": hsts});
+            fixture.add_object("ltm/profile/http", name, &fields);
+        }
+        let web = ObjectRef::new("ltm/profile/http", "/P/web");
+        let members = || {
+            let view = device.load(&call, std::slice::from_ref(&web)).unwrap();
+            let [block] = &view.observation(&web).unwrap().blocks["hsts"][..] else {
+                panic!("one block")
+            };
+            let names = ["include-subdomains", "maximum-age", "mode", "preload"];
+            names.map(|name| block.field(name).value().unwrap().to_string())
+        };
+        assert_eq!(members(), ["enabled", "100", "enabled", "enabled"]);
+
+        let mut tx = device.transaction(None);
+        tx.set(&web, &["hsts", "maximum-age"], Value::Integer(200));
+        tx.load(&call).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.blockers, [], "{driver}");
+        assert_eq!(preview.irreversible, [], "{driver}");
+        let [warning] = &preview.warnings[..] else {
+            panic!("{driver}: {:?}", preview.warnings)
+        };
+        let text = "the old value of hsts.maximum-age an own one";
+        assert!(warning.message.contains(text), "{}", warning.message);
+        let changed = tx.commit(&call).unwrap();
+        assert!(changed.is_committed(), "{driver}: {changed:?}");
+        assert_eq!(members(), ["enabled", "200", "enabled", "enabled"]);
+        assert!(changed.revert(&call).unwrap().is_committed(), "{driver}");
+        assert_eq!(members(), ["enabled", "100", "enabled", "enabled"]);
+
+        // No lab run shows a change of the whole block, or of another one.
+        for path in [&["hsts"][..], &["enforcement", "max-requests"]] {
+            let mut tx = device.transaction(None);
+            tx.set(&web, path, "1".into());
+            tx.load(&call).unwrap();
+            assert!(!tx.preview().is_ready(), "{driver} {path:?}");
+        }
+    }
+}

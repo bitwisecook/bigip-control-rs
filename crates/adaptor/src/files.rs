@@ -968,9 +968,23 @@ impl Transfer {
         call: &Call,
         command: String,
     ) -> Result<String, FileError> {
-        let reply = shell.read(call, &ShellRequest::new(command))?;
-        let is_absent = reply.exit.is_some_and(|code| code != 0)
-            && String::from_utf8_lossy(&reply.stderr).contains("No such file or directory");
+        Self::shell_text(shell.read(call, &ShellRequest::new(command))?)
+    }
+
+    /// Runs a command that shows facts of a file. The command sends its errors to
+    /// the output, because the REST shell has no other text.
+    fn read_facts(
+        shell: &dyn ShellCarrier,
+        call: &Call,
+        command: String,
+    ) -> Result<String, FileError> {
+        let mut reply = shell.read(call, &ShellRequest::new(command))?;
+        if reply.exit.is_none_or(|code| code == 0) {
+            return Self::shell_text(reply);
+        }
+        reply.stderr.append(&mut reply.stdout);
+        let is_absent =
+            String::from_utf8_lossy(&reply.stderr).contains("No such file or directory");
         Self::shell_text(reply).map_err(|mut problem| {
             // A file that the account cannot read stays a refusal.
             if is_absent {
@@ -1139,7 +1153,8 @@ impl Transfer {
                     .ok_or_else(|| no_carrier(file, "read"))?;
                 let path = quote(&file.path);
                 // `dd` follows a link, so the size must be of its target too.
-                let size = Self::read_shell(&**shell, call, format!("stat -L -c %s -- {path}"))?;
+                let command = format!("stat -L -c %s -- {path} 2>&1");
+                let size = Self::read_facts(&**shell, call, command)?;
                 let size: u64 = size.trim().parse().map_err(|_| {
                     Problem::new(
                         Class::NotFound,
@@ -1320,20 +1335,41 @@ impl Transfer {
     ) -> Result<Fetched, FileError> {
         let carriers = &self.checked_area(file)?.read;
         let first = *carriers.first().ok_or_else(|| no_carrier(file, "read"))?;
-        let unencrypted_export = self.check_export(call, file, permit)?;
+        let unencrypted_export = self
+            .check_export(call, file, permit)
+            .map_err(|problem| self.name_missing(call, file, problem))?;
         // Without the shell, SFTP possibly cannot read the folders of archives.
         let carrier = if unencrypted_export && carriers.contains(&Carrier::Shell) {
             Carrier::Shell
         } else {
             first
         };
-        let bytes = self.fetch(call, carrier, file, limit)?;
+        let bytes = self
+            .fetch(call, carrier, file, limit)
+            .map_err(|problem| self.name_missing(call, file, problem))?;
         let digest = Digest::of(&bytes);
         Ok(Fetched {
             bytes,
             digest,
             unencrypted_export,
         })
+    }
+
+    /// The problem of a download, or the absence of the file if the device shell
+    /// shows it. It is always an error, so a refusal of an export stays one.
+    fn name_missing(&self, call: &Call, file: &DeviceFile, problem: FileError) -> FileError {
+        let is_final = matches!(
+            problem.class,
+            Class::Invalid | Class::NotFound | Class::Denied | Class::Refused
+        );
+        let Some(shell) = self.shell().filter(|_| is_final) else {
+            return problem;
+        };
+        let command = format!("stat -L -c %s -- {} 2>&1", quote(&file.path));
+        match Self::read_facts(&**shell, call, command) {
+            Err(absent) if absent.code == "bigip.file.absent" => absent,
+            _ => problem,
+        }
     }
 
     /// The size and the digest of a file on the device: through the device
@@ -1357,8 +1393,8 @@ impl Transfer {
             && let Some(shell) = self.shell()
         {
             let path = quote(&file.path);
-            let command = format!("stat -L -c %s -- {path} && sha256sum -- {path}");
-            let out = Self::read_shell(&**shell, call, command)?;
+            let command = format!("stat -L -c %s -- {path} 2>&1 && sha256sum -- {path} 2>&1");
+            let out = Self::read_facts(&**shell, call, command)?;
             let mut words = out.split_whitespace();
             let size = words.next().and_then(|w| w.parse().ok());
             let digest = words.next().and_then(|w| Digest::from_hex(w).ok());

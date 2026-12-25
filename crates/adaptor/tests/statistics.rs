@@ -19,7 +19,7 @@ use bigip_adaptor::{Bound, Read, View, codec::archive::ArchiveCodec, load};
 use bigip_call::Call;
 use bigip_driver_tmstat::writer::{Put, SegmentSpec, TableSpec};
 use bigip_driver_tmstat::{ColumnType, Rule, Segment};
-use bigip_object::{Coverage, Input, ObjectRef, Schema, Value};
+use bigip_object::{Coverage, Input, Kind, ObjectRef, Schema, Value};
 use bigip_transport::{ShellCarrier, ShellReply, ShellRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -545,10 +545,10 @@ fn the_timing_reader_reads_rest_and_tmsh_alike() {
 /// and each value has the type of its sort.
 #[test]
 fn a_row_of_each_kind_has_typed_values_and_a_key() {
-    let mut checked = 0;
+    let (mut checked, mut with_tmsh) = (0, 0);
     for kind in statistics().kinds() {
         let of = statistics().rows_of(kind).unwrap();
-        if of.keys.len() > 1 || of.owner.is_some() {
+        if of.table.is_some() || of.owner.is_some() {
             continue;
         }
         checked += 1;
@@ -561,7 +561,8 @@ fn a_row_of_each_kind_has_typed_values_and_a_key() {
         );
         let view = view.unwrap();
         let mut row = json!({"tmName": {"description": "/P/one"}});
-        let mut wanted = BTreeMap::new();
+        let mut shown = String::new();
+        let (mut wanted, mut in_tmsh) = (BTreeMap::new(), BTreeMap::new());
         for one in statistics().of(kind) {
             let name = &*one.forms[&Driver::Rest].name;
             let value = if one.sort.is_number() {
@@ -571,7 +572,18 @@ fn a_row_of_each_kind_has_typed_values_and_a_key() {
                 row[name] = json!({"description": "/P/web"});
                 Value::Text("/P/web".into())
             };
+            if let Some(form) = one.forms.get(&Driver::Tmsh) {
+                writeln!(shown, "    {} {value}", form.name).unwrap();
+                in_tmsh.insert(one.id.clone(), value.clone());
+            }
             wanted.insert(one.id.clone(), value);
+        }
+        if let Some(header) = &of.tmsh_header {
+            let text = format!("{header} P/one {{\n{shown}}}\n");
+            let rows = stats::tmsh_rows(of, &text).unwrap();
+            let joined = stats::join(&view, kind, &rows, &reading(Driver::Tmsh)).unwrap();
+            assert_eq!(joined.samples[0].values, in_tmsh, "{kind}");
+            with_tmsh += 1;
         }
         let reply =
             json!({"entries": {"https://localhost/one/stats": {"nestedStats": {"entries": row}}}});
@@ -590,5 +602,23 @@ fn a_row_of_each_kind_has_typed_values_and_a_key() {
         assert_eq!(joined.samples[0].values, wanted, "{kind}");
         assert_eq!(joined.samples[0].object.name.as_deref(), Some("/P/one"));
     }
-    assert!(checked > 80, "{checked}");
+    assert!(checked > 80 && with_tmsh > 70, "{checked} {with_tmsh}");
+}
+
+/// The name of an interface has no folder.
+#[test]
+fn a_row_of_an_interface_goes_to_its_object() {
+    let kind = Kind::new("net/interface");
+    let of = statistics().rows_of(&kind).unwrap();
+    let object = Input::new(kind.clone(), "1.1");
+    let view = View::build(
+        "east",
+        &Schema::default(),
+        Coverage::Everything,
+        vec![object],
+    );
+    let text = "net interface 1.1 {\n    counters.bits-in 7\n}\n";
+    let rows = stats::tmsh_rows(of, text).unwrap();
+    let joined = stats::join(&view.unwrap(), &kind, &rows, &reading(Driver::Tmsh)).unwrap();
+    assert_eq!(joined.samples[0].object.name.as_deref(), Some("1.1"));
 }
