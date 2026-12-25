@@ -1245,6 +1245,8 @@ pub enum Receipt {
         device: Option<DeviceIdentity>,
         /// The request may have been sent.
         sent: bool,
+        /// The partitions before the request. An earlier version has none.
+        partitions: Option<std::collections::BTreeSet<String>>,
         /// What was there before, if the deployment has temporary files.
         before: Option<bigip_planner::as3::files::FilesBefore>,
         /// The temporary files, after the request had a result.
@@ -1556,6 +1558,7 @@ fn as3_receipt_json(receipt: &Receipt) -> Json {
         task,
         device,
         sent,
+        partitions,
         before,
         files,
     } = receipt
@@ -1563,7 +1566,8 @@ fn as3_receipt_json(receipt: &Receipt) -> Json {
         return Json::Null;
     };
     json!({"as3": {
-        "task": task, "device": device, "sent": sent, "before": before, "files": files,
+        "task": task, "device": device, "sent": sent, "partitions": partitions,
+        "before": before, "files": files,
     }})
 }
 
@@ -1572,6 +1576,7 @@ fn read_as3_receipt(body: &Json) -> Option<Receipt> {
         task: body["task"].as_str().map(str::to_owned),
         device: read_appliance_identity(&body["device"]),
         sent: body["sent"].as_bool()?,
+        partitions: serde_json::from_value(body["partitions"].clone()).ok()?,
         before: serde_json::from_value(body["before"].clone()).ok()?,
         files: serde_json::from_value(body["files"].clone()).ok()?,
     })
