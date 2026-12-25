@@ -1128,7 +1128,8 @@ impl Transfer {
                     .as_ref()
                     .ok_or_else(|| no_carrier(file, "read"))?;
                 let path = quote(&file.path);
-                let size = Self::read_shell(&**shell, call, format!("stat -c %s -- {path}"))?;
+                // `dd` follows a link, so the size must be of its target too.
+                let size = Self::read_shell(&**shell, call, format!("stat -L -c %s -- {path}"))?;
                 let size: u64 = size.trim().parse().map_err(|_| {
                     Problem::new(
                         Class::NotFound,
@@ -1346,7 +1347,7 @@ impl Transfer {
             && let Some(shell) = self.shell()
         {
             let path = quote(&file.path);
-            let command = format!("stat -c %s -- {path} && sha256sum -- {path}");
+            let command = format!("stat -L -c %s -- {path} && sha256sum -- {path}");
             let out = Self::read_shell(&**shell, call, command)?;
             let mut words = out.split_whitespace();
             let size = words.next().and_then(|w| w.parse().ok());

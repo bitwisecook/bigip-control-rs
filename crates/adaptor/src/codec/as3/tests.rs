@@ -8,8 +8,6 @@ use bigip_call::secret::SecretLookup;
 use bigip_secrets::SecretValue;
 use serde_json::json;
 
-use bigip_application::as3::deployment::removal as removal_request;
-
 use super::*;
 use crate::port::Transactions as _;
 
@@ -50,6 +48,10 @@ struct State {
     has_no_shell: bool,
     /// Another program sends a request at the same time.
     other_request: bool,
+    /// The partitions of other tenants.
+    others: BTreeSet<String>,
+    /// The next request also removes the other tenants, and its task tells it.
+    loses_others: Option<bool>,
 }
 
 impl State {
@@ -124,7 +126,18 @@ impl State {
         }
         self.deployments.push(body.clone());
         let declaration = &body["declaration"];
-        let is_removal = body["action"] == "remove";
+        // AS3 does not read the tenant from the path here, so it removes all.
+        let is_removal_of_all = body["action"] == "remove";
+        let is_removal = declaration[TENANT]["A1"].is_null();
+        let mut results = vec![];
+        if is_removal_of_all || self.loses_others.is_some() {
+            let others = std::mem::take(&mut self.others).into_iter();
+            if self.loses_others != Some(false) {
+                results.extend(
+                    others.map(|name| json!({"code": 200, "message": "success", "tenant": name})),
+                );
+            }
+        }
         let id = declaration["id"].as_str().unwrap_or("1798145754556");
         let mut message = "success";
         if is_removal {
@@ -152,7 +165,8 @@ impl State {
                 json!({"code": 200, "message": message, "tenant": TENANT, "declarationId": id})
             }
         };
-        self.tasks.push(json!({"id": TASK, "results": [result]}));
+        results.push(result);
+        self.tasks.push(json!({"id": TASK, "results": results}));
     }
 }
 
@@ -186,6 +200,14 @@ impl HttpExchange for Device {
                 200,
                 json!({"version": "3.56.0", "release": "10", "schemaCurrent": "3.56.0", "schemaMinimum": "3.0.0"}),
             ),
+            ("GET", path) if path == format!("{PARTITIONS}?$select=name") => {
+                let own = state.device.iter().map(|_| TENANT);
+                let names = own
+                    .chain(["Common"])
+                    .chain(state.others.iter().map(String::as_str));
+                let items: Vec<_> = names.map(|name| json!({"name": name})).collect();
+                (200, json!({"items": items}))
+            }
             ("GET", path) if path == format!("{PARTITIONS}/{TENANT}") => match &state.device {
                 Some(_) => (200, json!({"name": TENANT})),
                 None => missing("01020036:3: The requested folder (/Shop) was not found."),
@@ -508,7 +530,9 @@ fn a_removal_is_done_when_the_partition_is_gone() {
     device.edit(|state| state.fault = Fault::LostReply);
     let (outcome, receipts) = submit(&device, &removal);
     assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
-    // The task has an ID of AS3, so only the partition says what happened.
+    let outcome = recover(&device, &removal, &receipts);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    device.edit(|state| state.tasks.clear());
     let outcome = recover(&device, &removal, &receipts);
     assert!(matches!(outcome, Outcome::Satisfied { .. }), "{outcome:?}");
 
@@ -520,13 +544,61 @@ fn a_removal_is_done_when_the_partition_is_gone() {
         task: Some(TASK.into()),
         device: None,
         sent: true,
+        partitions: None,
         before: None,
         files: vec![],
     };
     let request = checked(&removal).unwrap();
-    device.edit(|state| state.run(&removal_request()));
+    let body = request.body_of("a");
+    device.edit(|state| state.run(&body));
     let outcome = codec(&device).as3_settle(&Call::new(), &request, "a", &receipt, false);
     assert!(cause(outcome).message.contains("is still there"));
+}
+
+fn with_others() -> Device {
+    let device = deployed(false);
+    device.edit(|state| state.others = ["Blog", "Mail"].map(str::to_owned).into());
+    device
+}
+
+#[test]
+fn a_removal_leaves_the_other_tenants() {
+    let device = with_others();
+    let (outcome, _) = submit(&device, &unit(&device, Action::Remove));
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    device.edit(|state| {
+        assert!(state.device.is_none());
+        assert_eq!(state.others.len(), 2);
+        // The device of this test does what AS3 does with the other form.
+        state.run(&json!({"class": "AS3", "action": "remove", "persist": false}));
+        assert!(state.others.is_empty());
+    });
+}
+
+#[test]
+fn a_loss_of_other_tenants_is_never_a_success() {
+    for action in [Action::Remove, action(81, false)] {
+        for is_in_task in [true, false] {
+            let device = with_others();
+            let unit = unit(&device, action.clone());
+            device.edit(|state| state.loses_others = Some(is_in_task));
+            let (outcome, receipts) = submit(&device, &unit);
+            assert!(cause(outcome).message.contains("Blog, Mail"));
+            let again = cause(recover(&device, &unit, &receipts));
+            assert!(again.message.contains("Blog, Mail"));
+        }
+    }
+    // The task is lost, and only the partitions show it.
+    let device = with_others();
+    let unit = unit(&device, Action::Remove);
+    device.edit(|state| (state.loses_others, state.fault) = (Some(false), Fault::Restart));
+    let (_, receipts) = submit(&device, &unit);
+    device.edit(|state| state.tasks.clear());
+    assert!(
+        cause(recover(&device, &unit, &receipts))
+            .message
+            .contains("Blog, Mail")
+    );
 }
 
 #[test]

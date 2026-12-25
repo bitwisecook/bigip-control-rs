@@ -11,7 +11,10 @@ use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem, clock};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Operation, parts::is_made};
+use bigip_planner::{
+    Change, Operation,
+    parts::{is_in_text, is_made},
+};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -938,8 +941,10 @@ fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
-    // The next answer of DNS can change the entries that the device made.
-    for part in object.parts.values().filter(|part| !is_made(part)) {
+    // The next answer of DNS can change the entries that the device made. The
+    // text of the owner has the entries that are in it.
+    let own = |part: &&Observation| !is_made(part) && !is_in_text(&part.key.kind);
+    for part in object.parts.values().filter(own) {
         feed(hash, part);
     }
 }
@@ -1185,6 +1190,8 @@ pub enum Receipt {
         device: Option<DeviceIdentity>,
         /// The request may have been sent.
         sent: bool,
+        /// The partitions before the request. An earlier version has none.
+        partitions: Option<std::collections::BTreeSet<String>>,
         /// What was there before, if the deployment has temporary files.
         before: Option<bigip_planner::as3::files::FilesBefore>,
         /// The temporary files, after the request had a result.
@@ -1496,6 +1503,7 @@ fn as3_receipt_json(receipt: &Receipt) -> Json {
         task,
         device,
         sent,
+        partitions,
         before,
         files,
     } = receipt
@@ -1503,7 +1511,8 @@ fn as3_receipt_json(receipt: &Receipt) -> Json {
         return Json::Null;
     };
     json!({"as3": {
-        "task": task, "device": device, "sent": sent, "before": before, "files": files,
+        "task": task, "device": device, "sent": sent, "partitions": partitions,
+        "before": before, "files": files,
     }})
 }
 
@@ -1512,6 +1521,7 @@ fn read_as3_receipt(body: &Json) -> Option<Receipt> {
         task: body["task"].as_str().map(str::to_owned),
         device: read_appliance_identity(&body["device"]),
         sent: body["sent"].as_bool()?,
+        partitions: serde_json::from_value(body["partitions"].clone()).ok()?,
         before: serde_json::from_value(body["before"].clone()).ok()?,
         files: serde_json::from_value(body["files"].clone()).ok()?,
     })
@@ -2552,7 +2562,7 @@ pub fn scope_digest(object: Option<&Observation>) -> String {
             };
             hash.update(format!("{name}{text}\n"));
         }
-        for part in object.parts.values() {
+        for part in object.parts.values().filter(|p| !is_in_text(&p.key.kind)) {
             feed(hash, part);
         }
     }

@@ -1417,10 +1417,12 @@ asm/events/bot-defense-events#previous-request-datetime	time
 asm/events/bot-defense-events#request-datetime	device	
 asm/events/bot-defense-events#request-datetime	time	
 asm/events/bot-defense-events#schema	open	http
+asm/events/bot-defense-events#virtual-server-name	mention	ltm/virtual
 asm/events/bot-incidents#first-request-datetime	device	
 asm/events/bot-incidents#first-request-datetime	time	
 asm/events/bot-incidents#last-request-datetime	device	
 asm/events/bot-incidents#last-request-datetime	time	
+asm/events/bot-incidents#virtual-server-name	mention	ltm/virtual
 asm/events/brute-force-attacks#anomaly-attack-type	open	brute-force-attack
 asm/events/brute-force-attacks#attack-status	open	started
 asm/events/brute-force-attacks#current-mitigation	open	alarm
@@ -1430,10 +1432,12 @@ asm/events/brute-force-attacks#mitigation-end-time	device
 asm/events/brute-force-attacks#mitigation-end-time	time	
 asm/events/brute-force-attacks#mitigation-start-time	device	
 asm/events/brute-force-attacks#mitigation-start-time	time	
+asm/events/brute-force-attacks#virtual-server-name	mention	ltm/virtual
 asm/events/incidents#first-request-datetime	device	
 asm/events/incidents#first-request-datetime	time	
 asm/events/incidents#last-request-datetime	device	
 asm/events/incidents#last-request-datetime	time	
+asm/events/incidents#virtual-server-name	mention	ltm/virtual
 asm/events/requests#authentication-type	open	request-body
 asm/events/requests#blocking-exception-reason	open	hostname
 asm/events/requests#captcha-result	open	captcha-expired
@@ -1451,6 +1455,7 @@ asm/events/requests#request-status	open	legal
 asm/events/requests#response-datetime	device	
 asm/events/requests#response-datetime	time	
 asm/events/requests#schema	open	http
+asm/events/requests#virtual-server-name	mention	ltm/virtual
 asm/events/requests#web-socket-message-type	open	continuation
 asm/http-methods#default-act-as	open	GET
 asm/httpclass-asm#active-policy-name	link	asm/policy
@@ -1522,6 +1527,7 @@ asm/policy-templates#template-defaults/minimum-accuracy-for-auto-added-signature
 asm/policy-templates#template-defaults/type	open	security
 asm/policy-templates#template-type	open	application-ready generic user-defined
 asm/sections#section-type	open	antivirus attack-signatures content-profiles cookies csrf-protection data-guard database-protection evasion-techniques filetypes general-settings headers http-protocol-compliance ip-addresses parameters policy-building redirection-protection server-technologies sessions-and-logins threat-campaigns urls violations vulnerability-assessment websocket-protocol
+asm/server-technologies#server-technology-references/server-technology-name	link	asm/server-technologies
 asm/signature-sets#filter/accuracy-filter	open	all ge
 asm/signature-sets#filter/accuracy-value	open	all high low medium
 asm/signature-sets#filter/has-cve	open	all
@@ -1531,11 +1537,15 @@ asm/signature-sets#filter/risk-value	open	all
 asm/signature-sets#filter/signature-type	open	all request response
 asm/signature-sets#filter/tag-filter	open	all untagged
 asm/signature-sets#filter/user-defined-filter	open	all
+asm/signature-sets#signature-references/name	link	asm/signatures
 asm/signature-statuses#load-time	device	
 asm/signature-statuses#load-time	time	
 asm/signature-statuses#timestamp	device	
 asm/signature-statuses#timestamp	time	
 asm/signature-statuses#update-mode	open	Scheduled
+asm/signature-system-groups#signature-system-references/name	link	asm/signature-systems
+asm/signatures#references/type	open	cve url
+asm/signatures#systems/name	link	asm/signature-systems
 asm/tasks/api-protection-profile-config#end-time	device	
 asm/tasks/api-protection-profile-config#end-time	time	
 asm/tasks/api-protection-profile-config#execution-start-time	device	
@@ -1578,6 +1588,7 @@ asm/tasks/associate-xml-validation-files-to-xml-profile#execution-start-time	tim
 asm/tasks/associate-xml-validation-files-to-xml-profile#start-time	device	
 asm/tasks/associate-xml-validation-files-to-xml-profile#start-time	time	
 asm/tasks/associate-xml-validation-files-to-xml-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/bulk#commands/body/enforcement-mode	open	blocking enforce-urls-in-list ignore-urls-in-list transparent
 asm/tasks/bulk#end-time	device	
 asm/tasks/bulk#end-time	time	
 asm/tasks/bulk#execution-start-time	device	
@@ -1777,6 +1788,7 @@ asm/violations#deleted-datetime	time
 asm/violations#severity	open	critical emergency error informational notice warning
 asm/violations#type	open	access-violation cookie-violation input-violation length-violation negative-security-violation none rfc-violation
 asm/virtual-server-profiles#profile-type	open	access botdefenseasm http ipip tcp websecurity
+asm/virtual-server-profiles#virtual-server-name	link	ltm/virtual
 auth/apm-auth#app-service	link	sys/application/service
 auth/apm-auth#profile-access	link	apm/profile/access
 auth/cert-ldap#app-service	link	sys/application/service
@@ -3966,6 +3978,7 @@ sys/httpd#ssl-ocsp-use-request-nonce	closed	on off
 sys/httpd#ssl-verify-client	closed	no require optional optional-no-ca
 sys/icall/handler/periodic#app-service	link	sys/application/service
 sys/icall/handler/periodic#arguments	blocks	
+sys/icall/handler/periodic#first-occurrence	open	epoch
 sys/icall/handler/periodic#first-occurrence	time	
 sys/icall/handler/periodic#last-occurrence	time	
 sys/icall/handler/periodic#script	link	sys/icall/script

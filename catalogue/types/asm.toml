@@ -1093,7 +1093,7 @@ facts = { name = "supportId" }
 part = "model"
 record = "field"
 id = "asm/events/bot-defense-events#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -1333,7 +1333,7 @@ facts = { name = "topIPs" }
 part = "model"
 record = "field"
 id = "asm/events/bot-incidents#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -1681,7 +1681,7 @@ facts = { name = "totalSuccessfulMitigations" }
 part = "model"
 record = "field"
 id = "asm/events/brute-force-attacks#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -1945,7 +1945,7 @@ facts = { name = "requestsBlockedPercent" }
 part = "model"
 record = "field"
 id = "asm/events/incidents#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -3181,7 +3181,7 @@ facts = { name = "violations" }
 part = "model"
 record = "field"
 id = "asm/events/requests#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -6901,7 +6901,7 @@ facts = { name = "link" }
 part = "model"
 record = "member"
 id = "asm/server-technologies#server-technology-references/server-technology-name"
-facts = { form = "text" }
+facts = { form = "link", to = ["asm/server-technologies"] }
 
 [[record]]
 part = "rest"
@@ -7249,7 +7249,7 @@ facts = { name = "link" }
 part = "model"
 record = "member"
 id = "asm/signature-sets#signature-references/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["asm/signatures"] }
 
 [[record]]
 part = "rest"
@@ -7645,7 +7645,7 @@ facts = { name = "link" }
 part = "model"
 record = "member"
 id = "asm/signature-system-groups#signature-system-references/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["asm/signature-systems"] }
 
 [[record]]
 part = "rest"
@@ -7837,7 +7837,7 @@ facts = { name = "references" }
 part = "model"
 record = "member"
 id = "asm/signatures#references/type"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["cve", "url"] }
 
 [[record]]
 part = "rest"
@@ -7921,7 +7921,7 @@ facts = { name = "systems" }
 part = "model"
 record = "member"
 id = "asm/signatures#systems/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["asm/signature-systems"] }
 
 [[record]]
 part = "rest"
@@ -8965,7 +8965,7 @@ facts = { name = "body" }
 part = "model"
 record = "member"
 id = "asm/tasks/bulk#commands/body/enforcement-mode"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["blocking", "enforce-urls-in-list", "ignore-urls-in-list", "transparent"] }
 
 [[record]]
 part = "rest"
@@ -13777,7 +13777,7 @@ facts = { name = "profileTypeEnums" }
 part = "model"
 record = "field"
 id = "asm/virtual-server-profiles#virtual-server-name"
-facts = { form = "text" }
+facts = { form = "link", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
