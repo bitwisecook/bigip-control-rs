@@ -380,6 +380,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-127 | 1 and 2b → Drivers | CORRECTED in batch forty-five, with unit tests only. The lab step is open. **Known limit of `bigip-control-v4`** | An SNMP community can't be written, over REST or over tmsh
 - WB-128 | 1 and 2b → Planner | OPEN. **Known limit of `bigip-control-v4`** | The LDAP bind password can be changed over REST with the full key `/Common/system-auth`. With the key `system-auth`, without its folder, the preview passes and the change then stops before any write
 - WB-129 | 1 and 2b → Planner | CORRECTED in batch forty-five. **Known limit of `bigip-control-v3` and `bigip-control-v4`** | On a device with AFM, a revert of a new virtual server is refused without `acceptIrreversible()`, because the default values of `securityNatPolicy` count as a value that a create can't give back. Nothing is written
+- WB-130 | Steward → Bindings | CORRECTED in batch forty-four: the hosted jobs and the Go manual name the releases that work. **Known limit of `bigip-control-v3` and `bigip-control-v4`** | On Linux, Go 1.26.11 and 1.27.4 refuse a static Rust library with `.llvmbc` sections, so the Go package does not link. Go 1.26.12 and 1.27.5 link it. The SDK is not at fault
 
 ## Published revisions
 
