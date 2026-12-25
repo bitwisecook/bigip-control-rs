@@ -43,7 +43,10 @@ try {
   // the declaration.
   for (const { version, changes } of change.tenantReviews) {
     console.log("AS3", version);
-    for (const { effect, key } of changes) console.log(effect, key.kind, key.name);
+    for (const { effect, key, onlySecrets } of changes) {
+      // AS3 encrypts each secret again, so no comparison shows if a secret is another one.
+      console.log(onlySecrets ? "can't compare the secret of" : effect, key.kind, key.name);
+    }
   }
 
   // Show the reasons that stop the change, and the steps without an undo. A device that the laboratory did not test
