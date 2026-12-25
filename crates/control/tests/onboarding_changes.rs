@@ -9,9 +9,10 @@ use std::sync::Arc;
 use bigip_control::baseline::onboarding::{DocumentChanges, Effect, FieldChange, Unclear};
 use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Problem};
-use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
 use serde_json::{Value as Json, json};
 
 const SECRET: &str = "fixture-secret";
@@ -134,7 +135,7 @@ fn a_secret_is_not_in_the_result() {
     assert_eq!(at(&changes, "/Common/one/shell").effect, Effect::Change);
     assert_eq!(
         at(&changes, "/Common/hidden-1/source").effect,
-        Effect::Secret
+        Effect::Create
     );
     let mut unmapped = changes.document.unmapped.iter();
     assert!(unmapped.any(|one| one.class == "License" && one.path == "/Common/licence/regKey"));
@@ -205,4 +206,205 @@ fn a_value_in_another_text_is_not_clear() {
     let tries = at(&changes, "/Common/ssh/maxAuthTries");
     assert_eq!(tries.effect, Effect::Unclear(Unclear::Packed));
     assert!(tries.now.is_some() && tries.after.is_none());
+}
+
+/// The text of `tmsh list` by the kind.
+struct Shell(Vec<(&'static str, &'static str)>);
+
+impl TmshCarrier for Shell {
+    fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.as_deref().unwrap();
+        assert!(!command.contains(SECRET), "{command}");
+        let found = self.0.iter().find(|(kind, _)| command.contains(kind));
+        Ok(TmshReply {
+            stdout: found.map_or_default(|(_, text)| (*text).into()),
+            stderr: String::new(),
+            exit: Some(0),
+        })
+    }
+}
+
+/// One device over REST, and the same over tmsh.
+fn routes() -> [Device; 2] {
+    let entry = |kind: &str, fields: Json| {
+        let mut entry = json!({"kind": format!("tm:{kind}state"), "generation": 1});
+        entry
+            .as_object_mut()
+            .unwrap()
+            .extend(fields.as_object().unwrap().clone());
+        entry
+    };
+    let rest = device([
+        (
+            "/mgmt/tm/net/vlan/~Common~internal",
+            entry(
+                "net:vlan:vlan",
+                json!({"name": "internal", "partition": "Common",
+                "fullPath": "/Common/internal", "tag": 10, "interfacesReference": {
+                    "isSubcollection": true, "items": [
+                        entry("net:vlan:interfaces:interfaces", json!({"name": "1.1",
+                            "fullPath": "1.1", "tagMode": "none", "untagged": true})),
+                        entry("net:vlan:interfaces:interfaces", json!({"name": "1.3",
+                            "fullPath": "1.3", "tagMode": "none", "tagged": true})),
+                        entry("net:vlan:interfaces:interfaces", json!({"name": "1.4",
+                            "fullPath": "1.4", "tagMode": "none", "tagged": true})),
+                    ]}}),
+            ),
+        ),
+        (
+            "/mgmt/tm/auth/user/one",
+            entry(
+                "auth:user:user",
+                json!({"name": "one", "fullPath": "one", "shell": "tmsh",
+                "partitionAccess": [
+                    {"name": "all-partitions", "role": "operator"},
+                ]}),
+            ),
+        ),
+        (
+            "/mgmt/tm/sys/snmp",
+            json!({"kind": "tm:sys:snmp:snmpstate", "communitiesReference": {
+            "isSubcollection": true, "items": [
+                entry("sys:snmp:communities:communities", json!({"name": SECRET,
+                    "partition": "Common", "fullPath": format!("/Common/{SECRET}"),
+                    "access": "ro", "communityName": SECRET, "ipv6": "disabled",
+                    "source": "192.0.2.7"})),
+            ]}}),
+        ),
+    ]);
+    let shell = Shell(vec![
+        (
+            "net vlan",
+            "net vlan /Common/internal {
+    interfaces {
+        1.1 {
+            untagged
+        }
+        1.3 {
+            tagged
+        }
+        1.4 {
+            tagged
+        }
+    }
+    tag 10
+}
+",
+        ),
+        (
+            "auth user",
+            "auth user one {
+    partition-access {
+        all-partitions {
+            role operator
+        }
+    }
+    shell tmsh
+}
+",
+        ),
+        (
+            "sys snmp",
+            "sys snmp {
+    communities {
+        /Common/fixture-secret {
+            access ro
+            community-name fixture-secret
+            ipv6 disabled
+            source 192.0.2.7
+        }
+    }
+}
+",
+        ),
+    ]);
+    let tmsh = TmshDriver::new(Connection::tmsh(Arc::new(shell)));
+    let adaptor = Adaptor::open([("edge", Driver::from(tmsh))], Providers::in_memory()).unwrap();
+    [rest, adaptor.device("edge").unwrap()]
+}
+
+#[test]
+fn an_entry_has_its_own_values_on_each_route() {
+    for device in routes() {
+        let changes = changes(
+            &device,
+            &json!({
+                "internal": {"class": "VLAN", "tag": 10, "interfaces": [
+                    {"name": "1.1", "tagged": true}, {"name": "1.2", "tagged": false},
+                    {"name": "1.3", "tagged": true},
+                ]},
+                "one": {"class": "User", "userType": "regular", "shell": "tmsh",
+                    "partitionAccess": {"all-partitions": {"role": "guest"}}},
+            }),
+        );
+        let effect = |path| at(&changes, path).effect;
+        assert_eq!(
+            effect("/Common/internal/interfaces/0/tagged"),
+            Effect::Change
+        );
+        assert_eq!(
+            effect("/Common/internal/interfaces/1/tagged"),
+            Effect::Create
+        );
+        assert_eq!(effect("/Common/internal/interfaces/2/tagged"), Effect::Same);
+        let extra = |one: &&FieldChange| one.effect == Effect::Extra;
+        let extras: Vec<_> = changes.fields.iter().filter(extra).collect();
+        assert_eq!(extras.len(), 1, "{extras:#?}");
+        assert_eq!(extras[0].key.as_ref().unwrap().name.as_deref(), Some("1.4"));
+
+        let role = at(&changes, "/Common/one/partitionAccess/all-partitions/role");
+        let text = |state: &Option<bigip_control::FieldState>| {
+            state.as_ref().unwrap().value().unwrap().to_string()
+        };
+        assert_eq!(role.effect, Effect::Change);
+        assert_eq!(
+            (text(&role.now), text(&role.after)),
+            ("operator".into(), "guest".into())
+        );
+        assert_eq!(role.field, "role");
+    }
+}
+
+#[test]
+fn an_account_that_loses_its_role_for_all_partitions_is_shown() {
+    for device in routes() {
+        let changes = changes(
+            &device,
+            &json!({"one": {"class": "User", "userType": "regular",
+                "partitionAccess": {"Common": {"role": "guest"}}}}),
+        );
+        let role = at(&changes, "/Common/one/partitionAccess/Common/role");
+        assert_eq!(role.effect, Effect::Create);
+        let mut all = changes.fields.iter();
+        let only = all.find(|one| one.effect == Effect::Extra).unwrap();
+        assert_eq!(only.field, "partition-access");
+        assert_eq!(
+            only.key.as_ref().unwrap().name.as_deref(),
+            Some("all-partitions")
+        );
+    }
+}
+
+#[test]
+fn a_community_shows_its_source_and_not_its_name() {
+    for device in routes() {
+        let changes = changes(
+            &device,
+            &json!({
+                SECRET: {"class": "SnmpCommunity", "source": "192.0.2.8", "access": "ro"},
+                "other": {"class": "SnmpCommunity", "name": SECRET, "source": "192.0.2.9"},
+            }),
+        );
+        let source = at(&changes, "/Common/hidden-1/source");
+        assert_eq!(source.effect, Effect::Change);
+        assert!(source.now.is_some() && source.after.is_some());
+        assert_eq!(at(&changes, "/Common/hidden-1/access").effect, Effect::Same);
+        assert_eq!(
+            at(&changes, "/Common/hidden-2/source").effect,
+            Effect::Create
+        );
+        assert_eq!(at(&changes, "/Common/hidden-2/name").effect, Effect::Secret);
+        let shown = format!("{changes:?}");
+        assert!(!shown.contains(SECRET), "{shown}");
+    }
 }
