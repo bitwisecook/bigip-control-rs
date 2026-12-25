@@ -712,7 +712,7 @@ mod tests {
     #[test]
     fn each_managed_kind_is_a_resource_or_a_block_and_each_default_fits() {
         fn reach(block: &Block, kinds: &mut BTreeSet<Box<str>>) {
-            for nested in &block.blocks {
+            for nested in block.blocks.iter().filter(|b| !b.computed) {
                 kinds.insert(nested.kind.clone());
                 reach(&nested.block, kinds);
             }
