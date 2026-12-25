@@ -179,6 +179,8 @@ fn a_reply_without_one_application_is_an_error() {
     assert_eq!(other, RenderError::Reply("template"));
     let whole = changed(&|one| one["appDef"]["Shop"]["defaultRouteDomain"] = 1.into());
     assert_eq!(whole, RenderError::Tenant("defaultRouteDomain".into()));
+    let domains = changed(&|one| one["appDef"]["Shop"][COMMON_ROUTE_DOMAINS] = false.into());
+    assert_eq!(domains, RenderError::Tenant(COMMON_ROUTE_DOMAINS.into()));
     let common = changed(&|one| {
         let shop = one["appDef"]["Shop"].take();
         one["appDef"] = json!({"class": "ADC", "schemaVersion": "3.0.0", "Common": shop});
@@ -239,6 +241,19 @@ fn only_a_text_with_other_characters_needs_a_check() {
     ] {
         assert!(needs(text), "{text}");
     }
+}
+
+/// The templates for HTTP and others of F5 give this setting with its default.
+#[test]
+fn the_default_of_a_tenant_setting_is_left_out() {
+    let request = request();
+    let mut replies = [reply(&request, monitor), check(&request)];
+    for reply in &mut replies {
+        reply["message"][0]["appDef"]["Shop"][COMMON_ROUTE_DOMAINS] = true.into();
+    }
+    let rendered = request.read(&replies[0], Some(&replies[1])).unwrap();
+    let tenant = rendered.declaration()["Shop"].as_object().unwrap();
+    assert!(!tenant.contains_key(COMMON_ROUTE_DOMAINS));
 }
 
 #[test]
