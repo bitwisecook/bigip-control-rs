@@ -28,6 +28,7 @@ use serde_json::Value as Json;
 
 use super::AS3_ROUTE as ROUTE;
 use super::rest::RestCodec;
+use crate::appliance::TEMPLATE_QUEUE;
 use crate::audit::{Audit, FieldAudit, Standing, Verdict};
 use crate::port::{
     ChangeSet, Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit,
@@ -38,10 +39,12 @@ use crate::{Batch, Native, Read};
 const DECLARE: &str = "/mgmt/shared/appsvcs/declare";
 const INFO: &str = "/mgmt/shared/appsvcs/info";
 const TASKS: &str = "/mgmt/shared/appsvcs/task";
+const SCRIPTS: &str = "/mgmt/tm/sys/scriptd";
 const PARTITIONS: &str = "/mgmt/tm/auth/partition";
 /// How long a recovery waits for the requests of other programs.
 const OTHER_TASKS: Duration = Duration::from_mins(5);
-/// How long a change that AS3 started can go on after AS3 stopped.
+/// The least time in which a change that AS3 started can go on after AS3 stopped.
+/// A device with a longer limit for its scripts needs more.
 const LATE_CHANGE: Duration = Duration::from_mins(10);
 
 /// The document of a request, with its tokens.
@@ -988,6 +991,51 @@ impl<E: HttpExchange> RestCodec<E> {
             .is_ok_and(|drift| drift == request.review.drift)
     }
 
+    /// The result of a run whose changes the device does not have. `is_as_before`
+    /// if it has none of them.
+    fn as3_still_open(
+        &self,
+        call: &Call,
+        tenant: &str,
+        receipt: &Receipt,
+        is_as_before: bool,
+        problem: Problem,
+    ) -> Outcome {
+        let doubt = |problem| in_doubt(Some(receipt), problem);
+        let Some(sent) = taken_at(receipt).filter(|_| is_as_before) else {
+            return doubt(problem);
+        };
+        let limit = match self.as3_late_change(call) {
+            Ok(limit) => limit,
+            Err(problem) => return doubt(problem.delivered(Delivery::MaybeDelivered)),
+        };
+        let left = sent
+            .saturating_add(limit)
+            .saturating_sub(bigip_call::clock::since_epoch());
+        if left.is_zero() {
+            return Outcome::Refused {
+                step: None,
+                problem: without_effect(tenant),
+            };
+        }
+        doubt(unknown(&format!(
+            "{}. The change can still come, so recover the run again after {} seconds",
+            problem.message,
+            left.as_secs() + 1
+        )))
+    }
+
+    /// How long after its request a change of AS3 can still come.
+    fn as3_late_change(&self, call: &Call) -> Result<Duration, Problem> {
+        let scripts = self.driver.get(call, SCRIPTS)?;
+        let limit = scripts["maxScriptRunTime"]
+            .as_u64()
+            .filter(|seconds| *seconds > 0)
+            .ok_or_else(|| unknown("the device does not give the time limit of its scripts"))?;
+        let limit = Duration::from_secs(limit).saturating_add(TEMPLATE_QUEUE);
+        Ok(limit.max(LATE_CHANGE))
+    }
+
     /// Settles an attempt without a result by what the device has.
     fn as3_compared(
         &self,
@@ -1002,16 +1050,11 @@ impl<E: HttpExchange> RestCodec<E> {
                 Ok(false) => Outcome::Satisfied {
                     readback: evidence(vec![]),
                 },
-                Ok(true)
-                    if time_left(receipt) == Some(Duration::ZERO)
-                        && self.as3_is_as_before(call, request) =>
-                {
-                    Outcome::Refused {
-                        step: None,
-                        problem: without_effect(request.tenant),
-                    }
+                Ok(true) => {
+                    let is_as_before = self.as3_is_as_before(call, request);
+                    let problem = partition_stays(request.tenant);
+                    self.as3_still_open(call, request.tenant, receipt, is_as_before, problem)
                 }
-                Ok(true) => doubt(partition_stays(request.tenant)),
                 Err(problem) => doubt(problem),
             };
         };
@@ -1023,18 +1066,7 @@ impl<E: HttpExchange> RestCodec<E> {
             // One script makes all changes, so if each one is open, none was made.
             let shows_effect = changes.iter().any(|one| !one.is_only_secrets());
             let is_as_before = shows_effect && changes == request.review.changes;
-            return match time_left(receipt) {
-                Some(Duration::ZERO) if is_as_before => Outcome::Refused {
-                    step: None,
-                    problem: without_effect(request.tenant),
-                },
-                Some(left) if is_as_before => doubt(unknown(&format!(
-                    "{}. The change can still come, so recover the run again after {} seconds",
-                    problem.message,
-                    left.as_secs()
-                ))),
-                _ => doubt(problem),
-            };
+            return self.as3_still_open(call, request.tenant, receipt, is_as_before, problem);
         }
         let mut open: Vec<_> = changes.iter().flat_map(properties).collect();
         // A restart before AS3 stored the declaration. A removal then leaves the
@@ -1056,19 +1088,15 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 }
 
-/// How long a change of the attempt can still come. `None` if nothing shows
-/// that AS3 took the request.
-fn time_left(receipt: &Receipt) -> Option<Duration> {
-    let Receipt::As3 {
-        task: Some(_),
-        at: Some(at),
-        ..
-    } = receipt
-    else {
-        return None;
-    };
-    let end = Duration::from_secs(*at) + LATE_CHANGE;
-    Some(end.saturating_sub(bigip_call::clock::since_epoch()))
+/// When AS3 got the request, since the epoch. `None` if nothing shows that it
+/// took it.
+fn taken_at(receipt: &Receipt) -> Option<Duration> {
+    match receipt {
+        Receipt::As3 {
+            task: Some(_), at, ..
+        } => at.map(Duration::from_secs),
+        _ => None,
+    }
 }
 
 fn without_effect(tenant: &str) -> Problem {

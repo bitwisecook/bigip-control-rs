@@ -52,6 +52,8 @@ struct State {
     others: BTreeSet<String>,
     /// What the last request of any tenant left around the tenants.
     around: Json,
+    /// The limit of the device for a script in seconds, 300 if not set.
+    script_limit: Option<Json>,
     /// The next request also removes the other tenants, and its task tells it.
     loses_others: Option<bool>,
 }
@@ -199,6 +201,10 @@ impl HttpExchange for Device {
                 200,
                 json!({"items": [{"selfDevice": true, "machineId": "edge"}]}),
             ),
+            ("GET", SCRIPTS) => {
+                let limit = state.script_limit.clone().unwrap_or(json!(300));
+                (200, json!({"maxScriptRunTime": limit}))
+            }
             ("GET", INFO) => (
                 200,
                 json!({"version": "3.56.0", "release": "10", "schemaCurrent": "3.56.0", "schemaMinimum": "3.0.0"}),
@@ -486,6 +492,12 @@ fn a_run_without_an_effect_ends_when_no_late_change_can_come() {
         let (_, receipts) = submit(&device, &unit);
         cause(recover(&device, &unit, &receipts));
         long_ago(&receipts);
+        // A script of this device can run longer, or nothing gives its limit.
+        for limit in [json!(1800), json!(0), Json::Null] {
+            device.edit(|state| state.script_limit = Some(limit));
+            cause(recover(&device, &unit, &receipts));
+        }
+        device.edit(|state| state.script_limit = None);
         let outcome = recover(&device, &unit, &receipts);
         assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
     }
