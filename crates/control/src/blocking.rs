@@ -2714,7 +2714,7 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
                 Class::Invalid,
                 "bigip.revert.irreversible",
                 format!(
-                    "{} {} has no earlier value that a revert can write, such as a secret that no record names",
+                    "{} {} has no earlier value that a revert can write, such as a secret that no record names. No option changes this: set the value in a new change",
                     op.target,
                     op.field.as_deref().unwrap_or_default()
                 ),
