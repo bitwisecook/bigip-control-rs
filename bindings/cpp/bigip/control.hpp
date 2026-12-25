@@ -1066,6 +1066,7 @@ private:
     friend class Observation;
     friend struct detail::Handles;
     explicit View(bigip_view *view) : view_(view, bigip_view_free) {}
+    explicit View(std::shared_ptr<const bigip_view> view) : view_(std::move(view)) {}
     static std::vector<SourceDifference> differences_of(const bigip_view *view) {
         // The C library gives one entry for each other driver, next to each other.
         std::vector<SourceDifference> differences;
@@ -1094,6 +1095,8 @@ struct Handles {
     static const bigip_view *of(const View &view) noexcept { return view.view_.get(); }
     static const bigip_key *of(KeyView key) noexcept { return key.key_; }
     static KeyView key(const bigip_key *key) noexcept { return KeyView(key); }
+    /** A view that something else owns. */
+    static View view(std::shared_ptr<const bigip_view> view) { return View(std::move(view)); }
     /** The observation of an object or a part. */
     static Observation at(const View &view, const bigip_key *key) {
         const auto *found = find(view.view_.get(), key);
@@ -1248,6 +1251,10 @@ struct RunStatus {
 };
 
 class Outcome;
+// The header as3.hpp has these.
+class FastApplication;
+struct TenantReview;
+struct TemporaryFile;
 
 /** A durable run. Its destructor frees the handle, and the run continues. */
 class Run {
@@ -1264,6 +1271,9 @@ public:
     }
     /** Continues the run until it has an outcome or is in doubt. The call ends the wait only. */
     Outcome outcome(const Call &call = Call::none()) const;
+    /** The temporary files that an AS3 deployment made. It reads only the journal, and is empty while the
+     *  run has no result. Include as3.hpp. */
+    std::vector<TemporaryFile> temporary_files(const Call &call = Call::none()) const;
     /** Asks the core to stop the run at the next safe point. */
     RunStatus stop(const Call &call = Call::none()) const {
         bigip_run_status *status = nullptr;
@@ -1597,6 +1607,13 @@ public:
     void load(const Call &call = Call::none()) {
         detail::control_call([&](bigip_error **error) { return bigip_transaction_load(tx_.get(), call.native(), error); });
     }
+    /**
+     * Compares each AS3 tenant with the device, and reads the baselines as load() does. AS3 makes and
+     * removes objects of its own, so the account needs permission to change the device. Include as3.hpp.
+     */
+    void compare(const Call &call = Call::none());
+    /** What the last compare() found for each AS3 tenant. No I/O. Include as3.hpp. */
+    std::vector<TenantReview> tenant_reviews() const;
     /** The pure preview. It does no I/O. */
     Preview preview() const {
         bigip_preview *preview = nullptr;
@@ -1861,6 +1878,26 @@ public:
         });
         return Transaction(tx);
     }
+    /**
+     * Plans the deployment of one tenant of an AS3 declaration in JSON. AS3 owns the full partition of
+     * the tenant. Call Transaction::compare() before the preview or the commit. Include as3.hpp for
+     * this function and the next four. No I/O.
+     */
+    Transaction as3_workload(std::string_view declaration, std::string_view tenant, std::string_view owner,
+                             std::optional<std::string_view> request_id = std::nullopt) const;
+    /** Plans the removal of an AS3 tenant with each object in its partition. No I/O. */
+    Transaction as3_retirement(std::string_view tenant, std::string_view owner,
+                               std::optional<std::string_view> request_id = std::nullopt) const;
+    /** Renders a template of FAST on the device. FAST makes no application, and gets a marker in place of
+     *  each secret. The request is JSON with `name` and `parameters`. */
+    FastApplication fast_render(std::string_view request, const Call &call = Call::none()) const;
+    /** Plans the deployment of an application that FAST rendered. AS3 deploys it with the other
+     *  applications of the tenant. No I/O. */
+    Transaction fast_workload(const FastApplication &application, std::string_view owner,
+                              std::optional<std::string_view> request_id = std::nullopt) const;
+    /** Plans the removal of one application of FAST. The others of the tenant stay. No I/O. */
+    Transaction fast_retirement(std::string_view tenant, std::string_view application, std::string_view owner,
+                                std::optional<std::string_view> request_id = std::nullopt) const;
     /** A transaction from the stored form of a preview. Qualify reads again. */
     Transaction restore(std::string_view stored) const {
         const auto text = detail::c_text(stored);

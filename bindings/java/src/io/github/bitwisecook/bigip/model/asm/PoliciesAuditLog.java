@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -136,14 +137,25 @@ public final class PoliciesAuditLog extends TypedObject implements Named<Policie
     }
 
     /**
-     * username.
+     * username. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> username() {
-        return readText("username");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> username() {
+        return usernameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #username}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> usernameLink() {
+        return readLink("username", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**

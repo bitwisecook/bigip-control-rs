@@ -844,12 +844,12 @@ public final class ResourceNetworkAccess extends TypedObject
     /**
      * optimized-app.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> optimizedApp() {
-        return readText("optimized-app");
+    public Map<String, ResourceNetworkAccessOptimizedApp> optimizedApp() {
+        return readParts("optimized-app", ResourceNetworkAccessOptimizedApp.class);
     }
 
     /**

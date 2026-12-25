@@ -3,6 +3,8 @@
 
 // A device of an adaptor and its facets, for the sync entry.
 
+import { fastOf } from "../adaptor/as3.mjs";
+import type { FastApplication } from "../adaptor/as3.mjs";
 import { block, blockJournal } from "../adaptor/call.mjs";
 import { claimsOf, heldOf } from "../adaptor/claim.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
@@ -26,8 +28,8 @@ import type {
 import { made, onlyLibrary } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
 import type { SecretToken } from "../secret/index.mjs";
-import { WorkloadDrafts, statusRead, statusesOf } from "../workload/workload.mjs";
-import type { ObjectStatus, Placement, WorkloadDocument } from "../workload/workload.mjs";
+import { WorkloadDrafts, fastRender, statusRead, statusesOf } from "../workload/workload.mjs";
+import type { FastRequest, ObjectStatus, Placement, WorkloadDocument } from "../workload/workload.mjs";
 import { draftOf, transactionOf } from "./transaction.mjs";
 import type { Draft, Transaction } from "./transaction.mjs";
 
@@ -94,16 +96,23 @@ export class Baseline extends BaselineDrafts<Draft> {
 
 let workloadsOf: (device: DeviceHandle) => Workloads;
 
-/** The applications on a device, from `device.workloads`. Each method except `status` gives a `Draft` and does no I/O. */
+/** The applications on a device, from `device.workloads`. Each method except `status` and `renderFast` gives a `Draft` and does no I/O. */
 export class Workloads extends WorkloadDrafts<Draft> {
   readonly #device: DeviceHandle;
 
   static { workloadsOf = device => new Workloads(made, device); }
 
   private constructor(token: typeof made, device: DeviceHandle) {
-    super(token, draftsOn(device, draftOf));
+    super(token, device, draftOf);
     this.#device = device;
     Object.freeze(this);
+  }
+
+  /**
+   * Renders a template of FAST on the device. FAST makes no application, and gets a marker in place of each secret.
+   */
+  renderFast(request: FastRequest | string, options?: SyncOptions): FastApplication {
+    return block(options, fastRender(this.#device, request), fastOf);
   }
 
   /** Reads the state that the device gives for each object of a native document. It changes no run. */

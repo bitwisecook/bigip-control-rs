@@ -105,6 +105,51 @@ impl DocumentView {
     }
 }
 
+/// The native objects of a document of any engine that has them.
+#[derive(Clone, Debug)]
+pub struct NativeObjects {
+    pub view: View,
+    /// The objects of each block, the main one first, by the JSON pointer of
+    /// the block. For the pointer of a block whose name is a secret, see
+    /// [`DocumentObject::block`].
+    pub blocks: BTreeMap<String, Vec<Result<ObjectRef, Problem>>>,
+}
+
+/// The native objects of a document of the Declarative API or of DO, or `None`
+/// for an engine whose documents have none.
+///
+/// `device` is the name of the object of the device itself, see
+/// [`document_view`]. A document of the Declarative API needs none.
+///
+/// # Errors
+/// The document is not one of the engine, or its objects do not make a view.
+pub fn native_objects(
+    engine: &str,
+    authority: &str,
+    document: &Json,
+    device: Option<&str>,
+) -> Result<Option<NativeObjects>, Problem> {
+    let mut blocks: BTreeMap<String, Vec<_>> = BTreeMap::new();
+    let view = match engine {
+        "declarative-api" => {
+            let found = crate::codec::declared::document_view(authority, document)?;
+            for (at, object) in found.objects.into_iter().enumerate() {
+                blocks.insert(format!("/resources/{at}"), vec![object]);
+            }
+            found.view
+        }
+        "do" => {
+            let found = document_view(Schema::onboarding(), authority, document, device)?;
+            for object in found.objects {
+                blocks.entry(object.block).or_default().push(object.key);
+            }
+            found.view
+        }
+        _ => return Ok(None),
+    };
+    Ok(Some(NativeObjects { view, blocks }))
+}
+
 /// Makes the view of an engine document, without a device. Each object has the
 /// types and the links of its native kind.
 ///

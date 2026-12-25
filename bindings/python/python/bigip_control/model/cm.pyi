@@ -77,8 +77,14 @@ class CertLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class Cert(Object):
     """cm/cert.
@@ -105,11 +111,11 @@ class Cert(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def email(self) -> str | None:
         """email."""
@@ -135,8 +141,8 @@ class Cert(Object):
     def key_type(self) -> str | None:
         """key-type. Default: ``rsa-private``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -165,8 +171,8 @@ class Cert(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def version(self) -> int | None:
         """version."""
@@ -396,7 +402,7 @@ class DeviceGroup(Object):
     def type(self) -> DeviceGroupType | None:
         """type. Default: ``sync-only``."""
     @property
-    def devices(self) -> str | None:
+    def devices(self) -> Mapping[str, DeviceGroupDevice]:
         """devices."""
 
 class DeviceGroupDevice(Object):
@@ -436,8 +442,14 @@ class KeyObjectLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class KeyObject(Object):
     """cm/key.
@@ -461,11 +473,11 @@ class KeyObject(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
@@ -476,8 +488,8 @@ class KeyObject(Object):
     def key_type(self) -> KeyKeyType | None:
         """key-type. Default: ``rsa-private``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -500,8 +512,8 @@ class KeyObject(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class RemoveFromTrust(Object):
     """cm/remove-from-trust.

@@ -37,6 +37,7 @@ import io.github.bitwisecook.bigip.model.apm.AaaKerberosKeytabFile
 import io.github.bitwisecook.bigip.model.apm.AaaLdap
 import io.github.bitwisecook.bigip.model.apm.AaaLocaldb
 import io.github.bitwisecook.bigip.model.apm.AaaOam
+import io.github.bitwisecook.bigip.model.apm.AaaOamAccessgate
 import io.github.bitwisecook.bigip.model.apm.AaaOauthProvider
 import io.github.bitwisecook.bigip.model.apm.AaaOauthRequest
 import io.github.bitwisecook.bigip.model.apm.AaaOauthServer
@@ -49,6 +50,7 @@ import io.github.bitwisecook.bigip.model.apm.AaaSaml
 import io.github.bitwisecook.bigip.model.apm.AaaSamlIdpAutomation
 import io.github.bitwisecook.bigip.model.apm.AaaSamlIdpConnector
 import io.github.bitwisecook.bigip.model.apm.AaaSecurid
+import io.github.bitwisecook.bigip.model.apm.AaaSecuridConfigFile
 import io.github.bitwisecook.bigip.model.apm.AaaTacacsplus
 import io.github.bitwisecook.bigip.model.apm.AccessInfo
 import io.github.bitwisecook.bigip.model.apm.Acl
@@ -180,6 +182,7 @@ import io.github.bitwisecook.bigip.model.apm.PolicyAgentUrlFilterLookup
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentVariableAssign
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationGroup
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationGroupSet
+import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationGroupTemplate
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationLanguages
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationSource
 import io.github.bitwisecook.bigip.model.apm.PolicyImageFile
@@ -261,6 +264,7 @@ import io.github.bitwisecook.bigip.model.apm.SsoSamlSpConnector
 import io.github.bitwisecook.bigip.model.apm.SwgContentType
 import io.github.bitwisecook.bigip.model.apm.SwgScheme
 import io.github.bitwisecook.bigip.model.apm.UrlFilter
+import kotlin.time.Instant
 
 /** admin-encrypted-password. */
 val AaaActiveDirectory.adminEncryptedPassword: String?
@@ -828,8 +832,12 @@ val AaaHttpConnectorTransport.sslProfileLink:
     get() = sslProfileLink().orElse(null)
 
 /** target-vs. */
-val AaaHttpConnectorTransport.targetVs: String?
+val AaaHttpConnectorTransport.targetVs: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = targetVs().orElse(null)
+
+/** The link of [targetVs], with the name of its target. It does not follow the link. */
+val AaaHttpConnectorTransport.targetVsLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = targetVsLink().orElse(null)
 
 /** timeout. Default: `5`. */
 val AaaHttpConnectorTransport.timeout: Long?
@@ -896,17 +904,21 @@ val AaaKerberosKeytabFile.cachePath: String?
 val AaaKerberosKeytabFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val AaaKerberosKeytabFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val AaaKerberosKeytabFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val AaaKerberosKeytabFile.createdBy: String?
+/** created-by. The device sets it. */
+val AaaKerberosKeytabFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val AaaKerberosKeytabFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val AaaKerberosKeytabFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val AaaKerberosKeytabFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val AaaKerberosKeytabFile.localPath: String?
@@ -940,9 +952,13 @@ val AaaKerberosKeytabFile.sourcePath: String?
 val AaaKerberosKeytabFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val AaaKerberosKeytabFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val AaaKerberosKeytabFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val AaaKerberosKeytabFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val AaaKerberosKeytabFile.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
@@ -1137,8 +1153,8 @@ val AaaOam.transportSecurityMode: AaaOam.TransportSecurityMode?
     get() = transportSecurityMode().orElse(null)
 
 /** accessgates. */
-val AaaOam.accessgates: String?
-    get() = accessgates().orElse(null)
+val AaaOam.accessgates: Map<String, AaaOamAccessgate>
+    get() = accessgates()
 
 /** app-service. */
 val AaaOauthProvider.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -1200,9 +1216,9 @@ val AaaOauthProvider.ignoreExpiredCert: ValueOrText<AaaOauthProvider.IgnoreExpir
 val AaaOauthProvider.introspect: String?
     get() = introspect().orElse(null)
 
-/** last-discovery-time. */
-val AaaOauthProvider.lastDiscoveryTime: String?
-    get() = lastDiscoveryTime().orElse(null)
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+val AaaOauthProvider.lastDiscoveryTime: Instant?
+    get() = lastDiscoveryTime().orNull()
 
 /** manual-jwt-config-name. */
 val AaaOauthProvider.manualJwtConfigName: OauthJwtConfig?
@@ -1560,17 +1576,21 @@ val AaaPingAccessPropertiesFile.cachePath: String?
 val AaaPingAccessPropertiesFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val AaaPingAccessPropertiesFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val AaaPingAccessPropertiesFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val AaaPingAccessPropertiesFile.createdBy: String?
+/** created-by. The device sets it. */
+val AaaPingAccessPropertiesFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val AaaPingAccessPropertiesFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val AaaPingAccessPropertiesFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val AaaPingAccessPropertiesFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val AaaPingAccessPropertiesFile.localPath: String?
@@ -1605,9 +1625,13 @@ val AaaPingAccessPropertiesFile.sourcePath: String?
 val AaaPingAccessPropertiesFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val AaaPingAccessPropertiesFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val AaaPingAccessPropertiesFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val AaaPingAccessPropertiesFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** acct-port. Default: `1813`. */
 val AaaRadius.acctPort: Long?
@@ -2123,8 +2147,8 @@ val AaaSecurid.sourceIp: Address?
     get() = sourceIp().orElse(null)
 
 /** config-files. */
-val AaaSecurid.configFiles: String?
-    get() = configFiles().orElse(null)
+val AaaSecurid.configFiles: Map<String, AaaSecuridConfigFile>
+    get() = configFiles()
 
 /** address. */
 val AaaTacacsplus.address: Address?
@@ -2630,7 +2654,7 @@ val EphemeralAuthRadiusAuthClient.description: String?
     get() = description().orElse(null)
 
 /** nas-ip. Default: `any6`. */
-val EphemeralAuthRadiusAuthClient.nasIp: String?
+val EphemeralAuthRadiusAuthClient.nasIp: Address?
     get() = nasIp().orElse(null)
 
 /** vendor-name. Default: `cisco`. */
@@ -2718,13 +2742,17 @@ val EpsecEpsecPackage.cachePath: String?
 val EpsecEpsecPackage.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val EpsecEpsecPackage.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val EpsecEpsecPackage.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val EpsecEpsecPackage.createdBy: String?
+/** created-by. The device sets it. */
+val EpsecEpsecPackage.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val EpsecEpsecPackage.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** device-group. */
 val EpsecEpsecPackage.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
@@ -2734,9 +2762,9 @@ val EpsecEpsecPackage.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGr
 val EpsecEpsecPackage.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
-/** last-update-time. */
-val EpsecEpsecPackage.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val EpsecEpsecPackage.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val EpsecEpsecPackage.localPath: String?
@@ -2770,9 +2798,13 @@ val EpsecEpsecPackage.size: Long?
 val EpsecEpsecPackage.systemPackage: String?
     get() = systemPackage().orElse(null)
 
-/** updated-by. */
-val EpsecEpsecPackage.updatedBy: String?
+/** updated-by. The device sets it. */
+val EpsecEpsecPackage.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val EpsecEpsecPackage.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** version. */
 val EpsecEpsecPackage.version: String?
@@ -4976,8 +5008,8 @@ val PolicyAgentEndpointCheckSoftware.type: PolicyAgentEndpointCheckSoftware.Type
     get() = type().orElse(null)
 
 /** items. */
-val PolicyAgentEndpointCheckSoftware.items: String?
-    get() = items().orElse(null)
+val PolicyAgentEndpointCheckSoftware.items: Map<String, PolicyAgentEndpointCheckSoftwareItem>
+    get() = items()
 
 /** db-age. */
 val PolicyAgentEndpointCheckSoftwareItem.dbAge: Long?
@@ -6432,17 +6464,21 @@ val PolicyCustomizationGroup.cachePath: String?
 val PolicyCustomizationGroup.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val PolicyCustomizationGroup.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyCustomizationGroup.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val PolicyCustomizationGroup.createdBy: String?
+/** created-by. The device sets it. */
+val PolicyCustomizationGroup.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val PolicyCustomizationGroup.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val PolicyCustomizationGroup.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyCustomizationGroup.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val PolicyCustomizationGroup.localPath: String?
@@ -6473,13 +6509,17 @@ val PolicyCustomizationGroup.size: Long?
 val PolicyCustomizationGroup.type: ValueOrText<PolicyCustomizationGroup.Type>?
     get() = type().orElse(null)
 
-/** updated-by. */
-val PolicyCustomizationGroup.updatedBy: String?
+/** updated-by. The device sets it. */
+val PolicyCustomizationGroup.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
 
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val PolicyCustomizationGroup.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
+
 /** templates. */
-val PolicyCustomizationGroup.templates: String?
-    get() = templates().orElse(null)
+val PolicyCustomizationGroup.templates: Map<String, PolicyCustomizationGroupTemplate>
+    get() = templates()
 
 /** source. */
 val PolicyCustomizationGroup.source: PolicyCustomizationSource?
@@ -6573,21 +6613,25 @@ val PolicyImageFile.cachePath: String?
 val PolicyImageFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val PolicyImageFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyImageFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val PolicyImageFile.createdBy: String?
+/** created-by. The device sets it. */
+val PolicyImageFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val PolicyImageFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** extension. */
 val PolicyImageFile.extension: String?
     get() = extension().orElse(null)
 
-/** last-update-time. */
-val PolicyImageFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyImageFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val PolicyImageFile.localPath: String?
@@ -6621,9 +6665,13 @@ val PolicyImageFile.sourcePath: String?
 val PolicyImageFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val PolicyImageFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val PolicyImageFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val PolicyImageFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** Caption. */
 val PolicyPolicyItem.caption: String?
@@ -6806,17 +6854,21 @@ val PolicyPsyncDataFile.cachePath: String?
 val PolicyPsyncDataFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val PolicyPsyncDataFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncDataFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val PolicyPsyncDataFile.createdBy: String?
+/** created-by. The device sets it. */
+val PolicyPsyncDataFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val PolicyPsyncDataFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val PolicyPsyncDataFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncDataFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** local-path. */
 val PolicyPsyncDataFile.localPath: String?
@@ -6842,9 +6894,13 @@ val PolicyPsyncDataFile.revision: Long?
 val PolicyPsyncDataFile.size: Long?
     get() = size().orNull()
 
-/** updated-by. */
-val PolicyPsyncDataFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val PolicyPsyncDataFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val PolicyPsyncDataFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** access-profile. */
 val PolicyPsyncDynamicResource.accessProfile: ProfileAccess?
@@ -6935,9 +6991,9 @@ val PolicyPsyncHistory.updateTime: String?
 val PolicyPsyncStatus.accessProfile: String?
     get() = accessProfile().orElse(null)
 
-/** create-time. */
-val PolicyPsyncStatus.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncStatus.createTime: Instant?
+    get() = createTime().orNull()
 
 /** tm-partition. */
 val PolicyPsyncStatus.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -6963,9 +7019,9 @@ val PolicyPsyncStatus.syncStatus: String?
 val PolicyPsyncStatus.targetDevice: String?
     get() = targetDevice().orElse(null)
 
-/** update-time. */
-val PolicyPsyncStatus.updateTime: String?
-    get() = updateTime().orElse(null)
+/** update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncStatus.updateTime: Instant?
+    get() = updateTime().orNull()
 
 /** Access policy. */
 val ProfileAccess.accessPolicy: PolicyAccessPolicy?
@@ -7179,8 +7235,8 @@ val ProfileAccess.userIdentityMethod: ValueOrText<ProfileAccess.UserIdentityMeth
     get() = userIdentityMethod().orElse(null)
 
 /** domain-groups. */
-val ProfileAccess.domainGroups: String?
-    get() = domainGroups().orElse(null)
+val ProfileAccess.domainGroups: Map<String, ProfileAccessDomainGroup>
+    get() = domainGroups()
 
 /** log-settings. */
 val ProfileAccess.logSettings: Links<LogSetting>
@@ -7471,13 +7527,6 @@ var ProfileAccessEdit.userIdentityMethod: ValueOrText<ProfileAccess.UserIdentity
         setUserIdentityMethod(value)
     }
 
-/** domain-groups. */
-var ProfileAccessEdit.domainGroups: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("domain-groups")
-    set(value) {
-        setDomainGroups(value)
-    }
-
 /** log-settings. */
 var ProfileAccessEdit.logSettings: List<Named<LogSetting>>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log-settings")
@@ -7625,8 +7674,8 @@ val ProfileConnectivity.tunnelNameLink: Link<io.github.bitwisecook.bigip.model.n
     get() = tunnelNameLink().orElse(null)
 
 /** client-policy. */
-val ProfileConnectivity.clientPolicy: String?
-    get() = clientPolicy().orElse(null)
+val ProfileConnectivity.clientPolicy: Map<String, ProfileConnectivityClientPolicy>
+    get() = clientPolicy()
 
 /** allow-tls-fallback. */
 val ProfileConnectivity.allowTlsFallback: Boolean?
@@ -8379,9 +8428,9 @@ val ResourceAddressSpace.ipv4: List<ValueOrText<Network>>?
 val ResourceAddressSpace.ipv6: List<ValueOrText<Network>>?
     get() = ipv6().orElse(null)
 
-/** last-discovery-time. */
-val ResourceAddressSpace.lastDiscoveryTime: String?
-    get() = lastDiscoveryTime().orElse(null)
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+val ResourceAddressSpace.lastDiscoveryTime: Instant?
+    get() = lastDiscoveryTime().orNull()
 
 /** max-response-size. Default: `131072`. */
 val ResourceAddressSpace.maxResponseSize: Long?
@@ -8418,8 +8467,12 @@ val ResourceAppTunnel.applicationLaunchWarning: Boolean?
     get() = applicationLaunchWarning().orElse(null)
 
 /** customization-group. */
-val ResourceAppTunnel.customizationGroup: String?
+val ResourceAppTunnel.customizationGroup: PolicyCustomizationGroup?
     get() = customizationGroup().orElse(null)
+
+/** The link of [customizationGroup], with the name of its target. It does not follow the link. */
+val ResourceAppTunnel.customizationGroupLink: Link<PolicyCustomizationGroup>?
+    get() = customizationGroupLink().orElse(null)
 
 /** description. */
 val ResourceAppTunnel.description: String?
@@ -8446,8 +8499,8 @@ val ResourceAppTunnel.type: ValueOrText<ResourceAppTunnel.Type>?
     get() = type().orElse(null)
 
 /** apps. */
-val ResourceAppTunnel.apps: String?
-    get() = apps().orElse(null)
+val ResourceAppTunnel.apps: Map<String, ResourceAppTunnelApp>
+    get() = apps()
 
 /** compression-adaptive. */
 val ResourceAppTunnelApp.compressionAdaptive: String?
@@ -8590,8 +8643,8 @@ val ResourceClientTrafficClassifier.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** entries. */
-val ResourceClientTrafficClassifier.entries: String?
-    get() = entries().orElse(null)
+val ResourceClientTrafficClassifier.entries: Map<String, ResourceClientTrafficClassifierEntry>
+    get() = entries()
 
 /** app-service. */
 val ResourceClientTrafficClassifierEntry.appService:
@@ -8987,8 +9040,8 @@ val ResourceNetworkAccess.winsSecondary: Address?
     get() = winsSecondary().orElse(null)
 
 /** optimized-app. */
-val ResourceNetworkAccess.optimizedApp: String?
-    get() = optimizedApp().orElse(null)
+val ResourceNetworkAccess.optimizedApp: Map<String, ResourceNetworkAccessOptimizedApp>
+    get() = optimizedApp()
 
 /** address-space-exclude. */
 val ResourceNetworkAccess.addressSpaceExclude: Map<String, ResourceNetworkAccessAddressSpaceExclude>
@@ -9136,8 +9189,8 @@ val ResourcePortalAccess.schemePatching: Boolean?
     get() = schemePatching().orElse(null)
 
 /** items. */
-val ResourcePortalAccess.items: String?
-    get() = items().orElse(null)
+val ResourcePortalAccess.items: Map<String, ResourcePortalAccessItem>
+    get() = items()
 
 /** ephemeral-auth. Default: `false`. */
 val ResourcePortalAccess.ephemeralAuth: Boolean?
@@ -9747,8 +9800,8 @@ val ResourceSandbox.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth
     get() = tmPartitionLink().orElse(null)
 
 /** files. */
-val ResourceSandbox.files: String?
-    get() = files().orElse(null)
+val ResourceSandbox.files: Map<String, ResourceSandboxFile>
+    get() = files()
 
 /** content-type. */
 val ResourceSandboxFile.contentType: String?
@@ -9804,7 +9857,7 @@ val ResourceWebsshResource.host: String?
     get() = host().orElse(null)
 
 /** ip. Default: `any6`. */
-val ResourceWebsshResource.ip: String?
+val ResourceWebsshResource.ip: Address?
     get() = ip().orElse(null)
 
 /** location-specific. Default: `true`. */
@@ -10334,8 +10387,8 @@ val SsoFormBasedv2.passthroughMode: Boolean?
     get() = passthroughMode().orElse(null)
 
 /** forms. */
-val SsoFormBasedv2.forms: String?
-    get() = forms().orElse(null)
+val SsoFormBasedv2.forms: Map<String, SsoFormBasedv2Form>
+    get() = forms()
 
 /** id-type. */
 val SsoFormBasedv2Form.idType: ValueOrText<SsoFormBasedv2Form.IdType>?
@@ -11188,8 +11241,8 @@ val SwgScheme.swgServiceFailureAction: String?
     get() = swgServiceFailureAction().orElse(null)
 
 /** allowed-categories. */
-val UrlFilter.allowedCategories: List<String>?
-    get() = allowedCategories().orElse(null)
+val UrlFilter.allowedCategories: Links<io.github.bitwisecook.bigip.model.ltm.ClassificationCategory>
+    get() = allowedCategories()
 
 /** app-service. */
 val UrlFilter.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

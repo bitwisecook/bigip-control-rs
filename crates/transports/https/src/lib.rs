@@ -511,6 +511,10 @@ fn exchange_error(error: ureq::Error, authority: &Authority) -> Error {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
 mod tests {
     use super::*;
 

@@ -10,6 +10,14 @@ use bigip_adaptor::{
 use bigip_object::{FieldState, Form, ObjectRef, Value};
 use serde_json::json;
 
+/// The times that a person sets.
+const WRITTEN: [&str; 4] = [
+    "first-occurrence",
+    "first-time",
+    "last-occurrence",
+    "last-updated",
+];
+
 #[test]
 fn a_time_is_a_point_in_time_only_with_its_zone() {
     let mut checked = 0;
@@ -18,7 +26,7 @@ fn a_time_is_a_point_in_time_only_with_its_zone() {
             checked += 1;
             let kind = &known.kind;
             let what = format!("{kind} {}", field.name);
-            assert!(field.device && !field.name.is_empty(), "{what}");
+            assert_ne!(field.device, WRITTEN.contains(&&*field.name), "{what}");
             let read = Read::kind(&kind.path());
             let key = ObjectRef::new(kind.clone(), "/P/one");
             let state = |batch| {

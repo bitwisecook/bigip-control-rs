@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -108,12 +109,12 @@ public final class IcallHandlerPerpetual extends TypedObject
     /**
      * subscriptions.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> subscriptions() {
-        return readText("subscriptions");
+    public Map<String, IcallHandlerPerpetualSubscription> subscriptions() {
+        return readParts("subscriptions", IcallHandlerPerpetualSubscription.class);
     }
 
     /** The words of <code>status</code>. */

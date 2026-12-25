@@ -245,11 +245,11 @@
     }}
     ClassificationSignatureDefinition {read {
         last_attempt_automatic_mode {last-attempt-automatic-mode text 1 {} {} 0 {}}
-        last_attempt_datetime {last-attempt-datetime text 1 {} {} 0 {}}
+        last_attempt_datetime {last-attempt-datetime time 0 {} {} 0 {}}
         last_attempt_user {last-attempt-user text 1 {} {} 0 {}}
         last_update_automatic_mode {last-update-automatic-mode text 1 {} {} 0 {}}
-        last_update_datetime {last-update-datetime text 1 {} {} 0 {}}
-        last_update_user {last-update-user text 1 {} {} 0 {}}
+        last_update_datetime {last-update-datetime time 0 {} {} 0 {}}
+        last_update_user {last-update-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         progress_status {progress-status words 1 {} {none success failure} 0 {}}
@@ -270,7 +270,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         qm_protocols_filename {qm-protocols-filename text 1 {} {} 0 {}}
         qm_protocols_version {qm-protocols-version text 1 {} {} 0 {}}
-        updated_time {updated-time text 1 {} {} 0 {}}
+        updated_time {updated-time time 0 {} {} 0 {}}
     }}
     ClassificationSignatures {refer {
     }}
@@ -316,17 +316,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -1021,7 +1021,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/arp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         time_until_up {time-until-up integer 1 {} {} 0 {}}
@@ -1035,7 +1035,7 @@
         auth_application_id {auth-application-id integer-or-word 1 {} none 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/diameter {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         host_ip_address {host-ip-address address 1 {} none 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1064,7 +1064,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/dns {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1082,7 +1082,7 @@
         args {args text 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/external {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1098,7 +1098,7 @@
         concurrency_limit {concurrency-limit integer 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/firepass {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         max_load_average {max-load-average integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1118,7 +1118,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/ftp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1139,7 +1139,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/gateway-icmp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1158,7 +1158,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/http {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         ip_dscp {ip-dscp integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1185,7 +1185,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/http2 {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         ip_dscp {ip-dscp integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1213,7 +1213,7 @@
         compatibility {compatibility switch 1 {} {enabled disabled} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/https {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         ip_dscp {ip-dscp integer 1 {} {} 0 {}}
         key {key link 1 sys/file/ssl-key {} 0 {}}
@@ -1241,7 +1241,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/icmp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1255,7 +1255,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/imap {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         folder {folder text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1270,7 +1270,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/inband {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         failure_interval {failure-interval integer 1 {} {} 0 {}}
         failures {failures integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1284,7 +1284,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/ldap {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         filter {filter text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         mandatory_attributes {mandatory-attributes switch 1 {} {yes no} 1 {}}
@@ -1302,7 +1302,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/module-score {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
@@ -1320,7 +1320,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/mqtt {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         mqtt_version {mqtt-version text 1 {} 3.1 0 {}}
@@ -1337,7 +1337,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/mssql {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1358,7 +1358,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/mysql {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1377,7 +1377,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/nntp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         newsgroup {newsgroup text 1 {} {} 0 {}}
@@ -1391,7 +1391,7 @@
     MonitorNone {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/none {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1407,7 +1407,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/oracle {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1426,7 +1426,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/pop3 {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1443,7 +1443,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/postgresql {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1462,7 +1462,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/radius {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         nas_ip_address {nas-ip-address address 1 {} none 0 {}}
@@ -1479,7 +1479,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/radius-accounting {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         nas_ip_address {nas-ip-address address 1 {} {} 0 {}}
@@ -1496,7 +1496,7 @@
         tm_command {tm-command text 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/real-server {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         method {method text 1 {} {} 0 {}}
         metrics {metrics text 1 {} {} 0 {}}
@@ -1509,7 +1509,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/rpc {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         mode {mode words 1 {} {tcp udp} 1 {}}
@@ -1524,7 +1524,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/sasp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer-or-word 1 {} auto 0 {}}
         mode {mode words 1 {} {pull push} 1 {}}
         mon_interval {mon-interval integer 1 {} {} 0 {}}
@@ -1541,7 +1541,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/scripted {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1558,7 +1558,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/sip {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         filter {filter words 1 {} {any none status} 1 {}}
         filter_neg {filter-neg words 1 {} {any none status} 1 {}}
         headers {headers text 1 {} {} 0 {}}
@@ -1579,7 +1579,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/smb {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         get {get text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1597,7 +1597,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/smtp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         domain {domain text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1614,7 +1614,7 @@
         cpu_threshold {cpu-threshold integer-or-word 1 {} none 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/snmp-dca {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         disk_coefficient {disk-coefficient text 1 {} {} 0 {}}
         disk_threshold {disk-threshold integer-or-word 1 {} none 0 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -1631,7 +1631,7 @@
         community {community secret 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/snmp-dca-base {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         time_until_up {time-until-up integer 1 {} {} 0 {}}
@@ -1645,7 +1645,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/soap {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         expect_fault {expect-fault switch 1 {} {yes no} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1675,7 +1675,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/tcp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         ip_dscp {ip-dscp integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1699,7 +1699,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/tcp-echo {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1713,7 +1713,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/tcp-half-open {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1733,7 +1733,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/udp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1751,7 +1751,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/virtual-location {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
@@ -1767,7 +1767,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 ltm/monitor/wap {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         framed_address {framed-address address 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         manual_resume {manual-resume switch 1 {} {enabled disabled} 1 {}}
@@ -1787,7 +1787,7 @@
         tm_command {tm-command text 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 ltm/monitor/wmi {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         method {method text 1 {} {} 0 {}}
         metrics {metrics text 1 {} {} 0 {}}
@@ -2018,7 +2018,7 @@
         description {description text 1 {} {} 0 {}}
         draft_copy {draft-copy link 1 ltm/policy {} 0 {}}
         hints {hints text 1 {} {} 0 {}}
-        last_modified {last-modified text 1 {} {} 0 {}}
+        last_modified {last-modified time 0 {} {} 0 {}}
         legacy {legacy flag 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         published_copy {published-copy link 1 ltm/policy {} 0 {}}
@@ -2031,7 +2031,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         strategy {strategy words 1 {} {first-match all-match best-match} 0 {}}
-        operands {operands text 1 {} {} 0 {}}
+        operands {operands parts 1 ltm/policy-strategy/operands {} 0 {}}
     }}
     PolicyStrategyOperand {read {
         all {all flag 1 {} {} 0 {}}
@@ -2426,8 +2426,8 @@
         session_timeout {session-timeout integer 1 {} {} 0 {}}
         session_timeout_minutes {session-timeout-minutes integer 1 {} {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        alerts {alerts text 1 {} {} 0 {}}
-        traffic_capture {traffic-capture text 1 {} {} 0 {}}
+        alerts {alerts parts 1 ltm/profile/analytics/alerts {} 0 {}}
+        traffic_capture {traffic-capture parts 1 ltm/profile/analytics/traffic-capture {} 0 {}}
         countries_for_stat_collection {countries-for-stat-collection texts 1 {} {} 0 {}}
         ips_for_stat_collection {ips-for-stat-collection texts 1 {} {} 0 {}}
         subnets_for_stat_collection {subnets-for-stat-collection texts 1 {} {} 0 {}}
@@ -3256,7 +3256,7 @@
         rewrite_list {rewrite-list texts 1 {} {} 0 {}}
         rewrite_mode {rewrite-mode words 1 {} {portal uri-translation} 1 {}}
         split_tunneling {split-tunneling switch 1 {} {true false} 1 {}}
-        uri_rules {uri-rules text 1 {} {} 0 {}}
+        uri_rules {uri-rules parts 1 ltm/profile/rewrite/uri-rules {} 0 {}}
     }}
     ProfileRewriteUriRule {read {
         type {type words 1 {} {both request response} 1 {}}
@@ -3813,22 +3813,22 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
     TacdbLicenseddb {read {
-        last_sync_datetime {last-sync-datetime text 1 {} {} 0 {}}
+        last_sync_datetime {last-sync-datetime time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         poll_interval {poll-interval integer 1 {} {} 0 {}}
         progress_status {progress-status text 1 {} {} 0 {}}
@@ -3837,17 +3837,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     TacdbQuery {refer {
     }}
@@ -3953,8 +3953,8 @@
         related_rules {related-rules links 1 ltm/rule {} 0 {}}
         security_log_profiles {security-log-profiles links 1 security/log/profile {} 0 {}}
         traffic_classes {traffic-classes links 1 ltm/traffic-class {} 0 {}}
-        creation_time {creation-time text 0 {} {} 0 {}}
-        last_modified_time {last-modified-time text 0 {} {} 0 {}}
+        creation_time {creation-time time 0 {} {} 0 {}}
+        last_modified_time {last-modified-time time 0 {} {} 0 {}}
     }}
     VirtualAddress {read {
         address {address address 1 {} {} 0 {}}

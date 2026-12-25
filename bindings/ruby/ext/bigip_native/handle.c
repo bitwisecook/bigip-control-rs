@@ -49,6 +49,7 @@ HANDLE_TYPE(prepared_type, "BigIP::Prepared", bigip_prepared_free)
 HANDLE_TYPE(run_type, "BigIP::Run", bigip_run_free)
 HANDLE_TYPE(outcome_type, "BigIP::Outcome", bigip_outcome_free)
 HANDLE_TYPE(fixture_type, "BigIP::FixtureDevice", bigip_fixture_device_free)
+HANDLE_TYPE(fast_application_type, "BigIP::FastApplication", bigip_fast_application_free)
 
 VALUE
 wrap(VALUE klass, const rb_data_type_t *type, void *pointer, VALUE adaptor, VALUE owner)

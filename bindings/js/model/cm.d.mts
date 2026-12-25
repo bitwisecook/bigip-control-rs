@@ -84,10 +84,12 @@ export class Cert extends $kinds.KindObject<
   get certificateText(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** email. */
   get email(): string | null;
   /** expiration-date. */
@@ -104,8 +106,8 @@ export class Cert extends $kinds.KindObject<
   get issuer(): string | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -126,8 +128,10 @@ export class Cert extends $kinds.KindObject<
   get subjectAlternativeName(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** version. */
   get version(): number | null;
 }
@@ -273,7 +277,7 @@ export class DeviceGroup extends $kinds.KindObject<
   /** type. Default: `sync-only`. */
   get type(): $kinds.Word<"sync-only" | "sync-failover"> | null;
   /** devices. */
-  get devices(): string | null;
+  get devices(): $kinds.Parts<DeviceGroupDevice>;
 }
 
 /**
@@ -286,6 +290,8 @@ export class DeviceGroupDevice extends $kinds.KindObject<
 > {
   static readonly KIND: "cm/device-group/devices";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): DeviceGroup;
   /** set-sync-leader. Default: `false`. */
   get setSyncLeader(): boolean | null;
 }
@@ -322,18 +328,20 @@ export class KeyObject extends $kinds.KindObject<
   get certificateText(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
   /** key-size. */
   get keySize(): number | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): $kinds.Word<"rsa-private" | "dsa-private"> | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -352,8 +360,10 @@ export class KeyObject extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**

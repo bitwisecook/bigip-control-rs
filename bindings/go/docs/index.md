@@ -212,6 +212,45 @@ change an application.
 
 [Go API reference](../../../go-api/adaptor/native/RestDriver.html#CheckDeclared) · [Rules and limits](../../protocol/docs/declared.md)
 
+## Deploy an AS3 tenant or an application of FAST
+
+`device.As3Workload` plans one tenant of an AS3 declaration as a transaction. The
+declaration is JSON text. AS3 owns the full partition of the tenant, and deletes each
+object that is there and not in the declaration. Call `Compare` before the preview:
+only a comparison on the device shows what AS3 changes.
+
+```go
+// Make a transaction for the tenant. This step does not use the device.
+change, err := device.As3Workload(declaration, "Shop", "example-shop", "")
+if err != nil {
+	return err
+}
+defer change.Close()
+
+// Compare the tenant with the device.
+if err := change.Compare(ctx); err != nil {
+	return err
+}
+
+// Show each object that AS3 makes, changes or deletes.
+reviews, err := change.TenantReviews()
+if err != nil {
+	return err
+}
+for _, review := range reviews {
+	for _, item := range review.Changes {
+		fmt.Println(item.Effect, item.Kind, item.Path)
+	}
+}
+```
+
+For FAST, `device.FastRender` renders a template, and `device.FastWorkload` plans the
+application. AS3 deploys it with the other applications of the tenant. The
+[example](../examples/adaptor/as3-tenant/main.go) has all the steps. The
+[guide](../../../docs/guides/managed-appliance.md) has the rules for secrets, a
+lost reply and an undo. A deployment needs a lab record for the exact versions of
+AS3 and of BIG-IP.
+
 ## Use secrets
 
 Register a resolver in `native.Providers.Secrets` and stage the field with

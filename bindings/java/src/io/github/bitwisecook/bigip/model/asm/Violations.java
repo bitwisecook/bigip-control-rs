@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,14 +74,14 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * deleted-datetime.
+     * deleted-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> deletedDatetime() {
-        return readText("deleted-datetime");
+    public Optional<Instant> deletedDatetime() {
+        return readTime("deleted-datetime");
     }
 
     /**

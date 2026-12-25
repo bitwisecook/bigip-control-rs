@@ -42,6 +42,7 @@ fn has_effect(facts: &Facts<'_>, entry: Option<&Facts<'_>>, form: &str, value: &
         "unit" | "default" => fact(form) == value,
         "device" => fact("device") == "true",
         "reviewed" => true,
+        "mention" => fact("mention") == "true" && fact("to") == value,
         "rest" => fact("name") == value,
         _ => {
             let to = |facts: &Facts<'_>| words(facts.get("to").copied().unwrap_or_default(), ',');

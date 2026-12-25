@@ -562,13 +562,13 @@ export type IpsecIkePeerSpec<S extends $.Scope = $.Scope> = {
   readonly "debug-payloads"?: $.Value<S, string>;
   /** ip-macro. */
   readonly "ip-macro"?: $.Value<S, string>;
-  /** ip4-dhcp. */
+  /** ip4-dhcp. Default: `any6`. */
   readonly "ip4-dhcp"?: $.Value<S, $.Word<"any6">>;
-  /** ip4-dns. */
+  /** ip4-dns. Default: `any6`. */
   readonly "ip4-dns"?: $.Value<S, $.Word<"any6">>;
-  /** ip6-dhcp. */
+  /** ip6-dhcp. Default: `any6`. */
   readonly "ip6-dhcp"?: $.Value<S, $.Word<"any6">>;
-  /** ip6-dns. */
+  /** ip6-dns. Default: `any6`. */
   readonly "ip6-dns"?: $.Value<S, $.Word<"any6">>;
   /** is-access-ipsec. Default: `false`. */
   readonly "is-access-ipsec"?: $.Value<S, $.Word<"false" | "true">>;
@@ -587,7 +587,7 @@ export type IpsecIkePeerSpec<S extends $.Scope = $.Scope> = {
   readonly "ocsp-lifetime"?: $.Value<S, number>;
   /** ocsp-reauth-fail-open. Default: `false`. */
   readonly "ocsp-reauth-fail-open"?: $.Value<S, "true" | "false">;
-  /** peer-dynamic-ip. */
+  /** peer-dynamic-ip. Default: `any6`. */
   readonly "peer-dynamic-ip"?: $.Value<S, $.Word<"any6">>;
   /** phase1-encrypt-algorithms. */
   readonly "phase1-encrypt-algorithms"?: $.Value<S, readonly string[]>;
@@ -1255,7 +1255,7 @@ export type RoutingBgpSpec<S extends $.Scope = $.Scope> = {
   readonly "profile"?: $.Link<S, "net/routing/profile/bgp">;
   /** route-domain. */
   readonly "route-domain"?: $.Link<S, "net/route-domain">;
-  /** router-id. */
+  /** router-id. Default: `any6`. */
   readonly "router-id"?: $.Value<S, $.Word<"any6">>;
   /** scan-time. Default: `60`. */
   readonly "scan-time"?: $.Value<S, number>;
@@ -1519,7 +1519,7 @@ export type SfcSfSpec<S extends $.Scope = $.Scope> = {
   readonly "egress-interface"?: $.Value<S, string>;
   /** ingress-interface. */
   readonly "ingress-interface"?: $.Value<S, string>;
-  /** ip-address. */
+  /** ip-address. Default: `any6`. */
   readonly "ip-address"?: $.Value<S, $.Word<"any6" | "none">>;
   /** nsh-aware. Default: `disabled`. */
   readonly "nsh-aware"?: $.Value<S, "disabled" | "enabled">;

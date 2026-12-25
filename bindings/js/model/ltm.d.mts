@@ -869,16 +869,18 @@ export class ClassificationSignatureDefinition extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** last-attempt-automatic-mode. */
   get lastAttemptAutomaticMode(): string | null;
-  /** last-attempt-datetime. */
-  get lastAttemptDatetime(): string | null;
+  /** last-attempt-datetime. Unit: seconds since 1970. The device sets it. */
+  get lastAttemptDatetime(): Date | null;
   /** last-attempt-user. */
   get lastAttemptUser(): string | null;
   /** last-update-automatic-mode. */
   get lastUpdateAutomaticMode(): string | null;
-  /** last-update-datetime. */
-  get lastUpdateDatetime(): string | null;
-  /** last-update-user. */
-  get lastUpdateUser(): string | null;
+  /** last-update-datetime. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateDatetime(): Date | null;
+  /** last-update-user. The device sets it. */
+  get lastUpdateUser(): $auth.User | null;
+  /** The full path that `lastUpdateUser` gives, also if the load did not read the object. */
+  get lastUpdateUserName(): string | null;
   /** message. */
   get message(): string | null;
   /** tm-partition. */
@@ -941,8 +943,8 @@ export class ClassificationSignatureVersion extends $kinds.KindObject<
   get qmProtocolsFilename(): string | null;
   /** qm-protocols-version. */
   get qmProtocolsVersion(): string | null;
-  /** updated-time. */
-  get updatedTime(): string | null;
+  /** updated-time. Unit: seconds since 1970. The device sets it. */
+  get updatedTime(): Date | null;
 }
 
 /**
@@ -1136,14 +1138,16 @@ export class ClassificationUrldbFile extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -1158,8 +1162,10 @@ export class ClassificationUrldbFile extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): $sys.FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -6490,8 +6496,8 @@ export class Policy extends $kinds.KindObject<
   get draftCopyName(): string | null;
   /** hints. Default: `0`. */
   get hints(): string | null;
-  /** last-modified. */
-  get lastModified(): string | null;
+  /** last-modified. Unit: seconds since 1970. The device sets it. */
+  get lastModified(): Date | null;
   /** legacy. */
   get legacy(): boolean | null;
   /** tm-partition. */
@@ -6537,7 +6543,7 @@ export class PolicyStrategy extends $kinds.KindObject<
     | $kinds.Word<"first-match" | "all-match" | "best-match">
     | null;
   /** operands. */
-  get operands(): string | null;
+  get operands(): $kinds.Parts<PolicyStrategyOperand>;
 }
 
 /**
@@ -6550,6 +6556,8 @@ export class PolicyStrategyOperand extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/policy-strategy/operands";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyStrategy;
   /** all. Default: `all`. */
   get all(): boolean | null;
   /** alpn. Default: `all`. */
@@ -7631,9 +7639,9 @@ export class ProfileAnalytics extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** alerts. */
-  get alerts(): string | null;
+  get alerts(): $kinds.Parts<ProfileAnalyticsAlert>;
   /** traffic-capture. */
-  get trafficCapture(): string | null;
+  get trafficCapture(): $kinds.Parts<ProfileAnalyticsTrafficCapture>;
   /** countries-for-stat-collection. */
   get countriesForStatCollection(): readonly string[] | null;
   /** ips-for-stat-collection. */
@@ -7654,6 +7662,8 @@ export class ProfileAnalyticsAlert extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/profile/analytics/alerts";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ProfileAnalytics;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -7695,6 +7705,8 @@ export class ProfileAnalyticsTrafficCapture extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/profile/analytics/traffic-capture";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ProfileAnalytics;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -10961,7 +10973,7 @@ export class ProfileRewrite extends $kinds.KindObject<
   /** split-tunneling. Default: `false`. */
   get splitTunneling(): boolean | null;
   /** uri-rules. */
-  get uriRules(): string | null;
+  get uriRules(): $kinds.Parts<ProfileRewriteUriRule>;
 }
 
 /**
@@ -10974,6 +10986,8 @@ export class ProfileRewriteUriRule extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/profile/rewrite/uri-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ProfileRewrite;
   /** type. */
   get type(): $kinds.Word<"both" | "request" | "response"> | null;
 }
@@ -13182,14 +13196,16 @@ export class TacdbCustomdbFile extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -13204,8 +13220,10 @@ export class TacdbCustomdbFile extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): $sys.FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -13224,8 +13242,8 @@ export class TacdbLicenseddb extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/tacdb/licenseddb";
   static readonly ACCESS: "read";
-  /** last-sync-datetime. */
-  get lastSyncDatetime(): string | null;
+  /** last-sync-datetime. Unit: seconds since 1970. The device sets it. */
+  get lastSyncDatetime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -13254,14 +13272,16 @@ export class TacdbLicenseddbFile extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
@@ -13276,8 +13296,10 @@ export class TacdbLicenseddbFile extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -13360,7 +13382,7 @@ export class TrafficMatchingCriteria extends $kinds.KindObject<
   get destinationPortListName(): string | null;
   /** protocol. Default: `any`. */
   get protocol(): string | null;
-  /** route-domain. */
+  /** route-domain. Default: `any`. */
   get routeDomain(): $net.RouteDomain | "any" | null;
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
   get routeDomainName(): string | null;
@@ -13608,10 +13630,10 @@ export class Virtual extends $kinds.KindObject<
   get securityLogProfiles(): $kinds.Links<$security.LogProfile>;
   /** traffic-classes. */
   get trafficClasses(): $kinds.Links<TrafficClass>;
-  /** creation-time. The device sets it. */
-  get creationTime(): string | null;
-  /** last-modified-time. The device sets it. */
-  get lastModifiedTime(): string | null;
+  /** creation-time. Unit: seconds since 1970. The device sets it. */
+  get creationTime(): Date | null;
+  /** last-modified-time. Unit: seconds since 1970. The device sets it. */
+  get lastModifiedTime(): Date | null;
   /** The links that have settings: each entry, by the name of its object. */
   get links(): { readonly profiles: $kinds.Parts<VirtualProfile> };
 }

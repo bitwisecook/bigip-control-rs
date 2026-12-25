@@ -133,7 +133,7 @@
     }}
     RemoteRole {read {
         description {description text 1 {} {} 0 {}}
-        role_info {role-info text 1 {} {} 0 {}}
+        role_info {role-info parts 1 auth/remote-role/role-info {} 0 {}}
     }}
     RemoteRoleRoleInfo {read {
         attribute {attribute text 1 {} {} 0 {}}

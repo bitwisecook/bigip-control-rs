@@ -27,7 +27,8 @@ enum {
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
-    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE,
+    OP_COMPARE, OP_FAST_RENDER, OP_TEMPORARY_FILES
 };
 
 /*
@@ -66,7 +67,7 @@ typedef struct {
     const char *digest;
     const char *actor;
     const char *reason;
-    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW and OP_DO_CHANGES have only a document. */
+    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW, OP_DO_CHANGES and OP_FAST_RENDER have only a document. */
     const char *document;
     const char *placement;
     /* OP_FIRST_CONTACT and OP_NETWORK */
@@ -189,6 +190,16 @@ static void execute(job *self) {
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
         break;
+    case OP_COMPARE:
+        self->result = bigip_transaction_compare(subject, call, error);
+        break;
+    case OP_FAST_RENDER:
+        self->result =
+            bigip_device_fast_render(subject, self->document, call, (bigip_fast_application **)&self->out, error);
+        break;
+    case OP_TEMPORARY_FILES:
+        self->result = bigip_run_temporary_files(subject, call, (bigip_temporary_files **)&self->out, error);
+        break;
     case OP_QUALIFY:
         self->result = bigip_transaction_qualify(subject, call, (bigip_preview **)&self->out, error);
         break;
@@ -310,6 +321,22 @@ static napi_value job_value(napi_env env, job *self) {
         if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
         break;
     }
+    case OP_FAST_RENDER: {
+        napi_value handle = wrap(env, H_FAST, out);
+        if (handle == NULL) return NULL;
+        const char *const texts[] = {
+            bigip_fast_application_template(out), bigip_fast_application_tenant(out),
+            bigip_fast_application_name(out), bigip_fast_application_declaration(out),
+        };
+        napi_create_array_with_length(env, 5, &value);
+        napi_set_element(env, value, 0, handle);
+        for (uint32_t i = 0; i < 4; ++i) napi_set_element(env, value, i + 1, string_or_null(env, texts[i]));
+        break;
+    }
+    case OP_TEMPORARY_FILES:
+        value = string_or_null(env, bigip_temporary_files_json(out));
+        bigip_temporary_files_free(out);
+        break;
     case OP_ADOPT:
     case OP_CLAIMS:
     case OP_RELINQUISH:

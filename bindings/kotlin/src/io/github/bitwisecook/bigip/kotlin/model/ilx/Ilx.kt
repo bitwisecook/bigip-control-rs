@@ -94,8 +94,8 @@ val Plugin.stagedDirectory: String?
     get() = stagedDirectory().orElse(null)
 
 /** extensions. */
-val Plugin.extensions: String?
-    get() = extensions().orElse(null)
+val Plugin.extensions: Map<String, PluginExtension>
+    get() = extensions()
 
 /** allowed-route-domains. */
 val PluginExtension.allowedRouteDomains: String?

@@ -228,6 +228,33 @@ dictionary with the `reason` or the `outcome`.
 
 [TclOO API reference](../../../tcl-api/RestDriver.html#check_declared) · [Rules and limits](../../protocol/docs/declared.md)
 
+## Deploy an AS3 tenant or an application of FAST
+
+The `as3_workload` method of a device plans one tenant of an AS3 declaration as a
+transaction. AS3 owns the full partition of the tenant, and deletes each object
+that is there and not in the declaration. Call `compare` before the preview: only
+a comparison on the device shows what AS3 changes.
+
+```tcl
+# Make a transaction for the tenant. This step does not use the device.
+set change [$device as3_workload $declaration Shop example-shop]
+
+# Compare the tenant with the device, and show each object that AS3 makes, changes or deletes.
+$change compare
+foreach review [$change tenant_reviews] {
+    foreach item [dict get $review changes] {
+        puts "[dict get $item effect] [dict get $item key]"
+    }
+}
+```
+
+For FAST, `fast_render` renders a template, and `fast_workload` plans the
+application. AS3 deploys it with the other applications of the tenant. The
+[example](../examples/adaptor/as3_tenant.tcl) has all the steps. The
+[guide](../../../docs/guides/managed-appliance.md) has the rules for secrets, a
+lost reply and an undo. A deployment needs a lab record for the exact versions of
+AS3 and of BIG-IP.
+
 ## Use secrets
 
 Open the adaptor with a secret resolver in its providers and set the field with

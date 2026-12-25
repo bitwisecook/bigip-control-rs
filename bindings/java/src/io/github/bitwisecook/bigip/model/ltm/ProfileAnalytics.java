@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -468,23 +469,23 @@ public final class ProfileAnalytics extends TypedObject implements Named<Profile
     /**
      * alerts.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> alerts() {
-        return readText("alerts");
+    public Map<String, ProfileAnalyticsAlert> alerts() {
+        return readParts("alerts", ProfileAnalyticsAlert.class);
     }
 
     /**
      * traffic-capture.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trafficCapture() {
-        return readText("traffic-capture");
+    public Map<String, ProfileAnalyticsTrafficCapture> trafficCapture() {
+        return readParts("traffic-capture", ProfileAnalyticsTrafficCapture.class);
     }
 
     /**

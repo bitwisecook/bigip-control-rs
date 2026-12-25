@@ -166,3 +166,19 @@ device.workloads.declared(declarativeApi.parse(declared), { owner: "payments", r
 // @ts-expect-error A document of AS3 is not one of the Declarative API.
 device.workloads.declared(as3.parse({ class: "ADC", schemaVersion: "3.54.0" }), { owner: "payments", requestId: "a" });
 void device.baseline.onboardingPreview(onboarding.parse({ schemaVersion: "1.47.0", class: "Device" }));
+
+// An AS3 declaration is text, its value or the result of parse, and a comparison gives open words.
+const change = { tenant: "Shop", owner: "payments", requestId: "a" };
+const adc = { class: "ADC", schemaVersion: "3.54.0" } as const;
+const reviewed = device.workloads.as3(adc, change);
+device.workloads.as3(as3.parse(adc), change);
+// @ts-expect-error A deployment names its tenant.
+device.workloads.as3(adc, { owner: "payments", requestId: "a" });
+void device.workloads.renderFast({ name: "examples/simple_tcp", parameters: { port: 80 } }).then(application =>
+  device.workloads.fast(application, { owner: "payments", requestId: "a" }));
+// @ts-expect-error A FAST application comes from a render.
+device.workloads.fast({ tenant: "Shop" }, { owner: "payments", requestId: "a" });
+for (const { effect, key } of reviewed.tenantReviews.flatMap(review => review.changes)) {
+  const word: string = effect === "delete" ? key.name : effect;
+  void word;
+}

@@ -310,7 +310,10 @@ class BwcPriorityGroup : public ::bigip::model::Typed<BwcPriorityGroup> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** priority-classes. */
-    ::std::optional<::std::string> priority_classes() const { return text_("priority-classes"); }
+    ::bigip::model::Parts<::bigip::model::net::BwcPriorityGroupPriorityClass> priority_classes() const {
+        return parts_<::bigip::model::net::BwcPriorityGroupPriorityClass>("priority-classes",
+                                                                          "net/bwc/priority-group/priority-classes");
+    }
 };
 
 /**
@@ -916,7 +919,9 @@ class FdbTunnel : public ::bigip::model::Typed<FdbTunnel> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** records. */
-    ::std::optional<::std::string> records() const { return text_("records"); }
+    ::bigip::model::Parts<::bigip::model::net::FdbTunnelRecord> records() const {
+        return parts_<::bigip::model::net::FdbTunnelRecord>("records", "net/fdb/tunnel/records");
+    }
 };
 
 /**
@@ -1692,13 +1697,13 @@ class IpsecIkePeer : public ::bigip::model::Typed<IpsecIkePeer> {
     ::std::optional<::std::string> debug_payloads() const { return text_("debug-payloads"); }
     /** ip-macro. */
     ::std::optional<::std::string> ip_macro() const { return text_("ip-macro"); }
-    /** ip4-dhcp. */
+    /** ip4-dhcp. Default: `any6`. */
     ::std::optional<::bigip::Address> ip4_dhcp() const { return address_("ip4-dhcp"); }
-    /** ip4-dns. */
+    /** ip4-dns. Default: `any6`. */
     ::std::optional<::bigip::Address> ip4_dns() const { return address_("ip4-dns"); }
-    /** ip6-dhcp. */
+    /** ip6-dhcp. Default: `any6`. */
     ::std::optional<::bigip::Address> ip6_dhcp() const { return address_("ip6-dhcp"); }
-    /** ip6-dns. */
+    /** ip6-dns. Default: `any6`. */
     ::std::optional<::bigip::Address> ip6_dns() const { return address_("ip6-dns"); }
     /** is-access-ipsec. Default: `false`. */
     ::std::optional<::bigip::model::Word<IpsecIkePeerIsAccessIpsec>> is_access_ipsec() const {
@@ -1718,7 +1723,7 @@ class IpsecIkePeer : public ::bigip::model::Typed<IpsecIkePeer> {
     ::std::optional<::std::int64_t> ocsp_lifetime() const { return integer_("ocsp-lifetime"); }
     /** ocsp-reauth-fail-open. Default: `false`. */
     ::std::optional<bool> ocsp_reauth_fail_open() const { return flag_("ocsp-reauth-fail-open"); }
-    /** peer-dynamic-ip. */
+    /** peer-dynamic-ip. Default: `any6`. */
     ::std::optional<::bigip::Address> peer_dynamic_ip() const { return address_("peer-dynamic-ip"); }
     /** phase1-encrypt-algorithms. */
     ::std::optional<::std::vector<::std::string>> phase1_encrypt_algorithms() const {
@@ -3098,7 +3103,9 @@ class RouterAdvertisement : public ::bigip::model::Typed<RouterAdvertisement> {
     /** vlan. */
     ::bigip::model::Link<::bigip::model::net::Vlan> vlan() const { return link_<::bigip::model::net::Vlan>("vlan"); }
     /** prefixes. */
-    ::std::optional<::std::string> prefixes() const { return text_("prefixes"); }
+    ::bigip::model::Parts<::bigip::model::net::RouterAdvertisementPrefix> prefixes() const {
+        return parts_<::bigip::model::net::RouterAdvertisementPrefix>("prefixes", "net/router-advertisement/prefixes");
+    }
 };
 
 /**
@@ -3399,7 +3406,7 @@ class RoutingBgp : public ::bigip::model::Typed<RoutingBgp> {
     ::bigip::model::Link<::bigip::model::net::RouteDomain> route_domain() const {
         return link_<::bigip::model::net::RouteDomain>("route-domain");
     }
-    /** router-id. */
+    /** router-id. Default: `any6`. */
     ::std::optional<::bigip::Address> router_id() const { return address_("router-id"); }
     /** scan-time. Default: `60`. */
     ::std::optional<::std::int64_t> scan_time() const { return integer_("scan-time"); }
@@ -4422,7 +4429,7 @@ class SfcSf : public ::bigip::model::Typed<SfcSf> {
     ::std::optional<::std::string> egress_interface() const { return text_("egress-interface"); }
     /** ingress-interface. */
     ::std::optional<::std::string> ingress_interface() const { return text_("ingress-interface"); }
-    /** ip-address. */
+    /** ip-address. Default: `any6`. */
     ::std::optional<::bigip::Address> ip_address() const { return address_("ip-address"); }
     /** nsh-aware. Default: `disabled`. */
     ::std::optional<bool> nsh_aware() const { return flag_("nsh-aware"); }
@@ -5707,7 +5714,9 @@ class Vlan : public ::bigip::model::Typed<Vlan> {
     /** tag. Default: `0`. */
     ::std::optional<::bigip::model::NumberOrWord> tag() const { return number_("tag"); }
     /** interfaces. */
-    ::std::optional<::std::string> interfaces() const { return text_("interfaces"); }
+    ::bigip::model::Parts<::bigip::model::net::VlanInterface> interfaces() const {
+        return parts_<::bigip::model::net::VlanInterface>("interfaces", "net/vlan/interfaces");
+    }
     /** dag-adjustment. Default: `xor-5mid-xor-5low`. */
     ::std::optional<::bigip::model::Word<VlanDagAdjustment>> dag_adjustment() const {
         return word_<VlanDagAdjustment>("dag-adjustment");
@@ -5889,7 +5898,9 @@ class Wccp : public ::bigip::model::Typed<Wccp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** services. */
-    ::std::optional<::std::string> services() const { return text_("services"); }
+    ::bigip::model::Parts<::bigip::model::net::WccpService> services() const {
+        return parts_<::bigip::model::net::WccpService>("services", "net/wccp/services");
+    }
 };
 
 /** The words of `hash-fields` of `net/wccp/services`. A field gives them as a bigip::model::Word. */

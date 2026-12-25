@@ -5,6 +5,8 @@
 
 import { made, onlyLibrary, optionsOf } from "../internal.mjs";
 import { SecretToken } from "../secret/secret.mjs";
+import { reviewsOf } from "./as3.mjs";
+import type { TenantReview } from "./as3.mjs";
 import { native, nothing, path, unwrap, wait } from "./call.mjs";
 import { argumentError, makeError, rangeError } from "./errors.mjs";
 import type { AnyBigipError } from "./errors.mjs";
@@ -125,6 +127,8 @@ export abstract class DraftFacts {
   stored(): StoredPreview { return JSON.parse(unwrap(native().txStored(this.#handle))); }
   /** The pure preview. It does no I/O. */
   preview(): Preview { return previewOf(unwrap(native().txPreview(this.#handle))); }
+  /** What the last comparison found for each AS3 tenant. No I/O. */
+  get tenantReviews(): readonly TenantReview[] { return reviewsOf(unwrap(native().txTenantReviews(this.#handle))); }
   /** Every reason why the end result of the edits is not valid. Pure. */
   check(): readonly AnyBigipError[] {
     return Object.freeze(unwrap(native().txCheck(this.#handle)).map(problem => makeError(problem)));
@@ -186,6 +190,14 @@ export class Draft extends DraftFacts implements AsyncDisposable {
   /** Reads the baseline of each object that the edits name. */
   async load(options?: WaitOptions): Promise<void> {
     return wait(options, (sync, call) => native().txLoad(sync, call, this.#handle), nothing);
+  }
+
+  /**
+   * Compares each AS3 tenant with the device, and reads the baselines as `load` does. AS3 makes and removes objects of
+   * its own for a comparison, and a protected input goes to the device. So the account needs permission to change it.
+   */
+  async compare(options?: WaitOptions): Promise<void> {
+    return wait(options, (sync, call) => native().txCompare(sync, call, this.#handle), nothing);
   }
 
   /** Reads the footprint again and checks it. No effect. */

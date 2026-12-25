@@ -186,14 +186,25 @@ public final class CryptoCaBundleManager extends TypedObject
     }
 
     /**
-     * updated-by.
+     * updated-by. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> updatedBy() {
-        return readText("updated-by");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> updatedBy() {
+        return updatedByLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #updatedBy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> updatedByLink() {
+        return readLink("updated-by", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**

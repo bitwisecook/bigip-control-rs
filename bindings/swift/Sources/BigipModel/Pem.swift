@@ -680,8 +680,8 @@ extension Pem {
         }
 
         /// rules.
-        public var rules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rules") }
+        public var rules: BigipModel.Parts<BigipModel.Pem.PolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("rules") }
         }
     }
 
@@ -786,8 +786,8 @@ extension Pem {
         }
 
         /// flow-info-filters.
-        public var flowInfoFilters: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("flow-info-filters") }
+        public var flowInfoFilters: BigipModel.Parts<BigipModel.Pem.PolicyRuleFlowInfoFilter> {
+            get throws(BigipErrors.BigipError) { try _parts("flow-info-filters") }
         }
     }
 

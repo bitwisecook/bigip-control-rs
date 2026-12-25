@@ -7,8 +7,7 @@ use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 
 use bigip_control::application::declared::document_view;
-use bigip_control::application::document::Schema;
-use bigip_control::baseline::onboarding;
+use bigip_control::model::{NativeObjects, dynamic, native_objects};
 use bigip_control::{FieldState, ObjectRef, Observation, Presence, Problem};
 use bigip_control_protocol::model::ViewMessage;
 
@@ -19,7 +18,7 @@ use super::error::{ErrorOut, borrowed, done, invalid, status, text, text_out};
 use super::key::KeyHandle;
 use super::lent::Lent;
 use super::preview::copy;
-use super::value::{CValue, OwnedValue, VALUE_TEXT, optional, text_in};
+use super::value::{CValue, OwnedValue, VALUE_TEXT, optional, text_in, texts_in};
 
 /// The state of a field.
 pub const FIELD_KNOWN: u32 = 0;
@@ -206,6 +205,20 @@ impl ViewHandle {
     }
 }
 
+impl ViewHandle {
+    /// The native objects of a document, with those of each block.
+    pub(super) fn native(found: NativeObjects) -> Self {
+        let blocks = found.blocks.into_iter().map(|(block, own)| {
+            let own = own.into_iter().map(|one| one.map(KeyHandle::new));
+            (block, own.collect())
+        });
+        Self {
+            blocks: blocks.collect(),
+            ..Self::new(&found.view)
+        }
+    }
+}
+
 /// The number of kinds that the device refused in a partial load.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_view_refused_count(view: Option<&ViewHandle>) -> usize {
@@ -248,6 +261,38 @@ pub unsafe extern "C" fn bigip_declared_view(
             ..ViewHandle::new(&found.view)
         })
     })
+}
+
+/// The object with a full path and one of some kinds.
+///
+/// # Safety
+/// The path is a readable C string, and `kinds` has `count` of them.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_named<'v>(
+    view: Option<&'v ViewHandle>,
+    kinds: *const *const c_char,
+    count: usize,
+    path: *const c_char,
+    out: Out<'_, Option<&'v KeyHandle>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        let view = view.ok_or_else(|| invalid("missing view"))?;
+        // SAFETY: the caller promises readable strings.
+        let (kinds, path) = unsafe { (texts_in(kinds, count)?, text_in(path, "path")?) };
+        let kinds: Vec<&str> = kinds.iter().map(String::as_str).collect();
+        let object = dynamic::named(&view.view, &kinds, path)?;
+        let own = view.observations.iter();
+        found = own
+            .map(|one| &one.key)
+            .find(|key| key.key == *object.reference());
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(found);
+    }
+    result
 }
 
 /// The object of a resource, by the index of the resource in its document.
@@ -298,21 +343,13 @@ pub unsafe extern "C" fn bigip_document_view(
                 optional(device, "device")?,
             )
         };
-        if engine != "do" {
-            return Err(invalid("only the engine do has native objects"));
-        }
         // The error of the parser can have a value of the document.
         let document =
             serde_json::from_str(document).map_err(|_| invalid("the document is not JSON"))?;
-        let schema = Schema::onboarding();
-        let found =
-            onboarding::document_view(schema, authority.unwrap_or_default(), &document, device)?;
-        let mut handle = ViewHandle::new(&found.view);
-        for object in found.objects {
-            let own = handle.blocks.entry(object.block).or_default();
-            own.push(object.key.map(KeyHandle::new));
-        }
-        Ok(handle)
+        let found = native_objects(engine, authority.unwrap_or_default(), &document, device)?;
+        found
+            .map(ViewHandle::native)
+            .ok_or_else(|| invalid("only a document of do or declarative-api has native objects"))
     })
 }
 

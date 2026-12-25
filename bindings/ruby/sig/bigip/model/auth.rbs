@@ -498,7 +498,7 @@ module BigIP
         def description: () -> String?
 
         # role-info.
-        def role_info: () -> String?
+        def role_info: () -> Hash[String, ::BigIP::Model::Auth::RemoteRoleRoleInfo]
       end
 
       # auth/remote-role/role-info.

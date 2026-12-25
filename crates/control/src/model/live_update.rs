@@ -42,12 +42,12 @@ impl<'v> AsmAttackSignaturesInstallations<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// load-date-time.
+    /// load-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("load-date-time")
+    pub fn load_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-date-time")
     }
 
     /// status.
@@ -67,12 +67,12 @@ read_kind! {
 }
 
 impl<'v> AsmAttackSignaturesUpdateFiles<'v> {
-    /// create-date-time.
+    /// create-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-date-time")
+    pub fn create_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-date-time")
     }
 
     /// filename.
@@ -148,12 +148,12 @@ impl<'v> BehavioralWafInstallations<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// load-date-time.
+    /// load-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("load-date-time")
+    pub fn load_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-date-time")
     }
 
     /// status.
@@ -173,12 +173,12 @@ read_kind! {
 }
 
 impl<'v> BehavioralWafUpdateFiles<'v> {
-    /// create-date-time.
+    /// create-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-date-time")
+    pub fn create_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-date-time")
     }
 
     /// filename.
@@ -254,12 +254,12 @@ impl<'v> BotSignaturesInstallations<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// load-date-time.
+    /// load-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("load-date-time")
+    pub fn load_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-date-time")
     }
 
     /// status.
@@ -279,12 +279,12 @@ read_kind! {
 }
 
 impl<'v> BotSignaturesUpdateFiles<'v> {
-    /// create-date-time.
+    /// create-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-date-time")
+    pub fn create_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-date-time")
     }
 
     /// filename.
@@ -360,12 +360,12 @@ impl<'v> BrowserChallengesInstallations<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// load-date-time.
+    /// load-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("load-date-time")
+    pub fn load_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-date-time")
     }
 
     /// status.
@@ -385,12 +385,12 @@ read_kind! {
 }
 
 impl<'v> BrowserChallengesUpdateFiles<'v> {
-    /// create-date-time.
+    /// create-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-date-time")
+    pub fn create_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-date-time")
     }
 
     /// filename.
@@ -480,12 +480,12 @@ impl<'v> ServerTechnologiesInstallations<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// load-date-time.
+    /// load-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("load-date-time")
+    pub fn load_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-date-time")
     }
 
     /// status.
@@ -505,12 +505,12 @@ read_kind! {
 }
 
 impl<'v> ServerTechnologiesUpdateFiles<'v> {
-    /// create-date-time.
+    /// create-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-date-time")
+    pub fn create_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-date-time")
     }
 
     /// filename.

@@ -1477,8 +1477,13 @@ extension Apm {
         }
 
         /// target-vs.
-        public var targetVs: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("target-vs") }
+        public var targetVs: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try targetVsLink?.target }
+        }
+
+        /// The link of `targetVs`, with the name of its target. It does not follow the link.
+        public var targetVsLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("target-vs") }
         }
 
         /// timeout. Default: `5`.
@@ -1623,19 +1628,24 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
-        /// created-by.
-        public var createdBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-by") }
+        /// created-by. The device sets it.
+        public var createdBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try createdByLink?.target }
         }
 
-        /// last-update-time.
-        public var lastUpdateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-update-time") }
+        /// The link of `createdBy`, with the name of its target. It does not follow the link.
+        public var createdByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("created-by") }
+        }
+
+        /// last-update-time. Unit: seconds since 1970. The device sets it.
+        public var lastUpdateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
         /// local-path.
@@ -1678,9 +1688,14 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("system-path") }
         }
 
-        /// updated-by.
-        public var updatedBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("updated-by") }
+        /// updated-by. The device sets it.
+        public var updatedBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try updatedByLink?.target }
+        }
+
+        /// The link of `updatedBy`, with the name of its target. It does not follow the link.
+        public var updatedByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
 
         /// ca-file.
@@ -1972,8 +1987,8 @@ extension Apm {
         }
 
         /// accessgates.
-        public var accessgates: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("accessgates") }
+        public var accessgates: BigipModel.Parts<BigipModel.Apm.AaaOamAccessgate> {
+            get throws(BigipErrors.BigipError) { try _parts("accessgates") }
         }
 
         /// The words of `action`.
@@ -2147,9 +2162,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("introspect") }
         }
 
-        /// last-discovery-time.
-        public var lastDiscoveryTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-discovery-time") }
+        /// last-discovery-time. Unit: seconds since 1970. The device sets it.
+        public var lastDiscoveryTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-discovery-time") }
         }
 
         /// manual-jwt-config-name.
@@ -2934,19 +2949,24 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
-        /// created-by.
-        public var createdBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-by") }
+        /// created-by. The device sets it.
+        public var createdBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try createdByLink?.target }
         }
 
-        /// last-update-time.
-        public var lastUpdateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-update-time") }
+        /// The link of `createdBy`, with the name of its target. It does not follow the link.
+        public var createdByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("created-by") }
+        }
+
+        /// last-update-time. Unit: seconds since 1970. The device sets it.
+        public var lastUpdateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
         /// local-path.
@@ -2989,9 +3009,14 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("system-path") }
         }
 
-        /// updated-by.
-        public var updatedBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("updated-by") }
+        /// updated-by. The device sets it.
+        public var updatedBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try updatedByLink?.target }
+        }
+
+        /// The link of `updatedBy`, with the name of its target. It does not follow the link.
+        public var updatedByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
     }
 
@@ -4073,8 +4098,8 @@ extension Apm {
         }
 
         /// config-files.
-        public var configFiles: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("config-files") }
+        public var configFiles: BigipModel.Parts<BigipModel.Apm.AaaSecuridConfigFile> {
+            get throws(BigipErrors.BigipError) { try _parts("config-files") }
         }
     }
 
@@ -5406,8 +5431,8 @@ extension Apm {
         }
 
         /// nas-ip. Default: `any6`.
-        public var nasIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nas-ip") }
+        public var nasIp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("nas-ip") }
         }
 
         /// vendor-name. Default: `cisco`.
@@ -5632,14 +5657,19 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
-        /// created-by.
-        public var createdBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-by") }
+        /// created-by. The device sets it.
+        public var createdBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try createdByLink?.target }
+        }
+
+        /// The link of `createdBy`, with the name of its target. It does not follow the link.
+        public var createdByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("created-by") }
         }
 
         /// device-group.
@@ -5652,9 +5682,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
-        /// last-update-time.
-        public var lastUpdateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-update-time") }
+        /// last-update-time. Unit: seconds since 1970. The device sets it.
+        public var lastUpdateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
         /// local-path.
@@ -5697,9 +5727,14 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("system-package") }
         }
 
-        /// updated-by.
-        public var updatedBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("updated-by") }
+        /// updated-by. The device sets it.
+        public var updatedBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try updatedByLink?.target }
+        }
+
+        /// The link of `updatedBy`, with the name of its target. It does not follow the link.
+        public var updatedByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
 
         /// version.
@@ -10860,8 +10895,8 @@ extension Apm {
         }
 
         /// items.
-        public var items: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("items") }
+        public var items: BigipModel.Parts<BigipModel.Apm.PolicyAgentEndpointCheckSoftwareItem> {
+            get throws(BigipErrors.BigipError) { try _parts("items") }
         }
 
         /// The words of `check-list-type`.
@@ -14393,19 +14428,24 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
-        /// created-by.
-        public var createdBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-by") }
+        /// created-by. The device sets it.
+        public var createdBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try createdByLink?.target }
         }
 
-        /// last-update-time.
-        public var lastUpdateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-update-time") }
+        /// The link of `createdBy`, with the name of its target. It does not follow the link.
+        public var createdByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("created-by") }
+        }
+
+        /// last-update-time. Unit: seconds since 1970. The device sets it.
+        public var lastUpdateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
         /// local-path.
@@ -14443,14 +14483,19 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _word("type") }
         }
 
-        /// updated-by.
-        public var updatedBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("updated-by") }
+        /// updated-by. The device sets it.
+        public var updatedBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try updatedByLink?.target }
+        }
+
+        /// The link of `updatedBy`, with the name of its target. It does not follow the link.
+        public var updatedByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
 
         /// templates.
-        public var templates: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("templates") }
+        public var templates: BigipModel.Parts<BigipModel.Apm.PolicyCustomizationGroupTemplate> {
+            get throws(BigipErrors.BigipError) { try _parts("templates") }
         }
 
         /// source.
@@ -14741,14 +14786,19 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
-        /// created-by.
-        public var createdBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-by") }
+        /// created-by. The device sets it.
+        public var createdBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try createdByLink?.target }
+        }
+
+        /// The link of `createdBy`, with the name of its target. It does not follow the link.
+        public var createdByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("created-by") }
         }
 
         /// extension.
@@ -14756,9 +14806,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("extension") }
         }
 
-        /// last-update-time.
-        public var lastUpdateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-update-time") }
+        /// last-update-time. Unit: seconds since 1970. The device sets it.
+        public var lastUpdateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
         /// local-path.
@@ -14801,9 +14851,14 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("system-path") }
         }
 
-        /// updated-by.
-        public var updatedBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("updated-by") }
+        /// updated-by. The device sets it.
+        public var updatedBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try updatedByLink?.target }
+        }
+
+        /// The link of `updatedBy`, with the name of its target. It does not follow the link.
+        public var updatedByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
     }
 
@@ -15137,19 +15192,24 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
-        /// created-by.
-        public var createdBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-by") }
+        /// created-by. The device sets it.
+        public var createdBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try createdByLink?.target }
         }
 
-        /// last-update-time.
-        public var lastUpdateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-update-time") }
+        /// The link of `createdBy`, with the name of its target. It does not follow the link.
+        public var createdByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("created-by") }
+        }
+
+        /// last-update-time. Unit: seconds since 1970. The device sets it.
+        public var lastUpdateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
         /// local-path.
@@ -15182,9 +15242,14 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _integer("size") }
         }
 
-        /// updated-by.
-        public var updatedBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("updated-by") }
+        /// updated-by. The device sets it.
+        public var updatedBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try updatedByLink?.target }
+        }
+
+        /// The link of `updatedBy`, with the name of its target. It does not follow the link.
+        public var updatedByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
     }
 
@@ -15411,9 +15476,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("access-profile") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
         /// tm-partition.
@@ -15446,9 +15511,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("target-device") }
         }
 
-        /// update-time.
-        public var updateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("update-time") }
+        /// update-time. Unit: seconds since 1970. The device sets it.
+        public var updateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("update-time") }
         }
     }
 
@@ -15745,8 +15810,8 @@ extension Apm {
         }
 
         /// domain-groups.
-        public var domainGroups: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("domain-groups") }
+        public var domainGroups: BigipModel.Parts<BigipModel.Apm.ProfileAccessDomainGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("domain-groups") }
         }
 
         /// log-settings.
@@ -16212,12 +16277,6 @@ extension Apm {
             nonmutating set { _set("user-identity-method", newValue?.text) }
         }
 
-        /// domain-groups.
-        public var domainGroups: Swift.String? {
-            get { _get("domain-groups") }
-            nonmutating set { _set("domain-groups", newValue) }
-        }
-
         /// log-settings.
         public var logSettings: [any BigipModel.Named<BigipModel.Apm.LogSetting>]? {
             get { _get("log-settings") }
@@ -16461,8 +16520,8 @@ extension Apm {
         }
 
         /// client-policy.
-        public var clientPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("client-policy") }
+        public var clientPolicy: BigipModel.Parts<BigipModel.Apm.ProfileConnectivityClientPolicy> {
+            get throws(BigipErrors.BigipError) { try _parts("client-policy") }
         }
 
         /// allow-tls-fallback.
@@ -18127,9 +18186,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _values("ipv6") }
         }
 
-        /// last-discovery-time.
-        public var lastDiscoveryTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-discovery-time") }
+        /// last-discovery-time. Unit: seconds since 1970. The device sets it.
+        public var lastDiscoveryTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-discovery-time") }
         }
 
         /// max-response-size. Default: `131072`.
@@ -18223,8 +18282,13 @@ extension Apm {
         }
 
         /// customization-group.
-        public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("customization-group") }
+        public var customizationGroup: BigipModel.Apm.PolicyCustomizationGroup? {
+            get throws(BigipErrors.BigipError) { try customizationGroupLink?.target }
+        }
+
+        /// The link of `customizationGroup`, with the name of its target. It does not follow the link.
+        public var customizationGroupLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("customization-group") }
         }
 
         /// description.
@@ -18258,8 +18322,8 @@ extension Apm {
         }
 
         /// apps.
-        public var apps: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("apps") }
+        public var apps: BigipModel.Parts<BigipModel.Apm.ResourceAppTunnelApp> {
+            get throws(BigipErrors.BigipError) { try _parts("apps") }
         }
 
         /// The words of `type`.
@@ -18797,8 +18861,8 @@ extension Apm {
         }
 
         /// entries.
-        public var entries: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("entries") }
+        public var entries: BigipModel.Parts<BigipModel.Apm.ResourceClientTrafficClassifierEntry> {
+            get throws(BigipErrors.BigipError) { try _parts("entries") }
         }
     }
 
@@ -19380,8 +19444,8 @@ extension Apm {
         }
 
         /// optimized-app.
-        public var optimizedApp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("optimized-app") }
+        public var optimizedApp: BigipModel.Parts<BigipModel.Apm.ResourceNetworkAccessOptimizedApp> {
+            get throws(BigipErrors.BigipError) { try _parts("optimized-app") }
         }
 
         /// address-space-exclude.
@@ -19833,8 +19897,8 @@ extension Apm {
         }
 
         /// items.
-        public var items: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("items") }
+        public var items: BigipModel.Parts<BigipModel.Apm.ResourcePortalAccessItem> {
+            get throws(BigipErrors.BigipError) { try _parts("items") }
         }
 
         /// ephemeral-auth. Default: `false`.
@@ -21354,8 +21418,8 @@ extension Apm {
         }
 
         /// files.
-        public var files: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("files") }
+        public var files: BigipModel.Parts<BigipModel.Apm.ResourceSandboxFile> {
+            get throws(BigipErrors.BigipError) { try _parts("files") }
         }
     }
 
@@ -21524,8 +21588,8 @@ extension Apm {
         }
 
         /// ip. Default: `any6`.
-        public var ip: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip") }
+        public var ip: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("ip") }
         }
 
         /// location-specific. Default: `true`.
@@ -22823,8 +22887,8 @@ extension Apm {
         }
 
         /// forms.
-        public var forms: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("forms") }
+        public var forms: BigipModel.Parts<BigipModel.Apm.SsoFormBasedv2Form> {
+            get throws(BigipErrors.BigipError) { try _parts("forms") }
         }
 
         /// The words of `log-level`.
@@ -25117,8 +25181,8 @@ extension Apm {
         }
 
         /// allowed-categories.
-        public var allowedCategories: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("allowed-categories") }
+        public var allowedCategories: BigipModel.Links<BigipModel.Ltm.ClassificationCategory> {
+            get throws(BigipErrors.BigipError) { try _links("allowed-categories") }
         }
 
         /// app-service.

@@ -67,15 +67,15 @@
         publish_comment {publish-comment text 1 {} {} 0 {}}
         published_on {published-on text 1 {} {} 0 {}}
         state {state text 1 {} {} 0 {}}
-        nodes {nodes text 1 {} {} 0 {}}
+        nodes {nodes parts 1 wam/policy/nodes {} 0 {}}
     }}
     PolicyNodes {read {
-        invalidations {invalidations text 1 {} {} 0 {}}
-        matching {matching text 1 {} {} 0 {}}
+        invalidations {invalidations parts 1 wam/policy/nodes/invalidations {} 0 {}}
+        matching {matching parts 1 wam/policy/nodes/matching {} 0 {}}
         proxy {proxy text 1 {} {} 0 {}}
         proxy_override {proxy-override text 1 {} {} 0 {}}
-        substitutions {substitutions text 1 {} {} 0 {}}
-        variation {variation text 1 {} {} 0 {}}
+        substitutions {substitutions parts 1 wam/policy/nodes/substitutions {} 0 {}}
+        variation {variation parts 1 wam/policy/nodes/variation {} 0 {}}
         always_proxy {always-proxy switch 1 {} {yes no} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         arg_alias {arg-alias text 1 {} {} 0 {}}
@@ -172,7 +172,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         broadcast {broadcast switch 1 {} {yes no} 1 {}}
         description {description text 1 {} {} 0 {}}
-        cache_content {cache-content text 1 {} {} 0 {}}
+        cache_content {cache-content parts 1 wam/policy/nodes/invalidations/cache-content {} 0 {}}
         request {request text 1 {} {} 0 {}}
     }}
     PolicyNodesInvalidationsCacheContent {read {

@@ -315,6 +315,32 @@ outcome.
 
 [C++ declared application reference](../../../c-family-api/cpp_declared_example.html) · [Rules and limits](../../protocol/docs/declared.md)
 
+## Deploy an AS3 tenant or an application of FAST
+
+`Device::as3_workload` plans one tenant of an AS3 declaration as a transaction.
+AS3 owns the full partition of the tenant, and deletes each object that is there
+and not in the declaration. Call `compare` before the preview: only a comparison
+on the device shows what AS3 changes.
+
+```cpp
+// Make a transaction for the tenant. This step does not use the device.
+auto change = device.as3_workload(declaration, "Shop", "example-shop");
+
+// Compare the tenant with the device, and show each object that AS3 makes, changes or deletes.
+change.compare();
+for (const auto &review : change.tenant_reviews()) {
+    for (const auto &item : review.changes) std::cout << item.effect << ' ' << item.path << '\n';
+}
+```
+
+`TenantChange::key` finds the object in a view. For FAST, `Device::fast_render`
+renders a template, and `Device::fast_workload` plans the application. AS3
+deploys it with the other applications of the tenant. The
+[example](../examples/adaptor/as3_tenant.cpp) has all the steps. The
+[guide](../../../docs/guides/managed-appliance.md) has the rules for secrets, a
+lost reply and an undo. A deployment needs a lab record for the exact versions of
+AS3 and of BIG-IP.
+
 ## Use secrets
 
 Give the adaptor a secret resolver through `bigip::Providers::secrets`. Pass a

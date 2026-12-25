@@ -153,6 +153,16 @@ pub struct Words {
     pub closed: bool,
 }
 
+/// The words that a language can tell apart by a name. The sources of `sys
+/// log-config filter` are `firewall-fqdn` and also `firewall-FQDN`: the second
+/// one stays a text that a program can read and write.
+fn distinct(words: impl Iterator<Item = Box<str>>) -> Vec<Box<str>> {
+    let mut names = std::collections::BTreeSet::new();
+    words
+        .filter(|word| names.insert(constant_name(word)))
+        .collect()
+}
+
 impl Words {
     /// The word that means true and the word that means false, if the field is
     /// a switch. Each language gives it as its boolean.
@@ -256,7 +266,7 @@ impl Field {
             Planned::Block(_) | Planned::Blocks(_) => return None,
         };
         let to: Vec<Box<str>> = to.iter().map(|kind| kind.path().into()).collect();
-        let known: Vec<Box<str>> = field.keywords.iter().map(|word| (**word).into()).collect();
+        let known = distinct(field.keywords.iter().map(|word| (**word).into()));
         Some(Self {
             to: family(&to, kinds),
             items: match field.form {
@@ -297,7 +307,7 @@ impl Field {
                 .and_then(Item::named)
                 .unwrap_or_default(),
             words: Words {
-                known: entry.keywords.clone(),
+                known: distinct(entry.keywords.iter().cloned()),
                 closed: entry.closed,
             },
             default: entry.default.clone(),
@@ -744,6 +754,25 @@ impl Interface {
     #[must_use]
     pub fn module(&self, name: &str) -> Option<&Module> {
         self.modules.iter().find(|m| &*m.name == name)
+    }
+
+    /// The kinds that a link of a document can lead to. `ltm/monitor/*` is each
+    /// kind of monitor. A kind that has no class gives an empty list.
+    #[must_use]
+    pub fn linked(&self, kinds: &[&str]) -> Vec<&Kind> {
+        let mut found = Vec::new();
+        for kind in kinds {
+            let Some(family) = kind.strip_suffix('*') else {
+                let Some(kind) = self.kind(kind) else {
+                    return Vec::new();
+                };
+                found.push(kind);
+                continue;
+            };
+            let all = self.modules.iter().flat_map(|module| &module.kinds);
+            found.extend(all.filter(|one| one.id.starts_with(family)));
+        }
+        found
     }
 
     /// The kind with an ID.

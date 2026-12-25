@@ -430,15 +430,20 @@ static inline bigip_got bigip_cm_cert_get_checksum(bigip_cm_cert object, const c
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
-static inline bigip_got bigip_cm_cert_get_create_time(bigip_cm_cert object, const char **value,
+/** create-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_cm_cert_get_create_time(bigip_cm_cert object, time_t *value,
                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
-static inline bigip_got bigip_cm_cert_get_created_by(bigip_cm_cert object, const char **value,
+/** created-by. The device sets it. */
+static inline bigip_got bigip_cm_cert_get_created_by(bigip_cm_cert object, bigip_auth_user *target,
                                                      bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_cm_cert_get_created_by_name(bigip_cm_cert object, const char **value,
+                                                          bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** email. */
 static inline bigip_got bigip_cm_cert_get_email(bigip_cm_cert object, const char **value,
@@ -480,10 +485,10 @@ static inline bigip_got bigip_cm_cert_get_key_type(bigip_cm_cert object, const c
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "key-type", value, error);
 }
-/** last-update-time. */
-static inline bigip_got bigip_cm_cert_get_last_update_time(bigip_cm_cert object, const char **value,
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_cm_cert_get_last_update_time(bigip_cm_cert object, time_t *value,
                                                            bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_cm_cert_get_mode(bigip_cm_cert object, int64_t *value,
@@ -537,10 +542,15 @@ static inline bigip_got bigip_cm_cert_get_system_path(bigip_cm_cert object, cons
                                                       bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
-static inline bigip_got bigip_cm_cert_get_updated_by(bigip_cm_cert object, const char **value,
+/** updated-by. The device sets it. */
+static inline bigip_got bigip_cm_cert_get_updated_by(bigip_cm_cert object, bigip_auth_user *target,
                                                      bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_cm_cert_get_updated_by_name(bigip_cm_cert object, const char **value,
+                                                          bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** version. */
 static inline bigip_got bigip_cm_cert_get_version(bigip_cm_cert object, int64_t *value,
@@ -964,10 +974,22 @@ static inline bigip_got bigip_cm_device_group_get_type(bigip_cm_device_group obj
         *value = bigip_cm_device_group_type_from(text);
     return got;
 }
-/** devices. */
+/** devices. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_cm_device_group_get_devices(bigip_cm_device_group object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "devices", value, error);
+                                                          const char *name,
+                                                          bigip_cm_device_group_device *part,
+                                                          bigip_error **error) {
+    return bigip_model_part(object.object, "devices", "cm/device-group/devices", name,
+                            &part->object, error);
+}
+/** The next part of `devices`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_cm_device_group_next_devices(bigip_cm_device_group object,
+                                                           size_t *cursor,
+                                                           bigip_cm_device_group_device *part,
+                                                           bigip_error **error) {
+    return bigip_model_next_part(object.object, "devices", "cm/device-group/devices", cursor,
+                                 &part->object, error);
 }
 
 // cm/device-group/devices
@@ -1061,15 +1083,20 @@ static inline bigip_got bigip_cm_key_get_checksum(bigip_cm_key object, const cha
                                                   bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
-static inline bigip_got bigip_cm_key_get_create_time(bigip_cm_key object, const char **value,
+/** create-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_cm_key_get_create_time(bigip_cm_key object, time_t *value,
                                                      bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
-static inline bigip_got bigip_cm_key_get_created_by(bigip_cm_key object, const char **value,
+/** created-by. The device sets it. */
+static inline bigip_got bigip_cm_key_get_created_by(bigip_cm_key object, bigip_auth_user *target,
                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_cm_key_get_created_by_name(bigip_cm_key object, const char **value,
+                                                         bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got bigip_cm_key_get_is_dynamic(bigip_cm_key object, const char **value,
@@ -1095,10 +1122,10 @@ static inline bigip_got bigip_cm_key_get_key_type(bigip_cm_key object, bigip_cm_
         *value = bigip_cm_key_key_type_from(text);
     return got;
 }
-/** last-update-time. */
-static inline bigip_got bigip_cm_key_get_last_update_time(bigip_cm_key object, const char **value,
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_cm_key_get_last_update_time(bigip_cm_key object, time_t *value,
                                                           bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_cm_key_get_mode(bigip_cm_key object, int64_t *value,
@@ -1151,10 +1178,15 @@ static inline bigip_got bigip_cm_key_get_system_path(bigip_cm_key object, const 
                                                      bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
-static inline bigip_got bigip_cm_key_get_updated_by(bigip_cm_key object, const char **value,
+/** updated-by. The device sets it. */
+static inline bigip_got bigip_cm_key_get_updated_by(bigip_cm_key object, bigip_auth_user *target,
                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_cm_key_get_updated_by_name(bigip_cm_key object, const char **value,
+                                                         bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // cm/remove-from-trust

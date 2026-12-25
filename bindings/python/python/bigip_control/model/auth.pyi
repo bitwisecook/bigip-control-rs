@@ -581,7 +581,7 @@ class RemoteRole(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def role_info(self) -> str | None:
+    def role_info(self) -> Mapping[str, RemoteRoleRoleInfo]:
         """role-info."""
 
 class RemoteRoleRoleInfoConsole(Word):

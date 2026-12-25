@@ -162,7 +162,7 @@ public final class TrafficMatchingCriteria extends TypedObject
     }
 
     /**
-     * route-domain.
+     * route-domain. Default: <code>any</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -5,8 +5,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_call::clock::Instant;
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Kind, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{Edit, parents, plan_with};

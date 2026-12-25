@@ -211,11 +211,9 @@ impl<'v> Plugin<'v> {
     }
 
     /// extensions.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn extensions(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("extensions")
+    #[must_use]
+    pub fn extensions(&self) -> BTreeMap<&'v str, PluginExtension<'v>> {
+        self.0.parts()
     }
 }
 

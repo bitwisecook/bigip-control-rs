@@ -1090,8 +1090,10 @@ func (o GTMListener) VLANsDisabled() (bool, error) { return flag(o.node, "vlans-
 // VLANsEnabled returns vlans-enabled. vlans-enabled.
 func (o GTMListener) VLANsEnabled() (bool, error) { return flag(o.node, "vlans-enabled") }
 
-// Profiles returns profiles. profiles.
-func (o GTMListener) Profiles() (string, error) { return text(o.node, "profiles") }
+// Profiles returns the parts profiles. profiles.
+func (o GTMListener) Profiles() (Parts[GTMListenerProfile], error) {
+	return partsOf[GTMListenerProfile](o.node, "profiles")
+}
 
 // Rules follows the links rules. rules.
 func (o GTMListener) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "rules", "") }
@@ -6505,8 +6507,10 @@ func (o GTMProberPool) LoadBalancingMode() (GTMProberPoolLoadBalancingMode, erro
 	return word[GTMProberPoolLoadBalancingMode](o.node, "load-balancing-mode")
 }
 
-// Members returns members. members.
-func (o GTMProberPool) Members() (string, error) { return text(o.node, "members") }
+// Members returns the parts members. members.
+func (o GTMProberPool) Members() (Parts[GTMProberPoolMember], error) {
+	return partsOf[GTMProberPoolMember](o.node, "members")
+}
 
 // GTMProberPoolMember is an object of the kind gtm/prober-pool/members.
 //
@@ -7149,6 +7153,18 @@ func (o GTMServerVirtualServer) TranslationAddress() (model.Address, error) {
 func (o GTMServerVirtualServer) TranslationPort() (int64, error) {
 	return integer(o.node, "translation-port")
 }
+
+// From returns from. from.
+func (o GTMServerVirtualServer) From() ([]string, error) { return list(o.node, "from", asWord[string]) }
+
+// Min returns min. min.
+func (o GTMServerVirtualServer) Min() (int64, error) { return integer(o.node, "min") }
+
+// Of returns of. of.
+func (o GTMServerVirtualServer) Of() ([]string, error) { return list(o.node, "of", asWord[string]) }
+
+// Require returns require. require.
+func (o GTMServerVirtualServer) Require() (int64, error) { return integer(o.node, "require") }
 
 // GTMTopology is an object of the kind gtm/topology.
 //

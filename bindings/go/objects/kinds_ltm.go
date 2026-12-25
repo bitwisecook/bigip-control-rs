@@ -6,6 +6,8 @@
 package objects
 
 import (
+	"time"
+
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
@@ -1825,9 +1827,9 @@ func (o LTMClassificationSignatureDefinition) LastAttemptAutomaticMode() (string
 	return text(o.node, "last-attempt-automatic-mode")
 }
 
-// LastAttemptDatetime returns last-attempt-datetime. last-attempt-datetime.
-func (o LTMClassificationSignatureDefinition) LastAttemptDatetime() (string, error) {
-	return text(o.node, "last-attempt-datetime")
+// LastAttemptDatetime returns last-attempt-datetime. last-attempt-datetime. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationSignatureDefinition) LastAttemptDatetime() (time.Time, error) {
+	return moment(o.node, "last-attempt-datetime")
 }
 
 // LastAttemptUser returns last-attempt-user. last-attempt-user.
@@ -1840,14 +1842,19 @@ func (o LTMClassificationSignatureDefinition) LastUpdateAutomaticMode() (string,
 	return text(o.node, "last-update-automatic-mode")
 }
 
-// LastUpdateDatetime returns last-update-datetime. last-update-datetime.
-func (o LTMClassificationSignatureDefinition) LastUpdateDatetime() (string, error) {
-	return text(o.node, "last-update-datetime")
+// LastUpdateDatetime returns last-update-datetime. last-update-datetime. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationSignatureDefinition) LastUpdateDatetime() (time.Time, error) {
+	return moment(o.node, "last-update-datetime")
 }
 
-// LastUpdateUser returns last-update-user. last-update-user.
-func (o LTMClassificationSignatureDefinition) LastUpdateUser() (string, error) {
-	return text(o.node, "last-update-user")
+// LastUpdateUserLink returns the link of [LTMClassificationSignatureDefinition.LastUpdateUser] with its state.
+func (o LTMClassificationSignatureDefinition) LastUpdateUserLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "last-update-user")
+}
+
+// LastUpdateUser follows the link last-update-user. last-update-user. The device sets it.
+func (o LTMClassificationSignatureDefinition) LastUpdateUser() (AuthUser, error) {
+	return o.LastUpdateUserLink().Get()
 }
 
 // Message returns message. message.
@@ -2003,9 +2010,9 @@ func (o LTMClassificationSignatureVersion) QmProtocolsVersion() (string, error) 
 	return text(o.node, "qm-protocols-version")
 }
 
-// UpdatedTime returns updated-time. updated-time.
-func (o LTMClassificationSignatureVersion) UpdatedTime() (string, error) {
-	return text(o.node, "updated-time")
+// UpdatedTime returns updated-time. updated-time. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationSignatureVersion) UpdatedTime() (time.Time, error) {
+	return moment(o.node, "updated-time")
 }
 
 // LTMClassificationSignatures is an object of the kind ltm/classification/signatures.
@@ -2333,18 +2340,25 @@ func (o LTMClassificationUrldbFile) CachePath() (string, error) { return text(o.
 // Checksum returns checksum. checksum.
 func (o LTMClassificationUrldbFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o LTMClassificationUrldbFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationUrldbFile) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
+}
 
-// CreatedBy returns created-by. created-by.
-func (o LTMClassificationUrldbFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [LTMClassificationUrldbFile.CreatedBy] with its state.
+func (o LTMClassificationUrldbFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o LTMClassificationUrldbFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o LTMClassificationUrldbFile) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o LTMClassificationUrldbFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o LTMClassificationUrldbFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -2372,8 +2386,13 @@ func (o LTMClassificationUrldbFile) SourcePath() (string, error) { return text(o
 // SystemPath returns system-path. system-path.
 func (o LTMClassificationUrldbFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o LTMClassificationUrldbFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [LTMClassificationUrldbFile.UpdatedBy] with its state.
+func (o LTMClassificationUrldbFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o LTMClassificationUrldbFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [LTMClassificationUrldbFile.CAFile] with its state.
 func (o LTMClassificationUrldbFile) CAFileLink() Link[SysFileSSLCert] {
@@ -13322,8 +13341,8 @@ func (o LTMPolicy) DraftCopy() (LTMPolicy, error) { return o.DraftCopyLink().Get
 // Hints returns hints. hints. Default: 0.
 func (o LTMPolicy) Hints() (string, error) { return text(o.node, "hints") }
 
-// LastModified returns last-modified. last-modified.
-func (o LTMPolicy) LastModified() (string, error) { return text(o.node, "last-modified") }
+// LastModified returns last-modified. last-modified. Unit: seconds since 1970. The device sets it.
+func (o LTMPolicy) LastModified() (time.Time, error) { return moment(o.node, "last-modified") }
 
 // Legacy returns legacy. legacy.
 func (o LTMPolicy) Legacy() (bool, error) { return flag(o.node, "legacy") }
@@ -13422,8 +13441,10 @@ func (o LTMPolicyStrategy) Strategy() (LTMPolicyStrategyStrategy, error) {
 	return word[LTMPolicyStrategyStrategy](o.node, "strategy")
 }
 
-// Operands returns operands. operands.
-func (o LTMPolicyStrategy) Operands() (string, error) { return text(o.node, "operands") }
+// Operands returns the parts operands. operands.
+func (o LTMPolicyStrategy) Operands() (Parts[LTMPolicyStrategyOperand], error) {
+	return partsOf[LTMPolicyStrategyOperand](o.node, "operands")
+}
 
 // LTMPolicyStrategyOperand is an object of the kind ltm/policy-strategy/operands.
 //
@@ -15629,11 +15650,15 @@ func (o LTMProfileAnalytics) SMTPConfigLink() Link[SysSMTPServer] {
 // SMTPConfig follows the link smtp-config. smtp-config.
 func (o LTMProfileAnalytics) SMTPConfig() (SysSMTPServer, error) { return o.SMTPConfigLink().Get() }
 
-// Alerts returns alerts. alerts.
-func (o LTMProfileAnalytics) Alerts() (string, error) { return text(o.node, "alerts") }
+// Alerts returns the parts alerts. alerts.
+func (o LTMProfileAnalytics) Alerts() (Parts[LTMProfileAnalyticsAlert], error) {
+	return partsOf[LTMProfileAnalyticsAlert](o.node, "alerts")
+}
 
-// TrafficCapture returns traffic-capture. traffic-capture.
-func (o LTMProfileAnalytics) TrafficCapture() (string, error) { return text(o.node, "traffic-capture") }
+// TrafficCapture returns the parts traffic-capture. traffic-capture.
+func (o LTMProfileAnalytics) TrafficCapture() (Parts[LTMProfileAnalyticsTrafficCapture], error) {
+	return partsOf[LTMProfileAnalyticsTrafficCapture](o.node, "traffic-capture")
+}
 
 // CountriesForStatCollection returns countries-for-stat-collection. countries-for-stat-collection.
 func (o LTMProfileAnalytics) CountriesForStatCollection() ([]string, error) {
@@ -24816,8 +24841,10 @@ func (o LTMProfileRewrite) RewriteMode() (LTMProfileRewriteRewriteMode, error) {
 // SplitTunneling returns split-tunneling. split-tunneling. Default: false.
 func (o LTMProfileRewrite) SplitTunneling() (bool, error) { return flag(o.node, "split-tunneling") }
 
-// URIRules returns uri-rules. uri-rules.
-func (o LTMProfileRewrite) URIRules() (string, error) { return text(o.node, "uri-rules") }
+// URIRules returns the parts uri-rules. uri-rules.
+func (o LTMProfileRewrite) URIRules() (Parts[LTMProfileRewriteURIRule], error) {
+	return partsOf[LTMProfileRewriteURIRule](o.node, "uri-rules")
+}
 
 // LTMProfileRewriteURIRuleType is a word of the method Type of [LTMProfileRewriteURIRule]. A device of a later version
 // can give another word.
@@ -31099,18 +31126,23 @@ func (o LTMTacdbCustomdbFile) CachePath() (string, error) { return text(o.node, 
 // Checksum returns checksum. checksum.
 func (o LTMTacdbCustomdbFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o LTMTacdbCustomdbFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbCustomdbFile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o LTMTacdbCustomdbFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [LTMTacdbCustomdbFile.CreatedBy] with its state.
+func (o LTMTacdbCustomdbFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o LTMTacdbCustomdbFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o LTMTacdbCustomdbFile) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o LTMTacdbCustomdbFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbCustomdbFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -31136,8 +31168,13 @@ func (o LTMTacdbCustomdbFile) SourcePath() (string, error) { return text(o.node,
 // SystemPath returns system-path. system-path.
 func (o LTMTacdbCustomdbFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o LTMTacdbCustomdbFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [LTMTacdbCustomdbFile.UpdatedBy] with its state.
+func (o LTMTacdbCustomdbFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o LTMTacdbCustomdbFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [LTMTacdbCustomdbFile.CAFile] with its state.
 func (o LTMTacdbCustomdbFile) CAFileLink() Link[SysFileSSLCert] {
@@ -31170,9 +31207,9 @@ func (o LTMTacdbLicenseddb) Ref() Ref[LTMTacdbLicenseddb] {
 	return Ref[LTMTacdbLicenseddb]{o.NativeKey()}
 }
 
-// LastSyncDatetime returns last-sync-datetime. last-sync-datetime.
-func (o LTMTacdbLicenseddb) LastSyncDatetime() (string, error) {
-	return text(o.node, "last-sync-datetime")
+// LastSyncDatetime returns last-sync-datetime. last-sync-datetime. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbLicenseddb) LastSyncDatetime() (time.Time, error) {
+	return moment(o.node, "last-sync-datetime")
 }
 
 // TmPartitionLink returns the link of [LTMTacdbLicenseddb.TmPartition] with its state.
@@ -31223,18 +31260,23 @@ func (o LTMTacdbLicenseddbFile) CachePath() (string, error) { return text(o.node
 // Checksum returns checksum. checksum.
 func (o LTMTacdbLicenseddbFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o LTMTacdbLicenseddbFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbLicenseddbFile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o LTMTacdbLicenseddbFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [LTMTacdbLicenseddbFile.CreatedBy] with its state.
+func (o LTMTacdbLicenseddbFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o LTMTacdbLicenseddbFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o LTMTacdbLicenseddbFile) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o LTMTacdbLicenseddbFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o LTMTacdbLicenseddbFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // Mode returns mode. mode. Default: 0.
@@ -31262,8 +31304,13 @@ func (o LTMTacdbLicenseddbFile) SourcePath() (string, error) { return text(o.nod
 // SystemPath returns system-path. system-path.
 func (o LTMTacdbLicenseddbFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o LTMTacdbLicenseddbFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [LTMTacdbLicenseddbFile.UpdatedBy] with its state.
+func (o LTMTacdbLicenseddbFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o LTMTacdbLicenseddbFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // LTMTacdbQuery is an object of the kind ltm/tacdb/query.
 //
@@ -31415,7 +31462,7 @@ func (o LTMTrafficMatchingCriteria) RouteDomainLink() Link[NetRouteDomain] {
 	return linkOf[NetRouteDomain](o.node, "route-domain")
 }
 
-// RouteDomain returns route-domain. route-domain.
+// RouteDomain returns route-domain. route-domain. Default: any.
 func (o LTMTrafficMatchingCriteria) RouteDomain() (LinkOrWord[NetRouteDomain], error) {
 	return linkOrWord[NetRouteDomain](o.node, "route-domain")
 }
@@ -31979,11 +32026,13 @@ func (o LTMVirtual) TrafficClasses() Links[LTMTrafficClass] {
 	return linksOf[LTMTrafficClass](o.node, "traffic-classes", "")
 }
 
-// CreationTime returns creation-time. creation-time. The device sets it.
-func (o LTMVirtual) CreationTime() (string, error) { return text(o.node, "creation-time") }
+// CreationTime returns creation-time. creation-time. Unit: seconds since 1970. The device sets it.
+func (o LTMVirtual) CreationTime() (time.Time, error) { return moment(o.node, "creation-time") }
 
-// LastModifiedTime returns last-modified-time. last-modified-time. The device sets it.
-func (o LTMVirtual) LastModifiedTime() (string, error) { return text(o.node, "last-modified-time") }
+// LastModifiedTime returns last-modified-time. last-modified-time. Unit: seconds since 1970. The device sets it.
+func (o LTMVirtual) LastModifiedTime() (time.Time, error) {
+	return moment(o.node, "last-modified-time")
+}
 
 // LTMVirtualEdit changes one ltm/virtual in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its

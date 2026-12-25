@@ -21,8 +21,9 @@ mod shell;
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_call::clock::Instant;
 use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{

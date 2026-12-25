@@ -14,6 +14,9 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::auth {
+class User;
+}
 namespace bigip::model::sys {
 class ApplicationService;
 }
@@ -240,8 +243,8 @@ class ActionItems : public ::bigip::model::Typed<ActionItems> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ActionItems(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ActionItems>(::std::move(view), observation) {}
-    /** created-date-time. */
-    ::std::optional<::std::string> created_date_time() const { return text_("created-date-time"); }
+    /** created-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> created_date_time() const { return time_("created-date-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** message. */
@@ -351,8 +354,8 @@ class Certificates : public ::bigip::model::Typed<Certificates> {
     }
     /** contents. */
     ::std::optional<::std::string> contents() const { return text_("contents"); }
-    /** expiration-datetime. */
-    ::std::optional<::std::string> expiration_datetime() const { return text_("expiration-datetime"); }
+    /** expiration-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> expiration_datetime() const { return time_("expiration-datetime"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** is-referenced. Default: `false`. */
@@ -527,8 +530,10 @@ class EventsBotDefenseEvents : public ::bigip::model::Typed<EventsBotDefenseEven
     ::std::optional<::std::string> previous_initiated_action_status() const {
         return text_("previous-initiated-action-status");
     }
-    /** previous-request-datetime. */
-    ::std::optional<::std::string> previous_request_datetime() const { return text_("previous-request-datetime"); }
+    /** previous-request-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> previous_request_datetime() const {
+        return time_("previous-request-datetime");
+    }
     /** previous-support-id. */
     ::std::optional<::std::string> previous_support_id() const { return text_("previous-support-id"); }
     /** primary-anomaly-category. */
@@ -537,8 +542,8 @@ class EventsBotDefenseEvents : public ::bigip::model::Typed<EventsBotDefenseEven
     ::std::optional<::std::string> profile_name() const { return text_("profile-name"); }
     /** reason. */
     ::std::optional<::std::string> reason() const { return text_("reason"); }
-    /** request-datetime. */
-    ::std::optional<::std::string> request_datetime() const { return text_("request-datetime"); }
+    /** request-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> request_datetime() const { return time_("request-datetime"); }
     /** request-status. */
     ::std::optional<::std::string> request_status() const { return text_("request-status"); }
     /** request-uri. */
@@ -601,14 +606,14 @@ class EventsBotIncidents : public ::bigip::model::Typed<EventsBotIncidents> {
     ::std::optional<::std::string> client_class() const { return text_("client-class"); }
     /** duration-in-seconds. Default: `0`. */
     ::std::optional<::std::int64_t> duration_in_seconds() const { return integer_("duration-in-seconds"); }
-    /** first-request-datetime. */
-    ::std::optional<::std::string> first_request_datetime() const { return text_("first-request-datetime"); }
+    /** first-request-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> first_request_datetime() const { return time_("first-request-datetime"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** incident-name. */
     ::std::optional<::std::string> incident_name() const { return text_("incident-name"); }
-    /** last-request-datetime. */
-    ::std::optional<::std::string> last_request_datetime() const { return text_("last-request-datetime"); }
+    /** last-request-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_request_datetime() const { return time_("last-request-datetime"); }
     /** request-count. Default: `0`. */
     ::std::optional<::std::int64_t> request_count() const { return integer_("request-count"); }
     /** source. */
@@ -675,10 +680,10 @@ class EventsBruteForceAttacks : public ::bigip::model::Typed<EventsBruteForceAtt
     }
     /** login-page-url. */
     ::std::optional<::std::string> login_page_url() const { return text_("login-page-url"); }
-    /** mitigation-end-time. */
-    ::std::optional<::std::string> mitigation_end_time() const { return text_("mitigation-end-time"); }
-    /** mitigation-start-time. */
-    ::std::optional<::std::string> mitigation_start_time() const { return text_("mitigation-start-time"); }
+    /** mitigation-end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> mitigation_end_time() const { return time_("mitigation-end-time"); }
+    /** mitigation-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> mitigation_start_time() const { return time_("mitigation-start-time"); }
     /** normal-failed-logins. Default: `0`. */
     ::std::optional<::std::int64_t> normal_failed_logins() const { return integer_("normal-failed-logins"); }
     /** normal-login-attempts. Default: `0`. */
@@ -739,8 +744,8 @@ class EventsIncidents : public ::bigip::model::Typed<EventsIncidents> {
     ::std::optional<::std::string> device_id() const { return text_("device-id"); }
     /** duration-in-seconds. Default: `0`. */
     ::std::optional<::std::int64_t> duration_in_seconds() const { return integer_("duration-in-seconds"); }
-    /** first-request-datetime. */
-    ::std::optional<::std::string> first_request_datetime() const { return text_("first-request-datetime"); }
+    /** first-request-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> first_request_datetime() const { return time_("first-request-datetime"); }
     /** geolocation-country-code. */
     ::std::optional<::std::string> geolocation_country_code() const { return text_("geolocation-country-code"); }
     /** id. */
@@ -761,8 +766,8 @@ class EventsIncidents : public ::bigip::model::Typed<EventsIncidents> {
     ::std::optional<::std::string> incident_subtype() const { return text_("incident-subtype"); }
     /** is-read. Default: `false`. */
     ::std::optional<bool> is_read() const { return flag_("is-read"); }
-    /** last-request-datetime. */
-    ::std::optional<::std::string> last_request_datetime() const { return text_("last-request-datetime"); }
+    /** last-request-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_request_datetime() const { return time_("last-request-datetime"); }
     /** request-count. Default: `0`. */
     ::std::optional<::std::int64_t> request_count() const { return integer_("request-count"); }
     /** request-references. */
@@ -907,8 +912,8 @@ class EventsRequests : public ::bigip::model::Typed<EventsRequests> {
     ::std::optional<::std::string> protocol_info() const { return text_("protocol-info"); }
     /** request-content-type. */
     ::std::optional<::std::string> request_content_type() const { return text_("request-content-type"); }
-    /** request-datetime. */
-    ::std::optional<::std::string> request_datetime() const { return text_("request-datetime"); }
+    /** request-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> request_datetime() const { return time_("request-datetime"); }
     /** request-status. Default: `legal`. */
     ::std::optional<::std::string> request_status() const { return text_("request-status"); }
     /** request-status-enums. */
@@ -919,8 +924,8 @@ class EventsRequests : public ::bigip::model::Typed<EventsRequests> {
     ::std::optional<::std::int64_t> response_code() const { return integer_("response-code"); }
     /** response-content-type. */
     ::std::optional<::std::string> response_content_type() const { return text_("response-content-type"); }
-    /** response-datetime. */
-    ::std::optional<::std::string> response_datetime() const { return text_("response-datetime"); }
+    /** response-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> response_datetime() const { return time_("response-datetime"); }
     /** schema. Default: `http`. */
     ::std::optional<::std::string> schema() const { return text_("schema"); }
     /** schema-enums. */
@@ -1246,8 +1251,8 @@ class PoliciesActionItem : public ::bigip::model::Typed<PoliciesActionItem> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesActionItem(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesActionItem>(::std::move(view), observation) {}
-    /** created-date-time. */
-    ::std::optional<::std::string> created_date_time() const { return text_("created-date-time"); }
+    /** created-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> created_date_time() const { return time_("created-date-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** message. */
@@ -1290,8 +1295,10 @@ class PoliciesAuditLog : public ::bigip::model::Typed<PoliciesAuditLog> {
     ::std::optional<::std::string> event_type() const { return text_("event-type"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** username. */
-    ::std::optional<::std::string> username() const { return text_("username"); }
+    /** username. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> username() const {
+        return link_<::bigip::model::auth::User>("username");
+    }
     /** version-event. */
     ::std::optional<bool> version_event() const { return flag_("version-event"); }
 };
@@ -1585,10 +1592,10 @@ class PoliciesHistoryRevision : public ::bigip::model::Typed<PoliciesHistoryRevi
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesHistoryRevision(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesHistoryRevision>(::std::move(view), observation) {}
-    /** activated-at-datetime. */
-    ::std::optional<::std::string> activated_at_datetime() const { return text_("activated-at-datetime"); }
-    /** active-until-datetime. */
-    ::std::optional<::std::string> active_until_datetime() const { return text_("active-until-datetime"); }
+    /** activated-at-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> activated_at_datetime() const { return time_("activated-at-datetime"); }
+    /** active-until-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> active_until_datetime() const { return time_("active-until-datetime"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** is-available-to-be-restored. */
@@ -1599,12 +1606,14 @@ class PoliciesHistoryRevision : public ::bigip::model::Typed<PoliciesHistoryRevi
     ::std::optional<::std::string> source_host_name() const { return text_("source-host-name"); }
     /** source-policy-name. */
     ::std::optional<::std::string> source_policy_name() const { return text_("source-policy-name"); }
-    /** username. */
-    ::std::optional<::std::string> username() const { return text_("username"); }
+    /** username. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> username() const {
+        return link_<::bigip::model::auth::User>("username");
+    }
     /** validation-errors. */
     ::std::optional<::std::string> validation_errors() const { return text_("validation-errors"); }
-    /** version-datetime. */
-    ::std::optional<::std::string> version_datetime() const { return text_("version-datetime"); }
+    /** version-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> version_datetime() const { return time_("version-datetime"); }
 };
 
 /**
@@ -8745,8 +8754,8 @@ class SignatureStatuses : public ::bigip::model::Typed<SignatureStatuses> {
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** is-user-defined. Default: `false`. */
     ::std::optional<bool> is_user_defined() const { return flag_("is-user-defined"); }
-    /** load-time. */
-    ::std::optional<::std::string> load_time() const { return text_("load-time"); }
+    /** load-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> load_time() const { return time_("load-time"); }
     /** modified-signatures. */
     ::std::optional<::std::vector<::std::string>> modified_signatures() const {
         return list_<::std::string>("modified-signatures");
@@ -8779,8 +8788,8 @@ class SignatureStatuses : public ::bigip::model::Typed<SignatureStatuses> {
     ::std::optional<::std::string> tag() const { return text_("tag"); }
     /** tag-policy. */
     ::std::optional<::std::string> tag_policy() const { return text_("tag-policy"); }
-    /** timestamp. */
-    ::std::optional<::std::string> timestamp() const { return text_("timestamp"); }
+    /** timestamp. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> timestamp() const { return time_("timestamp"); }
     /** update-mode. Default: `Scheduled`. */
     ::std::optional<::std::string> update_mode() const { return text_("update-mode"); }
     /** update-mode-enums. */
@@ -9133,18 +9142,18 @@ class TasksApiProtectionProfileConfig : public ::bigip::model::Typed<TasksApiPro
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksApiProtectionProfileConfig(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksApiProtectionProfileConfig>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
     /** policy-name. */
     ::std::optional<::std::string> policy_name() const { return text_("policy-name"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksApiProtectionProfileConfigStatus>> status() const {
         return word_<TasksApiProtectionProfileConfigStatus>("status");
@@ -9179,14 +9188,14 @@ class TasksApplyPolicy : public ::bigip::model::Typed<TasksApplyPolicy> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksApplyPolicy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksApplyPolicy>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksApplyPolicyStatus>> status() const {
         return word_<TasksApplyPolicyStatus>("status");
@@ -9221,10 +9230,10 @@ class TasksApplyServerTechnologies : public ::bigip::model::Typed<TasksApplyServ
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksApplyServerTechnologies(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksApplyServerTechnologies>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** get-messages-only. Default: `false`. */
     ::std::optional<bool> get_messages_only() const { return flag_("get-messages-only"); }
     /** id. */
@@ -9239,8 +9248,8 @@ class TasksApplyServerTechnologies : public ::bigip::model::Typed<TasksApplyServ
     ::std::optional<::std::vector<::std::string>> server_technology_references() const {
         return list_<::std::string>("server-technology-references");
     }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksApplyServerTechnologiesStatus>> status() const {
         return word_<TasksApplyServerTechnologiesStatus>("status");
@@ -9276,16 +9285,16 @@ class TasksAssociateIdlFilesToGraphqlProfile : public ::bigip::model::Typed<Task
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksAssociateIdlFilesToGraphqlProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksAssociateIdlFilesToGraphqlProfile>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksAssociateIdlFilesToGraphqlProfileStatus>> status() const {
         return word_<TasksAssociateIdlFilesToGraphqlProfileStatus>("status");
@@ -9323,10 +9332,10 @@ class TasksAssociateJsonValidationFilesToJsonProfile
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksAssociateJsonValidationFilesToJsonProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksAssociateJsonValidationFilesToJsonProfile>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** follow-schema-links. Default: `true`. */
     ::std::optional<bool> follow_schema_links() const { return flag_("follow-schema-links"); }
     /** id. */
@@ -9337,8 +9346,8 @@ class TasksAssociateJsonValidationFilesToJsonProfile
     }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksAssociateJsonValidationFilesToJsonProfileStatus>> status() const {
         return word_<TasksAssociateJsonValidationFilesToJsonProfileStatus>("status");
@@ -9376,18 +9385,18 @@ class TasksAssociateXmlValidationFilesToXmlProfile
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksAssociateXmlValidationFilesToXmlProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksAssociateXmlValidationFilesToXmlProfile>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** follow-schema-links. Default: `true`. */
     ::std::optional<bool> follow_schema_links() const { return flag_("follow-schema-links"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksAssociateXmlValidationFilesToXmlProfileStatus>> status() const {
         return word_<TasksAssociateXmlValidationFilesToXmlProfileStatus>("status");
@@ -9430,16 +9439,16 @@ class TasksBulk : public ::bigip::model::Typed<TasksBulk> {
     ::std::optional<::std::string> asm_bulk_deploy_file() const { return text_("asm-bulk-deploy-file"); }
     /** bulk-deploy-file. */
     ::std::optional<::std::string> bulk_deploy_file() const { return text_("bulk-deploy-file"); }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
     /** errors. */
     ::std::optional<::std::vector<::std::string>> errors() const { return list_<::std::string>("errors"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksBulkStatus>> status() const { return word_<TasksBulkStatus>("status"); }
     /** status-enums. */
@@ -9476,16 +9485,16 @@ class TasksCheckSignatures : public ::bigip::model::Typed<TasksCheckSignatures> 
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksCheckSignatures(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksCheckSignatures>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksCheckSignaturesStatus>> status() const {
         return word_<TasksCheckSignaturesStatus>("status");
@@ -9520,16 +9529,16 @@ class TasksCheckThreatCampaigns : public ::bigip::model::Typed<TasksCheckThreatC
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksCheckThreatCampaigns(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksCheckThreatCampaigns>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksCheckThreatCampaignsStatus>> status() const {
         return word_<TasksCheckThreatCampaignsStatus>("status");
@@ -9564,10 +9573,10 @@ class TasksExportDataProtection : public ::bigip::model::Typed<TasksExportDataPr
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksExportDataProtection(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksExportDataProtection>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** id. */
@@ -9576,8 +9585,8 @@ class TasksExportDataProtection : public ::bigip::model::Typed<TasksExportDataPr
     ::std::optional<bool> inline_() const { return flag_("inline"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksExportDataProtectionStatus>> status() const {
         return word_<TasksExportDataProtectionStatus>("status");
@@ -9612,10 +9621,10 @@ class TasksExportPolicy : public ::bigip::model::Typed<TasksExportPolicy> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksExportPolicy(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksExportPolicy>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** export-suggestions. Default: `false`. */
     ::std::optional<bool> export_suggestions() const { return flag_("export-suggestions"); }
     /** filename. */
@@ -9638,8 +9647,8 @@ class TasksExportPolicy : public ::bigip::model::Typed<TasksExportPolicy> {
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
     /** minimal. Default: `false`. */
     ::std::optional<bool> minimal() const { return flag_("minimal"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksExportPolicyStatus>> status() const {
         return word_<TasksExportPolicyStatus>("status");
@@ -9674,10 +9683,10 @@ class TasksExportPolicyTemplate : public ::bigip::model::Typed<TasksExportPolicy
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksExportPolicyTemplate(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksExportPolicyTemplate>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** id. */
@@ -9688,8 +9697,8 @@ class TasksExportPolicyTemplate : public ::bigip::model::Typed<TasksExportPolicy
     ::std::optional<bool> is_base64() const { return flag_("is-base64"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksExportPolicyTemplateStatus>> status() const {
         return word_<TasksExportPolicyTemplateStatus>("status");
@@ -9724,10 +9733,10 @@ class TasksExportRequests : public ::bigip::model::Typed<TasksExportRequests> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksExportRequests(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksExportRequests>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** filter. */
@@ -9742,8 +9751,8 @@ class TasksExportRequests : public ::bigip::model::Typed<TasksExportRequests> {
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
     /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksExportRequestsStatus>> status() const {
         return word_<TasksExportRequestsStatus>("status");
@@ -9778,10 +9787,10 @@ class TasksExportSignatures : public ::bigip::model::Typed<TasksExportSignatures
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksExportSignatures(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksExportSignatures>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** format. Default: `xml`. */
@@ -9798,8 +9807,8 @@ class TasksExportSignatures : public ::bigip::model::Typed<TasksExportSignatures
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
     /** signatures-filter. */
     ::std::optional<::std::string> signatures_filter() const { return text_("signatures-filter"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksExportSignaturesStatus>> status() const {
         return word_<TasksExportSignaturesStatus>("status");
@@ -9836,8 +9845,8 @@ class TasksExportSuggestions : public ::bigip::model::Typed<TasksExportSuggestio
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksExportSuggestions(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksExportSuggestions>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** filter. */
@@ -9848,8 +9857,8 @@ class TasksExportSuggestions : public ::bigip::model::Typed<TasksExportSuggestio
     ::std::optional<bool> inline_() const { return flag_("inline"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksExportSuggestionsStatus>> status() const {
         return word_<TasksExportSuggestionsStatus>("status");
@@ -9884,10 +9893,10 @@ class TasksExportToFile : public ::bigip::model::Typed<TasksExportToFile> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksExportToFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksExportToFile>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** filter. */
@@ -9908,8 +9917,8 @@ class TasksExportToFile : public ::bigip::model::Typed<TasksExportToFile> {
     ::std::optional<::std::vector<::std::string>> rest_path_enums() const {
         return list_<::std::string>("rest-path-enums");
     }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksExportToFileStatus>> status() const {
         return word_<TasksExportToFileStatus>("status");
@@ -9947,16 +9956,16 @@ class TasksGetVulnerabilityAssessmentSubscriptions
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksGetVulnerabilityAssessmentSubscriptions(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksGetVulnerabilityAssessmentSubscriptions>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksGetVulnerabilityAssessmentSubscriptionsStatus>> status() const {
         return word_<TasksGetVulnerabilityAssessmentSubscriptionsStatus>("status");
@@ -9999,10 +10008,10 @@ class TasksImportCertificate : public ::bigip::model::Typed<TasksImportCertifica
     ::std::optional<::std::vector<::std::string>> certificate_type_enums() const {
         return list_<::std::string>("certificate-type-enums");
     }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** filename. */
@@ -10015,8 +10024,8 @@ class TasksImportCertificate : public ::bigip::model::Typed<TasksImportCertifica
     ::std::optional<bool> save_expired_or_untrusted_certificate() const {
         return flag_("save-expired-or-untrusted-certificate");
     }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksImportCertificateStatus>> status() const {
         return word_<TasksImportCertificateStatus>("status");
@@ -10055,10 +10064,10 @@ class TasksImportDataProtection : public ::bigip::model::Typed<TasksImportDataPr
     ::std::optional<::std::vector<::std::string>> algorithm_selection() const {
         return list_<::std::string>("algorithm-selection");
     }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** filename. */
@@ -10077,8 +10086,8 @@ class TasksImportDataProtection : public ::bigip::model::Typed<TasksImportDataPr
     ::std::optional<::std::string> import_text() const { return text_("import-text"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksImportDataProtectionStatus>> status() const {
         return word_<TasksImportDataProtectionStatus>("status");
@@ -10131,10 +10140,10 @@ class TasksImportOpenApi : public ::bigip::model::Typed<TasksImportOpenApi> {
     ::std::optional<::std::vector<::std::string>> application_language_enums() const {
         return list_<::std::string>("application-language-enums");
     }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** filename. */
@@ -10149,8 +10158,8 @@ class TasksImportOpenApi : public ::bigip::model::Typed<TasksImportOpenApi> {
     ::std::optional<::std::string> policy_description() const { return text_("policy-description"); }
     /** policy-name. */
     ::std::optional<::std::string> policy_name() const { return text_("policy-name"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksImportOpenApiStatus>> status() const {
         return word_<TasksImportOpenApiStatus>("status");
@@ -10191,10 +10200,10 @@ class TasksImportPolicy : public ::bigip::model::Typed<TasksImportPolicy> {
     ::std::optional<::std::vector<::std::string>> application_language_enums() const {
         return list_<::std::string>("application-language-enums");
     }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** filename. */
@@ -10217,8 +10226,8 @@ class TasksImportPolicy : public ::bigip::model::Typed<TasksImportPolicy> {
     }
     /** retain-inheritance-settings. Default: `false`. */
     ::std::optional<bool> retain_inheritance_settings() const { return flag_("retain-inheritance-settings"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksImportPolicyStatus>> status() const {
         return word_<TasksImportPolicyStatus>("status");
@@ -10255,10 +10264,10 @@ class TasksImportPolicyTemplate : public ::bigip::model::Typed<TasksImportPolicy
         : ::bigip::model::Typed<TasksImportPolicyTemplate>(::std::move(view), observation) {}
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** filename. */
@@ -10269,8 +10278,8 @@ class TasksImportPolicyTemplate : public ::bigip::model::Typed<TasksImportPolicy
     ::std::optional<bool> is_base64() const { return flag_("is-base64"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksImportPolicyTemplateStatus>> status() const {
         return word_<TasksImportPolicyTemplateStatus>("status");
@@ -10309,10 +10318,10 @@ class TasksImportVulnerabilities : public ::bigip::model::Typed<TasksImportVulne
         : ::bigip::model::Typed<TasksImportVulnerabilities>(::std::move(view), observation) {}
     /** domain-names. */
     ::std::optional<::std::vector<::std::string>> domain_names() const { return list_<::std::string>("domain-names"); }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** filename. */
@@ -10329,8 +10338,8 @@ class TasksImportVulnerabilities : public ::bigip::model::Typed<TasksImportVulne
     ::std::optional<bool> only_get_domain_names() const { return flag_("only-get-domain-names"); }
     /** scan-id. */
     ::std::optional<::std::string> scan_id() const { return text_("scan-id"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksImportVulnerabilitiesStatus>> status() const {
         return word_<TasksImportVulnerabilitiesStatus>("status");
@@ -10368,16 +10377,16 @@ class TasksInitiateVulnerabilityAssessment : public ::bigip::model::Typed<TasksI
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksInitiateVulnerabilityAssessment(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksInitiateVulnerabilityAssessment>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksInitiateVulnerabilityAssessmentStatus>> status() const {
         return word_<TasksInitiateVulnerabilityAssessmentStatus>("status");
@@ -10414,16 +10423,16 @@ class TasksPolicyDiff : public ::bigip::model::Typed<TasksPolicyDiff> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksPolicyDiff(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksPolicyDiff>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksPolicyDiffStatus>> status() const {
         return word_<TasksPolicyDiffStatus>("status");
@@ -10462,10 +10471,10 @@ class TasksPolicyMerge : public ::bigip::model::Typed<TasksPolicyMerge> {
     ::std::optional<bool> add_missing_entities_to_first() const { return flag_("add-missing-entities-to-first"); }
     /** add-missing-entities-to-second. Default: `false`. */
     ::std::optional<bool> add_missing_entities_to_second() const { return flag_("add-missing-entities-to-second"); }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** handle-common-entities. Default: `ignore`. */
     ::std::optional<::std::string> handle_common_entities() const { return text_("handle-common-entities"); }
     /** handle-common-entities-enums. */
@@ -10478,8 +10487,8 @@ class TasksPolicyMerge : public ::bigip::model::Typed<TasksPolicyMerge> {
     ::std::optional<::std::string> item_filter() const { return text_("item-filter"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksPolicyMergeStatus>> status() const {
         return word_<TasksPolicyMergeStatus>("status");
@@ -10514,10 +10523,10 @@ class TasksResolveVulnerabilities : public ::bigip::model::Typed<TasksResolveVul
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksResolveVulnerabilities(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksResolveVulnerabilities>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** get-pre-resolve-messages. Default: `false`. */
     ::std::optional<bool> get_pre_resolve_messages() const { return flag_("get-pre-resolve-messages"); }
     /** id. */
@@ -10526,8 +10535,8 @@ class TasksResolveVulnerabilities : public ::bigip::model::Typed<TasksResolveVul
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
     /** stage-vulnerabilities. Default: `false`. */
     ::std::optional<bool> stage_vulnerabilities() const { return flag_("stage-vulnerabilities"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksResolveVulnerabilitiesStatus>> status() const {
         return word_<TasksResolveVulnerabilitiesStatus>("status");
@@ -10567,16 +10576,16 @@ class TasksTerminateVulnerabilityAssessment : public ::bigip::model::Typed<Tasks
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksTerminateVulnerabilityAssessment(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksTerminateVulnerabilityAssessment>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksTerminateVulnerabilityAssessmentStatus>> status() const {
         return word_<TasksTerminateVulnerabilityAssessmentStatus>("status");
@@ -10611,16 +10620,16 @@ class TasksUpdateEnforcer : public ::bigip::model::Typed<TasksUpdateEnforcer> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TasksUpdateEnforcer(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TasksUpdateEnforcer>(::std::move(view), observation) {}
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksUpdateEnforcerStatus>> status() const {
         return word_<TasksUpdateEnforcerStatus>("status");
@@ -10657,10 +10666,10 @@ class TasksUpdateSignatures : public ::bigip::model::Typed<TasksUpdateSignatures
         : ::bigip::model::Typed<TasksUpdateSignatures>(::std::move(view), observation) {}
     /** allow-older-timestamp. Default: `false`. */
     ::std::optional<bool> allow_older_timestamp() const { return flag_("allow-older-timestamp"); }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** filename. */
@@ -10673,8 +10682,8 @@ class TasksUpdateSignatures : public ::bigip::model::Typed<TasksUpdateSignatures
     ::std::optional<bool> is_user_defined() const { return flag_("is-user-defined"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksUpdateSignaturesStatus>> status() const {
         return word_<TasksUpdateSignaturesStatus>("status");
@@ -10711,10 +10720,10 @@ class TasksUpdateThreatCampaigns : public ::bigip::model::Typed<TasksUpdateThrea
         : ::bigip::model::Typed<TasksUpdateThreatCampaigns>(::std::move(view), observation) {}
     /** allow-older-timestamp. Default: `false`. */
     ::std::optional<bool> allow_older_timestamp() const { return flag_("allow-older-timestamp"); }
-    /** end-time. */
-    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
-    /** execution-start-time. */
-    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** end-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> end_time() const { return time_("end-time"); }
+    /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> execution_start_time() const { return time_("execution-start-time"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
     /** filename. */
@@ -10725,8 +10734,8 @@ class TasksUpdateThreatCampaigns : public ::bigip::model::Typed<TasksUpdateThrea
     ::std::optional<bool> is_base64() const { return flag_("is-base64"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** start-time. */
-    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** start-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> start_time() const { return time_("start-time"); }
     /** status. Default: `NEW`. */
     ::std::optional<::bigip::model::Word<TasksUpdateThreatCampaignsStatus>> status() const {
         return word_<TasksUpdateThreatCampaignsStatus>("status");
@@ -10751,8 +10760,8 @@ class ThreatCampaignStatuses : public ::bigip::model::Typed<ThreatCampaignStatus
         : ::bigip::model::Typed<ThreatCampaignStatuses>(::std::move(view), observation) {}
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** load-time. */
-    ::std::optional<::std::string> load_time() const { return text_("load-time"); }
+    /** load-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> load_time() const { return time_("load-time"); }
     /** modified-threat-campaigns. */
     ::std::optional<::std::vector<::std::string>> modified_threat_campaigns() const {
         return list_<::std::string>("modified-threat-campaigns");
@@ -10765,8 +10774,8 @@ class ThreatCampaignStatuses : public ::bigip::model::Typed<ThreatCampaignStatus
     ::std::optional<::std::int64_t> threat_campaigns_total() const { return integer_("threat-campaigns-total"); }
     /** threat-campaigns-updated. Default: `0`. */
     ::std::optional<::std::int64_t> threat_campaigns_updated() const { return integer_("threat-campaigns-updated"); }
-    /** timestamp. */
-    ::std::optional<::std::string> timestamp() const { return text_("timestamp"); }
+    /** timestamp. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> timestamp() const { return time_("timestamp"); }
     /** update-mode. Default: `Scheduled`. */
     ::std::optional<::std::string> update_mode() const { return text_("update-mode"); }
     /** update-mode-enums. */
@@ -10797,14 +10806,14 @@ class ThreatCampaigns : public ::bigip::model::Typed<ThreatCampaigns> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** display-name. */
     ::std::optional<::std::string> display_name() const { return text_("display-name"); }
-    /** first-observed. */
-    ::std::optional<::std::string> first_observed() const { return text_("first-observed"); }
+    /** first-observed. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> first_observed() const { return time_("first-observed"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** intent. */
     ::std::optional<::std::string> intent() const { return text_("intent"); }
-    /** last-observed. */
-    ::std::optional<::std::string> last_observed() const { return text_("last-observed"); }
+    /** last-observed. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_observed() const { return time_("last-observed"); }
     /** last-update-micros. Default: `0`. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
     /** malwares. */
@@ -10823,8 +10832,8 @@ class ThreatCampaigns : public ::bigip::model::Typed<ThreatCampaigns> {
     ::std::optional<::std::string> risk() const { return text_("risk"); }
     /** risk-enums. */
     ::std::optional<::std::vector<::std::string>> risk_enums() const { return list_<::std::string>("risk-enums"); }
-    /** source-datetime. */
-    ::std::optional<::std::string> source_datetime() const { return text_("source-datetime"); }
+    /** source-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> source_datetime() const { return time_("source-datetime"); }
     /** status. Default: `active`. */
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** status-enums. */
@@ -10893,8 +10902,8 @@ class Violations : public ::bigip::model::Typed<Violations> {
     }
     /** allow-violation-access. Default: `true`. */
     ::std::optional<bool> allow_violation_access() const { return flag_("allow-violation-access"); }
-    /** deleted-datetime. */
-    ::std::optional<::std::string> deleted_datetime() const { return text_("deleted-datetime"); }
+    /** deleted-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> deleted_datetime() const { return time_("deleted-datetime"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** examples. */

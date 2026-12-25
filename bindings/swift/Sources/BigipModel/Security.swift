@@ -375,14 +375,19 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
-        /// install-datetime.
-        public var installDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("install-datetime") }
+        /// install-datetime. Unit: seconds since 1970. The device sets it.
+        public var installDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("install-datetime") }
         }
 
-        /// install-user.
-        public var installUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("install-user") }
+        /// install-user. The device sets it.
+        public var installUser: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try installUserLink?.target }
+        }
+
+        /// The link of `installUser`, with the name of its target. It does not follow the link.
+        public var installUserLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("install-user") }
         }
 
         /// message.
@@ -410,9 +415,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("progress-status") }
         }
 
-        /// progress-status-datetime.
-        public var progressStatusDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("progress-status-datetime") }
+        /// progress-status-datetime. Unit: seconds since 1970. The device sets it.
+        public var progressStatusDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("progress-status-datetime") }
         }
 
         /// readme.
@@ -592,8 +597,8 @@ extension Security {
         }
 
         /// users.
-        public var users: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("users") }
+        public var users: BigipModel.Parts<BigipModel.Security.AntiFraudProfileUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
         }
 
         /// dummy-alert-html-maximum-length.
@@ -669,11 +674,11 @@ extension Security {
 
     /// security/anti-fraud/profile/rules.
     ///
-    /// Kind `security/anti-fraud/profile/rules`. Access: refer.
+    /// Kind `security/anti-fraud/profile/rules`. Access: read.
     public struct AntiFraudProfileRule: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/anti-fraud/profile/rules"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -681,21 +686,261 @@ extension Security {
             self.view = view
             self.observation = observation
         }
+
+        /// action. Default: `web-service`.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("action") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// duration. Default: `1440`.
+        public var duration: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("duration") }
+        }
+
+        /// enforce-policy. Default: `time-limited`.
+        public var enforcePolicy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("enforce-policy") }
+        }
+
+        /// min-score.
+        public var minScore: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-score") }
+        }
+
+        /// payload. Default: `username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%`.
+        public var payload: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("payload") }
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// publisher.
+        public var publisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try publisherLink?.target }
+        }
+
+        /// The link of `publisher`, with the name of its target. It does not follow the link.
+        public var publisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("publisher") }
+        }
+
+        /// url.
+        public var url: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("url") }
+        }
     }
 
     /// security/anti-fraud/profile/urls.
     ///
-    /// Kind `security/anti-fraud/profile/urls`. Access: refer.
+    /// Kind `security/anti-fraud/profile/urls`. Access: read.
     public struct AntiFraudProfileUrl: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/anti-fraud/profile/urls"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// name.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("name") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// include-query-string. Default: `disabled`.
+        public var includeQueryString: IncludeQueryString? {
+            get throws(BigipErrors.BigipError) { try _word("include-query-string") }
+        }
+
+        /// inject-javascript. Default: `enabled`.
+        public var injectJavascript: InjectJavascript? {
+            get throws(BigipErrors.BigipError) { try _word("inject-javascript") }
+        }
+
+        /// mobilesafe-encryption. Default: `disabled`.
+        public var mobilesafeEncryption: MobilesafeEncryption? {
+            get throws(BigipErrors.BigipError) { try _word("mobilesafe-encryption") }
+        }
+
+        /// priority.
+        public var priority: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("priority") }
+        }
+
+        /// type. Default: `explicit`.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// before-load-function.
+        public var beforeLoadFunction: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("before-load-function") }
+        }
+
+        /// destination-urls.
+        public var destinationUrls: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("destination-urls") }
+        }
+
+        /// fallback-to-base-url.
+        public var fallbackToBaseUrl: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("fallback-to-base-url") }
+        }
+
+        /// The words of `include-query-string`.
+        public enum IncludeQueryString: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `inject-javascript`.
+        public enum InjectJavascript: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mobilesafe-encryption`.
+        public enum MobilesafeEncryption: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `explicit`
+            case explicit
+            /// `wildcard`
+            case wildcard
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "explicit": self = .explicit
+                case "wildcard": self = .wildcard
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .explicit: "explicit"
+                case .wildcard: "wildcard"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -715,8 +960,8 @@ extension Security {
         }
 
         /// modes.
-        public var modes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("modes") }
+        public var modes: BigipModel.Parts<BigipModel.Security.AntiFraudProfileUserMode> {
+            get throws(BigipErrors.BigipError) { try _parts("modes") }
         }
     }
 
@@ -781,14 +1026,19 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
-        /// install-datetime.
-        public var installDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("install-datetime") }
+        /// install-datetime. Unit: seconds since 1970. The device sets it.
+        public var installDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("install-datetime") }
         }
 
-        /// install-user.
-        public var installUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("install-user") }
+        /// install-user. The device sets it.
+        public var installUser: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try installUserLink?.target }
+        }
+
+        /// The link of `installUser`, with the name of its target. It does not follow the link.
+        public var installUserLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("install-user") }
         }
 
         /// message.
@@ -816,9 +1066,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("progress-status") }
         }
 
-        /// progress-status-datetime.
-        public var progressStatusDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("progress-status-datetime") }
+        /// progress-status-datetime. Unit: seconds since 1970. The device sets it.
+        public var progressStatusDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("progress-status-datetime") }
         }
 
         /// readme.
@@ -3305,19 +3555,24 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("cache-path") }
         }
 
-        /// create-time.
-        public var createTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-time") }
+        /// create-time. Unit: seconds since 1970. The device sets it.
+        public var createTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("create-time") }
         }
 
-        /// created-by.
-        public var createdBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-by") }
+        /// created-by. The device sets it.
+        public var createdBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try createdByLink?.target }
         }
 
-        /// last-update-time.
-        public var lastUpdateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-update-time") }
+        /// The link of `createdBy`, with the name of its target. It does not follow the link.
+        public var createdByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("created-by") }
+        }
+
+        /// last-update-time. Unit: seconds since 1970. The device sets it.
+        public var lastUpdateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
         /// mode. Default: `0`.
@@ -3335,9 +3590,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("original-create-device") }
         }
 
-        /// original-create-time.
-        public var originalCreateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("original-create-time") }
+        /// original-create-time. Unit: seconds since 1970. The device sets it.
+        public var originalCreateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("original-create-time") }
         }
 
         /// tm-partition.
@@ -3365,9 +3620,14 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("source-path") }
         }
 
-        /// updated-by.
-        public var updatedBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("updated-by") }
+        /// updated-by. The device sets it.
+        public var updatedBy: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try updatedByLink?.target }
+        }
+
+        /// The link of `updatedBy`, with the name of its target. It does not follow the link.
+        public var updatedByLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
     }
 
@@ -3459,7 +3719,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
-        /// collect.
+        /// collect. Default: `enabled`.
         public var collect: [Collect]? {
             get throws(BigipErrors.BigipError) { try _words("collect") }
         }
@@ -4812,23 +5072,23 @@ extension Security {
         }
 
         /// application.
-        public var application: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("application") }
+        public var application: BigipModel.Parts<BigipModel.Security.DosProfileApplication> {
+            get throws(BigipErrors.BigipError) { try _parts("application") }
         }
 
         /// dos-network.
-        public var dosNetwork: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dos-network") }
+        public var dosNetwork: BigipModel.Parts<BigipModel.Security.DosProfileDosNetwork> {
+            get throws(BigipErrors.BigipError) { try _parts("dos-network") }
         }
 
         /// protocol-dns.
-        public var protocolDns: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("protocol-dns") }
+        public var protocolDns: BigipModel.Parts<BigipModel.Security.DosProfileProtocolDns> {
+            get throws(BigipErrors.BigipError) { try _parts("protocol-dns") }
         }
 
         /// protocol-sip.
-        public var protocolSip: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("protocol-sip") }
+        public var protocolSip: BigipModel.Parts<BigipModel.Security.DosProfileProtocolSip> {
+            get throws(BigipErrors.BigipError) { try _parts("protocol-sip") }
         }
 
         /// creation-time.
@@ -4836,9 +5096,14 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("creation-time") }
         }
 
-        /// creation-user.
-        public var creationUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("creation-user") }
+        /// creation-user. The device sets it.
+        public var creationUser: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try creationUserLink?.target }
+        }
+
+        /// The link of `creationUser`, with the name of its target. It does not follow the link.
+        public var creationUserLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("creation-user") }
         }
 
         /// custom-signatures.
@@ -4851,9 +5116,14 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("last-modified-time") }
         }
 
-        /// modify-user.
-        public var modifyUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("modify-user") }
+        /// modify-user. The device sets it.
+        public var modifyUser: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try modifyUserLink?.target }
+        }
+
+        /// The link of `modifyUser`, with the name of its target. It does not follow the link.
+        public var modifyUserLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("modify-user") }
         }
 
         /// The words of `threshold-sensitivity`.
@@ -5762,8 +6032,8 @@ extension Security {
         }
 
         /// rules.
-        public var rules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rules") }
+        public var rules: BigipModel.Parts<BigipModel.Security.FirewallManagementIpRulesRules> {
+            get throws(BigipErrors.BigipError) { try _parts("rules") }
         }
     }
 
@@ -6533,8 +6803,8 @@ extension Security {
         }
 
         /// rules.
-        public var rules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rules") }
+        public var rules: BigipModel.Parts<BigipModel.Security.FirewallRuleListRule> {
+            get throws(BigipErrors.BigipError) { try _parts("rules") }
         }
     }
 
@@ -7993,23 +8263,23 @@ extension Security {
         }
 
         /// application.
-        public var application: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("application") }
+        public var application: BigipModel.Parts<BigipModel.Security.LogProfileApplication> {
+            get throws(BigipErrors.BigipError) { try _parts("application") }
         }
 
         /// network.
-        public var network: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("network") }
+        public var network: BigipModel.Parts<BigipModel.Security.LogProfileNetwork> {
+            get throws(BigipErrors.BigipError) { try _parts("network") }
         }
 
         /// protocol-dns.
-        public var protocolDns: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("protocol-dns") }
+        public var protocolDns: BigipModel.Parts<BigipModel.Security.LogProfileProtocolDns> {
+            get throws(BigipErrors.BigipError) { try _parts("protocol-dns") }
         }
 
         /// protocol-sip.
-        public var protocolSip: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("protocol-sip") }
+        public var protocolSip: BigipModel.Parts<BigipModel.Security.LogProfileProtocolSip> {
+            get throws(BigipErrors.BigipError) { try _parts("protocol-sip") }
         }
 
         /// antifraud.
@@ -8918,8 +9188,8 @@ extension Security {
         }
 
         /// rules.
-        public var rules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rules") }
+        public var rules: BigipModel.Parts<BigipModel.Security.NatPolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("rules") }
         }
     }
 
@@ -10458,9 +10728,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _integer("id") }
         }
 
-        /// last-updated.
-        public var lastUpdated: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-updated") }
+        /// last-updated. Unit: seconds since 1970.
+        public var lastUpdated: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-updated") }
         }
 
         /// log.
@@ -11312,13 +11582,13 @@ extension Security {
         }
 
         /// auth-info.
-        public var authInfo: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("auth-info") }
+        public var authInfo: BigipModel.Parts<BigipModel.Security.SshProfileAuthInfo> {
+            get throws(BigipErrors.BigipError) { try _parts("auth-info") }
         }
 
         /// rules.
-        public var rules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rules") }
+        public var rules: BigipModel.Parts<BigipModel.Security.SshProfileRule> {
+            get throws(BigipErrors.BigipError) { try _parts("rules") }
         }
 
         /// lang-env-tolerance.

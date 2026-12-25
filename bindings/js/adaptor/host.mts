@@ -18,6 +18,7 @@ export type AdaptorHandle = Handle<"adaptor">;
 export type CallHandle = Handle<"call">;
 export type DeviceHandle = Handle<"device">;
 export type DraftHandle = Handle<"draft">;
+export type FastHandle = Handle<"fast">;
 export type FixtureHandle = Handle<"fixture">;
 export type OutcomeHandle = Handle<"outcome">;
 export type PreparedHandle = Handle<"prepared">;
@@ -91,6 +92,10 @@ export type RawRun = readonly [handle: RunHandle, id: string];
 export type RawOutcome = readonly [handle: OutcomeHandle, committed: boolean, attempt: string | null];
 export type RawPrepared = readonly [handle: PreparedHandle, run: RawRun, preview: RawPreview];
 export type RawDraft = readonly [handle: DraftHandle, requestId: string];
+
+export type RawFastApplication = readonly [
+  handle: FastHandle, template: string, tenant: string, name: string, declaration: string,
+];
 
 export interface RawStatus {
   readonly id: string;
@@ -170,6 +175,8 @@ export interface Native {
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,
     tokens: readonly TokenTexts[]): Result<RawDraft>;
   deviceWorkloadStatus: Io<[DeviceHandle, document: string, placement: string], string>;
+  deviceFastRender: Io<[DeviceHandle, request: string], RawFastApplication>;
+  deviceFastDraft(device: DeviceHandle, application: FastHandle, owner: string, requestId: string): Result<RawDraft>;
   deviceBaseline: Io<[DeviceHandle, name: string, argument: string | TokenTexts | null], string>;
   deviceRestore(device: DeviceHandle, stored: string): Result<RawDraft>;
   deviceAdopt: Io<[DeviceHandle, keys: readonly KeyTexts[], owner: string, managed: readonly string[], actor: string,
@@ -192,6 +199,8 @@ export interface Native {
   txCheck(tx: DraftHandle): Result<readonly NativeError[]>;
   txRun(tx: DraftHandle): RawRun | null;
   txLoad: Io<[DraftHandle], unknown>;
+  txCompare: Io<[DraftHandle], unknown>;
+  txTenantReviews(tx: DraftHandle): Result<string>;
   txQualify: Io<[DraftHandle], RawPreview>;
   txFindRun: Io<[DraftHandle], RawRun | null>;
   txSubmit: Io<[DraftHandle], RawRun>;
@@ -207,6 +216,7 @@ export interface Native {
   runOutcome: Io<[RunHandle], RawOutcome>;
   runStop: Io<[RunHandle], RawStatus>;
   runReview: Io<[RunHandle], string>;
+  runTemporaryFiles: Io<[RunHandle], string>;
   runClose: Io<[RunHandle, digest: string, actor: string, reason: string], RawStatus>;
   outcomeRevert: Io<[OutcomeHandle], RawOutcome>;
   outcomeRun(outcome: OutcomeHandle): RawRun;

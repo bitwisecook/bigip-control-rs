@@ -79,9 +79,7 @@ const STORED_VERSION: u64 = 1;
 
 /// Seconds since 1970.
 fn now_seconds() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
+    bigip_call::clock::since_epoch().as_secs()
 }
 
 fn preview_digest(preview: &Json) -> String {
@@ -4401,6 +4399,10 @@ impl EstateTransaction {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
 mod tests {
     use std::time::{Duration, Instant};
 

@@ -21,6 +21,10 @@ public protocol Word: Sendable, Hashable {
     var isKnown: Bool { get }
 }
 
+extension TenantChange.Effect: Word {}
+extension TemporaryFile.State: Word {}
+extension TemporaryFile.Reason: Word {}
+
 /// An integer, or a word in its place, such as `indefinite`. A literal of each type makes one.
 public enum NumberOrWord: Sendable, Hashable, CustomStringConvertible, ExpressibleByIntegerLiteral,
     ExpressibleByStringLiteral

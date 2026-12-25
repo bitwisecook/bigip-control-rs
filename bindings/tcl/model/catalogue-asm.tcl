@@ -10,7 +10,7 @@
     Asm {refer {
     }}
     ActionItems {read {
-        created_date_time {created-date-time text 1 {} {} 0 {}}
+        created_date_time {created-date-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         message {message text 1 {} {} 0 {}}
         severity {severity words 1 {} {high low} 0 {}}
@@ -37,7 +37,7 @@
         certificate_type {certificate-type text 1 {} client 0 {}}
         certificate_type_enums {certificate-type-enums texts 1 {} {} 0 {}}
         contents {contents text 1 {} {} 0 {}}
-        expiration_datetime {expiration-datetime text 1 {} {} 0 {}}
+        expiration_datetime {expiration-datetime time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_referenced {is-referenced flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
@@ -97,12 +97,12 @@
         mobile_os_id {mobile-os-id text 1 {} {} 0 {}}
         previous_initiated_action {previous-initiated-action text 1 {} {} 0 {}}
         previous_initiated_action_status {previous-initiated-action-status text 1 {} {} 0 {}}
-        previous_request_datetime {previous-request-datetime text 1 {} {} 0 {}}
+        previous_request_datetime {previous-request-datetime time 0 {} {} 0 {}}
         previous_support_id {previous-support-id text 1 {} {} 0 {}}
         primary_anomaly_category {primary-anomaly-category text 1 {} {} 0 {}}
         profile_name {profile-name text 1 {} {} 0 {}}
         reason {reason text 1 {} {} 0 {}}
-        request_datetime {request-datetime text 1 {} {} 0 {}}
+        request_datetime {request-datetime time 0 {} {} 0 {}}
         request_status {request-status text 1 {} {} 0 {}}
         request_uri {request-uri text 1 {} {} 0 {}}
         schema {schema text 1 {} http 0 {}}
@@ -125,10 +125,10 @@
         bot_signature_category {bot-signature-category text 1 {} {} 0 {}}
         client_class {client-class text 1 {} {} 0 {}}
         duration_in_seconds {duration-in-seconds integer 1 {} {} 0 {}}
-        first_request_datetime {first-request-datetime text 1 {} {} 0 {}}
+        first_request_datetime {first-request-datetime time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         incident_name {incident-name text 1 {} {} 0 {}}
-        last_request_datetime {last-request-datetime text 1 {} {} 0 {}}
+        last_request_datetime {last-request-datetime time 0 {} {} 0 {}}
         request_count {request-count integer 1 {} {} 0 {}}
         source {source text 1 {} {} 0 {}}
         top_i_ps {top-i-ps texts 1 {} {} 0 {}}
@@ -151,8 +151,8 @@
         login_page_protocol {login-page-protocol text 1 {} http 0 {}}
         login_page_protocol_enums {login-page-protocol-enums texts 1 {} {} 0 {}}
         login_page_url {login-page-url text 1 {} {} 0 {}}
-        mitigation_end_time {mitigation-end-time text 1 {} {} 0 {}}
-        mitigation_start_time {mitigation-start-time text 1 {} {} 0 {}}
+        mitigation_end_time {mitigation-end-time time 0 {} {} 0 {}}
+        mitigation_start_time {mitigation-start-time time 0 {} {} 0 {}}
         normal_failed_logins {normal-failed-logins integer 1 {} {} 0 {}}
         normal_login_attempts {normal-login-attempts integer 1 {} {} 0 {}}
         total_blocking_page_challenges {total-blocking-page-challenges integer 1 {} {} 0 {}}
@@ -171,7 +171,7 @@
         description {description text 1 {} {} 0 {}}
         device_id {device-id text 1 {} {} 0 {}}
         duration_in_seconds {duration-in-seconds integer 1 {} {} 0 {}}
-        first_request_datetime {first-request-datetime text 1 {} {} 0 {}}
+        first_request_datetime {first-request-datetime time 0 {} {} 0 {}}
         geolocation_country_code {geolocation-country-code text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         incident_severity {incident-severity text 1 {} {} 0 {}}
@@ -180,7 +180,7 @@
         incident_status_enums {incident-status-enums texts 1 {} {} 0 {}}
         incident_subtype {incident-subtype text 1 {} {} 0 {}}
         is_read {is-read flag 1 {} {} 0 {}}
-        last_request_datetime {last-request-datetime text 1 {} {} 0 {}}
+        last_request_datetime {last-request-datetime time 0 {} {} 0 {}}
         request_count {request-count integer 1 {} {} 0 {}}
         request_references {request-references texts 1 {} {} 0 {}}
         requests_blocked_percent {requests-blocked-percent integer 1 {} {} 0 {}}
@@ -233,12 +233,12 @@
         operation_id {operation-id text 1 {} {} 0 {}}
         protocol_info {protocol-info text 1 {} {} 0 {}}
         request_content_type {request-content-type text 1 {} {} 0 {}}
-        request_datetime {request-datetime text 1 {} {} 0 {}}
+        request_datetime {request-datetime time 0 {} {} 0 {}}
         request_status {request-status text 1 {} legal 0 {}}
         request_status_enums {request-status-enums texts 1 {} {} 0 {}}
         response_code {response-code integer 1 {} {} 0 {}}
         response_content_type {response-content-type text 1 {} {} 0 {}}
-        response_datetime {response-datetime text 1 {} {} 0 {}}
+        response_datetime {response-datetime time 0 {} {} 0 {}}
         schema {schema text 1 {} http 0 {}}
         schema_enums {schema-enums texts 1 {} {} 0 {}}
         server_ip {server-ip text 1 {} {} 0 {}}
@@ -316,7 +316,7 @@
         policy_id {policy-id text 1 {} {} 0 {}}
     }}
     PoliciesActionItem {read {
-        created_date_time {created-date-time text 1 {} {} 0 {}}
+        created_date_time {created-date-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         message {message text 1 {} {} 0 {}}
         severity {severity text 1 {} low 0 {}}
@@ -332,7 +332,7 @@
         entity_type_display_name {entity-type-display-name text 1 {} {} 0 {}}
         event_type {event-type text 1 {} update 0 {}}
         id {id text 1 {} {} 0 {}}
-        username {username text 1 {} {} 0 {}}
+        username {username link 0 auth/user {} 0 {}}
         version_event {version-event flag 1 {} {} 0 {}}
     }}
     PoliciesBlockingSettingsEvasion {read {
@@ -407,16 +407,16 @@
         signature_overrides {signature-overrides texts 1 {} {} 0 {}}
     }}
     PoliciesHistoryRevision {read {
-        activated_at_datetime {activated-at-datetime text 1 {} {} 0 {}}
-        active_until_datetime {active-until-datetime text 1 {} {} 0 {}}
+        activated_at_datetime {activated-at-datetime time 0 {} {} 0 {}}
+        active_until_datetime {active-until-datetime time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_available_to_be_restored {is-available-to-be-restored flag 1 {} {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         source_host_name {source-host-name text 1 {} {} 0 {}}
         source_policy_name {source-policy-name text 1 {} {} 0 {}}
-        username {username text 1 {} {} 0 {}}
+        username {username link 0 auth/user {} 0 {}}
         validation_errors {validation-errors text 1 {} {} 0 {}}
-        version_datetime {version-datetime text 1 {} {} 0 {}}
+        version_datetime {version-datetime time 0 {} {} 0 {}}
     }}
     PoliciesIdlFile {read {
         contents {contents text 1 {} {} 0 {}}
@@ -1001,7 +1001,7 @@
         bot_sigs_updated {bot-sigs-updated integer 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_user_defined {is-user-defined flag 1 {} {} 0 {}}
-        load_time {load-time text 1 {} {} 0 {}}
+        load_time {load-time time 0 {} {} 0 {}}
         modified_signatures {modified-signatures texts 1 {} {} 0 {}}
         readme {readme text 1 {} {} 0 {}}
         server_technologies_added {server-technologies-added integer 1 {} {} 0 {}}
@@ -1015,7 +1015,7 @@
         sigs_updated_minor {sigs-updated-minor integer 1 {} {} 0 {}}
         tag {tag text 1 {} {} 0 {}}
         tag_policy {tag-policy text 1 {} {} 0 {}}
-        timestamp {timestamp text 1 {} {} 0 {}}
+        timestamp {timestamp time 0 {} {} 0 {}}
         update_mode {update-mode text 1 {} Scheduled 0 {}}
         update_mode_enums {update-mode-enums texts 1 {} {} 0 {}}
         updated_by {updated-by text 1 {} {} 0 {}}
@@ -1068,62 +1068,62 @@
         id {id text 1 {} {} 0 {}}
     }}
     TasksApiProtectionProfileConfig {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         policy_name {policy-name text 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksApplyPolicy {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksApplyServerTechnologies {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         get_messages_only {get-messages-only flag 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         include_implied_server_technologies {include-implied-server-technologies flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         server_technology_references {server-technology-references texts 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksAssociateIdlFilesToGraphqlProfile {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksAssociateJsonValidationFilesToJsonProfile {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         follow_schema_links {follow-schema-links flag 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         json_validation_files {json-validation-files texts 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksAssociateXmlValidationFilesToXmlProfile {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         follow_schema_links {follow-schema-links flag 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         xml_validation_files {xml-validation-files texts 1 {} {} 0 {}}
@@ -1131,48 +1131,48 @@
     TasksBulk {read {
         asm_bulk_deploy_file {asm-bulk-deploy-file text 1 {} {} 0 {}}
         bulk_deploy_file {bulk-deploy-file text 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
         errors {errors texts 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         timeout_seconds {timeout-seconds integer 1 {} {} 0 {}}
         transaction {transaction flag 1 {} {} 0 {}}
     }}
     TasksCheckSignatures {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksCheckThreatCampaigns {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksExportDataProtection {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         inline {inline flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksExportPolicy {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         export_suggestions {export-suggestions flag 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         format {format text 1 {} xml 0 {}}
@@ -1183,25 +1183,25 @@
         is_base64 {is-base64 flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         minimal {minimal flag 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksExportPolicyTemplate {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         inline {inline flag 1 {} {} 0 {}}
         is_base64 {is-base64 flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksExportRequests {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         filter {filter text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
@@ -1209,13 +1209,13 @@
         is_base64 {is-base64 flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksExportSignatures {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         format {format text 1 {} xml 0 {}}
         format_enums {format-enums texts 1 {} {} 0 {}}
@@ -1224,25 +1224,25 @@
         is_base64 {is-base64 flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         signatures_filter {signatures-filter text 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         tag {tag text 1 {} {} 0 {}}
     }}
     TasksExportSuggestions {read {
-        end_time {end-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         filter {filter text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         inline {inline flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksExportToFile {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         filter {filter text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
@@ -1252,16 +1252,16 @@
         order_by {order-by text 1 {} {} 0 {}}
         rest_path {rest-path text 1 {} {} 0 {}}
         rest_path_enums {rest-path-enums texts 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksGetVulnerabilityAssessmentSubscriptions {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
@@ -1269,21 +1269,21 @@
         certificate_name {certificate-name text 1 {} {} 0 {}}
         certificate_type {certificate-type text 1 {} client 0 {}}
         certificate_type_enums {certificate-type-enums texts 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         save_expired_or_untrusted_certificate {save-expired-or-untrusted-certificate flag 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksImportDataProtection {read {
         algorithm_selection {algorithm-selection texts 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         grace_accepting_interval_in_minutes {grace-accepting-interval-in-minutes integer 1 {} {} 0 {}}
@@ -1291,7 +1291,7 @@
         id {id text 1 {} {} 0 {}}
         import_text {import-text text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
@@ -1302,8 +1302,8 @@
         api_type_enums {api-type-enums texts 1 {} {} 0 {}}
         application_language {application-language text 1 {} utf-8 0 {}}
         application_language_enums {application-language-enums texts 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
@@ -1311,15 +1311,15 @@
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         policy_description {policy-description text 1 {} {} 0 {}}
         policy_name {policy-name text 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         username {username text 1 {} {} 0 {}}
     }}
     TasksImportPolicy {read {
         application_language_enums {application-language-enums texts 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         get_policy_attributes_only {get-policy-attributes-only flag 1 {} {} 0 {}}
@@ -1330,28 +1330,28 @@
         policy_type {policy-type text 1 {} parent 0 {}}
         policy_type_enums {policy-type-enums texts 1 {} {} 0 {}}
         retain_inheritance_settings {retain-inheritance-settings flag 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksImportPolicyTemplate {read {
         description {description text 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_base64 {is-base64 flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         title {title text 1 {} {} 0 {}}
     }}
     TasksImportVulnerabilities {read {
         domain_names {domain-names texts 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
@@ -1360,110 +1360,110 @@
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         only_get_domain_names {only-get-domain-names flag 1 {} {} 0 {}}
         scan_id {scan-id text 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         subscription_id {subscription-id text 1 {} {} 0 {}}
     }}
     TasksInitiateVulnerabilityAssessment {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         subscription_id {subscription-id text 1 {} {} 0 {}}
     }}
     TasksPolicyDiff {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksPolicyMerge {read {
         add_missing_entities_to_first {add-missing-entities-to-first flag 1 {} {} 0 {}}
         add_missing_entities_to_second {add-missing-entities-to-second flag 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         handle_common_entities {handle-common-entities text 1 {} ignore 0 {}}
         handle_common_entities_enums {handle-common-entities-enums texts 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         item_filter {item-filter text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksResolveVulnerabilities {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         get_pre_resolve_messages {get-pre-resolve-messages flag 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         stage_vulnerabilities {stage-vulnerabilities flag 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         vulnerability_references {vulnerability-references texts 1 {} {} 0 {}}
     }}
     TasksTerminateVulnerabilityAssessment {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksUpdateEnforcer {read {
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksUpdateSignatures {read {
         allow_older_timestamp {allow-older-timestamp flag 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_base64 {is-base64 flag 1 {} {} 0 {}}
         is_user_defined {is-user-defined flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     TasksUpdateThreatCampaigns {read {
         allow_older_timestamp {allow-older-timestamp flag 1 {} {} 0 {}}
-        end_time {end-time text 1 {} {} 0 {}}
-        execution_start_time {execution-start-time text 1 {} {} 0 {}}
+        end_time {end-time time 0 {} {} 0 {}}
+        execution_start_time {execution-start-time time 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_base64 {is-base64 flag 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        start_time {start-time text 1 {} {} 0 {}}
+        start_time {start-time time 0 {} {} 0 {}}
         status {status words 1 {} {NEW COMPLETED FAILURE} 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
     }}
     ThreatCampaignStatuses {read {
         id {id text 1 {} {} 0 {}}
-        load_time {load-time text 1 {} {} 0 {}}
+        load_time {load-time time 0 {} {} 0 {}}
         modified_threat_campaigns {modified-threat-campaigns texts 1 {} {} 0 {}}
         threat_campaigns_added {threat-campaigns-added integer 1 {} {} 0 {}}
         threat_campaigns_deleted {threat-campaigns-deleted integer 1 {} {} 0 {}}
         threat_campaigns_total {threat-campaigns-total integer 1 {} {} 0 {}}
         threat_campaigns_updated {threat-campaigns-updated integer 1 {} {} 0 {}}
-        timestamp {timestamp text 1 {} {} 0 {}}
+        timestamp {timestamp time 0 {} {} 0 {}}
         update_mode {update-mode text 1 {} Scheduled 0 {}}
         update_mode_enums {update-mode-enums texts 1 {} {} 0 {}}
         updated_by {updated-by text 1 {} {} 0 {}}
@@ -1472,10 +1472,10 @@
         collateral_damage {collateral-damage text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         display_name {display-name text 1 {} {} 0 {}}
-        first_observed {first-observed text 1 {} {} 0 {}}
+        first_observed {first-observed time 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         intent {intent text 1 {} {} 0 {}}
-        last_observed {last-observed text 1 {} {} 0 {}}
+        last_observed {last-observed time 0 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         malwares {malwares texts 1 {} {} 0 {}}
         payload_analysis {payload-analysis text 1 {} {} 0 {}}
@@ -1485,7 +1485,7 @@
         remediation {remediation text 1 {} {} 0 {}}
         risk {risk text 1 {} high 0 {}}
         risk_enums {risk-enums texts 1 {} {} 0 {}}
-        source_datetime {source-datetime text 1 {} {} 0 {}}
+        source_datetime {source-datetime time 0 {} {} 0 {}}
         status {status text 1 {} active 0 {}}
         status_enums {status-enums texts 1 {} {} 0 {}}
         system {system texts 1 {} {} 0 {}}
@@ -1497,7 +1497,7 @@
         allow_session_tracking {allow-session-tracking flag 1 {} {} 0 {}}
         allow_session_tracking_enums {allow-session-tracking-enums texts 1 {} {} 0 {}}
         allow_violation_access {allow-violation-access flag 1 {} {} 0 {}}
-        deleted_datetime {deleted-datetime text 1 {} {} 0 {}}
+        deleted_datetime {deleted-datetime time 0 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         examples {examples text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}

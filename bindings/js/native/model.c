@@ -239,8 +239,7 @@ static napi_value view_variable(napi_env env, napi_callback_info info) {
     return pair(env, NULL, object);
 }
 
-/* viewVariableRange(view, path) gives {type, min, max, words, text}. The value of a secret fails, but its default
- * gives the range too. */
+/* viewVariableRange(view, path) gives {type, min, max, words, text}. A secret variable has a range too. */
 static napi_value view_variable_range(napi_env env, napi_callback_info info) {
     ARGS(2)
     handle *view = handle_of(env, args[0], H_VIEW);
@@ -250,8 +249,7 @@ static napi_value view_variable_range(napi_env env, napi_callback_info info) {
     const bigip_key *key = bigip_observation_key(observed);
     bigip_variable *variable = NULL;
     bigip_error *error = NULL;
-    if (bigip_view_variable_default(view->ptr, key, &variable, NULL) != BIGIP_SUCCEEDED &&
-        bigip_view_variable(view->ptr, key, &variable, &error) != BIGIP_SUCCEEDED) {
+    if (bigip_view_variable_range(view->ptr, key, &variable, &error) != BIGIP_SUCCEEDED) {
         return failed(env, error);
     }
     const bigip_variable_range *range = bigip_variable_permits(variable);

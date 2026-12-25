@@ -2963,11 +2963,21 @@ bigip_net_bwc_priority_group_get_tm_partition_name(bigip_net_bwc_priority_group 
                                                    const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** priority-classes. */
-static inline bigip_got
-bigip_net_bwc_priority_group_get_priority_classes(bigip_net_bwc_priority_group object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "priority-classes", value, error);
+/** priority-classes. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_bwc_priority_group_get_priority_classes(
+    bigip_net_bwc_priority_group object, const char *name,
+    bigip_net_bwc_priority_group_priority_class *part, bigip_error **error) {
+    return bigip_model_part(object.object, "priority-classes",
+                            "net/bwc/priority-group/priority-classes", name, &part->object, error);
+}
+/** The next part of `priority-classes`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_net_bwc_priority_group_next_priority_classes(
+    bigip_net_bwc_priority_group object, size_t *cursor,
+    bigip_net_bwc_priority_group_priority_class *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "priority-classes",
+                                 "net/bwc/priority-group/priority-classes", cursor, &part->object,
+                                 error);
 }
 
 // net/bwc/priority-group/priority-classes
@@ -4016,10 +4026,22 @@ static inline bigip_got bigip_net_fdb_tunnel_get_tm_partition_name(bigip_net_fdb
                                                                    bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** records. */
+/** records. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_net_fdb_tunnel_get_records(bigip_net_fdb_tunnel object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "records", value, error);
+                                                         const char *name,
+                                                         bigip_net_fdb_tunnel_record *part,
+                                                         bigip_error **error) {
+    return bigip_model_part(object.object, "records", "net/fdb/tunnel/records", name, &part->object,
+                            error);
+}
+/** The next part of `records`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_fdb_tunnel_next_records(bigip_net_fdb_tunnel object,
+                                                          size_t *cursor,
+                                                          bigip_net_fdb_tunnel_record *part,
+                                                          bigip_error **error) {
+    return bigip_model_next_part(object.object, "records", "net/fdb/tunnel/records", cursor,
+                                 &part->object, error);
 }
 
 // net/fdb/tunnel/records
@@ -5178,25 +5200,25 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_ip_macro(bigip_net_ipsec_ik
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "ip-macro", value, error);
 }
-/** ip4-dhcp. */
+/** ip4-dhcp. Default: `any6`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip4_dhcp(bigip_net_ipsec_ike_peer object,
                                                               const bigip_endpoint **value,
                                                               bigip_error **error) {
     return bigip_model_address(object.object, "ip4-dhcp", value, error);
 }
-/** ip4-dns. */
+/** ip4-dns. Default: `any6`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip4_dns(bigip_net_ipsec_ike_peer object,
                                                              const bigip_endpoint **value,
                                                              bigip_error **error) {
     return bigip_model_address(object.object, "ip4-dns", value, error);
 }
-/** ip6-dhcp. */
+/** ip6-dhcp. Default: `any6`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip6_dhcp(bigip_net_ipsec_ike_peer object,
                                                               const bigip_endpoint **value,
                                                               bigip_error **error) {
     return bigip_model_address(object.object, "ip6-dhcp", value, error);
 }
-/** ip6-dns. */
+/** ip6-dns. Default: `any6`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip6_dns(bigip_net_ipsec_ike_peer object,
                                                              const bigip_endpoint **value,
                                                              bigip_error **error) {
@@ -5261,7 +5283,7 @@ bigip_net_ipsec_ike_peer_get_ocsp_reauth_fail_open(bigip_net_ipsec_ike_peer obje
                                                    bigip_error **error) {
     return bigip_model_flag(object.object, "ocsp-reauth-fail-open", value, error);
 }
-/** peer-dynamic-ip. */
+/** peer-dynamic-ip. Default: `any6`. */
 static inline bigip_got
 bigip_net_ipsec_ike_peer_get_peer_dynamic_ip(bigip_net_ipsec_ike_peer object,
                                              const bigip_endpoint **value, bigip_error **error) {
@@ -7944,11 +7966,22 @@ bigip_net_router_advertisement_get_vlan_name(bigip_net_router_advertisement obje
                                              const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "vlan", value, error);
 }
-/** prefixes. */
+/** prefixes. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_net_router_advertisement_get_prefixes(bigip_net_router_advertisement object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "prefixes", value, error);
+bigip_net_router_advertisement_get_prefixes(bigip_net_router_advertisement object, const char *name,
+                                            bigip_net_router_advertisement_prefix *part,
+                                            bigip_error **error) {
+    return bigip_model_part(object.object, "prefixes", "net/router-advertisement/prefixes", name,
+                            &part->object, error);
+}
+/** The next part of `prefixes`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_net_router_advertisement_next_prefixes(bigip_net_router_advertisement object, size_t *cursor,
+                                             bigip_net_router_advertisement_prefix *part,
+                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "prefixes", "net/router-advertisement/prefixes",
+                                 cursor, &part->object, error);
 }
 
 // net/router-advertisement/prefixes
@@ -8605,7 +8638,7 @@ static inline bigip_got bigip_net_routing_bgp_get_route_domain_name(bigip_net_ro
                                                                     bigip_error **error) {
     return bigip_model_link_name(object.object, "route-domain", value, error);
 }
-/** router-id. */
+/** router-id. Default: `any6`. */
 static inline bigip_got bigip_net_routing_bgp_get_router_id(bigip_net_routing_bgp object,
                                                             const bigip_endpoint **value,
                                                             bigip_error **error) {
@@ -10492,7 +10525,7 @@ static inline bigip_got bigip_net_sfc_sf_get_ingress_interface(bigip_net_sfc_sf 
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "ingress-interface", value, error);
 }
-/** ip-address. */
+/** ip-address. Default: `any6`. */
 static inline bigip_got bigip_net_sfc_sf_get_ip_address(bigip_net_sfc_sf object,
                                                         const bigip_endpoint **value,
                                                         bigip_error **error) {
@@ -12751,10 +12784,20 @@ static inline bigip_got bigip_net_vlan_get_tag(bigip_net_vlan object, bigip_numb
                                                bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "tag", value, error);
 }
-/** interfaces. */
-static inline bigip_got bigip_net_vlan_get_interfaces(bigip_net_vlan object, const char **value,
+/** interfaces. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_vlan_get_interfaces(bigip_net_vlan object, const char *name,
+                                                      bigip_net_vlan_interface *part,
                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "interfaces", value, error);
+    return bigip_model_part(object.object, "interfaces", "net/vlan/interfaces", name, &part->object,
+                            error);
+}
+/** The next part of `interfaces`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_vlan_next_interfaces(bigip_net_vlan object, size_t *cursor,
+                                                       bigip_net_vlan_interface *part,
+                                                       bigip_error **error) {
+    return bigip_model_next_part(object.object, "interfaces", "net/vlan/interfaces", cursor,
+                                 &part->object, error);
 }
 /** The word of `dag-adjustment`, also one that this version does not know. */
 static inline bigip_got bigip_net_vlan_get_dag_adjustment_text(bigip_net_vlan object,
@@ -13068,10 +13111,20 @@ static inline bigip_got bigip_net_wccp_get_description(bigip_net_wccp object, co
                                                        bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** services. */
-static inline bigip_got bigip_net_wccp_get_services(bigip_net_wccp object, const char **value,
+/** services. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_wccp_get_services(bigip_net_wccp object, const char *name,
+                                                    bigip_net_wccp_service *part,
                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "services", value, error);
+    return bigip_model_part(object.object, "services", "net/wccp/services", name, &part->object,
+                            error);
+}
+/** The next part of `services`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_wccp_next_services(bigip_net_wccp object, size_t *cursor,
+                                                     bigip_net_wccp_service *part,
+                                                     bigip_error **error) {
+    return bigip_model_next_part(object.object, "services", "net/wccp/services", cursor,
+                                 &part->object, error);
 }
 
 // net/wccp/services

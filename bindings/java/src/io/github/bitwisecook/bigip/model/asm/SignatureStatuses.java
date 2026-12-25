@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -94,14 +95,14 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * load-time.
+     * load-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> loadTime() {
-        return readText("load-time");
+    public Optional<Instant> loadTime() {
+        return readTime("load-time");
     }
 
     /**
@@ -248,14 +249,14 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * timestamp.
+     * timestamp. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> timestamp() {
-        return readText("timestamp");
+    public Optional<Instant> timestamp() {
+        return readTime("timestamp");
     }
 
     /**

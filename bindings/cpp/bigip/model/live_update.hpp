@@ -50,8 +50,8 @@ class AsmAttackSignaturesInstallations : public ::bigip::model::Typed<AsmAttackS
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. */
-    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** load-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> load_date_time() const { return time_("load-date-time"); }
     /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
@@ -70,8 +70,8 @@ class AsmAttackSignaturesUpdateFiles : public ::bigip::model::Typed<AsmAttackSig
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AsmAttackSignaturesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AsmAttackSignaturesUpdateFiles>(::std::move(view), observation) {}
-    /** create-date-time. */
-    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** create-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_date_time() const { return time_("create-date-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** id. */
@@ -104,8 +104,8 @@ class BehavioralWafInstallations : public ::bigip::model::Typed<BehavioralWafIns
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. */
-    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** load-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> load_date_time() const { return time_("load-date-time"); }
     /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
@@ -124,8 +124,8 @@ class BehavioralWafUpdateFiles : public ::bigip::model::Typed<BehavioralWafUpdat
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BehavioralWafUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BehavioralWafUpdateFiles>(::std::move(view), observation) {}
-    /** create-date-time. */
-    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** create-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_date_time() const { return time_("create-date-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** id. */
@@ -158,8 +158,8 @@ class BotSignaturesInstallations : public ::bigip::model::Typed<BotSignaturesIns
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. */
-    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** load-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> load_date_time() const { return time_("load-date-time"); }
     /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
@@ -178,8 +178,8 @@ class BotSignaturesUpdateFiles : public ::bigip::model::Typed<BotSignaturesUpdat
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotSignaturesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotSignaturesUpdateFiles>(::std::move(view), observation) {}
-    /** create-date-time. */
-    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** create-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_date_time() const { return time_("create-date-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** id. */
@@ -212,8 +212,8 @@ class BrowserChallengesInstallations : public ::bigip::model::Typed<BrowserChall
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. */
-    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** load-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> load_date_time() const { return time_("load-date-time"); }
     /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
@@ -232,8 +232,8 @@ class BrowserChallengesUpdateFiles : public ::bigip::model::Typed<BrowserChallen
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BrowserChallengesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BrowserChallengesUpdateFiles>(::std::move(view), observation) {}
-    /** create-date-time. */
-    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** create-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_date_time() const { return time_("create-date-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** id. */
@@ -298,8 +298,8 @@ class ServerTechnologiesInstallations : public ::bigip::model::Typed<ServerTechn
     ::std::optional<::std::string> id() const { return text_("id"); }
     /** last-update-micros. */
     ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
-    /** load-date-time. */
-    ::std::optional<::std::string> load_date_time() const { return text_("load-date-time"); }
+    /** load-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> load_date_time() const { return time_("load-date-time"); }
     /** status. */
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
@@ -318,8 +318,8 @@ class ServerTechnologiesUpdateFiles : public ::bigip::model::Typed<ServerTechnol
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ServerTechnologiesUpdateFiles(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ServerTechnologiesUpdateFiles>(::std::move(view), observation) {}
-    /** create-date-time. */
-    ::std::optional<::std::string> create_date_time() const { return text_("create-date-time"); }
+    /** create-date-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_date_time() const { return time_("create-date-time"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** id. */

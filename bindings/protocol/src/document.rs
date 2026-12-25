@@ -3,7 +3,7 @@
 
 //! What the types of an engine say about a document of AS3, FAST or
 //! Declarative Onboarding. The reply has no value of the document, except the
-//! names in its links.
+//! names in its links and the objects that the program asks for.
 
 use bigip_control::application::document::{Finding, Schema};
 use serde::Deserialize;
@@ -18,15 +18,19 @@ struct Input {
     /// The class of a document that is only one object, such as `Pool`.
     #[serde(default)]
     class: Option<String>,
+    /// Gives the objects of the document with their values.
+    #[serde(default)]
+    objects: bool,
     document: Value,
 }
 
 /// The class of each block, the target of each link, and what does not follow
-/// the types.
+/// the types. Or, in the place of the first two, the objects with their values.
 pub fn read(input: Value) -> Result<Value, Failure> {
     let Input {
         engine,
         class,
+        objects,
         document,
     } = serde_json::from_value(input)?;
     let schema = Schema::of(&engine)
@@ -42,6 +46,16 @@ pub fn read(input: Value) -> Result<Value, Failure> {
         .iter()
         .map(finding)
         .collect();
+    if objects {
+        let read = schema.objects_as(&root, &document);
+        return Ok(json!({
+            "engine": schema.document,
+            "version": schema.version,
+            "root": read.root,
+            "objects": read.objects,
+            "findings": findings,
+        }));
+    }
     Ok(json!({
         "engine": schema.document,
         "version": schema.version,
@@ -95,6 +109,19 @@ mod tests {
         assert_eq!(reply["blocks"][0], json!({"path": "", "class": "Pool"}));
         assert_eq!(reply["findings"], json!([]));
         assert!(read(json!({"engine": "as3", "class": "Pol", "document": pool})).is_err());
+    }
+
+    #[test]
+    fn a_reply_can_have_the_objects() {
+        let pool = json!({"class": "Pool", "members": [{"servicePort": 80}]});
+        let input = json!({"engine": "as3", "class": "Pool", "objects": true, "document": pool});
+        let reply = read(input).unwrap();
+        assert_eq!(reply["root"], json!({"is": "object", "path": ""}));
+        assert_eq!(reply["objects"][0]["class"], "Pool");
+        let mode = json!(["loadBalancingMode", "round-robin"]);
+        let values = reply["objects"][0]["values"].as_array().unwrap();
+        assert!(values.contains(&mode), "{values:?}");
+        assert_eq!(reply["objects"][1]["path"], "/members/0");
     }
 
     #[test]

@@ -19,7 +19,8 @@ class PolicyAccessPolicy;
 }
 namespace bigip::model::auth {
 class Partition;
-}
+class User;
+} // namespace bigip::model::auth
 namespace bigip::model::cm {
 class DeviceObject;
 class TrafficGroup;
@@ -1613,16 +1614,18 @@ class ClassificationSignatureDefinition : public ::bigip::model::Typed<Classific
         : ::bigip::model::Typed<ClassificationSignatureDefinition>(::std::move(view), observation) {}
     /** last-attempt-automatic-mode. */
     ::std::optional<::std::string> last_attempt_automatic_mode() const { return text_("last-attempt-automatic-mode"); }
-    /** last-attempt-datetime. */
-    ::std::optional<::std::string> last_attempt_datetime() const { return text_("last-attempt-datetime"); }
+    /** last-attempt-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_attempt_datetime() const { return time_("last-attempt-datetime"); }
     /** last-attempt-user. */
     ::std::optional<::std::string> last_attempt_user() const { return text_("last-attempt-user"); }
     /** last-update-automatic-mode. */
     ::std::optional<::std::string> last_update_automatic_mode() const { return text_("last-update-automatic-mode"); }
-    /** last-update-datetime. */
-    ::std::optional<::std::string> last_update_datetime() const { return text_("last-update-datetime"); }
-    /** last-update-user. */
-    ::std::optional<::std::string> last_update_user() const { return text_("last-update-user"); }
+    /** last-update-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_datetime() const { return time_("last-update-datetime"); }
+    /** last-update-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> last_update_user() const {
+        return link_<::bigip::model::auth::User>("last-update-user");
+    }
     /** message. */
     ::std::optional<::std::string> message() const { return text_("message"); }
     /** tm-partition. */
@@ -1712,8 +1715,8 @@ class ClassificationSignatureVersion : public ::bigip::model::Typed<Classificati
     ::std::optional<::std::string> qm_protocols_filename() const { return text_("qm-protocols-filename"); }
     /** qm-protocols-version. */
     ::std::optional<::std::string> qm_protocols_version() const { return text_("qm-protocols-version"); }
-    /** updated-time. */
-    ::std::optional<::std::string> updated_time() const { return text_("updated-time"); }
+    /** updated-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> updated_time() const { return time_("updated-time"); }
 };
 
 /**
@@ -1942,14 +1945,16 @@ class ClassificationUrldbFile : public ::bigip::model::Typed<ClassificationUrldb
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -1964,8 +1969,10 @@ class ClassificationUrldbFile : public ::bigip::model::Typed<ClassificationUrldb
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -8965,8 +8972,8 @@ class Policy : public ::bigip::model::Typed<Policy> {
     }
     /** hints. Default: `0`. */
     ::std::optional<::std::string> hints() const { return text_("hints"); }
-    /** last-modified. */
-    ::std::optional<::std::string> last_modified() const { return text_("last-modified"); }
+    /** last-modified. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_modified() const { return time_("last-modified"); }
     /** legacy. */
     ::std::optional<bool> legacy() const { return flag_("legacy"); }
     /** tm-partition. */
@@ -9030,7 +9037,9 @@ class PolicyStrategy : public ::bigip::model::Typed<PolicyStrategy> {
         return word_<PolicyStrategyStrategy>("strategy");
     }
     /** operands. */
-    ::std::optional<::std::string> operands() const { return text_("operands"); }
+    ::bigip::model::Parts<::bigip::model::ltm::PolicyStrategyOperand> operands() const {
+        return parts_<::bigip::model::ltm::PolicyStrategyOperand>("operands", "ltm/policy-strategy/operands");
+    }
 };
 
 /**
@@ -10573,9 +10582,14 @@ class ProfileAnalytics : public ::bigip::model::Typed<ProfileAnalytics> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** alerts. */
-    ::std::optional<::std::string> alerts() const { return text_("alerts"); }
+    ::bigip::model::Parts<::bigip::model::ltm::ProfileAnalyticsAlert> alerts() const {
+        return parts_<::bigip::model::ltm::ProfileAnalyticsAlert>("alerts", "ltm/profile/analytics/alerts");
+    }
     /** traffic-capture. */
-    ::std::optional<::std::string> traffic_capture() const { return text_("traffic-capture"); }
+    ::bigip::model::Parts<::bigip::model::ltm::ProfileAnalyticsTrafficCapture> traffic_capture() const {
+        return parts_<::bigip::model::ltm::ProfileAnalyticsTrafficCapture>("traffic-capture",
+                                                                           "ltm/profile/analytics/traffic-capture");
+    }
     /** countries-for-stat-collection. */
     ::std::optional<::std::vector<::std::string>> countries_for_stat_collection() const {
         return list_<::std::string>("countries-for-stat-collection");
@@ -17014,7 +17028,9 @@ class ProfileRewrite : public ::bigip::model::Typed<ProfileRewrite> {
     /** split-tunneling. Default: `false`. */
     ::std::optional<bool> split_tunneling() const { return flag_("split-tunneling"); }
     /** uri-rules. */
-    ::std::optional<::std::string> uri_rules() const { return text_("uri-rules"); }
+    ::bigip::model::Parts<::bigip::model::ltm::ProfileRewriteUriRule> uri_rules() const {
+        return parts_<::bigip::model::ltm::ProfileRewriteUriRule>("uri-rules", "ltm/profile/rewrite/uri-rules");
+    }
 };
 
 /** The words of `type` of `ltm/profile/rewrite/uri-rules`. A field gives them as a bigip::model::Word. */
@@ -21608,14 +21624,16 @@ class TacdbCustomdbFile : public ::bigip::model::Typed<TacdbCustomdbFile> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -21630,8 +21648,10 @@ class TacdbCustomdbFile : public ::bigip::model::Typed<TacdbCustomdbFile> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -21654,8 +21674,8 @@ class TacdbLicenseddb : public ::bigip::model::Typed<TacdbLicenseddb> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TacdbLicenseddb(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TacdbLicenseddb>(::std::move(view), observation) {}
-    /** last-sync-datetime. */
-    ::std::optional<::std::string> last_sync_datetime() const { return text_("last-sync-datetime"); }
+    /** last-sync-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sync_datetime() const { return time_("last-sync-datetime"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -21688,14 +21708,16 @@ class TacdbLicenseddbFile : public ::bigip::model::Typed<TacdbLicenseddbFile> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
@@ -21710,8 +21732,10 @@ class TacdbLicenseddbFile : public ::bigip::model::Typed<TacdbLicenseddbFile> {
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
     /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /**
@@ -21808,7 +21832,7 @@ class TrafficMatchingCriteria : public ::bigip::model::Typed<TrafficMatchingCrit
     }
     /** protocol. Default: `any`. */
     ::std::optional<::std::string> protocol() const { return text_("protocol"); }
-    /** route-domain. */
+    /** route-domain. Default: `any`. */
     ::bigip::model::LinkOrWord<::bigip::model::net::RouteDomain> route_domain() const {
         return link_or_word_<::bigip::model::net::RouteDomain>("route-domain");
     }
@@ -22170,10 +22194,10 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
     ::bigip::model::Links<::bigip::model::ltm::TrafficClass> traffic_classes() const {
         return links_<::bigip::model::ltm::TrafficClass>("traffic-classes");
     }
-    /** creation-time. The device sets it. */
-    ::std::optional<::std::string> creation_time() const { return text_("creation-time"); }
-    /** last-modified-time. The device sets it. */
-    ::std::optional<::std::string> last_modified_time() const { return text_("last-modified-time"); }
+    /** creation-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> creation_time() const { return time_("creation-time"); }
+    /** last-modified-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_modified_time() const { return time_("last-modified-time"); }
 };
 
 /**

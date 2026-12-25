@@ -12,8 +12,9 @@
 mod tests;
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_call::clock::Instant;
 use bigip_call::{Call, Problem};
 use russh::client::Msg;
 use russh::{Channel, Disconnect};
@@ -178,6 +179,10 @@ impl Kept {
 }
 
 /// Closes the connection when it is idle, and then ends.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "this is the body of a thread, and a browser has none"
+)]
 fn close_idle(place: &Weak<Mutex<Slot>>) {
     let mut wait = IDLE;
     loop {

@@ -48,7 +48,8 @@ struct Exceptions {
 fn is_open(record: &Record, blocks: &BTreeSet<&str>) -> bool {
     let mut words = record.get("keywords").unwrap_or("none").split(',');
     match record.get("form").unwrap_or_default() {
-        "integer" | "flag" | "address" | "endpoint" | "network" | "list" | "code" => false,
+        "integer" | "flag" | "address" | "endpoint" | "network" | "list" | "code" | "time"
+        | "target" => false,
         "link" | "links" | "monitors" | "parts" => record.get("to").is_none(),
         "text" => record.get("content").is_none() && words.all(|word| word == "none"),
         "block" | "blocks" => !blocks.contains(&*record.id),

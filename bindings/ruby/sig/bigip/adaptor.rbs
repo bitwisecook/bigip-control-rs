@@ -191,6 +191,11 @@ module BigIP
     def access: (?timeout: Numeric?) -> AccountAccess?
     def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]
     def transaction: (?request_id: String?, ?owner: String?) -> Transaction
+    def as3_workload: (Hash[String, untyped] | String declaration, String tenant, owner: String, ?request_id: String?) -> Transaction
+    def as3_retirement: (String tenant, owner: String, ?request_id: String?) -> Transaction
+    def fast_render: (Hash[String, untyped] | String request, ?timeout: Numeric?) -> FastApplication
+    def fast_workload: (FastApplication application, owner: String, ?request_id: String?) -> Transaction
+    def fast_retirement: (String tenant, String application, owner: String, ?request_id: String?) -> Transaction
     def restore: (Hash[String, untyped] | String stored) -> Transaction
     def adopt: (Model::target | Array[Model::target] keys, owner: String, actor: String, approval: String, ?managed: Array[String], ?expected: View?, ?timeout: Numeric?) -> Array[Claim]
     def claims: (Model::target | Array[Model::target] keys) -> Array[Claim?]
@@ -361,6 +366,8 @@ module BigIP
     def secret: (Model::target key, Array[String] path, SecretToken token) -> self
     def stored: () -> Hash[String, untyped]
     def load: (?timeout: Numeric?) -> self
+    def compare: (?timeout: Numeric?) -> self
+    def tenant_reviews: () -> Array[TenantReview]
     def preview: () -> Preview
     def check: () -> Array[Error]
     def accept_irreversible: () -> self
@@ -393,6 +400,37 @@ module BigIP
     def status: () -> RunStatus
     def outcome: (?timeout: Numeric?) -> Outcome
     def stop: () -> RunStatus
+    def temporary_files: () -> Array[TemporaryFile]
+  end
+
+  class TenantChange
+    attr_reader effect: :create | :change | :delete | String
+    attr_reader kind: String
+    attr_reader path: String
+    attr_reader properties: Array[String]
+
+    def only_secrets?: () -> bool
+  end
+
+  class TenantReview
+    attr_reader tenant: String
+    attr_reader version: String
+    attr_reader lock_key: String?
+    attr_reader changes: Array[TenantChange]
+    attr_reader drift: Array[TenantChange]
+  end
+
+  class TemporaryFile
+    attr_reader path: String
+    attr_reader state: :removed | :left | String
+    attr_reader reason: :was_there_before | :other_request | :no_tenant_in_name | :in_doubt | :no_access | :failed | String | nil
+  end
+
+  class FastApplication
+    attr_reader template: String
+    attr_reader tenant: String
+    attr_reader name: String
+    attr_reader declaration: String
   end
 
   class Outcome

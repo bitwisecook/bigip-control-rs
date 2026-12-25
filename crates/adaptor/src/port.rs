@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::time::{Duration, SystemTime};
 
-use bigip_call::{Call, Class, DeviceIdentity, Problem};
+use bigip_call::{Call, Class, DeviceIdentity, Problem, clock};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
 use bigip_planner::{Change, Operation, parts::is_made};
 use serde_json::{Map, Value as Json, json};
@@ -1637,16 +1637,14 @@ pub(crate) fn possibly_delivered() -> Problem {
 
 /// The wall-clock time in seconds since the epoch.
 pub(crate) fn epoch_now() -> u64 {
-    SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_or(0, |time| time.as_secs())
+    clock::since_epoch().as_secs()
 }
 
 /// The wall-clock time of the next check of an attempt in doubt. It is a
 /// wall clock, so the journal keeps it.
 #[must_use]
 pub fn next_check() -> SystemTime {
-    SystemTime::now() + IN_DOUBT_CHECK
+    clock::wall_time() + IN_DOUBT_CHECK
 }
 
 /// A change of the instances of a workload engine: a classic iApp service, an

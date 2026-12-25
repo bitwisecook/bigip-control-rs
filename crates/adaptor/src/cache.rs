@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use bigip_call::clock::Moment;
+use bigip_call::clock::{self, Moment};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{FieldState, Input, Kind, ObjectRef, Observation, Value, ValueRange};
 
@@ -453,6 +453,9 @@ impl Cached {
             if state.filling.insert(entry.clone()) {
                 state.misses += 1;
                 break (epoch, state.cleared);
+            }
+            if !clock::can_wait() {
+                return Err(clock::no_wait());
             }
             let wait = call.remaining().map_or(TICK, |left| left.min(TICK));
             drop(shared.filled.wait_timeout(state, wait));

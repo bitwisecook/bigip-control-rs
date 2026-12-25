@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -242,12 +243,12 @@ public final class AaaOam extends TypedObject implements Named<AaaOam> {
     /**
      * accessgates.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> accessgates() {
-        return readText("accessgates");
+    public Map<String, AaaOamAccessgate> accessgates() {
+        return readParts("accessgates", AaaOamAccessgate.class);
     }
 
     /** The words of <code>action</code>. */

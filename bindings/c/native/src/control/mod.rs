@@ -13,10 +13,12 @@
 mod abi;
 mod account;
 mod adaptor;
+mod as3;
 mod call;
 mod claim;
 mod connection;
 mod device;
+mod document;
 mod error;
 mod estate;
 mod fixture;

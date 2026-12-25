@@ -429,6 +429,30 @@ and a `Declared.ApplyException` has the outcome of a rehearsal. The reads of
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/driver/Declared.html) · [Rules and limits](../../protocol/docs/declared.md)
 
+## Deploy an AS3 tenant or an application of FAST
+
+`Device.as3Workload` plans one tenant of an AS3 declaration as a transaction. The
+declaration is JSON text. AS3 owns the full partition of the tenant, and deletes each
+object that is there and not in the declaration. Call `compare` before the preview:
+only a comparison on the device shows what AS3 changes.
+
+```java
+// Make a transaction for the tenant. This step does not use the device.
+try (var change = device.as3Workload(declaration, "Shop", "example-shop", null)) {
+    // Compare the tenant with the device, and show each object that AS3 makes, changes or deletes.
+    change.compare();
+    for (var review : change.tenantReviews()) review.changes().forEach(System.out::println);
+}
+```
+
+`AsyncDevice` has the same calls.
+For FAST, `Device.fastRender` renders a template, and `Device.fastWorkload` plans the
+application. AS3 deploys it with the other applications of the tenant. The
+[example](../examples/adaptor/BigipAs3Tenant.java) has all the steps. The
+[guide](../../../docs/guides/managed-appliance.md) has the rules for secrets, a
+lost reply and an undo. A deployment needs a lab record for the exact versions of
+AS3 and of BIG-IP.
+
 ## Use secrets
 
 Supply a durable journal and a resolver with `Providers.journal(journal).secrets(resolver)`.
