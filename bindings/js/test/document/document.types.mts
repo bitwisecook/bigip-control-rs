@@ -75,7 +75,7 @@ export function linked(view: View, service: as3.ServiceHttp, self: onboarding.Se
 
 const app = declarativeApi.parse({ name: "shop", partition: "Store", resources: [] }).root;
 for (const { object } of app.resources) if (object instanceof ltm.Pool) object.members satisfies ReadonlyMap<string, ltm.PoolMember>;
-ltm.Virtual.allIn(app.view) satisfies Map<string, ltm.Virtual>;
+app.view.all(ltm.Virtual) satisfies Map<string, ltm.Virtual>;
 
 const shop = { name: "shop", template: "/Common/f5.http" } satisfies iapps.ServiceJson;
 const service: iapps.Service = iapps.parse(shop).root;

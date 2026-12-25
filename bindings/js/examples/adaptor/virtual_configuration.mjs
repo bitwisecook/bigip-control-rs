@@ -34,8 +34,8 @@ const device = adaptor.device("site");
 
 // Load only the virtual server. The load does not follow its links.
 const key = Virtual.keyOf(device, path);
-const server = Virtual.find(await device.load({ keys: [key] }), key);
-if (server?.observation.presence !== "present") throw new Error(`${path} is ${server?.observation.presence}`);
+const server = (await device.load({ keys: [key] })).get(Virtual, key);
+if (!server) throw new Error(`the device does not have ${path}`);
 if (server.destination === null) throw new Error(`${path} has no destination`);
 
 // Show the address, the route domain and the port. A part that the device does not have is null.

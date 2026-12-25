@@ -54,8 +54,8 @@ try {
 
   // Read the pool with its members, and show how many it has.
   const key = Pool.keyOf(device, pool);
-  const backend = Pool.find(await device.load({ keys: [key] }), key);
-  if (backend?.observation.presence !== "present") throw new Error(`pool ${pool} is unavailable`);
+  const backend = (await device.load({ keys: [key] })).get(Pool, key);
+  if (!backend) throw new Error(`the device does not have the pool ${pool}`);
   console.log(`${pool} has ${backend.members.size} members`);
 
   // Write the password of the monitor. The transaction has only the name of the secret.

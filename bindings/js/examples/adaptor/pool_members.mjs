@@ -35,8 +35,8 @@ const device = adaptor.device("site");
 
 // Load the pool. One load reads the pool together with its members, and the steps after it use the view.
 const key = Pool.keyOf(device, path);
-const pool = Pool.find(await device.load({ keys: [key] }), key);
-if (pool?.observation.presence !== "present") throw new Error(`${path} is ${pool?.observation.presence}`);
+const pool = (await device.load({ keys: [key] })).get(Pool, key);
+if (!pool) throw new Error(`the device does not have ${path}`);
 if (pool.fieldState("members").state !== "known") throw new Error(`the member list of ${path} is not known`);
 
 /** The address of a member. If the device does not give it, the name of the node has the address. */

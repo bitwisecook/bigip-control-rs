@@ -96,7 +96,7 @@ test("an archive resolves its passphrase only for an encrypted read", { skip }, 
   const load = async authority => {
     const device = adaptor.device(authority);
     const pool = device.key("ltm/pool", "/Common/web_pool");
-    return (await device.load({ keys: [pool] })).get(pool).presence;
+    return (await device.load({ keys: [pool] })).observation(pool).presence;
   };
   assert.equal(await load("plain"), "present");
   await rejectsWith(load("wrong"), "bigip.archive.format");
@@ -126,7 +126,7 @@ test("a list of drivers reads and writes through its first driver", { skip }, as
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view = await device.load({ keys: [pool] });
-  const observed = view.get(pool);
+  const observed = view.observation(pool);
   // tmsh answers first and gives each field that it reads.
   assert.equal(observed.source, "tmsh");
   const [name] = observed.fields.keys();
@@ -214,7 +214,7 @@ test("a driver takes its options over a connection, and an Exchange gives its fu
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view = await device.load({ keys: [pool] });
-  assert.equal(view.get(pool).source, "rest");
+  assert.equal(view.observation(pool).source, "rest");
   assert.ok(calls > 0);
   await adaptor.close();
   await rejectsWith(Adaptor.open({ "east-a": new RestDriver(Connection.https("bad host:x", "admin")) }),
