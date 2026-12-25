@@ -10,11 +10,11 @@
     AsmAttackSignaturesInstallations {read {
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        load_date_time {load-date-time text 1 {} {} 0 {}}
+        load_date_time {load-date-time time 0 {} {} 0 {}}
         status {status text 1 {} install-complete 0 {}}
     }}
     AsmAttackSignaturesUpdateFiles {read {
-        create_date_time {create-date-time text 1 {} {} 0 {}}
+        create_date_time {create-date-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_file_available {is-file-available flag 1 {} {} 0 {}}
@@ -25,11 +25,11 @@
     BehavioralWafInstallations {read {
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        load_date_time {load-date-time text 1 {} {} 0 {}}
+        load_date_time {load-date-time time 0 {} {} 0 {}}
         status {status text 1 {} install-complete 0 {}}
     }}
     BehavioralWafUpdateFiles {read {
-        create_date_time {create-date-time text 1 {} {} 0 {}}
+        create_date_time {create-date-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_file_available {is-file-available flag 1 {} {} 0 {}}
@@ -40,11 +40,11 @@
     BotSignaturesInstallations {read {
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        load_date_time {load-date-time text 1 {} {} 0 {}}
+        load_date_time {load-date-time time 0 {} {} 0 {}}
         status {status text 1 {} install-complete 0 {}}
     }}
     BotSignaturesUpdateFiles {read {
-        create_date_time {create-date-time text 1 {} {} 0 {}}
+        create_date_time {create-date-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_file_available {is-file-available flag 1 {} {} 0 {}}
@@ -55,11 +55,11 @@
     BrowserChallengesInstallations {read {
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        load_date_time {load-date-time text 1 {} {} 0 {}}
+        load_date_time {load-date-time time 0 {} {} 0 {}}
         status {status text 1 {} install-complete 0 {}}
     }}
     BrowserChallengesUpdateFiles {read {
-        create_date_time {create-date-time text 1 {} {} 0 {}}
+        create_date_time {create-date-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_file_available {is-file-available flag 1 {} {} 0 {}}
@@ -74,11 +74,11 @@
     ServerTechnologiesInstallations {read {
         id {id text 1 {} {} 0 {}}
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
-        load_date_time {load-date-time text 1 {} {} 0 {}}
+        load_date_time {load-date-time time 0 {} {} 0 {}}
         status {status text 1 {} install-complete 0 {}}
     }}
     ServerTechnologiesUpdateFiles {read {
-        create_date_time {create-date-time text 1 {} {} 0 {}}
+        create_date_time {create-date-time time 0 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         is_file_available {is-file-available flag 1 {} {} 0 {}}

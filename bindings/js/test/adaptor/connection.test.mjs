@@ -16,7 +16,7 @@ import {
   Adaptor, ArchiveDriver, Connection, Exchange, InvalidError, RestDriver, SecretToken, TmshDriver, TmuiDriver,
 } from "bigip-control";
 import { Adaptor as SyncAdaptor } from "bigip-control/sync";
-import { skip, POOL, WEB1, fixture, setRatio, rejectsWith } from "./lab.mjs";
+import { skip, POOL, WEB1, fixture, setRatio, rejectsWith, asksForAs3 } from "./lab.mjs";
 
 test("an async exchange of the program carries a secret from a resolver", { skip }, async () => {
   const lab = fixture().verified();
@@ -253,14 +253,15 @@ test("a declared workload commits through the journal in both entries", { skip }
       t.after(() => rmSync(journal, { recursive: true, force: true }));
       let posts = 0;
       const reply = (status, document) => ({ status, body: JSON.stringify(document) });
-      const exchange = new Exchange(({ method, target }) => {
+      const exchange = new Exchange(request => {
+        const { method, target } = request;
+        if (asksForAs3(request)) return reply(404, { code: 404 });
         if (method === "GET" && target === "/mgmt/tm/sys/version") {
           return reply(200, { entries: { version: { nestedStats: { entries: {
             Version: { description: "21.1.0.4" }, Build: { description: "0.0.3" },
           } } } } });
         }
         if (method === "GET" && target === "/mgmt/tm/sys/folder/~P") return reply(200, { fullPath: "/P" });
-        if (method === "GET" && target.startsWith("/mgmt/tm/sys/folder/~Common~appsvcs")) return reply(404, { code: 404 });
         if (method === "GET" && target === collection) {
           return reply(200, posts === 0 ? [] : [{ name: "shop", partition: "P" }]);
         }
@@ -296,10 +297,10 @@ test("a declared workload commits through the journal in both entries", { skip }
 });
 
 test("the inputs of an iApp give a warning", { skip }, async () => {
-  // A device with no iApp service and no AS3, and a folder for it.
+  // A device with no iApp service and no AS3, and a folder for the service.
   const exchange = {
-    send: async ({ target }) => ({
-      status: /application\/service\/|appsvcs/.test(target) ? 404 : 200,
+    send: async request => ({
+      status: request.target.includes("/application/service/") || asksForAs3(request) ? 404 : 200,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fullPath: "/P" }),
     }),

@@ -209,14 +209,25 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
     }
 
     /**
-     * creation-user.
+     * creation-user. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> creationUser() {
-        return readText("creation-user");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> creationUser() {
+        return creationUserLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #creationUser}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> creationUserLink() {
+        return readLink("creation-user", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**
@@ -242,14 +253,25 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
     }
 
     /**
-     * modify-user.
+     * modify-user. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> modifyUser() {
-        return readText("modify-user");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> modifyUser() {
+        return modifyUserLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #modifyUser}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> modifyUserLink() {
+        return readLink("modify-user", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /** The words of <code>threshold-sensitivity</code>. */

@@ -299,12 +299,12 @@ static void a_driver_of_the_program_carries_a_secret() {
     assert(!error.retryable());
 }
 
-// A device with no iApp service and no AS3, and a folder for it.
+// A device with no iApp service and no AS3, and a folder for the service.
 class IappDevice : public bigip::Exchange {
   public:
     bigip::RestAnswer send(const bigip::RestMessage &request) override {
         const std::string_view target = request.target;
-        const bool absent = target.find("/application/service/") != target.npos || target.find("appsvcs") != target.npos;
+        const bool absent = target.find("/application/service/") != target.npos || target.find("~appsvcs") != target.npos;
         return {static_cast<std::uint16_t>(absent ? 404 : 200),
                 {{"Content-Type", "application/json"}},
                 R"({"fullPath":"/P"})"};

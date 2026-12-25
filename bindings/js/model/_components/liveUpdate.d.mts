@@ -14,16 +14,12 @@ export type AsmAttackSignaturesInstallationsSpec<S extends $.Scope = $.Scope> =
     readonly "id"?: $.Value<S, string>;
     /** last-update-micros. */
     readonly "last-update-micros"?: $.Value<S, number>;
-    /** load-date-time. */
-    readonly "load-date-time"?: $.Value<S, string>;
     /** status. */
     readonly "status"?: $.Value<S, $.Word<"install-complete">>;
   };
 
 /** The fields of a component of the kind `live-update/asm-attack-signatures/update-files`. */
 export type AsmAttackSignaturesUpdateFilesSpec<S extends $.Scope = $.Scope> = {
-  /** create-date-time. */
-  readonly "create-date-time"?: $.Value<S, string>;
   /** filename. */
   readonly "filename"?: $.Value<S, string>;
   /** id. */
@@ -44,16 +40,12 @@ export type BehavioralWafInstallationsSpec<S extends $.Scope = $.Scope> = {
   readonly "id"?: $.Value<S, string>;
   /** last-update-micros. */
   readonly "last-update-micros"?: $.Value<S, number>;
-  /** load-date-time. */
-  readonly "load-date-time"?: $.Value<S, string>;
   /** status. */
   readonly "status"?: $.Value<S, $.Word<"install-complete">>;
 };
 
 /** The fields of a component of the kind `live-update/behavioral-waf/update-files`. */
 export type BehavioralWafUpdateFilesSpec<S extends $.Scope = $.Scope> = {
-  /** create-date-time. */
-  readonly "create-date-time"?: $.Value<S, string>;
   /** filename. */
   readonly "filename"?: $.Value<S, string>;
   /** id. */
@@ -74,16 +66,12 @@ export type BotSignaturesInstallationsSpec<S extends $.Scope = $.Scope> = {
   readonly "id"?: $.Value<S, string>;
   /** last-update-micros. */
   readonly "last-update-micros"?: $.Value<S, number>;
-  /** load-date-time. */
-  readonly "load-date-time"?: $.Value<S, string>;
   /** status. */
   readonly "status"?: $.Value<S, $.Word<"install-complete">>;
 };
 
 /** The fields of a component of the kind `live-update/bot-signatures/update-files`. */
 export type BotSignaturesUpdateFilesSpec<S extends $.Scope = $.Scope> = {
-  /** create-date-time. */
-  readonly "create-date-time"?: $.Value<S, string>;
   /** filename. */
   readonly "filename"?: $.Value<S, string>;
   /** id. */
@@ -104,16 +92,12 @@ export type BrowserChallengesInstallationsSpec<S extends $.Scope = $.Scope> = {
   readonly "id"?: $.Value<S, string>;
   /** last-update-micros. */
   readonly "last-update-micros"?: $.Value<S, number>;
-  /** load-date-time. */
-  readonly "load-date-time"?: $.Value<S, string>;
   /** status. */
   readonly "status"?: $.Value<S, $.Word<"install-complete">>;
 };
 
 /** The fields of a component of the kind `live-update/browser-challenges/update-files`. */
 export type BrowserChallengesUpdateFilesSpec<S extends $.Scope = $.Scope> = {
-  /** create-date-time. */
-  readonly "create-date-time"?: $.Value<S, string>;
   /** filename. */
   readonly "filename"?: $.Value<S, string>;
   /** id. */
@@ -134,16 +118,12 @@ export type ServerTechnologiesInstallationsSpec<S extends $.Scope = $.Scope> = {
   readonly "id"?: $.Value<S, string>;
   /** last-update-micros. */
   readonly "last-update-micros"?: $.Value<S, number>;
-  /** load-date-time. */
-  readonly "load-date-time"?: $.Value<S, string>;
   /** status. */
   readonly "status"?: $.Value<S, $.Word<"install-complete">>;
 };
 
 /** The fields of a component of the kind `live-update/server-technologies/update-files`. */
 export type ServerTechnologiesUpdateFilesSpec<S extends $.Scope = $.Scope> = {
-  /** create-date-time. */
-  readonly "create-date-time"?: $.Value<S, string>;
   /** filename. */
   readonly "filename"?: $.Value<S, string>;
   /** id. */

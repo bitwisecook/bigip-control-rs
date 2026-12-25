@@ -118,9 +118,9 @@ proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
     }
 }
 
-# A device with no iApp service and no AS3, and a folder for it.
+# A device with no iApp service and no AS3, and a folder for the service.
 proc ::adaptor_test::iapp_reply {request} {
-    set status [expr {[regexp {/application/service/|appsvcs} [dict get $request target]] ? 404 : 200}]
+    set status [expr {[regexp {/application/service/|~appsvcs} [dict get $request target]] ? 404 : 200}]
     return [dict create status $status headers {Content-Type application/json} body {{"fullPath":"/P"}}]
 }
 

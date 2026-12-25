@@ -20,6 +20,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -1038,25 +1039,25 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
     }
 
     /**
-     * creation-time. The device sets it.
+     * creation-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> creationTime() {
-        return readText("creation-time");
+    public Optional<Instant> creationTime() {
+        return readTime("creation-time");
     }
 
     /**
-     * last-modified-time. The device sets it.
+     * last-modified-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastModifiedTime() {
-        return readText("last-modified-time");
+    public Optional<Instant> lastModifiedTime() {
+        return readTime("last-modified-time");
     }
 
     /** The words of <code>auto-lasthop</code>. */

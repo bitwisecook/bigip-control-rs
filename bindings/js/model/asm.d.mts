@@ -9,6 +9,7 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
 import type * as $sys from "./sys.mjs";
 
 /**
@@ -33,8 +34,8 @@ export class ActionItems extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/action-items";
   static readonly ACCESS: "read";
-  /** created-date-time. */
-  get createdDateTime(): string | null;
+  /** created-date-time. Unit: seconds since 1970. The device sets it. */
+  get createdDateTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** message. */
@@ -111,8 +112,8 @@ export class Certificates extends $kinds.KindObject<
   get certificateTypeEnums(): readonly string[] | null;
   /** contents. */
   get contents(): string | null;
-  /** expiration-datetime. */
-  get expirationDatetime(): string | null;
+  /** expiration-datetime. Unit: seconds since 1970. The device sets it. */
+  get expirationDatetime(): Date | null;
   /** id. */
   get id(): string | null;
   /** is-referenced. Default: `false`. */
@@ -247,8 +248,8 @@ export class EventsBotDefenseEvents extends $kinds.KindObject<
   get previousInitiatedAction(): string | null;
   /** previous-initiated-action-status. */
   get previousInitiatedActionStatus(): string | null;
-  /** previous-request-datetime. */
-  get previousRequestDatetime(): string | null;
+  /** previous-request-datetime. Unit: seconds since 1970. The device sets it. */
+  get previousRequestDatetime(): Date | null;
   /** previous-support-id. */
   get previousSupportId(): string | null;
   /** primary-anomaly-category. */
@@ -257,8 +258,8 @@ export class EventsBotDefenseEvents extends $kinds.KindObject<
   get profileName(): string | null;
   /** reason. */
   get reason(): string | null;
-  /** request-datetime. */
-  get requestDatetime(): string | null;
+  /** request-datetime. Unit: seconds since 1970. The device sets it. */
+  get requestDatetime(): Date | null;
   /** request-status. */
   get requestStatus(): string | null;
   /** request-uri. */
@@ -311,14 +312,14 @@ export class EventsBotIncidents extends $kinds.KindObject<
   get clientClass(): string | null;
   /** duration-in-seconds. Default: `0`. */
   get durationInSeconds(): number | null;
-  /** first-request-datetime. */
-  get firstRequestDatetime(): string | null;
+  /** first-request-datetime. Unit: seconds since 1970. The device sets it. */
+  get firstRequestDatetime(): Date | null;
   /** id. */
   get id(): string | null;
   /** incident-name. */
   get incidentName(): string | null;
-  /** last-request-datetime. */
-  get lastRequestDatetime(): string | null;
+  /** last-request-datetime. Unit: seconds since 1970. The device sets it. */
+  get lastRequestDatetime(): Date | null;
   /** request-count. Default: `0`. */
   get requestCount(): number | null;
   /** source. */
@@ -371,10 +372,10 @@ export class EventsBruteForceAttacks extends $kinds.KindObject<
   get loginPageProtocolEnums(): readonly string[] | null;
   /** login-page-url. */
   get loginPageUrl(): string | null;
-  /** mitigation-end-time. */
-  get mitigationEndTime(): string | null;
-  /** mitigation-start-time. */
-  get mitigationStartTime(): string | null;
+  /** mitigation-end-time. Unit: seconds since 1970. The device sets it. */
+  get mitigationEndTime(): Date | null;
+  /** mitigation-start-time. Unit: seconds since 1970. The device sets it. */
+  get mitigationStartTime(): Date | null;
   /** normal-failed-logins. Default: `0`. */
   get normalFailedLogins(): number | null;
   /** normal-login-attempts. Default: `0`. */
@@ -419,8 +420,8 @@ export class EventsIncidents extends $kinds.KindObject<
   get deviceId(): string | null;
   /** duration-in-seconds. Default: `0`. */
   get durationInSeconds(): number | null;
-  /** first-request-datetime. */
-  get firstRequestDatetime(): string | null;
+  /** first-request-datetime. Unit: seconds since 1970. The device sets it. */
+  get firstRequestDatetime(): Date | null;
   /** geolocation-country-code. */
   get geolocationCountryCode(): string | null;
   /** id. */
@@ -437,8 +438,8 @@ export class EventsIncidents extends $kinds.KindObject<
   get incidentSubtype(): string | null;
   /** is-read. Default: `false`. */
   get isRead(): boolean | null;
-  /** last-request-datetime. */
-  get lastRequestDatetime(): string | null;
+  /** last-request-datetime. Unit: seconds since 1970. The device sets it. */
+  get lastRequestDatetime(): Date | null;
   /** request-count. Default: `0`. */
   get requestCount(): number | null;
   /** request-references. */
@@ -551,8 +552,8 @@ export class EventsRequests extends $kinds.KindObject<
   get protocolInfo(): string | null;
   /** request-content-type. */
   get requestContentType(): string | null;
-  /** request-datetime. */
-  get requestDatetime(): string | null;
+  /** request-datetime. Unit: seconds since 1970. The device sets it. */
+  get requestDatetime(): Date | null;
   /** request-status. Default: `legal`. */
   get requestStatus(): $kinds.Word<"legal"> | null;
   /** request-status-enums. */
@@ -561,8 +562,8 @@ export class EventsRequests extends $kinds.KindObject<
   get responseCode(): number | null;
   /** response-content-type. */
   get responseContentType(): string | null;
-  /** response-datetime. */
-  get responseDatetime(): string | null;
+  /** response-datetime. Unit: seconds since 1970. The device sets it. */
+  get responseDatetime(): Date | null;
   /** schema. Default: `http`. */
   get schema(): $kinds.Word<"http"> | null;
   /** schema-enums. */
@@ -821,8 +822,8 @@ export class PoliciesActionItem extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policies/action-items";
   static readonly ACCESS: "read";
-  /** created-date-time. */
-  get createdDateTime(): string | null;
+  /** created-date-time. Unit: seconds since 1970. The device sets it. */
+  get createdDateTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** message. */
@@ -861,8 +862,10 @@ export class PoliciesAuditLog extends $kinds.KindObject<
   get eventType(): $kinds.Word<"update"> | null;
   /** id. */
   get id(): string | null;
-  /** username. */
-  get username(): string | null;
+  /** username. The device sets it. */
+  get username(): $auth.User | null;
+  /** The full path that `username` gives, also if the load did not read the object. */
+  get usernameName(): string | null;
   /** version-event. */
   get versionEvent(): boolean | null;
 }
@@ -1101,10 +1104,10 @@ export class PoliciesHistoryRevision extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policies/history-revisions";
   static readonly ACCESS: "read";
-  /** activated-at-datetime. */
-  get activatedAtDatetime(): string | null;
-  /** active-until-datetime. */
-  get activeUntilDatetime(): string | null;
+  /** activated-at-datetime. Unit: seconds since 1970. The device sets it. */
+  get activatedAtDatetime(): Date | null;
+  /** active-until-datetime. Unit: seconds since 1970. The device sets it. */
+  get activeUntilDatetime(): Date | null;
   /** id. */
   get id(): string | null;
   /** is-available-to-be-restored. */
@@ -1115,12 +1118,14 @@ export class PoliciesHistoryRevision extends $kinds.KindObject<
   get sourceHostName(): string | null;
   /** source-policy-name. */
   get sourcePolicyName(): string | null;
-  /** username. */
-  get username(): string | null;
+  /** username. The device sets it. */
+  get username(): $auth.User | null;
+  /** The full path that `username` gives, also if the load did not read the object. */
+  get usernameName(): string | null;
   /** validation-errors. */
   get validationErrors(): string | null;
-  /** version-datetime. */
-  get versionDatetime(): string | null;
+  /** version-datetime. Unit: seconds since 1970. The device sets it. */
+  get versionDatetime(): Date | null;
 }
 
 /**
@@ -4256,8 +4261,8 @@ export class SignatureStatuses extends $kinds.KindObject<
   get id(): string | null;
   /** is-user-defined. Default: `false`. */
   get isUserDefined(): boolean | null;
-  /** load-time. */
-  get loadTime(): string | null;
+  /** load-time. Unit: seconds since 1970. The device sets it. */
+  get loadTime(): Date | null;
   /** modified-signatures. */
   get modifiedSignatures(): readonly string[] | null;
   /** readme. */
@@ -4284,8 +4289,8 @@ export class SignatureStatuses extends $kinds.KindObject<
   get tag(): string | null;
   /** tag-policy. */
   get tagPolicy(): string | null;
-  /** timestamp. */
-  get timestamp(): string | null;
+  /** timestamp. Unit: seconds since 1970. The device sets it. */
+  get timestamp(): Date | null;
   /** update-mode. Default: `Scheduled`. */
   get updateMode(): $kinds.Word<"Scheduled"> | null;
   /** update-mode-enums. */
@@ -4489,18 +4494,18 @@ export class TasksApiProtectionProfileConfig extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/api-protection-profile-config";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
   /** policy-name. */
   get policyName(): string | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4517,14 +4522,14 @@ export class TasksApplyPolicy extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/apply-policy";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4541,10 +4546,10 @@ export class TasksApplyServerTechnologies extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/apply-server-technologies";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** get-messages-only. Default: `false`. */
   get getMessagesOnly(): boolean | null;
   /** id. */
@@ -4555,8 +4560,8 @@ export class TasksApplyServerTechnologies extends $kinds.KindObject<
   get lastUpdateMicros(): number | null;
   /** server-technology-references. */
   get serverTechnologyReferences(): readonly string[] | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4573,16 +4578,16 @@ export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/associate-idl-files-to-graphql-profile";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4601,10 +4606,10 @@ export class TasksAssociateJsonValidationFilesToJsonProfile
   static readonly KIND:
     "asm/tasks/associate-json-validation-files-to-json-profile";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** follow-schema-links. Default: `true`. */
   get followSchemaLinks(): boolean | null;
   /** id. */
@@ -4613,8 +4618,8 @@ export class TasksAssociateJsonValidationFilesToJsonProfile
   get jsonValidationFiles(): readonly string[] | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4633,18 +4638,18 @@ export class TasksAssociateXmlValidationFilesToXmlProfile
   static readonly KIND:
     "asm/tasks/associate-xml-validation-files-to-xml-profile";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** follow-schema-links. Default: `true`. */
   get followSchemaLinks(): boolean | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4667,16 +4672,16 @@ export class TasksBulk extends $kinds.KindObject<
   get asmBulkDeployFile(): string | null;
   /** bulk-deploy-file. */
   get bulkDeployFile(): string | null;
-  /** end-time. */
-  get endTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
   /** errors. */
   get errors(): readonly string[] | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4697,16 +4702,16 @@ export class TasksCheckSignatures extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/check-signatures";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4723,16 +4728,16 @@ export class TasksCheckThreatCampaigns extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/check-threat-campaigns";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4749,10 +4754,10 @@ export class TasksExportDataProtection extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/export-data-protection";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** id. */
@@ -4761,8 +4766,8 @@ export class TasksExportDataProtection extends $kinds.KindObject<
   get inline(): boolean | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4779,10 +4784,10 @@ export class TasksExportPolicy extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/export-policy";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** export-suggestions. Default: `false`. */
   get exportSuggestions(): boolean | null;
   /** filename. */
@@ -4803,8 +4808,8 @@ export class TasksExportPolicy extends $kinds.KindObject<
   get lastUpdateMicros(): number | null;
   /** minimal. Default: `false`. */
   get minimal(): boolean | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4821,10 +4826,10 @@ export class TasksExportPolicyTemplate extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/export-policy-template";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** id. */
@@ -4835,8 +4840,8 @@ export class TasksExportPolicyTemplate extends $kinds.KindObject<
   get isBase64(): boolean | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4853,10 +4858,10 @@ export class TasksExportRequests extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/export-requests";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** filter. */
@@ -4871,8 +4876,8 @@ export class TasksExportRequests extends $kinds.KindObject<
   get lastUpdateMicros(): number | null;
   /** order-by. */
   get orderBy(): string | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4889,10 +4894,10 @@ export class TasksExportSignatures extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/export-signatures";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** format. Default: `xml`. */
@@ -4909,8 +4914,8 @@ export class TasksExportSignatures extends $kinds.KindObject<
   get lastUpdateMicros(): number | null;
   /** signatures-filter. */
   get signaturesFilter(): string | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4929,8 +4934,8 @@ export class TasksExportSuggestions extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/export-suggestions";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** filter. */
@@ -4941,8 +4946,8 @@ export class TasksExportSuggestions extends $kinds.KindObject<
   get inline(): boolean | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -4959,10 +4964,10 @@ export class TasksExportToFile extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/export-to-file";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** filename. */
   get filename(): string | null;
   /** filter. */
@@ -4981,8 +4986,8 @@ export class TasksExportToFile extends $kinds.KindObject<
   get restPath(): string | null;
   /** rest-path-enums. */
   get restPathEnums(): readonly string[] | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5000,16 +5005,16 @@ export class TasksGetVulnerabilityAssessmentSubscriptions
   > {
   static readonly KIND: "asm/tasks/get-vulnerability-assessment-subscriptions";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5032,10 +5037,10 @@ export class TasksImportCertificate extends $kinds.KindObject<
   get certificateType(): $kinds.Word<"client"> | null;
   /** certificate-type-enums. */
   get certificateTypeEnums(): readonly string[] | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** file. */
   get file(): string | null;
   /** filename. */
@@ -5046,8 +5051,8 @@ export class TasksImportCertificate extends $kinds.KindObject<
   get lastUpdateMicros(): number | null;
   /** save-expired-or-untrusted-certificate. Default: `false`. */
   get saveExpiredOrUntrustedCertificate(): boolean | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5066,10 +5071,10 @@ export class TasksImportDataProtection extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** algorithm-selection. */
   get algorithmSelection(): readonly string[] | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** file. */
   get file(): string | null;
   /** filename. */
@@ -5084,8 +5089,8 @@ export class TasksImportDataProtection extends $kinds.KindObject<
   get importText(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5114,10 +5119,10 @@ export class TasksImportOpenApi extends $kinds.KindObject<
   get applicationLanguage(): $kinds.Word<"utf-8"> | null;
   /** application-language-enums. */
   get applicationLanguageEnums(): readonly string[] | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** file. */
   get file(): string | null;
   /** filename. */
@@ -5132,8 +5137,8 @@ export class TasksImportOpenApi extends $kinds.KindObject<
   get policyDescription(): string | null;
   /** policy-name. */
   get policyName(): string | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5154,10 +5159,10 @@ export class TasksImportPolicy extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** application-language-enums. */
   get applicationLanguageEnums(): readonly string[] | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** file. */
   get file(): string | null;
   /** filename. */
@@ -5178,8 +5183,8 @@ export class TasksImportPolicy extends $kinds.KindObject<
   get policyTypeEnums(): readonly string[] | null;
   /** retain-inheritance-settings. Default: `false`. */
   get retainInheritanceSettings(): boolean | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5198,10 +5203,10 @@ export class TasksImportPolicyTemplate extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** file. */
   get file(): string | null;
   /** filename. */
@@ -5212,8 +5217,8 @@ export class TasksImportPolicyTemplate extends $kinds.KindObject<
   get isBase64(): boolean | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5234,10 +5239,10 @@ export class TasksImportVulnerabilities extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** domain-names. */
   get domainNames(): readonly string[] | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** file. */
   get file(): string | null;
   /** filename. */
@@ -5254,8 +5259,8 @@ export class TasksImportVulnerabilities extends $kinds.KindObject<
   get onlyGetDomainNames(): boolean | null;
   /** scan-id. */
   get scanId(): string | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5274,16 +5279,16 @@ export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/initiate-vulnerability-assessment";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5302,16 +5307,16 @@ export class TasksPolicyDiff extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/policy-diff";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5332,10 +5337,10 @@ export class TasksPolicyMerge extends $kinds.KindObject<
   get addMissingEntitiesToFirst(): boolean | null;
   /** add-missing-entities-to-second. Default: `false`. */
   get addMissingEntitiesToSecond(): boolean | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** handle-common-entities. Default: `ignore`. */
   get handleCommonEntities(): $kinds.Word<"ignore"> | null;
   /** handle-common-entities-enums. */
@@ -5346,8 +5351,8 @@ export class TasksPolicyMerge extends $kinds.KindObject<
   get itemFilter(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5364,10 +5369,10 @@ export class TasksResolveVulnerabilities extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/resolve-vulnerabilities";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** get-pre-resolve-messages. Default: `false`. */
   get getPreResolveMessages(): boolean | null;
   /** id. */
@@ -5376,8 +5381,8 @@ export class TasksResolveVulnerabilities extends $kinds.KindObject<
   get lastUpdateMicros(): number | null;
   /** stage-vulnerabilities. Default: `false`. */
   get stageVulnerabilities(): boolean | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5396,16 +5401,16 @@ export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/terminate-vulnerability-assessment";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5422,16 +5427,16 @@ export class TasksUpdateEnforcer extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/tasks/update-enforcer";
   static readonly ACCESS: "read";
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** id. */
   get id(): string | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5450,10 +5455,10 @@ export class TasksUpdateSignatures extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** allow-older-timestamp. Default: `false`. */
   get allowOlderTimestamp(): boolean | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** file. */
   get file(): string | null;
   /** filename. */
@@ -5466,8 +5471,8 @@ export class TasksUpdateSignatures extends $kinds.KindObject<
   get isUserDefined(): boolean | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5486,10 +5491,10 @@ export class TasksUpdateThreatCampaigns extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** allow-older-timestamp. Default: `false`. */
   get allowOlderTimestamp(): boolean | null;
-  /** end-time. */
-  get endTime(): string | null;
-  /** execution-start-time. */
-  get executionStartTime(): string | null;
+  /** end-time. Unit: seconds since 1970. The device sets it. */
+  get endTime(): Date | null;
+  /** execution-start-time. Unit: seconds since 1970. The device sets it. */
+  get executionStartTime(): Date | null;
   /** file. */
   get file(): string | null;
   /** filename. */
@@ -5500,8 +5505,8 @@ export class TasksUpdateThreatCampaigns extends $kinds.KindObject<
   get isBase64(): boolean | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
-  /** start-time. */
-  get startTime(): string | null;
+  /** start-time. Unit: seconds since 1970. The device sets it. */
+  get startTime(): Date | null;
   /** status. Default: `NEW`. */
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
@@ -5520,8 +5525,8 @@ export class ThreatCampaignStatuses extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** id. */
   get id(): string | null;
-  /** load-time. */
-  get loadTime(): string | null;
+  /** load-time. Unit: seconds since 1970. The device sets it. */
+  get loadTime(): Date | null;
   /** modified-threat-campaigns. */
   get modifiedThreatCampaigns(): readonly string[] | null;
   /** threat-campaigns-added. Default: `0`. */
@@ -5532,8 +5537,8 @@ export class ThreatCampaignStatuses extends $kinds.KindObject<
   get threatCampaignsTotal(): number | null;
   /** threat-campaigns-updated. Default: `0`. */
   get threatCampaignsUpdated(): number | null;
-  /** timestamp. */
-  get timestamp(): string | null;
+  /** timestamp. Unit: seconds since 1970. The device sets it. */
+  get timestamp(): Date | null;
   /** update-mode. Default: `Scheduled`. */
   get updateMode(): $kinds.Word<"Scheduled"> | null;
   /** update-mode-enums. */
@@ -5558,14 +5563,14 @@ export class ThreatCampaigns extends $kinds.KindObject<
   get description(): string | null;
   /** display-name. */
   get displayName(): string | null;
-  /** first-observed. */
-  get firstObserved(): string | null;
+  /** first-observed. Unit: seconds since 1970. The device sets it. */
+  get firstObserved(): Date | null;
   /** id. */
   get id(): string | null;
   /** intent. */
   get intent(): string | null;
-  /** last-observed. */
-  get lastObserved(): string | null;
+  /** last-observed. Unit: seconds since 1970. The device sets it. */
+  get lastObserved(): Date | null;
   /** last-update-micros. Default: `0`. */
   get lastUpdateMicros(): number | null;
   /** malwares. */
@@ -5584,8 +5589,8 @@ export class ThreatCampaigns extends $kinds.KindObject<
   get risk(): $kinds.Word<"high"> | null;
   /** risk-enums. */
   get riskEnums(): readonly string[] | null;
-  /** source-datetime. */
-  get sourceDatetime(): string | null;
+  /** source-datetime. Unit: seconds since 1970. The device sets it. */
+  get sourceDatetime(): Date | null;
   /** status. Default: `active`. */
   get status(): $kinds.Word<"active"> | null;
   /** status-enums. */
@@ -5616,8 +5621,8 @@ export class Violations extends $kinds.KindObject<
   get allowSessionTrackingEnums(): readonly string[] | null;
   /** allow-violation-access. Default: `true`. */
   get allowViolationAccess(): boolean | null;
-  /** deleted-datetime. */
-  get deletedDatetime(): string | null;
+  /** deleted-datetime. Unit: seconds since 1970. The device sets it. */
+  get deletedDatetime(): Date | null;
   /** description. */
   get description(): string | null;
   /** examples. */

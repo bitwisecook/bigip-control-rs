@@ -574,13 +574,12 @@ static void a_driver_of_the_program_carries_a_secret(void) {
     bigip_fixture_device_free(plain);
 }
 
-/* A device with no iApp service and no AS3, and a folder for it. */
+/* A device with no iApp service and no AS3, and a folder for the service. */
 static bool answer_iapp(void *context, const bigip_rest_message *request,
                         bigip_rest_answer *answer) {
     (void)context;
     static const char body[] = "{\"fullPath\":\"/P\"}";
-    bool absent = strstr(request->target, "/application/service/") != NULL ||
-                  strstr(request->target, "appsvcs") != NULL;
+    bool absent = strstr(request->target, "/application/service/") || strstr(request->target, "~appsvcs");
     return bigip_rest_answer_set_status(answer, absent ? 404 : 200) &&
            bigip_rest_answer_add_header(answer, "Content-Type", "application/json") &&
            bigip_rest_answer_add_body(answer, body, strlen(body));

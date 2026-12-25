@@ -47,6 +47,12 @@ are possible only from a native host:
 The browser can decode saved rule timing responses. It can run estate operations
 on fixtures that you supply.
 
+A transaction on a fixture device commits, reverts and recovers in the browser.
+Call `useBrowserClock` one time first, because the module has no clock of its own.
+A browser also cannot wait. Where a native host waits and tries again, the call
+ends with its problem, and `retry` tells when you can call again. A wait that is
+not for a new try ends with `bigip.call.no-wait`.
+
 Use this module as the entry point of your browser bundler. It shows the driver
 availability on the page.
 

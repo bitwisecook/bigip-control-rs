@@ -351,8 +351,8 @@ class AntiFraudEngineUpdate : public ::bigip::model::Typed<AntiFraudEngineUpdate
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** install-datetime. */
-    ::std::optional<::std::string> install_datetime() const { return text_("install-datetime"); }
+    /** install-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> install_datetime() const { return time_("install-datetime"); }
     /** install-user. The device sets it. */
     ::bigip::model::Link<::bigip::model::auth::User> install_user() const {
         return link_<::bigip::model::auth::User>("install-user");
@@ -367,8 +367,8 @@ class AntiFraudEngineUpdate : public ::bigip::model::Typed<AntiFraudEngineUpdate
     }
     /** progress-status. Default: `none`. */
     ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
-    /** progress-status-datetime. */
-    ::std::optional<::std::string> progress_status_datetime() const { return text_("progress-status-datetime"); }
+    /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> progress_status_datetime() const { return time_("progress-status-datetime"); }
     /** readme. */
     ::std::optional<::std::string> readme() const { return text_("readme"); }
 };
@@ -692,8 +692,8 @@ class AntiFraudSignaturesUpdate : public ::bigip::model::Typed<AntiFraudSignatur
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** install-datetime. */
-    ::std::optional<::std::string> install_datetime() const { return text_("install-datetime"); }
+    /** install-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> install_datetime() const { return time_("install-datetime"); }
     /** install-user. The device sets it. */
     ::bigip::model::Link<::bigip::model::auth::User> install_user() const {
         return link_<::bigip::model::auth::User>("install-user");
@@ -708,8 +708,8 @@ class AntiFraudSignaturesUpdate : public ::bigip::model::Typed<AntiFraudSignatur
     }
     /** progress-status. Default: `none`. */
     ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
-    /** progress-status-datetime. */
-    ::std::optional<::std::string> progress_status_datetime() const { return text_("progress-status-datetime"); }
+    /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> progress_status_datetime() const { return time_("progress-status-datetime"); }
     /** readme. */
     ::std::optional<::std::string> readme() const { return text_("readme"); }
     /** update-automatically. Default: `disabled`. */
@@ -2209,8 +2209,8 @@ class DatasyncUpdateFile : public ::bigip::model::Typed<DatasyncUpdateFile> {
     ::std::optional<::std::string> original_create_comment() const { return text_("original-create-comment"); }
     /** original-create-device. */
     ::std::optional<::std::string> original_create_device() const { return text_("original-create-device"); }
-    /** original-create-time. */
-    ::std::optional<::std::string> original_create_time() const { return text_("original-create-time"); }
+    /** original-create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> original_create_time() const { return time_("original-create-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -2310,7 +2310,7 @@ class DeviceIdAttribute : public ::bigip::model::Typed<DeviceIdAttribute> {
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** collect. */
+    /** collect. Default: `enabled`. */
     ::std::optional<::std::vector<::bigip::model::Word<DeviceIdAttributeCollect>>> collect() const {
         return list_<::bigip::model::Word<DeviceIdAttributeCollect>>("collect");
     }
@@ -3118,8 +3118,10 @@ class DosProfile : public ::bigip::model::Typed<DosProfile> {
     }
     /** creation-time. */
     ::std::optional<::std::string> creation_time() const { return text_("creation-time"); }
-    /** creation-user. */
-    ::std::optional<::std::string> creation_user() const { return text_("creation-user"); }
+    /** creation-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> creation_user() const {
+        return link_<::bigip::model::auth::User>("creation-user");
+    }
     /** custom-signatures. */
     ::bigip::model::Parts<::bigip::model::security::DosProfileCustomSignature> custom_signatures() const {
         return parts_<::bigip::model::security::DosProfileCustomSignature>("custom-signatures",
@@ -3127,8 +3129,10 @@ class DosProfile : public ::bigip::model::Typed<DosProfile> {
     }
     /** last-modified-time. */
     ::std::optional<::std::string> last_modified_time() const { return text_("last-modified-time"); }
-    /** modify-user. */
-    ::std::optional<::std::string> modify_user() const { return text_("modify-user"); }
+    /** modify-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> modify_user() const {
+        return link_<::bigip::model::auth::User>("modify-user");
+    }
 };
 
 /**
@@ -6842,8 +6846,8 @@ class ProtocolInspectionSignature : public ::bigip::model::Typed<ProtocolInspect
     ::std::optional<::std::string> documentation() const { return text_("documentation"); }
     /** id. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
-    /** last-updated. */
-    ::std::optional<::std::string> last_updated() const { return text_("last-updated"); }
+    /** last-updated. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> last_updated() const { return time_("last-updated"); }
     /** log. */
     ::std::optional<bool> log() const { return flag_("log"); }
     /** performance-impact. */

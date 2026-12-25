@@ -1483,7 +1483,7 @@ facts = { name = "ipMacro" }
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#ip4-dhcp"
-facts = { form = "address", keywords = ["any6"], unstated = "unread" }
+facts = { form = "address", keywords = ["any6"], default = "any6" }
 
 [[record]]
 part = "rest"
@@ -1495,7 +1495,7 @@ facts = { name = "ip4Dhcp" }
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#ip4-dns"
-facts = { form = "address", keywords = ["any6"], unstated = "unread" }
+facts = { form = "address", keywords = ["any6"], default = "any6" }
 
 [[record]]
 part = "rest"
@@ -1507,7 +1507,7 @@ facts = { name = "ip4Dns" }
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#ip6-dhcp"
-facts = { form = "address", keywords = ["any6"], unstated = "unread" }
+facts = { form = "address", keywords = ["any6"], default = "any6" }
 
 [[record]]
 part = "rest"
@@ -1519,7 +1519,7 @@ facts = { name = "ip6Dhcp" }
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#ip6-dns"
-facts = { form = "address", keywords = ["any6"], unstated = "unread" }
+facts = { form = "address", keywords = ["any6"], default = "any6" }
 
 [[record]]
 part = "rest"
@@ -1651,7 +1651,7 @@ facts = { keywords = ["true", "false"], closed = true }
 part = "model"
 record = "field"
 id = "net/ipsec/ike-peer#peer-dynamic-ip"
-facts = { form = "address", keywords = ["any6"], unstated = "unread" }
+facts = { form = "address", keywords = ["any6"], default = "any6" }
 
 [[record]]
 part = "rest"
@@ -5341,7 +5341,7 @@ facts = { name = "routeDomain" }
 part = "model"
 record = "field"
 id = "net/routing/bgp#router-id"
-facts = { form = "address", keywords = ["any6"], unstated = "unread" }
+facts = { form = "address", keywords = ["any6"], default = "any6" }
 
 [[record]]
 part = "rest"
@@ -10471,7 +10471,7 @@ facts = { name = "ingressInterface" }
 part = "model"
 record = "field"
 id = "net/sfc/sf#ip-address"
-facts = { form = "address", keywords = ["any6", "none"], unstated = "unread" }
+facts = { form = "address", keywords = ["any6", "none"], default = "any6" }
 
 [[record]]
 part = "rest"

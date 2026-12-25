@@ -182,9 +182,9 @@ extension Asm {
             self.observation = observation
         }
 
-        /// created-date-time.
-        public var createdDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-date-time") }
+        /// created-date-time. Unit: seconds since 1970. The device sets it.
+        public var createdDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("created-date-time") }
         }
 
         /// id.
@@ -425,9 +425,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("contents") }
         }
 
-        /// expiration-datetime.
-        public var expirationDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("expiration-datetime") }
+        /// expiration-datetime. Unit: seconds since 1970. The device sets it.
+        public var expirationDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("expiration-datetime") }
         }
 
         /// id.
@@ -737,9 +737,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("previous-initiated-action-status") }
         }
 
-        /// previous-request-datetime.
-        public var previousRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("previous-request-datetime") }
+        /// previous-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var previousRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("previous-request-datetime") }
         }
 
         /// previous-support-id.
@@ -762,9 +762,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("reason") }
         }
 
-        /// request-datetime.
-        public var requestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-datetime") }
+        /// request-datetime. Unit: seconds since 1970. The device sets it.
+        public var requestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("request-datetime") }
         }
 
         /// request-status.
@@ -883,9 +883,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("duration-in-seconds") }
         }
 
-        /// first-request-datetime.
-        public var firstRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-request-datetime") }
+        /// first-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var firstRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-request-datetime") }
         }
 
         /// id.
@@ -898,9 +898,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("incident-name") }
         }
 
-        /// last-request-datetime.
-        public var lastRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-request-datetime") }
+        /// last-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var lastRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-request-datetime") }
         }
 
         /// request-count. Default: `0`.
@@ -1019,14 +1019,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("login-page-url") }
         }
 
-        /// mitigation-end-time.
-        public var mitigationEndTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mitigation-end-time") }
+        /// mitigation-end-time. Unit: seconds since 1970. The device sets it.
+        public var mitigationEndTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("mitigation-end-time") }
         }
 
-        /// mitigation-start-time.
-        public var mitigationStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mitigation-start-time") }
+        /// mitigation-start-time. Unit: seconds since 1970. The device sets it.
+        public var mitigationStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("mitigation-start-time") }
         }
 
         /// normal-failed-logins. Default: `0`.
@@ -1125,9 +1125,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("duration-in-seconds") }
         }
 
-        /// first-request-datetime.
-        public var firstRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-request-datetime") }
+        /// first-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var firstRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-request-datetime") }
         }
 
         /// geolocation-country-code.
@@ -1170,9 +1170,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("is-read") }
         }
 
-        /// last-request-datetime.
-        public var lastRequestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-request-datetime") }
+        /// last-request-datetime. Unit: seconds since 1970. The device sets it.
+        public var lastRequestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-request-datetime") }
         }
 
         /// request-count. Default: `0`.
@@ -1441,9 +1441,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("request-content-type") }
         }
 
-        /// request-datetime.
-        public var requestDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request-datetime") }
+        /// request-datetime. Unit: seconds since 1970. The device sets it.
+        public var requestDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("request-datetime") }
         }
 
         /// request-status. Default: `legal`.
@@ -1466,9 +1466,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("response-content-type") }
         }
 
-        /// response-datetime.
-        public var responseDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("response-datetime") }
+        /// response-datetime. Unit: seconds since 1970. The device sets it.
+        public var responseDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("response-datetime") }
         }
 
         /// schema. Default: `http`.
@@ -1943,9 +1943,9 @@ extension Asm {
             self.observation = observation
         }
 
-        /// created-date-time.
-        public var createdDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("created-date-time") }
+        /// created-date-time. Unit: seconds since 1970. The device sets it.
+        public var createdDateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("created-date-time") }
         }
 
         /// id.
@@ -2029,9 +2029,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("id") }
         }
 
-        /// username.
-        public var username: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("username") }
+        /// username. The device sets it.
+        public var username: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try usernameLink?.target }
+        }
+
+        /// The link of `username`, with the name of its target. It does not follow the link.
+        public var usernameLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("username") }
         }
 
         /// version-event.
@@ -2470,14 +2475,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// activated-at-datetime.
-        public var activatedAtDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("activated-at-datetime") }
+        /// activated-at-datetime. Unit: seconds since 1970. The device sets it.
+        public var activatedAtDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("activated-at-datetime") }
         }
 
-        /// active-until-datetime.
-        public var activeUntilDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("active-until-datetime") }
+        /// active-until-datetime. Unit: seconds since 1970. The device sets it.
+        public var activeUntilDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("active-until-datetime") }
         }
 
         /// id.
@@ -2505,9 +2510,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("source-policy-name") }
         }
 
-        /// username.
-        public var username: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("username") }
+        /// username. The device sets it.
+        public var username: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try usernameLink?.target }
+        }
+
+        /// The link of `username`, with the name of its target. It does not follow the link.
+        public var usernameLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("username") }
         }
 
         /// validation-errors.
@@ -2515,9 +2525,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("validation-errors") }
         }
 
-        /// version-datetime.
-        public var versionDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("version-datetime") }
+        /// version-datetime. Unit: seconds since 1970. The device sets it.
+        public var versionDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("version-datetime") }
         }
     }
 
@@ -10054,9 +10064,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("is-user-defined") }
         }
 
-        /// load-time.
-        public var loadTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-time") }
+        /// load-time. Unit: seconds since 1970. The device sets it.
+        public var loadTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-time") }
         }
 
         /// modified-signatures.
@@ -10124,9 +10134,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("tag-policy") }
         }
 
-        /// timestamp.
-        public var timestamp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("timestamp") }
+        /// timestamp. Unit: seconds since 1970. The device sets it.
+        public var timestamp: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("timestamp") }
         }
 
         /// update-mode. Default: `Scheduled`.
@@ -10592,14 +10602,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -10617,9 +10627,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("policy-name") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -10682,14 +10692,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -10697,9 +10707,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("id") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -10762,14 +10772,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// get-messages-only. Default: `false`.
@@ -10797,9 +10807,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("server-technology-references") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -10862,14 +10872,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -10882,9 +10892,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -10947,14 +10957,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// follow-schema-links. Default: `true`.
@@ -10977,9 +10987,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11042,14 +11052,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// follow-schema-links. Default: `true`.
@@ -11067,9 +11077,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11147,9 +11157,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("bulk-deploy-file") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
         /// errors.
@@ -11157,9 +11167,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("errors") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -11167,9 +11177,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("id") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11242,14 +11252,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -11262,9 +11272,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11327,14 +11337,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -11347,9 +11357,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11412,14 +11422,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -11442,9 +11452,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11507,14 +11517,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// export-suggestions. Default: `false`.
@@ -11567,9 +11577,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("minimal") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11632,14 +11642,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -11667,9 +11677,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11732,14 +11742,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -11777,9 +11787,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11842,14 +11852,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -11892,9 +11902,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("signatures-filter") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -11962,9 +11972,9 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
         /// filename.
@@ -11992,9 +12002,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -12057,14 +12067,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// filename.
@@ -12112,9 +12122,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("rest-path-enums") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -12177,14 +12187,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -12197,9 +12207,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -12277,14 +12287,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("certificate-type-enums") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -12312,9 +12322,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("save-expired-or-untrusted-certificate") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -12382,14 +12392,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("algorithm-selection") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -12427,9 +12437,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -12522,14 +12532,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("application-language-enums") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -12567,9 +12577,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("policy-name") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -12642,14 +12652,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("application-language-enums") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -12702,9 +12712,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("retain-inheritance-settings") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -12772,14 +12782,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -12807,9 +12817,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -12882,14 +12892,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("domain-names") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -12932,9 +12942,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("scan-id") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13002,14 +13012,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -13022,9 +13032,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13092,14 +13102,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -13112,9 +13122,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13187,14 +13197,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("add-missing-entities-to-second") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// handle-common-entities. Default: `ignore`.
@@ -13222,9 +13232,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13287,14 +13297,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// get-pre-resolve-messages. Default: `false`.
@@ -13317,9 +13327,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("stage-vulnerabilities") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13387,14 +13397,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -13407,9 +13417,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13472,14 +13482,14 @@ extension Asm {
             self.observation = observation
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// id.
@@ -13492,9 +13502,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13562,14 +13572,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("allow-older-timestamp") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -13602,9 +13612,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13672,14 +13682,14 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("allow-older-timestamp") }
         }
 
-        /// end-time.
-        public var endTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("end-time") }
+        /// end-time. Unit: seconds since 1970. The device sets it.
+        public var endTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("end-time") }
         }
 
-        /// execution-start-time.
-        public var executionStartTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("execution-start-time") }
+        /// execution-start-time. Unit: seconds since 1970. The device sets it.
+        public var executionStartTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("execution-start-time") }
         }
 
         /// file.
@@ -13707,9 +13717,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
 
-        /// start-time.
-        public var startTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("start-time") }
+        /// start-time. Unit: seconds since 1970. The device sets it.
+        public var startTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("start-time") }
         }
 
         /// status. Default: `NEW`.
@@ -13777,9 +13787,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("id") }
         }
 
-        /// load-time.
-        public var loadTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-time") }
+        /// load-time. Unit: seconds since 1970. The device sets it.
+        public var loadTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("load-time") }
         }
 
         /// modified-threat-campaigns.
@@ -13807,9 +13817,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _integer("threat-campaigns-updated") }
         }
 
-        /// timestamp.
-        public var timestamp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("timestamp") }
+        /// timestamp. Unit: seconds since 1970. The device sets it.
+        public var timestamp: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("timestamp") }
         }
 
         /// update-mode. Default: `Scheduled`.
@@ -13858,9 +13868,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("display-name") }
         }
 
-        /// first-observed.
-        public var firstObserved: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-observed") }
+        /// first-observed. Unit: seconds since 1970. The device sets it.
+        public var firstObserved: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-observed") }
         }
 
         /// id.
@@ -13873,9 +13883,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("intent") }
         }
 
-        /// last-observed.
-        public var lastObserved: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-observed") }
+        /// last-observed. Unit: seconds since 1970. The device sets it.
+        public var lastObserved: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-observed") }
         }
 
         /// last-update-micros. Default: `0`.
@@ -13923,9 +13933,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("risk-enums") }
         }
 
-        /// source-datetime.
-        public var sourceDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("source-datetime") }
+        /// source-datetime. Unit: seconds since 1970. The device sets it.
+        public var sourceDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("source-datetime") }
         }
 
         /// status. Default: `active`.
@@ -13989,9 +13999,9 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("allow-violation-access") }
         }
 
-        /// deleted-datetime.
-        public var deletedDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("deleted-datetime") }
+        /// deleted-datetime. Unit: seconds since 1970. The device sets it.
+        public var deletedDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("deleted-datetime") }
         }
 
         /// description.

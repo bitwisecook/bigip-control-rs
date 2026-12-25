@@ -832,8 +832,12 @@ val AaaHttpConnectorTransport.sslProfileLink:
     get() = sslProfileLink().orElse(null)
 
 /** target-vs. */
-val AaaHttpConnectorTransport.targetVs: String?
+val AaaHttpConnectorTransport.targetVs: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = targetVs().orElse(null)
+
+/** The link of [targetVs], with the name of its target. It does not follow the link. */
+val AaaHttpConnectorTransport.targetVsLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = targetVsLink().orElse(null)
 
 /** timeout. Default: `5`. */
 val AaaHttpConnectorTransport.timeout: Long?
@@ -1212,9 +1216,9 @@ val AaaOauthProvider.ignoreExpiredCert: ValueOrText<AaaOauthProvider.IgnoreExpir
 val AaaOauthProvider.introspect: String?
     get() = introspect().orElse(null)
 
-/** last-discovery-time. */
-val AaaOauthProvider.lastDiscoveryTime: String?
-    get() = lastDiscoveryTime().orElse(null)
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+val AaaOauthProvider.lastDiscoveryTime: Instant?
+    get() = lastDiscoveryTime().orNull()
 
 /** manual-jwt-config-name. */
 val AaaOauthProvider.manualJwtConfigName: OauthJwtConfig?
@@ -2650,7 +2654,7 @@ val EphemeralAuthRadiusAuthClient.description: String?
     get() = description().orElse(null)
 
 /** nas-ip. Default: `any6`. */
-val EphemeralAuthRadiusAuthClient.nasIp: String?
+val EphemeralAuthRadiusAuthClient.nasIp: Address?
     get() = nasIp().orElse(null)
 
 /** vendor-name. Default: `cisco`. */
@@ -6987,9 +6991,9 @@ val PolicyPsyncHistory.updateTime: String?
 val PolicyPsyncStatus.accessProfile: String?
     get() = accessProfile().orElse(null)
 
-/** create-time. */
-val PolicyPsyncStatus.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncStatus.createTime: Instant?
+    get() = createTime().orNull()
 
 /** tm-partition. */
 val PolicyPsyncStatus.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -7015,9 +7019,9 @@ val PolicyPsyncStatus.syncStatus: String?
 val PolicyPsyncStatus.targetDevice: String?
     get() = targetDevice().orElse(null)
 
-/** update-time. */
-val PolicyPsyncStatus.updateTime: String?
-    get() = updateTime().orElse(null)
+/** update-time. Unit: seconds since 1970. The device sets it. */
+val PolicyPsyncStatus.updateTime: Instant?
+    get() = updateTime().orNull()
 
 /** Access policy. */
 val ProfileAccess.accessPolicy: PolicyAccessPolicy?
@@ -8424,9 +8428,9 @@ val ResourceAddressSpace.ipv4: List<ValueOrText<Network>>?
 val ResourceAddressSpace.ipv6: List<ValueOrText<Network>>?
     get() = ipv6().orElse(null)
 
-/** last-discovery-time. */
-val ResourceAddressSpace.lastDiscoveryTime: String?
-    get() = lastDiscoveryTime().orElse(null)
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+val ResourceAddressSpace.lastDiscoveryTime: Instant?
+    get() = lastDiscoveryTime().orNull()
 
 /** max-response-size. Default: `131072`. */
 val ResourceAddressSpace.maxResponseSize: Long?
@@ -8463,8 +8467,12 @@ val ResourceAppTunnel.applicationLaunchWarning: Boolean?
     get() = applicationLaunchWarning().orElse(null)
 
 /** customization-group. */
-val ResourceAppTunnel.customizationGroup: String?
+val ResourceAppTunnel.customizationGroup: PolicyCustomizationGroup?
     get() = customizationGroup().orElse(null)
+
+/** The link of [customizationGroup], with the name of its target. It does not follow the link. */
+val ResourceAppTunnel.customizationGroupLink: Link<PolicyCustomizationGroup>?
+    get() = customizationGroupLink().orElse(null)
 
 /** description. */
 val ResourceAppTunnel.description: String?
@@ -9849,7 +9857,7 @@ val ResourceWebsshResource.host: String?
     get() = host().orElse(null)
 
 /** ip. Default: `any6`. */
-val ResourceWebsshResource.ip: String?
+val ResourceWebsshResource.ip: Address?
     get() = ip().orElse(null)
 
 /** location-specific. Default: `true`. */
@@ -11233,8 +11241,8 @@ val SwgScheme.swgServiceFailureAction: String?
     get() = swgServiceFailureAction().orElse(null)
 
 /** allowed-categories. */
-val UrlFilter.allowedCategories: List<String>?
-    get() = allowedCategories().orElse(null)
+val UrlFilter.allowedCategories: Links<io.github.bitwisecook.bigip.model.ltm.ClassificationCategory>
+    get() = allowedCategories()
 
 /** app-service. */
 val UrlFilter.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

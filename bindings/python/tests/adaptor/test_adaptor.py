@@ -387,8 +387,8 @@ class AdaptorTest(unittest.TestCase):
                     return Response(200, (), b'{"items":[{"selfDevice":true,"machineId":"fixture"}]}')
                 if route == ("GET", "/mgmt/tm/sys/folder/~P"):
                     return Response(200, (), b'{"fullPath":"/P"}')
-                if route == ("GET", "/mgmt/tm/sys/folder/~Common~appsvcs?expandSubcollections=true"):
-                    return Response(404, (), b'{"code":404}')
+                if request.target.startswith("/mgmt/tm/sys/folder/~Common~appsvcs"):
+                    return Response(404, (), b'{"code":404}')  # The device has no AS3.
                 if route == ("GET", collection):
                     names = [{"name": "shop", "partition": "P"}] if self.posts and not self.deletes else []
                     return Response(200, (), json.dumps(names).encode())

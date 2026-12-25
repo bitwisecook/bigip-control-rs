@@ -624,14 +624,10 @@ export type ClassificationSignatureDefinitionSpec<S extends $.Scope = $.Scope> =
   {
     /** last-attempt-automatic-mode. */
     readonly "last-attempt-automatic-mode"?: $.Value<S, string>;
-    /** last-attempt-datetime. */
-    readonly "last-attempt-datetime"?: $.Value<S, string>;
     /** last-attempt-user. */
     readonly "last-attempt-user"?: $.Value<S, string>;
     /** last-update-automatic-mode. */
     readonly "last-update-automatic-mode"?: $.Value<S, string>;
-    /** last-update-datetime. */
-    readonly "last-update-datetime"?: $.Value<S, string>;
     /** message. */
     readonly "message"?: $.Value<S, string>;
     /** tm-partition. */
@@ -690,8 +686,6 @@ export type ClassificationSignatureVersionSpec<S extends $.Scope = $.Scope> = {
   readonly "qm-protocols-filename"?: $.Value<S, string>;
   /** qm-protocols-version. */
   readonly "qm-protocols-version"?: $.Value<S, string>;
-  /** updated-time. */
-  readonly "updated-time"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `ltm/classification/signature-version` uses. */
@@ -9244,8 +9238,6 @@ export type TacdbCustomdbFileUses<S extends $.Scope = $.Scope> = {
 
 /** The fields of a component of the kind `ltm/tacdb/licenseddb`. */
 export type TacdbLicenseddbSpec<S extends $.Scope = $.Scope> = {
-  /** last-sync-datetime. */
-  readonly "last-sync-datetime"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** poll-interval. Default: `0`. */
@@ -9337,7 +9329,7 @@ export type TrafficMatchingCriteriaSpec<S extends $.Scope = $.Scope> = {
   readonly "destination-port-list"?: $.Link<S, "net/port-list">;
   /** protocol. Default: `any`. */
   readonly "protocol"?: $.Value<S, string>;
-  /** route-domain. */
+  /** route-domain. Default: `any`. */
   readonly "route-domain"?: $.Link<S, "net/route-domain", "any">;
   /** source-address-inline. */
   readonly "source-address-inline"?: $.Value<S, string>;

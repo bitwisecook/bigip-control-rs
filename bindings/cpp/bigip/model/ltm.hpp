@@ -1614,14 +1614,14 @@ class ClassificationSignatureDefinition : public ::bigip::model::Typed<Classific
         : ::bigip::model::Typed<ClassificationSignatureDefinition>(::std::move(view), observation) {}
     /** last-attempt-automatic-mode. */
     ::std::optional<::std::string> last_attempt_automatic_mode() const { return text_("last-attempt-automatic-mode"); }
-    /** last-attempt-datetime. */
-    ::std::optional<::std::string> last_attempt_datetime() const { return text_("last-attempt-datetime"); }
+    /** last-attempt-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_attempt_datetime() const { return time_("last-attempt-datetime"); }
     /** last-attempt-user. */
     ::std::optional<::std::string> last_attempt_user() const { return text_("last-attempt-user"); }
     /** last-update-automatic-mode. */
     ::std::optional<::std::string> last_update_automatic_mode() const { return text_("last-update-automatic-mode"); }
-    /** last-update-datetime. */
-    ::std::optional<::std::string> last_update_datetime() const { return text_("last-update-datetime"); }
+    /** last-update-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_datetime() const { return time_("last-update-datetime"); }
     /** last-update-user. The device sets it. */
     ::bigip::model::Link<::bigip::model::auth::User> last_update_user() const {
         return link_<::bigip::model::auth::User>("last-update-user");
@@ -1715,8 +1715,8 @@ class ClassificationSignatureVersion : public ::bigip::model::Typed<Classificati
     ::std::optional<::std::string> qm_protocols_filename() const { return text_("qm-protocols-filename"); }
     /** qm-protocols-version. */
     ::std::optional<::std::string> qm_protocols_version() const { return text_("qm-protocols-version"); }
-    /** updated-time. */
-    ::std::optional<::std::string> updated_time() const { return text_("updated-time"); }
+    /** updated-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> updated_time() const { return time_("updated-time"); }
 };
 
 /**
@@ -21674,8 +21674,8 @@ class TacdbLicenseddb : public ::bigip::model::Typed<TacdbLicenseddb> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     TacdbLicenseddb(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TacdbLicenseddb>(::std::move(view), observation) {}
-    /** last-sync-datetime. */
-    ::std::optional<::std::string> last_sync_datetime() const { return text_("last-sync-datetime"); }
+    /** last-sync-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sync_datetime() const { return time_("last-sync-datetime"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -21832,7 +21832,7 @@ class TrafficMatchingCriteria : public ::bigip::model::Typed<TrafficMatchingCrit
     }
     /** protocol. Default: `any`. */
     ::std::optional<::std::string> protocol() const { return text_("protocol"); }
-    /** route-domain. */
+    /** route-domain. Default: `any`. */
     ::bigip::model::LinkOrWord<::bigip::model::net::RouteDomain> route_domain() const {
         return link_or_word_<::bigip::model::net::RouteDomain>("route-domain");
     }
@@ -22194,10 +22194,10 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
     ::bigip::model::Links<::bigip::model::ltm::TrafficClass> traffic_classes() const {
         return links_<::bigip::model::ltm::TrafficClass>("traffic-classes");
     }
-    /** creation-time. The device sets it. */
-    ::std::optional<::std::string> creation_time() const { return text_("creation-time"); }
-    /** last-modified-time. The device sets it. */
-    ::std::optional<::std::string> last_modified_time() const { return text_("last-modified-time"); }
+    /** creation-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> creation_time() const { return time_("creation-time"); }
+    /** last-modified-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_modified_time() const { return time_("last-modified-time"); }
 };
 
 /**

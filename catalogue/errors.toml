@@ -621,6 +621,12 @@ facts = { class = "deadline", advice = "never", template = "the deadline of the 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.call.no-wait"
+facts = { class = "unsupported", advice = "after-delay", template = "the call has to wait, and a browser cannot: call again later" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.call.irreversible"
 facts = { class = "invalid", advice = "never", template = "the call forbids a step that cannot be undone" }
 
@@ -867,8 +873,26 @@ facts = { class = "invalid", advice = "never", template = "the document does not
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.document.missing"
+facts = { class = "invalid", advice = "never", template = "the document does not have a necessary property" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.document.name"
 facts = { class = "invalid", advice = "never", template = "the document does not give the name of this object" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.no-object"
+facts = { class = "not-found", advice = "never", template = "the document has no object with this name" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.type"
+facts = { class = "invalid", advice = "never", template = "a value of the document has another type than its property" }
 
 [[record]]
 part = "errors"

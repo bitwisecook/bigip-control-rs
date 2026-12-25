@@ -2685,11 +2685,11 @@ static inline bigip_got bigip_asm_action_items_next(const bigip_view *view, size
                                                     bigip_error **error) {
     return bigip_model_next(view, "asm/action-items", cursor, &object->object, error);
 }
-/** created-date-time. */
+/** created-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_action_items_get_created_date_time(bigip_asm_action_items object,
-                                                                     const char **value,
+                                                                     time_t *value,
                                                                      bigip_error **error) {
-    return bigip_model_text(object.object, "created-date-time", value, error);
+    return bigip_model_time(object.object, "created-date-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_action_items_get_id(bigip_asm_action_items object,
@@ -2916,11 +2916,11 @@ static inline bigip_got bigip_asm_certificates_get_contents(bigip_asm_certificat
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "contents", value, error);
 }
-/** expiration-datetime. */
+/** expiration-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_certificates_get_expiration_datetime(bigip_asm_certificates object, const char **value,
+bigip_asm_certificates_get_expiration_datetime(bigip_asm_certificates object, time_t *value,
                                                bigip_error **error) {
-    return bigip_model_text(object.object, "expiration-datetime", value, error);
+    return bigip_model_time(object.object, "expiration-datetime", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_certificates_get_id(bigip_asm_certificates object,
@@ -3275,10 +3275,10 @@ static inline bigip_got bigip_asm_events_bot_defense_events_get_previous_initiat
     bigip_asm_events_bot_defense_events object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "previous-initiated-action-status", value, error);
 }
-/** previous-request-datetime. */
+/** previous-request-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_events_bot_defense_events_get_previous_request_datetime(
-    bigip_asm_events_bot_defense_events object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "previous-request-datetime", value, error);
+    bigip_asm_events_bot_defense_events object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "previous-request-datetime", value, error);
 }
 /** previous-support-id. */
 static inline bigip_got bigip_asm_events_bot_defense_events_get_previous_support_id(
@@ -3302,11 +3302,11 @@ bigip_asm_events_bot_defense_events_get_reason(bigip_asm_events_bot_defense_even
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "reason", value, error);
 }
-/** request-datetime. */
+/** request-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_events_bot_defense_events_get_request_datetime(bigip_asm_events_bot_defense_events object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "request-datetime", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "request-datetime", value, error);
 }
 /** request-status. */
 static inline bigip_got
@@ -3452,11 +3452,11 @@ bigip_asm_events_bot_incidents_get_duration_in_seconds(bigip_asm_events_bot_inci
                                                        int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "duration-in-seconds", value, error);
 }
-/** first-request-datetime. */
+/** first-request-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_events_bot_incidents_get_first_request_datetime(bigip_asm_events_bot_incidents object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-request-datetime", value, error);
+                                                          time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-request-datetime", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_events_bot_incidents_get_id(bigip_asm_events_bot_incidents object,
@@ -3470,11 +3470,11 @@ bigip_asm_events_bot_incidents_get_incident_name(bigip_asm_events_bot_incidents 
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "incident-name", value, error);
 }
-/** last-request-datetime. */
+/** last-request-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_events_bot_incidents_get_last_request_datetime(bigip_asm_events_bot_incidents object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-request-datetime", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-request-datetime", value, error);
 }
 /** request-count. Default: `0`. */
 static inline bigip_got
@@ -3614,15 +3614,15 @@ bigip_asm_events_brute_force_attacks_get_login_page_url(bigip_asm_events_brute_f
                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "login-page-url", value, error);
 }
-/** mitigation-end-time. */
+/** mitigation-end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_events_brute_force_attacks_get_mitigation_end_time(
-    bigip_asm_events_brute_force_attacks object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "mitigation-end-time", value, error);
+    bigip_asm_events_brute_force_attacks object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "mitigation-end-time", value, error);
 }
-/** mitigation-start-time. */
+/** mitigation-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_events_brute_force_attacks_get_mitigation_start_time(
-    bigip_asm_events_brute_force_attacks object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "mitigation-start-time", value, error);
+    bigip_asm_events_brute_force_attacks object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "mitigation-start-time", value, error);
 }
 /** normal-failed-logins. Default: `0`. */
 static inline bigip_got bigip_asm_events_brute_force_attacks_get_normal_failed_logins(
@@ -3740,11 +3740,11 @@ bigip_asm_events_incidents_get_duration_in_seconds(bigip_asm_events_incidents ob
                                                    int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "duration-in-seconds", value, error);
 }
-/** first-request-datetime. */
+/** first-request-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_events_incidents_get_first_request_datetime(bigip_asm_events_incidents object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-request-datetime", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-request-datetime", value, error);
 }
 /** geolocation-country-code. */
 static inline bigip_got
@@ -3792,11 +3792,11 @@ static inline bigip_got bigip_asm_events_incidents_get_is_read(bigip_asm_events_
                                                                bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "is-read", value, error);
 }
-/** last-request-datetime. */
+/** last-request-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_events_incidents_get_last_request_datetime(bigip_asm_events_incidents object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-request-datetime", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-request-datetime", value, error);
 }
 /** request-count. Default: `0`. */
 static inline bigip_got
@@ -4119,11 +4119,11 @@ bigip_asm_events_requests_get_request_content_type(bigip_asm_events_requests obj
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "request-content-type", value, error);
 }
-/** request-datetime. */
+/** request-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_events_requests_get_request_datetime(bigip_asm_events_requests object, const char **value,
+bigip_asm_events_requests_get_request_datetime(bigip_asm_events_requests object, time_t *value,
                                                bigip_error **error) {
-    return bigip_model_text(object.object, "request-datetime", value, error);
+    return bigip_model_time(object.object, "request-datetime", value, error);
 }
 /** request-status. Default: `legal`. */
 static inline bigip_got
@@ -4149,11 +4149,11 @@ bigip_asm_events_requests_get_response_content_type(bigip_asm_events_requests ob
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "response-content-type", value, error);
 }
-/** response-datetime. */
+/** response-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_events_requests_get_response_datetime(bigip_asm_events_requests object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "response-datetime", value, error);
+bigip_asm_events_requests_get_response_datetime(bigip_asm_events_requests object, time_t *value,
+                                                bigip_error **error) {
+    return bigip_model_time(object.object, "response-datetime", value, error);
 }
 /** schema. Default: `http`. */
 static inline bigip_got bigip_asm_events_requests_get_schema(bigip_asm_events_requests object,
@@ -4793,11 +4793,11 @@ static inline bool bigip_asm_policies_action_item_of(bigip_object any,
                                                      bigip_asm_policies_action_item *object) {
     return bigip_model_of(any, "asm/policies/action-items", &object->object);
 }
-/** created-date-time. */
+/** created-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_policies_action_item_get_created_date_time(bigip_asm_policies_action_item object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-date-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "created-date-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_policies_action_item_get_id(bigip_asm_policies_action_item object,
@@ -4889,11 +4889,17 @@ static inline bigip_got bigip_asm_policies_audit_log_get_id(bigip_asm_policies_a
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "id", value, error);
 }
-/** username. */
+/** username. The device sets it. */
 static inline bigip_got
-bigip_asm_policies_audit_log_get_username(bigip_asm_policies_audit_log object, const char **value,
-                                          bigip_error **error) {
-    return bigip_model_text(object.object, "username", value, error);
+bigip_asm_policies_audit_log_get_username(bigip_asm_policies_audit_log object,
+                                          bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "username", &target->object, error);
+}
+/** The full path that `username` gives. */
+static inline bigip_got
+bigip_asm_policies_audit_log_get_username_name(bigip_asm_policies_audit_log object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "username", value, error);
 }
 /** version-event. */
 static inline bigip_got
@@ -5336,15 +5342,15 @@ bigip_asm_policies_history_revision_of(bigip_object any,
                                        bigip_asm_policies_history_revision *object) {
     return bigip_model_of(any, "asm/policies/history-revisions", &object->object);
 }
-/** activated-at-datetime. */
+/** activated-at-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_policies_history_revision_get_activated_at_datetime(
-    bigip_asm_policies_history_revision object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "activated-at-datetime", value, error);
+    bigip_asm_policies_history_revision object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "activated-at-datetime", value, error);
 }
-/** active-until-datetime. */
+/** active-until-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_policies_history_revision_get_active_until_datetime(
-    bigip_asm_policies_history_revision object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "active-until-datetime", value, error);
+    bigip_asm_policies_history_revision object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "active-until-datetime", value, error);
 }
 /** id. */
 static inline bigip_got
@@ -5374,22 +5380,28 @@ static inline bigip_got bigip_asm_policies_history_revision_get_source_policy_na
     bigip_asm_policies_history_revision object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "source-policy-name", value, error);
 }
-/** username. */
+/** username. The device sets it. */
 static inline bigip_got
 bigip_asm_policies_history_revision_get_username(bigip_asm_policies_history_revision object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "username", value, error);
+                                                 bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "username", &target->object, error);
+}
+/** The full path that `username` gives. */
+static inline bigip_got
+bigip_asm_policies_history_revision_get_username_name(bigip_asm_policies_history_revision object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "username", value, error);
 }
 /** validation-errors. */
 static inline bigip_got bigip_asm_policies_history_revision_get_validation_errors(
     bigip_asm_policies_history_revision object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "validation-errors", value, error);
 }
-/** version-datetime. */
+/** version-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_policies_history_revision_get_version_datetime(bigip_asm_policies_history_revision object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "version-datetime", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "version-datetime", value, error);
 }
 
 // asm/policies/idl-files
@@ -14696,11 +14708,11 @@ bigip_asm_signature_statuses_get_is_user_defined(bigip_asm_signature_statuses ob
                                                  bigip_error **error) {
     return bigip_model_flag(object.object, "is-user-defined", value, error);
 }
-/** load-time. */
+/** load-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_signature_statuses_get_load_time(bigip_asm_signature_statuses object, const char **value,
+bigip_asm_signature_statuses_get_load_time(bigip_asm_signature_statuses object, time_t *value,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "load-time", value, error);
+    return bigip_model_time(object.object, "load-time", value, error);
 }
 /** modified-signatures. */
 static inline bigip_got
@@ -14780,11 +14792,11 @@ bigip_asm_signature_statuses_get_tag_policy(bigip_asm_signature_statuses object,
                                             bigip_error **error) {
     return bigip_model_text(object.object, "tag-policy", value, error);
 }
-/** timestamp. */
+/** timestamp. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_signature_statuses_get_timestamp(bigip_asm_signature_statuses object, const char **value,
+bigip_asm_signature_statuses_get_timestamp(bigip_asm_signature_statuses object, time_t *value,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "timestamp", value, error);
+    return bigip_model_time(object.object, "timestamp", value, error);
 }
 /** update-mode. Default: `Scheduled`. */
 static inline bigip_got
@@ -15356,15 +15368,15 @@ static inline bigip_got bigip_asm_tasks_api_protection_profile_config_next(
     return bigip_model_next(view, "asm/tasks/api-protection-profile-config", cursor,
                             &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_api_protection_profile_config_get_end_time(
-    bigip_asm_tasks_api_protection_profile_config object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    bigip_asm_tasks_api_protection_profile_config object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_api_protection_profile_config_get_execution_start_time(
-    bigip_asm_tasks_api_protection_profile_config object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_api_protection_profile_config object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_tasks_api_protection_profile_config_get_id(
@@ -15381,10 +15393,10 @@ static inline bigip_got bigip_asm_tasks_api_protection_profile_config_get_policy
     bigip_asm_tasks_api_protection_profile_config object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "policy-name", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_api_protection_profile_config_get_start_time(
-    bigip_asm_tasks_api_protection_profile_config object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    bigip_asm_tasks_api_protection_profile_config object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_api_protection_profile_config_get_status_text(
@@ -15433,17 +15445,17 @@ static inline bigip_got bigip_asm_tasks_apply_policy_next(const bigip_view *view
                                                           bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/apply-policy", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_apply_policy_get_end_time(bigip_asm_tasks_apply_policy object, const char **value,
+bigip_asm_tasks_apply_policy_get_end_time(bigip_asm_tasks_apply_policy object, time_t *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_apply_policy_get_execution_start_time(bigip_asm_tasks_apply_policy object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_tasks_apply_policy_get_id(bigip_asm_tasks_apply_policy object,
@@ -15451,11 +15463,11 @@ static inline bigip_got bigip_asm_tasks_apply_policy_get_id(bigip_asm_tasks_appl
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "id", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_apply_policy_get_start_time(bigip_asm_tasks_apply_policy object, const char **value,
+bigip_asm_tasks_apply_policy_get_start_time(bigip_asm_tasks_apply_policy object, time_t *value,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -15511,15 +15523,15 @@ bigip_asm_tasks_apply_server_technologies_next(const bigip_view *view, size_t *c
     return bigip_model_next(view, "asm/tasks/apply-server-technologies", cursor, &object->object,
                             error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_apply_server_technologies_get_end_time(
-    bigip_asm_tasks_apply_server_technologies object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    bigip_asm_tasks_apply_server_technologies object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_apply_server_technologies_get_execution_start_time(
-    bigip_asm_tasks_apply_server_technologies object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_apply_server_technologies object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** get-messages-only. Default: `false`. */
 static inline bigip_got bigip_asm_tasks_apply_server_technologies_get_get_messages_only(
@@ -15548,10 +15560,10 @@ static inline bigip_got bigip_asm_tasks_apply_server_technologies_get_server_tec
     bigip_asm_tasks_apply_server_technologies object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "server-technology-references", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_apply_server_technologies_get_start_time(
-    bigip_asm_tasks_apply_server_technologies object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    bigip_asm_tasks_apply_server_technologies object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_apply_server_technologies_get_status_text(
@@ -15604,18 +15616,18 @@ static inline bigip_got bigip_asm_tasks_associate_idl_files_to_graphql_profile_n
     return bigip_model_next(view, "asm/tasks/associate-idl-files-to-graphql-profile", cursor,
                             &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_associate_idl_files_to_graphql_profile_get_end_time(
-    bigip_asm_tasks_associate_idl_files_to_graphql_profile object, const char **value,
+    bigip_asm_tasks_associate_idl_files_to_graphql_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_associate_idl_files_to_graphql_profile_get_execution_start_time(
-    bigip_asm_tasks_associate_idl_files_to_graphql_profile object, const char **value,
+    bigip_asm_tasks_associate_idl_files_to_graphql_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_tasks_associate_idl_files_to_graphql_profile_get_id(
@@ -15630,11 +15642,11 @@ bigip_asm_tasks_associate_idl_files_to_graphql_profile_get_last_update_micros(
     bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_associate_idl_files_to_graphql_profile_get_start_time(
-    bigip_asm_tasks_associate_idl_files_to_graphql_profile object, const char **value,
+    bigip_asm_tasks_associate_idl_files_to_graphql_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_associate_idl_files_to_graphql_profile_get_status_text(
@@ -15691,19 +15703,19 @@ static inline bigip_got bigip_asm_tasks_associate_json_validation_files_to_json_
     return bigip_model_next(view, "asm/tasks/associate-json-validation-files-to-json-profile",
                             cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_associate_json_validation_files_to_json_profile_get_end_time(
-    bigip_asm_tasks_associate_json_validation_files_to_json_profile object, const char **value,
+    bigip_asm_tasks_associate_json_validation_files_to_json_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_associate_json_validation_files_to_json_profile_get_execution_start_time(
-    bigip_asm_tasks_associate_json_validation_files_to_json_profile object, const char **value,
+    bigip_asm_tasks_associate_json_validation_files_to_json_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** follow-schema-links. Default: `true`. */
 static inline bigip_got
@@ -15732,12 +15744,12 @@ bigip_asm_tasks_associate_json_validation_files_to_json_profile_get_last_update_
     bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_associate_json_validation_files_to_json_profile_get_start_time(
-    bigip_asm_tasks_associate_json_validation_files_to_json_profile object, const char **value,
+    bigip_asm_tasks_associate_json_validation_files_to_json_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -15797,18 +15809,18 @@ static inline bigip_got bigip_asm_tasks_associate_xml_validation_files_to_xml_pr
     return bigip_model_next(view, "asm/tasks/associate-xml-validation-files-to-xml-profile", cursor,
                             &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_get_end_time(
-    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile object, const char **value,
+    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_get_execution_start_time(
-    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile object, const char **value,
+    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** follow-schema-links. Default: `true`. */
 static inline bigip_got
@@ -15830,12 +15842,12 @@ bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_get_last_update_mi
     bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_get_start_time(
-    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile object, const char **value,
+    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -15908,32 +15920,31 @@ static inline bigip_got bigip_asm_tasks_bulk_get_bulk_deploy_file(bigip_asm_task
                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "bulk-deploy-file", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_bulk_get_end_time(bigip_asm_tasks_bulk object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                          time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
 /** errors. */
 static inline bigip_got bigip_asm_tasks_bulk_get_errors(bigip_asm_tasks_bulk object,
                                                         bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "errors", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_bulk_get_execution_start_time(bigip_asm_tasks_bulk object,
-                                                                      const char **value,
+                                                                      time_t *value,
                                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_tasks_bulk_get_id(bigip_asm_tasks_bulk object, const char **value,
                                                     bigip_error **error) {
     return bigip_model_text(object.object, "id", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_bulk_get_start_time(bigip_asm_tasks_bulk object,
-                                                            const char **value,
-                                                            bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                            time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_bulk_get_status_text(bigip_asm_tasks_bulk object,
@@ -15996,17 +16007,17 @@ bigip_asm_tasks_check_signatures_next(const bigip_view *view, size_t *cursor,
                                       bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/check-signatures", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_check_signatures_get_end_time(bigip_asm_tasks_check_signatures object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                              time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_check_signatures_get_execution_start_time(bigip_asm_tasks_check_signatures object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                          time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got
@@ -16020,11 +16031,11 @@ bigip_asm_tasks_check_signatures_get_last_update_micros(bigip_asm_tasks_check_si
                                                         int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_check_signatures_get_start_time(bigip_asm_tasks_check_signatures object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -16079,16 +16090,16 @@ bigip_asm_tasks_check_threat_campaigns_next(const bigip_view *view, size_t *curs
     return bigip_model_next(view, "asm/tasks/check-threat-campaigns", cursor, &object->object,
                             error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_check_threat_campaigns_get_end_time(bigip_asm_tasks_check_threat_campaigns object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_check_threat_campaigns_get_execution_start_time(
-    bigip_asm_tasks_check_threat_campaigns object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_check_threat_campaigns object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got
@@ -16101,11 +16112,11 @@ static inline bigip_got bigip_asm_tasks_check_threat_campaigns_get_last_update_m
     bigip_asm_tasks_check_threat_campaigns object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_check_threat_campaigns_get_start_time(bigip_asm_tasks_check_threat_campaigns object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_check_threat_campaigns_get_status_text(
@@ -16158,16 +16169,16 @@ bigip_asm_tasks_export_data_protection_next(const bigip_view *view, size_t *curs
     return bigip_model_next(view, "asm/tasks/export-data-protection", cursor, &object->object,
                             error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_data_protection_get_end_time(bigip_asm_tasks_export_data_protection object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_export_data_protection_get_execution_start_time(
-    bigip_asm_tasks_export_data_protection object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_export_data_protection object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** filename. */
 static inline bigip_got
@@ -16192,11 +16203,11 @@ static inline bigip_got bigip_asm_tasks_export_data_protection_get_last_update_m
     bigip_asm_tasks_export_data_protection object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_data_protection_get_start_time(bigip_asm_tasks_export_data_protection object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_export_data_protection_get_status_text(
@@ -16245,17 +16256,17 @@ static inline bigip_got bigip_asm_tasks_export_policy_next(const bigip_view *vie
                                                            bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/export-policy", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_export_policy_get_end_time(bigip_asm_tasks_export_policy object, const char **value,
+bigip_asm_tasks_export_policy_get_end_time(bigip_asm_tasks_export_policy object, time_t *value,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_policy_get_execution_start_time(bigip_asm_tasks_export_policy object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                       time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** export-suggestions. Default: `false`. */
 static inline bigip_got
@@ -16318,11 +16329,11 @@ bigip_asm_tasks_export_policy_get_minimal(bigip_asm_tasks_export_policy object, 
                                           bigip_error **error) {
     return bigip_model_flag(object.object, "minimal", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_export_policy_get_start_time(bigip_asm_tasks_export_policy object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+bigip_asm_tasks_export_policy_get_start_time(bigip_asm_tasks_export_policy object, time_t *value,
+                                             bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -16377,16 +16388,16 @@ bigip_asm_tasks_export_policy_template_next(const bigip_view *view, size_t *curs
     return bigip_model_next(view, "asm/tasks/export-policy-template", cursor, &object->object,
                             error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_policy_template_get_end_time(bigip_asm_tasks_export_policy_template object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_export_policy_template_get_execution_start_time(
-    bigip_asm_tasks_export_policy_template object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_export_policy_template object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** filename. */
 static inline bigip_got
@@ -16417,11 +16428,11 @@ static inline bigip_got bigip_asm_tasks_export_policy_template_get_last_update_m
     bigip_asm_tasks_export_policy_template object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_policy_template_get_start_time(bigip_asm_tasks_export_policy_template object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_export_policy_template_get_status_text(
@@ -16470,17 +16481,17 @@ bigip_asm_tasks_export_requests_next(const bigip_view *view, size_t *cursor,
                                      bigip_asm_tasks_export_requests *object, bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/export-requests", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_export_requests_get_end_time(bigip_asm_tasks_export_requests object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+bigip_asm_tasks_export_requests_get_end_time(bigip_asm_tasks_export_requests object, time_t *value,
+                                             bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_requests_get_execution_start_time(bigip_asm_tasks_export_requests object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** filename. */
 static inline bigip_got
@@ -16524,11 +16535,11 @@ bigip_asm_tasks_export_requests_get_order_by(bigip_asm_tasks_export_requests obj
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "order-by", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_requests_get_start_time(bigip_asm_tasks_export_requests object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                               time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -16581,16 +16592,17 @@ bigip_asm_tasks_export_signatures_next(const bigip_view *view, size_t *cursor,
                                        bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/export-signatures", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_signatures_get_end_time(bigip_asm_tasks_export_signatures object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                               time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
-static inline bigip_got bigip_asm_tasks_export_signatures_get_execution_start_time(
-    bigip_asm_tasks_export_signatures object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got
+bigip_asm_tasks_export_signatures_get_execution_start_time(bigip_asm_tasks_export_signatures object,
+                                                           time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** filename. */
 static inline bigip_got
@@ -16640,11 +16652,11 @@ bigip_asm_tasks_export_signatures_get_signatures_filter(bigip_asm_tasks_export_s
                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "signatures-filter", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_signatures_get_start_time(bigip_asm_tasks_export_signatures object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                 time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -16704,11 +16716,11 @@ bigip_asm_tasks_export_suggestions_next(const bigip_view *view, size_t *cursor,
                                         bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/export-suggestions", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_suggestions_get_end_time(bigip_asm_tasks_export_suggestions object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
 /** filename. */
 static inline bigip_got
@@ -16740,11 +16752,11 @@ bigip_asm_tasks_export_suggestions_get_last_update_micros(bigip_asm_tasks_export
                                                           int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_suggestions_get_start_time(bigip_asm_tasks_export_suggestions object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                  time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -16796,17 +16808,17 @@ static inline bigip_got bigip_asm_tasks_export_to_file_next(const bigip_view *vi
                                                             bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/export-to-file", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_export_to_file_get_end_time(bigip_asm_tasks_export_to_file object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+bigip_asm_tasks_export_to_file_get_end_time(bigip_asm_tasks_export_to_file object, time_t *value,
+                                            bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_export_to_file_get_execution_start_time(bigip_asm_tasks_export_to_file object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** filename. */
 static inline bigip_got
@@ -16862,11 +16874,11 @@ bigip_asm_tasks_export_to_file_get_rest_path_enums(bigip_asm_tasks_export_to_fil
                                                    bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "rest-path-enums", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_export_to_file_get_start_time(bigip_asm_tasks_export_to_file object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+bigip_asm_tasks_export_to_file_get_start_time(bigip_asm_tasks_export_to_file object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -16922,18 +16934,18 @@ static inline bigip_got bigip_asm_tasks_get_vulnerability_assessment_subscriptio
     return bigip_model_next(view, "asm/tasks/get-vulnerability-assessment-subscriptions", cursor,
                             &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_get_vulnerability_assessment_subscriptions_get_end_time(
-    bigip_asm_tasks_get_vulnerability_assessment_subscriptions object, const char **value,
+    bigip_asm_tasks_get_vulnerability_assessment_subscriptions object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_get_vulnerability_assessment_subscriptions_get_execution_start_time(
-    bigip_asm_tasks_get_vulnerability_assessment_subscriptions object, const char **value,
+    bigip_asm_tasks_get_vulnerability_assessment_subscriptions object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_tasks_get_vulnerability_assessment_subscriptions_get_id(
@@ -16948,11 +16960,11 @@ bigip_asm_tasks_get_vulnerability_assessment_subscriptions_get_last_update_micro
     bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_get_vulnerability_assessment_subscriptions_get_start_time(
-    bigip_asm_tasks_get_vulnerability_assessment_subscriptions object, const char **value,
+    bigip_asm_tasks_get_vulnerability_assessment_subscriptions object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_get_vulnerability_assessment_subscriptions_get_status_text(
@@ -17024,16 +17036,16 @@ static inline bigip_got bigip_asm_tasks_import_certificate_get_certificate_type_
     bigip_asm_tasks_import_certificate object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "certificate-type-enums", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_certificate_get_end_time(bigip_asm_tasks_import_certificate object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_import_certificate_get_execution_start_time(
-    bigip_asm_tasks_import_certificate object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_import_certificate object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** file. */
 static inline bigip_got
@@ -17065,11 +17077,11 @@ bigip_asm_tasks_import_certificate_get_save_expired_or_untrusted_certificate(
     bigip_asm_tasks_import_certificate object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "save-expired-or-untrusted-certificate", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_certificate_get_start_time(bigip_asm_tasks_import_certificate object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                  time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -17129,16 +17141,16 @@ static inline bigip_got bigip_asm_tasks_import_data_protection_get_algorithm_sel
     bigip_asm_tasks_import_data_protection object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "algorithm-selection", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_data_protection_get_end_time(bigip_asm_tasks_import_data_protection object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_import_data_protection_get_execution_start_time(
-    bigip_asm_tasks_import_data_protection object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_import_data_protection object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** file. */
 static inline bigip_got
@@ -17180,11 +17192,11 @@ static inline bigip_got bigip_asm_tasks_import_data_protection_get_last_update_m
     bigip_asm_tasks_import_data_protection object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_data_protection_get_start_time(bigip_asm_tasks_import_data_protection object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_import_data_protection_get_status_text(
@@ -17267,17 +17279,17 @@ static inline bigip_got bigip_asm_tasks_import_open_api_get_application_language
     bigip_asm_tasks_import_open_api object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "application-language-enums", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_import_open_api_get_end_time(bigip_asm_tasks_import_open_api object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+bigip_asm_tasks_import_open_api_get_end_time(bigip_asm_tasks_import_open_api object, time_t *value,
+                                             bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_open_api_get_execution_start_time(bigip_asm_tasks_import_open_api object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** file. */
 static inline bigip_got
@@ -17321,11 +17333,11 @@ bigip_asm_tasks_import_open_api_get_policy_name(bigip_asm_tasks_import_open_api 
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "policy-name", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_open_api_get_start_time(bigip_asm_tasks_import_open_api object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                               time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -17387,17 +17399,17 @@ static inline bigip_got bigip_asm_tasks_import_policy_get_application_language_e
     bigip_asm_tasks_import_policy object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "application-language-enums", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_import_policy_get_end_time(bigip_asm_tasks_import_policy object, const char **value,
+bigip_asm_tasks_import_policy_get_end_time(bigip_asm_tasks_import_policy object, time_t *value,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_policy_get_execution_start_time(bigip_asm_tasks_import_policy object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                       time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** file. */
 static inline bigip_got bigip_asm_tasks_import_policy_get_file(bigip_asm_tasks_import_policy object,
@@ -17459,11 +17471,11 @@ bigip_asm_tasks_import_policy_get_retain_inheritance_settings(bigip_asm_tasks_im
                                                               bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "retain-inheritance-settings", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_import_policy_get_start_time(bigip_asm_tasks_import_policy object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+bigip_asm_tasks_import_policy_get_start_time(bigip_asm_tasks_import_policy object, time_t *value,
+                                             bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -17523,16 +17535,16 @@ static inline bigip_got bigip_asm_tasks_import_policy_template_get_description(
     bigip_asm_tasks_import_policy_template object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_policy_template_get_end_time(bigip_asm_tasks_import_policy_template object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_import_policy_template_get_execution_start_time(
-    bigip_asm_tasks_import_policy_template object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_import_policy_template object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** file. */
 static inline bigip_got
@@ -17563,11 +17575,11 @@ static inline bigip_got bigip_asm_tasks_import_policy_template_get_last_update_m
     bigip_asm_tasks_import_policy_template object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_policy_template_get_start_time(bigip_asm_tasks_import_policy_template object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_import_policy_template_get_status_text(
@@ -17631,16 +17643,16 @@ static inline bigip_got bigip_asm_tasks_import_vulnerabilities_get_domain_names(
     bigip_asm_tasks_import_vulnerabilities object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "domain-names", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_vulnerabilities_get_end_time(bigip_asm_tasks_import_vulnerabilities object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_import_vulnerabilities_get_execution_start_time(
-    bigip_asm_tasks_import_vulnerabilities object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_import_vulnerabilities object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** file. */
 static inline bigip_got
@@ -17687,11 +17699,11 @@ bigip_asm_tasks_import_vulnerabilities_get_scan_id(bigip_asm_tasks_import_vulner
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "scan-id", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_import_vulnerabilities_get_start_time(bigip_asm_tasks_import_vulnerabilities object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_import_vulnerabilities_get_status_text(
@@ -17749,17 +17761,15 @@ static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_next(
     return bigip_model_next(view, "asm/tasks/initiate-vulnerability-assessment", cursor,
                             &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_get_end_time(
-    bigip_asm_tasks_initiate_vulnerability_assessment object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    bigip_asm_tasks_initiate_vulnerability_assessment object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_get_execution_start_time(
-    bigip_asm_tasks_initiate_vulnerability_assessment object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_initiate_vulnerability_assessment object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_get_id(
@@ -17772,11 +17782,10 @@ static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_get_la
     bigip_asm_tasks_initiate_vulnerability_assessment object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_get_start_time(
-    bigip_asm_tasks_initiate_vulnerability_assessment object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    bigip_asm_tasks_initiate_vulnerability_assessment object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_get_status_text(
@@ -17833,17 +17842,17 @@ static inline bigip_got bigip_asm_tasks_policy_diff_next(const bigip_view *view,
                                                          bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/policy-diff", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_policy_diff_get_end_time(bigip_asm_tasks_policy_diff object,
-                                                                 const char **value,
+                                                                 time_t *value,
                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_policy_diff_get_execution_start_time(bigip_asm_tasks_policy_diff object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_tasks_policy_diff_get_id(bigip_asm_tasks_policy_diff object,
@@ -17857,11 +17866,11 @@ bigip_asm_tasks_policy_diff_get_last_update_micros(bigip_asm_tasks_policy_diff o
                                                    int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_policy_diff_get_start_time(bigip_asm_tasks_policy_diff object, const char **value,
+bigip_asm_tasks_policy_diff_get_start_time(bigip_asm_tasks_policy_diff object, time_t *value,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -17924,17 +17933,17 @@ bigip_asm_tasks_policy_merge_get_add_missing_entities_to_second(bigip_asm_tasks_
                                                                 bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "add-missing-entities-to-second", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_policy_merge_get_end_time(bigip_asm_tasks_policy_merge object, const char **value,
+bigip_asm_tasks_policy_merge_get_end_time(bigip_asm_tasks_policy_merge object, time_t *value,
                                           bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_policy_merge_get_execution_start_time(bigip_asm_tasks_policy_merge object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** handle-common-entities. Default: `ignore`. */
 static inline bigip_got
@@ -17965,11 +17974,11 @@ bigip_asm_tasks_policy_merge_get_last_update_micros(bigip_asm_tasks_policy_merge
                                                     int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_policy_merge_get_start_time(bigip_asm_tasks_policy_merge object, const char **value,
+bigip_asm_tasks_policy_merge_get_start_time(bigip_asm_tasks_policy_merge object, time_t *value,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -18025,16 +18034,16 @@ bigip_asm_tasks_resolve_vulnerabilities_next(const bigip_view *view, size_t *cur
     return bigip_model_next(view, "asm/tasks/resolve-vulnerabilities", cursor, &object->object,
                             error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_resolve_vulnerabilities_get_end_time(bigip_asm_tasks_resolve_vulnerabilities object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_resolve_vulnerabilities_get_execution_start_time(
-    bigip_asm_tasks_resolve_vulnerabilities object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_resolve_vulnerabilities object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** get-pre-resolve-messages. Default: `false`. */
 static inline bigip_got bigip_asm_tasks_resolve_vulnerabilities_get_get_pre_resolve_messages(
@@ -18057,10 +18066,10 @@ static inline bigip_got bigip_asm_tasks_resolve_vulnerabilities_get_stage_vulner
     bigip_asm_tasks_resolve_vulnerabilities object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "stage-vulnerabilities", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_resolve_vulnerabilities_get_start_time(
-    bigip_asm_tasks_resolve_vulnerabilities object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    bigip_asm_tasks_resolve_vulnerabilities object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_resolve_vulnerabilities_get_status_text(
@@ -18118,17 +18127,15 @@ static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_next(
     return bigip_model_next(view, "asm/tasks/terminate-vulnerability-assessment", cursor,
                             &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_get_end_time(
-    bigip_asm_tasks_terminate_vulnerability_assessment object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+    bigip_asm_tasks_terminate_vulnerability_assessment object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_get_execution_start_time(
-    bigip_asm_tasks_terminate_vulnerability_assessment object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_terminate_vulnerability_assessment object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_get_id(
@@ -18142,11 +18149,10 @@ static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_get_l
     bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_get_start_time(
-    bigip_asm_tasks_terminate_vulnerability_assessment object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    bigip_asm_tasks_terminate_vulnerability_assessment object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_get_status_text(
@@ -18197,17 +18203,17 @@ bigip_asm_tasks_update_enforcer_next(const bigip_view *view, size_t *cursor,
                                      bigip_asm_tasks_update_enforcer *object, bigip_error **error) {
     return bigip_model_next(view, "asm/tasks/update-enforcer", cursor, &object->object, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_tasks_update_enforcer_get_end_time(bigip_asm_tasks_update_enforcer object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+bigip_asm_tasks_update_enforcer_get_end_time(bigip_asm_tasks_update_enforcer object, time_t *value,
+                                             bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_update_enforcer_get_execution_start_time(bigip_asm_tasks_update_enforcer object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** id. */
 static inline bigip_got
@@ -18221,11 +18227,11 @@ bigip_asm_tasks_update_enforcer_get_last_update_micros(bigip_asm_tasks_update_en
                                                        int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_update_enforcer_get_start_time(bigip_asm_tasks_update_enforcer object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                               time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -18283,16 +18289,17 @@ static inline bigip_got bigip_asm_tasks_update_signatures_get_allow_older_timest
     bigip_asm_tasks_update_signatures object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "allow-older-timestamp", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_update_signatures_get_end_time(bigip_asm_tasks_update_signatures object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                               time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
-static inline bigip_got bigip_asm_tasks_update_signatures_get_execution_start_time(
-    bigip_asm_tasks_update_signatures object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got
+bigip_asm_tasks_update_signatures_get_execution_start_time(bigip_asm_tasks_update_signatures object,
+                                                           time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** file. */
 static inline bigip_got
@@ -18330,11 +18337,11 @@ bigip_asm_tasks_update_signatures_get_last_update_micros(bigip_asm_tasks_update_
                                                          int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_update_signatures_get_start_time(bigip_asm_tasks_update_signatures object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+                                                 time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got
@@ -18395,16 +18402,16 @@ static inline bigip_got bigip_asm_tasks_update_threat_campaigns_get_allow_older_
     bigip_asm_tasks_update_threat_campaigns object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "allow-older-timestamp", value, error);
 }
-/** end-time. */
+/** end-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_tasks_update_threat_campaigns_get_end_time(bigip_asm_tasks_update_threat_campaigns object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "end-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "end-time", value, error);
 }
-/** execution-start-time. */
+/** execution-start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_update_threat_campaigns_get_execution_start_time(
-    bigip_asm_tasks_update_threat_campaigns object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "execution-start-time", value, error);
+    bigip_asm_tasks_update_threat_campaigns object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "execution-start-time", value, error);
 }
 /** file. */
 static inline bigip_got
@@ -18434,10 +18441,10 @@ static inline bigip_got bigip_asm_tasks_update_threat_campaigns_get_last_update_
     bigip_asm_tasks_update_threat_campaigns object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** start-time. */
+/** start-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_tasks_update_threat_campaigns_get_start_time(
-    bigip_asm_tasks_update_threat_campaigns object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "start-time", value, error);
+    bigip_asm_tasks_update_threat_campaigns object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "start-time", value, error);
 }
 /** The word of `status`, also one that this version does not know. */
 static inline bigip_got bigip_asm_tasks_update_threat_campaigns_get_status_text(
@@ -18495,11 +18502,11 @@ bigip_asm_threat_campaign_statuses_get_id(bigip_asm_threat_campaign_statuses obj
                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "id", value, error);
 }
-/** load-time. */
+/** load-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_threat_campaign_statuses_get_load_time(bigip_asm_threat_campaign_statuses object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "load-time", value, error);
+                                                 time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "load-time", value, error);
 }
 /** modified-threat-campaigns. */
 static inline bigip_got bigip_asm_threat_campaign_statuses_get_modified_threat_campaigns(
@@ -18526,11 +18533,11 @@ static inline bigip_got bigip_asm_threat_campaign_statuses_get_threat_campaigns_
     bigip_asm_threat_campaign_statuses object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "threat-campaigns-updated", value, error);
 }
-/** timestamp. */
+/** timestamp. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_asm_threat_campaign_statuses_get_timestamp(bigip_asm_threat_campaign_statuses object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "timestamp", value, error);
+                                                 time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "timestamp", value, error);
 }
 /** update-mode. Default: `Scheduled`. */
 static inline bigip_got
@@ -18594,11 +18601,11 @@ bigip_asm_threat_campaigns_get_display_name(bigip_asm_threat_campaigns object, c
                                             bigip_error **error) {
     return bigip_model_text(object.object, "display-name", value, error);
 }
-/** first-observed. */
+/** first-observed. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_threat_campaigns_get_first_observed(bigip_asm_threat_campaigns object, const char **value,
+bigip_asm_threat_campaigns_get_first_observed(bigip_asm_threat_campaigns object, time_t *value,
                                               bigip_error **error) {
-    return bigip_model_text(object.object, "first-observed", value, error);
+    return bigip_model_time(object.object, "first-observed", value, error);
 }
 /** id. */
 static inline bigip_got bigip_asm_threat_campaigns_get_id(bigip_asm_threat_campaigns object,
@@ -18611,11 +18618,11 @@ static inline bigip_got bigip_asm_threat_campaigns_get_intent(bigip_asm_threat_c
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "intent", value, error);
 }
-/** last-observed. */
+/** last-observed. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_threat_campaigns_get_last_observed(bigip_asm_threat_campaigns object, const char **value,
+bigip_asm_threat_campaigns_get_last_observed(bigip_asm_threat_campaigns object, time_t *value,
                                              bigip_error **error) {
-    return bigip_model_text(object.object, "last-observed", value, error);
+    return bigip_model_time(object.object, "last-observed", value, error);
 }
 /** last-update-micros. Default: `0`. */
 static inline bigip_got
@@ -18671,11 +18678,11 @@ static inline bigip_got bigip_asm_threat_campaigns_get_risk_enums(bigip_asm_thre
                                                                   bigip_error **error) {
     return bigip_model_texts(object.object, "risk-enums", value, error);
 }
-/** source-datetime. */
+/** source-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_asm_threat_campaigns_get_source_datetime(bigip_asm_threat_campaigns object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "source-datetime", value, error);
+bigip_asm_threat_campaigns_get_source_datetime(bigip_asm_threat_campaigns object, time_t *value,
+                                               bigip_error **error) {
+    return bigip_model_time(object.object, "source-datetime", value, error);
 }
 /** status. Default: `active`. */
 static inline bigip_got bigip_asm_threat_campaigns_get_status(bigip_asm_threat_campaigns object,
@@ -18756,11 +18763,11 @@ static inline bigip_got bigip_asm_violations_get_allow_violation_access(bigip_as
                                                                         bigip_error **error) {
     return bigip_model_flag(object.object, "allow-violation-access", value, error);
 }
-/** deleted-datetime. */
+/** deleted-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_asm_violations_get_deleted_datetime(bigip_asm_violations object,
-                                                                  const char **value,
+                                                                  time_t *value,
                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "deleted-datetime", value, error);
+    return bigip_model_time(object.object, "deleted-datetime", value, error);
 }
 /** description. */
 static inline bigip_got bigip_asm_violations_get_description(bigip_asm_violations object,

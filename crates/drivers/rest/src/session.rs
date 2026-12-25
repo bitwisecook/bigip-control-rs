@@ -14,9 +14,10 @@
 
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use base64::Engine as _;
+use bigip_call::clock::Instant;
 use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Problem, clock};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};

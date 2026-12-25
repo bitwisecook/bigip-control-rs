@@ -9,6 +9,7 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
 from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
@@ -48,8 +49,8 @@ class ActionItems(Object):
     """
 
     @property
-    def created_date_time(self) -> str | None:
-        """created-date-time."""
+    def created_date_time(self) -> datetime | None:
+        """created-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -138,8 +139,8 @@ class Certificates(Object):
     def contents(self) -> str | None:
         """contents."""
     @property
-    def expiration_datetime(self) -> str | None:
-        """expiration-datetime."""
+    def expiration_datetime(self) -> datetime | None:
+        """expiration-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -319,8 +320,8 @@ class EventsBotDefenseEvents(Object):
     def previous_initiated_action_status(self) -> str | None:
         """previous-initiated-action-status."""
     @property
-    def previous_request_datetime(self) -> str | None:
-        """previous-request-datetime."""
+    def previous_request_datetime(self) -> datetime | None:
+        """previous-request-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def previous_support_id(self) -> str | None:
         """previous-support-id."""
@@ -334,8 +335,8 @@ class EventsBotDefenseEvents(Object):
     def reason(self) -> str | None:
         """reason."""
     @property
-    def request_datetime(self) -> str | None:
-        """request-datetime."""
+    def request_datetime(self) -> datetime | None:
+        """request-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def request_status(self) -> str | None:
         """request-status."""
@@ -404,8 +405,8 @@ class EventsBotIncidents(Object):
     def duration_in_seconds(self) -> int | None:
         """duration-in-seconds. Default: ``0``."""
     @property
-    def first_request_datetime(self) -> str | None:
-        """first-request-datetime."""
+    def first_request_datetime(self) -> datetime | None:
+        """first-request-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -413,8 +414,8 @@ class EventsBotIncidents(Object):
     def incident_name(self) -> str | None:
         """incident-name."""
     @property
-    def last_request_datetime(self) -> str | None:
-        """last-request-datetime."""
+    def last_request_datetime(self) -> datetime | None:
+        """last-request-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def request_count(self) -> int | None:
         """request-count. Default: ``0``."""
@@ -483,11 +484,11 @@ class EventsBruteForceAttacks(Object):
     def login_page_url(self) -> str | None:
         """login-page-url."""
     @property
-    def mitigation_end_time(self) -> str | None:
-        """mitigation-end-time."""
+    def mitigation_end_time(self) -> datetime | None:
+        """mitigation-end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def mitigation_start_time(self) -> str | None:
-        """mitigation-start-time."""
+    def mitigation_start_time(self) -> datetime | None:
+        """mitigation-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def normal_failed_logins(self) -> int | None:
         """normal-failed-logins. Default: ``0``."""
@@ -544,8 +545,8 @@ class EventsIncidents(Object):
     def duration_in_seconds(self) -> int | None:
         """duration-in-seconds. Default: ``0``."""
     @property
-    def first_request_datetime(self) -> str | None:
-        """first-request-datetime."""
+    def first_request_datetime(self) -> datetime | None:
+        """first-request-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def geolocation_country_code(self) -> str | None:
         """geolocation-country-code."""
@@ -571,8 +572,8 @@ class EventsIncidents(Object):
     def is_read(self) -> bool | None:
         """is-read. Default: ``false``."""
     @property
-    def last_request_datetime(self) -> str | None:
-        """last-request-datetime."""
+    def last_request_datetime(self) -> datetime | None:
+        """last-request-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def request_count(self) -> int | None:
         """request-count. Default: ``0``."""
@@ -731,8 +732,8 @@ class EventsRequests(Object):
     def request_content_type(self) -> str | None:
         """request-content-type."""
     @property
-    def request_datetime(self) -> str | None:
-        """request-datetime."""
+    def request_datetime(self) -> datetime | None:
+        """request-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def request_status(self) -> str | None:
         """request-status. Default: ``legal``."""
@@ -746,8 +747,8 @@ class EventsRequests(Object):
     def response_content_type(self) -> str | None:
         """response-content-type."""
     @property
-    def response_datetime(self) -> str | None:
-        """response-datetime."""
+    def response_datetime(self) -> datetime | None:
+        """response-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def schema(self) -> str | None:
         """schema. Default: ``http``."""
@@ -1005,8 +1006,8 @@ class PoliciesActionItem(Object):
     """
 
     @property
-    def created_date_time(self) -> str | None:
-        """created-date-time."""
+    def created_date_time(self) -> datetime | None:
+        """created-date-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -1020,12 +1021,22 @@ class PoliciesActionItem(Object):
     def type(self) -> str | None:
         """type."""
 
+class PoliciesAuditLogLinks(ObjectLinks):
+    """The state of each link of a ``asm/policies/audit-logs``."""
+
+    @property
+    def username(self) -> Link[_auth.User]:
+        """username. The device sets it."""
+
 class PoliciesAuditLog(Object):
     """asm/policies/audit-logs.
 
     Kind ``asm/policies/audit-logs``. Access: read.
     """
 
+    @property
+    def links(self) -> PoliciesAuditLogLinks:
+        """Each link of the object with its state."""
     @property
     def component(self) -> str | None:
         """component."""
@@ -1054,8 +1065,8 @@ class PoliciesAuditLog(Object):
     def id(self) -> str | None:
         """id."""
     @property
-    def username(self) -> str | None:
-        """username."""
+    def username(self) -> _auth.User | None:
+        """username. The device sets it."""
     @property
     def version_event(self) -> bool | None:
         """version-event."""
@@ -1281,6 +1292,13 @@ class PoliciesGwtProfile(Object):
     def signature_overrides(self) -> tuple[str, ...] | None:
         """signature-overrides."""
 
+class PoliciesHistoryRevisionLinks(ObjectLinks):
+    """The state of each link of a ``asm/policies/history-revisions``."""
+
+    @property
+    def username(self) -> Link[_auth.User]:
+        """username. The device sets it."""
+
 class PoliciesHistoryRevision(Object):
     """asm/policies/history-revisions.
 
@@ -1288,11 +1306,14 @@ class PoliciesHistoryRevision(Object):
     """
 
     @property
-    def activated_at_datetime(self) -> str | None:
-        """activated-at-datetime."""
+    def links(self) -> PoliciesHistoryRevisionLinks:
+        """Each link of the object with its state."""
     @property
-    def active_until_datetime(self) -> str | None:
-        """active-until-datetime."""
+    def activated_at_datetime(self) -> datetime | None:
+        """activated-at-datetime. Unit: seconds since 1970. The device sets it."""
+    @property
+    def active_until_datetime(self) -> datetime | None:
+        """active-until-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -1309,14 +1330,14 @@ class PoliciesHistoryRevision(Object):
     def source_policy_name(self) -> str | None:
         """source-policy-name."""
     @property
-    def username(self) -> str | None:
-        """username."""
+    def username(self) -> _auth.User | None:
+        """username. The device sets it."""
     @property
     def validation_errors(self) -> str | None:
         """validation-errors."""
     @property
-    def version_datetime(self) -> str | None:
-        """version-datetime."""
+    def version_datetime(self) -> datetime | None:
+        """version-datetime. Unit: seconds since 1970. The device sets it."""
 
 class PoliciesIdlFile(Object):
     """asm/policies/idl-files.
@@ -6000,8 +6021,8 @@ class SignatureStatuses(Object):
     def is_user_defined(self) -> bool | None:
         """is-user-defined. Default: ``false``."""
     @property
-    def load_time(self) -> str | None:
-        """load-time."""
+    def load_time(self) -> datetime | None:
+        """load-time. Unit: seconds since 1970. The device sets it."""
     @property
     def modified_signatures(self) -> tuple[str, ...] | None:
         """modified-signatures."""
@@ -6042,8 +6063,8 @@ class SignatureStatuses(Object):
     def tag_policy(self) -> str | None:
         """tag-policy."""
     @property
-    def timestamp(self) -> str | None:
-        """timestamp."""
+    def timestamp(self) -> datetime | None:
+        """timestamp. Unit: seconds since 1970. The device sets it."""
     @property
     def update_mode(self) -> str | None:
         """update-mode. Default: ``Scheduled``."""
@@ -6291,11 +6312,11 @@ class TasksApiProtectionProfileConfig(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -6306,8 +6327,8 @@ class TasksApiProtectionProfileConfig(Object):
     def policy_name(self) -> str | None:
         """policy-name."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksApiProtectionProfileConfigStatus | None:
         """status. Default: ``NEW``."""
@@ -6329,17 +6350,17 @@ class TasksApplyPolicy(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksApplyPolicyStatus | None:
         """status. Default: ``NEW``."""
@@ -6361,11 +6382,11 @@ class TasksApplyServerTechnologies(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def get_messages_only(self) -> bool | None:
         """get-messages-only. Default: ``false``."""
@@ -6382,8 +6403,8 @@ class TasksApplyServerTechnologies(Object):
     def server_technology_references(self) -> tuple[str, ...] | None:
         """server-technology-references."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksApplyServerTechnologiesStatus | None:
         """status. Default: ``NEW``."""
@@ -6405,11 +6426,11 @@ class TasksAssociateIdlFilesToGraphqlProfile(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -6417,8 +6438,8 @@ class TasksAssociateIdlFilesToGraphqlProfile(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksAssociateIdlFilesToGraphqlProfileStatus | None:
         """status. Default: ``NEW``."""
@@ -6440,11 +6461,11 @@ class TasksAssociateJsonValidationFilesToJsonProfile(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def follow_schema_links(self) -> bool | None:
         """follow-schema-links. Default: ``true``."""
@@ -6458,8 +6479,8 @@ class TasksAssociateJsonValidationFilesToJsonProfile(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksAssociateJsonValidationFilesToJsonProfileStatus | None:
         """status. Default: ``NEW``."""
@@ -6481,11 +6502,11 @@ class TasksAssociateXmlValidationFilesToXmlProfile(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def follow_schema_links(self) -> bool | None:
         """follow-schema-links. Default: ``true``."""
@@ -6496,8 +6517,8 @@ class TasksAssociateXmlValidationFilesToXmlProfile(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksAssociateXmlValidationFilesToXmlProfileStatus | None:
         """status. Default: ``NEW``."""
@@ -6528,20 +6549,20 @@ class TasksBulk(Object):
     def bulk_deploy_file(self) -> str | None:
         """bulk-deploy-file."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
     def errors(self) -> tuple[str, ...] | None:
         """errors."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksBulkStatus | None:
         """status. Default: ``NEW``."""
@@ -6569,11 +6590,11 @@ class TasksCheckSignatures(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -6581,8 +6602,8 @@ class TasksCheckSignatures(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksCheckSignaturesStatus | None:
         """status. Default: ``NEW``."""
@@ -6604,11 +6625,11 @@ class TasksCheckThreatCampaigns(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -6616,8 +6637,8 @@ class TasksCheckThreatCampaigns(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksCheckThreatCampaignsStatus | None:
         """status. Default: ``NEW``."""
@@ -6639,11 +6660,11 @@ class TasksExportDataProtection(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -6657,8 +6678,8 @@ class TasksExportDataProtection(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksExportDataProtectionStatus | None:
         """status. Default: ``NEW``."""
@@ -6680,11 +6701,11 @@ class TasksExportPolicy(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def export_suggestions(self) -> bool | None:
         """export-suggestions. Default: ``false``."""
@@ -6716,8 +6737,8 @@ class TasksExportPolicy(Object):
     def minimal(self) -> bool | None:
         """minimal. Default: ``false``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksExportPolicyStatus | None:
         """status. Default: ``NEW``."""
@@ -6739,11 +6760,11 @@ class TasksExportPolicyTemplate(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -6760,8 +6781,8 @@ class TasksExportPolicyTemplate(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksExportPolicyTemplateStatus | None:
         """status. Default: ``NEW``."""
@@ -6783,11 +6804,11 @@ class TasksExportRequests(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -6810,8 +6831,8 @@ class TasksExportRequests(Object):
     def order_by(self) -> str | None:
         """order-by."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksExportRequestsStatus | None:
         """status. Default: ``NEW``."""
@@ -6833,11 +6854,11 @@ class TasksExportSignatures(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -6863,8 +6884,8 @@ class TasksExportSignatures(Object):
     def signatures_filter(self) -> str | None:
         """signatures-filter."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksExportSignaturesStatus | None:
         """status. Default: ``NEW``."""
@@ -6889,8 +6910,8 @@ class TasksExportSuggestions(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -6907,8 +6928,8 @@ class TasksExportSuggestions(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksExportSuggestionsStatus | None:
         """status. Default: ``NEW``."""
@@ -6930,11 +6951,11 @@ class TasksExportToFile(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def filename(self) -> str | None:
         """filename."""
@@ -6963,8 +6984,8 @@ class TasksExportToFile(Object):
     def rest_path_enums(self) -> tuple[str, ...] | None:
         """rest-path-enums."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksExportToFileStatus | None:
         """status. Default: ``NEW``."""
@@ -6986,11 +7007,11 @@ class TasksGetVulnerabilityAssessmentSubscriptions(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -6998,8 +7019,8 @@ class TasksGetVulnerabilityAssessmentSubscriptions(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksGetVulnerabilityAssessmentSubscriptionsStatus | None:
         """status. Default: ``NEW``."""
@@ -7030,11 +7051,11 @@ class TasksImportCertificate(Object):
     def certificate_type_enums(self) -> tuple[str, ...] | None:
         """certificate-type-enums."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -7051,8 +7072,8 @@ class TasksImportCertificate(Object):
     def save_expired_or_untrusted_certificate(self) -> bool | None:
         """save-expired-or-untrusted-certificate. Default: ``false``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksImportCertificateStatus | None:
         """status. Default: ``NEW``."""
@@ -7077,11 +7098,11 @@ class TasksImportDataProtection(Object):
     def algorithm_selection(self) -> tuple[str, ...] | None:
         """algorithm-selection."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -7104,8 +7125,8 @@ class TasksImportDataProtection(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksImportDataProtectionStatus | None:
         """status. Default: ``NEW``."""
@@ -7145,11 +7166,11 @@ class TasksImportOpenApi(Object):
     def application_language_enums(self) -> tuple[str, ...] | None:
         """application-language-enums."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -7172,8 +7193,8 @@ class TasksImportOpenApi(Object):
     def policy_name(self) -> str | None:
         """policy-name."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksImportOpenApiStatus | None:
         """status. Default: ``NEW``."""
@@ -7201,11 +7222,11 @@ class TasksImportPolicy(Object):
     def application_language_enums(self) -> tuple[str, ...] | None:
         """application-language-enums."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -7237,8 +7258,8 @@ class TasksImportPolicy(Object):
     def retain_inheritance_settings(self) -> bool | None:
         """retain-inheritance-settings. Default: ``false``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksImportPolicyStatus | None:
         """status. Default: ``NEW``."""
@@ -7263,11 +7284,11 @@ class TasksImportPolicyTemplate(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -7284,8 +7305,8 @@ class TasksImportPolicyTemplate(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksImportPolicyTemplateStatus | None:
         """status. Default: ``NEW``."""
@@ -7313,11 +7334,11 @@ class TasksImportVulnerabilities(Object):
     def domain_names(self) -> tuple[str, ...] | None:
         """domain-names."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -7343,8 +7364,8 @@ class TasksImportVulnerabilities(Object):
     def scan_id(self) -> str | None:
         """scan-id."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksImportVulnerabilitiesStatus | None:
         """status. Default: ``NEW``."""
@@ -7369,11 +7390,11 @@ class TasksInitiateVulnerabilityAssessment(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -7381,8 +7402,8 @@ class TasksInitiateVulnerabilityAssessment(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksInitiateVulnerabilityAssessmentStatus | None:
         """status. Default: ``NEW``."""
@@ -7407,11 +7428,11 @@ class TasksPolicyDiff(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -7419,8 +7440,8 @@ class TasksPolicyDiff(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksPolicyDiffStatus | None:
         """status. Default: ``NEW``."""
@@ -7448,11 +7469,11 @@ class TasksPolicyMerge(Object):
     def add_missing_entities_to_second(self) -> bool | None:
         """add-missing-entities-to-second. Default: ``false``."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def handle_common_entities(self) -> str | None:
         """handle-common-entities. Default: ``ignore``."""
@@ -7469,8 +7490,8 @@ class TasksPolicyMerge(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksPolicyMergeStatus | None:
         """status. Default: ``NEW``."""
@@ -7492,11 +7513,11 @@ class TasksResolveVulnerabilities(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def get_pre_resolve_messages(self) -> bool | None:
         """get-pre-resolve-messages. Default: ``false``."""
@@ -7510,8 +7531,8 @@ class TasksResolveVulnerabilities(Object):
     def stage_vulnerabilities(self) -> bool | None:
         """stage-vulnerabilities. Default: ``false``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksResolveVulnerabilitiesStatus | None:
         """status. Default: ``NEW``."""
@@ -7536,11 +7557,11 @@ class TasksTerminateVulnerabilityAssessment(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -7548,8 +7569,8 @@ class TasksTerminateVulnerabilityAssessment(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksTerminateVulnerabilityAssessmentStatus | None:
         """status. Default: ``NEW``."""
@@ -7571,11 +7592,11 @@ class TasksUpdateEnforcer(Object):
     """
 
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -7583,8 +7604,8 @@ class TasksUpdateEnforcer(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksUpdateEnforcerStatus | None:
         """status. Default: ``NEW``."""
@@ -7609,11 +7630,11 @@ class TasksUpdateSignatures(Object):
     def allow_older_timestamp(self) -> bool | None:
         """allow-older-timestamp. Default: ``false``."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -7633,8 +7654,8 @@ class TasksUpdateSignatures(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksUpdateSignaturesStatus | None:
         """status. Default: ``NEW``."""
@@ -7659,11 +7680,11 @@ class TasksUpdateThreatCampaigns(Object):
     def allow_older_timestamp(self) -> bool | None:
         """allow-older-timestamp. Default: ``false``."""
     @property
-    def end_time(self) -> str | None:
-        """end-time."""
+    def end_time(self) -> datetime | None:
+        """end-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def execution_start_time(self) -> str | None:
-        """execution-start-time."""
+    def execution_start_time(self) -> datetime | None:
+        """execution-start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -7680,8 +7701,8 @@ class TasksUpdateThreatCampaigns(Object):
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
     @property
-    def start_time(self) -> str | None:
-        """start-time."""
+    def start_time(self) -> datetime | None:
+        """start-time. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> TasksUpdateThreatCampaignsStatus | None:
         """status. Default: ``NEW``."""
@@ -7699,8 +7720,8 @@ class ThreatCampaignStatuses(Object):
     def id(self) -> str | None:
         """id."""
     @property
-    def load_time(self) -> str | None:
-        """load-time."""
+    def load_time(self) -> datetime | None:
+        """load-time. Unit: seconds since 1970. The device sets it."""
     @property
     def modified_threat_campaigns(self) -> tuple[str, ...] | None:
         """modified-threat-campaigns."""
@@ -7717,8 +7738,8 @@ class ThreatCampaignStatuses(Object):
     def threat_campaigns_updated(self) -> int | None:
         """threat-campaigns-updated. Default: ``0``."""
     @property
-    def timestamp(self) -> str | None:
-        """timestamp."""
+    def timestamp(self) -> datetime | None:
+        """timestamp. Unit: seconds since 1970. The device sets it."""
     @property
     def update_mode(self) -> str | None:
         """update-mode. Default: ``Scheduled``."""
@@ -7745,8 +7766,8 @@ class ThreatCampaigns(Object):
     def display_name(self) -> str | None:
         """display-name."""
     @property
-    def first_observed(self) -> str | None:
-        """first-observed."""
+    def first_observed(self) -> datetime | None:
+        """first-observed. Unit: seconds since 1970. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -7754,8 +7775,8 @@ class ThreatCampaigns(Object):
     def intent(self) -> str | None:
         """intent."""
     @property
-    def last_observed(self) -> str | None:
-        """last-observed."""
+    def last_observed(self) -> datetime | None:
+        """last-observed. Unit: seconds since 1970. The device sets it."""
     @property
     def last_update_micros(self) -> int | None:
         """last-update-micros. Default: ``0``."""
@@ -7784,8 +7805,8 @@ class ThreatCampaigns(Object):
     def risk_enums(self) -> tuple[str, ...] | None:
         """risk-enums."""
     @property
-    def source_datetime(self) -> str | None:
-        """source-datetime."""
+    def source_datetime(self) -> datetime | None:
+        """source-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def status(self) -> str | None:
         """status. Default: ``active``."""
@@ -7842,8 +7863,8 @@ class Violations(Object):
     def allow_violation_access(self) -> bool | None:
         """allow-violation-access. Default: ``true``."""
     @property
-    def deleted_datetime(self) -> str | None:
-        """deleted-datetime."""
+    def deleted_datetime(self) -> datetime | None:
+        """deleted-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def description(self) -> str | None:
         """description."""
@@ -7945,6 +7966,7 @@ __all__ = [
     "OwaspPolicySetting",
     "PoliciesActionItem",
     "PoliciesAuditLog",
+    "PoliciesAuditLogLinks",
     "PoliciesBlockingSettingsEvasion",
     "PoliciesBlockingSettingsHttpProtocol",
     "PoliciesBlockingSettingsViolation",
@@ -7956,6 +7978,7 @@ __all__ = [
     "PoliciesGraphqlProfile",
     "PoliciesGwtProfile",
     "PoliciesHistoryRevision",
+    "PoliciesHistoryRevisionLinks",
     "PoliciesIdlFile",
     "PoliciesJsonProfile",
     "PoliciesJsonValidationFile",

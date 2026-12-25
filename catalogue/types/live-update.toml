@@ -37,7 +37,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/installations#load-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -61,7 +61,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/update-files#create-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -169,7 +169,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/installations#load-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -193,7 +193,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/update-files#create-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -301,7 +301,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/installations#load-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -325,7 +325,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/update-files#create-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -433,7 +433,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/installations#load-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -457,7 +457,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/update-files#create-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -565,7 +565,7 @@ facts = { name = "lastUpdateMicros" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/installations#load-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -589,7 +589,7 @@ facts = { name = "status" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/update-files#create-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"

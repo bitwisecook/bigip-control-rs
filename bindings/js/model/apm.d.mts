@@ -456,7 +456,9 @@ export class AaaHttpConnectorTransport extends $kinds.KindObject<
   /** The full path that `sslProfile` gives, also if the load did not read the object. */
   get sslProfileName(): string | null;
   /** target-vs. */
-  get targetVs(): string | null;
+  get targetVs(): $ltm.Virtual | null;
+  /** The full path that `targetVs` gives, also if the load did not read the object. */
+  get targetVsName(): string | null;
   /** timeout. Default: `5`. */
   get timeout(): number | null;
 }
@@ -760,9 +762,9 @@ export class AaaOauthProvider extends $kinds.KindObject<
   /** ignore-expired-cert. Default: `false`. */
   get ignoreExpiredCert(): $kinds.Word<"true" | "false"> | null;
   /** introspect. Default: `undefined`. */
-  get introspect(): string | null;
-  /** last-discovery-time. */
-  get lastDiscoveryTime(): string | null;
+  get introspect(): $kinds.Word<"supported" | "unsupported"> | null;
+  /** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+  get lastDiscoveryTime(): Date | null;
   /** manual-jwt-config-name. */
   get manualJwtConfigName(): OauthJwtConfig | null;
   /** The full path that `manualJwtConfigName` gives, also if the load did not read the object. */
@@ -1355,7 +1357,7 @@ export class AaaSamlIdpConnector extends $kinds.KindObject<
     | $kinds.Word<"rsa-sha1" | "rsa-sha384" | "rsa-sha512">
     | null;
   /** single-logout-binding. Default: `http-post`. */
-  get singleLogoutBinding(): string | null;
+  get singleLogoutBinding(): $kinds.Word<"http-post"> | null;
   /** single-logout-response-uri. */
   get singleLogoutResponseUri(): string | null;
   /** single-logout-uri. */
@@ -1898,7 +1900,7 @@ export class EphemeralAuthRadiusAuthClient extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** nas-ip. Default: `any6`. */
-  get nasIp(): string | null;
+  get nasIp(): $kinds.Word<"any6"> | null;
   /** vendor-name. Default: `cisco`. */
   get vendorName():
     | $kinds.Word<"cisco" | "bluecoat" | "f5" | "juniper" | "paloalto">
@@ -5778,8 +5780,8 @@ export class PolicyPsyncStatus extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** access-profile. */
   get accessProfile(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -5792,8 +5794,8 @@ export class PolicyPsyncStatus extends $kinds.KindObject<
   get syncStatus(): string | null;
   /** target-device. */
   get targetDevice(): string | null;
-  /** update-time. */
-  get updateTime(): string | null;
+  /** update-time. Unit: seconds since 1970. The device sets it. */
+  get updateTime(): Date | null;
 }
 
 /**
@@ -6843,8 +6845,8 @@ export class ResourceAddressSpace extends $kinds.KindObject<
   get ipv4(): readonly string[] | null;
   /** ipv6. */
   get ipv6(): readonly string[] | null;
-  /** last-discovery-time. */
-  get lastDiscoveryTime(): string | null;
+  /** last-discovery-time. Unit: seconds since 1970. The device sets it. */
+  get lastDiscoveryTime(): Date | null;
   /** max-response-size. Default: `131072`. */
   get maxResponseSize(): number | null;
   /** trusted-ca-bundle. */
@@ -6874,7 +6876,9 @@ export class ResourceAppTunnel extends $kinds.KindObject<
   /** application-launch-warning. Default: `true`. */
   get applicationLaunchWarning(): boolean | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** description. */
   get description(): string | null;
   /** java-tunnel. Default: `false`. */
@@ -7877,7 +7881,7 @@ export class ResourceWebsshResource extends $kinds.KindObject<
   /** host. */
   get host(): string | null;
   /** ip. Default: `any6`. */
-  get ip(): string | null;
+  get ip(): $kinds.Word<"any6"> | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): boolean | null;
   /** port. Default: `0`. */
@@ -8822,7 +8826,7 @@ export class SsoSamlSpConnector extends $kinds.KindObject<
     | $kinds.Word<"rsa-sha1" | "rsa-sha256" | "rsa-sha384" | "rsa-sha512">
     | null;
   /** single-logout-binding. Default: `http-post`. */
-  get singleLogoutBinding(): string | null;
+  get singleLogoutBinding(): $kinds.Word<"http-post"> | null;
   /** single-logout-response-uri. */
   get singleLogoutResponseUri(): string | null;
   /** single-logout-uri. */
@@ -8920,7 +8924,7 @@ export class UrlFilter extends $kinds.KindObject<
   static readonly KIND: "apm/url-filter";
   static readonly ACCESS: "read";
   /** allowed-categories. */
-  get allowedCategories(): readonly string[] | null;
+  get allowedCategories(): $kinds.Links<$ltm.ClassificationCategory>;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */

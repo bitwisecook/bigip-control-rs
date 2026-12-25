@@ -6796,17 +6796,17 @@ func (o SysIcallHandlerPeriodic) Arguments() (string, error) { return text(o.nod
 // Description returns description. description.
 func (o SysIcallHandlerPeriodic) Description() (string, error) { return text(o.node, "description") }
 
-// FirstOccurrence returns first-occurrence. first-occurrence. Default: 0.
-func (o SysIcallHandlerPeriodic) FirstOccurrence() (string, error) {
-	return text(o.node, "first-occurrence")
+// FirstOccurrence returns first-occurrence. first-occurrence. Unit: seconds since 1970. Default: 0.
+func (o SysIcallHandlerPeriodic) FirstOccurrence() (time.Time, error) {
+	return moment(o.node, "first-occurrence")
 }
 
 // Interval returns interval. interval. Default: 1.
 func (o SysIcallHandlerPeriodic) Interval() (int64, error) { return integer(o.node, "interval") }
 
-// LastOccurrence returns last-occurrence. last-occurrence. Default: -1.
-func (o SysIcallHandlerPeriodic) LastOccurrence() (string, error) {
-	return text(o.node, "last-occurrence")
+// LastOccurrence returns last-occurrence. last-occurrence. Unit: seconds since 1970. Default: -1.
+func (o SysIcallHandlerPeriodic) LastOccurrence() (time.Time, error) {
+	return moment(o.node, "last-occurrence")
 }
 
 // ScriptLink returns the link of [SysIcallHandlerPeriodic.Script] with its state.

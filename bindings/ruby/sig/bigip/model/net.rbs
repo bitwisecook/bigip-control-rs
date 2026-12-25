@@ -1045,16 +1045,16 @@ module BigIP
         # ip-macro.
         def ip_macro: () -> String?
 
-        # ip4-dhcp.
+        # ip4-dhcp. Default: <tt>any6</tt>.
         def ip4_dhcp: () -> ::BigIP::Address?
 
-        # ip4-dns.
+        # ip4-dns. Default: <tt>any6</tt>.
         def ip4_dns: () -> ::BigIP::Address?
 
-        # ip6-dhcp.
+        # ip6-dhcp. Default: <tt>any6</tt>.
         def ip6_dhcp: () -> ::BigIP::Address?
 
-        # ip6-dns.
+        # ip6-dns. Default: <tt>any6</tt>.
         def ip6_dns: () -> ::BigIP::Address?
 
         # is-access-ipsec. Default: <tt>false</tt>.
@@ -1079,7 +1079,7 @@ module BigIP
         def ocsp_reauth_fail_open: () -> bool?
         def ocsp_reauth_fail_open?: () -> bool
 
-        # peer-dynamic-ip.
+        # peer-dynamic-ip. Default: <tt>any6</tt>.
         def peer_dynamic_ip: () -> ::BigIP::Address?
 
         # phase1-encrypt-algorithms.
@@ -2625,7 +2625,7 @@ module BigIP
         # route-domain.
         def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
 
-        # router-id.
+        # router-id. Default: <tt>any6</tt>.
         def router_id: () -> ::BigIP::Address?
 
         # scan-time. Default: <tt>60</tt>.
@@ -3560,7 +3560,7 @@ module BigIP
         # ingress-interface.
         def ingress_interface: () -> String?
 
-        # ip-address.
+        # ip-address. Default: <tt>any6</tt>.
         def ip_address: () -> ::BigIP::Address?
 
         # nsh-aware. Default: <tt>disabled</tt>.

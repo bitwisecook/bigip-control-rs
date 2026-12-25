@@ -17,6 +17,11 @@
 //! commits gives the operations of its units, so each record is evidence for
 //! one capability.
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "this program runs on a host with a clock and threads"
+)]
+
 mod support;
 
 use std::fmt::Write as _;

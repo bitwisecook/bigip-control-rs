@@ -2503,9 +2503,9 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("last-attempt-automatic-mode") }
         }
 
-        /// last-attempt-datetime.
-        public var lastAttemptDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-attempt-datetime") }
+        /// last-attempt-datetime. Unit: seconds since 1970. The device sets it.
+        public var lastAttemptDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-attempt-datetime") }
         }
 
         /// last-attempt-user.
@@ -2518,9 +2518,9 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("last-update-automatic-mode") }
         }
 
-        /// last-update-datetime.
-        public var lastUpdateDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-update-datetime") }
+        /// last-update-datetime. Unit: seconds since 1970. The device sets it.
+        public var lastUpdateDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-update-datetime") }
         }
 
         /// last-update-user. The device sets it.
@@ -2728,9 +2728,9 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("qm-protocols-version") }
         }
 
-        /// updated-time.
-        public var updatedTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("updated-time") }
+        /// updated-time. Unit: seconds since 1970. The device sets it.
+        public var updatedTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("updated-time") }
         }
     }
 
@@ -35546,9 +35546,9 @@ extension Ltm {
             self.observation = observation
         }
 
-        /// last-sync-datetime.
-        public var lastSyncDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-sync-datetime") }
+        /// last-sync-datetime. Unit: seconds since 1970. The device sets it.
+        public var lastSyncDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-sync-datetime") }
         }
 
         /// tm-partition.
@@ -35840,7 +35840,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("protocol") }
         }
 
-        /// route-domain.
+        /// route-domain. Default: `any`.
         public var routeDomain: BigipModel.LinkOrWord<BigipModel.Net.RouteDomain>? {
             get throws(BigipErrors.BigipError) { try _linkOrWord("route-domain") }
         }
@@ -36359,14 +36359,14 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _links("traffic-classes") }
         }
 
-        /// creation-time. The device sets it.
-        public var creationTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("creation-time") }
+        /// creation-time. Unit: seconds since 1970. The device sets it.
+        public var creationTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("creation-time") }
         }
 
-        /// last-modified-time. The device sets it.
-        public var lastModifiedTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-modified-time") }
+        /// last-modified-time. Unit: seconds since 1970. The device sets it.
+        public var lastModifiedTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-modified-time") }
         }
 
         /// The words of `auto-lasthop`.

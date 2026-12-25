@@ -3096,6 +3096,18 @@ facts = { name = "value" }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/icall/handler/periodic#first-occurrence"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/periodic#last-occurrence"
+facts = { form = "time" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/icall/handler/periodic#script"
 facts = { to = ["sys/icall/script"], form = "link" }
 

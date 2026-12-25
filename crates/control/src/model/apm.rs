@@ -1355,7 +1355,17 @@ impl<'v> AaaHttpConnectorTransport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn target_vs(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn target_vs(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("target-vs")
+    }
+
+    /// The full path of the target of [`target_vs`](Self::target_vs), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn target_vs_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("target-vs")
     }
 
@@ -2231,12 +2241,12 @@ impl<'v> AaaOauthProvider<'v> {
         self.0.text("introspect")
     }
 
-    /// last-discovery-time.
+    /// last-discovery-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_discovery_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-discovery-time")
+    pub fn last_discovery_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-discovery-time")
     }
 
     /// manual-jwt-config-name.
@@ -5711,8 +5721,8 @@ impl<'v> EphemeralAuthRadiusAuthClient<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn nas_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("nas-ip")
+    pub fn nas_ip(&self) -> Result<Option<Address>, Error> {
+        self.0.address("nas-ip")
     }
 
     /// vendor-name. Default: `cisco`.
@@ -16319,12 +16329,12 @@ impl<'v> PolicyPsyncStatus<'v> {
         self.0.text("access-profile")
     }
 
-    /// create-time.
+    /// create-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-time")
+    pub fn create_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-time")
     }
 
     /// tm-partition.
@@ -16377,12 +16387,12 @@ impl<'v> PolicyPsyncStatus<'v> {
         self.0.text("target-device")
     }
 
-    /// update-time.
+    /// update-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn update_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("update-time")
+    pub fn update_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("update-time")
     }
 }
 
@@ -19676,12 +19686,12 @@ impl<'v> ResourceAddressSpace<'v> {
         self.0.items("ipv6")
     }
 
-    /// last-discovery-time.
+    /// last-discovery-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_discovery_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-discovery-time")
+    pub fn last_discovery_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-discovery-time")
     }
 
     /// max-response-size. Default: `131072`.
@@ -19774,7 +19784,16 @@ impl<'v> ResourceAppTunnel<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn customization_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn customization_group(&self) -> Result<Option<PolicyCustomizationGroup<'v>>, Error> {
+        self.0.link("customization-group")
+    }
+
+    /// The full path of the target of [`customization_group`](Self::customization_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn customization_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("customization-group")
     }
 
@@ -23084,8 +23103,8 @@ impl<'v> ResourceWebsshResource<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ip")
+    pub fn ip(&self) -> Result<Option<Address>, Error> {
+        self.0.address("ip")
     }
 
     /// location-specific. Default: `true`.
@@ -26554,8 +26573,11 @@ impl<'v> UrlFilter<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allowed_categories(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("allowed-categories")
+    #[cfg(feature = "model-ltm")]
+    pub fn allowed_categories(
+        &self,
+    ) -> Result<Links<'v, super::ltm::ClassificationCategory<'v>>, Error> {
+        self.0.links("allowed-categories")
     }
 
     /// app-service.

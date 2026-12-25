@@ -158,8 +158,8 @@ class AfmSweeperScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> AfmSweeperScheduledReportFrequency | None:
         """frequency."""
@@ -167,8 +167,8 @@ class AfmSweeperScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -176,14 +176,14 @@ class AfmSweeperScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -366,8 +366,8 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> ApplicationSecurityAnomaliesScheduledReportFrequency | None:
         """frequency."""
@@ -375,8 +375,8 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -384,14 +384,14 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -611,8 +611,8 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> ApplicationSecurityNetworkScheduledReportFrequency | None:
         """frequency."""
@@ -620,8 +620,8 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -629,14 +629,14 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -788,8 +788,8 @@ class ApplicationSecurityScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> ApplicationSecurityScheduledReportFrequency | None:
         """frequency."""
@@ -797,8 +797,8 @@ class ApplicationSecurityScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -806,14 +806,14 @@ class ApplicationSecurityScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -950,8 +950,8 @@ class AsmBypassScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> AsmBypassScheduledReportFrequency | None:
         """frequency."""
@@ -959,8 +959,8 @@ class AsmBypassScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -968,14 +968,14 @@ class AsmBypassScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -1111,8 +1111,8 @@ class AsmCpuScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> AsmCpuScheduledReportFrequency | None:
         """frequency."""
@@ -1120,8 +1120,8 @@ class AsmCpuScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -1129,14 +1129,14 @@ class AsmCpuScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -1414,8 +1414,8 @@ class AsmMemoryScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> AsmMemoryScheduledReportFrequency | None:
         """frequency."""
@@ -1423,8 +1423,8 @@ class AsmMemoryScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -1432,14 +1432,14 @@ class AsmMemoryScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -1649,8 +1649,8 @@ class AsmViolationScheduledReport(Object):
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> AsmViolationScheduledReportFrequency | None:
         """frequency."""
@@ -1919,8 +1919,8 @@ class CpuScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> CpuScheduledReportFrequency | None:
         """frequency."""
@@ -1928,8 +1928,8 @@ class CpuScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -1937,14 +1937,14 @@ class CpuScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -2053,8 +2053,8 @@ class DeviceTrafficScheduledReport(Object):
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> DeviceTrafficScheduledReportFrequency | None:
         """frequency."""
@@ -2191,8 +2191,8 @@ class DiskInfoScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> DiskInfoScheduledReportFrequency | None:
         """frequency."""
@@ -2200,8 +2200,8 @@ class DiskInfoScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -2209,14 +2209,14 @@ class DiskInfoScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -2571,8 +2571,8 @@ class DnsProtocolScheduledReport(Object):
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> DnsProtocolScheduledReportFrequency | None:
         """frequency."""
@@ -2766,8 +2766,8 @@ class DnsScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> DnsScheduledReportFrequency | None:
         """frequency."""
@@ -2775,8 +2775,8 @@ class DnsScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -2784,14 +2784,14 @@ class DnsScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -2949,8 +2949,8 @@ class DosL3ScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> DosL3ScheduledReportFrequency | None:
         """frequency."""
@@ -2958,8 +2958,8 @@ class DosL3ScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -2967,14 +2967,14 @@ class DosL3ScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -3517,8 +3517,8 @@ class FwNatScheduledReport(Object):
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> FwNatScheduledReportFrequency | None:
         """frequency."""
@@ -3926,8 +3926,8 @@ class HttpScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> HttpScheduledReportFrequency | None:
         """frequency."""
@@ -3935,8 +3935,8 @@ class HttpScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -3944,14 +3944,14 @@ class HttpScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -4094,8 +4094,8 @@ class IpIntelligenceScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> IpIntelligenceScheduledReportFrequency | None:
         """frequency."""
@@ -4103,8 +4103,8 @@ class IpIntelligenceScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -4112,14 +4112,14 @@ class IpIntelligenceScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -4262,8 +4262,8 @@ class IpLayerScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> IpLayerScheduledReportFrequency | None:
         """frequency."""
@@ -4271,8 +4271,8 @@ class IpLayerScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -4280,14 +4280,14 @@ class IpLayerScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -4431,8 +4431,8 @@ class LsnPoolScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> LsnPoolScheduledReportFrequency | None:
         """frequency."""
@@ -4440,8 +4440,8 @@ class LsnPoolScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -4449,14 +4449,14 @@ class LsnPoolScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -4631,8 +4631,8 @@ class MemoryScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> MemoryScheduledReportFrequency | None:
         """frequency."""
@@ -4640,8 +4640,8 @@ class MemoryScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -4649,14 +4649,14 @@ class MemoryScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -4834,8 +4834,8 @@ class NetworkScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> NetworkScheduledReportFrequency | None:
         """frequency."""
@@ -4843,8 +4843,8 @@ class NetworkScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -4852,14 +4852,14 @@ class NetworkScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -5038,8 +5038,8 @@ class PemScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> PemScheduledReportFrequency | None:
         """frequency."""
@@ -5047,8 +5047,8 @@ class PemScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -5056,14 +5056,14 @@ class PemScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -5204,8 +5204,8 @@ class PoolTrafficScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> PoolTrafficScheduledReportFrequency | None:
         """frequency."""
@@ -5213,8 +5213,8 @@ class PoolTrafficScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -5222,14 +5222,14 @@ class PoolTrafficScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -5436,8 +5436,8 @@ class ProcCpuScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> ProcCpuScheduledReportFrequency | None:
         """frequency."""
@@ -5445,8 +5445,8 @@ class ProcCpuScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -5454,14 +5454,14 @@ class ProcCpuScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -5671,8 +5671,8 @@ class ProtocolSecurityHttpScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> ProtocolSecurityHttpScheduledReportFrequency | None:
         """frequency."""
@@ -5680,8 +5680,8 @@ class ProtocolSecurityHttpScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -5689,14 +5689,14 @@ class ProtocolSecurityHttpScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -5836,8 +5836,8 @@ class ProtocolSecurityScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> ProtocolSecurityScheduledReportFrequency | None:
         """frequency."""
@@ -5845,8 +5845,8 @@ class ProtocolSecurityScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -5854,14 +5854,14 @@ class ProtocolSecurityScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -6154,8 +6154,8 @@ class SipDosScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> SipDosScheduledReportFrequency | None:
         """frequency."""
@@ -6163,8 +6163,8 @@ class SipDosScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -6172,14 +6172,14 @@ class SipDosScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -6331,8 +6331,8 @@ class SipScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> SipScheduledReportFrequency | None:
         """frequency."""
@@ -6340,8 +6340,8 @@ class SipScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -6349,14 +6349,14 @@ class SipScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -6451,8 +6451,8 @@ class SslOrchestratorServiceVirtualScheduledReport(Object):
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> SslOrchestratorServiceVirtualScheduledReportFrequency | None:
         """frequency."""
@@ -6610,8 +6610,8 @@ class SslOrchestratorScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> SslOrchestratorScheduledReportFrequency | None:
         """frequency."""
@@ -6619,8 +6619,8 @@ class SslOrchestratorScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -6628,14 +6628,14 @@ class SslOrchestratorScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -6777,8 +6777,8 @@ class SwgBlockedScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> SwgBlockedScheduledReportFrequency | None:
         """frequency."""
@@ -6786,8 +6786,8 @@ class SwgBlockedScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -6795,14 +6795,14 @@ class SwgBlockedScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -6944,8 +6944,8 @@ class SwgScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> SwgScheduledReportFrequency | None:
         """frequency."""
@@ -6953,8 +6953,8 @@ class SwgScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -6962,14 +6962,14 @@ class SwgScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -7222,8 +7222,8 @@ class TcpAnalyticsScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> TcpAnalyticsScheduledReportFrequency | None:
         """frequency."""
@@ -7231,8 +7231,8 @@ class TcpAnalyticsScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -7240,14 +7240,14 @@ class TcpAnalyticsScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -7398,8 +7398,8 @@ class TcpScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> TcpScheduledReportFrequency | None:
         """frequency."""
@@ -7407,8 +7407,8 @@ class TcpScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -7416,14 +7416,14 @@ class TcpScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -7665,8 +7665,8 @@ class TrafficClassificationScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> TrafficClassificationScheduledReportFrequency | None:
         """frequency."""
@@ -7674,8 +7674,8 @@ class TrafficClassificationScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -7683,14 +7683,14 @@ class TrafficClassificationScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -7837,8 +7837,8 @@ class UdpScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> UdpScheduledReportFrequency | None:
         """frequency."""
@@ -7846,8 +7846,8 @@ class UdpScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -7855,14 +7855,14 @@ class UdpScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -8073,8 +8073,8 @@ class VcmpScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> VcmpScheduledReportFrequency | None:
         """frequency."""
@@ -8082,8 +8082,8 @@ class VcmpScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -8091,14 +8091,14 @@ class VcmpScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -8245,8 +8245,8 @@ class VirtualScheduledReport(Object):
     def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
-    def first_time(self) -> str | None:
-        """first-time."""
+    def first_time(self) -> datetime | None:
+        """first-time. Unit: seconds since 1970."""
     @property
     def frequency(self) -> VirtualScheduledReportFrequency | None:
         """frequency."""
@@ -8254,8 +8254,8 @@ class VirtualScheduledReport(Object):
     def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
-    def last_failure_time(self) -> str | None:
-        """last-failure-time. Default: ``0``."""
+    def last_failure_time(self) -> datetime | None:
+        """last-failure-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def last_run_error_message(self) -> str | None:
         """last-run-error-message."""
@@ -8263,14 +8263,14 @@ class VirtualScheduledReport(Object):
     def last_run_status(self) -> str | None:
         """last-run-status. Default: ``none``."""
     @property
-    def last_sent_time(self) -> str | None:
-        """last-sent-time. Default: ``0``."""
+    def last_sent_time(self) -> datetime | None:
+        """last-sent-time. Unit: seconds since 1970. Default: ``0``. The device sets it."""
     @property
     def module_name(self) -> str | None:
         """module-name."""
     @property
-    def next_time(self) -> str | None:
-        """next-time."""
+    def next_time(self) -> datetime | None:
+        """next-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""

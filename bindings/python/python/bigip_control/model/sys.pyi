@@ -4416,14 +4416,14 @@ class IcallHandlerPeriodic(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def first_occurrence(self) -> str | None:
-        """first-occurrence. Default: ``0``."""
+    def first_occurrence(self) -> datetime | None:
+        """first-occurrence. Unit: seconds since 1970. Default: ``0``."""
     @property
     def interval(self) -> int | None:
         """interval. Default: ``1``."""
     @property
-    def last_occurrence(self) -> str | None:
-        """last-occurrence. Default: ``-1``."""
+    def last_occurrence(self) -> datetime | None:
+        """last-occurrence. Unit: seconds since 1970. Default: ``-1``."""
     @property
     def script(self) -> IcallScript | None:
         """script."""

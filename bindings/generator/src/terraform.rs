@@ -711,21 +711,19 @@ mod tests {
 
     #[test]
     fn each_managed_kind_is_a_resource_or_a_block_and_each_default_fits() {
-        fn reach(block: &Block, kinds: &mut BTreeSet<Box<str>>, computed: &mut BTreeSet<Box<str>>) {
+        fn reach(block: &Block, kinds: &mut BTreeSet<Box<str>>, read: &mut BTreeSet<Box<str>>) {
             for nested in &block.blocks {
-                kinds.insert(nested.kind.clone());
-                if nested.computed {
-                    computed.insert(nested.kind.clone());
-                }
-                reach(&nested.block, kinds, computed);
+                let found = if nested.computed { &mut *read } else { &mut *kinds };
+                found.insert(nested.kind.clone());
+                reach(&nested.block, kinds, read);
             }
         }
         let interface = Interface::built().unwrap();
         let schema = built();
-        let (mut kinds, mut computed) = (BTreeSet::new(), BTreeSet::new());
+        let (mut kinds, mut read) = (BTreeSet::new(), BTreeSet::new());
         for resource in &schema.resources {
             kinds.insert(resource.kind.clone());
-            reach(&resource.block, &mut kinds, &mut computed);
+            reach(&resource.block, &mut kinds, &mut read);
         }
         let managed: BTreeSet<Box<str>> = interface
             .modules
@@ -740,12 +738,12 @@ mod tests {
                 "ltm/profile/client-ssl/cert-key-chain".into(),
             ])
             .collect();
-        assert_eq!(managed.difference(&kinds).next(), None);
-        // A kind that can only be read is a computed block.
+        assert!(kinds.is_subset(&managed), "{kinds:?}");
+        // A block that only the device sets can be of either sort.
+        let missing: Vec<_> = managed.difference(&kinds).collect();
         assert!(
-            kinds
-                .difference(&managed)
-                .all(|kind| computed.contains(kind))
+            missing.iter().all(|kind| read.contains(*kind)),
+            "{missing:?}"
         );
         assert_eq!(schema.unfit, []);
     }

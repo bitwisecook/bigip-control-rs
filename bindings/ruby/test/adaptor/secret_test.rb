@@ -7,9 +7,9 @@ require_relative "adaptor_case"
 
 class SecretTest < AdaptorCase
   def test_the_inputs_of_an_iapp_give_a_warning
-    # A device with no iApp service and no AS3, and a folder for it.
+    # A device with no iApp service and no AS3, and a folder for the service.
     driver = rest_over do |request|
-      status = request.target.match?(%r{/application/service/|appsvcs}) ? 404 : 200
+      status = request.target.match?(%r{/application/service/|~appsvcs}) ? 404 : 200
       [status, { "Content-Type" => "application/json" }, '{"fullPath":"/P"}']
     end
     device = device_of(driver)

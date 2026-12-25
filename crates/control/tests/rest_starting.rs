@@ -5,6 +5,11 @@
 //! a restart of the service on 21.1.0.4. They say nothing about an object, so no
 //! read takes one as absent, and no recovery settles by one.
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
+
 use bigip_adaptor::codec::rest::ACCESS_APPLY_ROUTE;
 use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::codec::tmsh::TmshCodec;

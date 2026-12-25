@@ -13,7 +13,7 @@ layer = "reviewed"
 part = "model"
 record = "field"
 id = "asm/action-items#created-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -265,7 +265,7 @@ facts = { name = "contents" }
 part = "model"
 record = "field"
 id = "asm/certificates#expiration-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -937,7 +937,7 @@ facts = { name = "previousInitiatedActionStatus" }
 part = "model"
 record = "field"
 id = "asm/events/bot-defense-events#previous-request-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -997,7 +997,7 @@ facts = { name = "reason" }
 part = "model"
 record = "field"
 id = "asm/events/bot-defense-events#request-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -1249,7 +1249,7 @@ facts = { name = "durationInSeconds" }
 part = "model"
 record = "field"
 id = "asm/events/bot-incidents#first-request-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -1285,7 +1285,7 @@ facts = { name = "incidentName" }
 part = "model"
 record = "field"
 id = "asm/events/bot-incidents#last-request-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -1537,7 +1537,7 @@ facts = { name = "loginPageUrl" }
 part = "model"
 record = "field"
 id = "asm/events/brute-force-attacks#mitigation-end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -1549,7 +1549,7 @@ facts = { name = "mitigationEndTime" }
 part = "model"
 record = "field"
 id = "asm/events/brute-force-attacks#mitigation-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -1789,7 +1789,7 @@ facts = { name = "violationReferences" }
 part = "model"
 record = "field"
 id = "asm/events/incidents#first-request-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -1897,7 +1897,7 @@ facts = { name = "isRead" }
 part = "model"
 record = "field"
 id = "asm/events/incidents#last-request-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -2953,7 +2953,7 @@ facts = { name = "requestContentType" }
 part = "model"
 record = "field"
 id = "asm/events/requests#request-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -3013,7 +3013,7 @@ facts = { name = "responseContentType" }
 part = "model"
 record = "field"
 id = "asm/events/requests#response-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -3901,7 +3901,7 @@ facts = { name = "childPolicyCount" }
 part = "model"
 record = "field"
 id = "asm/policies#created-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -3913,7 +3913,7 @@ facts = { name = "createdDatetime" }
 part = "model"
 record = "field"
 id = "asm/policies#creator-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["auth/user"], device = "true" }
 
 [[record]]
 part = "rest"
@@ -4033,7 +4033,7 @@ facts = { name = "manualVirtualServers" }
 part = "model"
 record = "field"
 id = "asm/policies#modifier-name"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["auth/user"], device = "true" }
 
 [[record]]
 part = "rest"
@@ -4105,7 +4105,7 @@ facts = { name = "typeEnums" }
 part = "model"
 record = "field"
 id = "asm/policies#version-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -4165,7 +4165,7 @@ facts = { name = "virtualServers" }
 part = "model"
 record = "field"
 id = "asm/policies/action-items#created-date-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -4333,7 +4333,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "asm/policies/audit-logs#username"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", mention = "true", to = ["auth/user"], unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -5137,7 +5137,7 @@ facts = { name = "signatureOverrides" }
 part = "model"
 record = "field"
 id = "asm/policies/history-revisions#activated-at-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -5149,7 +5149,7 @@ facts = { name = "activatedAtDatetime" }
 part = "model"
 record = "field"
 id = "asm/policies/history-revisions#active-until-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -5221,7 +5221,7 @@ facts = { name = "sourcePolicyName" }
 part = "model"
 record = "field"
 id = "asm/policies/history-revisions#username"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", mention = "true", to = ["auth/user"], unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -5245,7 +5245,7 @@ facts = { name = "validationErrors" }
 part = "model"
 record = "field"
 id = "asm/policies/history-revisions#version-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7153,7 +7153,7 @@ facts = { name = "isUserDefined" }
 part = "model"
 record = "field"
 id = "asm/signature-statuses#load-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7321,7 +7321,7 @@ facts = { name = "tagPolicy" }
 part = "model"
 record = "field"
 id = "asm/signature-statuses#timestamp"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7729,7 +7729,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "asm/tasks/api-protection-profile-config#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7741,7 +7741,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/api-protection-profile-config#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7813,7 +7813,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/api-protection-profile-config#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7849,7 +7849,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/apply-policy#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7861,7 +7861,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/apply-policy#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7909,7 +7909,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/apply-policy#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7945,7 +7945,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/apply-server-technologies#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -7957,7 +7957,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/apply-server-technologies#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8053,7 +8053,7 @@ facts = { name = "serverTechnologyReferences" }
 part = "model"
 record = "field"
 id = "asm/tasks/apply-server-technologies#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8089,7 +8089,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-idl-files-to-graphql-profile#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8101,7 +8101,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-idl-files-to-graphql-profile#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8161,7 +8161,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-idl-files-to-graphql-profile#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8197,7 +8197,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-json-validation-files-to-json-profile#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8209,7 +8209,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-json-validation-files-to-json-profile#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8305,7 +8305,7 @@ facts = { name = "missingFiles" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-json-validation-files-to-json-profile#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8341,7 +8341,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-xml-validation-files-to-xml-profile#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8353,7 +8353,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-xml-validation-files-to-xml-profile#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8437,7 +8437,7 @@ facts = { name = "missingFiles" }
 part = "model"
 record = "field"
 id = "asm/tasks/associate-xml-validation-files-to-xml-profile#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8569,7 +8569,7 @@ facts = { name = "uri" }
 part = "model"
 record = "field"
 id = "asm/tasks/bulk#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8593,7 +8593,7 @@ facts = { name = "errors" }
 part = "model"
 record = "field"
 id = "asm/tasks/bulk#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8653,7 +8653,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/bulk#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8713,7 +8713,7 @@ facts = { name = "transaction" }
 part = "model"
 record = "field"
 id = "asm/tasks/check-signatures#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8725,7 +8725,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/check-signatures#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8797,7 +8797,7 @@ facts = { name = "updatesAvailable" }
 part = "model"
 record = "field"
 id = "asm/tasks/check-signatures#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8833,7 +8833,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/check-threat-campaigns#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8845,7 +8845,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/check-threat-campaigns#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8917,7 +8917,7 @@ facts = { name = "updatesAvailable" }
 part = "model"
 record = "field"
 id = "asm/tasks/check-threat-campaigns#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8953,7 +8953,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-data-protection#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8965,7 +8965,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-data-protection#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9073,7 +9073,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-data-protection#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9109,7 +9109,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-policy#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9121,7 +9121,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-policy#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9301,7 +9301,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-policy#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9337,7 +9337,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-policy-template#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9349,7 +9349,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-policy-template#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9469,7 +9469,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-policy-template#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9505,7 +9505,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-requests#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9517,7 +9517,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-requests#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9649,7 +9649,7 @@ facts = { name = "fileSize" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-requests#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9685,7 +9685,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-signatures#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9697,7 +9697,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-signatures#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9853,7 +9853,7 @@ facts = { name = "signaturesFilter" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-signatures#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9901,7 +9901,7 @@ facts = { name = "tag" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-suggestions#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10009,7 +10009,7 @@ facts = { name = "suggestions" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-suggestions#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10045,7 +10045,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-to-file#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10057,7 +10057,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-to-file#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10213,7 +10213,7 @@ facts = { name = "fileSize" }
 part = "model"
 record = "field"
 id = "asm/tasks/export-to-file#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10249,7 +10249,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/get-vulnerability-assessment-subscriptions#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10261,7 +10261,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/get-vulnerability-assessment-subscriptions#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10333,7 +10333,7 @@ facts = { name = "subscriptions" }
 part = "model"
 record = "field"
 id = "asm/tasks/get-vulnerability-assessment-subscriptions#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10405,7 +10405,7 @@ facts = { name = "certificateTypeEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-certificate#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10417,7 +10417,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-certificate#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10513,7 +10513,7 @@ facts = { name = "saveExpiredOrUntrustedCertificate" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-certificate#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10561,7 +10561,7 @@ facts = { name = "algorithmSelection" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-data-protection#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10573,7 +10573,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-data-protection#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10693,7 +10693,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-data-protection#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10801,7 +10801,7 @@ facts = { name = "applicationLanguageEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-open-api#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10813,7 +10813,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-open-api#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10933,7 +10933,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-open-api#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -10993,7 +10993,7 @@ facts = { name = "applicationLanguageEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-policy#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11005,7 +11005,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-policy#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11185,7 +11185,7 @@ facts = { name = "retainInheritanceSettings" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-policy#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11233,7 +11233,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-policy-template#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11245,7 +11245,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-policy-template#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11341,7 +11341,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-policy-template#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11401,7 +11401,7 @@ facts = { name = "domainNames" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-vulnerabilities#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11413,7 +11413,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-vulnerabilities#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11569,7 +11569,7 @@ facts = { name = "scanId" }
 part = "model"
 record = "field"
 id = "asm/tasks/import-vulnerabilities#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11617,7 +11617,7 @@ facts = { name = "subscriptionId" }
 part = "model"
 record = "field"
 id = "asm/tasks/initiate-vulnerability-assessment#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11629,7 +11629,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/initiate-vulnerability-assessment#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11701,7 +11701,7 @@ facts = { name = "scanId" }
 part = "model"
 record = "field"
 id = "asm/tasks/initiate-vulnerability-assessment#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11749,7 +11749,7 @@ facts = { name = "subscriptionId" }
 part = "model"
 record = "field"
 id = "asm/tasks/policy-diff#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11761,7 +11761,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/policy-diff#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11821,7 +11821,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/policy-diff#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11881,7 +11881,7 @@ facts = { name = "addMissingEntitiesToSecond" }
 part = "model"
 record = "field"
 id = "asm/tasks/policy-merge#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11893,7 +11893,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/policy-merge#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -11989,7 +11989,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/policy-merge#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12025,7 +12025,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/resolve-vulnerabilities#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12037,7 +12037,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/resolve-vulnerabilities#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12121,7 +12121,7 @@ facts = { name = "stageVulnerabilities" }
 part = "model"
 record = "field"
 id = "asm/tasks/resolve-vulnerabilities#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12169,7 +12169,7 @@ facts = { name = "vulnerabilityReferences" }
 part = "model"
 record = "field"
 id = "asm/tasks/terminate-vulnerability-assessment#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12181,7 +12181,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/terminate-vulnerability-assessment#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12241,7 +12241,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/terminate-vulnerability-assessment#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12277,7 +12277,7 @@ facts = { name = "statusEnums" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-enforcer#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12289,7 +12289,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-enforcer#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12349,7 +12349,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-enforcer#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12397,7 +12397,7 @@ facts = { name = "allowOlderTimestamp" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-signatures#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12409,7 +12409,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-signatures#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12517,7 +12517,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-signatures#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12565,7 +12565,7 @@ facts = { name = "allowOlderTimestamp" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-threat-campaigns#end-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12577,7 +12577,7 @@ facts = { name = "endTime" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-threat-campaigns#execution-start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12673,7 +12673,7 @@ facts = { name = "message" }
 part = "model"
 record = "field"
 id = "asm/tasks/update-threat-campaigns#start-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12721,7 +12721,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "asm/threat-campaign-statuses#load-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12793,7 +12793,7 @@ facts = { name = "threatCampaignsUpdated" }
 part = "model"
 record = "field"
 id = "asm/threat-campaign-statuses#timestamp"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12877,7 +12877,7 @@ facts = { name = "displayName" }
 part = "model"
 record = "field"
 id = "asm/threat-campaigns#first-observed"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -12913,7 +12913,7 @@ facts = { name = "intent" }
 part = "model"
 record = "field"
 id = "asm/threat-campaigns#last-observed"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -13033,7 +13033,7 @@ facts = { name = "riskEnums" }
 part = "model"
 record = "field"
 id = "asm/threat-campaigns#source-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -13153,7 +13153,7 @@ facts = { name = "allowViolationAccess" }
 part = "model"
 record = "field"
 id = "asm/violations#deleted-datetime"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
