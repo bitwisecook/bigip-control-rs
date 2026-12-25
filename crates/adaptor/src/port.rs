@@ -11,7 +11,10 @@ use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Operation, parts::is_made};
+use bigip_planner::{
+    Change, Operation,
+    parts::{is_in_text, is_made},
+};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -938,8 +941,10 @@ fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
-    // The next answer of DNS can change the entries that the device made.
-    for part in object.parts.values().filter(|part| !is_made(part)) {
+    // The next answer of DNS can change the entries that the device made. The
+    // text of the owner has the entries that are in it.
+    let own = |part: &&Observation| !is_made(part) && !is_in_text(&part.key.kind);
+    for part in object.parts.values().filter(own) {
         feed(hash, part);
     }
 }
@@ -2554,7 +2559,7 @@ pub fn scope_digest(object: Option<&Observation>) -> String {
             };
             hash.update(format!("{name}{text}\n"));
         }
-        for part in object.parts.values() {
+        for part in object.parts.values().filter(|p| !is_in_text(&p.key.kind)) {
             feed(hash, part);
         }
     }
