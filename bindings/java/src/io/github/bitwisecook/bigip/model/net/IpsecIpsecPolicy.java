@@ -184,8 +184,8 @@ public final class IpsecIpsecPolicy extends TypedObject implements Named<IpsecIp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocol() {
-        return readText("protocol");
+    public Optional<ValueOrText<Protocol>> protocol() {
+        return readOpenWord("protocol", Protocol.values());
     }
 
     /**
@@ -250,8 +250,8 @@ public final class IpsecIpsecPolicy extends TypedObject implements Named<IpsecIp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> isAccessIpsec() {
-        return readText("is-access-ipsec");
+    public Optional<ValueOrText<IsAccessIpsec>> isAccessIpsec() {
+        return readOpenWord("is-access-ipsec", IsAccessIpsec.values());
     }
 
     /** The words of <code>ike-phase2-auth-algorithm</code>. */
@@ -401,6 +401,46 @@ public final class IpsecIpsecPolicy extends TypedObject implements Named<IpsecIp
         private final String text;
 
         Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>protocol</code>. */
+    public enum Protocol implements Word {
+        /** <code>ah</code>. */
+        AH("ah"),
+        /** <code>esp</code>. */
+        ESP("esp"),
+        ;
+
+        private final String text;
+
+        Protocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>is-access-ipsec</code>. */
+    public enum IsAccessIpsec implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        IsAccessIpsec(String text) {
             this.text = text;
         }
 

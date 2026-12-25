@@ -87,8 +87,8 @@ impl<'v> ProfileApiprotection<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_security_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-security-policy")
+    pub fn create_security_policy(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("create-security-policy")
     }
 
     /// default-response.
@@ -279,8 +279,26 @@ words! {
 read_kind! {
     /// api-protection/profile/apiprotection/black-white-lists.
     ///
-    /// Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
-    ProfileApiprotectionBlackWhiteList, "api-protection/profile/apiprotection/black-white-lists", Refer
+    /// Kind `api-protection/profile/apiprotection/black-white-lists`. Access: read.
+    ProfileApiprotectionBlackWhiteList, "api-protection/profile/apiprotection/black-white-lists", Read
+}
+
+impl ProfileApiprotectionBlackWhiteList<'_> {
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<ProfileApiprotectionBlackWhiteListType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `api-protection/profile/apiprotection/black-white-lists`.
+    ProfileApiprotectionBlackWhiteListType {
+        Blacklist = "blacklist",
+        Whitelist = "whitelist",
+    }
 }
 
 read_kind! {
@@ -433,16 +451,16 @@ impl<'v> RateLimitingConfig<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn enable_quota(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("enable-quota")
+    pub fn enable_quota(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enable-quota")
     }
 
     /// enable-spike-limit. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn enable_spike_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("enable-spike-limit")
+    pub fn enable_spike_limit(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enable-spike-limit")
     }
 
     /// keys.

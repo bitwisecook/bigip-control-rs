@@ -317,6 +317,8 @@ issued by a private CA. From `bindings/go/examples`, run
 
 - The `adaptor/native` package needs cgo and a C compiler.
   [Build the native library](../../../docs/build-bindings.md#native-modules-for-your-own-driver).
+- On Linux, use Go 1.26.12, Go 1.27.5 or a later release. Go 1.26.11 and 1.27.4
+  refuse to link the static library of the `adaptor/native` package.
 - Keep requests at the configured origin. Send each request once.
 - Treat a transport error as an uncertain delivery. Reopen the journal to inspect the run.
 - Keep request bodies out of logs. The binding clears the request body after the callback returns.

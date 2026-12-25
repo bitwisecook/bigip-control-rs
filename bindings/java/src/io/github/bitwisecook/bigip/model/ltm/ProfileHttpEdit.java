@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 
 import java.util.List;
@@ -427,7 +428,7 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setRequestChunking(String value) {
+    public ProfileHttpEdit setRequestChunking(ProfileHttp.RequestChunking value) {
         change("request-chunking", value);
         return this;
     }
@@ -443,12 +444,34 @@ public final class ProfileHttpEdit extends Edit {
     }
 
     /**
+     * Sets: request-chunking. Default: <code>preserve</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileHttpEdit setRequestChunking(ValueOrText<ProfileHttp.RequestChunking> value) {
+        change("request-chunking", value);
+        return this;
+    }
+
+    /**
+     * Sets: request-chunking. Default: <code>preserve</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileHttpEdit setRequestChunking(String value) {
+        change("request-chunking", value);
+        return this;
+    }
+
+    /**
      * Sets: response-chunking. Default: <code>preserve</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setResponseChunking(String value) {
+    public ProfileHttpEdit setResponseChunking(ProfileHttp.ResponseChunking value) {
         change("response-chunking", value);
         return this;
     }
@@ -460,6 +483,28 @@ public final class ProfileHttpEdit extends Edit {
      */
     public ProfileHttpEdit clearResponseChunking() {
         clearField("response-chunking");
+        return this;
+    }
+
+    /**
+     * Sets: response-chunking. Default: <code>preserve</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileHttpEdit setResponseChunking(ValueOrText<ProfileHttp.ResponseChunking> value) {
+        change("response-chunking", value);
+        return this;
+    }
+
+    /**
+     * Sets: response-chunking. Default: <code>preserve</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileHttpEdit setResponseChunking(String value) {
+        change("response-chunking", value);
         return this;
     }
 

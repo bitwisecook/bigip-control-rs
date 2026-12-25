@@ -268,9 +268,9 @@ jobs:
       - name: Check JavaScript and TypeScript management
         run: |
           python tools/node_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
-          node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
-          npm exec --yes --package=node@22.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
-          npm exec --yes --package=node@24.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
+          node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret,workload}/*.test.mjs
+          npm exec --yes --package=node@22.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret,workload}/*.test.mjs
+          npm exec --yes --package=node@24.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret,workload}/*.test.mjs
           npm run --prefix bindings/js check
           npm exec --yes --package=typescript@5.9.3 -- tsc --project bindings/js/tsconfig.check.json
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
@@ -468,7 +468,7 @@ jobs:
         run: make tcl
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: '1.27'
+          go-version: '1.27.5'
           # Go 1.27.4 refuses the bitcode of the Rust standard library. Go 1.27.5 accepts it.
           check-latest: true
           cache: false

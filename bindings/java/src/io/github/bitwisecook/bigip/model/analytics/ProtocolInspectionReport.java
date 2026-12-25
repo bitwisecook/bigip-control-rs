@@ -10,11 +10,16 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * analytics/protocol-inspection/report.
  *
- * <p>Kind <code>analytics/protocol-inspection/report</code>. Access: refer.
+ * <p>Kind <code>analytics/protocol-inspection/report</code>. Access: read.
  */
 public final class ProtocolInspectionReport extends TypedObject
         implements Named<ProtocolInspectionReport> {
@@ -22,7 +27,7 @@ public final class ProtocolInspectionReport extends TypedObject
     public static final String KIND = "analytics/protocol-inspection/report";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +38,197 @@ public final class ProtocolInspectionReport extends TypedObject
      */
     public ProtocolInspectionReport(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * email-addresses.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
+    }
+
+    /**
+     * file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> file() {
+        return readText("file");
+    }
+
+    /**
+     * format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
+    }
+
+    /**
+     * limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> limit() {
+        return readText("limit");
+    }
+
+    /**
+     * measures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
+    }
+
+    /**
+     * range.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> range() {
+        return readText("range");
+    }
+
+    /**
+     * smtp-config-override.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> smtpConfigOverride() {
+        return readText("smtp-config-override");
+    }
+
+    /**
+     * view-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>dest-ip-count</code>. */
+        DEST_IP_COUNT("dest-ip-count"),
+        /** <code>last-updated</code>. */
+        LAST_UPDATED("last-updated"),
+        /** <code>occurrences</code>. */
+        OCCURRENCES("occurrences"),
+        /** <code>source-ip-count</code>. */
+        SOURCE_IP_COUNT("source-ip-count"),
+        /** <code>virtual-count</code>. */
+        VIRTUAL_COUNT("virtual-count"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>accuracy</code>. */
+        ACCURACY("accuracy"),
+        /** <code>action</code>. */
+        ACTION("action"),
+        /** <code>attack-type</code>. */
+        ATTACK_TYPE("attack-type"),
+        /** <code>dest-ip</code>. */
+        DEST_IP("dest-ip"),
+        /** <code>dest-port</code>. */
+        DEST_PORT("dest-port"),
+        /** <code>inspection-id</code>. */
+        INSPECTION_ID("inspection-id"),
+        /** <code>perfimpact</code>. */
+        PERFIMPACT("perfimpact"),
+        /** <code>profile</code>. */
+        PROFILE("profile"),
+        /** <code>protocol</code>. */
+        PROTOCOL("protocol"),
+        /** <code>reference</code>. */
+        REFERENCE("reference"),
+        /** <code>risk</code>. */
+        RISK("risk"),
+        /** <code>service</code>. */
+        SERVICE("service"),
+        /** <code>source-country</code>. */
+        SOURCE_COUNTRY("source-country"),
+        /** <code>src-ip</code>. */
+        SRC_IP("src-ip"),
+        /** <code>subscriber</code>. */
+        SUBSCRIBER("subscriber"),
+        /** <code>support-id</code>. */
+        SUPPORT_ID("support-id"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** <code>vlan</code>. */
+        VLAN("vlan"),
+        /** <code>inspection-name</code>. */
+        INSPECTION_NAME("inspection-name"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

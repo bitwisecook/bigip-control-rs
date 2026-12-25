@@ -222,6 +222,12 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/auth/ldap#check-roles-group"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/auth/ldap#debug"
 facts = { keywords = ["disabled", "enabled"], closed = true }
 
@@ -265,7 +271,7 @@ facts = { name = "include" }
 part = "model"
 record = "field"
 id = "ltm/auth/ldap#referrals"
-facts = { form = "text", default = "yes" }
+facts = { form = "text", keywords = ["yes", "no"], default = "yes" }
 
 [[record]]
 part = "rest"
@@ -289,7 +295,7 @@ facts = { items = "address", form = "list" }
 part = "model"
 record = "field"
 id = "ltm/auth/ldap#ssl"
-facts = { keywords = ["disabled", "enabled"] }
+facts = { keywords = ["disabled", "enabled", "start-tls"] }
 
 [[record]]
 part = "model"
@@ -390,6 +396,12 @@ facts = { to = ["sys/file/ssl-key"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/auth/ocsp-responder#sign-other"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/auth/ocsp-responder#signer"
 facts = { to = ["sys/file/ssl-cert"], form = "link" }
 
@@ -402,6 +414,12 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/auth/ocsp-responder#va-file"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/auth/ocsp-responder#verify"
 facts = { keywords = ["disabled", "enabled"], closed = true }
 
@@ -410,6 +428,12 @@ part = "model"
 record = "field"
 id = "ltm/auth/ocsp-responder#verify-cert"
 facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/auth/ocsp-responder#verify-other"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
 
 [[record]]
 part = "model"
@@ -594,6 +618,12 @@ facts = { to = ["ltm/classification/category"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/classification/application#status"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/classification/auto-update/settings#auto-update-interval"
 facts = { form = "text", keywords = ["daily", "monthly", "weekly"], closed = true, default = "weekly" }
 
@@ -714,6 +744,12 @@ facts = { name = "urlCategoryId" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/classification/urldb-feed-list#default-url-category"
+facts = { to = ["ltm/classification/url-category", "sys/url-db/url-category"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/classification/urldb-feed-list#poll-interval"
 facts = { form = "integer" }
 
@@ -830,6 +866,12 @@ part = "rest"
 record = "member"
 id = "ltm/data-group/internal#records/name"
 facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/data-group/internal#type"
+facts = { keywords = ["integer"] }
 
 [[record]]
 part = "model"
@@ -1033,7 +1075,7 @@ facts = { name = "prefetch" }
 part = "model"
 record = "field"
 id = "ltm/dns/cache/resolver#qname-minimisation"
-facts = { form = "text", default = "no" }
+facts = { form = "text", closed = true, keywords = ["yes", "no"], default = "no" }
 
 [[record]]
 part = "rest"
@@ -1063,7 +1105,7 @@ facts = { name = "responsePolicyZones" }
 part = "model"
 record = "member"
 id = "ltm/dns/cache/resolver#response-policy-zones/action"
-facts = { form = "text", keywords = ["nxdomain", "walled-garden"] }
+facts = { form = "text", keywords = ["donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"] }
 
 [[record]]
 part = "rest"
@@ -1082,6 +1124,18 @@ part = "rest"
 record = "member"
 id = "ltm/dns/cache/resolver#response-policy-zones/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/dns/cache/resolver#response-policy-zones/logs-and-stats-only"
+facts = { form = "text", closed = true, keywords = ["yes", "no"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/dns/cache/resolver#response-policy-zones/logs-and-stats-only"
+facts = { name = "logsAndStatsOnly" }
 
 [[record]]
 part = "model"
@@ -1189,7 +1243,7 @@ facts = { name = "responsePolicyZones" }
 part = "model"
 record = "member"
 id = "ltm/dns/cache/transparent#response-policy-zones/action"
-facts = { form = "text", keywords = ["nxdomain", "walled-garden"] }
+facts = { form = "text", keywords = ["donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"] }
 
 [[record]]
 part = "rest"
@@ -1208,6 +1262,18 @@ part = "rest"
 record = "member"
 id = "ltm/dns/cache/transparent#response-policy-zones/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/dns/cache/transparent#response-policy-zones/logs-and-stats-only"
+facts = { form = "text", closed = true, keywords = ["yes", "no"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/dns/cache/transparent#response-policy-zones/logs-and-stats-only"
+facts = { name = "logsAndStatsOnly" }
 
 [[record]]
 part = "model"
@@ -1369,7 +1435,7 @@ facts = { keywords = ["yes", "no"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/dns/cache/validating-resolver#qname-minimisation"
-facts = { form = "text", default = "no" }
+facts = { form = "text", closed = true, keywords = ["yes", "no"], default = "no" }
 
 [[record]]
 part = "rest"
@@ -1399,7 +1465,7 @@ facts = { name = "responsePolicyZones" }
 part = "model"
 record = "member"
 id = "ltm/dns/cache/validating-resolver#response-policy-zones/action"
-facts = { form = "text", keywords = ["nxdomain", "walled-garden"] }
+facts = { form = "text", keywords = ["donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"] }
 
 [[record]]
 part = "rest"
@@ -1418,6 +1484,18 @@ part = "rest"
 record = "member"
 id = "ltm/dns/cache/validating-resolver#response-policy-zones/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/dns/cache/validating-resolver#response-policy-zones/logs-and-stats-only"
+facts = { form = "text", closed = true, keywords = ["yes", "no"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/dns/cache/validating-resolver#response-policy-zones/logs-and-stats-only"
+facts = { name = "logsAndStatsOnly" }
 
 [[record]]
 part = "model"
@@ -1681,7 +1759,7 @@ facts = { name = "profile" }
 part = "model"
 record = "field"
 id = "ltm/dns/hpke/profile#aead"
-facts = { form = "text", default = "aes128gcm" }
+facts = { form = "text", keywords = ["aes128gcm"], default = "aes128gcm" }
 
 [[record]]
 part = "rest"
@@ -1795,7 +1873,7 @@ facts = { to = ["ltm/dns/tsig-key"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/dns/tsig-key#algorithm"
-facts = { keywords = ["hmacmd5", "hmacsha1", "hmacsha256"] }
+facts = { keywords = ["hmacmd5", "hmacsha1", "hmacsha256", "hmacsha512"] }
 
 [[record]]
 part = "model"
@@ -2023,7 +2101,7 @@ facts = { name = "delay" }
 part = "model"
 record = "member"
 id = "ltm/eviction-policy#strategies/bias-fast/enabled"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
 
 [[record]]
 part = "rest"
@@ -2107,7 +2185,7 @@ facts = { name = "delay" }
 part = "model"
 record = "member"
 id = "ltm/eviction-policy#strategies/bias-slow/enabled"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
 
 [[record]]
 part = "rest"
@@ -3018,14 +3096,14 @@ facts = { name = "pcp" }
 [[record]]
 part = "model"
 record = "member"
-id = "ltm/lsn-pool#pcp/dslite_tunnel"
+id = "ltm/lsn-pool#pcp/dslite"
 facts = { form = "link", to = ["net/tunnels/tunnel"] }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "ltm/lsn-pool#pcp/dslite_tunnel"
-facts = { name = "dsliteTunnel" }
+id = "ltm/lsn-pool#pcp/dslite"
+facts = { name = "dslite" }
 
 [[record]]
 part = "model"
@@ -3331,7 +3409,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "ltm/message-routing/diameter/profile/router#dictionary-name"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["ltm/data-group/internal"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3427,7 +3505,7 @@ facts = { name = "maxRetries" }
 part = "model"
 record = "field"
 id = "ltm/message-routing/diameter/profile/router#mirror"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4771,7 +4849,7 @@ facts = { name = "maxRetries" }
 part = "model"
 record = "field"
 id = "ltm/message-routing/generic/router#mirror"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5179,7 +5257,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "ltm/message-routing/mqtt/profile/session#client-will-handling-mode"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["ignore"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5239,7 +5317,7 @@ facts = { name = "keepaliveInt" }
 part = "model"
 record = "field"
 id = "ltm/message-routing/mqtt/profile/session#peered-session-mode"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5263,7 +5341,7 @@ facts = { name = "proxyTopicPrefix" }
 part = "model"
 record = "field"
 id = "ltm/message-routing/mqtt/profile/session#server-will-handling-mode"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["ignore"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5767,7 +5845,7 @@ facts = { name = "mirroredMessageSweeperInterval" }
 part = "model"
 record = "field"
 id = "ltm/message-routing/sip/profile/router#nonregister-subscriber-callout"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5779,7 +5857,7 @@ facts = { name = "nonregisterSubscriberCallout" }
 part = "model"
 record = "field"
 id = "ltm/message-routing/sip/profile/router#nonregister-subscriber-listener"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -6834,6 +6912,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/monitor/ftp#mode"
+facts = { keywords = ["port"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/monitor/gateway-icmp#adaptive"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7429,7 +7513,7 @@ facts = { name = "clientid" }
 part = "model"
 record = "field"
 id = "ltm/monitor/mqtt#debug"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["yes", "no"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -7501,7 +7585,7 @@ facts = { name = "manualResume" }
 part = "model"
 record = "field"
 id = "ltm/monitor/mqtt#mqtt-version"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["3.1"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -7513,7 +7597,7 @@ facts = { name = "mqttVersion" }
 part = "model"
 record = "field"
 id = "ltm/monitor/mqtt#snat-pool"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["ltm/snatpool"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -8065,7 +8149,7 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/monitor/soap#parameter-type"
-facts = { keywords = ["bool", "long"] }
+facts = { keywords = ["bool", "long", "int", "string"] }
 
 [[record]]
 part = "model"
@@ -8077,7 +8161,7 @@ facts = { keywords = ["http", "https"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/monitor/soap#return-type"
-facts = { keywords = ["bool", "char", "double", "long", "short"] }
+facts = { keywords = ["bool", "char", "double", "long", "short", "float", "int", "string"] }
 
 [[record]]
 part = "model"
@@ -8310,6 +8394,12 @@ facts = { to = ["ltm/monitor/wmi"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/nat#arp"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/nat#auto-lasthop"
 facts = { keywords = ["default", "enabled", "disabled"], closed = true }
 
@@ -8516,6 +8606,12 @@ part = "rest"
 record = "member"
 id = "ltm/node#metadata/value"
 facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/node#rate-limit"
+facts = { keywords = ["disabled"] }
 
 [[record]]
 part = "model"
@@ -9167,15 +9263,9 @@ facts = { to = ["ltm/policy-strategy"], form = "link" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "ltm/policy/rules/actions#action_spec"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ltm/policy/rules/actions#action_spec"
-facts = { name = "actionSpec" }
+record = "field"
+id = "ltm/policy-strategy#strategy"
+facts = { keywords = ["first-match", "all-match", "best-match"] }
 
 [[record]]
 part = "model"
@@ -9194,6 +9284,18 @@ part = "model"
 record = "field"
 id = "ltm/policy/rules/actions#internal-virtual"
 facts = { to = ["ltm/virtual"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#nexthop"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#node"
+facts = { form = "address" }
 
 [[record]]
 part = "model"
@@ -9224,18 +9326,6 @@ part = "model"
 record = "field"
 id = "ltm/policy/rules/actions#vlan"
 facts = { to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"], form = "link" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "ltm/policy/rules/conditions#condition_spec"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ltm/policy/rules/conditions#condition_spec"
-facts = { name = "conditionSpec" }
 
 [[record]]
 part = "model"
@@ -9408,6 +9498,12 @@ facts = { to = ["net/tunnels/*"] }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/pool/members#rate-limit"
+facts = { keywords = ["disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/pool/members#session"
 facts = { keywords = ["user-enabled", "user-disabled", "monitor-enabled"] }
 
@@ -9558,6 +9654,18 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/analytics#countries-for-stat-collection"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/analytics#countries-for-stat-collection"
+facts = { name = "countriesForStatCollection" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/analytics#defaults-from"
 facts = { to = ["ltm/profile/analytics"], form = "link" }
 
@@ -9566,6 +9674,18 @@ part = "model"
 record = "field"
 id = "ltm/profile/analytics#external-logging-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/analytics#ips-for-stat-collection"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/analytics#ips-for-stat-collection"
+facts = { name = "ipsForStatCollection" }
 
 [[record]]
 part = "model"
@@ -9643,7 +9763,7 @@ facts = { to = ["sys/smtp-server"], form = "link" }
 part = "model"
 record = "member"
 id = "ltm/profile/analytics#subnet-masks"
-facts = { form = "block" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -9666,73 +9786,37 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
-id = "ltm/profile/analytics#subnet-masks/countries-for-stat-collection"
-facts = { form = "list" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/countries-for-stat-collection"
-facts = { name = "countriesForStatCollection" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/ips-for-stat-collection"
-facts = { form = "list" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/ips-for-stat-collection"
-facts = { name = "ipsForStatCollection" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/name"
-facts = { form = "block" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/name/subnet"
+id = "ltm/profile/analytics#subnet-masks/subnet"
 facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "ltm/profile/analytics#subnet-masks/name/subnet"
+id = "ltm/profile/analytics#subnet-masks/subnet"
 facts = { name = "subnet" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/subnets-for-stat-collection"
-facts = { form = "list" }
+record = "field"
+id = "ltm/profile/analytics#subnets-for-stat-collection"
+facts = { form = "list", unstated = "unread" }
 
 [[record]]
 part = "rest"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/subnets-for-stat-collection"
+record = "field"
+id = "ltm/profile/analytics#subnets-for-stat-collection"
 facts = { name = "subnetsForStatCollection" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/urls-for-stat-collection"
-facts = { form = "list" }
+record = "field"
+id = "ltm/profile/analytics#urls-for-stat-collection"
+facts = { form = "list", unstated = "unread" }
 
 [[record]]
 part = "rest"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/urls-for-stat-collection"
+record = "field"
+id = "ltm/profile/analytics#urls-for-stat-collection"
 facts = { name = "urlsForStatCollection" }
 
 [[record]]
@@ -10080,6 +10164,18 @@ facts = { to = ["ltm/profile/certificate-authority"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/certificate-authority#location-specific"
+facts = { closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/certificate-authority#update-crl"
+facts = { closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/classification#app-detection"
 facts = { keywords = ["on", "off"], closed = true }
 
@@ -10088,6 +10184,12 @@ part = "model"
 record = "field"
 id = "ltm/profile/classification#avr-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/classification#avr-stat-collect"
+facts = { closed = true, keywords = ["on", "off"] }
 
 [[record]]
 part = "model"
@@ -10106,6 +10208,12 @@ part = "model"
 record = "field"
 id = "ltm/profile/classification#log-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/classification#log-unclassified-domain"
+facts = { closed = true, keywords = ["on", "off"] }
 
 [[record]]
 part = "model"
@@ -10165,7 +10273,7 @@ facts = { keywords = ["drop", "ignore"] }
 part = "model"
 record = "field"
 id = "ltm/profile/client-ssl#c3d-ocsp"
-facts = { form = "link", to = ["sys/crypto/cert-validator/ocsp"], unstated = "unread", reviewed = "true" }
+facts = { form = "link", to = ["ltm/profile/ocsp-stapling-params", "sys/crypto/cert-validator/ocsp"], unstated = "unread", reviewed = "true" }
 
 [[record]]
 part = "rest"
@@ -10292,6 +10400,18 @@ part = "model"
 record = "field"
 id = "ltm/profile/client-ssl#hostname-whitelist"
 facts = { to = ["ltm/data-group/external", "ltm/data-group/internal"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#inherit-ca-certkeychain"
+facts = { closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#inherit-certkeychain"
+facts = { closed = true, keywords = ["true", "false"] }
 
 [[record]]
 part = "model"
@@ -10777,7 +10897,7 @@ facts = { name = "subscriberId" }
 part = "model"
 record = "member"
 id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/format"
-facts = { form = "text", keywords = ["mac-address", "mac-and-relay-id", "tcl-snippet"] }
+facts = { form = "text", keywords = ["mac-address", "mac-and-relay-id", "tcl-snippet", "mac-and-relay-option", "relay-option"] }
 
 [[record]]
 part = "rest"
@@ -11551,7 +11671,7 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/profile/fasthttp#unclean-shutdown"
-facts = { keywords = ["disabled", "enabled"] }
+facts = { keywords = ["disabled", "enabled", "fast"] }
 
 [[record]]
 part = "model"
@@ -11581,7 +11701,7 @@ facts = { keywords = ["immediate", "indefinite"], form = "integer" }
 part = "model"
 record = "field"
 id = "ltm/profile/fastl4#ip-df-mode"
-facts = { keywords = ["preserve", "set", "clear"] }
+facts = { keywords = ["preserve", "set", "clear", "pmtu"] }
 
 [[record]]
 part = "model"
@@ -11737,7 +11857,7 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/profile/fastl4#pva-offload-dynamic-priority"
-facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -11749,7 +11869,7 @@ facts = { name = "pvaOffloadDynamicPriority" }
 part = "model"
 record = "field"
 id = "ltm/profile/fastl4#pva-offload-initial-priority"
-facts = { form = "text", keywords = ["low", "medium", "high"], unstated = "unread" }
+facts = { form = "text", keywords = ["low", "medium", "high", "none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -11940,6 +12060,12 @@ facts = { to = ["ltm/profile/fix"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/fix#error-action"
+facts = { keywords = ["dont-forward", "drop-connection"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/fix#full-logon-parsing"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -12020,6 +12146,12 @@ part = "model"
 record = "field"
 id = "ltm/profile/ftp#inherit-parent-profile"
 facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ftp#inherit-vlan-list"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "model"
@@ -12649,13 +12781,13 @@ facts = { keywords = ["all", "matching", "nodes", "none"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/profile/http#request-chunking"
-facts = { keywords = ["rechunk", "sustain"] }
+facts = { keywords = ["preserve", "rechunk", "sustain", "selective"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "ltm/profile/http#response-chunking"
-facts = { keywords = ["rechunk", "sustain", "unchunk"] }
+facts = { keywords = ["preserve", "rechunk", "sustain", "unchunk", "selective"] }
 
 [[record]]
 part = "model"
@@ -12780,6 +12912,12 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/http-proxy-connect#default-state"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/http-proxy-connect#defaults-from"
 facts = { to = ["ltm/profile/http-proxy-connect"], form = "link" }
 
@@ -12799,7 +12937,7 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/profile/http2#include-content-length"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -13075,7 +13213,7 @@ facts = { keywords = ["immediate", "indefinite"], form = "integer" }
 part = "model"
 record = "field"
 id = "ltm/profile/ipother#ip-ttl-mode"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["preserve", "proxy", "set"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -14141,9 +14279,99 @@ facts = { name = "writePool" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "ltm/profile/nat-stats#address-utilization-thresholds/high-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/nat-stats#address-utilization-thresholds/high-threshold"
+facts = { name = "highThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/nat-stats#address-utilization-thresholds/low-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/nat-stats#address-utilization-thresholds/low-threshold"
+facts = { name = "lowThreshold" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/nat-stats#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/nat-stats#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/nat-stats#error-thresholds/threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/nat-stats#error-thresholds/threshold"
+facts = { name = "threshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/nat-stats#error-thresholds/time-frame"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/nat-stats#error-thresholds/time-frame"
+facts = { name = "timeFrame" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/nat-stats#port-utilization-thresholds/high-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/nat-stats#port-utilization-thresholds/high-threshold"
+facts = { name = "highThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/nat-stats#port-utilization-thresholds/low-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/nat-stats#port-utilization-thresholds/low-threshold"
+facts = { name = "lowThreshold" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "ltm/profile/netflow#defaults-from"
 facts = { to = ["ltm/profile/netflow"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/netflow#netflow-version"
+facts = { keywords = ["version-5", "either-version", "version-9"] }
 
 [[record]]
 part = "model"
@@ -14250,6 +14478,12 @@ facts = { name = "nonce" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/ocsp-stapling-params#cache-timeout"
+facts = { keywords = ["indefinite"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/ocsp-stapling-params#dns-resolver"
 facts = { to = ["net/dns-resolver"], form = "link" }
 
@@ -14262,6 +14496,12 @@ facts = { to = ["ltm/pool"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/ocsp-stapling-params#sign-hash"
+facts = { keywords = ["sha256", "sha1"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/ocsp-stapling-params#signer-cert"
 facts = { to = ["sys/file/ssl-cert"], form = "link" }
 
@@ -14270,6 +14510,12 @@ part = "model"
 record = "field"
 id = "ltm/profile/ocsp-stapling-params#signer-key"
 facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ocsp-stapling-params#strict-resp-cert-check"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "model"
@@ -14563,13 +14809,13 @@ facts = { to = ["ltm/profile/request-log"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/profile/request-log#log-request-logging-errors"
-facts = { keywords = ["disabled", "enabled"] }
+facts = { keywords = ["yes", "no"], closed = true }
 
 [[record]]
 part = "model"
 record = "field"
 id = "ltm/profile/request-log#log-response-by-default"
-facts = { keywords = ["disabled", "enabled"] }
+facts = { keywords = ["yes", "no"], closed = true }
 
 [[record]]
 part = "model"
@@ -14586,14 +14832,20 @@ facts = { name = "logResponseLoggingError" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/request-log#log-response-logging-errors"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/request-log#proxy-close-on-error"
-facts = { keywords = ["disabled", "enabled"] }
+facts = { keywords = ["yes", "no"], closed = true }
 
 [[record]]
 part = "model"
 record = "field"
 id = "ltm/profile/request-log#proxy-respond-on-logging-error"
-facts = { keywords = ["disabled", "enabled"] }
+facts = { keywords = ["yes", "no"], closed = true }
 
 [[record]]
 part = "model"
@@ -14605,7 +14857,7 @@ facts = { to = ["ltm/pool"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/profile/request-log#request-log-error-protocol"
-facts = { keywords = ["TCP", "UDP", "none"] }
+facts = { keywords = ["mds-udp", "TCP", "UDP", "none", "mds-tcp"] }
 
 [[record]]
 part = "model"
@@ -14617,7 +14869,7 @@ facts = { to = ["ltm/pool"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/profile/request-log#request-log-protocol"
-facts = { keywords = ["TCP", "UDP", "none"] }
+facts = { keywords = ["mds-udp", "TCP", "UDP", "none", "mds-tcp"] }
 
 [[record]]
 part = "model"
@@ -14635,7 +14887,7 @@ facts = { to = ["ltm/pool"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/profile/request-log#response-log-error-protocol"
-facts = { keywords = ["TCP", "UDP", "none"] }
+facts = { keywords = ["mds-udp", "TCP", "UDP", "none", "mds-tcp"] }
 
 [[record]]
 part = "model"
@@ -14647,7 +14899,7 @@ facts = { to = ["ltm/pool"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/profile/request-log#response-log-protocol"
-facts = { keywords = ["TCP", "UDP", "none"] }
+facts = { keywords = ["mds-udp", "TCP", "UDP", "none", "mds-tcp"] }
 
 [[record]]
 part = "model"
@@ -14743,7 +14995,7 @@ facts = { name = "request" }
 part = "model"
 record = "member"
 id = "ltm/profile/rewrite#request/insert-xforwarded-for"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14755,7 +15007,7 @@ facts = { name = "insertXforwardedFor" }
 part = "model"
 record = "member"
 id = "ltm/profile/rewrite#request/insert-xforwarded-host"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14767,7 +15019,7 @@ facts = { name = "insertXforwardedHost" }
 part = "model"
 record = "member"
 id = "ltm/profile/rewrite#request/insert-xforwarded-proto"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14779,7 +15031,7 @@ facts = { name = "insertXforwardedProto" }
 part = "model"
 record = "member"
 id = "ltm/profile/rewrite#request/rewrite-headers"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14803,7 +15055,7 @@ facts = { name = "response" }
 part = "model"
 record = "member"
 id = "ltm/profile/rewrite#response/rewrite-content"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14815,7 +15067,7 @@ facts = { name = "rewriteContent" }
 part = "model"
 record = "member"
 id = "ltm/profile/rewrite#response/rewrite-headers"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"] }
 
 [[record]]
 part = "rest"
@@ -14983,7 +15235,7 @@ facts = { name = "path" }
 part = "model"
 record = "member"
 id = "ltm/profile/rewrite/uri-rules#client/port"
-facts = { form = "text" }
+facts = { form = "integer" }
 
 [[record]]
 part = "rest"
@@ -15043,7 +15295,7 @@ facts = { name = "path" }
 part = "model"
 record = "member"
 id = "ltm/profile/rewrite/uri-rules#server/port"
-facts = { form = "text" }
+facts = { form = "integer" }
 
 [[record]]
 part = "rest"
@@ -15138,6 +15390,12 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/sctp#client-side-multihoming"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/sctp#defaults-from"
 facts = { to = ["ltm/profile/sctp"], form = "link" }
 
@@ -15222,6 +15480,12 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/sctp#server-side-multihoming"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/sctp#tcp-shutdown"
 facts = { keywords = ["disabled", "enabled"], closed = true }
 
@@ -15276,6 +15540,54 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/server-ssl#c3d-ca-cert"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#c3d-ca-cert"
+facts = { name = "c3dCaCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#c3d-ca-key"
+facts = { form = "link", to = ["sys/file/ssl-key"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#c3d-ca-key"
+facts = { name = "c3dCaKey" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#c3d-cache-forged-cert"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#c3d-cache-forged-cert"
+facts = { name = "c3dCacheForgedCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#c3d-override-cert-start-date"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#c3d-override-cert-start-date"
+facts = { name = "c3dOverrideCertStartDate" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/server-ssl#crl-file"
 facts = { to = ["sys/file/ssl-crl"], form = "link" }
 
@@ -15290,6 +15602,66 @@ part = "model"
 record = "field"
 id = "ltm/profile/server-ssl#handshake-timeout"
 facts = { keywords = ["indefinite"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#log-publisher"
+facts = { form = "link", to = ["sys/log-config/publisher"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#log-publisher"
+facts = { name = "logPublisher" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#log-ssl-c3d-events"
+facts = { form = "text", keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#log-ssl-c3d-events"
+facts = { name = "logSslC3dEvents" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#log-ssl-client-authentication-events"
+facts = { form = "text", keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#log-ssl-client-authentication-events"
+facts = { name = "logSslClientAuthenticationEvents" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#log-ssl-forward-proxy-events"
+facts = { form = "text", keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#log-ssl-forward-proxy-events"
+facts = { name = "logSslForwardProxyEvents" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#log-ssl-handshake-events"
+facts = { form = "text", keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#log-ssl-handshake-events"
+facts = { name = "logSslHandshakeEvents" }
 
 [[record]]
 part = "model"
@@ -15354,6 +15726,18 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/server-ssl#revoked-cert-status-response-control"
+facts = { form = "text", keywords = ["ignore", "mask"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#revoked-cert-status-response-control"
+facts = { name = "revokedCertStatusResponseControl" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/server-ssl#secure-renegotiation"
 facts = { keywords = ["request", "require", "require-strict"], closed = true }
 
@@ -15384,6 +15768,18 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/server-ssl#ssl-c3d"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#ssl-c3d"
+facts = { name = "sslC3d" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/server-ssl#ssl-forward-proxy"
 facts = { keywords = ["disabled", "enabled"], closed = true }
 
@@ -15392,6 +15788,18 @@ part = "model"
 record = "field"
 id = "ltm/profile/server-ssl#ssl-forward-proxy-bypass"
 facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#ssl-forward-proxy-verified-handshake"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#ssl-forward-proxy-verified-handshake"
+facts = { name = "sslForwardProxyVerifiedHandshake" }
 
 [[record]]
 part = "model"
@@ -15414,6 +15822,18 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/server-ssl#unknown-cert-status-response-control"
+facts = { form = "text", keywords = ["drop", "mask"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#unknown-cert-status-response-control"
+facts = { name = "unknownCertStatusResponseControl" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/service#app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -15427,7 +15847,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "ltm/profile/service#type"
-facts = { form = "text", default = "inline" }
+facts = { form = "text", keywords = ["inline", "captive-portal", "icap", "inline-http", "inline-http-explicit", "tap"], default = "inline" }
 
 [[record]]
 part = "rest"
@@ -15595,7 +16015,7 @@ facts = { name = "httpHeader" }
 part = "model"
 record = "field"
 id = "ltm/profile/splitsessionclient#local-peer"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -15613,7 +16033,7 @@ facts = { keywords = ["any6"], form = "address" }
 part = "model"
 record = "field"
 id = "ltm/profile/splitsessionclient#session-lookup-type"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["http-header", "session-flow"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -15649,7 +16069,7 @@ facts = { keywords = ["any6"], form = "address" }
 part = "model"
 record = "field"
 id = "ltm/profile/splitsessionserver#local-peer"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -15661,7 +16081,7 @@ facts = { name = "localPeer" }
 part = "model"
 record = "field"
 id = "ltm/profile/splitsessionserver#session-lookup-type"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["http-header", "session-flow"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16675,7 +17095,7 @@ facts = { name = "noDelay" }
 part = "model"
 record = "field"
 id = "ltm/profile/websocket#payload-processing-mode"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["termination"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16787,6 +17207,18 @@ facts = { name = "name" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "ltm/rule#metadata/persist"
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/rule#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "ltm/rule-profiler#app-service"
 facts = { form = "link", to = ["sys/application/service"] }
@@ -16873,7 +17305,7 @@ facts = { name = "ruleFilter" }
 part = "model"
 record = "field"
 id = "ltm/rule-profiler#state"
-facts = { form = "text", default = "disabled" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -17005,7 +17437,7 @@ facts = { name = "listenerSyncookie" }
 part = "model"
 record = "member"
 id = "ltm/snat#origins/name"
-facts = { form = "text" }
+facts = { form = "network" }
 
 [[record]]
 part = "rest"
@@ -17227,7 +17659,7 @@ facts = { name = "protocol" }
 part = "model"
 record = "field"
 id = "ltm/traffic-matching-criteria#route-domain"
-facts = { form = "text", default = "any" }
+facts = { form = "link", to = ["net/route-domain"], keywords = ["any"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -17358,6 +17790,12 @@ facts = { to = ["security/ip-intelligence/policy"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/virtual#ip-protocol"
+facts = { keywords = ["any", "tcp"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/virtual#last-modified-time"
 facts = { form = "text", unstated = "unread", device = "true", reviewed = "true" }
 
@@ -17429,6 +17867,12 @@ facts = { name = "value" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "ltm/virtual#mobile-app-tunnel"
+facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
 record = "member"
 id = "ltm/virtual#persist"
 facts = { form = "blocks", key = "name" }
@@ -17462,6 +17906,12 @@ part = "rest"
 record = "member"
 id = "ltm/virtual#persist/name"
 facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#rate-limit"
+facts = { keywords = ["disabled"] }
 
 [[record]]
 part = "model"
@@ -18308,18 +18758,6 @@ part = "model"
 record = "field"
 id = "ltm/virtual/fw-staged-policy-rules#virtual-server"
 facts = { to = ["ltm/virtual"], form = "link" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "ltm/virtual/policies#policy_name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ltm/virtual/policies#policy_name"
-facts = { name = "policyName" }
 
 [[record]]
 part = "model"

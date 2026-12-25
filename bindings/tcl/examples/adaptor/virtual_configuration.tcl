@@ -1,7 +1,11 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# Reads the destination, the pool and the iRules of a virtual server in one load.
+# Show the destination, the pool and the iRules of a virtual server.
+#
+# The program reads a device with iControl REST, or with tmsh over iControl REST. It changes nothing.
+#
+#   tclsh virtual_configuration.tcl /Common/checkout --tmsh
 
 source [file join [file dirname [info script]] .. connect.tcl]
 
@@ -10,13 +14,18 @@ if {$argc < 1 || $argc > 2 || ($argc == 2 && [lindex $argv 1] ne "--tmsh")} {
 }
 set driver [expr {$argc == 2 ? [connect::tmsh rest] : [connect::rest]}]
 try {
-    set virtual [connect::object $driver ltm/virtual [lindex $argv 0]]
-    set destination [::bigip::Endpoint new [connect::value $virtual destination]]
-    set domain [$destination route_domain]
-    set rules [connect::optional $virtual rules]
-    puts "[$destination address] [expr {$domain eq {} ? {-} : $domain}] [$destination port] [connect::revision $virtual]"
-    set pool [connect::optional $virtual default-pool]
-    puts "pool [expr {$pool eq {} ? {-} : $pool}]"
+    set server [connect::object $driver ltm::Virtual [lindex $argv 0]]
+
+    # The library parses the destination into its address, route domain and port. A link gives the
+    # name of its object, also if the program did not read that object.
+    set destination [$server destination]
+    set pool [$server names default_pool]
+    set rules [$server names rules]
+    puts "[$destination address] [connect::or_dash [$destination route_domain]] [$destination port]\
+        [connect::revision $server]"
+
+    # Show the names of the pool and of each iRule, in the order that BIG-IP runs them.
+    puts "pool [connect::or_dash $pool]"
     foreach rule $rules {puts "rule $rule"}
 } finally {
     $driver destroy

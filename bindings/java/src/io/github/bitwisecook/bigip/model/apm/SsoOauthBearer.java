@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -132,12 +134,23 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
     /**
      * apm-log-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> apmLogConfig() {
-        return readText("apm-log-config");
+    public Optional<LogSetting> apmLogConfig() {
+        return apmLogConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #apmLogConfig}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<LogSetting>> apmLogConfigLink() {
+        return readLink("apm-log-config", LogSetting.class);
     }
 
     /**
@@ -158,8 +171,8 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableTokenCache() {
-        return readText("enable-token-cache");
+    public Optional<Boolean> enableTokenCache() {
+        return readFlag("enable-token-cache");
     }
 
     /**
@@ -169,8 +182,8 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreExpiredCert() {
-        return readText("ignore-expired-cert");
+    public Optional<Boolean> ignoreExpiredCert() {
+        return readFlag("ignore-expired-cert");
     }
 
     /**
@@ -213,8 +226,8 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> jwtType() {
-        return readText("jwt-type");
+    public Optional<ValueOrText<JwtType>> jwtType() {
+        return readOpenWord("jwt-type", JwtType.values());
     }
 
     /**
@@ -235,8 +248,8 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendTokenAlways() {
-        return readText("send-token-always");
+    public Optional<Boolean> sendTokenAlways() {
+        return readFlag("send-token-always");
     }
 
     /**
@@ -275,12 +288,23 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
     /**
      * signing-key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signingKey() {
-        return readText("signing-key");
+    public Optional<OauthJwkConfig> signingKey() {
+        return signingKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #signingKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<OauthJwkConfig>> signingKeyLink() {
+        return readLink("signing-key", OauthJwkConfig.class);
     }
 
     /**
@@ -301,8 +325,8 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tokenSource() {
-        return readText("token-source");
+    public Optional<ValueOrText<TokenSource>> tokenSource() {
+        return readOpenWord("token-source", TokenSource.values());
     }
 
     /**
@@ -312,7 +336,67 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tokenValidationMode() {
-        return readText("token-validation-mode");
+    public Optional<ValueOrText<TokenValidationMode>> tokenValidationMode() {
+        return readOpenWord("token-validation-mode", TokenValidationMode.values());
+    }
+
+    /** The words of <code>jwt-type</code>. */
+    public enum JwtType implements Word {
+        /** <code>jws</code>. */
+        JWS("jws"),
+        /** <code>jwe</code>. */
+        JWE("jwe"),
+        ;
+
+        private final String text;
+
+        JwtType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>token-source</code>. */
+    public enum TokenSource implements Word {
+        /** <code>passthrough</code>. */
+        PASSTHROUGH("passthrough"),
+        /** <code>generate</code>. */
+        GENERATE("generate"),
+        ;
+
+        private final String text;
+
+        TokenSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>token-validation-mode</code>. */
+    public enum TokenValidationMode implements Word {
+        /** <code>external</code>. */
+        EXTERNAL("external"),
+        /** <code>internal</code>. */
+        INTERNAL("internal"),
+        ;
+
+        private final String text;
+
+        TokenValidationMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

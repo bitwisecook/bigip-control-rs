@@ -46,7 +46,7 @@ export const {
     ["state", "state", "text", { words: ["configured", "provisioned", "deployed"] }],
     ["symUnitKey", "sym-unit-key", "secret"],
     ["trafficProfile", "traffic-profile", "link", { to: ["vcmp/traffic-profile"] }],
-    ["virtualDisk", "virtual-disk", "text"],
+    ["virtualDisk", "virtual-disk", "link", { to: ["vcmp/virtual-disk"] }],
     ["vlans", "vlans", "links", { to: ["net/vlan"] }],
   ]],
   ["HealthHaStatus", "vcmp/health/ha-status", "refer", []],

@@ -262,6 +262,86 @@ view_refused(VALUE self)
     return rb_obj_freeze(found);
 }
 
+/* ---------------------------------------------------------------- database variables */
+
+static VALUE
+number_value(const bigip_variable_value *value)
+{
+    switch (value->type) {
+    case BIGIP_VARIABLE_NUMBER:
+        return LL2NUM(value->number);
+    case BIGIP_VARIABLE_LARGE_NUMBER:
+        return ULL2NUM(value->large_number);
+    default:
+        return Qnil;
+    }
+}
+
+static VALUE
+variable_body(VALUE data)
+{
+    const bigip_variable_value *value = bigip_variable_get((const bigip_variable *) data);
+    switch (value->type) {
+    case BIGIP_VARIABLE_UNSET:
+        return rb_assoc_new(ID2SYM(rb_intern("unset")), Qnil);
+    case BIGIP_VARIABLE_FLAG:
+        return rb_assoc_new(ID2SYM(rb_intern("flag")), value->flag ? Qtrue : Qfalse);
+    case BIGIP_VARIABLE_NUMBER:
+    case BIGIP_VARIABLE_LARGE_NUMBER:
+        return rb_assoc_new(ID2SYM(rb_intern("number")), number_value(value));
+    case BIGIP_VARIABLE_ADDRESS:
+        return rb_assoc_new(ID2SYM(rb_intern("address")), str(value->text));
+    case BIGIP_VARIABLE_OUTSIDE:
+        return rb_assoc_new(ID2SYM(rb_intern("outside")), str(value->text));
+    default:
+        return rb_assoc_new(ID2SYM(rb_intern("text")), str(value->text));
+    }
+}
+
+static VALUE
+permits_body(VALUE data)
+{
+    static const char *types[] = {"other", "words", "integer", "text", "address", "ports"};
+    const bigip_variable_range *range = bigip_variable_permits((const bigip_variable *) data);
+    VALUE words = rb_ary_new();
+    for (size_t i = 0; i < range->word_count; ++i) {
+        rb_ary_push(words, str(range->words[i]));
+    }
+    return rb_ary_new_from_args(5, ID2SYM(rb_intern(types[range->type <= BIGIP_RANGE_PORTS ? range->type : 0])),
+                                rb_obj_freeze(words), number_value(&range->min), number_value(&range->max),
+                                str(range->text));
+}
+
+static VALUE
+variable_free(VALUE data)
+{
+    bigip_variable_free((bigip_variable *) data);
+    return Qnil;
+}
+
+/* handle.variable(key, default) => [type, value] */
+static VALUE
+view_variable(VALUE self, VALUE key, VALUE preset)
+{
+    bigip_variable *variable = NULL;
+    bigip_error *error = NULL;
+    CHECK((RTEST(preset) ? bigip_view_variable_default : bigip_view_variable)(VIEW(self), key_of(key), &variable,
+                                                                              &error));
+    RB_GC_GUARD(key);
+    return rb_ensure(variable_body, (VALUE) variable, variable_free, (VALUE) variable);
+}
+
+/* handle.permits(key) => [type, words, min, max, text] */
+static VALUE
+view_permits(VALUE self, VALUE key)
+{
+    bigip_variable *variable = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_variable_range(VIEW(self), key_of(key), &variable, &error));
+    RB_GC_GUARD(key);
+    return rb_ensure(permits_body, (VALUE) variable, variable_free, (VALUE) variable);
+}
+
 void
 define_view_methods(void)
 {
@@ -273,4 +353,6 @@ define_view_methods(void)
     rb_define_method(cViewHandle, "check_object", view_check_object, 2);
     rb_define_method(cViewHandle, "pair?", view_is_pair, 3);
     rb_define_method(cViewHandle, "refused", view_refused, 0);
+    rb_define_method(cViewHandle, "variable", view_variable, 2);
+    rb_define_method(cViewHandle, "permits", view_permits, 1);
 }

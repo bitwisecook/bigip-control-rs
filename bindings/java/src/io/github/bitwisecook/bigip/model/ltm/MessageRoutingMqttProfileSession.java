@@ -136,8 +136,8 @@ public final class MessageRoutingMqttProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> peeredSessionMode() {
-        return readText("peered-session-mode");
+    public Optional<Boolean> peeredSessionMode() {
+        return readFlag("peered-session-mode");
     }
 
     /**

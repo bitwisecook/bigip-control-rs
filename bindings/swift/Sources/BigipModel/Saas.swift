@@ -153,8 +153,8 @@ extension Saas {
         }
 
         /// gui-advanced.
-        public var guiAdvanced: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("gui-advanced") }
+        public var guiAdvanced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("gui-advanced") }
         }
 
         /// hostname.
@@ -608,8 +608,8 @@ extension Saas {
         }
 
         /// gui-advanced.
-        public var guiAdvanced: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("gui-advanced") }
+        public var guiAdvanced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("gui-advanced") }
         }
 
         /// irules.
@@ -1522,6 +1522,11 @@ extension Saas {
             get throws(BigipErrors.BigipError) { try _text("endpoint") }
         }
 
+        /// flow-label.
+        public var flowLabel: FlowLabel? {
+            get throws(BigipErrors.BigipError) { try _word("flow-label") }
+        }
+
         /// get.
         public var get: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("get") }
@@ -1540,6 +1545,11 @@ extension Saas {
         /// post.
         public var post: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("post") }
+        }
+
+        /// put.
+        public var put: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("put") }
         }
 
         /// The words of `check-mobile-request-identifier`.
@@ -1567,6 +1577,100 @@ extension Saas {
                 case .body: "body"
                 case .header: "header"
                 case .skip: "skip"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `flow-label`.
+        public enum FlowLabel: BigipModel.Word {
+            /// `account-creation`
+            case accountCreation
+            /// `add-to-cart`
+            case addToCart
+            /// `checkout`
+            case checkout
+            /// `flight-search`
+            case flightSearch
+            /// `gift-card-validation`
+            case giftCardValidation
+            /// `login`
+            case login
+            /// `login-MFA`
+            case loginMfa
+            /// `logout`
+            case logout
+            /// `money-transfer`
+            case moneyTransfer
+            /// `order-submit`
+            case orderSubmit
+            /// `password-reset`
+            case passwordReset
+            /// `payment-billing`
+            case paymentBilling
+            /// `product-search`
+            case productSearch
+            /// `profile-update`
+            case profileUpdate
+            /// `profile-view`
+            case profileView
+            /// `room-search`
+            case roomSearch
+            /// `token-refresh`
+            case tokenRefresh
+            /// `undefined`
+            case undefined
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "account-creation": self = .accountCreation
+                case "add-to-cart": self = .addToCart
+                case "checkout": self = .checkout
+                case "flight-search": self = .flightSearch
+                case "gift-card-validation": self = .giftCardValidation
+                case "login": self = .login
+                case "login-MFA": self = .loginMfa
+                case "logout": self = .logout
+                case "money-transfer": self = .moneyTransfer
+                case "order-submit": self = .orderSubmit
+                case "password-reset": self = .passwordReset
+                case "payment-billing": self = .paymentBilling
+                case "product-search": self = .productSearch
+                case "profile-update": self = .profileUpdate
+                case "profile-view": self = .profileView
+                case "room-search": self = .roomSearch
+                case "token-refresh": self = .tokenRefresh
+                case "undefined": self = .undefined
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accountCreation: "account-creation"
+                case .addToCart: "add-to-cart"
+                case .checkout: "checkout"
+                case .flightSearch: "flight-search"
+                case .giftCardValidation: "gift-card-validation"
+                case .login: "login"
+                case .loginMfa: "login-MFA"
+                case .logout: "logout"
+                case .moneyTransfer: "money-transfer"
+                case .orderSubmit: "order-submit"
+                case .passwordReset: "password-reset"
+                case .paymentBilling: "payment-billing"
+                case .productSearch: "product-search"
+                case .profileUpdate: "profile-update"
+                case .profileView: "profile-view"
+                case .roomSearch: "room-search"
+                case .tokenRefresh: "token-refresh"
+                case .undefined: "undefined"
                 case .unrecognised(let text): text
                 }
             }
@@ -1647,6 +1751,11 @@ extension Saas {
             get throws(BigipErrors.BigipError) { try _text("endpoint") }
         }
 
+        /// flow-label.
+        public var flowLabel: FlowLabel? {
+            get throws(BigipErrors.BigipError) { try _word("flow-label") }
+        }
+
         /// get-document.
         public var getDocument: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("get-document") }
@@ -1680,6 +1789,100 @@ extension Saas {
         /// redirect-response-name.
         public var redirectResponseName: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("redirect-response-name") }
+        }
+
+        /// The words of `flow-label`.
+        public enum FlowLabel: BigipModel.Word {
+            /// `account-creation`
+            case accountCreation
+            /// `add-to-cart`
+            case addToCart
+            /// `checkout`
+            case checkout
+            /// `flight-search`
+            case flightSearch
+            /// `gift-card-validation`
+            case giftCardValidation
+            /// `login`
+            case login
+            /// `login-MFA`
+            case loginMfa
+            /// `logout`
+            case logout
+            /// `money-transfer`
+            case moneyTransfer
+            /// `order-submit`
+            case orderSubmit
+            /// `password-reset`
+            case passwordReset
+            /// `payment-billing`
+            case paymentBilling
+            /// `product-search`
+            case productSearch
+            /// `profile-update`
+            case profileUpdate
+            /// `profile-view`
+            case profileView
+            /// `room-search`
+            case roomSearch
+            /// `token-refresh`
+            case tokenRefresh
+            /// `undefined`
+            case undefined
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "account-creation": self = .accountCreation
+                case "add-to-cart": self = .addToCart
+                case "checkout": self = .checkout
+                case "flight-search": self = .flightSearch
+                case "gift-card-validation": self = .giftCardValidation
+                case "login": self = .login
+                case "login-MFA": self = .loginMfa
+                case "logout": self = .logout
+                case "money-transfer": self = .moneyTransfer
+                case "order-submit": self = .orderSubmit
+                case "password-reset": self = .passwordReset
+                case "payment-billing": self = .paymentBilling
+                case "product-search": self = .productSearch
+                case "profile-update": self = .profileUpdate
+                case "profile-view": self = .profileView
+                case "room-search": self = .roomSearch
+                case "token-refresh": self = .tokenRefresh
+                case "undefined": self = .undefined
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accountCreation: "account-creation"
+                case .addToCart: "add-to-cart"
+                case .checkout: "checkout"
+                case .flightSearch: "flight-search"
+                case .giftCardValidation: "gift-card-validation"
+                case .login: "login"
+                case .loginMfa: "login-MFA"
+                case .logout: "logout"
+                case .moneyTransfer: "money-transfer"
+                case .orderSubmit: "order-submit"
+                case .passwordReset: "password-reset"
+                case .paymentBilling: "payment-billing"
+                case .productSearch: "product-search"
+                case .profileUpdate: "profile-update"
+                case .profileView: "profile-view"
+                case .roomSearch: "room-search"
+                case .tokenRefresh: "token-refresh"
+                case .undefined: "undefined"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
 
         /// The words of `mitigation-action`.
@@ -1848,8 +2051,8 @@ extension Saas {
         }
 
         /// gui-advanced.
-        public var guiAdvanced: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("gui-advanced") }
+        public var guiAdvanced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("gui-advanced") }
         }
 
         /// irules.

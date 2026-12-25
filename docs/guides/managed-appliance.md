@@ -167,6 +167,38 @@ refused with `bigip.preview.state`. To correct the block:
 The library does not know which objects a block owns. Thus a direct change of such an
 object has no warning, and the next update of the block can replace the change.
 
+## Deploy a tenant of AS3
+
+A program can deploy an AS3 declaration one tenant at a time. The library needs the feature `document-types`, and the account must be an administrator. The program is in [`as3_tenant.rs`](../../crates/control/examples/as3_tenant.rs).
+
+1. `device.as3_workload(&declaration, tenant, owner, request_id)` makes the transaction. It does not use the device.
+2. `change.compare(&call)` compares the declaration with the device. `load` does not do this, and a preview without a comparison is stopped with `bigip.preview.incomplete-baseline`.
+3. `change.tenant_reviews()` and `change.preview()` show each object that AS3 makes, changes or deletes.
+4. `change.commit(&call)` sends the request and waits for the AS3 task.
+
+**A comparison is not only a read.** AS3 changes no object of the tenant. It makes and removes objects of its own, it keeps a record of the comparison, and it can write the ID of the comparison to its stored declaration.
+
+**AS3 owns the full partition.** It deletes each object that is there and not in the declaration, also one that a person made. After the deployment, the owner has the partition. Another change in it is stopped with `bigip.ownership.other`, also a change of the same owner that does not go through AS3. A deployment is stopped in the same way if the partition has an object with a claim.
+
+**What the program does as a step of its own.** The request does not save the configuration, and does not send it to a device group.
+
+**Secrets.** A declaration has a token in place of each secret, with a version. The driver gets the value immediately before the request. AS3 encrypts a secret again for each request, so a comparison always shows it as changed.
+
+**After a lost reply** the run is in doubt. `recover` looks for the AS3 task. If AS3 does not have the task any more, for example after a restart of its service, `recover` compares the same declaration with the device one time. The run is `satisfied` only if the device has the declaration. The library never sends the deployment again by itself.
+
+**Undo.** The undo of a first deployment removes the tenant. The undo of a later one deploys the earlier stored declaration again. There is no undo if someone changed the tenant after the run, or if the earlier declaration has a secret. The preview tells this before the change.
+
+**Temporary files.** A deployment can make temporary files in `/var/config/rest/downloads`. When the run has a result, the library removes the files of its own request, over the iControl REST utility for `bash`. A file stays if one of these is true:
+
+- it was there before the request
+- a different AS3 request ran in the same time, or AS3 does not show the task any more
+- AS3 names it without the tenant, for example the file of a WAF policy
+- the account cannot use the utility
+
+`run.temporary_files()` gives each file, and `removed` or the reason why it stays. While a run is in doubt, the library removes nothing, because AS3 can still use the files. A failure to remove a file does not change the result of the run.
+
+A deployment needs a record of the lab for the exact versions of AS3 and of BIG-IP. Without one, `commit` stops with `bigip.qualify.capability` before it sends the request. There is no such record yet.
+
 ## Find a run that an earlier build reported as refused
 
 Builds before `bigip-control-v1` could report a tmsh transaction as `refused`

@@ -53,26 +53,35 @@ module BigIP
     # The number of fixed bits.
     attr_reader :prefix
 
+    # Whether the text has no length, such as <tt>10.0.0.1</tt> or <tt>any</tt>. BIG-IP keeps
+    # <tt>10.0.0.1</tt> and <tt>10.0.0.1/32</tt> as two entries of a list, so they are not equal.
+    def bare?
+      @bare
+    end
+
     # Reads the text of the BIG-IP. A text without a length is one address, and <tt>any</tt> is
     # every address. Raises an ArgumentError for another text.
     def self.parse(text)
       address, separator, length = text.partition("/")
       found = Address.parse(address)
       whole = address.start_with?("any") ? 0 : bits(found)
-      new(found, separator.empty? ? whole : Integer(length, 10))
+      return new(found, whole, bare: true) if separator.empty?
+
+      new(found, Integer(length, 10))
     end
 
     def self.bits(address) # :nodoc:
       address.ip.ipv4? ? 32 : 128
     end
 
-    def initialize(address, prefix)
+    def initialize(address, prefix, bare: false)
       @address = address.is_a?(Address) ? address : Address.parse(address)
       unless (0..self.class.bits(@address)).cover?(prefix)
         raise ArgumentError, "#{@address} has no prefix of #{prefix} bits"
       end
 
       @prefix = prefix
+      @bare = bare
       freeze
     end
 
@@ -90,16 +99,19 @@ module BigIP
     alias === include?
 
     def ==(other)
-      other.is_a?(Network) && address == other.address && prefix == other.prefix
+      other.is_a?(Network) && address == other.address && prefix == other.prefix && bare? == other.bare?
     end
     alias eql? ==
 
     def hash
-      [Network, address, prefix].hash
+      [Network, address, prefix, bare?].hash
     end
 
     def to_s
-      "#{address}/#{prefix}"
+      return address.to_s if bare? && prefix == self.class.bits(address)
+      return "#{address}/#{prefix}" unless bare? && prefix.zero? && address.ip.to_i.zero?
+
+      address.to_s.sub(/\A[^%]+/, address.ip.ipv4? ? "any" : "any6")
     end
 
     def inspect

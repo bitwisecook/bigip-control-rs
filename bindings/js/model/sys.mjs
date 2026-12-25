@@ -1334,7 +1334,7 @@ export const {
     ["serversslProfile", "serverssl-profile", "link", { to: ["ltm/profile/server-ssl"] }],
     ["templateDeleteDelay", "template-delete-delay", "integer"],
     ["templateRetransmitInterval", "template-retransmit-interval", "integer"],
-    ["transportProfile", "transport-profile", "text"],
+    ["transportProfile", "transport-profile", "link", { to: ["ltm/profile/udp"] }],
   ]],
   ["LogConfigDestinationLocalDatabase", "sys/log-config/destination/local-database", "read", [
     ["description", "description", "text"],
@@ -1388,7 +1388,7 @@ export const {
     ["commonInclude", "common-include", "text"],
     ["description", "description", "text"],
     ["ilxInclude", "ilx-include", "text"],
-    ["ilxRotations", "ilx-rotations", "text"],
+    ["ilxRotations", "ilx-rotations", "integer"],
     ["ilxSchedule", "ilx-schedule", "text"],
     ["ilxSize", "ilx-size", "text"],
     ["include", "include", "text"],

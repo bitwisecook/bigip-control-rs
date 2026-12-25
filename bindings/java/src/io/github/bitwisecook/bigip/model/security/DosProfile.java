@@ -12,6 +12,8 @@ import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -125,8 +127,8 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> thresholdSensitivity() {
-        return readText("threshold-sensitivity");
+    public Optional<ValueOrText<ThresholdSensitivity>> thresholdSensitivity() {
+        return readOpenWord("threshold-sensitivity", ThresholdSensitivity.values());
     }
 
     /**
@@ -248,5 +250,27 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
      */
     public Optional<String> modifyUser() {
         return readText("modify-user");
+    }
+
+    /** The words of <code>threshold-sensitivity</code>. */
+    public enum ThresholdSensitivity implements Word {
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>low</code>. */
+        LOW("low"),
+        ;
+
+        private final String text;
+
+        ThresholdSensitivity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

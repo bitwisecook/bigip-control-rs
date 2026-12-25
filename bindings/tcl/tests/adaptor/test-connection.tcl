@@ -21,20 +21,20 @@ proc ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
     $rest destroy
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
 
         # The first driver answers, and gives each field that it reads.
         set view [$device load -keys [list $key]]
-        set observed [dict get $view objects $key]
+        set observed [dict get [$view to_dict] objects $key]
         same [dict get $observed source] tmsh source
         set name [lindex [dict keys [dict get $observed fields]] 0]
         same [::bigip::source_of $observed $name] tmsh "source of $name"
         same [dict get $observed sources] {} sources
         same [dict get $observed parts $web1 source] tmsh "source of a part"
-        foreach difference [dict get $view differences] {
+        foreach difference [dict get [$view to_dict] differences] {
             same [dict get $difference source] tmsh "source of the kept value"
             if {[dict size [dict get $difference others]] == 0} {error "a difference has no other driver"}
-            same [dict exists [dict get $view objects [dict get $difference key] differences] \
+            same [dict exists [dict get [$view to_dict] objects [dict get $difference key] differences] \
                 [dict get $difference field]] 1 "difference of the observation"
         }
 
@@ -122,13 +122,13 @@ proc ::adaptor_test::a_connection_takes_the_credentials_of_the_providers {} {
         set providers [dict create credentials ::adaptor_test::password]
         set adaptor [::bigip::Adaptor open [dict create east-a $ops west-a $none] -providers $providers]
         try {
-            set options [refused {BIGIP} {[$adaptor device east-a] load -kind ltm/pool -timeout 10000}]
+            set options [refused {BIGIP} {[$adaptor device east-a] load -kinds ltm/pool -timeout 10000}]
             if {[lindex [dict get $options -errorcode] 2] in {bigip.credentials.failed bigip.credentials.none}} {
                 error "the login has the password, not [dict get $options -errorcode]"
             }
             if {[string first dummy-password $options] >= 0} {error "the error has the password"}
             refused {BIGIP UNAUTHENTICATED bigip.credentials.failed} {
-                [$adaptor device west-a] load -kind ltm/pool -timeout 10000
+                [$adaptor device west-a] load -kinds ltm/pool -timeout 10000
             }
         } finally {
             $adaptor destroy
@@ -146,7 +146,7 @@ proc ::adaptor_test::a_connection_takes_the_credentials_of_the_providers {} {
             set adaptor [::bigip::Adaptor open [dict create east-a $freshDriver]]
             try {
                 refused {BIGIP INVALID bigip.credentials.none} {
-                    [$adaptor device east-a] load -kind ltm/pool -timeout 10000
+                    [$adaptor device east-a] load -kinds ltm/pool -timeout 10000
                 }
             } finally {
                 $adaptor destroy
@@ -196,7 +196,7 @@ proc ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver {} {
     set adaptor [::bigip::Adaptor open [dict create east-a [list $tmctl $rest] east-b $rest]]
     try {
         set device [$adaptor device east-a]
-        set view [$device load -keys [list [$device key ltm/virtual /P/service]]]
+        set view [$device load -keys [list [$device ref ltm/virtual /P/service]]]
         refused {BIGIP INVALID bigip.tcl.argument} {$device statistics {} ltm/virtual}
         refused {BIGIP INVALID bigip.key.invalid} {[$adaptor device east-b] statistics $view ltm/virtual}
         same $statistics_shell_calls 0 "shell waits for a view of the same authority"
@@ -230,10 +230,10 @@ proc ::adaptor_test::an_archive_is_a_driver {root} {
         set adaptor [::bigip::Adaptor open [dict create east $driver]]
         $driver destroy
         try {
-            set view [[$adaptor device east] load -kind ltm/pool -timeout 10000]
-            set pools [lsearch -all -inline -index 0 [dict keys [dict get $view objects]] ltm/pool]
+            set view [[$adaptor device east] load -kinds ltm/pool -timeout 10000]
+            set pools [lsearch -all -inline -index 0 [dict keys [dict get [$view to_dict] objects]] ltm/pool]
             if {[llength $pools] == 0} {error "the archive has no pool"}
-            same [dict get $view objects [lindex $pools 0] source] archive "source of an archive object"
+            same [dict get [$view to_dict] objects [lindex $pools 0] source] archive "source of an archive object"
         } finally {
             $adaptor destroy
         }
@@ -255,9 +255,9 @@ proc ::adaptor_test::archive_passphrase {fixtures lookup} {
 
 proc ::adaptor_test::load_archive_pool {adaptor authority} {
     set device [$adaptor device $authority]
-    set key [$device key ltm/pool /Common/web_pool]
+    set key [$device ref ltm/pool /Common/web_pool]
     set view [$device load -keys [list $key] -timeout 60000]
-    same [dict get $view objects $key presence] present "$authority presence"
+    same [dict get [$view to_dict] objects $key presence] present "$authority presence"
 }
 
 proc ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read {root} {

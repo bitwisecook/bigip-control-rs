@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -91,8 +93,8 @@ public final class TrafficClassificationReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> drilldown() {
-        return readList("drilldown", text -> text);
+    public Optional<String> drilldown() {
+        return readText("drilldown");
     }
 
     /**
@@ -124,8 +126,8 @@ public final class TrafficClassificationReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -146,8 +148,8 @@ public final class TrafficClassificationReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> measures() {
-        return readList("measures", text -> text);
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -157,8 +159,8 @@ public final class TrafficClassificationReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> orderBy() {
-        return readList("order-by", text -> text);
+    public Optional<String> orderBy() {
+        return readText("order-by");
     }
 
     /**
@@ -204,7 +206,103 @@ public final class TrafficClassificationReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>average-throughput</code>. */
+        AVERAGE_THROUGHPUT("average-throughput"),
+        /** <code>average-throughput-in</code>. */
+        AVERAGE_THROUGHPUT_IN("average-throughput-in"),
+        /** <code>average-throughput-out</code>. */
+        AVERAGE_THROUGHPUT_OUT("average-throughput-out"),
+        /** <code>flows</code>. */
+        FLOWS("flows"),
+        /** <code>total-bytes</code>. */
+        TOTAL_BYTES("total-bytes"),
+        /** <code>total-bytes-in</code>. */
+        TOTAL_BYTES_IN("total-bytes-in"),
+        /** <code>total-bytes-out</code>. */
+        TOTAL_BYTES_OUT("total-bytes-out"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>application</code>. */
+        APPLICATION("application"),
+        /** <code>application-category</code>. */
+        APPLICATION_CATEGORY("application-category"),
+        /** <code>destination-country</code>. */
+        DESTINATION_COUNTRY("destination-country"),
+        /** <code>destination-ip</code>. */
+        DESTINATION_IP("destination-ip"),
+        /** <code>destination-port</code>. */
+        DESTINATION_PORT("destination-port"),
+        /** <code>profiles</code>. */
+        PROFILES("profiles"),
+        /** <code>risk</code>. */
+        RISK("risk"),
+        /** <code>source-country</code>. */
+        SOURCE_COUNTRY("source-country"),
+        /** <code>source-ip</code>. */
+        SOURCE_IP("source-ip"),
+        /** <code>url-category</code>. */
+        URL_CATEGORY("url-category"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** <code>action-name</code>. */
+        ACTION_NAME("action-name"),
+        /** <code>user-name</code>. */
+        USER_NAME("user-name"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -47,8 +48,8 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
     }
 
     /**
@@ -214,8 +215,28 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> isAccessIpsec() {
-        return readText("is-access-ipsec");
+    public Optional<ValueOrText<IsAccessIpsec>> isAccessIpsec() {
+        return readOpenWord("is-access-ipsec", IsAccessIpsec.values());
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>discard</code>. */
+        DISCARD("discard"),
+        /** <code>protect</code>. */
+        PROTECT("protect"),
+        ;
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>direction</code>. */
@@ -232,6 +253,26 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
         private final String text;
 
         Direction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>is-access-ipsec</code>. */
+    public enum IsAccessIpsec implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        IsAccessIpsec(String text) {
             this.text = text;
         }
 

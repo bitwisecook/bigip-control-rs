@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -102,8 +104,8 @@ public final class ProfileNetflow extends TypedObject implements Named<ProfileNe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> netflowVersion() {
-        return readText("netflow-version");
+    public Optional<ValueOrText<NetflowVersion>> netflowVersion() {
+        return readOpenWord("netflow-version", NetflowVersion.values());
     }
 
     /**
@@ -137,5 +139,27 @@ public final class ProfileNetflow extends TypedObject implements Named<ProfileNe
      */
     public OptionalLong samplingRate() {
         return readInteger("sampling-rate");
+    }
+
+    /** The words of <code>netflow-version</code>. */
+    public enum NetflowVersion implements Word {
+        /** <code>version-5</code>. */
+        VERSION_5("version-5"),
+        /** <code>either-version</code>. */
+        EITHER_VERSION("either-version"),
+        /** <code>version-9</code>. */
+        VERSION_9("version-9"),
+        ;
+
+        private final String text;
+
+        NetflowVersion(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

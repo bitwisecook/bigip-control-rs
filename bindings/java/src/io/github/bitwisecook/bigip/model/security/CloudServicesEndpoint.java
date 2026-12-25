@@ -93,8 +93,8 @@ public final class CloudServicesEndpoint extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> compression() {
-        return readText("compression");
+    public Optional<Boolean> compression() {
+        return readFlag("compression");
     }
 
     /**
@@ -111,12 +111,23 @@ public final class CloudServicesEndpoint extends TypedObject
     /**
      * dns-resolver.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsResolver() {
-        return readText("dns-resolver");
+    public Optional<io.github.bitwisecook.bigip.model.net.DnsResolver> dnsResolver() {
+        return dnsResolverLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dnsResolver}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.DnsResolver>> dnsResolverLink() {
+        return readLink("dns-resolver", io.github.bitwisecook.bigip.model.net.DnsResolver.class);
     }
 
     /**
@@ -155,11 +166,23 @@ public final class CloudServicesEndpoint extends TypedObject
     /**
      * ssl-profile.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sslProfile() {
-        return readText("ssl-profile");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl> sslProfile() {
+        return sslProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sslProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>> sslProfileLink() {
+        return readLink(
+                "ssl-profile", io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl.class);
     }
 }

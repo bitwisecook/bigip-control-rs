@@ -6,6 +6,7 @@
 
 #include "call.h"
 #include "driver.h"
+#include "model.h"
 #include "secret.h"
 #include "transport.h"
 
@@ -111,6 +112,8 @@ const char *bigip_error_record(const bigip_error *error);
 bigip_error *bigip_error_from_record(const char *record);
 /** Frees an error. */
 void bigip_error_free(bigip_error *error);
+/** A copy of an error that another handle lends. Free it with bigip_error_free(). NULL gives NULL. */
+bigip_error *bigip_error_copy(const bigip_error *error);
 
 /** A list of errors, such as the problems of bigip_transaction_check(). */
 typedef struct bigip_errors bigip_errors;
@@ -134,12 +137,15 @@ enum {
     BIGIP_DATA_LIST
 };
 
-/** A tagged value. Only the members of its type are read. */
+/**
+ * A tagged value. As input, only the members of its type are read. A value that the library gives
+ * also has its text form, except NONE.
+ */
 typedef struct bigip_data {
     bigip_data_type type;
     bool flag; /**< FLAG. */
     int64_t integer; /**< INTEGER. */
-    const char *text; /**< TEXT, ADDRESS and ENDPOINT, and the text form of a LIST. */
+    const char *text; /**< TEXT, ADDRESS and ENDPOINT. */
     const struct bigip_data *items; /**< LIST: the items. */
     size_t count; /**< LIST: the number of items. */
 } bigip_data;
@@ -390,16 +396,15 @@ const char *bigip_key_kind(const bigip_key *key);
 const char *bigip_key_name(const bigip_key *key);
 void bigip_key_free(bigip_key *key);
 
-/** What a load reads. Give a kind, or keys, or both. */
+/** What a load reads. Give kinds, or keys, or both. */
 typedef struct {
-    const char *kind; /**< Every object of a catalogue kind, or NULL. */
     const bigip_key *const *keys; /**< Objects by key. */
     size_t key_count; /**< Number of keys. */
     const char *const *follow; /**< Link paths to follow, such as `pool`. */
     size_t follow_count; /**< Number of link paths. */
     bool whole; /**< The account sees every partition, so a missing object is absent. */
     const bigip_call *call; /**< The call of the wait, or NULL. */
-    const char *const *kinds; /**< Every object of each of these kinds too. */
+    const char *const *kinds; /**< Every object of each of these catalogue kinds. */
     size_t kind_count; /**< Number of kinds. */
     bool partial; /**< Keep the load if the device refuses a kind. See bigip_view_refused_at(). */
 } bigip_load_options;
@@ -533,7 +538,7 @@ size_t bigip_view_count(const bigip_view *view);
 bigip_result bigip_view_json(const bigip_view *view, char **json, bigip_error **error);
 /** Object by index, in key order, or NULL. */
 const bigip_observation *bigip_view_at(const bigip_view *view, size_t index);
-/** Object of a key, or NULL if the view does not have it. */
+/** Object or part of a key, or NULL if the view does not have it. */
 const bigip_observation *bigip_view_get(const bigip_view *view, const bigip_key *key);
 
 /** Number of kinds that the device refused in a partial load. */
@@ -675,12 +680,40 @@ bigip_result bigip_view_variable(const bigip_view *view, const bigip_key *key,
 /** The default of the device in its type, as bigip_view_variable() gives the value. */
 bigip_result bigip_view_variable_default(const bigip_view *view, const bigip_key *key,
                                          bigip_variable **variable, bigip_error **error);
+/** The range alone, also for a secret. bigip_variable_get() then gives BIGIP_VARIABLE_UNSET. */
+bigip_result bigip_view_variable_range(const bigip_view *view, const bigip_key *key,
+                                       bigip_variable **variable, bigip_error **error);
 /** The value. It stays valid until bigip_variable_free(). */
 const bigip_variable_value *bigip_variable_get(const bigip_variable *variable);
 /** The values that the device permits. They stay valid until bigip_variable_free(). */
 const bigip_variable_range *bigip_variable_permits(const bigip_variable *variable);
 /** Frees the variable with everything that it lent. */
 void bigip_variable_free(bigip_variable *variable);
+
+/**
+ * The same links as bigip_view_links() gives, but the view lends them until bigip_view_free(). So do
+ * not free them. NULL if the call fails. The headers of the model use the functions with `lend`.
+ */
+const bigip_links *bigip_view_lend_links(const bigip_view *view, const bigip_key *key,
+                                         const char *field, const char *through, const char *kind,
+                                         bigip_error **error);
+/** The same users as bigip_view_users() gives, lent by the view. NULL if the call fails. */
+const bigip_links *bigip_view_lend_users(const bigip_view *view, const bigip_key *key,
+                                         bigip_error **error);
+/** Address of a text such as `10.0.0.1%5` or `any6`, lent by the view. NULL for another text. */
+const bigip_endpoint *bigip_view_lend_address(const bigip_view *view, const char *text);
+/** Address and port of a text, lent by the view. NULL for another text. */
+const bigip_endpoint *bigip_view_lend_endpoint(const bigip_view *view, const char *text);
+/** Network of a text, lent by the view. NULL for another text. */
+const bigip_network *bigip_view_lend_network(const bigip_view *view, const char *text);
+/** Monitor policy of a text, lent by the view. NULL for another text. */
+const bigip_monitor_policy *bigip_view_lend_monitor_policy(const bigip_view *view, const char *text);
+/** The endpoint that bigip_pool_member_endpoint() gives, lent by the view. NULL if unresolved. */
+const bigip_endpoint *bigip_view_lend_member_endpoint(const bigip_view *view, const char *name,
+                                                      const char *address);
+/** Always fails: the error of a text that does not fit a field, `bigip.view.not-recognised`. */
+bigip_result bigip_view_misfit(const bigip_key *key, const char *field, const char *text,
+                               bigip_error **error);
 
 /** State of a field. */
 typedef uint32_t bigip_field_state;

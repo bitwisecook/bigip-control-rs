@@ -130,7 +130,7 @@ EXAMPLE_FILES = {
             "bindings/tcl/examples/profile/sample_connections.tcl",
             "bindings/tcl/examples/driver/declared.tcl", "bindings/tcl/examples/secret/secrets.tcl", "bindings/tcl/examples/secret/write_secret.tcl", "bindings/tcl/examples/driver/tmsh_change.tcl",
             "bindings/tcl/examples/transport/driver.tcl",
-            "bindings/tcl/examples/adaptor/pool_members.tcl",
+            "bindings/tcl/examples/adaptor/certificate_path.tcl", "bindings/tcl/examples/adaptor/pool_members.tcl",
             "bindings/tcl/examples/adaptor/monitor_timing.tcl",
             "bindings/tcl/examples/adaptor/virtual_configuration.tcl",
             "bindings/tcl/examples/estate/estate.tcl", "bindings/tcl/examples/estate/plan.tcl",

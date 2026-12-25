@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
@@ -50,6 +51,28 @@ public final class BotDefenseProfileMicroService extends TypedObject
      */
     public Optional<Action> action() {
         return readWord("action", Action.values());
+    }
+
+    /**
+     * allow-browser-access.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> allowBrowserAccess() {
+        return readFlag("allow-browser-access");
+    }
+
+    /**
+     * browser-mitigation-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<BrowserMitigationAction>> browserMitigationAction() {
+        return readOpenWord("browser-mitigation-action", BrowserMitigationAction.values());
     }
 
     /**
@@ -195,6 +218,32 @@ public final class BotDefenseProfileMicroService extends TypedObject
         private final String text;
 
         Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>browser-mitigation-action</code>. */
+    public enum BrowserMitigationAction implements Word {
+        /** <code>block</code>. */
+        BLOCK("block"),
+        /** <code>honeypot-page</code>. */
+        HONEYPOT_PAGE("honeypot-page"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>redirect-to-pool</code>. */
+        REDIRECT_TO_POOL("redirect-to-pool"),
+        /** <code>tcp-reset</code>. */
+        TCP_RESET("tcp-reset"),
+        ;
+
+        private final String text;
+
+        BrowserMitigationAction(String text) {
             this.text = text;
         }
 

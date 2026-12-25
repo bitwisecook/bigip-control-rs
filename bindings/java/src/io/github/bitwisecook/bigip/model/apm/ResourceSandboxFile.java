@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -92,6 +93,28 @@ public final class ResourceSandboxFile extends TypedObject implements Named<Reso
         return readText("local-path");
     }
 
+    /**
+     * location-specific.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
+    }
+
+    /**
+     * secure-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SecureLevel>> secureLevel() {
+        return readOpenWord("secure-level", SecureLevel.values());
+    }
+
     /** The words of <code>file-type</code>. */
     public enum FileType implements Word {
         /** <code>citrix-bundle</code>. */
@@ -106,6 +129,28 @@ public final class ResourceSandboxFile extends TypedObject implements Named<Reso
         private final String text;
 
         FileType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>secure-level</code>. */
+    public enum SecureLevel implements Word {
+        /** <code>policy</code>. */
+        POLICY("policy"),
+        /** <code>public</code>. */
+        PUBLIC("public"),
+        /** <code>session</code>. */
+        SESSION("session"),
+        ;
+
+        private final String text;
+
+        SecureLevel(String text) {
             this.text = text;
         }
 

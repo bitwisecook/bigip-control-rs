@@ -13,6 +13,8 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -69,8 +71,8 @@ public final class PolicyPolicyItem extends TypedObject implements Named<PolicyP
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> itemType() {
-        return readText("item-type");
+    public Optional<ValueOrText<ItemType>> itemType() {
+        return readOpenWord("item-type", ItemType.values());
     }
 
     /**
@@ -115,8 +117,8 @@ public final class PolicyPolicyItem extends TypedObject implements Named<PolicyP
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> loop() {
-        return readText("loop");
+    public Optional<Boolean> loop() {
+        return readFlag("loop");
     }
 
     /**
@@ -161,5 +163,29 @@ public final class PolicyPolicyItem extends TypedObject implements Named<PolicyP
      */
     public Optional<String> rules() {
         return readText("rules");
+    }
+
+    /** The words of <code>item-type</code>. */
+    public enum ItemType implements Word {
+        /** <code>action</code>. */
+        ACTION("action"),
+        /** <code>last</code>. */
+        LAST("last"),
+        /** <code>macro-call</code>. */
+        MACRO_CALL("macro-call"),
+        /** <code>terminal-out</code>. */
+        TERMINAL_OUT("terminal-out"),
+        ;
+
+        private final String text;
+
+        ItemType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -45,8 +47,8 @@ public final class PolicyAgentSslBypassSet extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
     }
 
     /**
@@ -102,8 +104,8 @@ public final class PolicyAgentSslBypassSet extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> bypassOnSslClientHello() {
-        return readText("bypass-on-ssl-client-hello");
+    public Optional<Boolean> bypassOnSslClientHello() {
+        return readFlag("bypass-on-ssl-client-hello");
     }
 
     /**
@@ -113,7 +115,51 @@ public final class PolicyAgentSslBypassSet extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> incompleteAction() {
-        return readText("incomplete-action");
+    public Optional<ValueOrText<IncompleteAction>> incompleteAction() {
+        return readOpenWord("incomplete-action", IncompleteAction.values());
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>bypass</code>. */
+        BYPASS("bypass"),
+        /** <code>intercept</code>. */
+        INTERCEPT("intercept"),
+        /** <code>ip-based-bypass</code>. */
+        IP_BASED_BYPASS("ip-based-bypass"),
+        ;
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>incomplete-action</code>. */
+    public enum IncompleteAction implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>deny</code>. */
+        DENY("deny"),
+        ;
+
+        private final String text;
+
+        IncompleteAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

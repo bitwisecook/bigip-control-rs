@@ -194,8 +194,8 @@ impl<'v> ApAiProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn gui_advanced(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("gui-advanced")
+    pub fn gui_advanced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("gui-advanced")
     }
 
     /// hostname.
@@ -740,8 +740,8 @@ impl<'v> AtiProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn gui_advanced(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("gui-advanced")
+    pub fn gui_advanced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("gui-advanced")
     }
 
     /// irules.
@@ -1705,6 +1705,14 @@ impl<'v> BdProfileMobileProtectedEndpoint<'v> {
         self.0.text("endpoint")
     }
 
+    /// flow-label.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn flow_label(&self) -> Result<Option<BdProfileMobileProtectedEndpointFlowLabel>, Error> {
+        self.0.word("flow-label")
+    }
+
     /// get.
     ///
     /// # Errors
@@ -1738,6 +1746,14 @@ impl<'v> BdProfileMobileProtectedEndpoint<'v> {
     pub fn post(&self) -> Result<Option<bool>, Error> {
         self.0.flag("post")
     }
+
+    /// put.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn put(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("put")
+    }
 }
 
 words! {
@@ -1746,6 +1762,30 @@ words! {
         Body = "body",
         Header = "header",
         Skip = "skip",
+    }
+}
+
+words! {
+    /// The words of `flow-label` of `saas/bd/profile/mobile-protected-endpoints`.
+    BdProfileMobileProtectedEndpointFlowLabel {
+        AccountCreation = "account-creation",
+        AddToCart = "add-to-cart",
+        Checkout = "checkout",
+        FlightSearch = "flight-search",
+        GiftCardValidation = "gift-card-validation",
+        Login = "login",
+        LoginMfa = "login-MFA",
+        Logout = "logout",
+        MoneyTransfer = "money-transfer",
+        OrderSubmit = "order-submit",
+        PasswordReset = "password-reset",
+        PaymentBilling = "payment-billing",
+        ProductSearch = "product-search",
+        ProfileUpdate = "profile-update",
+        ProfileView = "profile-view",
+        RoomSearch = "room-search",
+        TokenRefresh = "token-refresh",
+        Undefined = "undefined",
     }
 }
 
@@ -1807,6 +1847,14 @@ impl<'v> BdProfileProtectedEndpoint<'v> {
         self.0.text("endpoint")
     }
 
+    /// flow-label.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn flow_label(&self) -> Result<Option<BdProfileProtectedEndpointFlowLabel>, Error> {
+        self.0.word("flow-label")
+    }
+
     /// get-document.
     ///
     /// # Errors
@@ -1863,6 +1911,30 @@ impl<'v> BdProfileProtectedEndpoint<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn redirect_response_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("redirect-response-name")
+    }
+}
+
+words! {
+    /// The words of `flow-label` of `saas/bd/profile/protected-endpoints`.
+    BdProfileProtectedEndpointFlowLabel {
+        AccountCreation = "account-creation",
+        AddToCart = "add-to-cart",
+        Checkout = "checkout",
+        FlightSearch = "flight-search",
+        GiftCardValidation = "gift-card-validation",
+        Login = "login",
+        LoginMfa = "login-MFA",
+        Logout = "logout",
+        MoneyTransfer = "money-transfer",
+        OrderSubmit = "order-submit",
+        PasswordReset = "password-reset",
+        PaymentBilling = "payment-billing",
+        ProductSearch = "product-search",
+        ProfileUpdate = "profile-update",
+        ProfileView = "profile-view",
+        RoomSearch = "room-search",
+        TokenRefresh = "token-refresh",
+        Undefined = "undefined",
     }
 }
 
@@ -2058,8 +2130,8 @@ impl<'v> CsdProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn gui_advanced(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("gui-advanced")
+    pub fn gui_advanced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("gui-advanced")
     }
 
     /// irules.

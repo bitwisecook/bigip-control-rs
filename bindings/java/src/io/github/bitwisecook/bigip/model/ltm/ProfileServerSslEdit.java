@@ -1247,4 +1247,423 @@ public final class ProfileServerSslEdit extends Edit {
         clearField("unclean-shutdown");
         return this;
     }
+
+    /**
+     * Sets: c3d-ca-cert.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dCaCert(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCert> value) {
+        change("c3d-ca-cert", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-ca-cert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dCaCert() {
+        clearField("c3d-ca-cert");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-ca-key.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dCaKey(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslKey> value) {
+        change("c3d-ca-key", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-ca-key</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dCaKey() {
+        clearField("c3d-ca-key");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-cache-forged-cert.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dCacheForgedCert(boolean value) {
+        change("c3d-cache-forged-cert", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-cache-forged-cert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dCacheForgedCert() {
+        clearField("c3d-cache-forged-cert");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-override-cert-start-date.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dOverrideCertStartDate(boolean value) {
+        change("c3d-override-cert-start-date", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-override-cert-start-date</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dOverrideCertStartDate() {
+        clearField("c3d-override-cert-start-date");
+        return this;
+    }
+
+    /**
+     * Sets: log-publisher.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogPublisher(
+            Named<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> value) {
+        change("log-publisher", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-publisher</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogPublisher() {
+        clearField("log-publisher");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-c3d-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslC3dEvents(ProfileServerSsl.LogSslC3dEvents value) {
+        change("log-ssl-c3d-events", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-ssl-c3d-events</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogSslC3dEvents() {
+        clearField("log-ssl-c3d-events");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-c3d-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslC3dEvents(
+            ValueOrText<ProfileServerSsl.LogSslC3dEvents> value) {
+        change("log-ssl-c3d-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-c3d-events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslC3dEvents(String value) {
+        change("log-ssl-c3d-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-client-authentication-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslClientAuthenticationEvents(
+            ProfileServerSsl.LogSslClientAuthenticationEvents value) {
+        change("log-ssl-client-authentication-events", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-ssl-client-authentication-events</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogSslClientAuthenticationEvents() {
+        clearField("log-ssl-client-authentication-events");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-client-authentication-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslClientAuthenticationEvents(
+            ValueOrText<ProfileServerSsl.LogSslClientAuthenticationEvents> value) {
+        change("log-ssl-client-authentication-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-client-authentication-events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslClientAuthenticationEvents(String value) {
+        change("log-ssl-client-authentication-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-forward-proxy-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslForwardProxyEvents(
+            ProfileServerSsl.LogSslForwardProxyEvents value) {
+        change("log-ssl-forward-proxy-events", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-ssl-forward-proxy-events</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogSslForwardProxyEvents() {
+        clearField("log-ssl-forward-proxy-events");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-forward-proxy-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslForwardProxyEvents(
+            ValueOrText<ProfileServerSsl.LogSslForwardProxyEvents> value) {
+        change("log-ssl-forward-proxy-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-forward-proxy-events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslForwardProxyEvents(String value) {
+        change("log-ssl-forward-proxy-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-handshake-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslHandshakeEvents(
+            ProfileServerSsl.LogSslHandshakeEvents value) {
+        change("log-ssl-handshake-events", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-ssl-handshake-events</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogSslHandshakeEvents() {
+        clearField("log-ssl-handshake-events");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-handshake-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslHandshakeEvents(
+            ValueOrText<ProfileServerSsl.LogSslHandshakeEvents> value) {
+        change("log-ssl-handshake-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-handshake-events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslHandshakeEvents(String value) {
+        change("log-ssl-handshake-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: revoked-cert-status-response-control.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setRevokedCertStatusResponseControl(
+            ProfileServerSsl.RevokedCertStatusResponseControl value) {
+        change("revoked-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>revoked-cert-status-response-control</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearRevokedCertStatusResponseControl() {
+        clearField("revoked-cert-status-response-control");
+        return this;
+    }
+
+    /**
+     * Sets: revoked-cert-status-response-control.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setRevokedCertStatusResponseControl(
+            ValueOrText<ProfileServerSsl.RevokedCertStatusResponseControl> value) {
+        change("revoked-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: revoked-cert-status-response-control.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setRevokedCertStatusResponseControl(String value) {
+        change("revoked-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: ssl-c3d.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setSslC3d(boolean value) {
+        change("ssl-c3d", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>ssl-c3d</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearSslC3d() {
+        clearField("ssl-c3d");
+        return this;
+    }
+
+    /**
+     * Sets: ssl-forward-proxy-verified-handshake.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setSslForwardProxyVerifiedHandshake(boolean value) {
+        change("ssl-forward-proxy-verified-handshake", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>ssl-forward-proxy-verified-handshake</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearSslForwardProxyVerifiedHandshake() {
+        clearField("ssl-forward-proxy-verified-handshake");
+        return this;
+    }
+
+    /**
+     * Sets: unknown-cert-status-response-control.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUnknownCertStatusResponseControl(
+            ProfileServerSsl.UnknownCertStatusResponseControl value) {
+        change("unknown-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>unknown-cert-status-response-control</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearUnknownCertStatusResponseControl() {
+        clearField("unknown-cert-status-response-control");
+        return this;
+    }
+
+    /**
+     * Sets: unknown-cert-status-response-control.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUnknownCertStatusResponseControl(
+            ValueOrText<ProfileServerSsl.UnknownCertStatusResponseControl> value) {
+        change("unknown-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: unknown-cert-status-response-control.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUnknownCertStatusResponseControl(String value) {
+        change("unknown-cert-status-response-control", value);
+        return this;
+    }
 }

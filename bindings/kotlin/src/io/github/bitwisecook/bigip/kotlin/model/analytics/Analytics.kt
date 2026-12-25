@@ -12,6 +12,7 @@ package io.github.bitwisecook.bigip.kotlin.model.analytics
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.analytics.AfmSweeperReport
 import io.github.bitwisecook.bigip.model.analytics.AfmSweeperScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.ApmApiProtectionScheduledReport
@@ -34,8 +35,10 @@ import io.github.bitwisecook.bigip.model.analytics.AsmPolicyChangesReport
 import io.github.bitwisecook.bigip.model.analytics.AsmViolationReport
 import io.github.bitwisecook.bigip.model.analytics.AsmViolationScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.BotDefenseEventReport
+import io.github.bitwisecook.bigip.model.analytics.CpuPerVipReport
 import io.github.bitwisecook.bigip.model.analytics.CpuReport
 import io.github.bitwisecook.bigip.model.analytics.CpuScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficReport
 import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DiskInfoReport
 import io.github.bitwisecook.bigip.model.analytics.DiskInfoScheduledReport
@@ -45,6 +48,7 @@ import io.github.bitwisecook.bigip.model.analytics.DnsProfileReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProtocolReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProtocolScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DnsReport
+import io.github.bitwisecook.bigip.model.analytics.DnsRpzReport
 import io.github.bitwisecook.bigip.model.analytics.DnsScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DosL3Report
 import io.github.bitwisecook.bigip.model.analytics.DosL3ScheduledReport
@@ -52,6 +56,7 @@ import io.github.bitwisecook.bigip.model.analytics.DosL7Report
 import io.github.bitwisecook.bigip.model.analytics.DosVisAttacksReport
 import io.github.bitwisecook.bigip.model.analytics.DosVisCommonReport
 import io.github.bitwisecook.bigip.model.analytics.DosVisVipsReport
+import io.github.bitwisecook.bigip.model.analytics.FwNatReport
 import io.github.bitwisecook.bigip.model.analytics.FwNatScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.GlobalSettings
 import io.github.bitwisecook.bigip.model.analytics.GtmWideipReport
@@ -64,6 +69,7 @@ import io.github.bitwisecook.bigip.model.analytics.IpLayerReport
 import io.github.bitwisecook.bigip.model.analytics.IpLayerScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.LsnPoolReport
 import io.github.bitwisecook.bigip.model.analytics.LsnPoolScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.MemoryPerProcessReport
 import io.github.bitwisecook.bigip.model.analytics.MemoryReport
 import io.github.bitwisecook.bigip.model.analytics.MemoryScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.NetworkReport
@@ -76,6 +82,7 @@ import io.github.bitwisecook.bigip.model.analytics.PoolTrafficScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.PredefinedReport
 import io.github.bitwisecook.bigip.model.analytics.ProcCpuReport
 import io.github.bitwisecook.bigip.model.analytics.ProcCpuScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ProtocolInspectionReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityReport
@@ -87,6 +94,7 @@ import io.github.bitwisecook.bigip.model.analytics.SipReport
 import io.github.bitwisecook.bigip.model.analytics.SipScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.SwgBlockedReport
 import io.github.bitwisecook.bigip.model.analytics.SwgBlockedScheduledReport
@@ -137,7 +145,7 @@ val AfmSweeperReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AfmSweeperReport.format: String?
+val AfmSweeperReport.format: AfmSweeperReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -145,7 +153,7 @@ val AfmSweeperReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AfmSweeperReport.measures: String?
+val AfmSweeperReport.measures: List<ValueOrText<AfmSweeperReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -165,7 +173,7 @@ val AfmSweeperReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.mo
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val AfmSweeperReport.viewBy: String?
+val AfmSweeperReport.viewBy: AfmSweeperReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -312,7 +320,7 @@ val ApplicationSecurityAnomaliesReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ApplicationSecurityAnomaliesReport.drilldown: List<String>?
+val ApplicationSecurityAnomaliesReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -324,7 +332,7 @@ val ApplicationSecurityAnomaliesReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityAnomaliesReport.format: String?
+val ApplicationSecurityAnomaliesReport.format: ApplicationSecurityAnomaliesReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -332,11 +340,12 @@ val ApplicationSecurityAnomaliesReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityAnomaliesReport.measures: List<String>?
+val ApplicationSecurityAnomaliesReport.measures:
+    List<ValueOrText<ApplicationSecurityAnomaliesReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val ApplicationSecurityAnomaliesReport.orderBy: List<String>?
+val ApplicationSecurityAnomaliesReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -354,7 +363,7 @@ val ApplicationSecurityAnomaliesReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val ApplicationSecurityAnomaliesReport.viewBy: String?
+val ApplicationSecurityAnomaliesReport.viewBy: ApplicationSecurityAnomaliesReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -463,7 +472,7 @@ val ApplicationSecurityIncidentsReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ApplicationSecurityIncidentsReport.drilldown: List<String>?
+val ApplicationSecurityIncidentsReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -475,7 +484,7 @@ val ApplicationSecurityIncidentsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityIncidentsReport.format: String?
+val ApplicationSecurityIncidentsReport.format: ApplicationSecurityIncidentsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -483,11 +492,12 @@ val ApplicationSecurityIncidentsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityIncidentsReport.measures: List<String>?
+val ApplicationSecurityIncidentsReport.measures:
+    List<ValueOrText<ApplicationSecurityIncidentsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val ApplicationSecurityIncidentsReport.orderBy: List<String>?
+val ApplicationSecurityIncidentsReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -505,7 +515,7 @@ val ApplicationSecurityIncidentsReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val ApplicationSecurityIncidentsReport.viewBy: String?
+val ApplicationSecurityIncidentsReport.viewBy: ApplicationSecurityIncidentsReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -525,7 +535,7 @@ val ApplicationSecurityNetworkReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ApplicationSecurityNetworkReport.drilldown: List<String>?
+val ApplicationSecurityNetworkReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -537,7 +547,7 @@ val ApplicationSecurityNetworkReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityNetworkReport.format: String?
+val ApplicationSecurityNetworkReport.format: ApplicationSecurityNetworkReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -545,11 +555,12 @@ val ApplicationSecurityNetworkReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityNetworkReport.measures: List<String>?
+val ApplicationSecurityNetworkReport.measures:
+    List<ValueOrText<ApplicationSecurityNetworkReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val ApplicationSecurityNetworkReport.orderBy: List<String>?
+val ApplicationSecurityNetworkReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -567,7 +578,7 @@ val ApplicationSecurityNetworkReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val ApplicationSecurityNetworkReport.viewBy: String?
+val ApplicationSecurityNetworkReport.viewBy: ApplicationSecurityNetworkReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -676,7 +687,7 @@ val ApplicationSecurityReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ApplicationSecurityReport.drilldown: List<String>?
+val ApplicationSecurityReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -688,7 +699,7 @@ val ApplicationSecurityReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityReport.format: String?
+val ApplicationSecurityReport.format: ApplicationSecurityReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -696,11 +707,11 @@ val ApplicationSecurityReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityReport.measures: List<String>?
+val ApplicationSecurityReport.measures: List<ValueOrText<ApplicationSecurityReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val ApplicationSecurityReport.orderBy: List<String>?
+val ApplicationSecurityReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -717,7 +728,7 @@ val ApplicationSecurityReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val ApplicationSecurityReport.viewBy: String?
+val ApplicationSecurityReport.viewBy: ApplicationSecurityReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -824,7 +835,7 @@ val AsmBypassReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmBypassReport.drilldown: List<String>?
+val AsmBypassReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -836,7 +847,7 @@ val AsmBypassReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmBypassReport.format: String?
+val AsmBypassReport.format: AsmBypassReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -844,11 +855,11 @@ val AsmBypassReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmBypassReport.measures: List<String>?
+val AsmBypassReport.measures: List<ValueOrText<AsmBypassReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val AsmBypassReport.orderBy: List<String>?
+val AsmBypassReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -864,7 +875,7 @@ val AsmBypassReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.mod
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val AsmBypassReport.viewBy: String?
+val AsmBypassReport.viewBy: AsmBypassReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -967,7 +978,7 @@ val AsmCpuReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmCpuReport.drilldown: List<String>?
+val AsmCpuReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -979,7 +990,7 @@ val AsmCpuReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmCpuReport.format: String?
+val AsmCpuReport.format: AsmCpuReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -987,11 +998,11 @@ val AsmCpuReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmCpuReport.measures: List<String>?
+val AsmCpuReport.measures: List<ValueOrText<AsmCpuReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val AsmCpuReport.orderBy: List<String>?
+val AsmCpuReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -1007,7 +1018,7 @@ val AsmCpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val AsmCpuReport.viewBy: String?
+val AsmCpuReport.viewBy: AsmCpuReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -1108,7 +1119,7 @@ val AsmEnforcedEntitiesReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmEnforcedEntitiesReport.drilldown: List<String>?
+val AsmEnforcedEntitiesReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -1120,7 +1131,7 @@ val AsmEnforcedEntitiesReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmEnforcedEntitiesReport.format: String?
+val AsmEnforcedEntitiesReport.format: AsmEnforcedEntitiesReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1128,11 +1139,11 @@ val AsmEnforcedEntitiesReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmEnforcedEntitiesReport.measures: List<String>?
+val AsmEnforcedEntitiesReport.measures: List<ValueOrText<AsmEnforcedEntitiesReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val AsmEnforcedEntitiesReport.orderBy: List<String>?
+val AsmEnforcedEntitiesReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -1169,7 +1180,7 @@ val AsmLearningSuggestionsReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmLearningSuggestionsReport.drilldown: List<String>?
+val AsmLearningSuggestionsReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -1181,7 +1192,7 @@ val AsmLearningSuggestionsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmLearningSuggestionsReport.format: String?
+val AsmLearningSuggestionsReport.format: AsmLearningSuggestionsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1189,11 +1200,11 @@ val AsmLearningSuggestionsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmLearningSuggestionsReport.measures: List<String>?
+val AsmLearningSuggestionsReport.measures: List<ValueOrText<AsmLearningSuggestionsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val AsmLearningSuggestionsReport.orderBy: List<String>?
+val AsmLearningSuggestionsReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -1231,7 +1242,7 @@ val AsmMemoryReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmMemoryReport.drilldown: List<String>?
+val AsmMemoryReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -1243,7 +1254,7 @@ val AsmMemoryReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmMemoryReport.format: String?
+val AsmMemoryReport.format: AsmMemoryReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1251,11 +1262,11 @@ val AsmMemoryReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmMemoryReport.measures: List<String>?
+val AsmMemoryReport.measures: List<ValueOrText<AsmMemoryReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val AsmMemoryReport.orderBy: List<String>?
+val AsmMemoryReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -1374,7 +1385,7 @@ val AsmPolicyChangesReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmPolicyChangesReport.drilldown: List<String>?
+val AsmPolicyChangesReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -1386,7 +1397,7 @@ val AsmPolicyChangesReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmPolicyChangesReport.format: String?
+val AsmPolicyChangesReport.format: AsmPolicyChangesReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1394,11 +1405,11 @@ val AsmPolicyChangesReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmPolicyChangesReport.measures: List<String>?
+val AsmPolicyChangesReport.measures: List<ValueOrText<AsmPolicyChangesReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val AsmPolicyChangesReport.orderBy: List<String>?
+val AsmPolicyChangesReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -1415,7 +1426,7 @@ val AsmPolicyChangesReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val AsmPolicyChangesReport.viewBy: String?
+val AsmPolicyChangesReport.viewBy: AsmPolicyChangesReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -1434,10 +1445,6 @@ val AsmViolationReport.deviceList: String?
 val AsmViolationReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
-/** drilldown. */
-val AsmViolationReport.drilldown: List<String>?
-    get() = drilldown().orElse(null)
-
 /** email-addresses. */
 val AsmViolationReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
@@ -1447,7 +1454,7 @@ val AsmViolationReport.file: String?
     get() = file().orElse(null)
 
 /** format. */
-val AsmViolationReport.format: String?
+val AsmViolationReport.format: AsmViolationReport.Format?
     get() = format().orElse(null)
 
 /** limit. Default: `0`. */
@@ -1455,12 +1462,8 @@ val AsmViolationReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmViolationReport.measures: List<String>?
+val AsmViolationReport.measures: List<ValueOrText<AsmViolationReport.Measures>>?
     get() = measures().orElse(null)
-
-/** order-by. */
-val AsmViolationReport.orderBy: List<String>?
-    get() = orderBy().orElse(null)
 
 /** range. */
 val AsmViolationReport.range: String?
@@ -1476,7 +1479,7 @@ val AsmViolationReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val AsmViolationReport.viewBy: String?
+val AsmViolationReport.viewBy: AsmViolationReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -1539,10 +1542,6 @@ val BotDefenseEventReport.deviceList: String?
 val BotDefenseEventReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
-/** drilldown. */
-val BotDefenseEventReport.drilldown: List<String>?
-    get() = drilldown().orElse(null)
-
 /** email-addresses. */
 val BotDefenseEventReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
@@ -1552,7 +1551,7 @@ val BotDefenseEventReport.file: String?
     get() = file().orElse(null)
 
 /** format. */
-val BotDefenseEventReport.format: String?
+val BotDefenseEventReport.format: BotDefenseEventReport.Format?
     get() = format().orElse(null)
 
 /** limit. Default: `0`. */
@@ -1560,12 +1559,8 @@ val BotDefenseEventReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val BotDefenseEventReport.measures: List<String>?
+val BotDefenseEventReport.measures: List<ValueOrText<BotDefenseEventReport.Measures>>?
     get() = measures().orElse(null)
-
-/** order-by. */
-val BotDefenseEventReport.orderBy: List<String>?
-    get() = orderBy().orElse(null)
 
 /** range. */
 val BotDefenseEventReport.range: String?
@@ -1581,7 +1576,39 @@ val BotDefenseEventReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val BotDefenseEventReport.viewBy: String?
+val BotDefenseEventReport.viewBy: BotDefenseEventReport.ViewBy?
+    get() = viewBy().orElse(null)
+
+/** email-addresses. */
+val CpuPerVipReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val CpuPerVipReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val CpuPerVipReport.format: CpuPerVipReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val CpuPerVipReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val CpuPerVipReport.measures: List<ValueOrText<CpuPerVipReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val CpuPerVipReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val CpuPerVipReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val CpuPerVipReport.viewBy: CpuPerVipReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -1601,7 +1628,7 @@ val CpuReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val CpuReport.drilldown: List<String>?
+val CpuReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -1613,7 +1640,7 @@ val CpuReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val CpuReport.format: String?
+val CpuReport.format: CpuReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1621,11 +1648,11 @@ val CpuReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val CpuReport.measures: List<String>?
+val CpuReport.measures: List<ValueOrText<CpuReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val CpuReport.orderBy: List<String>?
+val CpuReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -1641,7 +1668,7 @@ val CpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val CpuReport.viewBy: String?
+val CpuReport.viewBy: CpuReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -1725,6 +1752,38 @@ val CpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 val CpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** email-addresses. */
+val DeviceTrafficReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val DeviceTrafficReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val DeviceTrafficReport.format: DeviceTrafficReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val DeviceTrafficReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val DeviceTrafficReport.measures: List<ValueOrText<DeviceTrafficReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val DeviceTrafficReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val DeviceTrafficReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val DeviceTrafficReport.viewBy: DeviceTrafficReport.ViewBy?
+    get() = viewBy().orElse(null)
+
 /** device-group. */
 val DeviceTrafficScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
@@ -1776,7 +1835,7 @@ val DiskInfoReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DiskInfoReport.drilldown: List<String>?
+val DiskInfoReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -1788,7 +1847,7 @@ val DiskInfoReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DiskInfoReport.format: String?
+val DiskInfoReport.format: DiskInfoReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1796,11 +1855,11 @@ val DiskInfoReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DiskInfoReport.measures: List<String>?
+val DiskInfoReport.measures: List<ValueOrText<DiskInfoReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val DiskInfoReport.orderBy: List<String>?
+val DiskInfoReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -1929,7 +1988,7 @@ val DnsCacheResolverReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsCacheResolverReport.format: String?
+val DnsCacheResolverReport.format: DnsCacheResolverReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1937,7 +1996,7 @@ val DnsCacheResolverReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DnsCacheResolverReport.measures: String?
+val DnsCacheResolverReport.measures: List<ValueOrText<DnsCacheResolverReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2050,7 +2109,7 @@ val DnsProfileReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsProfileReport.format: String?
+val DnsProfileReport.format: DnsProfileReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2058,7 +2117,7 @@ val DnsProfileReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DnsProfileReport.measures: String?
+val DnsProfileReport.measures: List<ValueOrText<DnsProfileReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2078,7 +2137,7 @@ val DnsProfileReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.mo
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val DnsProfileReport.viewBy: String?
+val DnsProfileReport.viewBy: DnsProfileReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -2176,6 +2235,38 @@ val DnsProtocolScheduledReport.smtpConfigLink:
     Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
     get() = smtpConfigLink().orElse(null)
 
+/** email-addresses. */
+val DnsRpzReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val DnsRpzReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val DnsRpzReport.format: DnsRpzReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val DnsRpzReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val DnsRpzReport.measures: List<ValueOrText<DnsRpzReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val DnsRpzReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val DnsRpzReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val DnsRpzReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val DnsReport.device: String?
     get() = device().orElse(null)
@@ -2205,7 +2296,7 @@ val DnsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsReport.format: String?
+val DnsReport.format: DnsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2213,7 +2304,7 @@ val DnsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DnsReport.measures: String?
+val DnsReport.measures: List<ValueOrText<DnsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2233,7 +2324,7 @@ val DnsReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val DnsReport.viewBy: String?
+val DnsReport.viewBy: DnsReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -2346,7 +2437,7 @@ val DosL3Report.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosL3Report.format: String?
+val DosL3Report.format: DosL3Report.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2354,7 +2445,7 @@ val DosL3Report.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosL3Report.measures: String?
+val DosL3Report.measures: List<ValueOrText<DosL3Report.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2374,7 +2465,7 @@ val DosL3Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.s
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val DosL3Report.viewBy: String?
+val DosL3Report.viewBy: DosL3Report.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -2475,7 +2566,7 @@ val DosL7Report.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosL7Report.drilldown: List<String>?
+val DosL7Report.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -2487,7 +2578,7 @@ val DosL7Report.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosL7Report.format: String?
+val DosL7Report.format: DosL7Report.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2495,11 +2586,11 @@ val DosL7Report.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosL7Report.measures: List<String>?
+val DosL7Report.measures: List<ValueOrText<DosL7Report.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val DosL7Report.orderBy: List<String>?
+val DosL7Report.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -2515,7 +2606,7 @@ val DosL7Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.s
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val DosL7Report.viewBy: String?
+val DosL7Report.viewBy: DosL7Report.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -2535,7 +2626,7 @@ val DosVisAttacksReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosVisAttacksReport.drilldown: List<String>?
+val DosVisAttacksReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -2547,7 +2638,7 @@ val DosVisAttacksReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisAttacksReport.format: String?
+val DosVisAttacksReport.format: DosVisAttacksReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2555,11 +2646,11 @@ val DosVisAttacksReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosVisAttacksReport.measures: List<String>?
+val DosVisAttacksReport.measures: List<ValueOrText<DosVisAttacksReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val DosVisAttacksReport.orderBy: List<String>?
+val DosVisAttacksReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -2576,7 +2667,7 @@ val DosVisAttacksReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val DosVisAttacksReport.viewBy: String?
+val DosVisAttacksReport.viewBy: DosVisAttacksReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -2596,7 +2687,7 @@ val DosVisCommonReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosVisCommonReport.drilldown: List<String>?
+val DosVisCommonReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -2608,7 +2699,7 @@ val DosVisCommonReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisCommonReport.format: String?
+val DosVisCommonReport.format: DosVisCommonReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2616,11 +2707,11 @@ val DosVisCommonReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosVisCommonReport.measures: List<String>?
+val DosVisCommonReport.measures: List<ValueOrText<DosVisCommonReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val DosVisCommonReport.orderBy: List<String>?
+val DosVisCommonReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -2637,7 +2728,7 @@ val DosVisCommonReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val DosVisCommonReport.viewBy: String?
+val DosVisCommonReport.viewBy: DosVisCommonReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -2657,7 +2748,7 @@ val DosVisVipsReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosVisVipsReport.drilldown: List<String>?
+val DosVisVipsReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -2669,7 +2760,7 @@ val DosVisVipsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisVipsReport.format: String?
+val DosVisVipsReport.format: DosVisVipsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2677,11 +2768,11 @@ val DosVisVipsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosVisVipsReport.measures: List<String>?
+val DosVisVipsReport.measures: List<ValueOrText<DosVisVipsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val DosVisVipsReport.orderBy: List<String>?
+val DosVisVipsReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -2698,6 +2789,38 @@ val DosVisVipsReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.mo
 
 /** view-by. */
 val DosVisVipsReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
+/** email-addresses. */
+val FwNatReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val FwNatReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val FwNatReport.format: FwNatReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val FwNatReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val FwNatReport.measures: List<ValueOrText<FwNatReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val FwNatReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val FwNatReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val FwNatReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** device-group. */
@@ -2837,7 +2960,7 @@ val GtmWideipReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val GtmWideipReport.format: String?
+val GtmWideipReport.format: GtmWideipReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2845,7 +2968,7 @@ val GtmWideipReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val GtmWideipReport.measures: String?
+val GtmWideipReport.measures: List<ValueOrText<GtmWideipReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2945,7 +3068,7 @@ val HttpReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val HttpReport.drilldown: List<String>?
+val HttpReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -2957,7 +3080,7 @@ val HttpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val HttpReport.format: String?
+val HttpReport.format: HttpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2965,11 +3088,11 @@ val HttpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val HttpReport.measures: List<String>?
+val HttpReport.measures: List<ValueOrText<HttpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val HttpReport.orderBy: List<String>?
+val HttpReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -2985,7 +3108,7 @@ val HttpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val HttpReport.viewBy: String?
+val HttpReport.viewBy: HttpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -3098,7 +3221,7 @@ val IpIntelligenceReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val IpIntelligenceReport.format: String?
+val IpIntelligenceReport.format: IpIntelligenceReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3106,7 +3229,7 @@ val IpIntelligenceReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val IpIntelligenceReport.measures: String?
+val IpIntelligenceReport.measures: List<ValueOrText<IpIntelligenceReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3127,7 +3250,7 @@ val IpIntelligenceReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val IpIntelligenceReport.viewBy: String?
+val IpIntelligenceReport.viewBy: IpIntelligenceReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -3244,7 +3367,7 @@ val IpLayerReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val IpLayerReport.format: String?
+val IpLayerReport.format: IpLayerReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3252,7 +3375,7 @@ val IpLayerReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val IpLayerReport.measures: String?
+val IpLayerReport.measures: List<ValueOrText<IpLayerReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3385,7 +3508,7 @@ val LsnPoolReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val LsnPoolReport.format: String?
+val LsnPoolReport.format: LsnPoolReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3393,7 +3516,7 @@ val LsnPoolReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val LsnPoolReport.measures: String?
+val LsnPoolReport.measures: List<ValueOrText<LsnPoolReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3497,6 +3620,38 @@ val LsnPoolScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Dev
 val LsnPoolScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** email-addresses. */
+val MemoryPerProcessReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val MemoryPerProcessReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val MemoryPerProcessReport.format: MemoryPerProcessReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val MemoryPerProcessReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val MemoryPerProcessReport.measures: List<ValueOrText<MemoryPerProcessReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val MemoryPerProcessReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val MemoryPerProcessReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val MemoryPerProcessReport.viewBy: MemoryPerProcessReport.ViewBy?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val MemoryReport.device: String?
     get() = device().orElse(null)
@@ -3514,7 +3669,7 @@ val MemoryReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val MemoryReport.drilldown: List<String>?
+val MemoryReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -3526,7 +3681,7 @@ val MemoryReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val MemoryReport.format: String?
+val MemoryReport.format: MemoryReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3538,7 +3693,7 @@ val MemoryReport.measures: List<String>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val MemoryReport.orderBy: List<String>?
+val MemoryReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -3667,7 +3822,7 @@ val NetworkReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val NetworkReport.format: String?
+val NetworkReport.format: NetworkReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3675,7 +3830,7 @@ val NetworkReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val NetworkReport.measures: String?
+val NetworkReport.measures: List<ValueOrText<NetworkReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3695,7 +3850,7 @@ val NetworkReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val NetworkReport.viewBy: String?
+val NetworkReport.viewBy: NetworkReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -3828,7 +3983,7 @@ val PemReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val PemReport.format: String?
+val PemReport.format: PemReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3836,7 +3991,7 @@ val PemReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val PemReport.measures: String?
+val PemReport.measures: List<ValueOrText<PemReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3856,7 +4011,7 @@ val PemReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val PemReport.viewBy: String?
+val PemReport.viewBy: PemReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -3969,7 +4124,7 @@ val PoolTrafficReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val PoolTrafficReport.format: String?
+val PoolTrafficReport.format: PoolTrafficReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3977,7 +4132,7 @@ val PoolTrafficReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val PoolTrafficReport.measures: String?
+val PoolTrafficReport.measures: List<ValueOrText<PoolTrafficReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3998,7 +4153,7 @@ val PoolTrafficReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val PoolTrafficReport.viewBy: String?
+val PoolTrafficReport.viewBy: PoolTrafficReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -4190,7 +4345,7 @@ val ProcCpuReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProcCpuReport.format: String?
+val ProcCpuReport.format: ProcCpuReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4198,7 +4353,7 @@ val ProcCpuReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ProcCpuReport.measures: String?
+val ProcCpuReport.measures: List<ValueOrText<ProcCpuReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4218,7 +4373,7 @@ val ProcCpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val ProcCpuReport.viewBy: String?
+val ProcCpuReport.viewBy: ProcCpuReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -4302,6 +4457,38 @@ val ProcCpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Dev
 val ProcCpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** email-addresses. */
+val ProtocolInspectionReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val ProtocolInspectionReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val ProtocolInspectionReport.format: ProtocolInspectionReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val ProtocolInspectionReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val ProtocolInspectionReport.measures: List<ValueOrText<ProtocolInspectionReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val ProtocolInspectionReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val ProtocolInspectionReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val ProtocolInspectionReport.viewBy: ProtocolInspectionReport.ViewBy?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val ProtocolSecurityHttpReport.device: String?
     get() = device().orElse(null)
@@ -4331,7 +4518,7 @@ val ProtocolSecurityHttpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProtocolSecurityHttpReport.format: String?
+val ProtocolSecurityHttpReport.format: ProtocolSecurityHttpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4339,7 +4526,7 @@ val ProtocolSecurityHttpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ProtocolSecurityHttpReport.measures: String?
+val ProtocolSecurityHttpReport.measures: List<ValueOrText<ProtocolSecurityHttpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4360,7 +4547,7 @@ val ProtocolSecurityHttpReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val ProtocolSecurityHttpReport.viewBy: String?
+val ProtocolSecurityHttpReport.viewBy: ProtocolSecurityHttpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -4468,7 +4655,7 @@ val ProtocolSecurityReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ProtocolSecurityReport.drilldown: List<String>?
+val ProtocolSecurityReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -4480,7 +4667,7 @@ val ProtocolSecurityReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProtocolSecurityReport.format: String?
+val ProtocolSecurityReport.format: ProtocolSecurityReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4488,11 +4675,11 @@ val ProtocolSecurityReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ProtocolSecurityReport.measures: List<String>?
+val ProtocolSecurityReport.measures: List<ValueOrText<ProtocolSecurityReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val ProtocolSecurityReport.orderBy: List<String>?
+val ProtocolSecurityReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -4509,7 +4696,7 @@ val ProtocolSecurityReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val ProtocolSecurityReport.viewBy: String?
+val ProtocolSecurityReport.viewBy: ProtocolSecurityReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -4614,7 +4801,7 @@ val Report.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val Report.drilldown: List<String>?
+val Report.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -4626,7 +4813,7 @@ val Report.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val Report.format: String?
+val Report.format: Report.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4634,11 +4821,11 @@ val Report.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val Report.measures: List<String>?
+val Report.measures: List<ValueOrText<Report.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val Report.orderBy: List<String>?
+val Report.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -4654,7 +4841,7 @@ val Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.Sm
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val Report.viewBy: String?
+val Report.viewBy: Report.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -4686,7 +4873,7 @@ val SipDosReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SipDosReport.format: String?
+val SipDosReport.format: SipDosReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4694,7 +4881,7 @@ val SipDosReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SipDosReport.measures: String?
+val SipDosReport.measures: List<ValueOrText<SipDosReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4714,7 +4901,7 @@ val SipDosReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val SipDosReport.viewBy: String?
+val SipDosReport.viewBy: SipDosReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -4827,7 +5014,7 @@ val SipReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SipReport.format: String?
+val SipReport.format: SipReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4835,7 +5022,7 @@ val SipReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SipReport.measures: String?
+val SipReport.measures: List<ValueOrText<SipReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4855,7 +5042,7 @@ val SipReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val SipReport.viewBy: String?
+val SipReport.viewBy: SipReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -4939,6 +5126,39 @@ val SipScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 val SipScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** email-addresses. */
+val SslOrchestratorServiceVirtualReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val SslOrchestratorServiceVirtualReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val SslOrchestratorServiceVirtualReport.format: SslOrchestratorServiceVirtualReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val SslOrchestratorServiceVirtualReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val SslOrchestratorServiceVirtualReport.measures:
+    List<ValueOrText<SslOrchestratorServiceVirtualReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val SslOrchestratorServiceVirtualReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val SslOrchestratorServiceVirtualReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val SslOrchestratorServiceVirtualReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device-group. */
 val SslOrchestratorServiceVirtualScheduledReport.deviceGroup:
     io.github.bitwisecook.bigip.model.cm.DeviceGroup?
@@ -5005,7 +5225,7 @@ val SslOrchestratorReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SslOrchestratorReport.format: String?
+val SslOrchestratorReport.format: SslOrchestratorReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -5013,7 +5233,7 @@ val SslOrchestratorReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SslOrchestratorReport.measures: String?
+val SslOrchestratorReport.measures: List<ValueOrText<SslOrchestratorReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -5034,7 +5254,7 @@ val SslOrchestratorReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val SslOrchestratorReport.viewBy: String?
+val SslOrchestratorReport.viewBy: SslOrchestratorReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -5139,7 +5359,7 @@ val SwgBlockedReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SwgBlockedReport.drilldown: List<String>?
+val SwgBlockedReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -5151,7 +5371,7 @@ val SwgBlockedReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SwgBlockedReport.format: String?
+val SwgBlockedReport.format: SwgBlockedReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -5159,11 +5379,11 @@ val SwgBlockedReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SwgBlockedReport.measures: List<String>?
+val SwgBlockedReport.measures: List<ValueOrText<SwgBlockedReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val SwgBlockedReport.orderBy: List<String>?
+val SwgBlockedReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -5179,7 +5399,7 @@ val SwgBlockedReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.mo
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val SwgBlockedReport.viewBy: String?
+val SwgBlockedReport.viewBy: SwgBlockedReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -5283,7 +5503,7 @@ val SwgReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SwgReport.drilldown: List<String>?
+val SwgReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -5295,7 +5515,7 @@ val SwgReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SwgReport.format: String?
+val SwgReport.format: SwgReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -5303,11 +5523,11 @@ val SwgReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SwgReport.measures: List<String>?
+val SwgReport.measures: List<ValueOrText<SwgReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val SwgReport.orderBy: List<String>?
+val SwgReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -5323,7 +5543,7 @@ val SwgReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val SwgReport.viewBy: String?
+val SwgReport.viewBy: SwgReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -5424,7 +5644,7 @@ val SystemMonitorReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SystemMonitorReport.drilldown: List<String>?
+val SystemMonitorReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -5436,7 +5656,7 @@ val SystemMonitorReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SystemMonitorReport.format: String?
+val SystemMonitorReport.format: SystemMonitorReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -5444,11 +5664,11 @@ val SystemMonitorReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SystemMonitorReport.measures: List<String>?
+val SystemMonitorReport.measures: List<ValueOrText<SystemMonitorReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val SystemMonitorReport.orderBy: List<String>?
+val SystemMonitorReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -5497,7 +5717,7 @@ val TcpAnalyticsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TcpAnalyticsReport.format: String?
+val TcpAnalyticsReport.format: TcpAnalyticsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -5505,7 +5725,7 @@ val TcpAnalyticsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val TcpAnalyticsReport.measures: String?
+val TcpAnalyticsReport.measures: List<ValueOrText<TcpAnalyticsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -5526,7 +5746,7 @@ val TcpAnalyticsReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val TcpAnalyticsReport.viewBy: String?
+val TcpAnalyticsReport.viewBy: TcpAnalyticsReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -5631,7 +5851,7 @@ val TcpReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val TcpReport.drilldown: List<String>?
+val TcpReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -5643,7 +5863,7 @@ val TcpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TcpReport.format: String?
+val TcpReport.format: TcpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -5651,11 +5871,11 @@ val TcpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val TcpReport.measures: List<String>?
+val TcpReport.measures: List<ValueOrText<TcpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val TcpReport.orderBy: List<String>?
+val TcpReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -5671,7 +5891,7 @@ val TcpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val TcpReport.viewBy: String?
+val TcpReport.viewBy: TcpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -5784,7 +6004,7 @@ val TmmDnsZoneReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TmmDnsZoneReport.format: String?
+val TmmDnsZoneReport.format: TmmDnsZoneReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -5792,7 +6012,7 @@ val TmmDnsZoneReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val TmmDnsZoneReport.measures: String?
+val TmmDnsZoneReport.measures: List<ValueOrText<TmmDnsZoneReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -5832,7 +6052,7 @@ val TrafficClassificationReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val TrafficClassificationReport.drilldown: List<String>?
+val TrafficClassificationReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -5844,7 +6064,7 @@ val TrafficClassificationReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TrafficClassificationReport.format: String?
+val TrafficClassificationReport.format: TrafficClassificationReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -5852,11 +6072,11 @@ val TrafficClassificationReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val TrafficClassificationReport.measures: List<String>?
+val TrafficClassificationReport.measures: List<ValueOrText<TrafficClassificationReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val TrafficClassificationReport.orderBy: List<String>?
+val TrafficClassificationReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */
@@ -5874,7 +6094,7 @@ val TrafficClassificationReport.smtpConfigOverrideLink:
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val TrafficClassificationReport.viewBy: String?
+val TrafficClassificationReport.viewBy: TrafficClassificationReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -5994,7 +6214,7 @@ val UdpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val UdpReport.format: String?
+val UdpReport.format: UdpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -6002,7 +6222,7 @@ val UdpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val UdpReport.measures: String?
+val UdpReport.measures: List<ValueOrText<UdpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -6022,7 +6242,7 @@ val UdpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val UdpReport.viewBy: String?
+val UdpReport.viewBy: UdpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -6147,7 +6367,7 @@ val VcmpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val VcmpReport.format: String?
+val VcmpReport.format: VcmpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -6155,7 +6375,7 @@ val VcmpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val VcmpReport.measures: String?
+val VcmpReport.measures: List<ValueOrText<VcmpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -6175,7 +6395,7 @@ val VcmpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
-val VcmpReport.viewBy: String?
+val VcmpReport.viewBy: VcmpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
@@ -6276,7 +6496,7 @@ val VirtualReport.displayedMeasure: String?
     get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val VirtualReport.drilldown: List<String>?
+val VirtualReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
@@ -6288,7 +6508,7 @@ val VirtualReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val VirtualReport.format: String?
+val VirtualReport.format: VirtualReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -6296,11 +6516,11 @@ val VirtualReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val VirtualReport.measures: List<String>?
+val VirtualReport.measures: List<ValueOrText<VirtualReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
-val VirtualReport.orderBy: List<String>?
+val VirtualReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** range. */

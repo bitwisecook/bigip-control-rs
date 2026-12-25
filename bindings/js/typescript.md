@@ -156,23 +156,64 @@ Node.js guide shows how to [continue after a crash](README.md#continue-after-a-c
 NTP, and `NetworkChange` does not mix the lists of the two services. The Node.js
 guide shows how to [set up a device](README.md#set-up-a-device).
 
+### Types of a workload
+
 `device.workloads` gives a `Draft`, and `Transaction` extends it with the edits.
-`defineWorkload` infers the roles of a document. The compiler then refuses a
-placement without one of them, and a link to a component that is not there:
+`defineWorkload` gives each component the fields, the links and the entries of its
+`kind`. The names are those of the document, so the same object is valid YAML:
 
 ```typescript
-// The roles and the names of the components are types, so a wrong name in "uses" does not compile.
+import { defineWorkload } from "bigip-control";
+
+// Describe the application. The kind of each component gives the types of its fields.
 const shop = defineWorkload({
   version: 1, application: "shop", owner: "payments",
   components: {
-    listener: { kind: "ltm/virtual", role: "edge", name: "/Common/shop", uses: { "default-pool": "service" } },
-    service: { kind: "ltm/pool", role: "edge", name: "/Common/shop_pool" },
+    listener: {
+      kind: "ltm/virtual", role: "edge", name: "/Common/shop",
+      spec: { destination: "192.0.2.10:443", snat: "automap", profiles: { "/Common/http": {} } },
+      // This link takes only a pool of the same document.
+      uses: { "default-pool": "service" },
+    },
+    service: {
+      kind: "ltm/pool", role: "edge", name: "/Common/shop_pool",
+      spec: { "load-balancing-mode": "ratio-member", members: { "/Common/app:80": { ratio: 3 } } },
+    },
   },
 });
 
 // The placement needs the role "edge", because the document uses it.
 const draft = device.workloads.native(shop, { placement: { edge: "east-a" }, requestId: "change-2" });
 ```
+
+The compiler refuses each of these components:
+
+```typescript
+// This link takes a pool, and "listener" is a virtual server.
+listener: { kind: "ltm/virtual", uses: { "default-pool": "listener" } },
+
+// A virtual server has no field with this name.
+listener: { kind: "ltm/virtual", spec: { destinaton: "192.0.2.10:443" } },
+
+// A member of a pool has a full path.
+service: { kind: "ltm/pool", spec: { members: { "app:80": {} } } },
+
+// A secret is a token, and never text.
+tls: { kind: "ltm/profile/client-ssl", spec: { passphrase: "text" } },
+
+// A document can only borrow a VLAN.
+internal: { kind: "net/vlan", name: "/Common/internal" },
+```
+
+- The types come from the rules of the core that checks the document. The core also
+  checks what a type cannot tell, such as the range of a number.
+- `{ dimension: "site" }` and `for_each` take only a dimension of the document.
+- `ComponentSpec<"ltm/pool">` and `ComponentUses<"ltm/pool">` are the types of the fields and
+  the links of one kind, and `Component<"ltm/pool">` is one component. Use them in a function
+  that makes a part of a document.
+- If the kind is a `string` that only the run time knows, the core checks the fields.
+- `declared` and `onboardingPreview` also take the result of `parse` from
+  [`bigip-control/document`](README.md#read-an-as3-fast-or-do-document), and refuse a document of another engine.
 
 `ObjectStatus` is a union on `state`. Only `"unknown"` has a `noStatus` that is
 not null. The Node.js guide shows how to [deploy a workload](README.md#deploy-a-workload).

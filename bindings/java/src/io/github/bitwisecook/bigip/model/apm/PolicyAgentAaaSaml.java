@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -146,8 +148,8 @@ public final class PolicyAgentAaaSaml extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> forceAuthn() {
-        return readText("force-authn");
+    public Optional<ValueOrText<ForceAuthn>> forceAuthn() {
+        return readOpenWord("force-authn", ForceAuthn.values());
     }
 
     /**
@@ -159,5 +161,29 @@ public final class PolicyAgentAaaSaml extends TypedObject implements Named<Polic
      */
     public Optional<String> forceAuthnSessionVar() {
         return readText("force-authn-session-var");
+    }
+
+    /** The words of <code>force-authn</code>. */
+    public enum ForceAuthn implements Word {
+        /** <code>use-aaa-server-setting</code>. */
+        USE_AAA_SERVER_SETTING("use-aaa-server-setting"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>session-var-setting</code>. */
+        SESSION_VAR_SETTING("session-var-setting"),
+        ;
+
+        private final String text;
+
+        ForceAuthn(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

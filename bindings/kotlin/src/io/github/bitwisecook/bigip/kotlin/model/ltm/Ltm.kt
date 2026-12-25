@@ -236,6 +236,7 @@ import io.github.bitwisecook.bigip.model.ltm.ProfileMqtt
 import io.github.bitwisecook.bigip.model.ltm.ProfileMrRatelimit
 import io.github.bitwisecook.bigip.model.ltm.ProfileMrRatelimitAction
 import io.github.bitwisecook.bigip.model.ltm.ProfileMssql
+import io.github.bitwisecook.bigip.model.ltm.ProfileNatStats
 import io.github.bitwisecook.bigip.model.ltm.ProfileNetflow
 import io.github.bitwisecook.bigip.model.ltm.ProfileNtlm
 import io.github.bitwisecook.bigip.model.ltm.ProfileOcsp
@@ -440,7 +441,7 @@ val AuthLdap.checkHostAttr: Boolean?
     get() = checkHostAttr().orElse(null)
 
 /** check-roles-group. Default: `disabled`. */
-val AuthLdap.checkRolesGroup: String?
+val AuthLdap.checkRolesGroup: Boolean?
     get() = checkRolesGroup().orElse(null)
 
 /** debug. Default: `disabled`. */
@@ -564,7 +565,7 @@ val AuthLdap.include: String?
     get() = include().orElse(null)
 
 /** referrals. Default: `yes`. */
-val AuthLdap.referrals: String?
+val AuthLdap.referrals: ValueOrText<AuthLdap.Referrals>?
     get() = referrals().orElse(null)
 
 /** allow-certs. Default: `enabled`. */
@@ -649,8 +650,12 @@ val AuthOcspResponder.signKeyPassPhrase: String?
     get() = signKeyPassPhrase().orElse(null)
 
 /** sign-other. */
-val AuthOcspResponder.signOther: String?
+val AuthOcspResponder.signOther: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = signOther().orElse(null)
+
+/** The link of [signOther], with the name of its target. It does not follow the link. */
+val AuthOcspResponder.signOtherLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = signOtherLink().orElse(null)
 
 /** signer. */
 val AuthOcspResponder.signer: io.github.bitwisecook.bigip.model.sys.FileSslCert?
@@ -673,8 +678,12 @@ val AuthOcspResponder.url: String?
     get() = url().orElse(null)
 
 /** va-file. */
-val AuthOcspResponder.vaFile: String?
+val AuthOcspResponder.vaFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = vaFile().orElse(null)
+
+/** The link of [vaFile], with the name of its target. It does not follow the link. */
+val AuthOcspResponder.vaFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = vaFileLink().orElse(null)
 
 /** validity-period. Default: `300`. */
 val AuthOcspResponder.validityPeriod: Long?
@@ -689,8 +698,12 @@ val AuthOcspResponder.verifyCert: Boolean?
     get() = verifyCert().orElse(null)
 
 /** verify-other. */
-val AuthOcspResponder.verifyOther: String?
+val AuthOcspResponder.verifyOther: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = verifyOther().orElse(null)
+
+/** The link of [verifyOther], with the name of its target. It does not follow the link. */
+val AuthOcspResponder.verifyOtherLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = verifyOtherLink().orElse(null)
 
 /** verify-sig. Default: `enabled`. */
 val AuthOcspResponder.verifySig: Boolean?
@@ -1289,7 +1302,7 @@ val ClassificationApplication.risk: Long?
     get() = risk().orNull()
 
 /** status. Default: `enabled`. */
-val ClassificationApplication.status: String?
+val ClassificationApplication.status: Boolean?
     get() = status().orElse(null)
 
 /** auto-update-interval. Default: `weekly`. */
@@ -1575,8 +1588,12 @@ val ClassificationUrldbFeedList.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** default-url-category. */
-val ClassificationUrldbFeedList.defaultUrlCategory: String?
+val ClassificationUrldbFeedList.defaultUrlCategory: BigipObject?
     get() = defaultUrlCategory().orElse(null)
+
+/** The link of [defaultUrlCategory], with the name of its target. It does not follow the link. */
+val ClassificationUrldbFeedList.defaultUrlCategoryLink: Link<BigipObject>?
+    get() = defaultUrlCategoryLink().orElse(null)
 
 /** description. */
 val ClassificationUrldbFeedList.description: String?
@@ -2122,7 +2139,7 @@ val DnsCacheResolver.prefetch: Boolean?
     get() = prefetch().orElse(null)
 
 /** qname-minimisation. Default: `no`. */
-val DnsCacheResolver.qnameMinimisation: String?
+val DnsCacheResolver.qnameMinimisation: Boolean?
     get() = qnameMinimisation().orElse(null)
 
 /** answer-default-zones. Default: `no`. */
@@ -2318,7 +2335,7 @@ val DnsCacheValidatingResolver.prefetch: Boolean?
     get() = prefetch().orElse(null)
 
 /** qname-minimisation. Default: `no`. */
-val DnsCacheValidatingResolver.qnameMinimisation: String?
+val DnsCacheValidatingResolver.qnameMinimisation: Boolean?
     get() = qnameMinimisation().orElse(null)
 
 /** algorithm. Default: `rsasha1`. */
@@ -3196,8 +3213,12 @@ val MessageRoutingDiameterProfileRouter.description: String?
     get() = description().orElse(null)
 
 /** dictionary-name. */
-val MessageRoutingDiameterProfileRouter.dictionaryName: String?
+val MessageRoutingDiameterProfileRouter.dictionaryName: DataGroupInternal?
     get() = dictionaryName().orElse(null)
+
+/** The link of [dictionaryName], with the name of its target. It does not follow the link. */
+val MessageRoutingDiameterProfileRouter.dictionaryNameLink: Link<DataGroupInternal>?
+    get() = dictionaryNameLink().orElse(null)
 
 /** ha-message-sweeper-interval. */
 val MessageRoutingDiameterProfileRouter.haMessageSweeperInterval: Long?
@@ -3228,7 +3249,7 @@ val MessageRoutingDiameterProfileRouter.maxRetries: Long?
     get() = maxRetries().orNull()
 
 /** mirror. */
-val MessageRoutingDiameterProfileRouter.mirror: String?
+val MessageRoutingDiameterProfileRouter.mirror: Boolean?
     get() = mirror().orElse(null)
 
 /** mirrored. */
@@ -3754,7 +3775,7 @@ val MessageRoutingGenericRouter.maxRetries: Long?
     get() = maxRetries().orNull()
 
 /** mirror. */
-val MessageRoutingGenericRouter.mirror: String?
+val MessageRoutingGenericRouter.mirror: Boolean?
     get() = mirror().orElse(null)
 
 /** mirrored. */
@@ -3950,7 +3971,7 @@ val MessageRoutingMqttProfileSession.keepaliveInt: Long?
     get() = keepaliveInt().orNull()
 
 /** peered-session-mode. */
-val MessageRoutingMqttProfileSession.peeredSessionMode: String?
+val MessageRoutingMqttProfileSession.peeredSessionMode: Boolean?
     get() = peeredSessionMode().orElse(null)
 
 /** proxy-topic-prefix. */
@@ -4157,11 +4178,11 @@ val MessageRoutingSipProfileRouter.mirroredMessageSweeperInterval: Long?
     get() = mirroredMessageSweeperInterval().orNull()
 
 /** nonregister-subscriber-callout. */
-val MessageRoutingSipProfileRouter.nonregisterSubscriberCallout: String?
+val MessageRoutingSipProfileRouter.nonregisterSubscriberCallout: Boolean?
     get() = nonregisterSubscriberCallout().orElse(null)
 
 /** nonregister-subscriber-listener. */
-val MessageRoutingSipProfileRouter.nonregisterSubscriberListener: String?
+val MessageRoutingSipProfileRouter.nonregisterSubscriberListener: Boolean?
     get() = nonregisterSubscriberListener().orElse(null)
 
 /** nonregistered-subscriber-callout. */
@@ -5681,7 +5702,7 @@ val MonitorMqtt.clientid: String?
     get() = clientid().orElse(null)
 
 /** debug. */
-val MonitorMqtt.debug: String?
+val MonitorMqtt.debug: Boolean?
     get() = debug().orElse(null)
 
 /** defaults-from. */
@@ -5713,8 +5734,12 @@ val MonitorMqtt.mqttVersion: String?
     get() = mqttVersion().orElse(null)
 
 /** snat-pool. */
-val MonitorMqtt.snatPool: String?
+val MonitorMqtt.snatPool: Snatpool?
     get() = snatPool().orElse(null)
+
+/** The link of [snatPool], with the name of its target. It does not follow the link. */
+val MonitorMqtt.snatPoolLink: Link<Snatpool>?
+    get() = snatPoolLink().orElse(null)
 
 /** time-until-up. */
 val MonitorMqtt.timeUntilUp: Long?
@@ -7743,7 +7768,7 @@ val Nat.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationSe
     get() = appServiceLink().orElse(null)
 
 /** arp. Default: `enabled`. */
-val Nat.arp: String?
+val Nat.arp: Boolean?
     get() = arp().orElse(null)
 
 /** auto-lasthop. Default: `default`. */
@@ -7827,7 +7852,7 @@ val Node.description: String?
     get() = description().orElse(null)
 
 /** Connection rate limit. Default: `disabled`. */
-val Node.rateLimit: String?
+val Node.rateLimit: NumberOrWord?
     get() = rateLimit().orElse(null)
 
 /** Dynamic ratio. Default: `1`. */
@@ -7924,7 +7949,7 @@ var NodeEdit.description: String
     }
 
 /** Connection rate limit. Default: `disabled`. */
-var NodeEdit.rateLimit: String
+var NodeEdit.rateLimit: NumberOrWord
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit")
     set(value) {
         setRateLimit(value)
@@ -8839,7 +8864,7 @@ val PolicyStrategy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.
     get() = tmPartitionLink().orElse(null)
 
 /** strategy. Default: `first-match`. */
-val PolicyStrategy.strategy: String?
+val PolicyStrategy.strategy: ValueOrText<PolicyStrategy.Strategy>?
     get() = strategy().orElse(null)
 
 /** operands. */
@@ -9420,11 +9445,11 @@ val PolicyRuleAction.netmask: String?
     get() = netmask().orElse(null)
 
 /** nexthop. */
-val PolicyRuleAction.nexthop: String?
+val PolicyRuleAction.nexthop: Address?
     get() = nexthop().orElse(null)
 
 /** node. */
-val PolicyRuleAction.node: String?
+val PolicyRuleAction.node: Address?
     get() = node().orElse(null)
 
 /** offset. */
@@ -10423,7 +10448,7 @@ val PoolMember.description: String?
     get() = description().orElse(null)
 
 /** Connection rate limit. Default: `disabled`. */
-val PoolMember.rateLimit: String?
+val PoolMember.rateLimit: NumberOrWord?
     get() = rateLimit().orElse(null)
 
 /** Priority group. Default: `0`. */
@@ -10519,7 +10544,7 @@ var PoolMemberEdit.description: String
     }
 
 /** Connection rate limit. Default: `disabled`. */
-var PoolMemberEdit.rateLimit: String
+var PoolMemberEdit.rateLimit: NumberOrWord
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit")
     set(value) {
         setRateLimit(value)
@@ -10801,6 +10826,22 @@ val ProfileAnalytics.alerts: String?
 val ProfileAnalytics.trafficCapture: String?
     get() = trafficCapture().orElse(null)
 
+/** countries-for-stat-collection. */
+val ProfileAnalytics.countriesForStatCollection: List<String>?
+    get() = countriesForStatCollection().orElse(null)
+
+/** ips-for-stat-collection. */
+val ProfileAnalytics.ipsForStatCollection: List<String>?
+    get() = ipsForStatCollection().orElse(null)
+
+/** subnets-for-stat-collection. */
+val ProfileAnalytics.subnetsForStatCollection: List<String>?
+    get() = subnetsForStatCollection().orElse(null)
+
+/** urls-for-stat-collection. */
+val ProfileAnalytics.urlsForStatCollection: List<String>?
+    get() = urlsForStatCollection().orElse(null)
+
 /** app-service. */
 val ProfileAnalyticsAlert.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -10936,7 +10977,7 @@ val ProfileCertificateAuthority.description: String?
     get() = description().orElse(null)
 
 /** location-specific. Default: `false`. */
-val ProfileCertificateAuthority.locationSpecific: String?
+val ProfileCertificateAuthority.locationSpecific: Boolean?
     get() = locationSpecific().orElse(null)
 
 /** tm-partition. */
@@ -10949,7 +10990,7 @@ val ProfileCertificateAuthority.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** update-crl. */
-val ProfileCertificateAuthority.updateCrl: String?
+val ProfileCertificateAuthority.updateCrl: Boolean?
     get() = updateCrl().orElse(null)
 
 /** app-detection. Default: `on`. */
@@ -10966,7 +11007,7 @@ val ProfileClassification.avrPublisherLink:
     get() = avrPublisherLink().orElse(null)
 
 /** avr-stat-collect. Default: `off`. */
-val ProfileClassification.avrStatCollect: String?
+val ProfileClassification.avrStatCollect: ProfileClassification.AvrStatCollect?
     get() = avrStatCollect().orElse(null)
 
 /** defaults-from. */
@@ -10995,7 +11036,7 @@ val ProfileClassification.logPublisherLink:
     get() = logPublisherLink().orElse(null)
 
 /** log-unclassified-domain. Default: `off`. */
-val ProfileClassification.logUnclassifiedDomain: String?
+val ProfileClassification.logUnclassifiedDomain: ProfileClassification.LogUnclassifiedDomain?
     get() = logUnclassifiedDomain().orElse(null)
 
 /** tm-partition. */
@@ -11190,11 +11231,11 @@ val ProfileClientSsl.handshakeTimeout: String?
     get() = handshakeTimeout().orElse(null)
 
 /** CA key chain comes from the parent. The device sets it. */
-val ProfileClientSsl.inheritCaCertkeychain: String?
+val ProfileClientSsl.inheritCaCertkeychain: Boolean?
     get() = inheritCaCertkeychain().orElse(null)
 
 /** Key chain comes from the parent. Default: `false`. The device sets it. */
-val ProfileClientSsl.inheritCertkeychain: String?
+val ProfileClientSsl.inheritCertkeychain: Boolean?
     get() = inheritCertkeychain().orElse(null)
 
 /** Log publisher. */
@@ -11476,12 +11517,11 @@ val ProfileClientSsl.c3dClientFallbackCertLink:
     get() = c3dClientFallbackCertLink().orElse(null)
 
 /** c3d-ocsp. */
-val ProfileClientSsl.c3dOcsp: io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp?
+val ProfileClientSsl.c3dOcsp: BigipObject?
     get() = c3dOcsp().orElse(null)
 
 /** The link of [c3dOcsp], with the name of its target. It does not follow the link. */
-val ProfileClientSsl.c3dOcspLink:
-    Link<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp>?
+val ProfileClientSsl.c3dOcspLink: Link<BigipObject>?
     get() = c3dOcspLink().orElse(null)
 
 /** cert-key-chain. */
@@ -12082,8 +12122,7 @@ var ProfileClientSslEdit.c3dClientFallbackCert:
     }
 
 /** c3d-ocsp. */
-var ProfileClientSslEdit.c3dOcsp:
-    Named<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp>
+var ProfileClientSslEdit.c3dOcsp: Target
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("c3d-ocsp")
     set(value) {
         setC3dOcsp(value)
@@ -12971,7 +13010,7 @@ val ProfileFastl4.otherPvaWhentoOffload: ProfileFastl4.OtherPvaWhentoOffload?
     get() = otherPvaWhentoOffload().orElse(null)
 
 /** pva-offload-dynamic-priority. */
-val ProfileFastl4.pvaOffloadDynamicPriority: ValueOrText<ProfileFastl4.PvaOffloadDynamicPriority>?
+val ProfileFastl4.pvaOffloadDynamicPriority: Boolean?
     get() = pvaOffloadDynamicPriority().orElse(null)
 
 /** pva-offload-initial-priority. */
@@ -13395,8 +13434,7 @@ var ProfileFastl4Edit.otherPvaWhentoOffload: ProfileFastl4.OtherPvaWhentoOffload
     }
 
 /** pva-offload-dynamic-priority. */
-var ProfileFastl4Edit.pvaOffloadDynamicPriority:
-    ValueOrText<ProfileFastl4.PvaOffloadDynamicPriority>
+var ProfileFastl4Edit.pvaOffloadDynamicPriority: Boolean
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("pva-offload-dynamic-priority")
     set(value) {
@@ -13478,7 +13516,7 @@ val ProfileFix.description: String?
     get() = description().orElse(null)
 
 /** error-action. Default: `dont-forward`. */
-val ProfileFix.errorAction: String?
+val ProfileFix.errorAction: ValueOrText<ProfileFix.ErrorAction>?
     get() = errorAction().orElse(null)
 
 /** full-logon-parsing. Default: `true`. */
@@ -13556,7 +13594,7 @@ val ProfileFtp.inheritParentProfile: Boolean?
     get() = inheritParentProfile().orElse(null)
 
 /** inherit-vlan-list. Default: `disabled`. */
-val ProfileFtp.inheritVlanList: String?
+val ProfileFtp.inheritVlanList: Boolean?
     get() = inheritVlanList().orElse(null)
 
 /** log-profile. */
@@ -13825,11 +13863,11 @@ val ProfileHttp.redirectRewrite: ProfileHttp.RedirectRewrite?
     get() = redirectRewrite().orElse(null)
 
 /** request-chunking. Default: `preserve`. */
-val ProfileHttp.requestChunking: String?
+val ProfileHttp.requestChunking: ValueOrText<ProfileHttp.RequestChunking>?
     get() = requestChunking().orElse(null)
 
 /** response-chunking. Default: `preserve`. */
-val ProfileHttp.responseChunking: String?
+val ProfileHttp.responseChunking: ValueOrText<ProfileHttp.ResponseChunking>?
     get() = responseChunking().orElse(null)
 
 /** response-headers-permitted. */
@@ -14000,14 +14038,14 @@ var ProfileHttpEdit.redirectRewrite: ProfileHttp.RedirectRewrite
     }
 
 /** request-chunking. Default: `preserve`. */
-var ProfileHttpEdit.requestChunking: String
+var ProfileHttpEdit.requestChunking: ValueOrText<ProfileHttp.RequestChunking>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("request-chunking")
     set(value) {
         setRequestChunking(value)
     }
 
 /** response-chunking. Default: `preserve`. */
-var ProfileHttpEdit.responseChunking: String
+var ProfileHttpEdit.responseChunking: ValueOrText<ProfileHttp.ResponseChunking>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("response-chunking")
     set(value) {
         setResponseChunking(value)
@@ -14343,7 +14381,7 @@ val ProfileHttpProxyConnect.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** default-state. Default: `enabled`. */
-val ProfileHttpProxyConnect.defaultState: String?
+val ProfileHttpProxyConnect.defaultState: Boolean?
     get() = defaultState().orElse(null)
 
 /** defaults-from. */
@@ -14435,7 +14473,7 @@ val ProfileHttp2.writeSize: Long?
     get() = writeSize().orNull()
 
 /** include-content-length. */
-val ProfileHttp2.includeContentLength: String?
+val ProfileHttp2.includeContentLength: Boolean?
     get() = includeContentLength().orElse(null)
 
 /**
@@ -14549,7 +14587,7 @@ var ProfileHttp2Edit.writeSize: Long
     }
 
 /** include-content-length. */
-var ProfileHttp2Edit.includeContentLength: String
+var ProfileHttp2Edit.includeContentLength: Boolean
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("include-content-length")
     set(value) {
@@ -14786,7 +14824,7 @@ val ProfileIpother.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.
     get() = tmPartitionLink().orElse(null)
 
 /** ip-ttl-mode. */
-val ProfileIpother.ipTtlMode: String?
+val ProfileIpother.ipTtlMode: ValueOrText<ProfileIpother.IpTtlMode>?
     get() = ipTtlMode().orElse(null)
 
 /** ip-ttl-v4. */
@@ -15159,6 +15197,10 @@ val ProfileMssql.writePool: Pool?
 val ProfileMssql.writePoolLink: Link<Pool>?
     get() = writePoolLink().orElse(null)
 
+/** description. */
+val ProfileNatStats.description: String?
+    get() = description().orElse(null)
+
 /** app-service. */
 val ProfileNetflow.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -15180,7 +15222,7 @@ val ProfileNetflow.description: String?
     get() = description().orElse(null)
 
 /** netflow-version. Default: `version-5`. */
-val ProfileNetflow.netflowVersion: String?
+val ProfileNetflow.netflowVersion: ValueOrText<ProfileNetflow.NetflowVersion>?
     get() = netflowVersion().orElse(null)
 
 /** tm-partition. */
@@ -15293,7 +15335,7 @@ val ProfileOcspStaplingParams.cacheErrorTimeout: Long?
     get() = cacheErrorTimeout().orNull()
 
 /** cache-timeout. Default: `-1`. */
-val ProfileOcspStaplingParams.cacheTimeout: String?
+val ProfileOcspStaplingParams.cacheTimeout: NumberOrWord?
     get() = cacheTimeout().orElse(null)
 
 /** clock-skew. Default: `300`. */
@@ -15335,7 +15377,7 @@ val ProfileOcspStaplingParams.responderUrl: String?
     get() = responderUrl().orElse(null)
 
 /** sign-hash. Default: `sha256`. */
-val ProfileOcspStaplingParams.signHash: String?
+val ProfileOcspStaplingParams.signHash: ValueOrText<ProfileOcspStaplingParams.SignHash>?
     get() = signHash().orElse(null)
 
 /** signer-cert. */
@@ -15364,7 +15406,7 @@ val ProfileOcspStaplingParams.statusAge: Long?
     get() = statusAge().orNull()
 
 /** strict-resp-cert-check. Default: `disabled`. */
-val ProfileOcspStaplingParams.strictRespCertCheck: String?
+val ProfileOcspStaplingParams.strictRespCertCheck: Boolean?
     get() = strictRespCertCheck().orElse(null)
 
 /** timeout. Default: `8`. */
@@ -15901,15 +15943,15 @@ val ProfileRequestLog.description: String?
     get() = description().orElse(null)
 
 /** log-request-logging-errors. Default: `no`. */
-val ProfileRequestLog.logRequestLoggingErrors: String?
+val ProfileRequestLog.logRequestLoggingErrors: Boolean?
     get() = logRequestLoggingErrors().orElse(null)
 
 /** log-response-by-default. Default: `yes`. */
-val ProfileRequestLog.logResponseByDefault: String?
+val ProfileRequestLog.logResponseByDefault: Boolean?
     get() = logResponseByDefault().orElse(null)
 
 /** log-response-logging-errors. Default: `disabled`. */
-val ProfileRequestLog.logResponseLoggingErrors: String?
+val ProfileRequestLog.logResponseLoggingErrors: Boolean?
     get() = logResponseLoggingErrors().orElse(null)
 
 /** tm-partition. */
@@ -15921,11 +15963,11 @@ val ProfileRequestLog.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.au
     get() = tmPartitionLink().orElse(null)
 
 /** proxy-close-on-error. Default: `no`. */
-val ProfileRequestLog.proxyCloseOnError: String?
+val ProfileRequestLog.proxyCloseOnError: Boolean?
     get() = proxyCloseOnError().orElse(null)
 
 /** proxy-respond-on-logging-error. Default: `no`. */
-val ProfileRequestLog.proxyRespondOnLoggingError: String?
+val ProfileRequestLog.proxyRespondOnLoggingError: Boolean?
     get() = proxyRespondOnLoggingError().orElse(null)
 
 /** proxy-response. */
@@ -15941,7 +15983,8 @@ val ProfileRequestLog.requestLogErrorPoolLink: Link<Pool>?
     get() = requestLogErrorPoolLink().orElse(null)
 
 /** request-log-error-protocol. Default: `mds-udp`. */
-val ProfileRequestLog.requestLogErrorProtocol: String?
+val ProfileRequestLog.requestLogErrorProtocol:
+    ValueOrText<ProfileRequestLog.RequestLogErrorProtocol>?
     get() = requestLogErrorProtocol().orElse(null)
 
 /** request-log-error-template. */
@@ -15957,7 +16000,7 @@ val ProfileRequestLog.requestLogPoolLink: Link<Pool>?
     get() = requestLogPoolLink().orElse(null)
 
 /** request-log-protocol. Default: `mds-udp`. */
-val ProfileRequestLog.requestLogProtocol: String?
+val ProfileRequestLog.requestLogProtocol: ValueOrText<ProfileRequestLog.RequestLogProtocol>?
     get() = requestLogProtocol().orElse(null)
 
 /** request-log-template. */
@@ -15977,7 +16020,8 @@ val ProfileRequestLog.responseLogErrorPoolLink: Link<Pool>?
     get() = responseLogErrorPoolLink().orElse(null)
 
 /** response-log-error-protocol. Default: `mds-udp`. */
-val ProfileRequestLog.responseLogErrorProtocol: String?
+val ProfileRequestLog.responseLogErrorProtocol:
+    ValueOrText<ProfileRequestLog.ResponseLogErrorProtocol>?
     get() = responseLogErrorProtocol().orElse(null)
 
 /** response-log-error-template. */
@@ -15993,7 +16037,7 @@ val ProfileRequestLog.responseLogPoolLink: Link<Pool>?
     get() = responseLogPoolLink().orElse(null)
 
 /** response-log-protocol. Default: `mds-udp`. */
-val ProfileRequestLog.responseLogProtocol: String?
+val ProfileRequestLog.responseLogProtocol: ValueOrText<ProfileRequestLog.ResponseLogProtocol>?
     get() = responseLogProtocol().orElse(null)
 
 /** response-log-template. */
@@ -16258,7 +16302,7 @@ val ProfileSctp.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Appli
     get() = appServiceLink().orElse(null)
 
 /** client-side-multihoming. Default: `disabled`. */
-val ProfileSctp.clientSideMultihoming: String?
+val ProfileSctp.clientSideMultihoming: Boolean?
     get() = clientSideMultihoming().orElse(null)
 
 /** cookie-expiration. Default: `60`. */
@@ -16370,7 +16414,7 @@ val ProfileSctp.sendPartial: Boolean?
     get() = sendPartial().orElse(null)
 
 /** server-side-multihoming. Default: `disabled`. */
-val ProfileSctp.serverSideMultihoming: String?
+val ProfileSctp.serverSideMultihoming: Boolean?
     get() = serverSideMultihoming().orElse(null)
 
 /** tcp-shutdown. */
@@ -16679,6 +16723,75 @@ val ProfileServerSsl.strictResume: Boolean?
 /** unclean-shutdown. */
 val ProfileServerSsl.uncleanShutdown: Boolean?
     get() = uncleanShutdown().orElse(null)
+
+/** c3d-ca-cert. */
+val ProfileServerSsl.c3dCaCert: io.github.bitwisecook.bigip.model.sys.FileSslCert?
+    get() = c3dCaCert().orElse(null)
+
+/** The link of [c3dCaCert], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.c3dCaCertLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = c3dCaCertLink().orElse(null)
+
+/** c3d-ca-key. */
+val ProfileServerSsl.c3dCaKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
+    get() = c3dCaKey().orElse(null)
+
+/** The link of [c3dCaKey], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.c3dCaKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = c3dCaKeyLink().orElse(null)
+
+/** c3d-cache-forged-cert. */
+val ProfileServerSsl.c3dCacheForgedCert: Boolean?
+    get() = c3dCacheForgedCert().orElse(null)
+
+/** c3d-override-cert-start-date. */
+val ProfileServerSsl.c3dOverrideCertStartDate: Boolean?
+    get() = c3dOverrideCertStartDate().orElse(null)
+
+/** log-publisher. */
+val ProfileServerSsl.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = logPublisher().orElse(null)
+
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.logPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
+
+/** log-ssl-c3d-events. */
+val ProfileServerSsl.logSslC3dEvents: ValueOrText<ProfileServerSsl.LogSslC3dEvents>?
+    get() = logSslC3dEvents().orElse(null)
+
+/** log-ssl-client-authentication-events. */
+val ProfileServerSsl.logSslClientAuthenticationEvents:
+    ValueOrText<ProfileServerSsl.LogSslClientAuthenticationEvents>?
+    get() = logSslClientAuthenticationEvents().orElse(null)
+
+/** log-ssl-forward-proxy-events. */
+val ProfileServerSsl.logSslForwardProxyEvents:
+    ValueOrText<ProfileServerSsl.LogSslForwardProxyEvents>?
+    get() = logSslForwardProxyEvents().orElse(null)
+
+/** log-ssl-handshake-events. */
+val ProfileServerSsl.logSslHandshakeEvents: ValueOrText<ProfileServerSsl.LogSslHandshakeEvents>?
+    get() = logSslHandshakeEvents().orElse(null)
+
+/** revoked-cert-status-response-control. */
+val ProfileServerSsl.revokedCertStatusResponseControl:
+    ValueOrText<ProfileServerSsl.RevokedCertStatusResponseControl>?
+    get() = revokedCertStatusResponseControl().orElse(null)
+
+/** ssl-c3d. */
+val ProfileServerSsl.sslC3d: Boolean?
+    get() = sslC3d().orElse(null)
+
+/** ssl-forward-proxy-verified-handshake. */
+val ProfileServerSsl.sslForwardProxyVerifiedHandshake: Boolean?
+    get() = sslForwardProxyVerifiedHandshake().orElse(null)
+
+/** unknown-cert-status-response-control. */
+val ProfileServerSsl.unknownCertStatusResponseControl:
+    ValueOrText<ProfileServerSsl.UnknownCertStatusResponseControl>?
+    get() = unknownCertStatusResponseControl().orElse(null)
 
 /**
  * Edits a `ltm/profile/server-ssl` in this transaction, in a block or with the edit that it
@@ -17051,6 +17164,110 @@ var ProfileServerSslEdit.uncleanShutdown: Boolean
         setUncleanShutdown(value)
     }
 
+/** c3d-ca-cert. */
+var ProfileServerSslEdit.c3dCaCert: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("c3d-ca-cert")
+    set(value) {
+        setC3dCaCert(value)
+    }
+
+/** c3d-ca-key. */
+var ProfileServerSslEdit.c3dCaKey: Named<io.github.bitwisecook.bigip.model.sys.FileSslKey>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("c3d-ca-key")
+    set(value) {
+        setC3dCaKey(value)
+    }
+
+/** c3d-cache-forged-cert. */
+var ProfileServerSslEdit.c3dCacheForgedCert: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("c3d-cache-forged-cert")
+    set(value) {
+        setC3dCacheForgedCert(value)
+    }
+
+/** c3d-override-cert-start-date. */
+var ProfileServerSslEdit.c3dOverrideCertStartDate: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("c3d-override-cert-start-date")
+    set(value) {
+        setC3dOverrideCertStartDate(value)
+    }
+
+/** log-publisher. */
+var ProfileServerSslEdit.logPublisher:
+    Named<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log-publisher")
+    set(value) {
+        setLogPublisher(value)
+    }
+
+/** log-ssl-c3d-events. */
+var ProfileServerSslEdit.logSslC3dEvents: ValueOrText<ProfileServerSsl.LogSslC3dEvents>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log-ssl-c3d-events")
+    set(value) {
+        setLogSslC3dEvents(value)
+    }
+
+/** log-ssl-client-authentication-events. */
+var ProfileServerSslEdit.logSslClientAuthenticationEvents:
+    ValueOrText<ProfileServerSsl.LogSslClientAuthenticationEvents>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("log-ssl-client-authentication-events")
+    set(value) {
+        setLogSslClientAuthenticationEvents(value)
+    }
+
+/** log-ssl-forward-proxy-events. */
+var ProfileServerSslEdit.logSslForwardProxyEvents:
+    ValueOrText<ProfileServerSsl.LogSslForwardProxyEvents>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("log-ssl-forward-proxy-events")
+    set(value) {
+        setLogSslForwardProxyEvents(value)
+    }
+
+/** log-ssl-handshake-events. */
+var ProfileServerSslEdit.logSslHandshakeEvents: ValueOrText<ProfileServerSsl.LogSslHandshakeEvents>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("log-ssl-handshake-events")
+    set(value) {
+        setLogSslHandshakeEvents(value)
+    }
+
+/** revoked-cert-status-response-control. */
+var ProfileServerSslEdit.revokedCertStatusResponseControl:
+    ValueOrText<ProfileServerSsl.RevokedCertStatusResponseControl>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("revoked-cert-status-response-control")
+    set(value) {
+        setRevokedCertStatusResponseControl(value)
+    }
+
+/** ssl-c3d. */
+var ProfileServerSslEdit.sslC3d: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ssl-c3d")
+    set(value) {
+        setSslC3d(value)
+    }
+
+/** ssl-forward-proxy-verified-handshake. */
+var ProfileServerSslEdit.sslForwardProxyVerifiedHandshake: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("ssl-forward-proxy-verified-handshake")
+    set(value) {
+        setSslForwardProxyVerifiedHandshake(value)
+    }
+
+/** unknown-cert-status-response-control. */
+var ProfileServerSslEdit.unknownCertStatusResponseControl:
+    ValueOrText<ProfileServerSsl.UnknownCertStatusResponseControl>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("unknown-cert-status-response-control")
+    set(value) {
+        setUnknownCertStatusResponseControl(value)
+    }
+
 /** app-service. */
 val ProfileService.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -17060,7 +17277,7 @@ val ProfileService.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Ap
     get() = appServiceLink().orElse(null)
 
 /** type. Default: `inline`. */
-val ProfileService.type: String?
+val ProfileService.type: ValueOrText<ProfileService.Type>?
     get() = type().orElse(null)
 
 /** alg-enable. Default: `disabled`. */
@@ -17342,11 +17559,12 @@ val ProfileSplitsessionclient.httpHeader: String?
     get() = httpHeader().orElse(null)
 
 /** local-peer. */
-val ProfileSplitsessionclient.localPeer: String?
+val ProfileSplitsessionclient.localPeer: Boolean?
     get() = localPeer().orElse(null)
 
 /** session-lookup-type. */
-val ProfileSplitsessionclient.sessionLookupType: String?
+val ProfileSplitsessionclient.sessionLookupType:
+    ValueOrText<ProfileSplitsessionclient.SessionLookupType>?
     get() = sessionLookupType().orElse(null)
 
 /** app-service. */
@@ -17392,11 +17610,12 @@ val ProfileSplitsessionserver.httpHeader: String?
     get() = httpHeader().orElse(null)
 
 /** local-peer. */
-val ProfileSplitsessionserver.localPeer: String?
+val ProfileSplitsessionserver.localPeer: Boolean?
     get() = localPeer().orElse(null)
 
 /** session-lookup-type. */
-val ProfileSplitsessionserver.sessionLookupType: String?
+val ProfileSplitsessionserver.sessionLookupType:
+    ValueOrText<ProfileSplitsessionserver.SessionLookupType>?
     get() = sessionLookupType().orElse(null)
 
 /** splitsessionclient. */
@@ -19657,7 +19876,7 @@ val RuleProfiler.ruleFilter: List<String>?
     get() = ruleFilter().orElse(null)
 
 /** state. Default: `disabled`. */
-val RuleProfiler.state: String?
+val RuleProfiler.state: Boolean?
     get() = state().orElse(null)
 
 /** vs-filter. */
@@ -20140,8 +20359,9 @@ val TrafficMatchingCriteria.destinationPortListLink:
 val TrafficMatchingCriteria.protocol: String?
     get() = protocol().orElse(null)
 
-/** route-domain. Default: `any`. */
-val TrafficMatchingCriteria.routeDomain: String?
+/** route-domain. */
+val TrafficMatchingCriteria.routeDomain:
+    LinkOrWord<io.github.bitwisecook.bigip.model.net.RouteDomain>?
     get() = routeDomain().orElse(null)
 
 /** source-address-inline. */
@@ -20208,7 +20428,7 @@ val Virtual.cmpEnabled: Boolean?
     get() = cmpEnabled().orElse(null)
 
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-val Virtual.ipProtocol: String?
+val Virtual.ipProtocol: ValueOrText<Virtual.IpProtocol>?
     get() = ipProtocol().orElse(null)
 
 /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
@@ -20350,7 +20570,7 @@ val Virtual.rateClassLink: Link<io.github.bitwisecook.bigip.model.net.RateShapin
     get() = rateClassLink().orElse(null)
 
 /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-val Virtual.rateLimit: String?
+val Virtual.rateLimit: NumberOrWord?
     get() = rateLimit().orElse(null)
 
 /**
@@ -20484,7 +20704,7 @@ val Virtual.ipIntelligencePolicyLink:
     get() = ipIntelligencePolicyLink().orElse(null)
 
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-val Virtual.mobileAppTunnel: String?
+val Virtual.mobileAppTunnel: Boolean?
     get() = mobileAppTunnel().orElse(null)
 
 /** tm-partition. Administrative partition indicated by this property. */
@@ -20646,7 +20866,7 @@ var VirtualEdit.cmpEnabled: Boolean
     }
 
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-var VirtualEdit.ipProtocol: String
+var VirtualEdit.ipProtocol: ValueOrText<Virtual.IpProtocol>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-protocol")
     set(value) {
         setIpProtocol(value)
@@ -20817,7 +21037,7 @@ var VirtualEdit.rateClass: Named<io.github.bitwisecook.bigip.model.net.RateShapi
     }
 
 /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-var VirtualEdit.rateLimit: String
+var VirtualEdit.rateLimit: NumberOrWord
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rate-limit")
     set(value) {
         setRateLimit(value)
@@ -20993,7 +21213,7 @@ var VirtualEdit.ipIntelligencePolicy:
     }
 
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-var VirtualEdit.mobileAppTunnel: String
+var VirtualEdit.mobileAppTunnel: Boolean
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mobile-app-tunnel")
     set(value) {
         setMobileAppTunnel(value)

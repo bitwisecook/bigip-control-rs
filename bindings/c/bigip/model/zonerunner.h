@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_ZONERUNNER_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_ZONERUNNER_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,57 +14,25 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `zonerunner`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `zonerunner`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
 
-/**
- * ZoneRunner options.
- *
- * Kind `zonerunner/options`. Access: manage.
- */
-typedef struct bigip_zonerunner_options {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_zonerunner_options;
 /** The changes to one `zonerunner/options` in a transaction. */
 typedef struct bigip_zonerunner_options_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_zonerunner_options_edit;
 
-/**
- * ZoneRunner record set.
- *
- * Kind `zonerunner/record`. Access: manage.
- */
-typedef struct bigip_zonerunner_record {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_zonerunner_record;
 /** The changes to one `zonerunner/record` in a transaction. */
 typedef struct bigip_zonerunner_record_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_zonerunner_record_edit;
 
-/**
- * ZoneRunner view.
- *
- * Kind `zonerunner/view`. Access: manage.
- */
-typedef struct bigip_zonerunner_view {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_zonerunner_view;
 /** The changes to one `zonerunner/view` in a transaction. */
 typedef struct bigip_zonerunner_view_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_zonerunner_view_edit;
 
-/**
- * ZoneRunner zone.
- *
- * Kind `zonerunner/zone`. Access: manage.
- */
-typedef struct bigip_zonerunner_zone {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_zonerunner_zone;
 /** The changes to one `zonerunner/zone` in a transaction. */
 typedef struct bigip_zonerunner_zone_edit {
     bigip_edit edit; /**< Where the changes go. */
@@ -76,30 +44,46 @@ typedef struct bigip_zonerunner_zone_edit {
 #define BIGIP_ZONERUNNER_OPTIONS_KIND "zonerunner/options"
 /** The access to `zonerunner/options`: `manage`. */
 #define BIGIP_ZONERUNNER_OPTIONS_ACCESS "manage"
-/** True, and the object, if the observation has the kind `zonerunner/options`. */
-static inline bool bigip_zonerunner_options_of(const bigip_observation *observation,
-                                               bigip_zonerunner_options *object) {
-    return bigip_model_of(observation, "zonerunner/options", &object->observation);
+/** True, and the struct, if an object has the kind `zonerunner/options`. */
+static inline bool bigip_zonerunner_options_of(bigip_object any, bigip_zonerunner_options *object) {
+    return bigip_model_of(any, "zonerunner/options", &object->object);
+}
+/** The `zonerunner/options` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_zonerunner_options_find(const bigip_view *view, const char *name,
+                                                      bigip_zonerunner_options *object,
+                                                      bigip_error **error) {
+    return bigip_model_find(view, "zonerunner/options", name, &object->object, error);
+}
+/** The next `zonerunner/options` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_zonerunner_options_next(const bigip_view *view, size_t *cursor,
+                                                      bigip_zonerunner_options *object,
+                                                      bigip_error **error) {
+    return bigip_model_next(view, "zonerunner/options", cursor, &object->object, error);
 }
 /** Recursion. */
 static inline bigip_got bigip_zonerunner_options_get_recursion(bigip_zonerunner_options object,
-                                                               bool *value) {
-    return bigip_model_flag(object.observation, "recursion", value);
+                                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "recursion", value, error);
 }
 /** Version answer. */
 static inline bigip_got bigip_zonerunner_options_get_version(bigip_zonerunner_options object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "version", value);
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "version", value, error);
 }
 /** Maximum journal size. */
 static inline bigip_got
-bigip_zonerunner_options_get_max_journal_size(bigip_zonerunner_options object, const char **value) {
-    return bigip_model_text(object.observation, "max-journal-size", value);
+bigip_zonerunner_options_get_max_journal_size(bigip_zonerunner_options object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_text(object.object, "max-journal-size", value, error);
 }
 /** Check integrity. */
 static inline bigip_got
-bigip_zonerunner_options_get_check_integrity(bigip_zonerunner_options object, bool *value) {
-    return bigip_model_flag(object.observation, "check-integrity", value);
+bigip_zonerunner_options_get_check_integrity(bigip_zonerunner_options object, bool *value,
+                                             bigip_error **error) {
+    return bigip_model_flag(object.object, "check-integrity", value, error);
 }
 
 /** True, and the edit, if the key has the kind `zonerunner/options`. The edit borrows the
@@ -162,20 +146,33 @@ bigip_zonerunner_options_clear_check_integrity(bigip_zonerunner_options_edit edi
 #define BIGIP_ZONERUNNER_RECORD_KIND "zonerunner/record"
 /** The access to `zonerunner/record`: `manage`. */
 #define BIGIP_ZONERUNNER_RECORD_ACCESS "manage"
-/** True, and the object, if the observation has the kind `zonerunner/record`. */
-static inline bool bigip_zonerunner_record_of(const bigip_observation *observation,
-                                              bigip_zonerunner_record *object) {
-    return bigip_model_of(observation, "zonerunner/record", &object->observation);
+/** True, and the struct, if an object has the kind `zonerunner/record`. */
+static inline bool bigip_zonerunner_record_of(bigip_object any, bigip_zonerunner_record *object) {
+    return bigip_model_of(any, "zonerunner/record", &object->object);
+}
+/** The `zonerunner/record` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_zonerunner_record_find(const bigip_view *view, const char *name,
+                                                     bigip_zonerunner_record *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "zonerunner/record", name, &object->object, error);
+}
+/** The next `zonerunner/record` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_zonerunner_record_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_zonerunner_record *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "zonerunner/record", cursor, &object->object, error);
 }
 /** TTL. */
 static inline bigip_got bigip_zonerunner_record_get_ttl(bigip_zonerunner_record object,
-                                                        int64_t *value) {
-    return bigip_model_integer(object.observation, "ttl", value);
+                                                        int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "ttl", value, error);
 }
 /** Data of each record, one on each line, in sorted order. */
 static inline bigip_got bigip_zonerunner_record_get_data(bigip_zonerunner_record object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "data", value);
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "data", value, error);
 }
 
 /** True, and the edit, if the key has the kind `zonerunner/record`. The edit borrows the
@@ -213,20 +210,35 @@ static inline bigip_result bigip_zonerunner_record_clear_data(bigip_zonerunner_r
 #define BIGIP_ZONERUNNER_VIEW_KIND "zonerunner/view"
 /** The access to `zonerunner/view`: `manage`. */
 #define BIGIP_ZONERUNNER_VIEW_ACCESS "manage"
-/** True, and the object, if the observation has the kind `zonerunner/view`. */
-static inline bool bigip_zonerunner_view_of(const bigip_observation *observation,
-                                            bigip_zonerunner_view *object) {
-    return bigip_model_of(observation, "zonerunner/view", &object->observation);
+/** True, and the struct, if an object has the kind `zonerunner/view`. */
+static inline bool bigip_zonerunner_view_of(bigip_object any, bigip_zonerunner_view *object) {
+    return bigip_model_of(any, "zonerunner/view", &object->object);
+}
+/** The `zonerunner/view` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_zonerunner_view_find(const bigip_view *view, const char *name,
+                                                   bigip_zonerunner_view *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "zonerunner/view", name, &object->object, error);
+}
+/** The next `zonerunner/view` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_zonerunner_view_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_zonerunner_view *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "zonerunner/view", cursor, &object->object, error);
 }
 /** Clients that the view matches, after its own address. */
 static inline bigip_got bigip_zonerunner_view_get_match_clients(bigip_zonerunner_view object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "match-clients", value);
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "match-clients", value, error);
 }
 /** Loopback address of the view. The device sets it. */
 static inline bigip_got bigip_zonerunner_view_get_address(bigip_zonerunner_view object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "address", value);
+                                                          const bigip_endpoint **value,
+                                                          bigip_error **error) {
+    return bigip_model_address(object.object, "address", value, error);
 }
 
 /** True, and the edit, if the key has the kind `zonerunner/view`. The edit borrows the transaction
@@ -254,37 +266,52 @@ bigip_zonerunner_view_clear_match_clients(bigip_zonerunner_view_edit edit, bigip
 #define BIGIP_ZONERUNNER_ZONE_KIND "zonerunner/zone"
 /** The access to `zonerunner/zone`: `manage`. */
 #define BIGIP_ZONERUNNER_ZONE_ACCESS "manage"
-/** True, and the object, if the observation has the kind `zonerunner/zone`. */
-static inline bool bigip_zonerunner_zone_of(const bigip_observation *observation,
-                                            bigip_zonerunner_zone *object) {
-    return bigip_model_of(observation, "zonerunner/zone", &object->observation);
+/** True, and the struct, if an object has the kind `zonerunner/zone`. */
+static inline bool bigip_zonerunner_zone_of(bigip_object any, bigip_zonerunner_zone *object) {
+    return bigip_model_of(any, "zonerunner/zone", &object->object);
+}
+/** The `zonerunner/zone` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_zonerunner_zone_find(const bigip_view *view, const char *name,
+                                                   bigip_zonerunner_zone *object,
+                                                   bigip_error **error) {
+    return bigip_model_find(view, "zonerunner/zone", name, &object->object, error);
+}
+/** The next `zonerunner/zone` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_zonerunner_zone_next(const bigip_view *view, size_t *cursor,
+                                                   bigip_zonerunner_zone *object,
+                                                   bigip_error **error) {
+    return bigip_model_next(view, "zonerunner/zone", cursor, &object->object, error);
 }
 /** Zone type. Default: `master`. Only a replacement of the object changes it. */
 static inline bigip_got bigip_zonerunner_zone_get_type(bigip_zonerunner_zone object,
-                                                       const char **value) {
-    return bigip_model_text(object.observation, "type", value);
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
 }
 /** Clients that can send a dynamic update. */
 static inline bigip_got bigip_zonerunner_zone_get_allow_update(bigip_zonerunner_zone object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "allow-update", value);
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "allow-update", value, error);
 }
 /** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a
  * replacement of the object changes it. */
 static inline bigip_got bigip_zonerunner_zone_get_soa(bigip_zonerunner_zone object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "soa", value);
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "soa", value, error);
 }
 /** Name servers of the zone apex, with a space between them. Only a replacement of the object
  * changes it. */
 static inline bigip_got bigip_zonerunner_zone_get_name_servers(bigip_zonerunner_zone object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "name-servers", value);
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "name-servers", value, error);
 }
 /** Zone file. The device sets it. */
 static inline bigip_got bigip_zonerunner_zone_get_file(bigip_zonerunner_zone object,
-                                                       const char **value) {
-    return bigip_model_text(object.observation, "file", value);
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
 }
 
 /** True, and the edit, if the key has the kind `zonerunner/zone`. The edit borrows the transaction

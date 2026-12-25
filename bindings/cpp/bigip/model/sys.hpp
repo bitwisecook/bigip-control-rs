@@ -26,6 +26,7 @@ namespace bigip::model::ltm {
 class Pool;
 class ProfileClientSsl;
 class ProfileServerSsl;
+class ProfileUdp;
 } // namespace bigip::model::ltm
 namespace bigip::model::net {
 class DnsResolver;
@@ -555,6 +556,17 @@ class ApplicationService : public ::bigip::model::Typed<ApplicationService> {
     ::std::optional<::std::string> state() const { return text_("state"); }
 };
 
+/** The words of `ignore-verification` of `sys/application/template`. A field gives them as a bigip::model::Word. */
+enum class ApplicationTemplateIgnoreVerification {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ApplicationTemplateIgnoreVerification) noexcept {
+    return {{"false", "true"}};
+}
+
 /**
  * sys/application/template.
  *
@@ -572,7 +584,9 @@ class ApplicationTemplate : public ::bigip::model::Typed<ApplicationTemplate> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ignore-verification. Default: `false`. */
-    ::std::optional<::std::string> ignore_verification() const { return text_("ignore-verification"); }
+    ::std::optional<::bigip::model::Word<ApplicationTemplateIgnoreVerification>> ignore_verification() const {
+        return word_<ApplicationTemplateIgnoreVerification>("ignore-verification");
+    }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -2480,6 +2494,15 @@ class Db : public ::bigip::model::Typed<Db> {
     ::std::optional<::std::string> realm() const { return text_("realm"); }
     /** Description. The device sets it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /**
+     * The value in its own type. value() is the text of the device.
+     * @throws bigip::error For a secret, and if the source does not give the range, such as an SCF.
+     */
+    ::bigip::model::VariableValue typed_value() const { return variable_(); }
+    /** The default of the device in its own type. It throws as typed_value() does. */
+    ::bigip::model::VariableValue typed_default() const { return variable_default_(); }
+    /** The values that the device permits, also for a secret. */
+    ::bigip::model::VariableRange permits() const { return variable_range_(); }
 };
 
 /**
@@ -5512,7 +5535,9 @@ class LogConfigDestinationIpfix : public ::bigip::model::Typed<LogConfigDestinat
         return integer_("template-retransmit-interval");
     }
     /** transport-profile. Default: `udp`. */
-    ::std::optional<::std::string> transport_profile() const { return text_("transport-profile"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileUdp> transport_profile() const {
+        return link_<::bigip::model::ltm::ProfileUdp>("transport-profile");
+    }
 };
 
 /**
@@ -5837,6 +5862,7 @@ enum class LogConfigFilterSource {
     alertd,                   /**< `alertd` */
     all,                      /**< `all` */
     api_protection,           /**< `api-protection` */
+    apm_websso,               /**< `apm-websso` */
     apmacl,                   /**< `apmacl` */
     arp,                      /**< `arp` */
     authz,                    /**< `authz` */
@@ -5854,7 +5880,6 @@ enum class LogConfigFilterSource {
     bigpipe,                  /**< `bigpipe` */
     bigstart,                 /**< `bigstart` */
     bp,                       /**< `bp` */
-    keymgmtd,                 /**< `keymgmtd` */
     checkcert,                /**< `checkcert` */
     chmand,                   /**< `chmand` */
     cifs,                     /**< `cifs` */
@@ -5865,6 +5890,8 @@ enum class LogConfigFilterSource {
     common_fpdd,              /**< `common-fpdd` */
     config_db,                /**< `config-db` */
     connapi,                  /**< `connapi` */
+    connector,                /**< `connector` */
+    cryptod,                  /**< `cryptod` */
     cs,                       /**< `cs` */
     cssd,                     /**< `cssd` */
     csyncd,                   /**< `csyncd` */
@@ -5875,9 +5902,11 @@ enum class LogConfigFilterSource {
     diameter,                 /**< `diameter` */
     dmon,                     /**< `dmon` */
     dosprotect,               /**< `dosprotect` */
+    dpi,                      /**< `dpi` */
     dummy,                    /**< `dummy` */
     dwbld,                    /**< `dwbld` */
     dynad,                    /**< `dynad` */
+    dynconfd,                 /**< `dynconfd` */
     eca,                      /**< `eca` */
     em_admin,                 /**< `em-admin` */
     em_alert,                 /**< `em-alert` */
@@ -5893,13 +5922,16 @@ enum class LogConfigFilterSource {
     errdefsd,                 /**< `errdefsd` */
     eventd,                   /**< `eventd` */
     evrouted,                 /**< `evrouted` */
+    f5_api_com,               /**< `f5-api-com` */
     fflag,                    /**< `fflag` */
     fips,                     /**< `fips` */
-    firewall_fqdn,            /**< `firewall-FQDN` */
+    firewall_fqdn,            /**< `firewall-fqdn` */
     firewall_nat,             /**< `firewall-nat` */
     fix,                      /**< `fix` */
+    flowspecd,                /**< `flowspecd` */
     ftp,                      /**< `ftp` */
     get_dossier,              /**< `get-dossier` */
+    gpa,                      /**< `gpa` */
     gtmd,                     /**< `gtmd` */
     gtp,                      /**< `gtp` */
     guestagentd,              /**< `guestagentd` */
@@ -5910,25 +5942,32 @@ enum class LogConfigFilterSource {
     hornet_lib,               /**< `hornet-lib` */
     hornet_nest,              /**< `hornet-nest` */
     hornet_nest_flow_manager, /**< `hornet-nest-flow-manager` */
+    hornet_nest_flow_mgr,     /**< `hornet-nest-flow-mgr` */
     hornet_nest_updater,      /**< `hornet-nest-updater` */
     hornet_neuron_updater,    /**< `hornet-neuron-updater` */
     hornet_server,            /**< `hornet-server` */
     hornet_text_client,       /**< `hornet-text-client` */
     hostagentd,               /**< `hostagentd` */
-    http,                     /**< `http` */
     htconnector,              /**< `htconnector` */
+    http,                     /**< `http` */
     hwctl,                    /**< `hwctl` */
     hwpd,                     /**< `hwpd` */
+    icap,                     /**< `icap` */
+    icr_eventd,               /**< `icr-eventd` */
     icrd,                     /**< `icrd` */
     imap,                     /**< `imap` */
+    ip,                       /**< `ip` */
     ipfix,                    /**< `ipfix` */
     ipfix_proxy,              /**< `ipfix-proxy` */
     ipfixirules,              /**< `ipfixirules` */
     iprepd,                   /**< `iprepd` */
+    ips,                      /**< `ips` */
     ipsec,                    /**< `ipsec` */
+    ipsecalg,                 /**< `ipsecalg` */
     isession,                 /**< `isession` */
     istatsd,                  /**< `istatsd` */
     ivs,                      /**< `ivs` */
+    keymgmtd,                 /**< `keymgmtd` */
     lacpd,                    /**< `lacpd` */
     layer4,                   /**< `layer4` */
     libhal,                   /**< `libhal` */
@@ -5962,20 +6001,29 @@ enum class LogConfigFilterSource {
     mdm,                      /**< `mdm` */
     mgmt_acld,                /**< `mgmt-acld` */
     mr,                       /**< `mr` */
+    mrftrap,                  /**< `mrftrap` */
+    mrmqtt,                   /**< `mrmqtt` */
     mrsip,                    /**< `mrsip` */
     msgbusd,                  /**< `msgbusd` */
     mysqlhad,                 /**< `mysqlhad` */
     natstatsd,                /**< `natstatsd` */
     net,                      /**< `net` */
+    netflow,                  /**< `netflow` */
+    network,                  /**< `network` */
     no_source,                /**< `no-source` */
+    oauth,                    /**< `oauth` */
+    ocsp_responder,           /**< `ocsp-responder` */
+    paa,                      /**< `paa` */
     packet_filter,            /**< `packet-filter` */
     pccd,                     /**< `pccd` */
     pcp,                      /**< `pcp` */
     pem,                      /**< `pem` */
     pfmand,                   /**< `pfmand` */
     pgadmind,                 /**< `pgadmind` */
+    phonehome,                /**< `phonehome` */
     pkcs11d,                  /**< `pkcs11d` */
     pktclass,                 /**< `pktclass` */
+    pktfilter,                /**< `pktfilter` */
     plugin,                   /**< `plugin` */
     policy,                   /**< `policy` */
     pop3,                     /**< `pop3` */
@@ -5999,6 +6047,7 @@ enum class LogConfigFilterSource {
     scriptd,                  /**< `scriptd` */
     sctp,                     /**< `sctp` */
     sdmd,                     /**< `sdmd` */
+    service,                  /**< `service` */
     sflow,                    /**< `sflow` */
     shell,                    /**< `shell` */
     shmmapd,                  /**< `shmmapd` */
@@ -6027,6 +6076,7 @@ enum class LogConfigFilterSource {
     tcl_checker,              /**< `tcl-checker` */
     tcpdump,                  /**< `tcpdump` */
     tftp,                     /**< `tftp` */
+    tma,                      /**< `tma` */
     tmm,                      /**< `tmm` */
     tmm_tcp,                  /**< `tmm-tcp` */
     tmrouted,                 /**< `tmrouted` */
@@ -6047,15 +6097,10 @@ enum class LogConfigFilterSource {
     xdb,                      /**< `xdb` */
     zfd,                      /**< `zfd` */
     zxfrd,                    /**< `zxfrd` */
-    gpa,                      /**< `gpa` */
-    cryptod,                  /**< `cryptod` */
-    icr_eventd,               /**< `icr-eventd` */
-    ips,                      /**< `ips` */
-    dpi,                      /**< `dpi` */
     unrecognised              /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterSource) noexcept {
+constexpr ::std::array<::std::string_view, 242> catalogue_words(LogConfigFilterSource) noexcept {
     return {{"accesscontrol",
              "accessperrequest",
              "adapt",
@@ -6063,6 +6108,7 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "alertd",
              "all",
              "api-protection",
+             "apm-websso",
              "apmacl",
              "arp",
              "authz",
@@ -6080,7 +6126,6 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "bigpipe",
              "bigstart",
              "bp",
-             "keymgmtd",
              "checkcert",
              "chmand",
              "cifs",
@@ -6091,6 +6136,8 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "common-fpdd",
              "config-db",
              "connapi",
+             "connector",
+             "cryptod",
              "cs",
              "cssd",
              "csyncd",
@@ -6101,9 +6148,11 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "diameter",
              "dmon",
              "dosprotect",
+             "dpi",
              "dummy",
              "dwbld",
              "dynad",
+             "dynconfd",
              "eca",
              "em-admin",
              "em-alert",
@@ -6119,13 +6168,16 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "errdefsd",
              "eventd",
              "evrouted",
+             "f5-api-com",
              "fflag",
              "fips",
-             "firewall-FQDN",
+             "firewall-fqdn",
              "firewall-nat",
              "fix",
+             "flowspecd",
              "ftp",
              "get-dossier",
+             "gpa",
              "gtmd",
              "gtp",
              "guestagentd",
@@ -6136,25 +6188,32 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "hornet-lib",
              "hornet-nest",
              "hornet-nest-flow-manager",
+             "hornet-nest-flow-mgr",
              "hornet-nest-updater",
              "hornet-neuron-updater",
              "hornet-server",
              "hornet-text-client",
              "hostagentd",
-             "http",
              "htconnector",
+             "http",
              "hwctl",
              "hwpd",
+             "icap",
+             "icr-eventd",
              "icrd",
              "imap",
+             "ip",
              "ipfix",
              "ipfix-proxy",
              "ipfixirules",
              "iprepd",
+             "ips",
              "ipsec",
+             "ipsecalg",
              "isession",
              "istatsd",
              "ivs",
+             "keymgmtd",
              "lacpd",
              "layer4",
              "libhal",
@@ -6188,20 +6247,29 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "mdm",
              "mgmt-acld",
              "mr",
+             "mrftrap",
+             "mrmqtt",
              "mrsip",
              "msgbusd",
              "mysqlhad",
              "natstatsd",
              "net",
+             "netflow",
+             "network",
              "no-source",
+             "oauth",
+             "ocsp-responder",
+             "paa",
              "packet-filter",
              "pccd",
              "pcp",
              "pem",
              "pfmand",
              "pgadmind",
+             "phonehome",
              "pkcs11d",
              "pktclass",
+             "pktfilter",
              "plugin",
              "policy",
              "pop3",
@@ -6225,6 +6293,7 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "scriptd",
              "sctp",
              "sdmd",
+             "service",
              "sflow",
              "shell",
              "shmmapd",
@@ -6253,6 +6322,7 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "tcl-checker",
              "tcpdump",
              "tftp",
+             "tma",
              "tmm",
              "tmm-tcp",
              "tmrouted",
@@ -6272,12 +6342,7 @@ constexpr ::std::array<::std::string_view, 222> catalogue_words(LogConfigFilterS
              "xconfig",
              "xdb",
              "zfd",
-             "zxfrd",
-             "gpa",
-             "cryptod",
-             "icr-eventd",
-             "ips",
-             "dpi"}};
+             "zxfrd"}};
 }
 
 /**
@@ -6360,8 +6425,8 @@ class LogRotate : public ::bigip::model::Typed<LogRotate> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ilx-include. */
     ::std::optional<::std::string> ilx_include() const { return text_("ilx-include"); }
-    /** ilx-rotations. */
-    ::std::optional<::std::string> ilx_rotations() const { return text_("ilx-rotations"); }
+    /** ilx-rotations. Default: `10`. */
+    ::std::optional<::std::int64_t> ilx_rotations() const { return integer_("ilx-rotations"); }
     /** ilx-schedule. */
     ::std::optional<::std::string> ilx_schedule() const { return text_("ilx-schedule"); }
     /** ilx-size. */

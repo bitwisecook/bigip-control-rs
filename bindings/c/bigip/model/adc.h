@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_ADC_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_ADC_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,45 +14,9 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `adc`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `adc`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
-
-/**
- * adc/fileobject/ssl-cert.
- *
- * Kind `adc/fileobject/ssl-cert`. Access: refer.
- */
-typedef struct bigip_adc_fileobject_ssl_cert {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_adc_fileobject_ssl_cert;
-
-/**
- * adc/fileobject/ssl-crl.
- *
- * Kind `adc/fileobject/ssl-crl`. Access: refer.
- */
-typedef struct bigip_adc_fileobject_ssl_crl {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_adc_fileobject_ssl_crl;
-
-/**
- * adc/fileobject/ssl-csr.
- *
- * Kind `adc/fileobject/ssl-csr`. Access: refer.
- */
-typedef struct bigip_adc_fileobject_ssl_csr {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_adc_fileobject_ssl_csr;
-
-/**
- * adc/fileobject/ssl-key.
- *
- * Kind `adc/fileobject/ssl-key`. Access: refer.
- */
-typedef struct bigip_adc_fileobject_ssl_key {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_adc_fileobject_ssl_key;
 
 // adc/fileobject/ssl-cert
 
@@ -60,10 +24,24 @@ typedef struct bigip_adc_fileobject_ssl_key {
 #define BIGIP_ADC_FILEOBJECT_SSL_CERT_KIND "adc/fileobject/ssl-cert"
 /** The access to `adc/fileobject/ssl-cert`: `refer`. */
 #define BIGIP_ADC_FILEOBJECT_SSL_CERT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `adc/fileobject/ssl-cert`. */
-static inline bool bigip_adc_fileobject_ssl_cert_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `adc/fileobject/ssl-cert`. */
+static inline bool bigip_adc_fileobject_ssl_cert_of(bigip_object any,
                                                     bigip_adc_fileobject_ssl_cert *object) {
-    return bigip_model_of(observation, "adc/fileobject/ssl-cert", &object->observation);
+    return bigip_model_of(any, "adc/fileobject/ssl-cert", &object->object);
+}
+/** The `adc/fileobject/ssl-cert` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_adc_fileobject_ssl_cert_find(const bigip_view *view, const char *name,
+                                                           bigip_adc_fileobject_ssl_cert *object,
+                                                           bigip_error **error) {
+    return bigip_model_find(view, "adc/fileobject/ssl-cert", name, &object->object, error);
+}
+/** The next `adc/fileobject/ssl-cert` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_adc_fileobject_ssl_cert_next(const bigip_view *view, size_t *cursor,
+                                                           bigip_adc_fileobject_ssl_cert *object,
+                                                           bigip_error **error) {
+    return bigip_model_next(view, "adc/fileobject/ssl-cert", cursor, &object->object, error);
 }
 
 // adc/fileobject/ssl-crl
@@ -72,10 +50,24 @@ static inline bool bigip_adc_fileobject_ssl_cert_of(const bigip_observation *obs
 #define BIGIP_ADC_FILEOBJECT_SSL_CRL_KIND "adc/fileobject/ssl-crl"
 /** The access to `adc/fileobject/ssl-crl`: `refer`. */
 #define BIGIP_ADC_FILEOBJECT_SSL_CRL_ACCESS "refer"
-/** True, and the object, if the observation has the kind `adc/fileobject/ssl-crl`. */
-static inline bool bigip_adc_fileobject_ssl_crl_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `adc/fileobject/ssl-crl`. */
+static inline bool bigip_adc_fileobject_ssl_crl_of(bigip_object any,
                                                    bigip_adc_fileobject_ssl_crl *object) {
-    return bigip_model_of(observation, "adc/fileobject/ssl-crl", &object->observation);
+    return bigip_model_of(any, "adc/fileobject/ssl-crl", &object->object);
+}
+/** The `adc/fileobject/ssl-crl` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_adc_fileobject_ssl_crl_find(const bigip_view *view, const char *name,
+                                                          bigip_adc_fileobject_ssl_crl *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "adc/fileobject/ssl-crl", name, &object->object, error);
+}
+/** The next `adc/fileobject/ssl-crl` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_adc_fileobject_ssl_crl_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_adc_fileobject_ssl_crl *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "adc/fileobject/ssl-crl", cursor, &object->object, error);
 }
 
 // adc/fileobject/ssl-csr
@@ -84,10 +76,24 @@ static inline bool bigip_adc_fileobject_ssl_crl_of(const bigip_observation *obse
 #define BIGIP_ADC_FILEOBJECT_SSL_CSR_KIND "adc/fileobject/ssl-csr"
 /** The access to `adc/fileobject/ssl-csr`: `refer`. */
 #define BIGIP_ADC_FILEOBJECT_SSL_CSR_ACCESS "refer"
-/** True, and the object, if the observation has the kind `adc/fileobject/ssl-csr`. */
-static inline bool bigip_adc_fileobject_ssl_csr_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `adc/fileobject/ssl-csr`. */
+static inline bool bigip_adc_fileobject_ssl_csr_of(bigip_object any,
                                                    bigip_adc_fileobject_ssl_csr *object) {
-    return bigip_model_of(observation, "adc/fileobject/ssl-csr", &object->observation);
+    return bigip_model_of(any, "adc/fileobject/ssl-csr", &object->object);
+}
+/** The `adc/fileobject/ssl-csr` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_adc_fileobject_ssl_csr_find(const bigip_view *view, const char *name,
+                                                          bigip_adc_fileobject_ssl_csr *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "adc/fileobject/ssl-csr", name, &object->object, error);
+}
+/** The next `adc/fileobject/ssl-csr` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_adc_fileobject_ssl_csr_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_adc_fileobject_ssl_csr *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "adc/fileobject/ssl-csr", cursor, &object->object, error);
 }
 
 // adc/fileobject/ssl-key
@@ -96,10 +102,24 @@ static inline bool bigip_adc_fileobject_ssl_csr_of(const bigip_observation *obse
 #define BIGIP_ADC_FILEOBJECT_SSL_KEY_KIND "adc/fileobject/ssl-key"
 /** The access to `adc/fileobject/ssl-key`: `refer`. */
 #define BIGIP_ADC_FILEOBJECT_SSL_KEY_ACCESS "refer"
-/** True, and the object, if the observation has the kind `adc/fileobject/ssl-key`. */
-static inline bool bigip_adc_fileobject_ssl_key_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `adc/fileobject/ssl-key`. */
+static inline bool bigip_adc_fileobject_ssl_key_of(bigip_object any,
                                                    bigip_adc_fileobject_ssl_key *object) {
-    return bigip_model_of(observation, "adc/fileobject/ssl-key", &object->observation);
+    return bigip_model_of(any, "adc/fileobject/ssl-key", &object->object);
+}
+/** The `adc/fileobject/ssl-key` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_adc_fileobject_ssl_key_find(const bigip_view *view, const char *name,
+                                                          bigip_adc_fileobject_ssl_key *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "adc/fileobject/ssl-key", name, &object->object, error);
+}
+/** The next `adc/fileobject/ssl-key` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_adc_fileobject_ssl_key_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_adc_fileobject_ssl_key *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "adc/fileobject/ssl-key", cursor, &object->object, error);
 }
 
 #ifdef __cplusplus

@@ -14,7 +14,7 @@ use std::{
 
 use bigip_control_generator::{Access, Field, Form, Interface, Item, Kind, Language, Module};
 
-use crate::Files;
+use crate::{Files, js_components};
 
 const JS: Language = Language::JavaScript;
 
@@ -50,6 +50,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
     let (index, types) = catalogue_files(interface, &names);
     files.insert(PathBuf::from("_catalogue.mjs"), index);
     files.insert(PathBuf::from("_catalogue.d.mts"), types);
+    files.extend(js_components::files(interface));
     files
 }
 

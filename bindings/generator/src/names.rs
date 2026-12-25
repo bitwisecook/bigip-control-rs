@@ -285,8 +285,9 @@ const fn reference(language: Language) -> &'static str {
         | Language::Kotlin
         | Language::Swift
         | Language::Ruby
+        | Language::Tcl
         | Language::Cpp => "ref",
-        _ => "key",
+        Language::C => "key",
     }
 }
 
@@ -312,6 +313,7 @@ fn language_members(language: Language) -> &'static [&'static str] {
             "method",
             "freeze",
             "dup",
+            "word",
         ],
         Language::Java => &[
             "hashCode", "equals", "toString", "getClass", "wait", "notify",
@@ -324,6 +326,10 @@ fn language_members(language: Language) -> &'static [&'static str] {
         Language::Go => &["String", "NativeKey"],
         // The base in `bigip/model/kinds.hpp`.
         Language::Cpp => &["as", "is", "named", "edit"],
+        // The base in `model/kinds.tcl`, and the methods of every TclOO object.
+        Language::Tcl => &[
+            "names", "to_dict", "own", "destroy", "eval", "unknown", "variable", "varname",
+        ],
         _ => &[],
     }
 }
@@ -574,9 +580,14 @@ fn reserved(language: Language) -> &'static [&'static str] {
     }
 }
 
-/// The name of a constant.
+/// The name of a constant. `UNRECOGNISED` is the constant of an unknown word.
 pub(crate) fn constant(word: &str) -> String {
-    cased(Case::Snake, word).to_uppercase()
+    let name = cased(Case::Snake, word).to_uppercase();
+    if name == "UNRECOGNISED" {
+        format!("{name}_WORD")
+    } else {
+        name
+    }
 }
 
 /// The name of a class.
@@ -655,10 +666,25 @@ pub(crate) fn field(language: Language, id: &str) -> String {
 
 /// The members of a generated class, in the case of the language.
 pub(crate) fn members(language: Language) -> Vec<String> {
+    // A field of C has the prefix `get_`, so it hides nothing.
+    if language == Language::C {
+        return Vec::new();
+    }
     MEMBERS
         .iter()
         .chain([&reference(language)])
         .map(|m| cased(language.case(), m))
         .chain(language_members(language).iter().map(|m| (*m).to_owned()))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::constant;
+
+    #[test]
+    fn a_word_does_not_take_the_name_of_an_unknown_word() {
+        assert_eq!(constant("round-robin"), "ROUND_ROBIN");
+        assert_eq!(constant("unrecognised"), "UNRECOGNISED_WORD");
+    }
 }

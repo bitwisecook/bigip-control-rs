@@ -10,6 +10,7 @@
  */
 
 import type * as $documents from "./_documents.mjs";
+import type * as $auth from "../model/auth.mjs";
 import type * as $cm from "../model/cm.mjs";
 import type * as $gtm from "../model/gtm.mjs";
 import type * as $ltm from "../model/ltm.mjs";
@@ -3084,7 +3085,7 @@ export class RemoteAuthRole extends $documents.DocumentObject {
     | "web-application-security-editor"
   >;
   /** Default: `"Common"`. At least 1 characters. */
-  get userPartition(): string;
+  get userPartition(): $documents.DeviceLink<$auth.Partition> | "all";
 }
 
 /** The JSON of a `RemoteAuthRole`. */
@@ -3118,7 +3119,7 @@ export interface RemoteAuthRoleJson {
     >
     | $documents.Pointer;
   /** Default: `"Common"`. At least 1 characters. */
-  userPartition: string;
+  userPartition: $documents.Word<"all">;
 }
 
 /** The class `Route`. */
@@ -5141,7 +5142,7 @@ export class TrafficGroup extends $documents.DocumentObject {
   get failoverMethod(): $documents.Word<"ha-order">;
   /** Default: `1`. From 1 to 1000. */
   get haLoadFactor(): number;
-  get haOrder(): readonly string[] | null;
+  get haOrder(): readonly $documents.DeviceLink<$cm.DeviceObject>[] | null;
 }
 
 /** The JSON of a `TrafficGroup`. */
@@ -5165,7 +5166,7 @@ export class Trunk extends $documents.DocumentObject {
   get distributionHash(): $documents.Word<
     "dst-mac" | "src-dst-ipport" | "src-dst-mac"
   >;
-  get interfaces(): readonly string[] | null;
+  get interfaces(): readonly $documents.DeviceLink<$net.Interface>[] | null;
   /** Default: `false`. */
   get lacpEnabled(): boolean;
   /** Default: `"active"`. */
@@ -5355,7 +5356,7 @@ export interface TunnelTcpForwardJson {
 /** A `Tunnel` with the `tunnelType` `vxlan`. */
 export class TunnelVxlan extends Tunnel {
   /** Default: `"vxlan"`. */
-  get defaultsFrom(): string;
+  get defaultsFrom(): $documents.DeviceLink<$net.TunnelsVxlan>;
   /** Default: `"vxlan"`. */
   get encapsulationType(): $documents.Word<"vxlan" | "vxlan-gpe">;
   /** Default: `"multicast"`. */
@@ -5492,7 +5493,7 @@ export interface UserRootJson {
 
 /** The block `VLAN.interfaces`. */
 export class VlanInterfaces extends $documents.DocumentObject {
-  get name(): string;
+  get name(): $documents.DeviceLink<$net.Interface>;
   get tagged(): boolean | null;
 }
 

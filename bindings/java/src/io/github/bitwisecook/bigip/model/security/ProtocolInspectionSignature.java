@@ -264,6 +264,17 @@ public final class ProtocolInspectionSignature extends TypedObject
     }
 
     /**
+     * subscription.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong subscription() {
+        return readInteger("subscription");
+    }
+
+    /**
      * systems.
      *
      * @return the value, or empty when it is not set

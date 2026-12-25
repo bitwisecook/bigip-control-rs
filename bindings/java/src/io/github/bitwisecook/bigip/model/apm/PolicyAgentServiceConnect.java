@@ -65,11 +65,25 @@ public final class PolicyAgentServiceConnect extends TypedObject
     /**
      * connector-profile.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> connectorProfile() {
-        return readText("connector-profile");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileConnector> connectorProfile() {
+        return connectorProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #connectorProfile}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileConnector>>
+            connectorProfileLink() {
+        return readLink(
+                "connector-profile", io.github.bitwisecook.bigip.model.ltm.ProfileConnector.class);
     }
 }

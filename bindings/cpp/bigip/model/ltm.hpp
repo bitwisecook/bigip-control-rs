@@ -502,12 +502,22 @@ constexpr ::std::array<::std::string_view, 3> catalogue_words(AuthLdapScope) noe
 enum class AuthLdapSsl {
     disabled,    /**< `disabled` */
     enabled,     /**< `enabled` */
+    start_tls,   /**< `start-tls` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 2> catalogue_words(AuthLdapSsl) noexcept {
-    return {{"disabled", "enabled"}};
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AuthLdapSsl) noexcept {
+    return {{"disabled", "enabled", "start-tls"}};
 }
+
+/** The words of `referrals` of `ltm/auth/ldap`. A field gives them as a bigip::model::Word. */
+enum class AuthLdapReferrals {
+    yes,         /**< `yes` */
+    no,          /**< `no` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AuthLdapReferrals) noexcept { return {{"yes", "no"}}; }
 
 /**
  * ltm/auth/ldap.
@@ -536,7 +546,7 @@ class AuthLdap : public ::bigip::model::Typed<AuthLdap> {
     /** check-host-attr. Default: `disabled`. */
     ::std::optional<bool> check_host_attr() const { return flag_("check-host-attr"); }
     /** check-roles-group. Default: `disabled`. */
-    ::std::optional<::std::string> check_roles_group() const { return text_("check-roles-group"); }
+    ::std::optional<bool> check_roles_group() const { return flag_("check-roles-group"); }
     /** debug. Default: `disabled`. */
     ::std::optional<bool> debug() const { return flag_("debug"); }
     /** description. */
@@ -600,7 +610,9 @@ class AuthLdap : public ::bigip::model::Typed<AuthLdap> {
     /** include. */
     ::std::optional<::std::string> include() const { return text_("include"); }
     /** referrals. Default: `yes`. */
-    ::std::optional<::std::string> referrals() const { return text_("referrals"); }
+    ::std::optional<::bigip::model::Word<AuthLdapReferrals>> referrals() const {
+        return word_<AuthLdapReferrals>("referrals");
+    }
 };
 
 /** The words of `cert-id-digest` of `ltm/auth/ocsp-responder`. A field gives them as a bigip::model::Word. */
@@ -684,7 +696,9 @@ class AuthOcspResponder : public ::bigip::model::Typed<AuthOcspResponder> {
     /** sign-key-pass-phrase. */
     ::std::optional<::std::string> sign_key_pass_phrase() const { return text_("sign-key-pass-phrase"); }
     /** sign-other. */
-    ::std::optional<::std::string> sign_other() const { return text_("sign-other"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> sign_other() const {
+        return link_<::bigip::model::sys::FileSslCert>("sign-other");
+    }
     /** signer. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> signer() const {
         return link_<::bigip::model::sys::FileSslCert>("signer");
@@ -696,7 +710,9 @@ class AuthOcspResponder : public ::bigip::model::Typed<AuthOcspResponder> {
     /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
     /** va-file. */
-    ::std::optional<::std::string> va_file() const { return text_("va-file"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> va_file() const {
+        return link_<::bigip::model::sys::FileSslCert>("va-file");
+    }
     /** validity-period. Default: `300`. */
     ::std::optional<::std::int64_t> validity_period() const { return integer_("validity-period"); }
     /** verify. Default: `enabled`. */
@@ -704,7 +720,9 @@ class AuthOcspResponder : public ::bigip::model::Typed<AuthOcspResponder> {
     /** verify-cert. Default: `enabled`. */
     ::std::optional<bool> verify_cert() const { return flag_("verify-cert"); }
     /** verify-other. */
-    ::std::optional<::std::string> verify_other() const { return text_("verify-other"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> verify_other() const {
+        return link_<::bigip::model::sys::FileSslCert>("verify-other");
+    }
     /** verify-sig. Default: `enabled`. */
     ::std::optional<bool> verify_sig() const { return flag_("verify-sig"); }
 };
@@ -1366,7 +1384,7 @@ class ClassificationApplication : public ::bigip::model::Typed<ClassificationApp
     /** risk. Default: `0`. */
     ::std::optional<::std::int64_t> risk() const { return integer_("risk"); }
     /** status. Default: `enabled`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<bool> status() const { return flag_("status"); }
 };
 
 /** The words of `auto-update-interval` of `ltm/classification/auto-update/settings`. A field gives them as a
@@ -1877,7 +1895,9 @@ class ClassificationUrldbFeedList : public ::bigip::model::Typed<ClassificationU
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** default-url-category. */
-    ::std::optional<::std::string> default_url_category() const { return text_("default-url-category"); }
+    ::bigip::model::Link<::bigip::model::Object> default_url_category() const {
+        return link_<::bigip::model::Object>("default-url-category");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** disabled. Default: `false`. */
@@ -2460,7 +2480,7 @@ class DnsCacheResolver : public ::bigip::model::Typed<DnsCacheResolver> {
     /** prefetch. Default: `no`. */
     ::std::optional<bool> prefetch() const { return flag_("prefetch"); }
     /** qname-minimisation. Default: `no`. */
-    ::std::optional<::std::string> qname_minimisation() const { return text_("qname-minimisation"); }
+    ::std::optional<bool> qname_minimisation() const { return flag_("qname-minimisation"); }
 };
 
 /** The words of `rrset-rotate` of `ltm/dns/cache/transparent`. A field gives them as a bigip::model::Word. */
@@ -2620,7 +2640,7 @@ class DnsCacheValidatingResolver : public ::bigip::model::Typed<DnsCacheValidati
     /** prefetch. Default: `no`. */
     ::std::optional<bool> prefetch() const { return flag_("prefetch"); }
     /** qname-minimisation. Default: `no`. */
-    ::std::optional<::std::string> qname_minimisation() const { return text_("qname-minimisation"); }
+    ::std::optional<bool> qname_minimisation() const { return flag_("qname-minimisation"); }
 };
 
 /**
@@ -2942,11 +2962,12 @@ enum class DnsTsigKeyAlgorithm {
     hmacmd5,     /**< `hmacmd5` */
     hmacsha1,    /**< `hmacsha1` */
     hmacsha256,  /**< `hmacsha256` */
+    hmacsha512,  /**< `hmacsha512` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 3> catalogue_words(DnsTsigKeyAlgorithm) noexcept {
-    return {{"hmacmd5", "hmacsha1", "hmacsha256"}};
+constexpr ::std::array<::std::string_view, 4> catalogue_words(DnsTsigKeyAlgorithm) noexcept {
+    return {{"hmacmd5", "hmacsha1", "hmacsha256", "hmacsha512"}};
 }
 
 /**
@@ -3749,7 +3770,9 @@ class MessageRoutingDiameterProfileRouter : public ::bigip::model::Typed<Message
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dictionary-name. */
-    ::std::optional<::std::string> dictionary_name() const { return text_("dictionary-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::DataGroupInternal> dictionary_name() const {
+        return link_<::bigip::model::ltm::DataGroupInternal>("dictionary-name");
+    }
     /** ha-message-sweeper-interval. */
     ::std::optional<::std::int64_t> ha_message_sweeper_interval() const {
         return integer_("ha-message-sweeper-interval");
@@ -3767,7 +3790,7 @@ class MessageRoutingDiameterProfileRouter : public ::bigip::model::Typed<Message
     /** max-retries. */
     ::std::optional<::std::int64_t> max_retries() const { return integer_("max-retries"); }
     /** mirror. */
-    ::std::optional<::std::string> mirror() const { return text_("mirror"); }
+    ::std::optional<bool> mirror() const { return flag_("mirror"); }
     /** mirrored. */
     ::std::optional<bool> mirrored() const { return flag_("mirrored"); }
     /** mirrored-message-sweeper-interval. */
@@ -4378,7 +4401,7 @@ class MessageRoutingGenericRouter : public ::bigip::model::Typed<MessageRoutingG
     /** max-retries. */
     ::std::optional<::std::int64_t> max_retries() const { return integer_("max-retries"); }
     /** mirror. */
-    ::std::optional<::std::string> mirror() const { return text_("mirror"); }
+    ::std::optional<bool> mirror() const { return flag_("mirror"); }
     /** mirrored. */
     ::std::optional<bool> mirrored() const { return flag_("mirrored"); }
     /** mirrored-message-sweeper-interval. */
@@ -4622,7 +4645,7 @@ class MessageRoutingMqttProfileSession : public ::bigip::model::Typed<MessageRou
     /** keepalive-int. */
     ::std::optional<::std::int64_t> keepalive_int() const { return integer_("keepalive-int"); }
     /** peered-session-mode. */
-    ::std::optional<::std::string> peered_session_mode() const { return text_("peered-session-mode"); }
+    ::std::optional<bool> peered_session_mode() const { return flag_("peered-session-mode"); }
     /** proxy-topic-prefix. */
     ::std::optional<::std::string> proxy_topic_prefix() const { return text_("proxy-topic-prefix"); }
     /** server-will-handling-mode. */
@@ -4908,13 +4931,9 @@ class MessageRoutingSipProfileRouter : public ::bigip::model::Typed<MessageRouti
         return integer_("mirrored-message-sweeper-interval");
     }
     /** nonregister-subscriber-callout. */
-    ::std::optional<::std::string> nonregister_subscriber_callout() const {
-        return text_("nonregister-subscriber-callout");
-    }
+    ::std::optional<bool> nonregister_subscriber_callout() const { return flag_("nonregister-subscriber-callout"); }
     /** nonregister-subscriber-listener. */
-    ::std::optional<::std::string> nonregister_subscriber_listener() const {
-        return text_("nonregister-subscriber-listener");
-    }
+    ::std::optional<bool> nonregister_subscriber_listener() const { return flag_("nonregister-subscriber-listener"); }
     /** nonregistered-subscriber-callout. */
     ::std::optional<bool> nonregistered_subscriber_callout() const { return flag_("nonregistered-subscriber-callout"); }
     /** nonregistered-subscriber-listener. */
@@ -6263,7 +6282,7 @@ class MonitorMqtt : public ::bigip::model::Typed<MonitorMqtt> {
     /** clientid. */
     ::std::optional<::std::string> clientid() const { return text_("clientid"); }
     /** debug. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
+    ::std::optional<bool> debug() const { return flag_("debug"); }
     /** defaults-from. */
     ::bigip::model::Link<::bigip::model::ltm::MonitorMqtt> defaults_from() const {
         return link_<::bigip::model::ltm::MonitorMqtt>("defaults-from");
@@ -6279,7 +6298,9 @@ class MonitorMqtt : public ::bigip::model::Typed<MonitorMqtt> {
     /** mqtt-version. */
     ::std::optional<::std::string> mqtt_version() const { return text_("mqtt-version"); }
     /** snat-pool. */
-    ::std::optional<::std::string> snat_pool() const { return text_("snat-pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> snat_pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("snat-pool");
+    }
     /** time-until-up. */
     ::std::optional<::std::int64_t> time_until_up() const { return integer_("time-until-up"); }
     /** timeout. */
@@ -7330,11 +7351,13 @@ class MonitorSnmpDcaBase : public ::bigip::model::Typed<MonitorSnmpDcaBase> {
 enum class MonitorSoapParameterType {
     bool_,       /**< `bool` */
     long_,       /**< `long` */
+    int_,        /**< `int` */
+    string,      /**< `string` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 2> catalogue_words(MonitorSoapParameterType) noexcept {
-    return {{"bool", "long"}};
+constexpr ::std::array<::std::string_view, 4> catalogue_words(MonitorSoapParameterType) noexcept {
+    return {{"bool", "long", "int", "string"}};
 }
 
 /** The words of `protocol` of `ltm/monitor/soap`. A field gives them as a bigip::model::Word. */
@@ -7355,11 +7378,14 @@ enum class MonitorSoapReturnType {
     double_,     /**< `double` */
     long_,       /**< `long` */
     short_,      /**< `short` */
+    float_,      /**< `float` */
+    int_,        /**< `int` */
+    string,      /**< `string` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 5> catalogue_words(MonitorSoapReturnType) noexcept {
-    return {{"bool", "char", "double", "long", "short"}};
+constexpr ::std::array<::std::string_view, 8> catalogue_words(MonitorSoapReturnType) noexcept {
+    return {{"bool", "char", "double", "long", "short", "float", "int", "string"}};
 }
 
 /**
@@ -7908,7 +7934,7 @@ class Nat : public ::bigip::model::Typed<Nat> {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** arp. Default: `enabled`. */
-    ::std::optional<::std::string> arp() const { return text_("arp"); }
+    ::std::optional<bool> arp() const { return flag_("arp"); }
     /** auto-lasthop. Default: `default`. */
     ::std::optional<::bigip::model::Word<NatAutoLasthop>> auto_lasthop() const {
         return word_<NatAutoLasthop>("auto-lasthop");
@@ -8020,7 +8046,7 @@ class Node : public ::bigip::model::Typed<Node> {
     /** Description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** Connection rate limit. Default: `disabled`. */
-    ::std::optional<::std::string> rate_limit() const { return text_("rate-limit"); }
+    ::std::optional<::bigip::model::NumberOrWord> rate_limit() const { return number_("rate-limit"); }
     /** Dynamic ratio. Default: `1`. */
     ::std::optional<::std::int64_t> dynamic_ratio() const { return integer_("dynamic-ratio"); }
     /** Health monitors. Default: `default`. */
@@ -8104,8 +8130,8 @@ class NodeEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** Connection rate limit. Default: `disabled`. */
-    NodeEdit &rate_limit(::std::string_view value) {
-        assign_("rate-limit", ::bigip::Value(value));
+    NodeEdit &rate_limit(const ::bigip::model::NumberOrWord &value) {
+        number_("rate-limit", value);
         return *this;
     }
     /** Gives `rate-limit` back its default. */
@@ -8965,6 +8991,18 @@ class Policy : public ::bigip::model::Typed<Policy> {
     }
 };
 
+/** The words of `strategy` of `ltm/policy-strategy`. A field gives them as a bigip::model::Word. */
+enum class PolicyStrategyStrategy {
+    first_match, /**< `first-match` */
+    all_match,   /**< `all-match` */
+    best_match,  /**< `best-match` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyStrategyStrategy) noexcept {
+    return {{"first-match", "all-match", "best-match"}};
+}
+
 /**
  * ltm/policy-strategy.
  *
@@ -8988,7 +9026,9 @@ class PolicyStrategy : public ::bigip::model::Typed<PolicyStrategy> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** strategy. Default: `first-match`. */
-    ::std::optional<::std::string> strategy() const { return text_("strategy"); }
+    ::std::optional<::bigip::model::Word<PolicyStrategyStrategy>> strategy() const {
+        return word_<PolicyStrategyStrategy>("strategy");
+    }
     /** operands. */
     ::std::optional<::std::string> operands() const { return text_("operands"); }
 };
@@ -9326,9 +9366,9 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     /** netmask. */
     ::std::optional<::std::string> netmask() const { return text_("netmask"); }
     /** nexthop. */
-    ::std::optional<::std::string> nexthop() const { return text_("nexthop"); }
+    ::std::optional<::bigip::Address> nexthop() const { return address_("nexthop"); }
     /** node. */
-    ::std::optional<::std::string> node() const { return text_("node"); }
+    ::std::optional<::bigip::Address> node() const { return address_("node"); }
     /** offset. */
     ::std::optional<::std::int64_t> offset() const { return integer_("offset"); }
     /** path. */
@@ -10154,7 +10194,7 @@ class PoolMember : public ::bigip::model::Typed<PoolMember> {
     /** Description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** Connection rate limit. Default: `disabled`. */
-    ::std::optional<::std::string> rate_limit() const { return text_("rate-limit"); }
+    ::std::optional<::bigip::model::NumberOrWord> rate_limit() const { return number_("rate-limit"); }
     /** Priority group. Default: `0`. */
     ::std::optional<::std::int64_t> priority_group() const { return integer_("priority-group"); }
     /** Ratio. Default: `1`. */
@@ -10248,8 +10288,8 @@ class PoolMemberEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** Connection rate limit. Default: `disabled`. */
-    PoolMemberEdit &rate_limit(::std::string_view value) {
-        assign_("rate-limit", ::bigip::Value(value));
+    PoolMemberEdit &rate_limit(const ::bigip::model::NumberOrWord &value) {
+        number_("rate-limit", value);
         return *this;
     }
     /** Gives `rate-limit` back its default. */
@@ -10536,6 +10576,22 @@ class ProfileAnalytics : public ::bigip::model::Typed<ProfileAnalytics> {
     ::std::optional<::std::string> alerts() const { return text_("alerts"); }
     /** traffic-capture. */
     ::std::optional<::std::string> traffic_capture() const { return text_("traffic-capture"); }
+    /** countries-for-stat-collection. */
+    ::std::optional<::std::vector<::std::string>> countries_for_stat_collection() const {
+        return list_<::std::string>("countries-for-stat-collection");
+    }
+    /** ips-for-stat-collection. */
+    ::std::optional<::std::vector<::std::string>> ips_for_stat_collection() const {
+        return list_<::std::string>("ips-for-stat-collection");
+    }
+    /** subnets-for-stat-collection. */
+    ::std::optional<::std::vector<::std::string>> subnets_for_stat_collection() const {
+        return list_<::std::string>("subnets-for-stat-collection");
+    }
+    /** urls-for-stat-collection. */
+    ::std::optional<::std::vector<::std::string>> urls_for_stat_collection() const {
+        return list_<::std::string>("urls-for-stat-collection");
+    }
 };
 
 /** The words of `granularity` of `ltm/profile/analytics/alerts`. A field gives them as a bigip::model::Word. */
@@ -10825,13 +10881,13 @@ class ProfileCertificateAuthority : public ::bigip::model::Typed<ProfileCertific
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** update-crl. */
-    ::std::optional<::std::string> update_crl() const { return text_("update-crl"); }
+    ::std::optional<bool> update_crl() const { return flag_("update-crl"); }
 };
 
 /** The words of `app-detection` of `ltm/profile/classification`. A field gives them as a bigip::model::Word. */
@@ -10845,6 +10901,17 @@ constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileClassificat
     return {{"on", "off"}};
 }
 
+/** The words of `avr-stat-collect` of `ltm/profile/classification`. A field gives them as a bigip::model::Word. */
+enum class ProfileClassificationAvrStatCollect {
+    on,          /**< `on` */
+    off,         /**< `off` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileClassificationAvrStatCollect) noexcept {
+    return {{"on", "off"}};
+}
+
 /** The words of `irule-event` of `ltm/profile/classification`. A field gives them as a bigip::model::Word. */
 enum class ProfileClassificationIruleEvent {
     on,          /**< `on` */
@@ -10853,6 +10920,18 @@ enum class ProfileClassificationIruleEvent {
 };
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileClassificationIruleEvent) noexcept {
+    return {{"on", "off"}};
+}
+
+/** The words of `log-unclassified-domain` of `ltm/profile/classification`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileClassificationLogUnclassifiedDomain {
+    on,          /**< `on` */
+    off,         /**< `off` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileClassificationLogUnclassifiedDomain) noexcept {
     return {{"on", "off"}};
 }
 
@@ -10890,7 +10969,9 @@ class ProfileClassification : public ::bigip::model::Typed<ProfileClassification
         return link_<::bigip::model::sys::LogConfigPublisher>("avr-publisher");
     }
     /** avr-stat-collect. Default: `off`. */
-    ::std::optional<::std::string> avr_stat_collect() const { return text_("avr-stat-collect"); }
+    ::std::optional<::bigip::model::Word<ProfileClassificationAvrStatCollect>> avr_stat_collect() const {
+        return word_<ProfileClassificationAvrStatCollect>("avr-stat-collect");
+    }
     /** defaults-from. */
     ::bigip::model::Link<::bigip::model::ltm::ProfileClassification> defaults_from() const {
         return link_<::bigip::model::ltm::ProfileClassification>("defaults-from");
@@ -10906,7 +10987,9 @@ class ProfileClassification : public ::bigip::model::Typed<ProfileClassification
         return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
     }
     /** log-unclassified-domain. Default: `off`. */
-    ::std::optional<::std::string> log_unclassified_domain() const { return text_("log-unclassified-domain"); }
+    ::std::optional<::bigip::model::Word<ProfileClassificationLogUnclassifiedDomain>> log_unclassified_domain() const {
+        return word_<ProfileClassificationLogUnclassifiedDomain>("log-unclassified-domain");
+    }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -11219,9 +11302,9 @@ class ProfileClientSsl : public ::bigip::model::Typed<ProfileClientSsl> {
     /** Handshake timeout. */
     ::std::optional<::std::string> handshake_timeout() const { return text_("handshake-timeout"); }
     /** CA key chain comes from the parent. The device sets it. */
-    ::std::optional<::std::string> inherit_ca_certkeychain() const { return text_("inherit-ca-certkeychain"); }
+    ::std::optional<bool> inherit_ca_certkeychain() const { return flag_("inherit-ca-certkeychain"); }
     /** Key chain comes from the parent. Default: `false`. The device sets it. */
-    ::std::optional<::std::string> inherit_certkeychain() const { return text_("inherit-certkeychain"); }
+    ::std::optional<bool> inherit_certkeychain() const { return flag_("inherit-certkeychain"); }
     /** Log publisher. */
     ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
         return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
@@ -11387,9 +11470,7 @@ class ProfileClientSsl : public ::bigip::model::Typed<ProfileClientSsl> {
         return link_<::bigip::model::sys::FileSslCert>("c3d-client-fallback-cert");
     }
     /** c3d-ocsp. */
-    ::bigip::model::Link<::bigip::model::sys::CryptoCertValidatorOcsp> c3d_ocsp() const {
-        return link_<::bigip::model::sys::CryptoCertValidatorOcsp>("c3d-ocsp");
-    }
+    ::bigip::model::Link<::bigip::model::Object> c3d_ocsp() const { return link_<::bigip::model::Object>("c3d-ocsp"); }
     /** cert-key-chain. */
     ::bigip::model::Parts<::bigip::model::ltm::ProfileClientSslCertKeyChain> cert_key_chain() const {
         return parts_<::bigip::model::ltm::ProfileClientSslCertKeyChain>("cert-key-chain",
@@ -12233,8 +12314,8 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** c3d-ocsp. */
-    ProfileClientSslEdit &c3d_ocsp(const ::bigip::model::Named<::bigip::model::sys::CryptoCertValidatorOcsp> &target) {
-        assign_("c3d-ocsp", ::bigip::Value(target.name()));
+    ProfileClientSslEdit &c3d_ocsp(const ::bigip::Key &target) {
+        target_("c3d-ocsp", target, {"ltm/profile/ocsp-stapling-params", "sys/crypto/cert-validator/ocsp"});
         return *this;
     }
     /** Gives `c3d-ocsp` back its default. */
@@ -12824,11 +12905,12 @@ class ProfileDohServer : public ::bigip::model::Typed<ProfileDohServer> {
 enum class ProfileFasthttpUncleanShutdown {
     disabled,    /**< `disabled` */
     enabled,     /**< `enabled` */
+    fast,        /**< `fast` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileFasthttpUncleanShutdown) noexcept {
-    return {{"disabled", "enabled"}};
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileFasthttpUncleanShutdown) noexcept {
+    return {{"disabled", "enabled", "fast"}};
 }
 
 /**
@@ -12916,11 +12998,12 @@ enum class ProfileFastl4IpDfMode {
     preserve,    /**< `preserve` */
     set,         /**< `set` */
     clear,       /**< `clear` */
+    pmtu,        /**< `pmtu` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileFastl4IpDfMode) noexcept {
-    return {{"preserve", "set", "clear"}};
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileFastl4IpDfMode) noexcept {
+    return {{"preserve", "set", "clear", "pmtu"}};
 }
 
 /** The words of `ip-ttl-mode` of `ltm/profile/fastl4`. A field gives them as a bigip::model::Word. */
@@ -13029,27 +13112,17 @@ constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileFastl4Other
     return {{"after-packets-per-direction", "after-packets-both-direction"}};
 }
 
-/** The words of `pva-offload-dynamic-priority` of `ltm/profile/fastl4`. A field gives them as a bigip::model::Word. */
-enum class ProfileFastl4PvaOffloadDynamicPriority {
-    enable,      /**< `enable` */
-    disable,     /**< `disable` */
-    unrecognised /**< A word that this version does not know. */
-};
-/** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileFastl4PvaOffloadDynamicPriority) noexcept {
-    return {{"enable", "disable"}};
-}
-
 /** The words of `pva-offload-initial-priority` of `ltm/profile/fastl4`. A field gives them as a bigip::model::Word. */
 enum class ProfileFastl4PvaOffloadInitialPriority {
     low,         /**< `low` */
     medium,      /**< `medium` */
     high,        /**< `high` */
+    none,        /**< `none` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileFastl4PvaOffloadInitialPriority) noexcept {
-    return {{"low", "medium", "high"}};
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileFastl4PvaOffloadInitialPriority) noexcept {
+    return {{"low", "medium", "high", "none"}};
 }
 
 /** The words of `syn-cookie-dsr-flow-reset-by` of `ltm/profile/fastl4`. A field gives them as a bigip::model::Word. */
@@ -13246,9 +13319,7 @@ class ProfileFastl4 : public ::bigip::model::Typed<ProfileFastl4> {
         return word_<ProfileFastl4OtherPvaWhentoOffload>("other-pva-whento-offload");
     }
     /** pva-offload-dynamic-priority. */
-    ::std::optional<::bigip::model::Word<ProfileFastl4PvaOffloadDynamicPriority>> pva_offload_dynamic_priority() const {
-        return word_<ProfileFastl4PvaOffloadDynamicPriority>("pva-offload-dynamic-priority");
-    }
+    ::std::optional<bool> pva_offload_dynamic_priority() const { return flag_("pva-offload-dynamic-priority"); }
     /** pva-offload-initial-priority. */
     ::std::optional<::bigip::model::Word<ProfileFastl4PvaOffloadInitialPriority>> pva_offload_initial_priority() const {
         return word_<ProfileFastl4PvaOffloadInitialPriority>("pva-offload-initial-priority");
@@ -13837,11 +13908,11 @@ class ProfileFastl4Edit : public ::bigip::model::Edit {
         return *this;
     }
     /** pva-offload-dynamic-priority. */
-    ProfileFastl4Edit &
-    pva_offload_dynamic_priority(const ::bigip::model::Word<ProfileFastl4PvaOffloadDynamicPriority> &value) {
-        assign_("pva-offload-dynamic-priority", ::bigip::Value(value.text()));
+    ProfileFastl4Edit &pva_offload_dynamic_priority(bool value) {
+        assign_("pva-offload-dynamic-priority", ::bigip::Value(value ? "enabled" : "disabled"));
         return *this;
     }
+    ProfileFastl4Edit &pva_offload_dynamic_priority(const char *) = delete;
     /** Gives `pva-offload-dynamic-priority` back its default. */
     ProfileFastl4Edit &clear_pva_offload_dynamic_priority() {
         unset_("pva-offload-dynamic-priority");
@@ -13924,6 +13995,17 @@ class ProfileFastl4Edit : public ::bigip::model::Edit {
     }
 };
 
+/** The words of `error-action` of `ltm/profile/fix`. A field gives them as a bigip::model::Word. */
+enum class ProfileFixErrorAction {
+    dont_forward,    /**< `dont-forward` */
+    drop_connection, /**< `drop-connection` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileFixErrorAction) noexcept {
+    return {{"dont-forward", "drop-connection"}};
+}
+
 /**
  * ltm/profile/fix.
  *
@@ -13949,7 +14031,9 @@ class ProfileFix : public ::bigip::model::Typed<ProfileFix> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** error-action. Default: `dont-forward`. */
-    ::std::optional<::std::string> error_action() const { return text_("error-action"); }
+    ::std::optional<::bigip::model::Word<ProfileFixErrorAction>> error_action() const {
+        return word_<ProfileFixErrorAction>("error-action");
+    }
     /** full-logon-parsing. Default: `true`. */
     ::std::optional<bool> full_logon_parsing() const { return flag_("full-logon-parsing"); }
     /** message-log-publisher. */
@@ -14019,7 +14103,7 @@ class ProfileFtp : public ::bigip::model::Typed<ProfileFtp> {
     /** inherit-parent-profile. Default: `disabled`. */
     ::std::optional<bool> inherit_parent_profile() const { return flag_("inherit-parent-profile"); }
     /** inherit-vlan-list. Default: `disabled`. */
-    ::std::optional<::std::string> inherit_vlan_list() const { return text_("inherit-vlan-list"); }
+    ::std::optional<bool> inherit_vlan_list() const { return flag_("inherit-vlan-list"); }
     /** log-profile. */
     ::bigip::model::Link<::bigip::model::ltm::AlgLogProfile> log_profile() const {
         return link_<::bigip::model::ltm::AlgLogProfile>("log-profile");
@@ -14191,6 +14275,33 @@ constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileHttpRedirec
     return {{"all", "matching", "nodes", "none"}};
 }
 
+/** The words of `request-chunking` of `ltm/profile/http`. A field gives them as a bigip::model::Word. */
+enum class ProfileHttpRequestChunking {
+    preserve,    /**< `preserve` */
+    rechunk,     /**< `rechunk` */
+    sustain,     /**< `sustain` */
+    selective,   /**< `selective` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileHttpRequestChunking) noexcept {
+    return {{"preserve", "rechunk", "sustain", "selective"}};
+}
+
+/** The words of `response-chunking` of `ltm/profile/http`. A field gives them as a bigip::model::Word. */
+enum class ProfileHttpResponseChunking {
+    preserve,    /**< `preserve` */
+    rechunk,     /**< `rechunk` */
+    sustain,     /**< `sustain` */
+    unchunk,     /**< `unchunk` */
+    selective,   /**< `selective` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProfileHttpResponseChunking) noexcept {
+    return {{"preserve", "rechunk", "sustain", "unchunk", "selective"}};
+}
+
 /** The words of `via-request` of `ltm/profile/http`. A field gives them as a bigip::model::Word. */
 enum class ProfileHttpViaRequest {
     append,      /**< `append` */
@@ -14282,9 +14393,13 @@ class ProfileHttp : public ::bigip::model::Typed<ProfileHttp> {
         return word_<ProfileHttpRedirectRewrite>("redirect-rewrite");
     }
     /** request-chunking. Default: `preserve`. */
-    ::std::optional<::std::string> request_chunking() const { return text_("request-chunking"); }
+    ::std::optional<::bigip::model::Word<ProfileHttpRequestChunking>> request_chunking() const {
+        return word_<ProfileHttpRequestChunking>("request-chunking");
+    }
     /** response-chunking. Default: `preserve`. */
-    ::std::optional<::std::string> response_chunking() const { return text_("response-chunking"); }
+    ::std::optional<::bigip::model::Word<ProfileHttpResponseChunking>> response_chunking() const {
+        return word_<ProfileHttpResponseChunking>("response-chunking");
+    }
     /** response-headers-permitted. */
     ::std::optional<::std::vector<::std::string>> response_headers_permitted() const {
         return list_<::std::string>("response-headers-permitted");
@@ -14507,8 +14622,8 @@ class ProfileHttpEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** request-chunking. Default: `preserve`. */
-    ProfileHttpEdit &request_chunking(::std::string_view value) {
-        assign_("request-chunking", ::bigip::Value(value));
+    ProfileHttpEdit &request_chunking(const ::bigip::model::Word<ProfileHttpRequestChunking> &value) {
+        assign_("request-chunking", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `request-chunking` back its default. */
@@ -14517,8 +14632,8 @@ class ProfileHttpEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** response-chunking. Default: `preserve`. */
-    ProfileHttpEdit &response_chunking(::std::string_view value) {
-        assign_("response-chunking", ::bigip::Value(value));
+    ProfileHttpEdit &response_chunking(const ::bigip::model::Word<ProfileHttpResponseChunking> &value) {
+        assign_("response-chunking", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `response-chunking` back its default. */
@@ -14947,7 +15062,7 @@ class ProfileHttpProxyConnect : public ::bigip::model::Typed<ProfileHttpProxyCon
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** default-state. Default: `enabled`. */
-    ::std::optional<::std::string> default_state() const { return text_("default-state"); }
+    ::std::optional<bool> default_state() const { return flag_("default-state"); }
     /** defaults-from. */
     ::bigip::model::Link<::bigip::model::ltm::ProfileHttpProxyConnect> defaults_from() const {
         return link_<::bigip::model::ltm::ProfileHttpProxyConnect>("defaults-from");
@@ -15027,7 +15142,7 @@ class ProfileHttp2 : public ::bigip::model::Typed<ProfileHttp2> {
     /** write-size. Default: `16384`. */
     ::std::optional<::std::int64_t> write_size() const { return integer_("write-size"); }
     /** include-content-length. */
-    ::std::optional<::std::string> include_content_length() const { return text_("include-content-length"); }
+    ::std::optional<bool> include_content_length() const { return flag_("include-content-length"); }
 };
 
 /**
@@ -15187,10 +15302,11 @@ class ProfileHttp2Edit : public ::bigip::model::Edit {
         return *this;
     }
     /** include-content-length. */
-    ProfileHttp2Edit &include_content_length(::std::string_view value) {
-        assign_("include-content-length", ::bigip::Value(value));
+    ProfileHttp2Edit &include_content_length(bool value) {
+        assign_("include-content-length", ::bigip::Value(value ? "enabled" : "disabled"));
         return *this;
     }
+    ProfileHttp2Edit &include_content_length(const char *) = delete;
     /** Gives `include-content-length` back its default. */
     ProfileHttp2Edit &clear_include_content_length() {
         unset_("include-content-length");
@@ -15406,6 +15522,18 @@ class ProfileImap : public ::bigip::model::Typed<ProfileImap> {
     ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
+/** The words of `ip-ttl-mode` of `ltm/profile/ipother`. A field gives them as a bigip::model::Word. */
+enum class ProfileIpotherIpTtlMode {
+    preserve,    /**< `preserve` */
+    proxy,       /**< `proxy` */
+    set,         /**< `set` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileIpotherIpTtlMode) noexcept {
+    return {{"preserve", "proxy", "set"}};
+}
+
 /**
  * ltm/profile/ipother.
  *
@@ -15437,7 +15565,9 @@ class ProfileIpother : public ::bigip::model::Typed<ProfileIpother> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** ip-ttl-mode. */
-    ::std::optional<::std::string> ip_ttl_mode() const { return text_("ip-ttl-mode"); }
+    ::std::optional<::bigip::model::Word<ProfileIpotherIpTtlMode>> ip_ttl_mode() const {
+        return word_<ProfileIpotherIpTtlMode>("ip-ttl-mode");
+    }
     /** ip-ttl-v4. */
     ::std::optional<::std::int64_t> ip_ttl_v4() const { return integer_("ip-ttl-v4"); }
     /** ip-ttl-v6. */
@@ -15855,18 +15985,32 @@ class ProfileMssql : public ::bigip::model::Typed<ProfileMssql> {
 /**
  * ltm/profile/nat-stats.
  *
- * Kind `ltm/profile/nat-stats`. Access: refer.
+ * Kind `ltm/profile/nat-stats`. Access: read.
  */
 class ProfileNatStats : public ::bigip::model::Typed<ProfileNatStats> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/nat-stats";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileNatStats(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileNatStats>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
+
+/** The words of `netflow-version` of `ltm/profile/netflow`. A field gives them as a bigip::model::Word. */
+enum class ProfileNetflowNetflowVersion {
+    version_5,      /**< `version-5` */
+    either_version, /**< `either-version` */
+    version_9,      /**< `version-9` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileNetflowNetflowVersion) noexcept {
+    return {{"version-5", "either-version", "version-9"}};
+}
 
 /**
  * ltm/profile/netflow.
@@ -15893,7 +16037,9 @@ class ProfileNetflow : public ::bigip::model::Typed<ProfileNetflow> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** netflow-version. Default: `version-5`. */
-    ::std::optional<::std::string> netflow_version() const { return text_("netflow-version"); }
+    ::std::optional<::bigip::model::Word<ProfileNetflowNetflowVersion>> netflow_version() const {
+        return word_<ProfileNetflowNetflowVersion>("netflow-version");
+    }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -15976,6 +16122,17 @@ class ProfileOcsp : public ::bigip::model::Typed<ProfileOcsp> {
     ::std::optional<bool> nonce() const { return flag_("nonce"); }
 };
 
+/** The words of `sign-hash` of `ltm/profile/ocsp-stapling-params`. A field gives them as a bigip::model::Word. */
+enum class ProfileOcspStaplingParamsSignHash {
+    sha256,      /**< `sha256` */
+    sha1,        /**< `sha1` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileOcspStaplingParamsSignHash) noexcept {
+    return {{"sha256", "sha1"}};
+}
+
 /**
  * ltm/profile/ocsp-stapling-params.
  *
@@ -15997,7 +16154,7 @@ class ProfileOcspStaplingParams : public ::bigip::model::Typed<ProfileOcspStapli
     /** cache-error-timeout. Default: `3600`. */
     ::std::optional<::std::int64_t> cache_error_timeout() const { return integer_("cache-error-timeout"); }
     /** cache-timeout. Default: `-1`. */
-    ::std::optional<::std::string> cache_timeout() const { return text_("cache-timeout"); }
+    ::std::optional<::bigip::model::NumberOrWord> cache_timeout() const { return number_("cache-timeout"); }
     /** clock-skew. Default: `300`. */
     ::std::optional<::std::int64_t> clock_skew() const { return integer_("clock-skew"); }
     /** description. */
@@ -16017,7 +16174,9 @@ class ProfileOcspStaplingParams : public ::bigip::model::Typed<ProfileOcspStapli
     /** responder-url. */
     ::std::optional<::std::string> responder_url() const { return text_("responder-url"); }
     /** sign-hash. Default: `sha256`. */
-    ::std::optional<::std::string> sign_hash() const { return text_("sign-hash"); }
+    ::std::optional<::bigip::model::Word<ProfileOcspStaplingParamsSignHash>> sign_hash() const {
+        return word_<ProfileOcspStaplingParamsSignHash>("sign-hash");
+    }
     /** signer-cert. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> signer_cert() const {
         return link_<::bigip::model::sys::FileSslCert>("signer-cert");
@@ -16031,7 +16190,7 @@ class ProfileOcspStaplingParams : public ::bigip::model::Typed<ProfileOcspStapli
     /** status-age. Default: `0`. */
     ::std::optional<::std::int64_t> status_age() const { return integer_("status-age"); }
     /** strict-resp-cert-check. Default: `disabled`. */
-    ::std::optional<::std::string> strict_resp_cert_check() const { return text_("strict-resp-cert-check"); }
+    ::std::optional<bool> strict_resp_cert_check() const { return flag_("strict-resp-cert-check"); }
     /** timeout. Default: `8`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** trusted-ca. */
@@ -16563,6 +16722,64 @@ class ProfileRequestAdapt : public ::bigip::model::Typed<ProfileRequestAdapt> {
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
 
+/** The words of `request-log-error-protocol` of `ltm/profile/request-log`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileRequestLogRequestLogErrorProtocol {
+    mds_udp,     /**< `mds-udp` */
+    tcp,         /**< `TCP` */
+    udp,         /**< `UDP` */
+    none,        /**< `none` */
+    mds_tcp,     /**< `mds-tcp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProfileRequestLogRequestLogErrorProtocol) noexcept {
+    return {{"mds-udp", "TCP", "UDP", "none", "mds-tcp"}};
+}
+
+/** The words of `request-log-protocol` of `ltm/profile/request-log`. A field gives them as a bigip::model::Word. */
+enum class ProfileRequestLogRequestLogProtocol {
+    mds_udp,     /**< `mds-udp` */
+    tcp,         /**< `TCP` */
+    udp,         /**< `UDP` */
+    none,        /**< `none` */
+    mds_tcp,     /**< `mds-tcp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProfileRequestLogRequestLogProtocol) noexcept {
+    return {{"mds-udp", "TCP", "UDP", "none", "mds-tcp"}};
+}
+
+/** The words of `response-log-error-protocol` of `ltm/profile/request-log`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileRequestLogResponseLogErrorProtocol {
+    mds_udp,     /**< `mds-udp` */
+    tcp,         /**< `TCP` */
+    udp,         /**< `UDP` */
+    none,        /**< `none` */
+    mds_tcp,     /**< `mds-tcp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProfileRequestLogResponseLogErrorProtocol) noexcept {
+    return {{"mds-udp", "TCP", "UDP", "none", "mds-tcp"}};
+}
+
+/** The words of `response-log-protocol` of `ltm/profile/request-log`. A field gives them as a bigip::model::Word. */
+enum class ProfileRequestLogResponseLogProtocol {
+    mds_udp,     /**< `mds-udp` */
+    tcp,         /**< `TCP` */
+    udp,         /**< `UDP` */
+    none,        /**< `none` */
+    mds_tcp,     /**< `mds-tcp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProfileRequestLogResponseLogProtocol) noexcept {
+    return {{"mds-udp", "TCP", "UDP", "none", "mds-tcp"}};
+}
+
 /**
  * ltm/profile/request-log.
  *
@@ -16588,21 +16805,19 @@ class ProfileRequestLog : public ::bigip::model::Typed<ProfileRequestLog> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** log-request-logging-errors. Default: `no`. */
-    ::std::optional<::std::string> log_request_logging_errors() const { return text_("log-request-logging-errors"); }
+    ::std::optional<bool> log_request_logging_errors() const { return flag_("log-request-logging-errors"); }
     /** log-response-by-default. Default: `yes`. */
-    ::std::optional<::std::string> log_response_by_default() const { return text_("log-response-by-default"); }
+    ::std::optional<bool> log_response_by_default() const { return flag_("log-response-by-default"); }
     /** log-response-logging-errors. Default: `disabled`. */
-    ::std::optional<::std::string> log_response_logging_errors() const { return text_("log-response-logging-errors"); }
+    ::std::optional<bool> log_response_logging_errors() const { return flag_("log-response-logging-errors"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** proxy-close-on-error. Default: `no`. */
-    ::std::optional<::std::string> proxy_close_on_error() const { return text_("proxy-close-on-error"); }
+    ::std::optional<bool> proxy_close_on_error() const { return flag_("proxy-close-on-error"); }
     /** proxy-respond-on-logging-error. Default: `no`. */
-    ::std::optional<::std::string> proxy_respond_on_logging_error() const {
-        return text_("proxy-respond-on-logging-error");
-    }
+    ::std::optional<bool> proxy_respond_on_logging_error() const { return flag_("proxy-respond-on-logging-error"); }
     /** proxy-response. */
     ::std::optional<::std::string> proxy_response() const { return text_("proxy-response"); }
     /** request-log-error-pool. */
@@ -16610,7 +16825,9 @@ class ProfileRequestLog : public ::bigip::model::Typed<ProfileRequestLog> {
         return link_<::bigip::model::ltm::Pool>("request-log-error-pool");
     }
     /** request-log-error-protocol. Default: `mds-udp`. */
-    ::std::optional<::std::string> request_log_error_protocol() const { return text_("request-log-error-protocol"); }
+    ::std::optional<::bigip::model::Word<ProfileRequestLogRequestLogErrorProtocol>> request_log_error_protocol() const {
+        return word_<ProfileRequestLogRequestLogErrorProtocol>("request-log-error-protocol");
+    }
     /** request-log-error-template. */
     ::std::optional<::std::string> request_log_error_template() const { return text_("request-log-error-template"); }
     /** request-log-pool. */
@@ -16618,7 +16835,9 @@ class ProfileRequestLog : public ::bigip::model::Typed<ProfileRequestLog> {
         return link_<::bigip::model::ltm::Pool>("request-log-pool");
     }
     /** request-log-protocol. Default: `mds-udp`. */
-    ::std::optional<::std::string> request_log_protocol() const { return text_("request-log-protocol"); }
+    ::std::optional<::bigip::model::Word<ProfileRequestLogRequestLogProtocol>> request_log_protocol() const {
+        return word_<ProfileRequestLogRequestLogProtocol>("request-log-protocol");
+    }
     /** request-log-template. */
     ::std::optional<::std::string> request_log_template() const { return text_("request-log-template"); }
     /** request-logging. Default: `enabled`. */
@@ -16628,7 +16847,10 @@ class ProfileRequestLog : public ::bigip::model::Typed<ProfileRequestLog> {
         return link_<::bigip::model::ltm::Pool>("response-log-error-pool");
     }
     /** response-log-error-protocol. Default: `mds-udp`. */
-    ::std::optional<::std::string> response_log_error_protocol() const { return text_("response-log-error-protocol"); }
+    ::std::optional<::bigip::model::Word<ProfileRequestLogResponseLogErrorProtocol>>
+    response_log_error_protocol() const {
+        return word_<ProfileRequestLogResponseLogErrorProtocol>("response-log-error-protocol");
+    }
     /** response-log-error-template. */
     ::std::optional<::std::string> response_log_error_template() const { return text_("response-log-error-template"); }
     /** response-log-pool. */
@@ -16636,7 +16858,9 @@ class ProfileRequestLog : public ::bigip::model::Typed<ProfileRequestLog> {
         return link_<::bigip::model::ltm::Pool>("response-log-pool");
     }
     /** response-log-protocol. Default: `mds-udp`. */
-    ::std::optional<::std::string> response_log_protocol() const { return text_("response-log-protocol"); }
+    ::std::optional<::bigip::model::Word<ProfileRequestLogResponseLogProtocol>> response_log_protocol() const {
+        return word_<ProfileRequestLogResponseLogProtocol>("response-log-protocol");
+    }
     /** response-log-template. */
     ::std::optional<::std::string> response_log_template() const { return text_("response-log-template"); }
     /** response-logging. Default: `enabled`. */
@@ -16918,7 +17142,7 @@ class ProfileSctp : public ::bigip::model::Typed<ProfileSctp> {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** client-side-multihoming. Default: `disabled`. */
-    ::std::optional<::std::string> client_side_multihoming() const { return text_("client-side-multihoming"); }
+    ::std::optional<bool> client_side_multihoming() const { return flag_("client-side-multihoming"); }
     /** cookie-expiration. Default: `60`. */
     ::std::optional<::std::int64_t> cookie_expiration() const { return integer_("cookie-expiration"); }
     /** defaults-from. */
@@ -16974,7 +17198,7 @@ class ProfileSctp : public ::bigip::model::Typed<ProfileSctp> {
     /** send-partial. */
     ::std::optional<bool> send_partial() const { return flag_("send-partial"); }
     /** server-side-multihoming. Default: `disabled`. */
-    ::std::optional<::std::string> server_side_multihoming() const { return text_("server-side-multihoming"); }
+    ::std::optional<bool> server_side_multihoming() const { return flag_("server-side-multihoming"); }
     /** tcp-shutdown. */
     ::std::optional<bool> tcp_shutdown() const { return flag_("tcp-shutdown"); }
     /** transmit-chunks. Default: `256`. */
@@ -17126,6 +17350,99 @@ enum class ProfileServerSslSslSignHash {
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileServerSslSslSignHash) noexcept {
     return {{"any", "sha1", "sha256", "sha384"}};
+}
+
+/** The words of `log-ssl-c3d-events` of `ltm/profile/server-ssl`. A field gives them as a bigip::model::Word. */
+enum class ProfileServerSslLogSslC3dEvents {
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    debug,       /**< `debug` */
+    emerg,       /**< `emerg` */
+    err,         /**< `err` */
+    info,        /**< `info` */
+    notice,      /**< `notice` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(ProfileServerSslLogSslC3dEvents) noexcept {
+    return {{"alert", "crit", "debug", "emerg", "err", "info", "notice"}};
+}
+
+/** The words of `log-ssl-client-authentication-events` of `ltm/profile/server-ssl`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileServerSslLogSslClientAuthenticationEvents {
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    debug,       /**< `debug` */
+    emerg,       /**< `emerg` */
+    err,         /**< `err` */
+    info,        /**< `info` */
+    notice,      /**< `notice` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7>
+catalogue_words(ProfileServerSslLogSslClientAuthenticationEvents) noexcept {
+    return {{"alert", "crit", "debug", "emerg", "err", "info", "notice"}};
+}
+
+/** The words of `log-ssl-forward-proxy-events` of `ltm/profile/server-ssl`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileServerSslLogSslForwardProxyEvents {
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    debug,       /**< `debug` */
+    emerg,       /**< `emerg` */
+    err,         /**< `err` */
+    info,        /**< `info` */
+    notice,      /**< `notice` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(ProfileServerSslLogSslForwardProxyEvents) noexcept {
+    return {{"alert", "crit", "debug", "emerg", "err", "info", "notice"}};
+}
+
+/** The words of `log-ssl-handshake-events` of `ltm/profile/server-ssl`. A field gives them as a bigip::model::Word. */
+enum class ProfileServerSslLogSslHandshakeEvents {
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    debug,       /**< `debug` */
+    emerg,       /**< `emerg` */
+    err,         /**< `err` */
+    info,        /**< `info` */
+    notice,      /**< `notice` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(ProfileServerSslLogSslHandshakeEvents) noexcept {
+    return {{"alert", "crit", "debug", "emerg", "err", "info", "notice"}};
+}
+
+/** The words of `revoked-cert-status-response-control` of `ltm/profile/server-ssl`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileServerSslRevokedCertStatusResponseControl {
+    ignore,      /**< `ignore` */
+    mask,        /**< `mask` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileServerSslRevokedCertStatusResponseControl) noexcept {
+    return {{"ignore", "mask"}};
+}
+
+/** The words of `unknown-cert-status-response-control` of `ltm/profile/server-ssl`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileServerSslUnknownCertStatusResponseControl {
+    drop,        /**< `drop` */
+    mask,        /**< `mask` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileServerSslUnknownCertStatusResponseControl) noexcept {
+    return {{"drop", "mask"}};
 }
 
 /**
@@ -17284,6 +17601,56 @@ class ProfileServerSsl : public ::bigip::model::Typed<ProfileServerSsl> {
     ::std::optional<bool> strict_resume() const { return flag_("strict-resume"); }
     /** unclean-shutdown. */
     ::std::optional<bool> unclean_shutdown() const { return flag_("unclean-shutdown"); }
+    /** c3d-ca-cert. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> c3d_ca_cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("c3d-ca-cert");
+    }
+    /** c3d-ca-key. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> c3d_ca_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("c3d-ca-key");
+    }
+    /** c3d-cache-forged-cert. */
+    ::std::optional<bool> c3d_cache_forged_cert() const { return flag_("c3d-cache-forged-cert"); }
+    /** c3d-override-cert-start-date. */
+    ::std::optional<bool> c3d_override_cert_start_date() const { return flag_("c3d-override-cert-start-date"); }
+    /** log-publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
+    /** log-ssl-c3d-events. */
+    ::std::optional<::bigip::model::Word<ProfileServerSslLogSslC3dEvents>> log_ssl_c3d_events() const {
+        return word_<ProfileServerSslLogSslC3dEvents>("log-ssl-c3d-events");
+    }
+    /** log-ssl-client-authentication-events. */
+    ::std::optional<::bigip::model::Word<ProfileServerSslLogSslClientAuthenticationEvents>>
+    log_ssl_client_authentication_events() const {
+        return word_<ProfileServerSslLogSslClientAuthenticationEvents>("log-ssl-client-authentication-events");
+    }
+    /** log-ssl-forward-proxy-events. */
+    ::std::optional<::bigip::model::Word<ProfileServerSslLogSslForwardProxyEvents>>
+    log_ssl_forward_proxy_events() const {
+        return word_<ProfileServerSslLogSslForwardProxyEvents>("log-ssl-forward-proxy-events");
+    }
+    /** log-ssl-handshake-events. */
+    ::std::optional<::bigip::model::Word<ProfileServerSslLogSslHandshakeEvents>> log_ssl_handshake_events() const {
+        return word_<ProfileServerSslLogSslHandshakeEvents>("log-ssl-handshake-events");
+    }
+    /** revoked-cert-status-response-control. */
+    ::std::optional<::bigip::model::Word<ProfileServerSslRevokedCertStatusResponseControl>>
+    revoked_cert_status_response_control() const {
+        return word_<ProfileServerSslRevokedCertStatusResponseControl>("revoked-cert-status-response-control");
+    }
+    /** ssl-c3d. */
+    ::std::optional<bool> ssl_c3d() const { return flag_("ssl-c3d"); }
+    /** ssl-forward-proxy-verified-handshake. */
+    ::std::optional<bool> ssl_forward_proxy_verified_handshake() const {
+        return flag_("ssl-forward-proxy-verified-handshake");
+    }
+    /** unknown-cert-status-response-control. */
+    ::std::optional<::bigip::model::Word<ProfileServerSslUnknownCertStatusResponseControl>>
+    unknown_cert_status_response_control() const {
+        return word_<ProfileServerSslUnknownCertStatusResponseControl>("unknown-cert-status-response-control");
+    }
 };
 
 /**
@@ -17820,7 +18187,161 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
         unset_("unclean-shutdown");
         return *this;
     }
+    /** c3d-ca-cert. */
+    ProfileServerSslEdit &c3d_ca_cert(const ::bigip::model::Named<::bigip::model::sys::FileSslCert> &target) {
+        assign_("c3d-ca-cert", ::bigip::Value(target.name()));
+        return *this;
+    }
+    /** Gives `c3d-ca-cert` back its default. */
+    ProfileServerSslEdit &clear_c3d_ca_cert() {
+        unset_("c3d-ca-cert");
+        return *this;
+    }
+    /** c3d-ca-key. */
+    ProfileServerSslEdit &c3d_ca_key(const ::bigip::model::Named<::bigip::model::sys::FileSslKey> &target) {
+        assign_("c3d-ca-key", ::bigip::Value(target.name()));
+        return *this;
+    }
+    /** Gives `c3d-ca-key` back its default. */
+    ProfileServerSslEdit &clear_c3d_ca_key() {
+        unset_("c3d-ca-key");
+        return *this;
+    }
+    /** c3d-cache-forged-cert. */
+    ProfileServerSslEdit &c3d_cache_forged_cert(bool value) {
+        assign_("c3d-cache-forged-cert", ::bigip::Value(value ? "enabled" : "disabled"));
+        return *this;
+    }
+    ProfileServerSslEdit &c3d_cache_forged_cert(const char *) = delete;
+    /** Gives `c3d-cache-forged-cert` back its default. */
+    ProfileServerSslEdit &clear_c3d_cache_forged_cert() {
+        unset_("c3d-cache-forged-cert");
+        return *this;
+    }
+    /** c3d-override-cert-start-date. */
+    ProfileServerSslEdit &c3d_override_cert_start_date(bool value) {
+        assign_("c3d-override-cert-start-date", ::bigip::Value(value ? "enabled" : "disabled"));
+        return *this;
+    }
+    ProfileServerSslEdit &c3d_override_cert_start_date(const char *) = delete;
+    /** Gives `c3d-override-cert-start-date` back its default. */
+    ProfileServerSslEdit &clear_c3d_override_cert_start_date() {
+        unset_("c3d-override-cert-start-date");
+        return *this;
+    }
+    /** log-publisher. */
+    ProfileServerSslEdit &log_publisher(const ::bigip::model::Named<::bigip::model::sys::LogConfigPublisher> &target) {
+        assign_("log-publisher", ::bigip::Value(target.name()));
+        return *this;
+    }
+    /** Gives `log-publisher` back its default. */
+    ProfileServerSslEdit &clear_log_publisher() {
+        unset_("log-publisher");
+        return *this;
+    }
+    /** log-ssl-c3d-events. */
+    ProfileServerSslEdit &log_ssl_c3d_events(const ::bigip::model::Word<ProfileServerSslLogSslC3dEvents> &value) {
+        assign_("log-ssl-c3d-events", ::bigip::Value(value.text()));
+        return *this;
+    }
+    /** Gives `log-ssl-c3d-events` back its default. */
+    ProfileServerSslEdit &clear_log_ssl_c3d_events() {
+        unset_("log-ssl-c3d-events");
+        return *this;
+    }
+    /** log-ssl-client-authentication-events. */
+    ProfileServerSslEdit &log_ssl_client_authentication_events(
+        const ::bigip::model::Word<ProfileServerSslLogSslClientAuthenticationEvents> &value) {
+        assign_("log-ssl-client-authentication-events", ::bigip::Value(value.text()));
+        return *this;
+    }
+    /** Gives `log-ssl-client-authentication-events` back its default. */
+    ProfileServerSslEdit &clear_log_ssl_client_authentication_events() {
+        unset_("log-ssl-client-authentication-events");
+        return *this;
+    }
+    /** log-ssl-forward-proxy-events. */
+    ProfileServerSslEdit &
+    log_ssl_forward_proxy_events(const ::bigip::model::Word<ProfileServerSslLogSslForwardProxyEvents> &value) {
+        assign_("log-ssl-forward-proxy-events", ::bigip::Value(value.text()));
+        return *this;
+    }
+    /** Gives `log-ssl-forward-proxy-events` back its default. */
+    ProfileServerSslEdit &clear_log_ssl_forward_proxy_events() {
+        unset_("log-ssl-forward-proxy-events");
+        return *this;
+    }
+    /** log-ssl-handshake-events. */
+    ProfileServerSslEdit &
+    log_ssl_handshake_events(const ::bigip::model::Word<ProfileServerSslLogSslHandshakeEvents> &value) {
+        assign_("log-ssl-handshake-events", ::bigip::Value(value.text()));
+        return *this;
+    }
+    /** Gives `log-ssl-handshake-events` back its default. */
+    ProfileServerSslEdit &clear_log_ssl_handshake_events() {
+        unset_("log-ssl-handshake-events");
+        return *this;
+    }
+    /** revoked-cert-status-response-control. */
+    ProfileServerSslEdit &revoked_cert_status_response_control(
+        const ::bigip::model::Word<ProfileServerSslRevokedCertStatusResponseControl> &value) {
+        assign_("revoked-cert-status-response-control", ::bigip::Value(value.text()));
+        return *this;
+    }
+    /** Gives `revoked-cert-status-response-control` back its default. */
+    ProfileServerSslEdit &clear_revoked_cert_status_response_control() {
+        unset_("revoked-cert-status-response-control");
+        return *this;
+    }
+    /** ssl-c3d. */
+    ProfileServerSslEdit &ssl_c3d(bool value) {
+        assign_("ssl-c3d", ::bigip::Value(value ? "enabled" : "disabled"));
+        return *this;
+    }
+    ProfileServerSslEdit &ssl_c3d(const char *) = delete;
+    /** Gives `ssl-c3d` back its default. */
+    ProfileServerSslEdit &clear_ssl_c3d() {
+        unset_("ssl-c3d");
+        return *this;
+    }
+    /** ssl-forward-proxy-verified-handshake. */
+    ProfileServerSslEdit &ssl_forward_proxy_verified_handshake(bool value) {
+        assign_("ssl-forward-proxy-verified-handshake", ::bigip::Value(value ? "enabled" : "disabled"));
+        return *this;
+    }
+    ProfileServerSslEdit &ssl_forward_proxy_verified_handshake(const char *) = delete;
+    /** Gives `ssl-forward-proxy-verified-handshake` back its default. */
+    ProfileServerSslEdit &clear_ssl_forward_proxy_verified_handshake() {
+        unset_("ssl-forward-proxy-verified-handshake");
+        return *this;
+    }
+    /** unknown-cert-status-response-control. */
+    ProfileServerSslEdit &unknown_cert_status_response_control(
+        const ::bigip::model::Word<ProfileServerSslUnknownCertStatusResponseControl> &value) {
+        assign_("unknown-cert-status-response-control", ::bigip::Value(value.text()));
+        return *this;
+    }
+    /** Gives `unknown-cert-status-response-control` back its default. */
+    ProfileServerSslEdit &clear_unknown_cert_status_response_control() {
+        unset_("unknown-cert-status-response-control");
+        return *this;
+    }
 };
+
+/** The words of `type` of `ltm/profile/service`. A field gives them as a bigip::model::Word. */
+enum class ProfileServiceType {
+    inline_,              /**< `inline` */
+    captive_portal,       /**< `captive-portal` */
+    icap,                 /**< `icap` */
+    inline_http,          /**< `inline-http` */
+    inline_http_explicit, /**< `inline-http-explicit` */
+    tap,                  /**< `tap` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(ProfileServiceType) noexcept {
+    return {{"inline", "captive-portal", "icap", "inline-http", "inline-http-explicit", "tap"}};
+}
 
 /**
  * ltm/profile/service.
@@ -17841,7 +18362,7 @@ class ProfileService : public ::bigip::model::Typed<ProfileService> {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** type. Default: `inline`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ProfileServiceType>> type() const { return word_<ProfileServiceType>("type"); }
 };
 
 /** The words of `rtp-proxy-style` of `ltm/profile/sip`. A field gives them as a bigip::model::Word. */
@@ -18085,6 +18606,18 @@ class ProfileSocks : public ::bigip::model::Typed<ProfileSocks> {
     ::std::optional<bool> ipv6() const { return flag_("ipv6"); }
 };
 
+/** The words of `session-lookup-type` of `ltm/profile/splitsessionclient`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileSplitsessionclientSessionLookupType {
+    http_header,  /**< `http-header` */
+    session_flow, /**< `session-flow` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileSplitsessionclientSessionLookupType) noexcept {
+    return {{"http-header", "session-flow"}};
+}
+
 /**
  * ltm/profile/splitsessionclient.
  *
@@ -18120,10 +18653,24 @@ class ProfileSplitsessionclient : public ::bigip::model::Typed<ProfileSplitsessi
     /** http-header. */
     ::std::optional<::std::string> http_header() const { return text_("http-header"); }
     /** local-peer. */
-    ::std::optional<::std::string> local_peer() const { return text_("local-peer"); }
+    ::std::optional<bool> local_peer() const { return flag_("local-peer"); }
     /** session-lookup-type. */
-    ::std::optional<::std::string> session_lookup_type() const { return text_("session-lookup-type"); }
+    ::std::optional<::bigip::model::Word<ProfileSplitsessionclientSessionLookupType>> session_lookup_type() const {
+        return word_<ProfileSplitsessionclientSessionLookupType>("session-lookup-type");
+    }
 };
+
+/** The words of `session-lookup-type` of `ltm/profile/splitsessionserver`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileSplitsessionserverSessionLookupType {
+    http_header,  /**< `http-header` */
+    session_flow, /**< `session-flow` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileSplitsessionserverSessionLookupType) noexcept {
+    return {{"http-header", "session-flow"}};
+}
 
 /**
  * ltm/profile/splitsessionserver.
@@ -18160,9 +18707,11 @@ class ProfileSplitsessionserver : public ::bigip::model::Typed<ProfileSplitsessi
     /** http-header. */
     ::std::optional<::std::string> http_header() const { return text_("http-header"); }
     /** local-peer. */
-    ::std::optional<::std::string> local_peer() const { return text_("local-peer"); }
+    ::std::optional<bool> local_peer() const { return flag_("local-peer"); }
     /** session-lookup-type. */
-    ::std::optional<::std::string> session_lookup_type() const { return text_("session-lookup-type"); }
+    ::std::optional<::bigip::model::Word<ProfileSplitsessionserverSessionLookupType>> session_lookup_type() const {
+        return word_<ProfileSplitsessionserverSessionLookupType>("session-lookup-type");
+    }
     /** splitsessionclient. */
     ::bigip::model::Link<::bigip::model::ltm::ProfileSplitsessionclient> splitsessionclient() const {
         return link_<::bigip::model::ltm::ProfileSplitsessionclient>("splitsessionclient");
@@ -20804,7 +21353,7 @@ class RuleProfiler : public ::bigip::model::Typed<RuleProfiler> {
     /** rule-filter. */
     ::std::optional<::std::vector<::std::string>> rule_filter() const { return list_<::std::string>("rule-filter"); }
     /** state. Default: `disabled`. */
-    ::std::optional<::std::string> state() const { return text_("state"); }
+    ::std::optional<bool> state() const { return flag_("state"); }
     /** vs-filter. */
     ::std::optional<::std::vector<::std::string>> vs_filter() const { return list_<::std::string>("vs-filter"); }
 };
@@ -21259,8 +21808,10 @@ class TrafficMatchingCriteria : public ::bigip::model::Typed<TrafficMatchingCrit
     }
     /** protocol. Default: `any`. */
     ::std::optional<::std::string> protocol() const { return text_("protocol"); }
-    /** route-domain. Default: `any`. */
-    ::std::optional<::std::string> route_domain() const { return text_("route-domain"); }
+    /** route-domain. */
+    ::bigip::model::LinkOrWord<::bigip::model::net::RouteDomain> route_domain() const {
+        return link_or_word_<::bigip::model::net::RouteDomain>("route-domain");
+    }
     /** source-address-inline. */
     ::std::optional<::bigip::Network> source_address_inline() const { return network_("source-address-inline"); }
     /** source-address-list. */
@@ -21322,6 +21873,15 @@ enum class VirtualAutoLasthop {
 constexpr ::std::array<::std::string_view, 3> catalogue_words(VirtualAutoLasthop) noexcept {
     return {{"default", "enabled", "disabled"}};
 }
+
+/** The words of `ip-protocol` of `ltm/virtual`. A field gives them as a bigip::model::Word. */
+enum class VirtualIpProtocol {
+    any,         /**< `any` */
+    tcp,         /**< `tcp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(VirtualIpProtocol) noexcept { return {{"any", "tcp"}}; }
 
 /** The words of `mask` of `ltm/virtual`. A field gives them as a bigip::model::Word. */
 enum class VirtualMask {
@@ -21414,7 +21974,9 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
     /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
     ::std::optional<bool> cmp_enabled() const { return flag_("cmp-enabled"); }
     /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-    ::std::optional<::std::string> ip_protocol() const { return text_("ip-protocol"); }
+    ::std::optional<::bigip::model::Word<VirtualIpProtocol>> ip_protocol() const {
+        return word_<VirtualIpProtocol>("ip-protocol");
+    }
     /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
     ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
     /** Source address. Source address or network allowed to match this virtual. */
@@ -21479,7 +22041,7 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
         return link_<::bigip::model::net::RateShapingClass>("rate-class");
     }
     /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-    ::std::optional<::std::string> rate_limit() const { return text_("rate-limit"); }
+    ::std::optional<::bigip::model::NumberOrWord> rate_limit() const { return number_("rate-limit"); }
     /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0
      * means the full address. Default: `0`. */
     ::std::optional<::std::int64_t> rate_limit_dst_mask() const { return integer_("rate-limit-dst-mask"); }
@@ -21544,7 +22106,7 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
         return link_<::bigip::model::security::IpIntelligencePolicy>("ip-intelligence-policy");
     }
     /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-    ::std::optional<::std::string> mobile_app_tunnel() const { return text_("mobile-app-tunnel"); }
+    ::std::optional<bool> mobile_app_tunnel() const { return flag_("mobile-app-tunnel"); }
     /** tm-partition. Administrative partition indicated by this property. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -21682,8 +22244,8 @@ class VirtualEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-    VirtualEdit &ip_protocol(::std::string_view value) {
-        assign_("ip-protocol", ::bigip::Value(value));
+    VirtualEdit &ip_protocol(const ::bigip::model::Word<VirtualIpProtocol> &value) {
+        assign_("ip-protocol", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `ip-protocol` back its default. */
@@ -21913,8 +22475,8 @@ class VirtualEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-    VirtualEdit &rate_limit(::std::string_view value) {
-        assign_("rate-limit", ::bigip::Value(value));
+    VirtualEdit &rate_limit(const ::bigip::model::NumberOrWord &value) {
+        number_("rate-limit", value);
         return *this;
     }
     /** Gives `rate-limit` back its default. */
@@ -22132,10 +22694,11 @@ class VirtualEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-    VirtualEdit &mobile_app_tunnel(::std::string_view value) {
-        assign_("mobile-app-tunnel", ::bigip::Value(value));
+    VirtualEdit &mobile_app_tunnel(bool value) {
+        assign_("mobile-app-tunnel", ::bigip::Value(value ? "enabled" : "disabled"));
         return *this;
     }
+    VirtualEdit &mobile_app_tunnel(const char *) = delete;
     /** Gives `mobile-app-tunnel` back its default. */
     VirtualEdit &clear_mobile_app_tunnel() {
         unset_("mobile-app-tunnel");

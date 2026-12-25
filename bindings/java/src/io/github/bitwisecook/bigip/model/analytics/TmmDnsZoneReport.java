@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,8 +125,8 @@ public final class TmmDnsZoneReport extends TypedObject implements Named<TmmDnsZ
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class TmmDnsZoneReport extends TypedObject implements Named<TmmDnsZ
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -205,5 +207,84 @@ public final class TmmDnsZoneReport extends TypedObject implements Named<TmmDnsZ
      */
     public Optional<String> viewBy() {
         return readText("view-by");
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>a-queries</code>. */
+        A_QUERIES("a-queries"),
+        /** <code>aaaa-queries</code>. */
+        AAAA_QUERIES("aaaa-queries"),
+        /** <code>any-queries</code>. */
+        ANY_QUERIES("any-queries"),
+        /** <code>axfr-queries</code>. */
+        AXFR_QUERIES("axfr-queries"),
+        /** <code>cname-queries</code>. */
+        CNAME_QUERIES("cname-queries"),
+        /** <code>ixfr-queries</code>. */
+        IXFR_QUERIES("ixfr-queries"),
+        /** <code>mx-queries</code>. */
+        MX_QUERIES("mx-queries"),
+        /** <code>ns-queries</code>. */
+        NS_QUERIES("ns-queries"),
+        /** <code>other-queries</code>. */
+        OTHER_QUERIES("other-queries"),
+        /** <code>queries</code>. */
+        QUERIES("queries"),
+        /** <code>responses</code>. */
+        RESPONSES("responses"),
+        /** <code>soa-queries</code>. */
+        SOA_QUERIES("soa-queries"),
+        /** <code>srv-queries</code>. */
+        SRV_QUERIES("srv-queries"),
+        /** <code>tsig-bad-key</code>. */
+        TSIG_BAD_KEY("tsig-bad-key"),
+        /** <code>tsig-bad-sig</code>. */
+        TSIG_BAD_SIG("tsig-bad-sig"),
+        /** <code>tsig-bad-time</code>. */
+        TSIG_BAD_TIME("tsig-bad-time"),
+        /** <code>tsig-missing</code>. */
+        TSIG_MISSING("tsig-missing"),
+        /** <code>tsig-not-required</code>. */
+        TSIG_NOT_REQUIRED("tsig-not-required"),
+        /** <code>tsig-verified</code>. */
+        TSIG_VERIFIED("tsig-verified"),
+        /** <code>txt-queries</code>. */
+        TXT_QUERIES("txt-queries"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -12,7 +12,9 @@ import type { DeviceHandle, TokenTexts } from "../adaptor/host.mjs";
 import type { WaitOptions } from "../adaptor/run.mjs";
 import { draftOf } from "../adaptor/transaction.mjs";
 import type { Draft, RequestIdentity } from "../adaptor/transaction.mjs";
-import { frozen, made, onlyLibrary, optionsOf } from "../internal.mjs";
+import type { Root, RootJson } from "../document/do.mjs";
+import type { Document } from "../document/index.mjs";
+import { frozen, made, onlyLibrary, optionsOf, textOf } from "../internal.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 
 export interface ReadinessFlags {
@@ -88,6 +90,9 @@ export interface SoftwareInventory {
   readonly volumes: readonly BootVolume[];
 }
 
+/** A Declarative Onboarding document: JSON text, its parsed value, or the result of `parse` of `bigip-control/document/do`. */
+export type OnboardingDocument = string | Document<Root> | Root | RootJson;
+
 /** The Declarative Onboarding extension on a device, and the schema versions that it takes. */
 export interface OnboardingExtension {
   readonly version: string;
@@ -160,7 +165,7 @@ export function baselineReads(device: DeviceHandle) {
     network: (service: NetworkService) => read("network", String(service)),
     software: () => read("software"),
     onboardingExtension: () => read("onboardingExtension"),
-    onboardingPreview: (document: string) => read("onboardingPreview", document),
+    onboardingPreview: (document: OnboardingDocument) => read("onboardingPreview", textOf(document)),
     onboardingTask: (id: string) => read("onboardingTask", id),
   };
 }
@@ -323,10 +328,10 @@ export class Baseline extends BaselineDrafts<Draft> {
   }
 
   /**
-   * Shows what a deployment of this JSON text would change. It changes nothing. Read `sideEffects`: Declarative
+   * Shows what a deployment of this document would change. It changes nothing. Read `sideEffects`: Declarative
    * Onboarding also removes objects that the document does not name.
    */
-  async onboardingPreview(document: string, options?: WaitOptions): Promise<OnboardingPreview> {
+  async onboardingPreview(document: OnboardingDocument, options?: WaitOptions): Promise<OnboardingPreview> {
     return wait(options, this.#reads.onboardingPreview(document), reports.onboardingPreview);
   }
 

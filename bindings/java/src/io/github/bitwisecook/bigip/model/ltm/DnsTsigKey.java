@@ -126,6 +126,8 @@ public final class DnsTsigKey extends TypedObject implements Named<DnsTsigKey> {
         HMACSHA1("hmacsha1"),
         /** <code>hmacsha256</code>. */
         HMACSHA256("hmacsha256"),
+        /** <code>hmacsha512</code>. */
+        HMACSHA512("hmacsha512"),
         ;
 
         private final String text;

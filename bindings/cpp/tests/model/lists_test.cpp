@@ -40,6 +40,11 @@ int main(int, char **argv) {
     assert(applications.size() == 2 && std::get<std::int64_t>(applications[1]) == 4);
     const auto allow = view.all<sys::Sshd>().at(0).allow().value();
     assert(allow.size() == 3 && std::get<bigip::Network>(allow[1]).prefix == 32);
+    assert(to_string(std::get<bigip::Network>(allow[1])) == "192.0.2.5");
+    for (const char *text : {"10.0.0.1", "10.0.0.1/32", "10.1.2.3%5/8", "::1%2", "any", "any6%2", "::/0"}) {
+        assert(to_string(bigip::parse_network(text)) == text);
+    }
+    assert(bigip::parse_network("10.0.0.1") != bigip::parse_network("10.0.0.1/32"));
     assert(std::get<std::string>(allow[2]) == "ALL");
 
     auto tx = device.transaction("lists-1");

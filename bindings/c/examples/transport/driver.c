@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-// Reads a pool and writes a secret through a driver that uses libcurl.
+// Read a pool and write a secret with your own HTTP client. This example uses libcurl.
+//
+// The program changes the password of an HTTP monitor. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD,
+// BIGIP_JOURNAL and SHOP_CHECKOUT_PROBE.
+//
+//   ./driver /Common/backend /Common/probe checkout-probe
 
 #include "../connect.h"
 #include "../secret/checked_write.h"
@@ -9,16 +14,19 @@
 #include "curl_exchange.h"
 
 static void print_members(const bigip_connection *connection, const char *name) {
+    // Open the device. The connection asks for no password: the HTTP client adds it.
     bigip_driver *driver = NULL;
     bigip_error *error = NULL;
     check(bigip_driver_rest(connection, &driver, &error), &error);
     bigip_device *site = open_device(driver);
+
+    // Load the pool through the client, and show the number of its members.
     bigip_view *view = load(site, BIGIP_LTM_POOL_KIND, &name, 1);
     bigip_ltm_pool pool;
-    if (!bigip_ltm_pool_of(object(site, view, BIGIP_LTM_POOL_KIND, name), &pool)) stop(name);
+    if (!got(bigip_ltm_pool_find(view, name, &pool, &error), &error)) stop("The device does not have the pool");
     size_t count = 0;
     bigip_ltm_pool_member member;
-    for (size_t cursor = 0; bigip_ltm_pool_next_members(pool, &cursor, NULL, &member);) ++count;
+    for (size_t i = 0; got(bigip_ltm_pool_next_members(pool, &i, &member, &error), &error);) ++count;
     printf("%s has %zu members\n", name, count);
     bigip_view_free(view);
     bigip_device_free(site);
@@ -26,6 +34,8 @@ static void print_members(const bigip_connection *connection, const char *name) 
 
 int main(int argc, char **argv) {
     if (argc != 4) stop("usage: driver POOL HTTP_MONITOR SECRET");
+
+    // Read the settings of the device.
     const char *port = setting("BIGIP_REST_PORT", "443");
     char *end = NULL;
     device device = {
@@ -36,6 +46,8 @@ int main(int argc, char **argv) {
     const char *journal = setting("BIGIP_JOURNAL", NULL);
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) stop("Cannot start libcurl");
 
+    // Make the HTTP client. The file curl_exchange.h has its code. It verifies the certificate of the
+    // device, so the library permits it to send a secret.
     char *problem = NULL;
     const bigip_exchange *exchange = bigip_exchange_new(curl_driver, &device, NULL, &problem);
     if (!exchange) stop(problem ? problem : "Cannot make the driver");
@@ -47,6 +59,7 @@ int main(int argc, char **argv) {
     bigip_exchange_free(exchange); // the connection shares it
     print_members(account, argv[1]);
 
+    // Write the password in a transaction, and make sure that the device encrypted it.
     // The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
     const bigip_secret_resolver *secrets = bigip_secret_resolver_env("SHOP_", &problem);
     if (!secrets) stop(problem ? problem : "Cannot make the resolver");

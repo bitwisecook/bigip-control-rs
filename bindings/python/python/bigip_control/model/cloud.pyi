@@ -19,6 +19,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -119,8 +120,15 @@ class LtmVirtualServers(Object):
 class ServicesIapp(Object):
     """cloud/services/iapp.
 
-    Kind ``cloud/services/iapp``. Access: refer.
+    Kind ``cloud/services/iapp``. Access: read.
     """
+
+    @property
+    def items(self) -> tuple[str, ...] | None:
+        """items."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
 
 __all__ = [
     "CmDeviceGroup",

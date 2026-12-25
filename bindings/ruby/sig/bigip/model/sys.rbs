@@ -255,7 +255,7 @@ module BigIP
         def description: () -> String?
 
         # ignore-verification. Default: <tt>false</tt>.
-        def ignore_verification: () -> String?
+        def ignore_verification: () -> (:false | :true | String)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -1530,6 +1530,8 @@ module BigIP
       class Db < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        include ::BigIP::Model::Variable
 
         def _edit: (::BigIP::Transaction tx) -> DbEdit
 
@@ -4221,7 +4223,7 @@ module BigIP
         def template_retransmit_interval: () -> Integer?
 
         # transport-profile. Default: <tt>udp</tt>.
-        def transport_profile: () -> String?
+        def transport_profile: () -> (::BigIP::Model::Ltm::ProfileUdp)?
       end
 
       # The state of each link of a <tt>sys/log-config/destination/ipfix</tt>.
@@ -4229,6 +4231,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def pool_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
         def serverssl_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
+        def transport_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileUdp]
       end
 
       # sys/log-config/destination/local-database.
@@ -4409,7 +4412,7 @@ module BigIP
         def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # source. Default: <tt>all</tt>.
-        def source: () -> (:accesscontrol | :accessperrequest | :adapt | :adfs_proxy | :alertd | :all | :api_protection | :apmacl | :arp | :authz | :autodiscd | :autodosd | :avr | :based | :bcm56xxd | :bdosd | :big3d | :big3dshim | :bigd | :bigdb | :bigdbd | :bigpipe | :bigstart | :bp | :keymgmtd | :checkcert | :chmand | :cifs | :clusterd | :coapi | :common | :common_f5logging | :common_fpdd | :config_db | :connapi | :cs | :cssd | :csyncd | :daemon | :debugd | :deflate | :devmgmtd | :diameter | :dmon | :dosprotect | :dummy | :dwbld | :dynad | :eca | :em_admin | :em_alert | :em_clientlib | :em_common | :em_device | :em_discovery | :em_file | :em_lib | :em_report | :em_stats | :em_swim | :errdefsd | :eventd | :evrouted | :fflag | :fips | :firewall_fqdn | :firewall_nat | :fix | :ftp | :get_dossier | :gtmd | :gtp | :guestagentd | :ha | :ha_table | :halmsg | :hclientd | :hornet_lib | :hornet_nest | :hornet_nest_flow_manager | :hornet_nest_updater | :hornet_neuron_updater | :hornet_server | :hornet_text_client | :hostagentd | :http | :htconnector | :hwctl | :hwpd | :icrd | :imap | :ipfix | :ipfix_proxy | :ipfixirules | :iprepd | :ipsec | :isession | :istatsd | :ivs | :lacpd | :layer4 | :libhal | :lind | :lldpd | :localdb | :lopd | :lsn | :lsnapi | :mamidbridged | :map | :mapi | :mcp | :mcpd | :mcpd_apm | :mcpd_asm | :mcpd_centmgmt | :mcpd_clustering | :mcpd_dev | :mcpd_dpi | :mcpd_firewall | :mcpd_framework | :mcpd_gtm | :mcpd_ips | :mcpd_ltm | :mcpd_net | :mcpd_pem | :mcpd_sys | :mcpd_wam | :mcpd_woc | :mdm | :mgmt_acld | :mr | :mrsip | :msgbusd | :mysqlhad | :natstatsd | :net | :no_source | :packet_filter | :pccd | :pcp | :pem | :pfmand | :pgadmind | :pkcs11d | :pktclass | :plugin | :policy | :pop3 | :portal_access | :pptp | :probe_plusplus | :promptstatusd | :provisioning | :pva | :pvad | :qkcloud | :radius | :ramcache | :rba | :rewrite | :rtsp | :rules | :saas | :saspd | :scim | :scriptd | :sctp | :sdmd | :sflow | :shell | :shmmapd | :smtps | :snmp | :sod | :spolicy | :ssl | :ssl_c3d | :ssl_certificate | :ssl_client_auth | :ssl_forward_proxy | :ssl_handshake | :ssl_orchestrator | :sso | :stated | :statsd | :statusd | :stmm | :stpd | :subagents | :swg | :syscall | :system_check | :tamd | :tcl_checker | :tcpdump | :tftp | :tmm | :tmm_tcp | :tmrouted | :tmsh | :ts | :tunnel | :urlc | :urldb | :urldbmgrd | :vcmpd | :vdi | :vxland | :webssh | :websso | :woc_plugin | :wr_urldbd | :xconfig | :xdb | :zfd | :zxfrd | :gpa | :cryptod | :icr_eventd | :ips | :dpi | String)?
+        def source: () -> (:accesscontrol | :accessperrequest | :adapt | :adfs_proxy | :alertd | :all | :api_protection | :apm_websso | :apmacl | :arp | :authz | :autodiscd | :autodosd | :avr | :based | :bcm56xxd | :bdosd | :big3d | :big3dshim | :bigd | :bigdb | :bigdbd | :bigpipe | :bigstart | :bp | :checkcert | :chmand | :cifs | :clusterd | :coapi | :common | :common_f5logging | :common_fpdd | :config_db | :connapi | :connector | :cryptod | :cs | :cssd | :csyncd | :daemon | :debugd | :deflate | :devmgmtd | :diameter | :dmon | :dosprotect | :dpi | :dummy | :dwbld | :dynad | :dynconfd | :eca | :em_admin | :em_alert | :em_clientlib | :em_common | :em_device | :em_discovery | :em_file | :em_lib | :em_report | :em_stats | :em_swim | :errdefsd | :eventd | :evrouted | :f5_api_com | :fflag | :fips | :firewall_fqdn | :firewall_nat | :fix | :flowspecd | :ftp | :get_dossier | :gpa | :gtmd | :gtp | :guestagentd | :ha | :ha_table | :halmsg | :hclientd | :hornet_lib | :hornet_nest | :hornet_nest_flow_manager | :hornet_nest_flow_mgr | :hornet_nest_updater | :hornet_neuron_updater | :hornet_server | :hornet_text_client | :hostagentd | :htconnector | :http | :hwctl | :hwpd | :icap | :icr_eventd | :icrd | :imap | :ip | :ipfix | :ipfix_proxy | :ipfixirules | :iprepd | :ips | :ipsec | :ipsecalg | :isession | :istatsd | :ivs | :keymgmtd | :lacpd | :layer4 | :libhal | :lind | :lldpd | :localdb | :lopd | :lsn | :lsnapi | :mamidbridged | :map | :mapi | :mcp | :mcpd | :mcpd_apm | :mcpd_asm | :mcpd_centmgmt | :mcpd_clustering | :mcpd_dev | :mcpd_dpi | :mcpd_firewall | :mcpd_framework | :mcpd_gtm | :mcpd_ips | :mcpd_ltm | :mcpd_net | :mcpd_pem | :mcpd_sys | :mcpd_wam | :mcpd_woc | :mdm | :mgmt_acld | :mr | :mrftrap | :mrmqtt | :mrsip | :msgbusd | :mysqlhad | :natstatsd | :net | :netflow | :network | :no_source | :oauth | :ocsp_responder | :paa | :packet_filter | :pccd | :pcp | :pem | :pfmand | :pgadmind | :phonehome | :pkcs11d | :pktclass | :pktfilter | :plugin | :policy | :pop3 | :portal_access | :pptp | :probe_plusplus | :promptstatusd | :provisioning | :pva | :pvad | :qkcloud | :radius | :ramcache | :rba | :rewrite | :rtsp | :rules | :saas | :saspd | :scim | :scriptd | :sctp | :sdmd | :service | :sflow | :shell | :shmmapd | :smtps | :snmp | :sod | :spolicy | :ssl | :ssl_c3d | :ssl_certificate | :ssl_client_auth | :ssl_forward_proxy | :ssl_handshake | :ssl_orchestrator | :sso | :stated | :statsd | :statusd | :stmm | :stpd | :subagents | :swg | :syscall | :system_check | :tamd | :tcl_checker | :tcpdump | :tftp | :tma | :tmm | :tmm_tcp | :tmrouted | :tmsh | :ts | :tunnel | :urlc | :urldb | :urldbmgrd | :vcmpd | :vdi | :vxland | :webssh | :websso | :woc_plugin | :wr_urldbd | :xconfig | :xdb | :zfd | :zxfrd | String)?
       end
 
       # The state of each link of a <tt>sys/log-config/filter</tt>.
@@ -4459,8 +4462,8 @@ module BigIP
         # ilx-include.
         def ilx_include: () -> String?
 
-        # ilx-rotations.
-        def ilx_rotations: () -> String?
+        # ilx-rotations. Default: <tt>10</tt>.
+        def ilx_rotations: () -> Integer?
 
         # ilx-schedule.
         def ilx_schedule: () -> String?

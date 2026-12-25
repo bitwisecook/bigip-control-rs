@@ -70,8 +70,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> clientSideMultihoming() {
-        return readText("client-side-multihoming");
+    public Optional<Boolean> clientSideMultihoming() {
+        return readFlag("client-side-multihoming");
     }
 
     /**
@@ -378,8 +378,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serverSideMultihoming() {
-        return readText("server-side-multihoming");
+    public Optional<Boolean> serverSideMultihoming() {
+        return readFlag("server-side-multihoming");
     }
 
     /**

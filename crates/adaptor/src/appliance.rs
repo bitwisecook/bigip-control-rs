@@ -743,6 +743,29 @@ impl Appliance {
         }
     }
 
+    /// Compares a request for an AS3 tenant with the device, through the route for
+    /// writes.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without a route for writes or without AS3, or
+    /// the refusal of AS3.
+    pub fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        let writes = self.writes.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "this device has no route for writes, and AS3 compares a declaration only for an account that can deploy it",
+            )
+            .device(&self.authority)
+        })?;
+        writes.transactions.compare_tenant(call, key, action)
+    }
+
     fn engine_evidence<T: serde::de::DeserializeOwned>(
         &self,
         call: &Call,
@@ -1176,7 +1199,7 @@ impl Appliance {
             unit.operations
                 .iter()
                 .any(|op| matches!(op.change, bigip_planner::Change::Secret(_)))
-                || crate::codec::declared::is_protected(unit)
+                || crate::codec::is_protected(unit)
         };
         for unit in preview.units_for_execution().iter().filter(|u| secret(u)) {
             writes
@@ -1708,6 +1731,7 @@ fn planned(
         baselines,
     ));
     warnings.extend(doubtful_variables(&plan.operations, baselines));
+    warnings.extend(plan.operations.iter().filter_map(as3_warning));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
 }
@@ -1790,6 +1814,39 @@ fn protected_inputs(
             .target(op.target.to_string()),
         )
     })
+}
+
+/// What an AS3 request leaves on the device, or leaves to the program.
+fn as3_warning(operation: &bigip_planner::Operation) -> Option<Problem> {
+    let request = bigip_planner::as3::of_operation(operation)?;
+    let mut message = String::from(
+        "AS3 does not save the configuration, and does not send it to a device group: do each as a step of its own. AS3 keeps a record of each comparison and of each request, and a request can make temporary files on the device. The library removes only those that no other request can use",
+    );
+    let names = request.file_names(&operation.target);
+    let shared: Vec<_> = names.shared().collect();
+    if !shared.is_empty() {
+        message.push_str(
+            ", and not those of these items, because AS3 names them without the tenant: ",
+        );
+        message.push_str(&shared.join(", "));
+    }
+    let secrets: Vec<_> = request
+        .review
+        .iter()
+        .flat_map(|review| &review.changes)
+        .filter(|one| one.is_only_secrets())
+        .map(|one| one.path.as_str())
+        .collect();
+    if !secrets.is_empty() {
+        message.push_str(
+            ". AS3 writes each secret again, and no comparison shows if it is another one: ",
+        );
+        message.push_str(&secrets.join(", "));
+    }
+    Some(
+        Problem::new(Class::Invalid, "bigip.preview.as3", message)
+            .target(operation.target.to_string()),
+    )
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST

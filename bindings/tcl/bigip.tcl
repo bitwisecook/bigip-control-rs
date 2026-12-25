@@ -118,9 +118,9 @@ proc ::bigip::value {type {data {}}} {
     return [list @bigip/value $node]
 }
 
-# The key of a part of the object of a key, such as a member of a pool. No I/O.
+# The ref of a part of an object, such as a member of a pool. The object can be a ref. No I/O.
 proc ::bigip::part {key kind name} {
-    return [list $kind $name $key]
+    return [list [::bigip::model::kind $kind] $name [::bigip::model::_ref $key]]
 }
 
 proc ::bigip::_pack {node buffer {depth 0}} {
@@ -267,6 +267,7 @@ oo::class create ::bigip::Layer {
 source [file join [file dirname [info script]] model values.tcl]
 source [file join [file dirname [info script]] model model.tcl]
 source [file join [file dirname [info script]] model kinds.tcl]
+source [file join [file dirname [info script]] model edit.tcl]
 source [file join [file dirname [info script]] secret secrets.tcl]
 source [file join [file dirname [info script]] adaptor handle.tcl]
 source [file join [file dirname [info script]] transport exchange.tcl]
@@ -276,6 +277,7 @@ source [file join [file dirname [info script]] driver rest.tcl]
 source [file join [file dirname [info script]] driver declared.tcl]
 source [file join [file dirname [info script]] driver tmsh.tcl]
 source [file join [file dirname [info script]] adaptor adaptor.tcl]
+source [file join [file dirname [info script]] adaptor view.tcl]
 source [file join [file dirname [info script]] adaptor device.tcl]
 source [file join [file dirname [info script]] adaptor transaction.tcl]
 source [file join [file dirname [info script]] adaptor run.tcl]

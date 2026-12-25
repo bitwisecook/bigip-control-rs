@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_ILX_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_ILX_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,63 +14,35 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `ilx`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `ilx`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
 
-/**
- * ilx.
- *
- * Kind `ilx`. Access: refer.
- */
-typedef struct bigip_ilx {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ilx;
+/** The words of `concurrency-mode` of `ilx/plugin/extensions`. */
+typedef enum bigip_ilx_plugin_extension_concurrency_mode {
+    BIGIP_ILX_PLUGIN_EXTENSION_CONCURRENCY_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ILX_PLUGIN_EXTENSION_CONCURRENCY_MODE_DEDICATED, /**< `dedicated` */
+    BIGIP_ILX_PLUGIN_EXTENSION_CONCURRENCY_MODE_SINGLE,    /**< `single` */
+} bigip_ilx_plugin_extension_concurrency_mode;
 
-/**
- * ilx/global-settings.
- *
- * Kind `ilx/global-settings`. Access: read.
- */
-typedef struct bigip_ilx_global_settings {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ilx_global_settings;
+static const char *const bigip_ilx_plugin_extension_concurrency_mode_words[] = {"dedicated",
+                                                                                "single"};
 
-/**
- * ilx/node-version.
- *
- * Kind `ilx/node-version`. Access: refer.
- */
-typedef struct bigip_ilx_node_version {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ilx_node_version;
+/** The word of a value, or NULL for BIGIP_ILX_PLUGIN_EXTENSION_CONCURRENCY_MODE_UNRECOGNISED. */
+static inline const char *bigip_ilx_plugin_extension_concurrency_mode_text(
+    bigip_ilx_plugin_extension_concurrency_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ilx_plugin_extension_concurrency_mode_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * ilx/plugin.
- *
- * Kind `ilx/plugin`. Access: read.
- */
-typedef struct bigip_ilx_plugin {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ilx_plugin;
-
-/**
- * ilx/plugin/extensions.
- *
- * Kind `ilx/plugin/extensions`. Access: read.
- */
-typedef struct bigip_ilx_plugin_extension {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ilx_plugin_extension;
-
-/**
- * ilx/workspace.
- *
- * Kind `ilx/workspace`. Access: read.
- */
-typedef struct bigip_ilx_workspace {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_ilx_workspace;
+/** The value of a word, or BIGIP_ILX_PLUGIN_EXTENSION_CONCURRENCY_MODE_UNRECOGNISED. */
+static inline bigip_ilx_plugin_extension_concurrency_mode
+bigip_ilx_plugin_extension_concurrency_mode_from(const char *text) {
+    return (bigip_ilx_plugin_extension_concurrency_mode)bigip_model_word(
+        text, bigip_ilx_plugin_extension_concurrency_mode_words, 2);
+}
 
 // ilx
 
@@ -78,9 +50,21 @@ typedef struct bigip_ilx_workspace {
 #define BIGIP_ILX_KIND "ilx"
 /** The access to `ilx`: `refer`. */
 #define BIGIP_ILX_ACCESS "refer"
-/** True, and the object, if the observation has the kind `ilx`. */
-static inline bool bigip_ilx_of(const bigip_observation *observation, bigip_ilx *object) {
-    return bigip_model_of(observation, "ilx", &object->observation);
+/** True, and the struct, if an object has the kind `ilx`. */
+static inline bool bigip_ilx_of(bigip_object any, bigip_ilx *object) {
+    return bigip_model_of(any, "ilx", &object->object);
+}
+/** The `ilx` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of the
+ * only object of its kind is NULL. */
+static inline bigip_got bigip_ilx_find(const bigip_view *view, const char *name, bigip_ilx *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "ilx", name, &object->object, error);
+}
+/** The next `ilx` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ilx_next(const bigip_view *view, size_t *cursor, bigip_ilx *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "ilx", cursor, &object->object, error);
 }
 
 // ilx/global-settings
@@ -89,21 +73,41 @@ static inline bool bigip_ilx_of(const bigip_observation *observation, bigip_ilx 
 #define BIGIP_ILX_GLOBAL_SETTINGS_KIND "ilx/global-settings"
 /** The access to `ilx/global-settings`: `read`. */
 #define BIGIP_ILX_GLOBAL_SETTINGS_ACCESS "read"
-/** True, and the object, if the observation has the kind `ilx/global-settings`. */
-static inline bool bigip_ilx_global_settings_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `ilx/global-settings`. */
+static inline bool bigip_ilx_global_settings_of(bigip_object any,
                                                 bigip_ilx_global_settings *object) {
-    return bigip_model_of(observation, "ilx/global-settings", &object->observation);
+    return bigip_model_of(any, "ilx/global-settings", &object->object);
+}
+/** The `ilx/global-settings` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_ilx_global_settings_find(const bigip_view *view, const char *name,
+                                                       bigip_ilx_global_settings *object,
+                                                       bigip_error **error) {
+    return bigip_model_find(view, "ilx/global-settings", name, &object->object, error);
+}
+/** The next `ilx/global-settings` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_ilx_global_settings_next(const bigip_view *view, size_t *cursor,
+                                                       bigip_ilx_global_settings *object,
+                                                       bigip_error **error) {
+    return bigip_model_next(view, "ilx/global-settings", cursor, &object->object, error);
 }
 /** debug-port-blacklist. */
 static inline bigip_got
-bigip_ilx_global_settings_get_debug_port_blacklist(bigip_ilx_global_settings object,
-                                                   int64_t *value) {
-    return bigip_model_integer(object.observation, "debug-port-blacklist", value);
+bigip_ilx_global_settings_get_debug_port_blacklist(bigip_ilx_global_settings object, int64_t *value,
+                                                   bigip_error **error) {
+    return bigip_model_integer(object.object, "debug-port-blacklist", value, error);
 }
 /** log-publisher. */
+static inline bigip_got bigip_ilx_global_settings_get_log_publisher(
+    bigip_ilx_global_settings object, bigip_sys_log_config_publisher *target, bigip_error **error) {
+    return bigip_model_link(object.object, "log-publisher", &target->object, error);
+}
+/** The full path that `log-publisher` gives. */
 static inline bigip_got
-bigip_ilx_global_settings_get_log_publisher(bigip_ilx_global_settings object, const char **value) {
-    return bigip_model_text(object.observation, "log-publisher", value);
+bigip_ilx_global_settings_get_log_publisher_name(bigip_ilx_global_settings object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "log-publisher", value, error);
 }
 
 // ilx/node-version
@@ -112,10 +116,23 @@ bigip_ilx_global_settings_get_log_publisher(bigip_ilx_global_settings object, co
 #define BIGIP_ILX_NODE_VERSION_KIND "ilx/node-version"
 /** The access to `ilx/node-version`: `refer`. */
 #define BIGIP_ILX_NODE_VERSION_ACCESS "refer"
-/** True, and the object, if the observation has the kind `ilx/node-version`. */
-static inline bool bigip_ilx_node_version_of(const bigip_observation *observation,
-                                             bigip_ilx_node_version *object) {
-    return bigip_model_of(observation, "ilx/node-version", &object->observation);
+/** True, and the struct, if an object has the kind `ilx/node-version`. */
+static inline bool bigip_ilx_node_version_of(bigip_object any, bigip_ilx_node_version *object) {
+    return bigip_model_of(any, "ilx/node-version", &object->object);
+}
+/** The `ilx/node-version` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_ilx_node_version_find(const bigip_view *view, const char *name,
+                                                    bigip_ilx_node_version *object,
+                                                    bigip_error **error) {
+    return bigip_model_find(view, "ilx/node-version", name, &object->object, error);
+}
+/** The next `ilx/node-version` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_ilx_node_version_next(const bigip_view *view, size_t *cursor,
+                                                    bigip_ilx_node_version *object,
+                                                    bigip_error **error) {
+    return bigip_model_next(view, "ilx/node-version", cursor, &object->object, error);
 }
 
 // ilx/plugin
@@ -124,70 +141,115 @@ static inline bool bigip_ilx_node_version_of(const bigip_observation *observatio
 #define BIGIP_ILX_PLUGIN_KIND "ilx/plugin"
 /** The access to `ilx/plugin`: `read`. */
 #define BIGIP_ILX_PLUGIN_ACCESS "read"
-/** True, and the object, if the observation has the kind `ilx/plugin`. */
-static inline bool bigip_ilx_plugin_of(const bigip_observation *observation,
-                                       bigip_ilx_plugin *object) {
-    return bigip_model_of(observation, "ilx/plugin", &object->observation);
+/** True, and the struct, if an object has the kind `ilx/plugin`. */
+static inline bool bigip_ilx_plugin_of(bigip_object any, bigip_ilx_plugin *object) {
+    return bigip_model_of(any, "ilx/plugin", &object->object);
+}
+/** The `ilx/plugin` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of
+ * the only object of its kind is NULL. */
+static inline bigip_got bigip_ilx_plugin_find(const bigip_view *view, const char *name,
+                                              bigip_ilx_plugin *object, bigip_error **error) {
+    return bigip_model_find(view, "ilx/plugin", name, &object->object, error);
+}
+/** The next `ilx/plugin` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_ilx_plugin_next(const bigip_view *view, size_t *cursor,
+                                              bigip_ilx_plugin *object, bigip_error **error) {
+    return bigip_model_next(view, "ilx/plugin", cursor, &object->object, error);
 }
 /** app-service. */
 static inline bigip_got bigip_ilx_plugin_get_app_service(bigip_ilx_plugin object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+                                                         bigip_sys_application_service *target,
+                                                         bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ilx_plugin_get_app_service_name(bigip_ilx_plugin object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** cache-path. */
-static inline bigip_got bigip_ilx_plugin_get_cache_path(bigip_ilx_plugin object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "cache-path", value);
+static inline bigip_got bigip_ilx_plugin_get_cache_path(bigip_ilx_plugin object, const char **value,
+                                                        bigip_error **error) {
+    return bigip_model_text(object.object, "cache-path", value, error);
 }
 /** description. */
 static inline bigip_got bigip_ilx_plugin_get_description(bigip_ilx_plugin object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** disabled. Default: `enabled`. */
-static inline bigip_got bigip_ilx_plugin_get_disabled(bigip_ilx_plugin object, bool *value) {
-    return bigip_model_flag(object.observation, "disabled", value);
+static inline bigip_got bigip_ilx_plugin_get_disabled(bigip_ilx_plugin object, bool *value,
+                                                      bigip_error **error) {
+    return bigip_model_flag(object.object, "disabled", value, error);
 }
 /** disk-space. */
-static inline bigip_got bigip_ilx_plugin_get_disk_space(bigip_ilx_plugin object, int64_t *value) {
-    return bigip_model_integer(object.observation, "disk-space", value);
+static inline bigip_got bigip_ilx_plugin_get_disk_space(bigip_ilx_plugin object, int64_t *value,
+                                                        bigip_error **error) {
+    return bigip_model_integer(object.object, "disk-space", value, error);
 }
 /** enabled. Default: `enabled`. */
-static inline bigip_got bigip_ilx_plugin_get_enabled(bigip_ilx_plugin object, bool *value) {
-    return bigip_model_flag(object.observation, "enabled", value);
+static inline bigip_got bigip_ilx_plugin_get_enabled(bigip_ilx_plugin object, bool *value,
+                                                     bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
 }
 /** from-workspace. */
 static inline bigip_got bigip_ilx_plugin_get_from_workspace(bigip_ilx_plugin object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "from-workspace", value);
+                                                            bigip_ilx_workspace *target,
+                                                            bigip_error **error) {
+    return bigip_model_link(object.object, "from-workspace", &target->object, error);
+}
+/** The full path that `from-workspace` gives. */
+static inline bigip_got bigip_ilx_plugin_get_from_workspace_name(bigip_ilx_plugin object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "from-workspace", value, error);
 }
 /** log-publisher. Default: `/Common/local-db-publisher`. */
 static inline bigip_got bigip_ilx_plugin_get_log_publisher(bigip_ilx_plugin object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "log-publisher", value);
+                                                           bigip_sys_log_config_publisher *target,
+                                                           bigip_error **error) {
+    return bigip_model_link(object.object, "log-publisher", &target->object, error);
+}
+/** The full path that `log-publisher` gives. */
+static inline bigip_got bigip_ilx_plugin_get_log_publisher_name(bigip_ilx_plugin object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_link_name(object.object, "log-publisher", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_ilx_plugin_get_tm_partition(bigip_ilx_plugin object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                          bigip_auth_partition *target,
+                                                          bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_ilx_plugin_get_tm_partition_name(bigip_ilx_plugin object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** plugin-id. Default: `0`. */
-static inline bigip_got bigip_ilx_plugin_get_plugin_id(bigip_ilx_plugin object, int64_t *value) {
-    return bigip_model_integer(object.observation, "plugin-id", value);
+static inline bigip_got bigip_ilx_plugin_get_plugin_id(bigip_ilx_plugin object, int64_t *value,
+                                                       bigip_error **error) {
+    return bigip_model_integer(object.object, "plugin-id", value, error);
 }
 /** revision. Default: `0`. */
-static inline bigip_got bigip_ilx_plugin_get_revision(bigip_ilx_plugin object, int64_t *value) {
-    return bigip_model_integer(object.observation, "revision", value);
+static inline bigip_got bigip_ilx_plugin_get_revision(bigip_ilx_plugin object, int64_t *value,
+                                                      bigip_error **error) {
+    return bigip_model_integer(object.object, "revision", value, error);
 }
 /** staged-directory. */
 static inline bigip_got bigip_ilx_plugin_get_staged_directory(bigip_ilx_plugin object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "staged-directory", value);
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "staged-directory", value, error);
 }
 /** extensions. */
-static inline bigip_got bigip_ilx_plugin_get_extensions(bigip_ilx_plugin object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "extensions", value);
+static inline bigip_got bigip_ilx_plugin_get_extensions(bigip_ilx_plugin object, const char **value,
+                                                        bigip_error **error) {
+    return bigip_model_text(object.object, "extensions", value, error);
 }
 
 // ilx/plugin/extensions
@@ -196,111 +258,142 @@ static inline bigip_got bigip_ilx_plugin_get_extensions(bigip_ilx_plugin object,
 #define BIGIP_ILX_PLUGIN_EXTENSION_KIND "ilx/plugin/extensions"
 /** The access to `ilx/plugin/extensions`: `read`. */
 #define BIGIP_ILX_PLUGIN_EXTENSION_ACCESS "read"
-/** True, and the object, if the observation has the kind `ilx/plugin/extensions`. */
-static inline bool bigip_ilx_plugin_extension_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `ilx/plugin/extensions`. */
+static inline bool bigip_ilx_plugin_extension_of(bigip_object any,
                                                  bigip_ilx_plugin_extension *object) {
-    return bigip_model_of(observation, "ilx/plugin/extensions", &object->observation);
+    return bigip_model_of(any, "ilx/plugin/extensions", &object->object);
 }
 /** allowed-route-domains. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_allowed_route_domains(bigip_ilx_plugin_extension object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "allowed-route-domains", value);
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "allowed-route-domains", value, error);
 }
 /** app-service. */
+static inline bigip_got bigip_ilx_plugin_extension_get_app_service(
+    bigip_ilx_plugin_extension object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_app_service(bigip_ilx_plugin_extension object, const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+bigip_ilx_plugin_extension_get_app_service_name(bigip_ilx_plugin_extension object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** command-arguments. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_command_arguments(bigip_ilx_plugin_extension object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "command-arguments", value);
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "command-arguments", value, error);
 }
 /** command-options. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_command_options(bigip_ilx_plugin_extension object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "command-options", value);
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "command-options", value, error);
+}
+/** The word of `concurrency-mode`, also one that this version does not know. */
+static inline bigip_got
+bigip_ilx_plugin_extension_get_concurrency_mode_text(bigip_ilx_plugin_extension object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "concurrency-mode", value, error);
 }
 /** concurrency-mode. Default: `dedicated`. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_concurrency_mode(bigip_ilx_plugin_extension object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "concurrency-mode", value);
+                                                bigip_ilx_plugin_extension_concurrency_mode *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ilx_plugin_extension_get_concurrency_mode_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ilx_plugin_extension_concurrency_mode_from(text);
+    return got;
 }
 /** data-groups. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_data_groups(bigip_ilx_plugin_extension object, const char **value) {
-    return bigip_model_text(object.observation, "data-groups", value);
+bigip_ilx_plugin_extension_get_data_groups(bigip_ilx_plugin_extension object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "data-groups", value, error);
 }
 /** debug-port-range-high. Default: `65535`. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_debug_port_range_high(bigip_ilx_plugin_extension object,
-                                                     int64_t *value) {
-    return bigip_model_integer(object.observation, "debug-port-range-high", value);
+                                                     int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "debug-port-range-high", value, error);
 }
 /** debug-port-range-low. Default: `20000`. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_debug_port_range_low(bigip_ilx_plugin_extension object,
-                                                    int64_t *value) {
-    return bigip_model_integer(object.observation, "debug-port-range-low", value);
+                                                    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "debug-port-range-low", value, error);
 }
 /** default-route-domain. Default: `/Common/0`. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_default_route_domain(bigip_ilx_plugin_extension object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "default-route-domain", value);
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default-route-domain", value, error);
 }
 /** default-route-domain-id. Default: `0`. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_default_route_domain_id(bigip_ilx_plugin_extension object,
-                                                       int64_t *value) {
-    return bigip_model_integer(object.observation, "default-route-domain-id", value);
+                                                       int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "default-route-domain-id", value, error);
 }
 /** description. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_description(bigip_ilx_plugin_extension object, const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+bigip_ilx_plugin_extension_get_description(bigip_ilx_plugin_extension object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** ext-cache-path. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_ext_cache_path(bigip_ilx_plugin_extension object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "ext-cache-path", value);
+bigip_ilx_plugin_extension_get_ext_cache_path(bigip_ilx_plugin_extension object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_text(object.object, "ext-cache-path", value, error);
 }
 /** heartbeat-interval. Default: `15`. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_heartbeat_interval(bigip_ilx_plugin_extension object,
-                                                  int64_t *value) {
-    return bigip_model_integer(object.observation, "heartbeat-interval", value);
+bigip_ilx_plugin_extension_get_heartbeat_interval(bigip_ilx_plugin_extension object, int64_t *value,
+                                                  bigip_error **error) {
+    return bigip_model_integer(object.object, "heartbeat-interval", value, error);
 }
 /** ilx-logging. Default: `disabled`. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_ilx_logging(bigip_ilx_plugin_extension object, const char **value) {
-    return bigip_model_text(object.observation, "ilx-logging", value);
+bigip_ilx_plugin_extension_get_ilx_logging(bigip_ilx_plugin_extension object, bool *value,
+                                           bigip_error **error) {
+    return bigip_model_flag(object.object, "ilx-logging", value, error);
 }
 /** max-restarts. Default: `5`. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_max_restarts(bigip_ilx_plugin_extension object, int64_t *value) {
-    return bigip_model_integer(object.observation, "max-restarts", value);
+bigip_ilx_plugin_extension_get_max_restarts(bigip_ilx_plugin_extension object, int64_t *value,
+                                            bigip_error **error) {
+    return bigip_model_integer(object.object, "max-restarts", value, error);
 }
 /** restart-interval. Default: `60`. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_restart_interval(bigip_ilx_plugin_extension object, int64_t *value) {
-    return bigip_model_integer(object.observation, "restart-interval", value);
+bigip_ilx_plugin_extension_get_restart_interval(bigip_ilx_plugin_extension object, int64_t *value,
+                                                bigip_error **error) {
+    return bigip_model_integer(object.object, "restart-interval", value, error);
 }
 /** trace-level. Default: `0`. */
 static inline bigip_got
-bigip_ilx_plugin_extension_get_trace_level(bigip_ilx_plugin_extension object, int64_t *value) {
-    return bigip_model_integer(object.observation, "trace-level", value);
+bigip_ilx_plugin_extension_get_trace_level(bigip_ilx_plugin_extension object, int64_t *value,
+                                           bigip_error **error) {
+    return bigip_model_integer(object.object, "trace-level", value, error);
 }
 /** log-publisher. */
 static inline bigip_got
 bigip_ilx_plugin_extension_get_log_publisher(bigip_ilx_plugin_extension object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "log-publisher", value);
+                                             bigip_sys_log_config_publisher *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "log-publisher", &target->object, error);
+}
+/** The full path that `log-publisher` gives. */
+static inline bigip_got
+bigip_ilx_plugin_extension_get_log_publisher_name(bigip_ilx_plugin_extension object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "log-publisher", value, error);
 }
 
 // ilx/workspace
@@ -309,80 +402,123 @@ bigip_ilx_plugin_extension_get_log_publisher(bigip_ilx_plugin_extension object,
 #define BIGIP_ILX_WORKSPACE_KIND "ilx/workspace"
 /** The access to `ilx/workspace`: `read`. */
 #define BIGIP_ILX_WORKSPACE_ACCESS "read"
-/** True, and the object, if the observation has the kind `ilx/workspace`. */
-static inline bool bigip_ilx_workspace_of(const bigip_observation *observation,
-                                          bigip_ilx_workspace *object) {
-    return bigip_model_of(observation, "ilx/workspace", &object->observation);
+/** True, and the struct, if an object has the kind `ilx/workspace`. */
+static inline bool bigip_ilx_workspace_of(bigip_object any, bigip_ilx_workspace *object) {
+    return bigip_model_of(any, "ilx/workspace", &object->object);
+}
+/** The `ilx/workspace` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name
+ * of the only object of its kind is NULL. */
+static inline bigip_got bigip_ilx_workspace_find(const bigip_view *view, const char *name,
+                                                 bigip_ilx_workspace *object, bigip_error **error) {
+    return bigip_model_find(view, "ilx/workspace", name, &object->object, error);
+}
+/** The next `ilx/workspace` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_ilx_workspace_next(const bigip_view *view, size_t *cursor,
+                                                 bigip_ilx_workspace *object, bigip_error **error) {
+    return bigip_model_next(view, "ilx/workspace", cursor, &object->object, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_ilx_workspace_get_tm_partition(bigip_ilx_workspace object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                             bigip_auth_partition *target,
+                                                             bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_ilx_workspace_get_tm_partition_name(bigip_ilx_workspace object,
+                                                                  const char **value,
+                                                                  bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** staged-directory. The device sets it. */
 static inline bigip_got bigip_ilx_workspace_get_staged_directory(bigip_ilx_workspace object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "staged-directory", value);
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "staged-directory", value, error);
 }
 /** version. */
 static inline bigip_got bigip_ilx_workspace_get_version(bigip_ilx_workspace object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "version", value);
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "version", value, error);
 }
 /** archive. */
 static inline bigip_got bigip_ilx_workspace_get_archive(bigip_ilx_workspace object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "archive", value);
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "archive", value, error);
 }
 /** ca-file. */
 static inline bigip_got bigip_ilx_workspace_get_ca_file(bigip_ilx_workspace object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "ca-file", value);
+                                                        bigip_sys_file_ssl_cert *target,
+                                                        bigip_error **error) {
+    return bigip_model_link(object.object, "ca-file", &target->object, error);
+}
+/** The full path that `ca-file` gives. */
+static inline bigip_got bigip_ilx_workspace_get_ca_file_name(bigip_ilx_workspace object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_link_name(object.object, "ca-file", value, error);
 }
 /** certificate-verification. */
 static inline bigip_got bigip_ilx_workspace_get_certificate_verification(bigip_ilx_workspace object,
-                                                                         const char **value) {
-    return bigip_model_text(object.observation, "certificate-verification", value);
+                                                                         bool *value,
+                                                                         bigip_error **error) {
+    return bigip_model_flag(object.object, "certificate-verification", value, error);
 }
 /** extension. */
 static inline bigip_got bigip_ilx_workspace_get_extension(bigip_ilx_workspace object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "extension", value);
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "extension", value, error);
 }
 /** file. */
-static inline bigip_got bigip_ilx_workspace_get_file(bigip_ilx_workspace object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "file", value);
+static inline bigip_got bigip_ilx_workspace_get_file(bigip_ilx_workspace object, const char **value,
+                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
 }
 /** from-archive. */
 static inline bigip_got bigip_ilx_workspace_get_from_archive(bigip_ilx_workspace object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "from-archive", value);
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "from-archive", value, error);
 }
 /** from-plugin. */
 static inline bigip_got bigip_ilx_workspace_get_from_plugin(bigip_ilx_workspace object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "from-plugin", value);
+                                                            bigip_ilx_plugin *target,
+                                                            bigip_error **error) {
+    return bigip_model_link(object.object, "from-plugin", &target->object, error);
+}
+/** The full path that `from-plugin` gives. */
+static inline bigip_got bigip_ilx_workspace_get_from_plugin_name(bigip_ilx_workspace object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "from-plugin", value, error);
 }
 /** from-uri. */
 static inline bigip_got bigip_ilx_workspace_get_from_uri(bigip_ilx_workspace object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "from-uri", value);
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "from-uri", value, error);
 }
 /** from-workspace. */
 static inline bigip_got bigip_ilx_workspace_get_from_workspace(bigip_ilx_workspace object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "from-workspace", value);
+                                                               bigip_ilx_workspace *target,
+                                                               bigip_error **error) {
+    return bigip_model_link(object.object, "from-workspace", &target->object, error);
+}
+/** The full path that `from-workspace` gives. */
+static inline bigip_got bigip_ilx_workspace_get_from_workspace_name(bigip_ilx_workspace object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "from-workspace", value, error);
 }
 /** node-version. */
 static inline bigip_got bigip_ilx_workspace_get_node_version(bigip_ilx_workspace object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "node-version", value);
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "node-version", value, error);
 }
 /** rule. */
-static inline bigip_got bigip_ilx_workspace_get_rule(bigip_ilx_workspace object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "rule", value);
+static inline bigip_got bigip_ilx_workspace_get_rule(bigip_ilx_workspace object, const char **value,
+                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "rule", value, error);
 }
 
 #ifdef __cplusplus

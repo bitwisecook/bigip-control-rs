@@ -111,14 +111,26 @@ public final class PolicyAgentResourceAssign extends TypedObject
 
     /** The words of <code>type</code>. */
     public enum Type implements Word {
-        /** <code>acls</code>. */
-        ACLS("acls"),
         /** <code>general</code>. */
         GENERAL("general"),
+        /** <code>acls</code>. */
+        ACLS("acls"),
         /** <code>resources</code>. */
         RESOURCES("resources"),
         /** <code>webtop-and-webtop-links</code>. */
         WEBTOP_AND_WEBTOP_LINKS("webtop-and-webtop-links"),
+        /** <code>ad-group-mapping</code>. */
+        AD_GROUP_MAPPING("ad-group-mapping"),
+        /** <code>bwc-policy</code>. */
+        BWC_POLICY("bwc-policy"),
+        /** <code>ldap-group-mapping</code>. */
+        LDAP_GROUP_MAPPING("ldap-group-mapping"),
+        /** <code>pool</code>. */
+        POOL("pool"),
+        /** <code>rdg-policy</code>. */
+        RDG_POLICY("rdg-policy"),
+        /** <code>swg</code>. */
+        SWG("swg"),
         ;
 
         private final String text;

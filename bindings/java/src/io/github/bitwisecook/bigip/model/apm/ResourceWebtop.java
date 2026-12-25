@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -103,8 +104,8 @@ public final class ResourceWebtop extends TypedObject implements Named<ResourceW
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fallbackSectionInitialState() {
-        return readText("fallback-section-initial-state");
+    public Optional<ValueOrText<FallbackSectionInitialState>> fallbackSectionInitialState() {
+        return readOpenWord("fallback-section-initial-state", FallbackSectionInitialState.values());
     }
 
     /**
@@ -114,8 +115,8 @@ public final class ResourceWebtop extends TypedObject implements Named<ResourceW
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> linkType() {
-        return readText("link-type");
+    public Optional<ValueOrText<LinkType>> linkType() {
+        return readOpenWord("link-type", LinkType.values());
     }
 
     /**
@@ -191,8 +192,8 @@ public final class ResourceWebtop extends TypedObject implements Named<ResourceW
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> showSearch() {
-        return readText("show-search");
+    public Optional<Boolean> showSearch() {
+        return readFlag("show-search");
     }
 
     /**
@@ -202,8 +203,8 @@ public final class ResourceWebtop extends TypedObject implements Named<ResourceW
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> showUrlEntryField() {
-        return readText("show-url-entry-field");
+    public Optional<Boolean> showUrlEntryField() {
+        return readFlag("show-url-entry-field");
     }
 
     /**
@@ -226,6 +227,46 @@ public final class ResourceWebtop extends TypedObject implements Named<ResourceW
      */
     public Optional<WebtopType> webtopType() {
         return readWord("webtop-type", WebtopType.values());
+    }
+
+    /** The words of <code>fallback-section-initial-state</code>. */
+    public enum FallbackSectionInitialState implements Word {
+        /** <code>expanded</code>. */
+        EXPANDED("expanded"),
+        /** <code>collapsed</code>. */
+        COLLAPSED("collapsed"),
+        ;
+
+        private final String text;
+
+        FallbackSectionInitialState(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>link-type</code>. */
+    public enum LinkType implements Word {
+        /** <code>uri</code>. */
+        URI("uri"),
+        /** <code>hosted-content</code>. */
+        HOSTED_CONTENT("hosted-content"),
+        ;
+
+        private final String text;
+
+        LinkType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>webtop-type</code>. */

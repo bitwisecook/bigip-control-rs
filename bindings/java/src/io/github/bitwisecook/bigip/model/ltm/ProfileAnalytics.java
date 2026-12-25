@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -484,6 +485,50 @@ public final class ProfileAnalytics extends TypedObject implements Named<Profile
      */
     public Optional<String> trafficCapture() {
         return readText("traffic-capture");
+    }
+
+    /**
+     * countries-for-stat-collection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> countriesForStatCollection() {
+        return readList("countries-for-stat-collection", text -> text);
+    }
+
+    /**
+     * ips-for-stat-collection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ipsForStatCollection() {
+        return readList("ips-for-stat-collection", text -> text);
+    }
+
+    /**
+     * subnets-for-stat-collection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> subnetsForStatCollection() {
+        return readList("subnets-for-stat-collection", text -> text);
+    }
+
+    /**
+     * urls-for-stat-collection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> urlsForStatCollection() {
+        return readList("urls-for-stat-collection", text -> text);
     }
 
     /** The words of <code>session-cookie-security</code>. */

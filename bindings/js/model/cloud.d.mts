@@ -104,11 +104,15 @@ export class LtmVirtualServers extends $kinds.KindObject<
 /**
  * cloud/services/iapp.
  *
- * Kind `cloud/services/iapp`. Access: refer.
+ * Kind `cloud/services/iapp`. Access: read.
  */
 export class ServicesIapp extends $kinds.KindObject<
   "cloud/services/iapp"
 > {
   static readonly KIND: "cloud/services/iapp";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** items. */
+  get items(): readonly string[] | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
 }

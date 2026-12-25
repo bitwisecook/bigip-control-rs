@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -69,8 +71,8 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> input() {
-        return readText("input");
+    public Optional<ValueOrText<Input>> input() {
+        return readOpenWord("input", Input.values());
     }
 
     /**
@@ -80,8 +82,8 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lookupType() {
-        return readText("lookup-type");
+    public Optional<ValueOrText<LookupType>> lookupType() {
+        return readOpenWord("lookup-type", LookupType.values());
     }
 
     /**
@@ -113,8 +115,8 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> resetOnFailure() {
-        return readText("reset-on-failure");
+    public Optional<ValueOrText<ResetOnFailure>> resetOnFailure() {
+        return readOpenWord("reset-on-failure", ResetOnFailure.values());
     }
 
     /**
@@ -124,8 +126,8 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> safeSearch() {
-        return readText("safe-search");
+    public Optional<ValueOrText<SafeSearch>> safeSearch() {
+        return readOpenWord("safe-search", SafeSearch.values());
     }
 
     /**
@@ -135,7 +137,115 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /** The words of <code>input</code>. */
+    public enum Input implements Word {
+        /** <code>sni</code>. */
+        SNI("sni"),
+        /** <code>http-connect-host</code>. */
+        HTTP_CONNECT_HOST("http-connect-host"),
+        /** <code>http-uri</code>. */
+        HTTP_URI("http-uri"),
+        /** <code>subject-cn</code>. */
+        SUBJECT_CN("subject-cn"),
+        ;
+
+        private final String text;
+
+        Input(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lookup-type</code>. */
+    public enum LookupType implements Word {
+        /** <code>custom-first</code>. */
+        CUSTOM_FIRST("custom-first"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>custom-only</code>. */
+        CUSTOM_ONLY("custom-only"),
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        ;
+
+        private final String text;
+
+        LookupType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>reset-on-failure</code>. */
+    public enum ResetOnFailure implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        ResetOnFailure(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>safe-search</code>. */
+    public enum SafeSearch implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        SafeSearch(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        /** <code>branch-only</code>. */
+        BRANCH_ONLY("branch-only"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

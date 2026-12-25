@@ -29,7 +29,12 @@ func must[T any](t *testing.T) func(T, error) T {
 
 func load(t *testing.T, options native.LoadOptions) *native.View {
 	t.Helper()
-	file := must[*native.Connection](t)(native.File("../../../fixtures/tls-path/backup.ucs"))
+	return loadFrom(t, "../../../fixtures/tls-path/backup.ucs", options)
+}
+
+func loadFrom(t *testing.T, archive string, options native.LoadOptions) *native.View {
+	t.Helper()
+	file := must[*native.Connection](t)(native.File(archive))
 	t.Cleanup(func() { _ = file.Close() })
 	drivers := native.Drivers{"backup": {native.ArchiveDriver{Connection: file}}}
 	adaptor := must[*native.Adaptor](t)(native.Open(context.Background(), drivers, native.Providers{}))

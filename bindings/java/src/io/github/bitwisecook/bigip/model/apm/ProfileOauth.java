@@ -327,8 +327,8 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dynamicClientAuthTypeCert() {
-        return readText("dynamic-client-auth-type-cert");
+    public Optional<Boolean> dynamicClientAuthTypeCert() {
+        return readFlag("dynamic-client-auth-type-cert");
     }
 
     /**
@@ -338,8 +338,30 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dynamicClientAuthTypeNone() {
-        return readText("dynamic-client-auth-type-none");
+    public Optional<Boolean> dynamicClientAuthTypeNone() {
+        return readFlag("dynamic-client-auth-type-none");
+    }
+
+    /**
+     * dynamic-client-auth-type-secret.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> dynamicClientAuthTypeSecret() {
+        return readFlag("dynamic-client-auth-type-secret");
+    }
+
+    /**
+     * dynamic-client-grant-client-credential.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> dynamicClientGrantClientCredential() {
+        return readFlag("dynamic-client-grant-client-credential");
     }
 
     /**
@@ -349,8 +371,30 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dynamicClientGrantCode() {
-        return readText("dynamic-client-grant-code");
+    public Optional<Boolean> dynamicClientGrantCode() {
+        return readFlag("dynamic-client-grant-code");
+    }
+
+    /**
+     * dynamic-client-grant-password.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> dynamicClientGrantPassword() {
+        return readFlag("dynamic-client-grant-password");
+    }
+
+    /**
+     * dynamic-client-grant-token.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> dynamicClientGrantToken() {
+        return readFlag("dynamic-client-grant-token");
     }
 
     /**
@@ -360,8 +404,8 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dynamicClientOpenidConnect() {
-        return readText("dynamic-client-openid-connect");
+    public Optional<Boolean> dynamicClientOpenidConnect() {
+        return readFlag("dynamic-client-openid-connect");
     }
 
     /**
@@ -371,8 +415,8 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dynamicClientRegistration() {
-        return readText("dynamic-client-registration");
+    public Optional<Boolean> dynamicClientRegistration() {
+        return readFlag("dynamic-client-registration");
     }
 
     /**
@@ -384,6 +428,19 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
      */
     public Map<String, ProfileOauthDynamicClientScope> dynamicClientScopes() {
         return readParts("dynamic-client-scopes", ProfileOauthDynamicClientScope.class);
+    }
+
+    /**
+     * dynamic-client-secret-auth-location.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<DynamicClientSecretAuthLocation>>
+            dynamicClientSecretAuthLocation() {
+        return readOpenWord(
+                "dynamic-client-secret-auth-location", DynamicClientSecretAuthLocation.values());
     }
 
     /**
@@ -744,6 +801,28 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
         private final String text;
 
         AllowPlainCodeChallenge(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>dynamic-client-secret-auth-location</code>. */
+    public enum DynamicClientSecretAuthLocation implements Word {
+        /** <code>body</code>. */
+        BODY("body"),
+        /** <code>header</code>. */
+        HEADER("header"),
+        /** <code>header-and-body</code>. */
+        HEADER_AND_BODY("header-and-body"),
+        ;
+
+        private final String text;
+
+        DynamicClientSecretAuthLocation(String text) {
             this.text = text;
         }
 

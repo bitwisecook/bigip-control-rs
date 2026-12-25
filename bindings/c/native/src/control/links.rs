@@ -35,7 +35,7 @@ impl LinksHandle {
     }
 }
 
-fn view_of(view: Option<&ViewHandle>) -> Outcome<&bigip_control::View> {
+pub(super) fn view_of(view: Option<&ViewHandle>) -> Outcome<&bigip_control::View> {
     view.map(|v| &v.view).ok_or_else(|| invalid("missing view"))
 }
 
@@ -81,23 +81,33 @@ pub unsafe extern "C" fn bigip_view_links(
                 optional(kind, "kind")?,
             )
         };
-        let object = view.get(key).ok_or_else(|| not_loaded(key))?;
-        let followed = dynamic::follow(object, field, through, kind)?;
-        let entries = followed.into_iter().map(|link| LinkEntry {
-            name: link.name.as_deref().map(text),
-            field: text(field),
-            key: link
-                .target
-                .as_ref()
-                .ok()
-                .map(|object| KeyHandle::new(object.reference().clone())),
-            error: link.target.err().as_ref().map(ErrorHandle::from),
-            reason: link.reason.map(|reason| text(dynamic::reason_name(reason))),
-        });
-        Ok(LinksHandle {
-            entries: entries.collect(),
-            complete: true,
-        })
+        of_field(view, key, field, through, kind)
+    })
+}
+
+pub(super) fn of_field(
+    view: &bigip_control::View,
+    key: &ObjectRef,
+    field: &str,
+    through: Option<&str>,
+    kind: Option<&str>,
+) -> Outcome<LinksHandle> {
+    let object = view.get(key).ok_or_else(|| not_loaded(key))?;
+    let followed = dynamic::follow(object, field, through, kind)?;
+    let entries = followed.into_iter().map(|link| LinkEntry {
+        name: link.name.as_deref().map(text),
+        field: text(field),
+        key: link
+            .target
+            .as_ref()
+            .ok()
+            .map(|object| KeyHandle::new(object.reference().clone())),
+        error: link.target.err().as_ref().map(ErrorHandle::from),
+        reason: link.reason.map(|reason| text(dynamic::reason_name(reason))),
+    });
+    Ok(LinksHandle {
+        entries: entries.collect(),
+        complete: true,
     })
 }
 
@@ -109,20 +119,21 @@ pub extern "C" fn bigip_view_users(
     out: Out<'_, Option<Box<LinksHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
-    status(out, error, || {
-        let (view, key) = (view_of(view)?, key_of(key)?);
-        let object = view.get(key).ok_or_else(|| not_loaded(key))?;
-        let entries = dynamic::users(object).into_iter().map(|user| LinkEntry {
-            name: user.object.name().map(text),
-            key: Some(KeyHandle::new(user.object.object_ref().clone())),
-            field: text(user.field),
-            error: None,
-            reason: None,
-        });
-        Ok(LinksHandle {
-            entries: entries.collect(),
-            complete: object.users_known(),
-        })
+    status(out, error, || users_of(view_of(view)?, key_of(key)?))
+}
+
+pub(super) fn users_of(view: &bigip_control::View, key: &ObjectRef) -> Outcome<LinksHandle> {
+    let object = view.get(key).ok_or_else(|| not_loaded(key))?;
+    let entries = dynamic::users(object).into_iter().map(|user| LinkEntry {
+        name: user.object.name().map(text),
+        key: Some(KeyHandle::new(user.object.object_ref().clone())),
+        field: text(user.field),
+        error: None,
+        reason: None,
+    });
+    Ok(LinksHandle {
+        entries: entries.collect(),
+        complete: object.users_known(),
     })
 }
 

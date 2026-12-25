@@ -92,8 +92,8 @@ extension ApiProtection {
         }
 
         /// create-security-policy.
-        public var createSecurityPolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("create-security-policy") }
+        public var createSecurityPolicy: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("create-security-policy") }
         }
 
         /// default-response.
@@ -240,17 +240,52 @@ extension ApiProtection {
 
     /// api-protection/profile/apiprotection/black-white-lists.
     ///
-    /// Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
+    /// Kind `api-protection/profile/apiprotection/black-white-lists`. Access: read.
     public struct ProfileApiprotectionBlackWhiteList: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection/black-white-lists"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// type.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `blacklist`
+            case blacklist
+            /// `whitelist`
+            case whitelist
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "blacklist": self = .blacklist
+                case "whitelist": self = .whitelist
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .blacklist: "blacklist"
+                case .whitelist: "whitelist"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -410,13 +445,13 @@ extension ApiProtection {
         }
 
         /// enable-quota. Default: `true`.
-        public var enableQuota: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("enable-quota") }
+        public var enableQuota: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enable-quota") }
         }
 
         /// enable-spike-limit. Default: `true`.
-        public var enableSpikeLimit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("enable-spike-limit") }
+        public var enableSpikeLimit: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enable-spike-limit") }
         }
 
         /// keys.

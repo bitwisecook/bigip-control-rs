@@ -105,7 +105,7 @@ class ProfileApiprotection : public ::bigip::model::Typed<ProfileApiprotection> 
             "black-white-lists", "api-protection/profile/apiprotection/black-white-lists");
     }
     /** create-security-policy. */
-    ::std::optional<::std::string> create_security_policy() const { return text_("create-security-policy"); }
+    ::std::optional<bool> create_security_policy() const { return flag_("create-security-policy"); }
     /** default-response. */
     ::bigip::model::Link<::bigip::model::api_protection::Response> default_response() const {
         return link_<::bigip::model::api_protection::Response>("default-response");
@@ -173,20 +173,36 @@ class ProfileApiprotection : public ::bigip::model::Typed<ProfileApiprotection> 
     ::std::optional<bool> use_pool() const { return flag_("use-pool"); }
 };
 
+/** The words of `type` of `api-protection/profile/apiprotection/black-white-lists`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileApiprotectionBlackWhiteListType {
+    blacklist,   /**< `blacklist` */
+    whitelist,   /**< `whitelist` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileApiprotectionBlackWhiteListType) noexcept {
+    return {{"blacklist", "whitelist"}};
+}
+
 /**
  * api-protection/profile/apiprotection/black-white-lists.
  *
- * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
+ * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: read.
  */
 class ProfileApiprotectionBlackWhiteList : public ::bigip::model::Typed<ProfileApiprotectionBlackWhiteList> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection/black-white-lists";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileApiprotectionBlackWhiteList(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileApiprotectionBlackWhiteList>(::std::move(view), observation) {}
+    /** type. */
+    ::std::optional<::bigip::model::Word<ProfileApiprotectionBlackWhiteListType>> type() const {
+        return word_<ProfileApiprotectionBlackWhiteListType>("type");
+    }
 };
 
 /**
@@ -308,9 +324,9 @@ class RateLimitingConfig : public ::bigip::model::Typed<RateLimitingConfig> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** enable-quota. Default: `true`. */
-    ::std::optional<::std::string> enable_quota() const { return text_("enable-quota"); }
+    ::std::optional<bool> enable_quota() const { return flag_("enable-quota"); }
     /** enable-spike-limit. Default: `true`. */
-    ::std::optional<::std::string> enable_spike_limit() const { return text_("enable-spike-limit"); }
+    ::std::optional<bool> enable_spike_limit() const { return flag_("enable-spike-limit"); }
     /** keys. */
     ::bigip::model::Parts<::bigip::model::api_protection::RateLimitingConfigKey> keys() const {
         return parts_<::bigip::model::api_protection::RateLimitingConfigKey>(

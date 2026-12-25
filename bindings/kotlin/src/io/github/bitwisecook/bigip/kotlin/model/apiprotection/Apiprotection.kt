@@ -13,6 +13,7 @@ package io.github.bitwisecook.bigip.kotlin.model.apiprotection
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.LinkOrWord
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotection
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionBlackWhiteList
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionPath
@@ -54,7 +55,7 @@ val ProfileApiprotection.blackWhiteLists: Map<String, ProfileApiprotectionBlackW
     get() = blackWhiteLists()
 
 /** create-security-policy. */
-val ProfileApiprotection.createSecurityPolicy: String?
+val ProfileApiprotection.createSecurityPolicy: Boolean?
     get() = createSecurityPolicy().orElse(null)
 
 /** default-response. */
@@ -142,6 +143,10 @@ val ProfileApiprotection.servers: Map<String, ProfileApiprotectionServer>
 val ProfileApiprotection.usePool: Boolean?
     get() = usePool().orElse(null)
 
+/** type. */
+val ProfileApiprotectionBlackWhiteList.type: ValueOrText<ProfileApiprotectionBlackWhiteList.Type>?
+    get() = type().orElse(null)
+
 /** active. */
 val ProfileApiprotectionPath.active: Boolean?
     get() = active().orElse(null)
@@ -193,11 +198,11 @@ val RateLimitingConfig.description: String?
     get() = description().orElse(null)
 
 /** enable-quota. Default: `true`. */
-val RateLimitingConfig.enableQuota: String?
+val RateLimitingConfig.enableQuota: Boolean?
     get() = enableQuota().orElse(null)
 
 /** enable-spike-limit. Default: `true`. */
-val RateLimitingConfig.enableSpikeLimit: String?
+val RateLimitingConfig.enableSpikeLimit: Boolean?
     get() = enableSpikeLimit().orElse(null)
 
 /** keys. */

@@ -11,7 +11,6 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -105,8 +104,8 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emptyTempFolder() {
-        return readText("empty-temp-folder");
+    public Optional<Boolean> emptyTempFolder() {
+        return readFlag("empty-temp-folder");
     }
 
     /**
@@ -138,8 +137,8 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<ValueOrText<MonitorWebtop>> monitorWebtop() {
-        return readOpenWord("monitor-webtop", MonitorWebtop.values());
+    public Optional<Boolean> monitorWebtop() {
+        return readFlag("monitor-webtop");
     }
 
     /**
@@ -191,28 +190,6 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
         private final String text;
 
         CacheCleanType(String text) {
-            this.text = text;
-        }
-
-        @Override
-        public String text() {
-            return text;
-        }
-    }
-
-    /** The words of <code>monitor-webtop</code>. */
-    public enum MonitorWebtop implements Word {
-        /** <code>enable</code>. */
-        ENABLE("enable"),
-        /** <code>disable</code>. */
-        DISABLE("disable"),
-        /** <code>false</code>. */
-        FALSE("false"),
-        ;
-
-        private final String text;
-
-        MonitorWebtop(String text) {
             this.text = text;
         }
 

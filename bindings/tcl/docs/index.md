@@ -20,22 +20,31 @@ A driver goes over a connection: `::bigip::Connection https`, `ssh`, `shell_over
 `asm_shell`, `file`, `bytes`, `fixture` or `exchange`. A connection holds no password: at
 each login the driver asks the `credentials` command of the providers. `$adaptor device`
 gives a device. `$device load` gives a
-view, which is a typed dictionary. `$device transaction` gives a transaction, and
+view with typed objects. `$device transaction` gives a transaction, and
 `$tx commit` gives the outcome of its durable run. Each wait takes `-timeout ms`, and an
 error has `-errorcode {BIGIP TYPE code fields}`.
 
 ```tcl
 proc password_of {authority account} {return $::env(BIGIP_PASSWORD)}
+
+# Connect to the device with iControl REST. The library asks for the password when it logs in.
 set https [::bigip::Connection https bigip.example:443 admin]
 set driver [::bigip::RestDriver new $https]
 set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
     -providers [dict create credentials password_of]]
 try {
+    # Load the pool. This step reads the device.
     set device [$adaptor device east-a]
-    set pool [$device key ltm/pool /Common/checkout]
+    set view [$device load -keys [list [$device ref ltm::Pool /Common/checkout]]]
+    set pool [$view get ltm::Pool /Common/checkout]
+
+    # Draft a change of one member. This step does not write to the device.
     set tx [$device transaction -request-id change-1]
-    $tx set $pool {members /Common/web1:80 ratio} 5
+    [[$tx edit $pool] part members /Common/web1:80] configure -ratio 5
+
+    # Commit the change. The device gets all of the transaction, or none of it.
     set outcome [$tx commit]
+    puts "run [[$outcome run] id]: committed [$outcome committed]"
 } finally {
     $adaptor destroy
 }
@@ -45,30 +54,78 @@ try {
 
 ## Read and change typed objects
 
-Each kind of the catalogue has an ensemble under `::bigip::model::<module>`,
-such as `::bigip::model::ltm::Pool`, that reads an observation of a view. A
-kind that the library can manage also has an edit ensemble, such as
-`::bigip::model::ltm::PoolEdit`. A module loads on the first use of one of its
-commands. The [manual](../bigip.man) has each command form.
+Each kind of the catalogue has a class in the namespace of its module, such as
+`::bigip::model::ltm::Pool`. A view gives the objects, and an object has a method for each
+field. A link gives the object at its end, so you can go from a virtual server to its
+certificate. Where a command takes a class, `ltm::Pool` is enough.
 
 ```tcl
-set Pool ::bigip::model::ltm::Pool
-set observation [dict get [$device load -keys [list $key]] objects $key]
-puts [$Pool load_balancing_mode $observation]
-dict for {name member} [$Pool members $observation] {
-    puts "$name [::bigip::model::ltm::PoolMember ratio $member]"
+# Load the virtual servers, and follow the links to the certificates and the keys.
+set view [$device load -kinds ltm::Virtual \
+    -follow {profiles.cert_key_chain.cert profiles.cert_key_chain.key}]
+set server [$view get ltm::Virtual /Shop/checkout]
+
+# Read fields. The library parses the destination into an object.
+puts "[[$server destination] address] [[$server destination] port]"
+
+# Go from the client SSL profile to each certificate and its key.
+foreach profile [$server profiles ltm::ProfileClientSsl] {
+    foreach entry [dict values [$profile cert_key_chain]] {
+        set certificate [$entry cert]
+        puts "[$certificate name] [$certificate serial_number]"
+
+        # Make sure that the certificate and the key match.
+        puts [$certificate matches [$entry key]]
+    }
 }
-set tx [$device transaction]
-::bigip::model::ltm::PoolEdit description $tx $key checkout
-::bigip::model::ltm::PoolEdit members $tx $key /Common/web1:80 ratio 5
-::bigip::model::ltm::PoolEdit clear_description $tx $key
 ```
 
-A field that is not set or is null gives an empty string. A field that the
-load did not read causes the error `BIGIP INVALID bigip.view.not-loaded`, so
-an absent value never looks empty. A field that the device sets has no edit.
-The [test](../tests/model/test-kinds.tcl) uses the pool and its members with
-the fixture device. After a change of the catalogue,
+The [certificate example](../examples/adaptor/certificate_path.tcl) is the full program. Run
+`tclsh certificate_path.tcl backup.ucs /Shop/checkout`.
+
+<!-- example: source bindings/tcl/examples/adaptor/certificate_path.tcl -->
+
+- **Values.** A flag is 1 or 0, an integer is an integer, and a time is in seconds since 1970, as
+  for `clock format`. An address, an endpoint and a network are objects with the method `text`,
+  which gives the text of the device. A list is a Tcl list.
+- **Words.** A field with a set of words gives the word. `$class words activation_modes` gives the
+  words that the catalogue knows. A newer BIG-IP can have another word, and you get it as it is.
+- **Links.** `$server default_pool` gives an object, and `$server rules` gives a list of objects.
+  `$server names rules` gives the full paths, also for objects that the load did not read.
+  `$server links rules` gives a dictionary for each link, with its `ref` and its `object`, or its
+  `errorcode` and `message`. `$certificate used_by` gives the objects with a link to this one.
+- **Parts.** `$pool members` gives a dictionary from the name of each member to its object.
+  `$member parent` gives the pool.
+- **No value.** A field, a link or an object that the device does not have is an empty string. A
+  field, a link or a kind that the load did not read is the error
+  `BIGIP INVALID bigip.view.not-loaded`. Thus an absent value never looks empty.
+  `$pool field_state description` tells the two apart without an error.
+
+To change objects, get an edit from a transaction. It has `configure`, as a Tk widget has:
+
+```tcl
+# Draft the changes of a pool. An option has the name of its field.
+set tx [$device transaction]
+set edit [$tx edit $pool]
+$edit configure -description checkout -monitor [::bigip::model::at_least 1 /Common/http /Common/tcp]
+$edit clear allow_nat
+
+# Change one member, add another one, and remove a third one.
+[$edit part members /Common/web1:80] configure -ratio 5
+$edit add members /Common/web2:80 -ratio 1
+$edit remove members /Common/web3:80
+
+# Create a virtual server that uses the pool. A link takes an object or a full path.
+$tx create ltm::Virtual /Common/checkout -destination 192.0.2.10:443 -default_pool $pool
+
+# Send all the changes together.
+$tx commit
+```
+
+A value that does not fit its field is an error before the library sends a request. A field that the
+device sets has no option. The [manual](../bigip.man) has each command form, and the tests of the
+[kinds](../tests/model/test-kinds.tcl), the [links](../tests/model/test-links.tcl) and the
+[lists](../tests/model/test-lists.tcl) use them. After a change of the catalogue,
 `bigip-control-generate tcl bindings/tcl/model` writes the data files again.
 
 ## Read a pool monitor policy
@@ -174,7 +231,7 @@ dictionary with the `reason` or the `outcome`.
 ## Use secrets
 
 Open the adaptor with a secret resolver in its providers and set the field with
-`$tx secret key path token`. The driver gets the value immediately before it sends the
+`$tx secret object field token`. The driver gets the value immediately before it sends the
 change. The example commits a monitor password through a verified connection and accepts
 the irreversible step when the previous value is unavailable. [Tcl adaptor](reference/adaptor/adaptor.md)
 
@@ -297,7 +354,7 @@ TclOO API reference: [Exchange](../../../tcl-api/Exchange.html) · [Connection](
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Add the native
 package to `auto_path`. Then run `tclsh pool_members.tcl /Common/backend`.
 
-One load reads the pool with its members, which are the `parts` of its observation. A member
+One load reads the pool with its members. A member
 without an address shows a dash. To read the monitor policy also, pass `--with-monitor`.
 
 <!-- example: source bindings/tcl/examples/adaptor/pool_members.tcl -->

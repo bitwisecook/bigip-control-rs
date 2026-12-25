@@ -61,8 +61,8 @@ impl<'v> ActionItems<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn severity(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("severity")
+    pub fn severity(&self) -> Result<Option<ActionItemsSeverity>, Error> {
+        self.0.word("severity")
     }
 
     /// severity-enums.
@@ -77,8 +77,8 @@ impl<'v> ActionItems<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    pub fn type_(&self) -> Result<Option<ActionItemsType>, Error> {
+        self.0.word("type")
     }
 
     /// type-enums.
@@ -87,6 +87,22 @@ impl<'v> ActionItems<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("type-enums")
+    }
+}
+
+words! {
+    /// The words of `severity` of `asm/action-items`.
+    ActionItemsSeverity {
+        High = "high",
+        Low = "low",
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/action-items`.
+    ActionItemsType {
+        MissingSyncGroup = "missing-sync-group",
+        PolicySummary = "policy-summary",
     }
 }
 
@@ -102,8 +118,8 @@ impl<'v> AdvancedSettings<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<AdvancedSettingsFormat>, Error> {
+        self.0.word("format")
     }
 
     /// format-enums.
@@ -160,6 +176,22 @@ impl<'v> AdvancedSettings<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn units(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("units")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+words! {
+    /// The words of `format` of `asm/advanced-settings`.
+    AdvancedSettingsFormat {
+        Integer = "integer",
+        String = "string",
     }
 }
 
@@ -2342,50 +2374,384 @@ impl<'v> OwaspPolicySetting<'v> {
 read_kind! {
     /// asm/policies/action-items.
     ///
-    /// Kind `asm/policies/action-items`. Access: refer.
-    PoliciesActionItem, "asm/policies/action-items", Refer
+    /// Kind `asm/policies/action-items`. Access: read.
+    PoliciesActionItem, "asm/policies/action-items", Read
+}
+
+impl<'v> PoliciesActionItem<'v> {
+    /// created-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn created_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("created-date-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("message")
+    }
+
+    /// severity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn severity(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("severity")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
 }
 
 read_kind! {
     /// asm/policies/audit-logs.
     ///
-    /// Kind `asm/policies/audit-logs`. Access: refer.
-    PoliciesAuditLog, "asm/policies/audit-logs", Refer
+    /// Kind `asm/policies/audit-logs`. Access: read.
+    PoliciesAuditLog, "asm/policies/audit-logs", Read
+}
+
+impl<'v> PoliciesAuditLog<'v> {
+    /// component.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn component(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("component")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// device-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-name")
+    }
+
+    /// entity-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity-id")
+    }
+
+    /// entity-kind.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_kind(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity-kind")
+    }
+
+    /// entity-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity-name")
+    }
+
+    /// entity-type-display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_type_display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity-type-display-name")
+    }
+
+    /// event-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn event_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("event-type")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// username.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username")
+    }
+
+    /// version-event.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version_event(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("version-event")
+    }
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/evasions.
     ///
-    /// Kind `asm/policies/blocking-settings/evasions`. Access: refer.
-    PoliciesBlockingSettingsEvasion, "asm/policies/blocking-settings/evasions", Refer
+    /// Kind `asm/policies/blocking-settings/evasions`. Access: read.
+    PoliciesBlockingSettingsEvasion, "asm/policies/blocking-settings/evasions", Read
+}
+
+impl<'v> PoliciesBlockingSettingsEvasion<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
+
+    /// max-decoding-passes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_decoding_passes(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-decoding-passes")
+    }
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/http-protocols.
     ///
-    /// Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
-    PoliciesBlockingSettingsHttpProtocol, "asm/policies/blocking-settings/http-protocols", Refer
+    /// Kind `asm/policies/blocking-settings/http-protocols`. Access: read.
+    PoliciesBlockingSettingsHttpProtocol, "asm/policies/blocking-settings/http-protocols", Read
+}
+
+impl<'v> PoliciesBlockingSettingsHttpProtocol<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
+
+    /// max-cookies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_cookies(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-cookies")
+    }
+
+    /// max-headers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_headers(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-headers")
+    }
+
+    /// max-params.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_params(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-params")
+    }
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/violations.
     ///
-    /// Kind `asm/policies/blocking-settings/violations`. Access: refer.
-    PoliciesBlockingSettingsViolation, "asm/policies/blocking-settings/violations", Refer
+    /// Kind `asm/policies/blocking-settings/violations`. Access: read.
+    PoliciesBlockingSettingsViolation, "asm/policies/blocking-settings/violations", Read
+}
+
+impl<'v> PoliciesBlockingSettingsViolation<'v> {
+    /// alarm.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn alarm(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("alarm")
+    }
+
+    /// block.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("block")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/web-services-securities.
     ///
-    /// Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
-    PoliciesBlockingSettingsWebServicesSecurity, "asm/policies/blocking-settings/web-services-securities", Refer
+    /// Kind `asm/policies/blocking-settings/web-services-securities`. Access: read.
+    PoliciesBlockingSettingsWebServicesSecurity, "asm/policies/blocking-settings/web-services-securities", Read
+}
+
+impl<'v> PoliciesBlockingSettingsWebServicesSecurity<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
 }
 
 read_kind! {
     /// asm/policies/character-sets.
     ///
-    /// Kind `asm/policies/character-sets`. Access: refer.
-    PoliciesCharacterSet, "asm/policies/character-sets", Refer
+    /// Kind `asm/policies/character-sets`. Access: read.
+    PoliciesCharacterSet, "asm/policies/character-sets", Read
+}
+
+impl<'v> PoliciesCharacterSet<'v> {
+    /// character-set.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn character_set(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("character-set")
+    }
+
+    /// character-set-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn character_set_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("character-set-type")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -2405,50 +2771,496 @@ read_kind! {
 read_kind! {
     /// asm/policies/extractions.
     ///
-    /// Kind `asm/policies/extractions`. Access: refer.
-    PoliciesExtraction, "asm/policies/extractions", Refer
+    /// Kind `asm/policies/extractions`. Access: read.
+    PoliciesExtraction, "asm/policies/extractions", Read
+}
+
+impl<'v> PoliciesExtraction<'v> {
+    /// extract-from-all-items.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extract_from_all_items(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("extract-from-all-items")
+    }
+
+    /// extract-level.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extract_level(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("extract-level")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// search-entire-form.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_entire_form(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-entire-form")
+    }
+
+    /// search-in-links.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_in_links(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-in-links")
+    }
+
+    /// search-in-response-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_in_response_body(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-in-response-body")
+    }
+
+    /// search-in-xml.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_in_xml(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-in-xml")
+    }
+
+    /// search-within-form.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_within_form(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-within-form")
+    }
 }
 
 read_kind! {
     /// asm/policies/graphql-profiles.
     ///
-    /// Kind `asm/policies/graphql-profiles`. Access: refer.
-    PoliciesGraphqlProfile, "asm/policies/graphql-profiles", Refer
+    /// Kind `asm/policies/graphql-profiles`. Access: read.
+    PoliciesGraphqlProfile, "asm/policies/graphql-profiles", Read
+}
+
+impl<'v> PoliciesGraphqlProfile<'v> {
+    /// attack-signatures-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// has-idl-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn has_idl_files(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("has-idl-files")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// idl-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn idl_files(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("idl-files")
+    }
+
+    /// is-default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-default")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// metachar-element-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_element_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("metachar-element-check")
+    }
+
+    /// metachar-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("metachar-overrides")
+    }
+
+    /// sensitive-data.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sensitive_data(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("sensitive-data")
+    }
+
+    /// signature-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("signature-overrides")
+    }
 }
 
 read_kind! {
     /// asm/policies/gwt-profiles.
     ///
-    /// Kind `asm/policies/gwt-profiles`. Access: refer.
-    PoliciesGwtProfile, "asm/policies/gwt-profiles", Refer
+    /// Kind `asm/policies/gwt-profiles`. Access: read.
+    PoliciesGwtProfile, "asm/policies/gwt-profiles", Read
+}
+
+impl<'v> PoliciesGwtProfile<'v> {
+    /// attack-signatures-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-default")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// metachar-element-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_element_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("metachar-element-check")
+    }
+
+    /// metachar-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("metachar-overrides")
+    }
+
+    /// signature-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("signature-overrides")
+    }
 }
 
 read_kind! {
     /// asm/policies/history-revisions.
     ///
-    /// Kind `asm/policies/history-revisions`. Access: refer.
-    PoliciesHistoryRevision, "asm/policies/history-revisions", Refer
+    /// Kind `asm/policies/history-revisions`. Access: read.
+    PoliciesHistoryRevision, "asm/policies/history-revisions", Read
+}
+
+impl<'v> PoliciesHistoryRevision<'v> {
+    /// activated-at-datetime.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn activated_at_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("activated-at-datetime")
+    }
+
+    /// active-until-datetime.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn active_until_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("active-until-datetime")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-available-to-be-restored.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_available_to_be_restored(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-available-to-be-restored")
+    }
+
+    /// revision.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn revision(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("revision")
+    }
+
+    /// source-host-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_host_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-host-name")
+    }
+
+    /// source-policy-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-policy-name")
+    }
+
+    /// username.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username")
+    }
+
+    /// validation-errors.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn validation_errors(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("validation-errors")
+    }
+
+    /// version-datetime.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("version-datetime")
+    }
 }
 
 read_kind! {
     /// asm/policies/idl-files.
     ///
-    /// Kind `asm/policies/idl-files`. Access: refer.
-    PoliciesIdlFile, "asm/policies/idl-files", Refer
+    /// Kind `asm/policies/idl-files`. Access: read.
+    PoliciesIdlFile, "asm/policies/idl-files", Read
+}
+
+impl<'v> PoliciesIdlFile<'v> {
+    /// contents.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn contents(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("contents")
+    }
+
+    /// file-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-inherited.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_inherited(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-inherited")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
 }
 
 read_kind! {
     /// asm/policies/json-profiles.
     ///
-    /// Kind `asm/policies/json-profiles`. Access: refer.
-    PoliciesJsonProfile, "asm/policies/json-profiles", Refer
+    /// Kind `asm/policies/json-profiles`. Access: read.
+    PoliciesJsonProfile, "asm/policies/json-profiles", Read
+}
+
+impl<'v> PoliciesJsonProfile<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// handle-json-values-as-parameters.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn handle_json_values_as_parameters(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("handle-json-values-as-parameters")
+    }
+
+    /// has-validation-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn has_validation_files(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("has-validation-files")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-default")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// validation-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn validation_files(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("validation-files")
+    }
 }
 
 read_kind! {
     /// asm/policies/json-validation-files.
     ///
-    /// Kind `asm/policies/json-validation-files`. Access: refer.
-    PoliciesJsonValidationFile, "asm/policies/json-validation-files", Refer
+    /// Kind `asm/policies/json-validation-files`. Access: read.
+    PoliciesJsonValidationFile, "asm/policies/json-validation-files", Read
+}
+
+impl<'v> PoliciesJsonValidationFile<'v> {
+    /// contents.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn contents(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("contents")
+    }
+
+    /// file-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-inherited.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_inherited(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-inherited")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
 }
 
 read_kind! {
@@ -2461,15 +3273,83 @@ read_kind! {
 read_kind! {
     /// asm/policies/plain-text-profiles.
     ///
-    /// Kind `asm/policies/plain-text-profiles`. Access: refer.
-    PoliciesPlainTextProfile, "asm/policies/plain-text-profiles", Refer
+    /// Kind `asm/policies/plain-text-profiles`. Access: read.
+    PoliciesPlainTextProfile, "asm/policies/plain-text-profiles", Read
+}
+
+impl<'v> PoliciesPlainTextProfile<'v> {
+    /// attack-signatures-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-default")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// metachar-element-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_element_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("metachar-element-check")
+    }
+
+    /// signature-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("signature-overrides")
+    }
 }
 
 read_kind! {
     /// asm/policies/sensitive-parameters.
     ///
-    /// Kind `asm/policies/sensitive-parameters`. Access: refer.
-    PoliciesSensitiveParameter, "asm/policies/sensitive-parameters", Refer
+    /// Kind `asm/policies/sensitive-parameters`. Access: read.
+    PoliciesSensitiveParameter, "asm/policies/sensitive-parameters", Read
+}
+
+impl<'v> PoliciesSensitiveParameter<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -2489,8 +3369,66 @@ read_kind! {
 read_kind! {
     /// asm/policies/signatures.
     ///
-    /// Kind `asm/policies/signatures`. Access: refer.
-    PoliciesSignature, "asm/policies/signatures", Refer
+    /// Kind `asm/policies/signatures`. Access: read.
+    PoliciesSignature, "asm/policies/signatures", Read
+}
+
+impl<'v> PoliciesSignature<'v> {
+    /// alarm.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn alarm(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("alarm")
+    }
+
+    /// block.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("block")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-prior-rule-enforced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_prior_rule_enforced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-prior-rule-enforced")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
+
+    /// perform-staging.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("perform-staging")
+    }
 }
 
 read_kind! {
@@ -2531,8 +3469,50 @@ read_kind! {
 read_kind! {
     /// asm/policies/xml-validation-files.
     ///
-    /// Kind `asm/policies/xml-validation-files`. Access: refer.
-    PoliciesXmlValidationFile, "asm/policies/xml-validation-files", Refer
+    /// Kind `asm/policies/xml-validation-files`. Access: read.
+    PoliciesXmlValidationFile, "asm/policies/xml-validation-files", Read
+}
+
+impl<'v> PoliciesXmlValidationFile<'v> {
+    /// contents.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn contents(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("contents")
+    }
+
+    /// file-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-inherited.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_inherited(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-inherited")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
 }
 
 read_kind! {
@@ -4673,8 +5653,8 @@ impl<'v> PolicyTemplates<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn template_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("template-type")
+    pub fn template_type(&self) -> Result<Option<PolicyTemplatesTemplateType>, Error> {
+        self.0.word("template-type")
     }
 
     /// template-type-enums.
@@ -4691,6 +5671,15 @@ impl<'v> PolicyTemplates<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("title")
+    }
+}
+
+words! {
+    /// The words of `template-type` of `asm/policy-templates`.
+    PolicyTemplatesTemplateType {
+        ApplicationReady = "application-ready",
+        Generic = "generic",
+        UserDefined = "user-defined",
     }
 }
 
@@ -11948,8 +12937,8 @@ impl<'v> Sections<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn section_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("section-type")
+    pub fn section_type(&self) -> Result<Option<SectionsSectionType>, Error> {
+        self.0.word("section-type")
     }
 
     /// section-type-enums.
@@ -11958,6 +12947,35 @@ impl<'v> Sections<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn section_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("section-type-enums")
+    }
+}
+
+words! {
+    /// The words of `section-type` of `asm/sections`.
+    SectionsSectionType {
+        Antivirus = "antivirus",
+        AttackSignatures = "attack-signatures",
+        ContentProfiles = "content-profiles",
+        Cookies = "cookies",
+        CsrfProtection = "csrf-protection",
+        DataGuard = "data-guard",
+        DatabaseProtection = "database-protection",
+        EvasionTechniques = "evasion-techniques",
+        Filetypes = "filetypes",
+        GeneralSettings = "general-settings",
+        Headers = "headers",
+        HttpProtocolCompliance = "http-protocol-compliance",
+        IpAddresses = "ip-addresses",
+        Parameters = "parameters",
+        PolicyBuilding = "policy-building",
+        RedirectionProtection = "redirection-protection",
+        ServerTechnologies = "server-technologies",
+        SessionsAndLogins = "sessions-and-logins",
+        ThreatCampaigns = "threat-campaigns",
+        Urls = "urls",
+        Violations = "violations",
+        VulnerabilityAssessment = "vulnerability-assessment",
+        WebsocketProtocol = "websocket-protocol",
     }
 }
 
@@ -13100,8 +14118,8 @@ impl<'v> TasksApiProtectionProfileConfig<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksApiProtectionProfileConfigStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13110,6 +14128,15 @@ impl<'v> TasksApiProtectionProfileConfig<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/api-protection-profile-config`.
+    TasksApiProtectionProfileConfigStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13157,8 +14184,8 @@ impl<'v> TasksApplyPolicy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksApplyPolicyStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13167,6 +14194,15 @@ impl<'v> TasksApplyPolicy<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/apply-policy`.
+    TasksApplyPolicyStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13246,8 +14282,8 @@ impl<'v> TasksApplyServerTechnologies<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksApplyServerTechnologiesStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13256,6 +14292,15 @@ impl<'v> TasksApplyServerTechnologies<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/apply-server-technologies`.
+    TasksApplyServerTechnologiesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13311,8 +14356,8 @@ impl<'v> TasksAssociateIdlFilesToGraphqlProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksAssociateIdlFilesToGraphqlProfileStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13321,6 +14366,15 @@ impl<'v> TasksAssociateIdlFilesToGraphqlProfile<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/associate-idl-files-to-graphql-profile`.
+    TasksAssociateIdlFilesToGraphqlProfileStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13392,8 +14446,10 @@ impl<'v> TasksAssociateJsonValidationFilesToJsonProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(
+        &self,
+    ) -> Result<Option<TasksAssociateJsonValidationFilesToJsonProfileStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13402,6 +14458,15 @@ impl<'v> TasksAssociateJsonValidationFilesToJsonProfile<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/associate-json-validation-files-to-json-profile`.
+    TasksAssociateJsonValidationFilesToJsonProfileStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13465,8 +14530,10 @@ impl<'v> TasksAssociateXmlValidationFilesToXmlProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(
+        &self,
+    ) -> Result<Option<TasksAssociateXmlValidationFilesToXmlProfileStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13483,6 +14550,15 @@ impl<'v> TasksAssociateXmlValidationFilesToXmlProfile<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn xml_validation_files(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("xml-validation-files")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/associate-xml-validation-files-to-xml-profile`.
+    TasksAssociateXmlValidationFilesToXmlProfileStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13554,8 +14630,8 @@ impl<'v> TasksBulk<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksBulkStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13580,6 +14656,15 @@ impl<'v> TasksBulk<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn transaction(&self) -> Result<Option<bool>, Error> {
         self.0.flag("transaction")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/bulk`.
+    TasksBulkStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13635,8 +14720,8 @@ impl<'v> TasksCheckSignatures<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksCheckSignaturesStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13645,6 +14730,15 @@ impl<'v> TasksCheckSignatures<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/check-signatures`.
+    TasksCheckSignaturesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13700,8 +14794,8 @@ impl<'v> TasksCheckThreatCampaigns<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksCheckThreatCampaignsStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13710,6 +14804,15 @@ impl<'v> TasksCheckThreatCampaigns<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/check-threat-campaigns`.
+    TasksCheckThreatCampaignsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13781,8 +14884,8 @@ impl<'v> TasksExportDataProtection<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksExportDataProtectionStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13791,6 +14894,15 @@ impl<'v> TasksExportDataProtection<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-data-protection`.
+    TasksExportDataProtectionStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -13913,8 +15025,8 @@ impl<'v> TasksExportPolicy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksExportPolicyStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -13923,6 +15035,15 @@ impl<'v> TasksExportPolicy<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-policy`.
+    TasksExportPolicyStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14002,8 +15123,8 @@ impl<'v> TasksExportPolicyTemplate<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksExportPolicyTemplateStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14012,6 +15133,15 @@ impl<'v> TasksExportPolicyTemplate<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-policy-template`.
+    TasksExportPolicyTemplateStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14107,8 +15237,8 @@ impl<'v> TasksExportRequests<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksExportRequestsStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14117,6 +15247,15 @@ impl<'v> TasksExportRequests<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-requests`.
+    TasksExportRequestsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14220,8 +15359,8 @@ impl<'v> TasksExportSignatures<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksExportSignaturesStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14238,6 +15377,15 @@ impl<'v> TasksExportSignatures<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tag(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tag")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-signatures`.
+    TasksExportSignaturesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14309,8 +15457,8 @@ impl<'v> TasksExportSuggestions<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksExportSuggestionsStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14319,6 +15467,15 @@ impl<'v> TasksExportSuggestions<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-suggestions`.
+    TasksExportSuggestionsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14430,8 +15587,8 @@ impl<'v> TasksExportToFile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksExportToFileStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14440,6 +15597,15 @@ impl<'v> TasksExportToFile<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-to-file`.
+    TasksExportToFileStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14495,8 +15661,10 @@ impl<'v> TasksGetVulnerabilityAssessmentSubscriptions<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(
+        &self,
+    ) -> Result<Option<TasksGetVulnerabilityAssessmentSubscriptionsStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14505,6 +15673,15 @@ impl<'v> TasksGetVulnerabilityAssessmentSubscriptions<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/get-vulnerability-assessment-subscriptions`.
+    TasksGetVulnerabilityAssessmentSubscriptionsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14608,8 +15785,8 @@ impl<'v> TasksImportCertificate<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksImportCertificateStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14618,6 +15795,15 @@ impl<'v> TasksImportCertificate<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-certificate`.
+    TasksImportCertificateStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14721,8 +15907,8 @@ impl<'v> TasksImportDataProtection<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksImportDataProtectionStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14731,6 +15917,15 @@ impl<'v> TasksImportDataProtection<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-data-protection`.
+    TasksImportDataProtectionStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -14874,8 +16069,8 @@ impl<'v> TasksImportOpenApi<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksImportOpenApiStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -14892,6 +16087,15 @@ impl<'v> TasksImportOpenApi<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-open-api`.
+    TasksImportOpenApiStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15019,8 +16223,8 @@ impl<'v> TasksImportPolicy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksImportPolicyStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15029,6 +16233,15 @@ impl<'v> TasksImportPolicy<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-policy`.
+    TasksImportPolicyStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15116,8 +16329,8 @@ impl<'v> TasksImportPolicyTemplate<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksImportPolicyTemplateStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15134,6 +16347,15 @@ impl<'v> TasksImportPolicyTemplate<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("title")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-policy-template`.
+    TasksImportPolicyTemplateStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15245,8 +16467,8 @@ impl<'v> TasksImportVulnerabilities<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksImportVulnerabilitiesStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15263,6 +16485,15 @@ impl<'v> TasksImportVulnerabilities<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn subscription_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("subscription-id")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-vulnerabilities`.
+    TasksImportVulnerabilitiesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15318,8 +16549,8 @@ impl<'v> TasksInitiateVulnerabilityAssessment<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksInitiateVulnerabilityAssessmentStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15336,6 +16567,15 @@ impl<'v> TasksInitiateVulnerabilityAssessment<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn subscription_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("subscription-id")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/initiate-vulnerability-assessment`.
+    TasksInitiateVulnerabilityAssessmentStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15391,8 +16631,8 @@ impl<'v> TasksPolicyDiff<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksPolicyDiffStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15401,6 +16641,15 @@ impl<'v> TasksPolicyDiff<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/policy-diff`.
+    TasksPolicyDiffStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15496,8 +16745,8 @@ impl<'v> TasksPolicyMerge<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksPolicyMergeStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15506,6 +16755,15 @@ impl<'v> TasksPolicyMerge<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/policy-merge`.
+    TasksPolicyMergeStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15577,8 +16835,8 @@ impl<'v> TasksResolveVulnerabilities<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksResolveVulnerabilitiesStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15595,6 +16853,15 @@ impl<'v> TasksResolveVulnerabilities<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn vulnerability_references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("vulnerability-references")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/resolve-vulnerabilities`.
+    TasksResolveVulnerabilitiesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15650,8 +16917,8 @@ impl<'v> TasksTerminateVulnerabilityAssessment<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksTerminateVulnerabilityAssessmentStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15660,6 +16927,15 @@ impl<'v> TasksTerminateVulnerabilityAssessment<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/terminate-vulnerability-assessment`.
+    TasksTerminateVulnerabilityAssessmentStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15715,8 +16991,8 @@ impl<'v> TasksUpdateEnforcer<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksUpdateEnforcerStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15725,6 +17001,15 @@ impl<'v> TasksUpdateEnforcer<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/update-enforcer`.
+    TasksUpdateEnforcerStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15820,8 +17105,8 @@ impl<'v> TasksUpdateSignatures<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksUpdateSignaturesStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15830,6 +17115,15 @@ impl<'v> TasksUpdateSignatures<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/update-signatures`.
+    TasksUpdateSignaturesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -15917,8 +17211,8 @@ impl<'v> TasksUpdateThreatCampaigns<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TasksUpdateThreatCampaignsStatus>, Error> {
+        self.0.word("status")
     }
 
     /// status-enums.
@@ -15927,6 +17221,15 @@ impl<'v> TasksUpdateThreatCampaigns<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/update-threat-campaigns`.
+    TasksUpdateThreatCampaignsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
     }
 }
 
@@ -16312,8 +17615,8 @@ impl<'v> Violations<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn severity(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("severity")
+    pub fn severity(&self) -> Result<Option<ViolationsSeverity>, Error> {
+        self.0.word("severity")
     }
 
     /// severity-enums.
@@ -16336,8 +17639,8 @@ impl<'v> Violations<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    pub fn type_(&self) -> Result<Option<ViolationsType>, Error> {
+        self.0.word("type")
     }
 
     /// type-enums.
@@ -16346,6 +17649,31 @@ impl<'v> Violations<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("type-enums")
+    }
+}
+
+words! {
+    /// The words of `severity` of `asm/violations`.
+    ViolationsSeverity {
+        Critical = "critical",
+        Emergency = "emergency",
+        ErrorObject = "error",
+        Informational = "informational",
+        Notice = "notice",
+        Warning = "warning",
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/violations`.
+    ViolationsType {
+        AccessViolation = "access-violation",
+        CookieViolation = "cookie-violation",
+        InputViolation = "input-violation",
+        LengthViolation = "length-violation",
+        NegativeSecurityViolation = "negative-security-violation",
+        None = "none",
+        RfcViolation = "rfc-violation",
     }
 }
 
@@ -16377,8 +17705,8 @@ impl<'v> VirtualServerProfiles<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn profile_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("profile-type")
+    pub fn profile_type(&self) -> Result<Option<VirtualServerProfilesProfileType>, Error> {
+        self.0.word("profile-type")
     }
 
     /// profile-type-enums.
@@ -16395,6 +17723,18 @@ impl<'v> VirtualServerProfiles<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server-name")
+    }
+}
+
+words! {
+    /// The words of `profile-type` of `asm/virtual-server-profiles`.
+    VirtualServerProfilesProfileType {
+        Access = "access",
+        Botdefenseasm = "botdefenseasm",
+        Http = "http",
+        Ipip = "ipip",
+        Tcp = "tcp",
+        Websecurity = "websecurity",
     }
 }
 

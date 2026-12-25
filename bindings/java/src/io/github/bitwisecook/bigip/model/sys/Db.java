@@ -7,10 +7,13 @@ package io.github.bitwisecook.bigip.model.sys;
 
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
+import io.github.bitwisecook.bigip.adaptor.ViewLinks;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.VariableRange;
+import io.github.bitwisecook.bigip.model.VariableValue;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -102,6 +105,39 @@ public final class Db extends TypedObject implements Named<Db> {
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * Returns the value in its own type. {@code value()} returns the text of the device.
+     *
+     * @return the value, or empty for no value
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the source does not give the
+     *     range, such as an SCF, or for a secret
+     */
+    public Optional<VariableValue> typedValue() {
+        return readVariable(ViewLinks.VariablePart.VALUE);
+    }
+
+    /**
+     * Returns the default of the device in its own type.
+     *
+     * @return the default, or empty for no value
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the source does not give the
+     *     range, such as an SCF, or for a secret
+     */
+    public Optional<VariableValue> typedDefault() {
+        return readVariable(ViewLinks.VariablePart.DEFAULT);
+    }
+
+    /**
+     * Returns the values that the device permits, also for a secret.
+     *
+     * @return the range
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the source does not give the
+     *     range, such as an SCF
+     */
+    public VariableRange permits() {
+        return readRange();
     }
 
     /** The words of <code>scf-config</code>. */

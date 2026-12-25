@@ -1221,6 +1221,26 @@ impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
         crate::codec::firewall::State::read(crate::codec::firewall::labelled(&text, "pccd-status"))
     }
 
+    fn is_missing(&self, call: &Call, problem: &Problem) -> bool {
+        // An account without the right to the firewall can get the same error, so
+        // the level of the module decides. tmsh leaves out the level `none`.
+        is_no_kind(&Kind::new("security/firewall/current-state"), problem)
+            && self
+                .command(
+                    call,
+                    "list sys provision afm",
+                    crate::steps::TMSH_READ.class,
+                )
+                .is_ok_and(|text| {
+                    let words: Vec<&str> = text.split_whitespace().collect();
+                    words.starts_with(&["sys", "provision", "afm", "{"])
+                        && words
+                            .iter()
+                            .position(|word| *word == "level")
+                            .is_none_or(|at| words.get(at + 1) == Some(&"none"))
+                })
+    }
+
     fn on_demand(
         &self,
         call: &Call,
@@ -1586,8 +1606,7 @@ fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, P
         .into_iter()
         .map(|command| Step::Tmsh { command })
         .collect();
-    let name_text = quote(key.name.as_deref().unwrap_or_default());
-    let component = key.kind.as_str();
+    let subject = subject(key);
     for op in secret {
         let (Change::Secret(token), Some(name)) = (&op.change, op.field.as_deref()) else {
             continue;
@@ -1600,7 +1619,7 @@ fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, P
                 format!("the catalogue does not know {name}, so tmsh gets no secret for it"),
             )
         })?;
-        let mut step = (format!("modify {component} {name_text}"), String::new());
+        let mut step = (format!("modify {subject}"), String::new());
         if op.target.parent.is_some() {
             if !crate::codec::ssl::is_entry(kind) {
                 return Err(unsupported(
@@ -1620,7 +1639,7 @@ fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, P
             )
             && let Step::Tmsh { command } = steps.remove(at)
         {
-            let head = format!("create {component} {name_text}");
+            let head = format!("create {subject}");
             let settings = command
                 .strip_prefix(&head)
                 .and_then(|rest| rest.strip_prefix(" { ")?.strip_suffix(" }"))
@@ -1647,12 +1666,31 @@ fn step_command(step: &Step) -> &str {
     }
 }
 
+/// The words of an object after the verb. A setting such as `sys ntp` has no name.
+fn subject(key: &ObjectRef) -> String {
+    let component = key.kind.as_str();
+    match key.name.as_deref().filter(|name| !name.is_empty()) {
+        Some(name) => format!("{component} {}", quote(name)),
+        None => component.to_owned(),
+    }
+}
+
 /// The commands of the operations on one object.
 fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Problem> {
     let key = &object.key;
     let kind = &key.kind;
-    let component = kind.as_str();
-    let name = quote(key.name.as_deref().unwrap_or_default()).into_owned();
+    let subject = subject(key);
+    // tmsh reads a `?` in this name as a wildcard, also in quotation marks.
+    let wildcard = ops.iter().find(|op| {
+        let name = op.target.name.as_deref().unwrap_or_default();
+        op.target.kind.as_str() == "ltm data-group internal records" && name.contains('?')
+    });
+    if let Some(op) = wildcard {
+        return Err(unsupported(
+            key,
+            format!("tmsh takes no `?` in the name of {}: use REST", op.target),
+        ));
+    }
     let (parts, own): (Vec<&Operation>, Vec<&Operation>) = ops
         .iter()
         .copied()
@@ -1665,7 +1703,7 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
                 format!("{key} is deleted and changed in one draft"),
             ));
         }
-        return Ok(vec![format!("delete {component} {name}")]);
+        return Ok(vec![format!("delete {subject}")]);
     }
     let mut settings = Vec::new();
     let mut verb = "modify";
@@ -1692,15 +1730,12 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
     }
     let mut out = Vec::new();
     if verb == "create" || !settings.is_empty() {
-        out.push(format!(
-            "{verb} {component} {name} {{ {} }}",
-            settings.join(" ")
-        ));
+        out.push(format!("{verb} {subject} {{ {} }}", settings.join(" ")));
     }
     out.extend(
         entries
             .into_iter()
-            .map(|clause| format!("modify {component} {name} {clause}")),
+            .map(|clause| format!("modify {subject} {clause}")),
     );
     Ok(out)
 }

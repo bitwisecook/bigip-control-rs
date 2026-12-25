@@ -549,6 +549,24 @@ facts = { class = "denied", advice = "never", template = "{reason}, so the SDK e
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.as3.busy"
+facts = { class = "conflict", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.unsupported"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.attempt.not-sent"
 facts = { class = "unavailable", advice = "after-delay", template = "the attempt has no receipt" }
 
@@ -839,6 +857,18 @@ part = "errors"
 record = "code"
 id = "bigip.device.identity-unknown"
 facts = { class = "unsupported", advice = "never", template = "the {driver} driver cannot show which device it reaches: its account sees no device list and no base MAC of the hardware" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.device"
+facts = { class = "invalid", advice = "never", template = "the document does not name the device that it configures" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.name"
+facts = { class = "invalid", advice = "never", template = "the document does not give the name of this object" }
 
 [[record]]
 part = "errors"
@@ -1203,6 +1233,12 @@ facts = { class = "not-found", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.as3"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.changed"
 facts = { class = "any", advice = "never", template = "the baseline changed after the preview" }
 
@@ -1319,6 +1355,12 @@ part = "errors"
 record = "code"
 id = "bigip.preview.unchecked-name"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.unproven-write"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

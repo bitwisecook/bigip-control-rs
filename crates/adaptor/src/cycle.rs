@@ -563,11 +563,12 @@ fn compiled(
         let Some(cycle) = cycle_of(&unit.key.kind).filter(|cycle| cycle.apply == Apply::Run) else {
             continue;
         };
-        if !cycle.waits(unit) {
+        let activation = baselines.get(&unit.key).and_then(|o| o.activation.as_ref());
+        // Without the firewall module, no compiler owns the object.
+        if !cycle.waits(unit) || activation.is_some_and(|a| a.owner == unit.key) {
             continue;
         }
         pending(baselines, cycle, &unit.key)?;
-        let activation = baselines.get(&unit.key).and_then(|o| o.activation.as_ref());
         automatic |= activation.is_some_and(|a| a.applier == Applier::Device);
         found = Some((index, cycle));
     }

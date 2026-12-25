@@ -215,8 +215,8 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guiAdvanced() {
-        return readText("gui-advanced");
+    public Optional<Boolean> guiAdvanced() {
+        return readFlag("gui-advanced");
     }
 
     /**

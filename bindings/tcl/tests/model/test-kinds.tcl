@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# The commands of the kinds of the catalogue, over the fixture device. It mirrors
+# The classes of the kinds of the catalogue, over the fixture device. It mirrors
 # bindings/python/tests/model/test_kinds.py.
 
 if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)] && $::env(BIGIP_TCL_PACKAGE_DIR) ni $auto_path} {
@@ -43,7 +43,7 @@ proc ::kinds_test::with_fixture {script} {
     $connection destroy
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
         uplevel 1 $script
     } finally {
         $adaptor destroy
@@ -51,118 +51,164 @@ proc ::kinds_test::with_fixture {script} {
     }
 }
 
-proc ::kinds_test::a_command_reads_typed_fields_of_an_observation {} {
+proc ::kinds_test::an_object_has_a_method_for_each_field {} {
     variable pool
     variable web1
     variable web2
     with_fixture {
         set view [$device load -keys [list $key]]
-        set observation [dict get $view objects $key]
-        # The first use of a command loads its module.
-        set Pool ::bigip::model::ltm::Pool
-        same [$Pool name $observation] $pool name
-        same [$Pool key $observation] $key key
-        same [$Pool load_balancing_mode $observation] round-robin mode
-        same [$Pool description $observation] {} description
-        same [$Pool field_state $observation description] unset "description state"
-        set members [$Pool members $observation]
+        # The first use of a class builds it.
+        set object [$view get ltm::Pool $pool]
+        same [info object class $object] ::bigip::model::ltm::Pool class
+        same [$view get ltm/pool $pool] $object "the object of a kind"
+        same [list [$object name] [$object kind] [$object ref]] [list $pool ltm/pool $key] identity
+        same [$object load_balancing_mode] round-robin mode
+        same [$object description] {} description
+        same [$object field_state description] unset "description state"
+        set members [$object members]
         same [lsort [dict keys $members]] [list $web1 $web2] members
-        set PoolMember ::bigip::model::ltm::PoolMember
-        same [$PoolMember ratio [dict get $members $web1]] 2 "ratio of web1"
-        same [$PoolMember ratio [dict get $members $web2]] 3 "ratio of web2"
-        same [$PoolMember node [dict get $members $web1]] /P/web1 node
-        same [dict keys [::bigip::model::all_in $Pool $view]] [list $pool] all_in
+        same [[dict get $members $web1] ratio] 2 "ratio of web1"
+        same [[dict get $members $web1] parent] $object parent
+        same [[dict get $members $web1] names node] /P/web1 "name of the node"
+        same [[dict get $members $web1] endpoint] {} "endpoint of a member without an address"
+        same [$view all ltm::Pool] [list $object] all
+        same [$view objects] [list $object] objects
+        set member [dict get $members $web1]
+        $view destroy
+        same [list [info object isa object $object] [info object isa object $member]] {0 0} "objects of a destroyed view"
     }
 }
 
 proc ::kinds_test::a_field_that_the_load_did_not_read_is_an_error_not_empty {} {
+    variable pool
     with_fixture {
-        set observation [dict get [$device load -keys [list $key]] objects $key]
-        same [::bigip::model::ltm::Pool field_state $observation traffic-acceleration-status] unread "traffic-acceleration-status state"
-        set options [refused {BIGIP INVALID bigip.view.not-loaded} {
-            ::bigip::model::ltm::Pool traffic_acceleration_status $observation
-        }]
-        same [dict get [lindex [dict get $options -errorcode] 3] retry] refresh retry
+        set view [$device load -keys [list $key]]
+        set object [$view get ltm::Pool $pool]
+        same [$object field_state traffic_acceleration_status] unread "state"
+        refused {BIGIP INVALID bigip.view.not-loaded} {$object traffic_acceleration_status}
+        # So is a kind that the load did not read.
+        refused {BIGIP INVALID bigip.view.not-loaded} {$view all ltm::Virtual}
+        refused {BIGIP INVALID bigip.view.not-loaded} {$view find ltm::Virtual /P/web}
+        refused {BIGIP INVALID bigip.view.part} {$view all ltm::PoolMember}
     }
 }
 
-proc ::kinds_test::a_command_refuses_an_observation_or_a_key_of_another_kind {} {
+proc ::kinds_test::a_wrong_name_is_an_error {} {
+    variable pool
     with_fixture {
-        set observation [dict get [$device load -keys [list $key]] objects $key]
-        refused {BIGIP INVALID bigip.tcl.argument} {::bigip::model::ltm::Virtual name $observation}
-        refused {BIGIP INVALID bigip.tcl.argument} {::bigip::model::ltm::Virtual description {}}
-        set tx [$device transaction]
-        refused {BIGIP INVALID bigip.tcl.argument} {::bigip::model::ltm::VirtualEdit description $tx $key x}
+        set view [$device load -keys [list $key]]
+        # The load read one pool only, so the view does not know if another one is there.
+        refused {BIGIP INVALID bigip.view.not-loaded} {$view find ltm::Pool /P/none}
+        set object [$view get ltm::Pool $pool]
         # A misspelt field is an error, and so is a prefix of a field.
-        refused {TCL LOOKUP SUBCOMMAND} {::bigip::model::ltm::Pool descripton $observation}
-        refused {TCL LOOKUP SUBCOMMAND} {::bigip::model::ltm::Pool desc $observation}
+        refused {TCL LOOKUP METHOD descripton} {$object descripton}
+        refused {TCL LOOKUP METHOD desc} {$object desc}
+        refused {TCL WRONGARGS} {$object description x}
+        refused {TCL LOOKUP FIELD descripton} {$object names descripton}
+        refused {BIGIP INVALID bigip.tcl.argument} {$object names description}
+        refused {BIGIP INVALID bigip.tcl.argument} {$view get ltm::NoSuchClass x}
+        refused {BIGIP INVALID bigip.tcl.argument} {$device load -kinds ltm::NoSuchClass}
     }
 }
 
-proc ::kinds_test::an_edit_command_sets_and_clears_through_the_transaction {} {
+proc ::kinds_test::an_edit_changes_the_object_through_the_transaction {} {
     variable pool
     variable web1
     variable web2
     with_fixture {
+        set view [$device load -keys [list $key]]
+        set object [$view get ltm::Pool $pool]
         set tx [$device transaction]
-        set PoolEdit ::bigip::model::ltm::PoolEdit
-        $PoolEdit members $tx $key $web1 ratio 7
-        $PoolEdit members $tx $key $web2 clear_ratio
-        refused {BIGIP INVALID bigip.tcl.argument} {$PoolEdit members $tx $key $web1 ratio seven}
-        refused {BIGIP INVALID bigip.tcl.argument} {$PoolEdit members $tx $key $web1 no_such_field 1}
+        set edit [$tx edit $object]
+        [$edit part members $web1] configure -ratio 7
+        [$edit part members $web2] clear ratio
+        refused {BIGIP INVALID bigip.tcl.argument} {[$edit part members $web1] configure -ratio seven}
+        refused {TCL LOOKUP FIELD} {[$edit part members $web1] configure -no_such_field 1}
+        refused {BIGIP INVALID bigip.tcl.argument} {$edit configure -members {}}
+        refused {BIGIP INVALID bigip.tcl.argument} {$edit part description x}
         same [[$tx commit] committed] 1 committed
         same [$lab ratio $pool $web1] 7 "ratio of web1"
         same [$lab ratio $pool $web2] 1 "ratio of web2"
+
+        set tx [$device transaction]
+        set edit [$tx edit $object]
+        set web3 [$edit add members /P/web3:8443 -ratio 5]
+        same [$web3 ref] [list ltm/pool/members /P/web3:8443 $key] "ref of a new part"
+        $edit remove members $web2
+        $tx commit
+        same [$lab ratio $pool /P/web3:8443] 5 "ratio of web3"
+        set view [$device load -keys [list $object]]
+        same [lsort [dict keys [[$view get ltm::Pool $pool] members]]] [list $web1 /P/web3:8443] "members after a remove"
     }
 }
 
-proc ::kinds_test::an_edit_of_a_pool_field_is_in_the_preview {} {
+proc ::kinds_test::changes_of {device script} {
+    set tx [$device transaction]
+    set edit [$tx edit {ltm/pool /P/checkout}]
+    eval $script
+    $tx load
+    return [lmap change [dict get [$tx preview] changes] {list [lindex [dict get $change path] 0] [dict get $change value]}]
+}
+
+proc ::kinds_test::an_edit_takes_typed_values {} {
     # The fixture device writes only members, so this checks the preview.
     with_fixture {
+        # A text field keeps a decimal text as text, and a Boolean becomes the word of the device.
+        same [lsort [changes_of $device {$edit configure -description 123 -allow_nat false -min_active_members 2}]] \
+            {{allow-nat no} {description 123} {min-active-members 2}} changes
+        same [changes_of $device {$edit configure -monitor [::bigip::model::at_least 1 /Common/http /Common/tcp]}] \
+            {{monitor {min 1 of { /Common/http /Common/tcp }}}} "at least one monitor"
+        # One wrong value refuses the whole configure.
+        same [changes_of $device {
+            catch {$edit configure -description x -allow_nat perhaps}
+            $edit configure -min_active_members 1
+        }] {{min-active-members 1}} "a refused configure"
+    }
+}
+
+proc ::kinds_test::a_link_takes_an_object_of_its_kind {} {
+    variable pool
+    with_fixture {
+        set object [[$device load -keys [list $key]] get ltm::Pool $pool]
         set tx [$device transaction]
-        # A text field keeps a decimal text as text.
-        ::bigip::model::ltm::PoolEdit description $tx $key 123
-        $tx load
-        set changes [dict get [$tx preview] changes]
-        same [llength $changes] 1 changes
-        same [dict get [lindex $changes 0] path] description path
-        same [dict get [lindex $changes 0] value] 123 value
+        set edit [$tx create ltm::Virtual /P/new -default_pool $object -rules {/P/one /P/two}]
+        same [$edit ref] {ltm/virtual /P/new} "ref of a new object"
+        refused {BIGIP INVALID bigip.tcl.argument} {$edit configure -rules [list $object]}
+        same {default_pool} [lsearch -inline [$edit fields] default_pool] fields
     }
 }
 
-proc ::kinds_test::a_field_that_the_device_sets_has_no_edit {} {
-    set reads [dict keys [namespace ensemble configure ::bigip::model::ltm::Virtual -map]]
-    set edits [dict keys [namespace ensemble configure ::bigip::model::ltm::VirtualEdit -map]]
-    if {"fw_active" ni $reads || "fw_active" in $edits} {
-        error "fw_active is in the reads and not in the edits"
+proc ::kinds_test::a_class_tells_what_the_catalogue_knows {} {
+    set Pool [::bigip::model::class ltm::Pool]
+    same [list [$Pool kind] [$Pool access]] {ltm/pool manage} "kind and access"
+    same [$Pool words allow_nat] {yes no} words
+    set Virtual [::bigip::model::class ltm::Virtual]
+    if {"fw_active" ni [$Virtual fields]} {error "a virtual server has no fw_active"}
+    if {"default_pool" ni [info class methods $Virtual]} {error "a virtual server has no method default_pool"}
+    with_fixture {
+        # A program cannot change a field that the device sets.
+        set edit [[$device transaction] edit {ltm/virtual /P/web}]
+        if {"fw_active" in [$edit fields]} {error "an edit has fw_active"}
+        refused {BIGIP INVALID bigip.tcl.argument} {$edit configure -fw_active x}
+        refused {BIGIP INVALID bigip.tcl.argument} {[$device transaction] edit {cli/history x}}
     }
-    set edits [dict keys [namespace ensemble configure ::bigip::model::ltm::PoolEdit -map]]
-    if {"load_balancing_mode" ni $edits || "clear_load_balancing_mode" ni $edits} {
-        error "the edit of a pool has no load_balancing_mode"
-    }
-    same [list [::bigip::model::ltm::Pool kind] [::bigip::model::ltm::PoolEdit kind]] {ltm/pool ltm/pool} kinds
-    same [::bigip::model::ltm::Pool access] manage access
 }
 
-proc ::kinds_test::every_module_loads {} {
+proc ::kinds_test::every_class_builds {} {
     if {![string match sha256:* [::bigip::model::catalogue]]} {
         error "no digest of the catalogue"
     }
     foreach module [::bigip::model::modules] {
-        foreach command [::bigip::model::require $module] {
-            if {[namespace which $command] eq {}} {
-                error "$command is not a command"
-            }
+        foreach class [::bigip::model::classes $module] {
+            same [::bigip::model::class $class] $class class
+            same [::bigip::model::class [$class kind]] $class "class of a kind"
         }
     }
-    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::model::require no_such_module}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::model::classes no_such_module}
 }
 
-::kinds_test::a_command_reads_typed_fields_of_an_observation
-::kinds_test::a_field_that_the_load_did_not_read_is_an_error_not_empty
-::kinds_test::a_command_refuses_an_observation_or_a_key_of_another_kind
-::kinds_test::an_edit_command_sets_and_clears_through_the_transaction
-::kinds_test::an_edit_of_a_pool_field_is_in_the_preview
-::kinds_test::a_field_that_the_device_sets_has_no_edit
-::kinds_test::every_module_loads
+foreach test [lsort [info procs ::kinds_test::*]] {
+    if {[info args $test] eq {} } {$test}
+}
+unset test
 puts "Tcl [info patchlevel]: model kinds verified"

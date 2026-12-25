@@ -148,8 +148,8 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowSelfSignedJwkCert() {
-        return readText("allow-self-signed-jwk-cert");
+    public Optional<Boolean> allowSelfSignedJwkCert() {
+        return readFlag("allow-self-signed-jwk-cert");
     }
 
     /**

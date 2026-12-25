@@ -77,6 +77,7 @@ pub mod codec;
 pub mod content;
 pub mod copy;
 pub mod cycle;
+pub mod document_view;
 pub mod field;
 pub mod files;
 mod full_names;
@@ -493,6 +494,8 @@ pub fn schema() -> &'static Schema {
         );
         let lx_block = KindSchema::new(bigip_application::iapps_lx::KIND)
             .field(Field::new(bigip_application::iapps_lx::STATE, Form::Text));
+        let tenant = KindSchema::new(bigip_planner::as3::KIND)
+            .field(Field::new(bigip_planner::as3::STATE, Form::Text));
         let software = KindSchema::new(bigip_planner::baseline::software::KIND).field(Field::new(
             bigip_planner::baseline::software::STATE,
             Form::Text,
@@ -521,6 +524,7 @@ pub fn schema() -> &'static Schema {
                     onboarding,
                     extensions,
                     lx_block,
+                    tenant,
                     software,
                     software_boot,
                     network,
