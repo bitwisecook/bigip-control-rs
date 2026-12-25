@@ -10,8 +10,9 @@
 //! delays, and the classes that a driver sends again.
 
 use std::sync::Mutex;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
+use crate::clock::{self, Instant};
 use crate::{Call, Class, Delivery, Problem, RetryClass};
 
 /// The policy of second tries in a driver.
@@ -164,9 +165,7 @@ pub struct Try {
 }
 
 fn now_ms() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
+    u64::try_from(clock::since_epoch().as_millis()).unwrap_or(u64::MAX)
 }
 
 /// The most second tries of a read after refusals for too many requests. A
@@ -253,13 +252,13 @@ impl<'a> Retrying<'a> {
         });
     }
 
-    /// Waits, unless the deadline comes first.
+    /// Waits, unless the deadline comes first. A browser cannot wait, so the
+    /// problem of the last try then ends the step.
     fn wait(&self, wait: Duration) -> bool {
         if self.call.remaining().is_some_and(|left| left <= wait) {
             return false;
         }
-        self.call.sleep(wait);
-        self.call.check().is_ok()
+        self.call.sleep(wait).is_ok() && self.call.check().is_ok()
     }
 
     fn again_as(&mut self, problem: &Problem, delivery: Delivery, hint: Option<Duration>) -> bool {
@@ -358,6 +357,10 @@ impl Breaker {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
 mod tests {
     use super::*;
 

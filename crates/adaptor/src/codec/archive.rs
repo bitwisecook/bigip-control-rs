@@ -90,7 +90,7 @@ impl ArchiveCodec {
                 Err(TryLockError::Poisoned(opened)) => break opened.into_inner(),
                 Err(TryLockError::WouldBlock) => {
                     call.check()?;
-                    call.sleep(Duration::from_millis(10));
+                    call.sleep(Duration::from_millis(10))?;
                 }
             }
         };

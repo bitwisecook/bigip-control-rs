@@ -10,8 +10,9 @@
 //! is refused while something waits.
 
 use std::collections::BTreeMap;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_call::clock::Instant;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_conf_tree::tmsh;
 use bigip_object::{
@@ -470,7 +471,9 @@ pub(crate) fn submit(
                 Problem::new(Class::Unavailable, "bigip.commit.unknown", text),
             );
         }
-        wait(call);
+        if let Err(cause) = call.sleep(Duration::from_millis(500)) {
+            return in_doubt(last, cause);
+        }
     }
 }
 
@@ -605,10 +608,6 @@ fn receipt(unit: &Unit, phase: Phase, answered: bool) -> Receipt {
         sent: true,
         at: None,
     }
-}
-
-fn wait(call: &Call) {
-    call.sleep(Duration::from_millis(500));
 }
 
 fn next_attempt(why: &str) -> Outcome {

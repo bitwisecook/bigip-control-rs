@@ -20,8 +20,9 @@
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_call::clock::{self, Instant};
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::{RestDriver, encode, is_absent, page_items};
 use bigip_object::{
@@ -2197,13 +2198,13 @@ impl<X: HttpExchange> AsmCodec<X> {
                 return outcome;
             };
             let pending = applied && self.unapplied(call, &unit.key) != Some(Unapplied::No);
-            if !pending || Instant::now() >= end {
+            let ends = !pending || Instant::now() >= end;
+            if ends || clock::sleep(Duration::from_millis(500)).is_err() {
                 if pending {
                     readback.drift.push(format!("{}.is-modified", unit.key));
                 }
                 return Outcome::Committed { attempt, readback };
             }
-            std::thread::sleep(Duration::from_millis(500));
         }
     }
 

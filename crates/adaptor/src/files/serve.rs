@@ -12,8 +12,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_call::clock::Instant;
 use bigip_call::{Advice, Class, Problem};
 
 use super::{Digest, FileError, FileName};
@@ -87,6 +88,10 @@ impl SourceUrl {
     /// # Errors
     /// `invalid`, code `bigip.file.source`, when the content does not have
     /// the digest; `unavailable` when the listener cannot bind.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "this is the body of a thread, and a browser has none"
+    )]
     pub fn serve(
         listen: SocketAddr,
         host: &str,

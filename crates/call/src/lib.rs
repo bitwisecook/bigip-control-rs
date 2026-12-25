@@ -22,7 +22,9 @@ pub use retry::{Breaker, RetryPolicy, Retrying, Try};
 use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use self::clock::Instant;
 
 /// Checks the standard hyphenated spelling of a UUID.
 #[must_use]
@@ -85,15 +87,19 @@ impl Call {
 
     /// Waits for a time, or less when the call is cancelled or its deadline
     /// comes first.
-    pub fn sleep(&self, time: Duration) {
+    ///
+    /// # Errors
+    /// `unsupported`, `bigip.call.no-wait`, in a browser, which cannot wait. A
+    /// loop must end then.
+    pub fn sleep(&self, time: Duration) -> Result<(), Problem> {
         let end = Instant::now() + time;
         let end = self.deadline.map_or(end, |deadline| deadline.min(end));
         loop {
             let left = end.saturating_duration_since(Instant::now());
             if left.is_zero() || self.cancelled.load(Ordering::SeqCst) {
-                return;
+                return Ok(());
             }
-            std::thread::sleep(left.min(Duration::from_millis(20)));
+            clock::sleep(left.min(Duration::from_millis(20)))?;
         }
     }
 
