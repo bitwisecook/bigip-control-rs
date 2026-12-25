@@ -9,11 +9,15 @@ require "weakref"
 ROUNDS = 50
 
 class Silent < BigIP::Exchange
-  def call(_request) = [500, {}, ""]
+  def call(_request)
+    [500, {}, ""]
+  end
 end
 
 class Nothing
-  def call(*) = nil
+  def call(*)
+    nil
+  end
 end
 
 def open_refused
