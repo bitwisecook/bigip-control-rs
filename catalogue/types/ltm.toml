@@ -6912,12 +6912,6 @@ facts = { to = ["sys/file/external-monitor"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "ltm/monitor/external#user-defined"
-facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "ltm/monitor/firepass#defaults-from"
 facts = { to = ["ltm/monitor/firepass"], form = "link" }
 
@@ -8280,12 +8274,6 @@ facts = { keywords = ["none"], form = "integer" }
 [[record]]
 part = "model"
 record = "field"
-id = "ltm/monitor/snmp-dca#user-defined"
-facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "ltm/monitor/snmp-dca#version"
 facts = { keywords = ["none", "v1"], form = "integer" }
 
@@ -8312,12 +8300,6 @@ part = "model"
 record = "field"
 id = "ltm/monitor/snmp-dca-base#destination"
 facts = { form = "target" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "ltm/monitor/snmp-dca-base#user-defined"
-facts = { form = "list" }
 
 [[record]]
 part = "model"

@@ -1985,3 +1985,12 @@ reason = "The value names the object that has it."
 "asm/server-technologies" = ["server-technology-name"]
 "asm/signature-sets" = ["name"]
 "asm/signatures" = ["name"]
+
+[[exception]]
+reason = "The program of the monitor gives the variable its name and its value."
+
+[exception.paths]
+"gtm/monitor/external" = ["user-defined/name", "user-defined/value"]
+"ltm/monitor/external" = ["user-defined/name", "user-defined/value"]
+"ltm/monitor/snmp-dca" = ["user-defined/name", "user-defined/value"]
+"ltm/monitor/snmp-dca-base" = ["user-defined/name", "user-defined/value"]
