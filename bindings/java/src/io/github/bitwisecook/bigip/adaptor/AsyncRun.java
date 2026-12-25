@@ -4,6 +4,7 @@
 package io.github.bitwisecook.bigip.adaptor;
 
 import java.lang.ref.Cleaner;
+import java.util.List;
 import java.util.concurrent.Executor;
 
 /** The async form of {@link Run}: a durable run. A free of this object does not stop the run. */
@@ -42,6 +43,16 @@ public final class AsyncRun {
     /** {@return the status after the core stops the run at the next safe point} */
     public BigipFuture<RunStatus> stop() {
         return NativeCall.start(executor, call -> FromNative.status(handle.use(run -> Native.runStop(run, call))));
+    }
+
+    /**
+     * Returns the temporary files that the AS3 deployment made. It reads only the journal.
+     *
+     * @return the files, or an empty list while the run has no result
+     */
+    public BigipFuture<List<TemporaryFile>> temporaryFiles() {
+        return NativeCall.start(executor, call -> TemporaryFile.read(FromNative.text(
+            handle.use(run -> Native.runTemporaryFiles(run, call)))));
     }
 
     @Override
