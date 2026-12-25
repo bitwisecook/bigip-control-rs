@@ -445,6 +445,8 @@ mod tests {
         let quoted = Value::Text("a \"b\" c".into());
         for (kind, field) in [
             ("ltm/snatpool", "description"),
+            // Without the refusal, REST would store it without its quotation marks.
+            ("security/protocol-inspection/signature", "sig"),
             ("ltm/monitor/http", "send"),
             ("ltm/monitor/http", "recv"),
             ("ltm/pool", "load-balancing-mode"),

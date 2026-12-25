@@ -1338,6 +1338,15 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 }
 
+fn no_zone(key: &ObjectRef, name: &str) -> Problem {
+    unsupported(
+        key,
+        format!(
+            "tmsh takes {name} in the time zone of the device, which the SDK does not know: use the REST route"
+        ),
+    )
+}
+
 fn unsupported(key: &ObjectRef, message: String) -> Problem {
     Problem::new(Class::Unsupported, "bigip.units.field", message).target(key.to_string())
 }
@@ -1365,12 +1374,7 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
     Ok(match &*crate::codec::writable(kind, name, value) {
         // tmsh takes the local time of the device, and does not give the zone.
         Value::Integer(_) if field(kind, name).is_some_and(|f| f.form == Form::Time) => {
-            return Err(unsupported(
-                key,
-                format!(
-                    "tmsh takes {name} in the time zone of the device, which the SDK does not know: use the REST route"
-                ),
-            ));
+            return Err(no_zone(key, name));
         }
         Value::Integer(n) => n.to_string(),
         Value::Flag(_) => {
@@ -1412,6 +1416,7 @@ fn tmsh_change(
             let known = field(kind, name)
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
+                (Form::Time, _) => Err(no_zone(key, name)),
                 (Form::Links(_), _) | (Form::List(_), None) => Ok("none".into()),
                 (Form::List(_), Some(text)) => tmsh_value(kind, key, name, &known.form.read(text)),
                 (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
@@ -3344,6 +3349,15 @@ mod write_tests {
             assert_eq!(sent, "2026-12-24T21:42:12Z", "{key} {name}");
             let refused = tmsh_change(kind, &key, name, &change).unwrap_err();
             assert_eq!(refused.code, "bigip.units.field", "{key} {name}");
+            let old = Change::Set(Value::Integer(0));
+            for (change, sent) in [(&Change::Clear, name == "first-occurrence"), (&old, false)] {
+                let rest = crate::codec::rest::rest_change(kind, &key, name, change);
+                assert_eq!(rest.is_ok_and(|text| text == "epoch"), sent, "{key} {name}");
+                assert!(
+                    tmsh_change(kind, &key, name, change).is_err(),
+                    "{key} {name}"
+                );
+            }
             checked += 1;
         }
         assert!(checked > 50, "{checked}");
