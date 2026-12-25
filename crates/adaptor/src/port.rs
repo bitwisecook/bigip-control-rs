@@ -2159,6 +2159,7 @@ pub(crate) fn locate<'a>(
                 .get(key.name.as_deref().unwrap_or_default())
                 .filter(|part| part.key.kind == key.kind)
                 .or_else(|| o.parts.values().find(|part| part.key == **key))
+                .or_else(|| o.blocks.values().flatten().find(|one| one.key == **key))
         });
     }
     object
@@ -2246,6 +2247,15 @@ pub fn expect(op: &Operation) -> Expect {
 /// The name of the capability operation of a semantic operation.
 #[must_use]
 pub fn operation_name(op: &Operation) -> &'static str {
+    if crate::codec::blocks::is_member(op) {
+        return match &op.change {
+            Change::Set(_) => "set-block-field",
+            Change::Clear => "clear-block-field",
+            Change::Null => "null-block-field",
+            Change::Secret(_) => "set-block-secret",
+            Change::Create(_) | Change::Delete | Change::Irreversible => "irreversible",
+        };
+    }
     let part = op.target.parent.is_some();
     match (&op.change, part) {
         (Change::Create(_), false) => "create",

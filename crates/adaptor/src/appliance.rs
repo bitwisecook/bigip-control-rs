@@ -3,6 +3,7 @@
 
 //! One device: its sources, its routes for writes and its capability records.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
@@ -1068,6 +1069,7 @@ impl Appliance {
             let own = writes.source.own_fields(call, key).ok()??;
             // A reply without the name of the parent is not such a list.
             own.contains("defaults-from").then(|| {
+                let fields = fields.iter().map(AsRef::as_ref);
                 let same = parents::followed(object, Some(parent), fields).into_iter();
                 let same = same.filter(|field| !own.contains(*field));
                 (key.clone(), same.map(Into::into).collect())
@@ -1082,7 +1084,7 @@ impl Appliance {
         let deleted = given_back(baseline, preview).into_iter();
         let written = written_back(baseline, preview);
         let followers = written.values().filter(|(object, _, fields)| {
-            !parents::followed(object, None, fields.iter().copied()).is_empty()
+            !parents::followed(object, None, fields.iter().map(AsRef::as_ref)).is_empty()
         });
         let keys: BTreeSet<_> = deleted
             .map(|(object, _)| object)
@@ -1706,21 +1708,30 @@ fn given_back<'v>(
 fn written_back<'v>(
     baseline: &'v View,
     preview: &'v Preview,
-) -> BTreeMap<&'v ObjectRef, (&'v Observation, bool, Vec<&'v str>)> {
+) -> BTreeMap<&'v ObjectRef, (&'v Observation, bool, Vec<Cow<'v, str>>)> {
     use bigip_planner::Change;
     let mut out = BTreeMap::new();
     let units = preview.units_for_execution().iter().flat_map(Unit::each);
     for op in units.flat_map(|unit| &unit.operations) {
-        let Some(object) = baseline.observation(&op.target) else {
+        let block = crate::codec::blocks::field_of(&op.target);
+        let target = if block.is_some() {
+            op.owner()
+        } else {
+            &op.target
+        };
+        let Some(object) = baseline.observation(target) else {
             continue;
         };
-        let fields: Vec<&str> = match (&op.inverse, op.field.as_deref()) {
-            (Change::Irreversible, _) => continue,
-            (Change::Create(fields), None) => fields.keys().map(AsRef::as_ref).collect(),
-            (_, Some(field)) => vec![field],
+        let fields: Vec<Cow<'_, str>> = match (&op.inverse, op.field.as_deref(), block) {
+            (Change::Irreversible, ..) => continue,
+            (Change::Create(fields), None, _) => {
+                fields.keys().map(|name| Cow::from(&**name)).collect()
+            }
+            (_, Some(field), Some(block)) => vec![format!("{}.{field}", block.name).into()],
+            (_, Some(field), None) => vec![field.into()],
             _ => continue,
         };
-        let one = out.entry(&op.target).or_insert((object, false, vec![]));
+        let one = out.entry(target).or_insert((object, false, vec![]));
         one.1 |= op.change == Change::Delete;
         one.2.extend(fields);
     }
@@ -1754,6 +1765,7 @@ fn unfollowed(baseline: &View, facts: &Facts, preview: &Preview) -> Vec<Problem>
         }
         let name = parents::parent(object);
         let parent = known_parent(baseline, &facts.parents, name.as_ref());
+        let fields = fields.iter().map(AsRef::as_ref);
         let fields = parents::followed(object, parent, fields);
         if fields.is_empty() {
             continue;

@@ -2608,7 +2608,8 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
     let mut path = Vec::new();
     if op.target != *owner && !whole {
         path.push(parts_field(owner, &op.target)?.into());
-        path.push(op.target.name.clone().unwrap_or_default());
+        // One nested block has no name.
+        path.extend(op.target.name.clone());
     }
     if let Some(field) = &op.field {
         path.push(field.clone());

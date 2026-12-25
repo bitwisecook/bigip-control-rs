@@ -2152,3 +2152,41 @@ driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+# One member of a nested block. The lab changed one member over REST and tmsh, and
+# the other members kept their values.
+[[capability]]
+id = "ltm/profile/http/hsts#set-block-field@rest-object"
+operation = "set-block-field"
+kind = "ltm/profile/http/hsts"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/http/hsts#set-block-field@tmsh-transaction"
+operation = "set-block-field"
+kind = "ltm/profile/http/hsts"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/virtual/security-nat-policy#set-block-field@rest-object"
+operation = "set-block-field"
+kind = "ltm/virtual/security-nat-policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/virtual/security-nat-policy#set-block-field@tmsh-transaction"
+operation = "set-block-field"
+kind = "ltm/virtual/security-nat-policy"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"

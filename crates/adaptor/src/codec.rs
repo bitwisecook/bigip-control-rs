@@ -404,9 +404,12 @@ pub(crate) fn writable<'a>(kind: &Kind, field: &str, value: &'a Value) -> Cow<'a
 /// The kind that the capability record of an operation names: the object that
 /// the device stores. The records for the entries of a virtual server came from
 /// its profiles, so an LTM policy there needs a record of its own. So does a rule
-/// of an LTM policy.
+/// of an LTM policy, and so does each nested block.
 pub(crate) fn recorded_kind(op: &bigip_planner::Operation) -> String {
     let entry = &op.target.kind;
+    if blocks::is_member(op) {
+        return entry.path();
+    }
     if matches!(
         entry.path().as_str(),
         listener::POLICIES | bigip_planner::policy_text::RULE

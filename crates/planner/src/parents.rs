@@ -115,12 +115,23 @@ pub fn followed<'f>(
         return vec![];
     }
     let same = |name: &str| {
-        parent.is_none_or(|parent| text(&child.field(name)) == text(&parent.field(name)))
+        parent.is_none_or(|parent| text(&value(child, name)) == text(&value(parent, name)))
     };
     let fields = fields.into_iter();
     fields
         .filter(|name| !matches!(*name, PARENT | OWN) && same(name))
         .collect()
+}
+
+/// The value of a field, or of a member of a nested block such as `hsts.mode`.
+fn value(object: &Observation, name: &str) -> FieldState {
+    let member = name.split_once('.').and_then(|(block, member)| {
+        let [one] = &object.blocks.get(block)?[..] else {
+            return None;
+        };
+        Some(one.field(member))
+    });
+    member.unwrap_or_else(|| object.field(name))
 }
 
 /// The value of a field as text. `none`, an empty list and a field that is not
