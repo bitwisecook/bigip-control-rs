@@ -305,3 +305,34 @@ fn a_connectivity_profile_has_the_bundle_of_its_partition() {
         }
     }
 }
+
+/// REST gives a list of names with the links to the objects beside it, such as
+/// `caDevices` and `caDevicesReference` of a trust domain.
+#[test]
+fn a_list_with_its_references_beside_it_is_not_lost() {
+    let mut lost = vec![];
+    for known in schema().kinds() {
+        let kind = &known.kind;
+        if kind.as_str().ends_with('*') || known.code.is_some() {
+            continue;
+        }
+        for field in &known.fields {
+            let reply = json!({
+                "fullPath": "/P/one",
+                &*field.rest: ["/Common/a", "/Common/b"],
+                format!("{}Reference", field.rest): [
+                    {"link": "https://localhost/mgmt/tm/x/~Common~a?ver=21.1.0"},
+                    {"link": "https://localhost/mgmt/tm/x/~Common~b?ver=21.1.0"},
+                ],
+            });
+            let Ok(one) = native(kind, &reply) else {
+                continue;
+            };
+            let shown = format!("{:?}", one.input);
+            if !shown.contains("Common/a") || !shown.contains("Common/b") {
+                lost.push(format!("{kind} {} {:?}", field.name, field.form));
+            }
+        }
+    }
+    assert!(lost.is_empty(), "{} {}", lost.len(), lost.join("\n"));
+}
