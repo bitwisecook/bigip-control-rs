@@ -2136,6 +2136,9 @@ fn unproven_absence(unit: &Unit, owner: Option<&Observation>, expect: &Expect) -
 fn shows_clear(owner: Option<&Observation>, expect: &Expect) -> bool {
     let object = locate(owner, &expect.target);
     let field = expect.field.as_deref().unwrap_or_default();
+    if crate::keeps_clear(&expect.target.kind, field) {
+        return false;
+    }
     object.is_some_and(
         |o| matches!(o.field(field), FieldState::Opaque(text) if &*text == crate::CLEAR),
     )
@@ -2216,7 +2219,10 @@ pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
         },
         // A field that the device does not show is not shown in the
         // readback either; clear text is not a sealed secret.
-        Expected::Sealed => match state {
+        Expected::Sealed => match &state {
+            FieldState::Opaque(text) if &**text == crate::CLEAR => {
+                crate::keeps_clear(&expect.target.kind, field)
+            }
             FieldState::Opaque(_) => crate::is_encrypted(&state),
             FieldState::Unset | FieldState::Unread(_) => true,
             _ => false,
@@ -2661,6 +2667,38 @@ pub fn scope_fence_at(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The name of a community is a secret that BIG-IP keeps in clear text. A
+    /// password in clear text is still a fault.
+    #[test]
+    fn a_community_name_in_clear_text_is_as_expected() {
+        for (list, field, expected) in [
+            ("communities", "community-name", true),
+            ("users", "auth-password", false),
+        ] {
+            let owner = ObjectRef::new("sys/snmp", "");
+            let target = owner
+                .clone()
+                .part(&*format!("sys/snmp/{list}"), "/Common/one");
+            let provenance = bigip_object::Provenance {
+                source: "rest".into(),
+                revision: None,
+                complete: true,
+            };
+            let mut entry = Observation::present("a", target.clone(), provenance.clone());
+            let clear = FieldState::Opaque(crate::CLEAR.into());
+            entry.fields.insert(field.into(), clear);
+            let mut seen = Observation::present("a", owner, provenance);
+            seen.parts.insert("/Common/one".into(), entry);
+            let expect = Expect {
+                target,
+                field: Some(field.into()),
+                expected: Expected::Sealed,
+            };
+            assert_eq!(super::shows(Some(&seen), &expect), expected, "{list}");
+            assert_ne!(super::shows_clear(Some(&seen), &expect), expected, "{list}");
+        }
+    }
 
     #[test]
     fn the_result_of_a_monitor_is_no_part_of_the_baseline() {

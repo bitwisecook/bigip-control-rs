@@ -478,6 +478,32 @@ fn access_with_a_logon_page() -> BTreeMap<ObjectRef, Observation> {
     baselines
 }
 
+/// The links of a policy item are in its nested blocks. A baseline of
+/// `bigip-control-v4` has a list of names.
+#[test]
+fn an_agent_in_a_block_reaches_its_profile() {
+    let mut baselines = access_with_a_logon_page();
+    let entry = ObjectRef::new("apm/policy/policy-item", "/P/ent");
+    let agent = ObjectRef::new("apm/policy/agent/logon-page", "/P/logon");
+    let profile = ObjectRef::new("apm/profile/access", "/P/ap");
+    let cycle = super::cycle_of(&agent.kind).unwrap();
+    assert_eq!(
+        super::owners_of(&baselines, cycle, &agent),
+        std::slice::from_ref(&profile)
+    );
+    let item = baselines.get_mut(&entry).unwrap();
+    item.fields.remove("agents");
+    let key = ObjectRef {
+        parent: Some(Box::new(entry.clone())),
+        ..ObjectRef::new("apm/policy/policy-item/agents", "/P/logon")
+    };
+    let mut block = item.clone();
+    block.key = key;
+    block.fields = [("name".into(), FieldState::explicit(text("/P/logon")))].into();
+    item.blocks.insert("agents".into(), vec![block]);
+    assert_eq!(super::owners_of(&baselines, cycle, &agent), [profile]);
+}
+
 #[test]
 fn a_change_of_an_agent_adds_one_apply_of_its_profile() {
     let baselines = access_with_a_logon_page();

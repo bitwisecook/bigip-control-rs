@@ -496,7 +496,7 @@ gtm/listener-doh-server/profiles	0	1
 gtm/listener/profiles	0	1
 gtm/monitor/bigip	0	9
 gtm/monitor/bigip-link	0	8
-gtm/monitor/external	2	12
+gtm/monitor/external	1	14
 gtm/monitor/firepass	2	14
 gtm/monitor/ftp	1	14
 gtm/monitor/gateway-icmp	0	12
@@ -664,7 +664,7 @@ ltm/message-routing/sip/transport-config/profiles	0	1
 ltm/monitor/arp	0	15
 ltm/monitor/diameter	1	22
 ltm/monitor/dns	0	22
-ltm/monitor/external	0	13
+ltm/monitor/external	0	15
 ltm/monitor/firepass	0	14
 ltm/monitor/ftp	2	20
 ltm/monitor/gateway-icmp	1	17
@@ -693,8 +693,8 @@ ltm/monitor/scripted	0	12
 ltm/monitor/sip	4	22
 ltm/monitor/smb	1	16
 ltm/monitor/smtp	0	12
-ltm/monitor/snmp-dca	0	18
-ltm/monitor/snmp-dca-base	0	12
+ltm/monitor/snmp-dca	0	20
+ltm/monitor/snmp-dca-base	0	14
 ltm/monitor/soap	1	24
 ltm/monitor/tcp	1	22
 ltm/monitor/tcp-echo	1	17

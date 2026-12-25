@@ -12,7 +12,7 @@ use bigip_adaptor::{
     codec::tmsh::read_text, load, schema,
 };
 use bigip_call::Call;
-use bigip_object::{Field, Form, Kind, KindSchema, ObjectRef, Observation};
+use bigip_object::{Field, Form, Kind, KindSchema, ObjectRef, Observation, Value as FieldValue};
 use bigip_transport_file::Bytes;
 use serde_json::{Map, Value, json};
 
@@ -203,4 +203,99 @@ fn each_nested_block_is_the_same_from_each_source() {
     }
     println!("{kinds} kinds, {fields} fields, skipped {skipped:?}");
     assert!(faults.is_empty(), "{} {}", faults.len(), faults.join("\n"));
+}
+
+/// Reads one object from each source and gives the entries of its blocks.
+fn entries(kind: &str, name: &str, text: &str, reply: &Value) -> [Vec<String>; 3] {
+    let kind = Kind::new(kind);
+    let views = views(&kind, name, text, reply.as_object().unwrap()).unwrap();
+    views.map(|view| shown(&view, &ObjectRef::new(kind.clone(), name)))
+}
+
+/// A lab read of an external monitor gave this REST form.
+#[test]
+fn a_variable_of_a_monitor_has_a_name_and_a_value() {
+    for kind in [
+        "gtm/monitor/external",
+        "ltm/monitor/external",
+        "ltm/monitor/snmp-dca",
+        "ltm/monitor/snmp-dca-base",
+    ] {
+        let [tmsh, archive, rest] = entries(
+            kind,
+            "/P/one",
+            "    timeout 16\n    user-defined HOST a.example\n    user-defined PATH \"/a b\"\n",
+            &json!({"timeout": 16, "apiRawValues": {
+                "userDefined HOST": "a.example", "userDefined PATH": "/a b"}}),
+        );
+        assert_eq!(tmsh.len(), 4, "{tmsh:?}");
+        assert!(
+            tmsh[0].starts_with("user-defined[0 HOST].name="),
+            "{tmsh:?}"
+        );
+        assert!(tmsh[3].contains("Text(\"/a b\")"), "{tmsh:?}");
+        assert_eq!(tmsh, archive);
+        assert_eq!(tmsh, rest);
+    }
+}
+
+#[test]
+fn an_agent_of_an_access_policy_item_keeps_its_type() {
+    let [tmsh, archive, rest] = entries(
+        "apm/policy/policy-item",
+        "/P/one",
+        "    agents {\n        /P/deny {\n            type ending-deny\n        }\n    }\n",
+        &json!({"agents": [{"name": "deny", "partition": "P", "type": "ending-deny"}]}),
+    );
+    assert_eq!(tmsh.len(), 2, "{tmsh:?}");
+    assert!(tmsh[1].contains("ending-deny"), "{tmsh:?}");
+    assert_eq!(tmsh, archive);
+    assert_eq!(tmsh, rest);
+}
+
+#[test]
+fn the_services_of_a_self_ip_are_a_list_from_each_source() {
+    let kind = Kind::new("net/self");
+    for (text, reply, expected) in [
+        ("default", json!(["default"]), vec!["default"]),
+        ("{ default }", json!(["default"]), vec!["default"]),
+        (
+            "{ tcp:22 tcp:443 }",
+            json!(["tcp:22", "tcp:443"]),
+            vec!["tcp:22", "tcp:443"],
+        ),
+        ("none", json!("none"), vec![]),
+    ] {
+        let mut fields = Map::new();
+        fields.insert("allowService".into(), reply);
+        let text = format!("    allow-service {text}\n");
+        let expected = expected
+            .into_iter()
+            .map(|word| FieldValue::Text(word.into()));
+        let expected = FieldValue::List(expected.collect());
+        for view in views(&kind, "/P/one", &text, &fields).unwrap() {
+            let object = view.observation(&ObjectRef::new(kind.clone(), "/P/one"));
+            let state = object.unwrap().field("allow-service");
+            assert_eq!(state.value(), Some(&expected), "{text}");
+        }
+    }
+}
+
+/// A saved configuration has no line for the bundle, and the device gives the
+/// one of the partition of the profile.
+#[test]
+fn a_connectivity_profile_has_the_bundle_of_its_partition() {
+    let kind = Kind::new("apm/profile/connectivity");
+    for partition in ["Common", "P"] {
+        let name = format!("/{partition}/one");
+        let bundle = format!("/{partition}/default-citrix-client-bundle");
+        let mut reply = Map::new();
+        reply.insert("citrixClientBundle".into(), json!(bundle));
+        for view in views(&kind, &name, "    location-specific true\n", &reply).unwrap() {
+            let object = view.observation(&ObjectRef::new(kind.clone(), &name));
+            let state = object.unwrap().field("citrix-client-bundle");
+            let expected = FieldValue::Text(bundle.as_str().into());
+            assert_eq!(state.value(), Some(&expected), "{name}");
+        }
+    }
 }
