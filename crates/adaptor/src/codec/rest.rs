@@ -1027,6 +1027,12 @@ fn rest_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
     let known = field(kind, name);
     Ok(match &*crate::codec::writable(kind, name, value) {
         Value::Integer(n) if known.is_some_and(|f| f.form == Form::Time) => {
+            if *n <= 0 {
+                return Err(unsupported(
+                    key,
+                    format!("{name} needs a time after 1970: clear it to have no time"),
+                ));
+            }
             let text = bigip_object::utc_text(*n).ok_or_else(|| {
                 unsupported(key, format!("{name} needs a year from 0000 to 9999"))
             })?;
@@ -1061,6 +1067,12 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
         .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
     match (&known.form, known.omitted.as_deref()) {
         (Form::Links(_), _) => Ok(json!([])),
+        // The device shows this word for a time that is not set.
+        (Form::Time, _) if known.keywords.iter().any(|k| &**k == "epoch") => Ok(json!("epoch")),
+        (Form::Time, _) => Err(unsupported(
+            key,
+            format!("no lab result shows how REST clears {name}"),
+        )),
         (Form::List(_), Some(text)) => rest_value(kind, key, name, &known.form.read(text)),
         (Form::Integer, Some(text)) => Ok(text
             .parse::<i64>()
