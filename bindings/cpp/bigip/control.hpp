@@ -8,6 +8,7 @@
 #include "secret.hpp"
 #include "transport.hpp"
 #include "model.hpp"
+#include "../../c/bigip/cache.h"
 #include "../../c/bigip/control.h"
 
 #include <chrono>
@@ -487,6 +488,11 @@ inline std::uint32_t limit_ms(std::chrono::milliseconds timeout) {
     return timeout.count() > static_cast<std::chrono::milliseconds::rep>(Limit::max())
                ? Limit::max()
                : static_cast<std::uint32_t>(timeout.count());
+}
+
+inline std::uint64_t age_ms(std::chrono::milliseconds age) {
+    if (age.count() < 0) throw_argument("The age of an answer is less than zero");
+    return static_cast<std::uint64_t>(age.count());
 }
 
 /**
@@ -1031,6 +1037,12 @@ public:
     std::vector<Kind> all() const;
     /** Each object, of any kind. Object::as() gives its type. */
     std::vector<model::Object> objects() const;
+    /** The time of the oldest answer in this view, or std::nullopt if the source does not tell it. */
+    std::optional<std::chrono::system_clock::time_point> read_at() const noexcept {
+        std::int64_t unix_ms = 0;
+        if (!bigip_view_read_at(view_.get(), &unix_ms)) return std::nullopt;
+        return std::chrono::system_clock::time_point(std::chrono::milliseconds(unix_ms));
+    }
     /** The kinds that the device refused. Only a load with LoadOptions::partial has them. */
     std::vector<RefusedKind> refused() const {
         std::vector<RefusedKind> refused;
@@ -1723,6 +1735,20 @@ struct LoadOptions {
     bool whole = false; /**< The account sees every partition, so a missing object is absent. */
     bool partial = false; /**< Keep the load if the device refuses a kind. See View::refused(). */
     const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
+    /**
+     * Oldest answer of a cache to use. Without a value, the cache applies its own limit. With 0, the
+     * device answers, and the caches keep the new answer. See Driver::cached().
+     */
+    std::optional<std::chrono::milliseconds> max_age = {};
+};
+
+/** What a cache of a device holds now. */
+struct CacheStatus {
+    std::size_t entries; /**< Answers that it keeps. */
+    std::size_t bytes; /**< Their approximate size. */
+    std::uint64_t hits; /**< Answers that it gave. */
+    std::uint64_t misses; /**< Questions that it asked the device. */
+    std::size_t writes; /**< Writes that run or are in doubt. If there is one, each read goes to the device. */
 };
 
 /** What an account can see. */
@@ -1775,8 +1801,11 @@ public:
         native.whole = options.whole;
         native.partial = options.partial;
         native.call = options.call ? options.call->native() : nullptr;
+        const auto max_age = options.max_age ? detail::age_ms(*options.max_age) : BIGIP_ANY_AGE;
         bigip_view *view = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_device_load(device_.get(), &native, &view, error); });
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_load_kept(device_.get(), &native, max_age, &view, error);
+        });
         return View(view);
     }
     /**
@@ -1799,6 +1828,41 @@ public:
         options.keys = {key};
         options.call = &call;
         return load(options);
+    }
+    /** The key of each object of a kind, such as `ltm/pool`, without its settings. A cache can answer. */
+    std::vector<Key> names(std::string_view kind, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(kind);
+        bigip_keys *found = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_names(device_.get(), text.c_str(), call.native(), &found, error);
+        });
+        const detail::Owned<bigip_keys, bigip_keys_free> owned(found);
+        std::vector<Key> keys;
+        for (std::size_t i = 0; i < bigip_keys_count(found); ++i) keys.emplace_back(KeyView(bigip_keys_at(found, i)));
+        return keys;
+    }
+    /** The name of each object of a kind of the model, such as `device.names<ltm::Pool>()`. */
+    template <typename Kind>
+    std::vector<model::Ref<Kind>> names(const Call &call = Call::none()) const {
+        std::vector<model::Ref<Kind>> refs;
+        for (const auto &key : names(Kind::kind, call)) refs.emplace_back(key.name());
+        return refs;
+    }
+    /** What each cache in the driver of this device holds, with an inner cache before the outer one. */
+    std::vector<CacheStatus> caches() const {
+        bigip_caches *found = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_device_caches(device_.get(), &found, error); });
+        const detail::Owned<bigip_caches, bigip_caches_free> owned(found);
+        std::vector<CacheStatus> caches;
+        for (std::size_t i = 0; i < bigip_caches_count(found); ++i) {
+            const auto &cache = *bigip_caches_at(found, i);
+            caches.push_back({cache.entries, cache.bytes, cache.hits, cache.misses, cache.writes});
+        }
+        return caches;
+    }
+    /** Empties each cache of this device, for example after a change in the Configuration utility. */
+    void clear_caches() const {
+        detail::control_call([&](bigip_error **error) { return bigip_device_clear_caches(device_.get(), error); });
     }
     /**
      * Reads the version and the build. It is one small read, so it also shows if the device answers.
@@ -2319,6 +2383,48 @@ public:
     }
     /** The tmui driver over an HTTPS connection. Give it to with_tmui(). */
     static Driver tmui(const transport::Connection &connection) { return make(bigip_driver_tmui, connection); }
+
+    /**
+     * One driver from the drivers of one device, in order, such as REST and then tmsh. A read uses the
+     * first driver that answers, and the next driver gives the fields that the first does not give. A
+     * write goes through the first driver that can carry it. A list can hold caches and other lists.
+     */
+    static Driver list(const std::vector<Driver> &drivers) {
+        std::vector<const bigip_driver *> handles;
+        for (const auto &driver : drivers) handles.push_back(driver.driver_.get());
+        bigip_driver *list = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_list(handles.data(), handles.size(), &list, error);
+        });
+        return Driver(list);
+    }
+    /**
+     * A driver with a cache in front of this one, which does not change. Device::load() and
+     * Device::names() can then use answers that are less than `max_age` old. A write, its readback, an
+     * adoption and a recovery always read from the device. The data is in memory only, and has no
+     * secret value. A cache never keeps the answers of an archive.
+     */
+    Driver cached(std::chrono::milliseconds max_age, std::size_t max_bytes = 64 * 1024 * 1024) const {
+        if (max_bytes == 0) detail::throw_argument("A cache needs memory");
+        const bigip_cache_options options{detail::age_ms(max_age), max_bytes};
+        bigip_driver *cache = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_cached(driver_.get(), &options, &cache, error);
+        });
+        return Driver(cache);
+    }
+    /**
+     * Gives a REST, tmsh, tmctl or archive driver another name, for the source of a field, errors and
+     * the journal. The default is `rest`, `tmsh`, `tmctl` or `archive`. Two drivers of a device cannot
+     * have the same name. A recovery needs the name that the run had.
+     */
+    Driver &with_name(std::string_view name) {
+        const auto text = detail::c_text(name);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_set_name(driver_.get(), text.c_str(), error);
+        });
+        return *this;
+    }
 
     /** Gives a REST or tmsh driver the tmui driver of the same device. */
     Driver &with_tmui(const Driver &tmui) {

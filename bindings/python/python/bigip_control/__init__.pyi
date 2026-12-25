@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from datetime import datetime, timedelta
 from enum import Enum
 from ipaddress import IPv4Address, IPv6Address
 from os import PathLike
@@ -217,9 +218,15 @@ class TmuiDriver:
     def connection(self) -> Connection: ...
 
 class RestDriver:
-    """The iControl REST driver over a connection."""
+    """The iControl REST driver over a connection.
 
-    def __init__(self, connection: Connection, *, tmui: TmuiDriver | None = None) -> None: ...
+    ``name`` is for the source of a field, errors and the journal. Two drivers of a device cannot have
+    the same name. Without one, it is the type, such as ``rest``. The other drivers have it too.
+    """
+
+    def __init__(
+        self, connection: Connection, *, tmui: TmuiDriver | None = None, name: str | None = None
+    ) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
@@ -233,6 +240,7 @@ class TmshDriver:
         tmui: TmuiDriver | None = None,
         asm: Connection | None = None,
         shell: Connection | None = None,
+        name: str | None = None,
     ) -> None: ...
     @property
     def connection(self) -> Connection: ...
@@ -246,16 +254,59 @@ class ArchiveDriver:
         *,
         format: Literal["scf", "ucs", "qkview"] | None = None,
         passphrase: SecretToken | None = None,
+        name: str | None = None,
     ) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
 class TmctlDriver:
-    def __init__(self, connection: Connection) -> None: ...
+    def __init__(self, connection: Connection, *, name: str | None = None) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
-Driver = Connection | RestDriver | TmshDriver | TmctlDriver | ArchiveDriver
+class CachedDriver:
+    """A driver with a cache in front of another driver, which can be a list or another cache.
+
+    ``Device.load`` and ``Device.names`` can use an answer that is less than ``max_age`` old. A write,
+    its readback, an adoption and a recovery always read from the device. The data is in memory only,
+    and has no secret value. A cache never keeps the answers of an archive.
+    """
+
+    def __init__(
+        self, driver: Driver, max_age: timedelta, *, max_bytes: int = 67_108_864
+    ) -> None: ...
+
+class DriverList:
+    """One driver from the drivers of one device, in order, such as REST and then tmsh.
+
+    A read uses the first driver that answers, and the next driver gives the fields that the first
+    does not give. A write goes through the first driver that can carry it.
+    """
+
+    def __init__(self, drivers: Iterable[Driver]) -> None: ...
+
+class CacheStatus:
+    """What a cache holds now."""
+
+    @property
+    def entries(self) -> int:
+        """Answers that it keeps."""
+    @property
+    def bytes(self) -> int:
+        """Their approximate size."""
+    @property
+    def hits(self) -> int:
+        """Answers that it gave."""
+    @property
+    def misses(self) -> int:
+        """Questions that it asked the device."""
+    @property
+    def writes(self) -> int:
+        """Writes that run or are in doubt. If there is one, each read goes to the device."""
+
+Driver = (
+    Connection | RestDriver | TmshDriver | TmctlDriver | ArchiveDriver | CachedDriver | DriverList
+)
 CredentialFunction = Callable[[str, str], str | SecretValue | None]
 
 class Providers:
@@ -302,6 +353,9 @@ class View:
 
     @property
     def authority(self) -> str: ...
+    @property
+    def read_at(self) -> datetime | None:
+        """The time of the oldest answer in the view, in UTC. ``None`` if the source does not tell it."""
     def all(self, kind: type[_O]) -> dict[str, _O]:
         """Each object of a kind, by its full path.
 
@@ -570,8 +624,23 @@ class Device:
         follow: Sequence[str] = (),
         whole: bool = False,
         partial: bool = False,
+        max_age: timedelta | None = None,
         timeout: float | None = None,
-    ) -> View: ...
+    ) -> View:
+        """Loads objects into a view.
+
+        ``max_age`` is the age of the oldest answer of a cache to use. ``None`` is the limit of the
+        cache. With ``timedelta(0)`` the device answers, and the caches keep the new answer.
+        """
+    @overload
+    def names(self, kind: type[_O], *, timeout: float | None = None) -> list[Key[_O]]:
+        """The key of each object of a kind, without its settings. A cache can answer."""
+    @overload
+    def names(self, kind: str, *, timeout: float | None = None) -> list[Key[Any]]: ...
+    def caches(self) -> list[CacheStatus]:
+        """What each cache of the device holds, with an inner cache before the outer one."""
+    def clear_caches(self) -> None:
+        """Empties each cache of the device, for example after a change in the Configuration utility."""
     def statistics(self, view: View, kind: str, *, timeout: float | None = None) -> Statistics: ...
     def transaction(
         self,
@@ -946,7 +1015,17 @@ class AsyncDevice:
         follow: Sequence[str] = (),
         whole: bool = False,
         partial: bool = False,
+        max_age: timedelta | None = None,
     ) -> View: ...
+    @overload
+    async def names(self, kind: type[_O]) -> list[Key[_O]]:
+        """The key of each object of a kind, without its settings. A cache can answer."""
+    @overload
+    async def names(self, kind: str) -> list[Key[Any]]: ...
+    def caches(self) -> list[CacheStatus]:
+        """What each cache of the device holds, with an inner cache before the outer one."""
+    def clear_caches(self) -> None:
+        """Empties each cache of the device, for example after a change in the Configuration utility."""
     async def statistics(self, view: View, kind: str) -> Statistics: ...
     def transaction(
         self,

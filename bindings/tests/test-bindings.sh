@@ -91,12 +91,12 @@ for language in "$@"; do
                 "${compiler[@]}" bindings/c/tests/model/declared_view_test.c "$library" -lpthread -ldl -lm -o "$scratch/declared-view-test"
                 "$scratch/declared-view-test"
                 "${compiler[@]}" bindings/c/tests/adaptor/adaptor_test.c "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
-                "${compiler[@]}" bindings/c/tests/adaptor/cache_test.c "$library" -lpthread -ldl -lm -o "$scratch/cache-test"
-                "$scratch/cache-test" >&2
             else
                 "${compiler[@]}" bindings/cpp/tests/adaptor/adaptor_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
             fi
             "$scratch/adaptor-test" >&2
+            "${compiler[@]}" "bindings/$language/tests/adaptor/cache_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/cache-test"
+            "$scratch/cache-test" >&2
             "${compiler[@]}" "bindings/$language/tests/errors/errors_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/errors-test"
             python3 bindings/tests/test_errors.py "$language" -- "$scratch/errors-test" >&2
             "${compiler[@]}" "bindings/$language/tests/driver/error_matrix.$extension" "$library" -lpthread -ldl -lm -o "$scratch/error-matrix"
@@ -332,7 +332,10 @@ for language in "$@"; do
                 -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-faults:$kotlin_lib/kotlin-stdlib.jar:$coroutines" ErrorMatrixKt >&2
             ;;
-        python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
+        python)
+            python3 bindings/tests/test_cached_drivers.py -- python3 bindings/python/examples/adaptor/cached_drivers.py >&2
+            python3 bindings/python/examples/layers.py "${requests[@]}"
+            ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;
     esac > "$scratch/$language.jsonl"
 
