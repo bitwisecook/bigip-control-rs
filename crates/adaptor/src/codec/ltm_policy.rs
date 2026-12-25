@@ -505,7 +505,7 @@ mod tests {
             Some(Value::Flag(true))
         );
         assert_eq!(known("actions 0", "pool"), Some("/P/shop_pool".into()));
-        assert_eq!(known("actions 0", "port"), None);
+        assert_eq!(known("actions 0", "port"), Some(0.into()));
         for view in &views {
             let pool = view.of_kind(&kinds[1]).next().unwrap();
             let mut users = pool.used_by();

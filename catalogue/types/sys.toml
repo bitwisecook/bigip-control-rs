@@ -2479,7 +2479,7 @@ facts = { keywords = ["false", "true"] }
 part = "model"
 record = "field"
 id = "sys/folder#no-ref-check"
-facts = { keywords = ["false", "true"], closed = true }
+facts = { keywords = ["false", "true"], closed = true, default = "false" }
 
 [[record]]
 part = "model"

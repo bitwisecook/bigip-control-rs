@@ -9534,6 +9534,12 @@ facts = { to = ["ltm/pool"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/policy/rules/actions#expiry-secs"
+facts = { default = "0" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/policy/rules/actions#ifile"
 facts = { to = ["ltm/ifile"], form = "link" }
 
@@ -9564,6 +9570,12 @@ facts = { to = ["ltm/pool"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/policy/rules/actions#port"
+facts = { default = "0" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/policy/rules/actions#rateclass"
 facts = { to = ["net/rate-shaping/class"], form = "link" }
 
@@ -9572,6 +9584,12 @@ part = "model"
 record = "field"
 id = "ltm/policy/rules/actions#snatpool"
 facts = { to = ["ltm/snatpool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#status"
+facts = { default = "0" }
 
 [[record]]
 part = "model"
@@ -9588,8 +9606,20 @@ facts = { to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"], form = "lin
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/policy/rules/actions#vlan-id"
+facts = { default = "0" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/policy/rules/conditions#datagroup"
 facts = { to = ["ltm/data-group/external", "ltm/data-group/internal"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/conditions#index"
+facts = { default = "0" }
 
 [[record]]
 part = "model"
@@ -18109,7 +18139,7 @@ facts = { name = "appCloudSecurityServices" }
 part = "model"
 record = "field"
 id = "ltm/virtual#auto-discovery"
-facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, reviewed = "true", unproven-write = "true" }
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, default = "disabled", reviewed = "true", unproven-write = "true" }
 
 [[record]]
 part = "rest"
@@ -18486,8 +18516,20 @@ facts = { keywords = ["yes", "no"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/virtual-address#floating"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/virtual-address#icmp-echo"
 facts = { keywords = ["enabled", "disabled", "selective", "always", "any", "all"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual-address#inherited-traffic-group"
+facts = { device = "true" }
 
 [[record]]
 part = "model"
@@ -18578,6 +18620,12 @@ part = "model"
 record = "field"
 id = "ltm/virtual-address#traffic-group"
 facts = { to = ["cm/traffic-group"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual-address#unit"
+facts = { device = "true" }
 
 [[record]]
 part = "model"

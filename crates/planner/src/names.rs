@@ -100,6 +100,83 @@ fn check_member(name: &str) -> Result<(), String> {
     }
 }
 
+/// Whether this is the name of a URL of a WAF policy, such as `https:/login`.
+fn is_url(name: &str) -> bool {
+    has_protocol(name, &["http", "https"])
+}
+
+fn has_protocol(name: &str, protocols: &[&str]) -> bool {
+    name.split_once(':')
+        .is_some_and(|(protocol, path)| protocols.contains(&protocol) && !path.is_empty())
+}
+
+/// Checks the name of a new part of a WAF policy that has more than one value.
+/// The service gets the values apart, and refuses a wrong one only when it is
+/// written.
+fn check_waf_part(kind: &str, name: &str) -> Result<(), String> {
+    let pair = |separator: char| {
+        name.split_once(separator)
+            .is_some_and(|(one, other)| !one.is_empty() && !other.is_empty())
+    };
+    let words: Vec<&str> = name.split(' ').collect();
+    let is_flow = |words: &[&str]| {
+        matches!(words, [from, to, method]
+            if (*from == "-" || is_url(from)) && is_url(to) && !method.is_empty())
+    };
+    let (right, form) = match kind {
+        "asm/policy/url" => (is_url(name), "http:/path or https:/path"),
+        "asm/policy/websocket-url" => (has_protocol(name, &["ws", "wss"]), "ws:/path or wss:/path"),
+        // The protection that the service makes for the other login pages.
+        "asm/policy/brute-force" if name == "default" => return Ok(()),
+        "asm/policy/login-page" | "asm/policy/brute-force" => {
+            (is_url(name), "http:/path or https:/path")
+        }
+        "asm/policy/csrf-url" => (
+            pair(':') && !name.starts_with('/'),
+            "METHOD:/path, such as POST:/path",
+        ),
+        "asm/policy/microservice" => (pair(':'), "host:/path, such as svc.example:/api/*"),
+        "asm/policy/navigation-parameter" => (pair(':'), "/path:parameter"),
+        "asm/policy/url-parameter" => (
+            pair(' ') && is_url(words[0]),
+            "URL parameter, such as https:/path user",
+        ),
+        "asm/policy/flow" => (
+            is_flow(&words),
+            "FROM TO METHOD, such as https:/from https:/to GET, with - for an entry point",
+        ),
+        "asm/policy/flow-parameter" => (
+            words.len() > 3 && is_flow(&words[..3]) && !words[3].is_empty(),
+            "FROM TO METHOD parameter, such as https:/from https:/to GET user",
+        ),
+        _ => return Ok(()),
+    };
+    if right {
+        Ok(())
+    } else {
+        Err(format!("needs the form {form}"))
+    }
+}
+
+/// Refuses a new part of a WAF policy with a name of another form.
+fn check_waf_parts(plan: &mut Plan) {
+    let mut blockers = Vec::new();
+    for op in &plan.operations {
+        let (Change::Create(_), Some(name)) = (&op.change, op.target.name.as_deref()) else {
+            continue;
+        };
+        if let Err(need) = check_waf_part(&op.target.kind.path(), name) {
+            blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!("{} {need}", op.target),
+                &op.target,
+            ));
+        }
+    }
+    plan.blockers.extend(blockers);
+}
+
 /// The member that has the same address and port under another name.
 fn same_member<'a>(owner: &'a Observation, name: &str) -> Option<&'a str> {
     let endpoint = |name: &str| {
@@ -195,6 +272,7 @@ fn group_type(
 /// another form.
 pub(crate) fn check(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], plan: &mut Plan) {
     check_values(plan);
+    check_waf_parts(plan);
     for edit in edits.iter().filter(|edit| !edit.is_requirement()) {
         let key = edit.key();
         let Some(name) = key.name.as_deref() else {
@@ -271,6 +349,56 @@ mod tests {
         }
         assert_eq!(check_record("integer", "-7"), Ok(()));
         assert_eq!(check_record("string", "203.0.113.7"), Ok(()));
+    }
+
+    #[test]
+    fn a_part_of_a_waf_policy_has_all_its_values() {
+        for (kind, right, wrong) in [
+            (
+                "url",
+                &["http:/a", "https:/a:b", "https:*"][..],
+                &["/c6one", "c6one", "http:", "ftp:/a", "HTTP:/a"][..],
+            ),
+            ("websocket-url", &["wss:/chat"], &["/chat", "https:/chat"]),
+            ("login-page", &["https:/login"], &["/login", "default"]),
+            ("brute-force", &["https:/login", "default"], &["/login"]),
+            (
+                "csrf-url",
+                &["POST:/c:*", "any:*"],
+                &["/c", "/c:d", "POST:"],
+            ),
+            (
+                "microservice",
+                &["svc.example:/api/*"],
+                &["svc.example", ":/api"],
+            ),
+            ("navigation-parameter", &["/a:nav"], &["/a", ":nav"]),
+            (
+                "url-parameter",
+                &["https:/from a user", "https:/from *"],
+                &["user", "/from user", "https:/from", "https:/from "],
+            ),
+            (
+                "flow",
+                &["https:/a https:/b GET", "- https:/b GET"],
+                &["https:/a https:/b", "/a /b GET", "https:/a - GET"],
+            ),
+            (
+                "flow-parameter",
+                &["- https:/b GET a user"],
+                &["- https:/b GET", "/a https:/b GET user", "user"],
+            ),
+            ("parameter", &["user", "a:b"], &[]),
+        ] {
+            let kind = format!("asm/policy/{kind}");
+            for name in right {
+                assert_eq!(check_waf_part(&kind, name), Ok(()), "{kind} {name}");
+            }
+            for name in wrong {
+                let need = check_waf_part(&kind, name).unwrap_err();
+                assert!(need.starts_with("needs the form "), "{kind} {name}: {need}");
+            }
+        }
     }
 
     #[test]

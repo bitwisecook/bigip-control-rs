@@ -1405,6 +1405,29 @@ fn a_change_that_the_service_would_drop_is_not_sent() {
     }
 }
 
+/// The service would refuse the name as a protocol after the first unit.
+#[test]
+fn a_url_without_its_protocol_is_refused_before_a_write() {
+    for (carrier, device, adaptor) in carriers() {
+        let state = |device: &Device| {
+            let held = &device.state().waf.by_id[ID];
+            (held.fields.clone(), held.parts.clone())
+        };
+        let before = state(&device);
+        for name in ["/c6one", "c6one"] {
+            let refused = change(&adaptor, |tx| {
+                tx.set(&policy(), &["description"], "new".into());
+                tx.add(&policy().part("asm/policy/url", name), []);
+            })
+            .unwrap_err();
+            assert_eq!(refused.problem().code, "bigip.preview.path", "{carrier}");
+            let why = &refused.problem().message;
+            assert!(why.contains("http:/path or https:/path"), "{why}");
+        }
+        assert_eq!(state(&device), before, "{carrier}");
+    }
+}
+
 /// The service sets a limit back to its default in a change without it.
 #[test]
 fn a_check_with_a_limit_needs_it() {
