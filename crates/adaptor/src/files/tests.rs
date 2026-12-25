@@ -29,6 +29,8 @@ struct Disk {
     files: Mutex<BTreeMap<String, Vec<u8>>>,
     /// The shell drops the last byte of each part it writes.
     corrupt: std::sync::atomic::AtomicBool,
+    /// The account cannot read a file that is not in `files`.
+    denies: std::sync::atomic::AtomicBool,
     /// Overrides the initial size to simulate a file changing before the read.
     stat_size: Mutex<Option<usize>>,
     /// The target of each link. The shell follows it, but for `rm` and a `stat` without `-L`.
@@ -157,6 +159,15 @@ impl ShellCarrier for Disk {
 }
 
 impl Disk {
+    /// Why the shell cannot read a file that is not in `files`.
+    fn why(&self) -> &'static str {
+        if self.denies.load(std::sync::atomic::Ordering::SeqCst) {
+            "Permission denied"
+        } else {
+            "No such file or directory"
+        }
+    }
+
     fn db_text(&self, command: &str) -> TmshReply {
         let variable = command.split(' ').nth(3).unwrap();
         let Some(value) = self.db.lock().unwrap().get(variable).copied() else {
@@ -230,8 +241,8 @@ impl Disk {
                     self.stat_size.lock().unwrap().unwrap_or(file.len())
                 )),
                 None => Ok(ShellReply {
-                    stdout: vec![],
-                    stderr: b"stat: cannot stat".to_vec(),
+                    stdout: format!("stat: cannot stat '{path}': {}\n", self.why()).into(),
+                    stderr: vec![],
                     exit: Some(1),
                 }),
             }
@@ -1271,6 +1282,30 @@ fn a_save_over_tmsh_names_its_partitions() {
 }
 
 #[test]
+fn the_shell_shows_a_missing_file_and_a_refused_one() {
+    let disk = Arc::new(Disk::default());
+    let access = admin_tmsh();
+    let transfer = Transfer::new(&access).with_shell(disk.clone(), &access);
+    let file = transfer
+        .file(&Area::new("ucs"), &FileName::new("none.ucs").unwrap())
+        .unwrap();
+    let call = Call::default();
+    for (denies, code, class) in [
+        (false, "bigip.file.absent", Class::NotFound),
+        (true, "bigip.file.shell", Class::Invalid),
+    ] {
+        disk.denies
+            .store(denies, std::sync::atomic::Ordering::SeqCst);
+        let one = transfer.describe(&call, &file).unwrap_err();
+        let other = transfer.download(&call, &file, 100).unwrap_err();
+        for problem in [one, other] {
+            assert_eq!((&*problem.code, problem.class), (code, class));
+            assert!(problem.message.contains(disk.why()), "{problem}");
+        }
+    }
+}
+
+#[test]
 fn only_a_device_shell_gives_the_descriptions_of_the_variables() {
     let disk = Arc::new(Disk {
         part: Some(16),
@@ -1335,6 +1370,8 @@ fn the_size_and_the_limit_of_a_link_are_those_of_its_file() {
     assert!(disk.files.lock().unwrap().contains_key(target));
 
     disk.files.lock().unwrap().remove(target);
-    assert!(transfer.download(&call, &file, 100).is_err());
-    assert!(transfer.describe(&call, &file).is_err());
+    let lost = transfer.download(&call, &file, 100).unwrap_err();
+    assert_eq!(lost.code, "bigip.file.absent");
+    let lost = transfer.describe(&call, &file).unwrap_err();
+    assert_eq!(lost.code, "bigip.file.absent");
 }
