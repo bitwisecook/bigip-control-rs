@@ -8040,6 +8040,14 @@ impl<'v> PolicyAccessPolicy<'v> {
     pub fn type_(&self) -> Result<Option<PolicyAccessPolicyType>, Error> {
         self.0.word("type")
     }
+
+    /// oneshot-macro. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn oneshot_macro(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("oneshot-macro")
+    }
 }
 
 words! {
@@ -16857,6 +16865,88 @@ impl<'v> ProfileAccess<'v> {
     pub fn log_settings(&self) -> Result<Links<'v, LogSetting<'v>>, Error> {
         self.0.links("log-settings")
     }
+
+    /// cpc-check-interval.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cpc_check_interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("cpc-check-interval")
+    }
+
+    /// cpc-inspection-enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cpc_inspection_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("cpc-inspection-enabled")
+    }
+
+    /// cpc-log-level.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cpc_log_level(&self) -> Result<Option<ProfileAccessCpcLogLevel>, Error> {
+        self.0.word("cpc-log-level")
+    }
+
+    /// customization-key.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn customization_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("customization-key")
+    }
+
+    /// enforce-policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforce_policy(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enforce-policy")
+    }
+
+    /// kerberos-auth-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn kerberos_auth_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("kerberos-auth-name")
+    }
+
+    /// named-scope.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn named_scope(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("named-scope")
+    }
+
+    /// samesite-cookie.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn samesite_cookie(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("samesite-cookie")
+    }
+
+    /// samesite-cookie-attr-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn samesite_cookie_attr_value(
+        &self,
+    ) -> Result<Option<ProfileAccessSamesiteCookieAttrValue>, Error> {
+        self.0.word("samesite-cookie-attr-value")
+    }
+
+    /// webtop-redirect-on-root-uri.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn webtop_redirect_on_root_uri(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("webtop-redirect-on-root-uri")
+    }
 }
 
 words! {
@@ -16912,6 +17002,24 @@ words! {
         IpAddress = "ip-address",
         Credentials = "credentials",
         OauthToken = "oauth-token",
+    }
+}
+
+words! {
+    /// The words of `cpc-log-level` of `apm/profile/access`.
+    ProfileAccessCpcLogLevel {
+        Critical = "critical",
+        ErrorObject = "error",
+        Trace = "trace",
+        Warning = "warning",
+    }
+}
+
+words! {
+    /// The words of `samesite-cookie-attr-value` of `apm/profile/access`.
+    ProfileAccessSamesiteCookieAttrValue {
+        Lax = "lax",
+        None = "none",
     }
 }
 

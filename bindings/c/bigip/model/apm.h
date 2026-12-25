@@ -3570,6 +3570,61 @@ bigip_apm_profile_access_user_identity_method_from(const char *text) {
         text, bigip_apm_profile_access_user_identity_method_words, 4);
 }
 
+/** The words of `cpc-log-level` of `apm/profile/access`. */
+typedef enum bigip_apm_profile_access_cpc_log_level {
+    BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_CRITICAL, /**< `critical` */
+    BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_ERROR,    /**< `error` */
+    BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_TRACE,    /**< `trace` */
+    BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_WARNING,  /**< `warning` */
+} bigip_apm_profile_access_cpc_log_level;
+
+static const char *const bigip_apm_profile_access_cpc_log_level_words[] = {"critical", "error",
+                                                                           "trace", "warning"};
+
+/** The word of a value, or NULL for BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_access_cpc_log_level_text(bigip_apm_profile_access_cpc_log_level value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_apm_profile_access_cpc_log_level_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_UNRECOGNISED. */
+static inline bigip_apm_profile_access_cpc_log_level
+bigip_apm_profile_access_cpc_log_level_from(const char *text) {
+    return (bigip_apm_profile_access_cpc_log_level)bigip_model_word(
+        text, bigip_apm_profile_access_cpc_log_level_words, 4);
+}
+
+/** The words of `samesite-cookie-attr-value` of `apm/profile/access`. */
+typedef enum bigip_apm_profile_access_samesite_cookie_attr_value {
+    BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_LAX,  /**< `lax` */
+    BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_NONE, /**< `none` */
+} bigip_apm_profile_access_samesite_cookie_attr_value;
+
+static const char *const bigip_apm_profile_access_samesite_cookie_attr_value_words[] = {"lax",
+                                                                                        "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_access_samesite_cookie_attr_value_text(
+    bigip_apm_profile_access_samesite_cookie_attr_value value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_access_samesite_cookie_attr_value_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_UNRECOGNISED. */
+static inline bigip_apm_profile_access_samesite_cookie_attr_value
+bigip_apm_profile_access_samesite_cookie_attr_value_from(const char *text) {
+    return (bigip_apm_profile_access_samesite_cookie_attr_value)bigip_model_word(
+        text, bigip_apm_profile_access_samesite_cookie_attr_value_words, 2);
+}
+
 /** The changes to one `apm/profile/access` in a transaction. */
 typedef struct bigip_apm_profile_access_edit {
     bigip_edit edit; /**< Where the changes go. */
@@ -13387,6 +13442,12 @@ bigip_apm_policy_access_policy_get_type(bigip_apm_policy_access_policy object,
         *value = bigip_apm_policy_access_policy_type_from(text);
     return got;
 }
+/** oneshot-macro. Default: `false`. */
+static inline bigip_got
+bigip_apm_policy_access_policy_get_oneshot_macro(bigip_apm_policy_access_policy object, bool *value,
+                                                 bigip_error **error) {
+    return bigip_model_flag(object.object, "oneshot-macro", value, error);
+}
 
 /** True, and the edit, if the key has the kind `apm/policy/access-policy`. The edit borrows the
  * transaction and the key. */
@@ -22094,6 +22155,87 @@ static inline bigip_got bigip_apm_profile_access_next_log_settings(bigip_apm_pro
                                                                    bigip_error **error) {
     return bigip_model_next_link(object.object, "log-settings", NULL, NULL, cursor, &target->object,
                                  error);
+}
+/** cpc-check-interval. */
+static inline bigip_got
+bigip_apm_profile_access_get_cpc_check_interval(bigip_apm_profile_access object, int64_t *value,
+                                                bigip_error **error) {
+    return bigip_model_integer(object.object, "cpc-check-interval", value, error);
+}
+/** cpc-inspection-enabled. */
+static inline bigip_got
+bigip_apm_profile_access_get_cpc_inspection_enabled(bigip_apm_profile_access object, bool *value,
+                                                    bigip_error **error) {
+    return bigip_model_flag(object.object, "cpc-inspection-enabled", value, error);
+}
+/** The word of `cpc-log-level`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_access_get_cpc_log_level_text(bigip_apm_profile_access object, const char **value,
+                                                bigip_error **error) {
+    return bigip_model_text(object.object, "cpc-log-level", value, error);
+}
+/** cpc-log-level. */
+static inline bigip_got
+bigip_apm_profile_access_get_cpc_log_level(bigip_apm_profile_access object,
+                                           bigip_apm_profile_access_cpc_log_level *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_profile_access_get_cpc_log_level_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_access_cpc_log_level_from(text);
+    return got;
+}
+/** customization-key. */
+static inline bigip_got
+bigip_apm_profile_access_get_customization_key(bigip_apm_profile_access object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_text(object.object, "customization-key", value, error);
+}
+/** enforce-policy. */
+static inline bigip_got bigip_apm_profile_access_get_enforce_policy(bigip_apm_profile_access object,
+                                                                    bool *value,
+                                                                    bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-policy", value, error);
+}
+/** kerberos-auth-name. */
+static inline bigip_got
+bigip_apm_profile_access_get_kerberos_auth_name(bigip_apm_profile_access object, const char **value,
+                                                bigip_error **error) {
+    return bigip_model_text(object.object, "kerberos-auth-name", value, error);
+}
+/** named-scope. */
+static inline bigip_got bigip_apm_profile_access_get_named_scope(bigip_apm_profile_access object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "named-scope", value, error);
+}
+/** samesite-cookie. */
+static inline bigip_got
+bigip_apm_profile_access_get_samesite_cookie(bigip_apm_profile_access object, bool *value,
+                                             bigip_error **error) {
+    return bigip_model_flag(object.object, "samesite-cookie", value, error);
+}
+/** The word of `samesite-cookie-attr-value`, also one that this version does not know. */
+static inline bigip_got bigip_apm_profile_access_get_samesite_cookie_attr_value_text(
+    bigip_apm_profile_access object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "samesite-cookie-attr-value", value, error);
+}
+/** samesite-cookie-attr-value. */
+static inline bigip_got bigip_apm_profile_access_get_samesite_cookie_attr_value(
+    bigip_apm_profile_access object, bigip_apm_profile_access_samesite_cookie_attr_value *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_access_get_samesite_cookie_attr_value_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_access_samesite_cookie_attr_value_from(text);
+    return got;
+}
+/** webtop-redirect-on-root-uri. */
+static inline bigip_got
+bigip_apm_profile_access_get_webtop_redirect_on_root_uri(bigip_apm_profile_access object,
+                                                         bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "webtop-redirect-on-root-uri", value, error);
 }
 
 /** True, and the edit, if the key has the kind `apm/profile/access`. The edit borrows the

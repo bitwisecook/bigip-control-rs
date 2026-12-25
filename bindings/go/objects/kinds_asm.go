@@ -564,9 +564,14 @@ func (o ASMEventsBotDefenseEvents) SourcePort() (int64, error) { return integer(
 // SupportID returns support-id. support-id.
 func (o ASMEventsBotDefenseEvents) SupportID() (string, error) { return text(o.node, "support-id") }
 
-// VirtualServerName returns virtual-server-name. virtual-server-name.
-func (o ASMEventsBotDefenseEvents) VirtualServerName() (string, error) {
-	return text(o.node, "virtual-server-name")
+// VirtualServerNameLink returns the link of [ASMEventsBotDefenseEvents.VirtualServerName] with its state.
+func (o ASMEventsBotDefenseEvents) VirtualServerNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server-name")
+}
+
+// VirtualServerName follows the link virtual-server-name. virtual-server-name.
+func (o ASMEventsBotDefenseEvents) VirtualServerName() (LTMVirtual, error) {
+	return o.VirtualServerNameLink().Get()
 }
 
 // ASMEventsBotIncidents is an object of the kind asm/events/bot-incidents.
@@ -666,9 +671,14 @@ func (o ASMEventsBotIncidents) TopIPs() ([]string, error) {
 	return list(o.node, "top-i-ps", asWord[string])
 }
 
-// VirtualServerName returns virtual-server-name. virtual-server-name.
-func (o ASMEventsBotIncidents) VirtualServerName() (string, error) {
-	return text(o.node, "virtual-server-name")
+// VirtualServerNameLink returns the link of [ASMEventsBotIncidents.VirtualServerName] with its state.
+func (o ASMEventsBotIncidents) VirtualServerNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server-name")
+}
+
+// VirtualServerName follows the link virtual-server-name. virtual-server-name.
+func (o ASMEventsBotIncidents) VirtualServerName() (LTMVirtual, error) {
+	return o.VirtualServerNameLink().Get()
 }
 
 // ASMEventsBruteForceAttacks is an object of the kind asm/events/brute-force-attacks.
@@ -825,9 +835,14 @@ func (o ASMEventsBruteForceAttacks) TotalSuccessfulMitigations() (int64, error) 
 	return integer(o.node, "total-successful-mitigations")
 }
 
-// VirtualServerName returns virtual-server-name. virtual-server-name.
-func (o ASMEventsBruteForceAttacks) VirtualServerName() (string, error) {
-	return text(o.node, "virtual-server-name")
+// VirtualServerNameLink returns the link of [ASMEventsBruteForceAttacks.VirtualServerName] with its state.
+func (o ASMEventsBruteForceAttacks) VirtualServerNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server-name")
+}
+
+// VirtualServerName follows the link virtual-server-name. virtual-server-name.
+func (o ASMEventsBruteForceAttacks) VirtualServerName() (LTMVirtual, error) {
+	return o.VirtualServerNameLink().Get()
 }
 
 // ASMEventsIncidents is an object of the kind asm/events/incidents.
@@ -924,9 +939,14 @@ func (o ASMEventsIncidents) RequestsBlockedPercent() (int64, error) {
 	return integer(o.node, "requests-blocked-percent")
 }
 
-// VirtualServerName returns virtual-server-name. virtual-server-name.
-func (o ASMEventsIncidents) VirtualServerName() (string, error) {
-	return text(o.node, "virtual-server-name")
+// VirtualServerNameLink returns the link of [ASMEventsIncidents.VirtualServerName] with its state.
+func (o ASMEventsIncidents) VirtualServerNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server-name")
+}
+
+// VirtualServerName follows the link virtual-server-name. virtual-server-name.
+func (o ASMEventsIncidents) VirtualServerName() (LTMVirtual, error) {
+	return o.VirtualServerNameLink().Get()
 }
 
 // ASMEventsRequests is an object of the kind asm/events/requests.
@@ -1214,9 +1234,14 @@ func (o ASMEventsRequests) Violations() ([]string, error) {
 	return list(o.node, "violations", asWord[string])
 }
 
-// VirtualServerName returns virtual-server-name. virtual-server-name.
-func (o ASMEventsRequests) VirtualServerName() (string, error) {
-	return text(o.node, "virtual-server-name")
+// VirtualServerNameLink returns the link of [ASMEventsRequests.VirtualServerName] with its state.
+func (o ASMEventsRequests) VirtualServerNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server-name")
+}
+
+// VirtualServerName follows the link virtual-server-name. virtual-server-name.
+func (o ASMEventsRequests) VirtualServerName() (LTMVirtual, error) {
+	return o.VirtualServerNameLink().Get()
 }
 
 // WebSocketMessageType returns web-socket-message-type. web-socket-message-type. Default: continuation.
@@ -3111,6 +3136,62 @@ func (o ASMPolicy) Microservices() (Parts[ASMPolicyMicroservice], error) {
 // Sections returns the parts sections. Inheritance of the sections.
 func (o ASMPolicy) Sections() (Parts[ASMPolicySection], error) {
 	return partsOf[ASMPolicySection](o.node, "sections")
+}
+
+// CreatedDatetime returns created-datetime. created-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMPolicy) CreatedDatetime() (time.Time, error) { return moment(o.node, "created-datetime") }
+
+// CreatorNameLink returns the link of [ASMPolicy.CreatorName] with its state.
+func (o ASMPolicy) CreatorNameLink() Link[AuthUser] { return linkOf[AuthUser](o.node, "creator-name") }
+
+// CreatorName follows the link creator-name. creator-name. The device sets it.
+func (o ASMPolicy) CreatorName() (AuthUser, error) { return o.CreatorNameLink().Get() }
+
+// HasParent returns has-parent. has-parent.
+func (o ASMPolicy) HasParent() (bool, error) { return flag(o.node, "has-parent") }
+
+// ID returns id. id.
+func (o ASMPolicy) ID() (string, error) { return text(o.node, "id") }
+
+// ManagedByBewaf returns managed-by-bewaf. managed-by-bewaf.
+func (o ASMPolicy) ManagedByBewaf() (bool, error) { return flag(o.node, "managed-by-bewaf") }
+
+// ManualVirtualServers returns manual-virtual-servers. manual-virtual-servers.
+func (o ASMPolicy) ManualVirtualServers() ([]string, error) {
+	return list(o.node, "manual-virtual-servers", asWord[string])
+}
+
+// ModifierNameLink returns the link of [ASMPolicy.ModifierName] with its state.
+func (o ASMPolicy) ModifierNameLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "modifier-name")
+}
+
+// ModifierName follows the link modifier-name. modifier-name. The device sets it.
+func (o ASMPolicy) ModifierName() (AuthUser, error) { return o.ModifierNameLink().Get() }
+
+// PolicyBuilder returns policy-builder. policy-builder.
+func (o ASMPolicy) PolicyBuilder() (bool, error) { return flag(o.node, "policy-builder") }
+
+// VersionDatetime returns version-datetime. version-datetime. Unit: seconds since 1970. The device sets it.
+func (o ASMPolicy) VersionDatetime() (time.Time, error) { return moment(o.node, "version-datetime") }
+
+// VersionDeviceName returns version-device-name. version-device-name.
+func (o ASMPolicy) VersionDeviceName() (string, error) { return text(o.node, "version-device-name") }
+
+// VersionLastChange returns version-last-change. version-last-change.
+func (o ASMPolicy) VersionLastChange() (string, error) { return text(o.node, "version-last-change") }
+
+// VersionPolicyNameLink returns the link of [ASMPolicy.VersionPolicyName] with its state.
+func (o ASMPolicy) VersionPolicyNameLink() Link[Object] {
+	return linkOf[Object](o.node, "version-policy-name")
+}
+
+// VersionPolicyName follows the link version-policy-name. version-policy-name.
+func (o ASMPolicy) VersionPolicyName() (Object, error) { return o.VersionPolicyNameLink().Get() }
+
+// VirtualServers returns virtual-servers. virtual-servers.
+func (o ASMPolicy) VirtualServers() ([]string, error) {
+	return list(o.node, "virtual-servers", asWord[string])
 }
 
 // ASMPolicyEdit changes one asm/policy in a transaction. A Set method sets a field, and a
@@ -10595,6 +10676,25 @@ func (o ASMSignatureSets) FilterUserDefined() (string, error) {
 // Signatures returns signatures. Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
 func (o ASMSignatureSets) Signatures() (string, error) { return text(o.node, "signatures") }
 
+// Category returns category. category. Default: User-defined.
+func (o ASMSignatureSets) Category() (string, error) { return text(o.node, "category") }
+
+// ID returns id. id.
+func (o ASMSignatureSets) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMSignatureSets) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// SignatureCount returns signature-count. signature-count. Default: 0.
+func (o ASMSignatureSets) SignatureCount() (int64, error) { return integer(o.node, "signature-count") }
+
+// TypeEnums returns type-enums. type-enums.
+func (o ASMSignatureSets) TypeEnums() ([]string, error) {
+	return list(o.node, "type-enums", asWord[string])
+}
+
 // ASMSignatureSetsEdit changes one asm/signature-sets in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -11041,6 +11141,78 @@ func (o ASMSignatures) Keywords() (string, error) { return text(o.node, "keyword
 
 // Tag returns tag. Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it.
 func (o ASMSignatures) Tag() (string, error) { return text(o.node, "tag") }
+
+// AccuracyEnums returns accuracy-enums. accuracy-enums.
+func (o ASMSignatures) AccuracyEnums() ([]string, error) {
+	return list(o.node, "accuracy-enums", asWord[string])
+}
+
+// HasCve returns has-cve. has-cve. Default: false.
+func (o ASMSignatures) HasCve() (bool, error) { return flag(o.node, "has-cve") }
+
+// ID returns id. id.
+func (o ASMSignatures) ID() (string, error) { return text(o.node, "id") }
+
+// MatchesWithinCookie returns matches-within-cookie. matches-within-cookie. Default: false.
+func (o ASMSignatures) MatchesWithinCookie() (bool, error) {
+	return flag(o.node, "matches-within-cookie")
+}
+
+// MatchesWithinGwt returns matches-within-gwt. matches-within-gwt. Default: false.
+func (o ASMSignatures) MatchesWithinGwt() (bool, error) { return flag(o.node, "matches-within-gwt") }
+
+// MatchesWithinHeader returns matches-within-header. matches-within-header. Default: false.
+func (o ASMSignatures) MatchesWithinHeader() (bool, error) {
+	return flag(o.node, "matches-within-header")
+}
+
+// MatchesWithinJSON returns matches-within-json. matches-within-json. Default: false.
+func (o ASMSignatures) MatchesWithinJSON() (bool, error) { return flag(o.node, "matches-within-json") }
+
+// MatchesWithinParameter returns matches-within-parameter. matches-within-parameter. Default: false.
+func (o ASMSignatures) MatchesWithinParameter() (bool, error) {
+	return flag(o.node, "matches-within-parameter")
+}
+
+// MatchesWithinPlainText returns matches-within-plain-text. matches-within-plain-text. Default: false.
+func (o ASMSignatures) MatchesWithinPlainText() (bool, error) {
+	return flag(o.node, "matches-within-plain-text")
+}
+
+// MatchesWithinRequest returns matches-within-request. matches-within-request. Default: false.
+func (o ASMSignatures) MatchesWithinRequest() (bool, error) {
+	return flag(o.node, "matches-within-request")
+}
+
+// MatchesWithinResponse returns matches-within-response. matches-within-response. Default: false.
+func (o ASMSignatures) MatchesWithinResponse() (bool, error) {
+	return flag(o.node, "matches-within-response")
+}
+
+// MatchesWithinURI returns matches-within-uri. matches-within-uri. Default: false.
+func (o ASMSignatures) MatchesWithinURI() (bool, error) { return flag(o.node, "matches-within-uri") }
+
+// MatchesWithinXML returns matches-within-xml. matches-within-xml. Default: false.
+func (o ASMSignatures) MatchesWithinXML() (bool, error) { return flag(o.node, "matches-within-xml") }
+
+// Revision returns revision. revision.
+func (o ASMSignatures) Revision() (string, error) { return text(o.node, "revision") }
+
+// RiskEnums returns risk-enums. risk-enums.
+func (o ASMSignatures) RiskEnums() ([]string, error) {
+	return list(o.node, "risk-enums", asWord[string])
+}
+
+// SignatureID returns signature-id. signature-id. Default: 0.
+func (o ASMSignatures) SignatureID() (int64, error) { return integer(o.node, "signature-id") }
+
+// SignatureTypeEnums returns signature-type-enums. signature-type-enums.
+func (o ASMSignatures) SignatureTypeEnums() ([]string, error) {
+	return list(o.node, "signature-type-enums", asWord[string])
+}
+
+// TagPolicy returns tag-policy. tag-policy.
+func (o ASMSignatures) TagPolicy() (string, error) { return text(o.node, "tag-policy") }
 
 // ASMSignaturesEdit changes one asm/signatures in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -14217,9 +14389,14 @@ func (o ASMVirtualServerProfiles) ProfileTypeEnums() ([]string, error) {
 	return list(o.node, "profile-type-enums", asWord[string])
 }
 
-// VirtualServerName returns virtual-server-name. virtual-server-name.
-func (o ASMVirtualServerProfiles) VirtualServerName() (string, error) {
-	return text(o.node, "virtual-server-name")
+// VirtualServerNameLink returns the link of [ASMVirtualServerProfiles.VirtualServerName] with its state.
+func (o ASMVirtualServerProfiles) VirtualServerNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual-server-name")
+}
+
+// VirtualServerName follows the link virtual-server-name. virtual-server-name.
+func (o ASMVirtualServerProfiles) VirtualServerName() (LTMVirtual, error) {
+	return o.VirtualServerNameLink().Get()
 }
 
 // ASMWebappLanguage is an object of the kind asm/webapp-language.

@@ -7224,6 +7224,16 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
 
+        /// acme-provider.
+        public var acmeProvider: BigipModel.Parts<BigipModel.Sys.FileSslKeyAcmeProvider> {
+            get throws(BigipErrors.BigipError) { try _parts("acme-provider") }
+        }
+
+        /// cert-order-manager.
+        public var certOrderManager: BigipModel.Parts<BigipModel.Sys.FileSslKeyCertOrderManager> {
+            get throws(BigipErrors.BigipError) { try _parts("cert-order-manager") }
+        }
+
         /// The words of `key-type`.
         public enum KeyType: BigipModel.Word {
             /// `dsa-private`

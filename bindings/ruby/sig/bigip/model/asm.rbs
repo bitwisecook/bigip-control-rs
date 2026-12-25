@@ -139,6 +139,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> EventsBotDefenseEventsLinks
+
         # actual-mitigation-action.
         def actual_mitigation_action: () -> String?
 
@@ -339,7 +342,12 @@ module BigIP
         def support_id: () -> String?
 
         # virtual-server-name.
-        def virtual_server_name: () -> String?
+        def virtual_server_name: () -> (::BigIP::Model::Ltm::Virtual)?
+      end
+
+      # The state of each link of a <tt>asm/events/bot-defense-events</tt>.
+      class EventsBotDefenseEventsLinks < ::BigIP::Model::ObjectLinks
+        def virtual_server_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # asm/events/bot-incidents.
@@ -348,6 +356,9 @@ module BigIP
       class EventsBotIncidents < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> EventsBotIncidentsLinks
 
         # anomaly.
         def anomaly: () -> Array[String]?
@@ -407,7 +418,12 @@ module BigIP
         def top_i_ps: () -> Array[String]?
 
         # virtual-server-name.
-        def virtual_server_name: () -> String?
+        def virtual_server_name: () -> (::BigIP::Model::Ltm::Virtual)?
+      end
+
+      # The state of each link of a <tt>asm/events/bot-incidents</tt>.
+      class EventsBotIncidentsLinks < ::BigIP::Model::ObjectLinks
+        def virtual_server_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # asm/events/brute-force-attacks.
@@ -416,6 +432,9 @@ module BigIP
       class EventsBruteForceAttacks < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> EventsBruteForceAttacksLinks
 
         # anomaly-attack-type. Default: <tt>brute-force-attack</tt>.
         def anomaly_attack_type: () -> String?
@@ -503,7 +522,12 @@ module BigIP
         def total_successful_mitigations: () -> Integer?
 
         # virtual-server-name.
-        def virtual_server_name: () -> String?
+        def virtual_server_name: () -> (::BigIP::Model::Ltm::Virtual)?
+      end
+
+      # The state of each link of a <tt>asm/events/brute-force-attacks</tt>.
+      class EventsBruteForceAttacksLinks < ::BigIP::Model::ObjectLinks
+        def virtual_server_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # asm/events/incidents.
@@ -512,6 +536,9 @@ module BigIP
       class EventsIncidents < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> EventsIncidentsLinks
 
         # average-violation-rating. Default: <tt>0</tt>.
         def average_violation_rating: () -> Integer?
@@ -569,7 +596,12 @@ module BigIP
         def requests_blocked_percent: () -> Integer?
 
         # virtual-server-name.
-        def virtual_server_name: () -> String?
+        def virtual_server_name: () -> (::BigIP::Model::Ltm::Virtual)?
+      end
+
+      # The state of each link of a <tt>asm/events/incidents</tt>.
+      class EventsIncidentsLinks < ::BigIP::Model::ObjectLinks
+        def virtual_server_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # asm/events/requests.
@@ -578,6 +610,9 @@ module BigIP
       class EventsRequests < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> EventsRequestsLinks
 
         # accept-status. Default: <tt>none</tt>.
         def accept_status: () -> String?
@@ -779,13 +814,18 @@ module BigIP
         def violations: () -> Array[String]?
 
         # virtual-server-name.
-        def virtual_server_name: () -> String?
+        def virtual_server_name: () -> (::BigIP::Model::Ltm::Virtual)?
 
         # web-socket-message-type. Default: <tt>continuation</tt>.
         def web_socket_message_type: () -> String?
 
         # web-socket-message-type-enums.
         def web_socket_message_type_enums: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>asm/events/requests</tt>.
+      class EventsRequestsLinks < ::BigIP::Model::ObjectLinks
+        def virtual_server_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # asm/file-content-detection-formats.
@@ -1635,6 +1675,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyLinks
+
         def _edit: (::BigIP::Transaction tx) -> PolicyEdit
 
         # Description.
@@ -1969,6 +2012,55 @@ module BigIP
 
         # Inheritance of the sections.
         def sections: () -> Hash[String, ::BigIP::Model::Asm::PolicySection]
+
+        # created-datetime. Unit: seconds since 1970. The device sets it.
+        def created_datetime: () -> Time?
+
+        # creator-name. The device sets it.
+        def creator_name: () -> (::BigIP::Model::Auth::User)?
+
+        # has-parent.
+        def has_parent: () -> bool?
+        def has_parent?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # managed-by-bewaf.
+        def managed_by_bewaf: () -> bool?
+        def managed_by_bewaf?: () -> bool
+
+        # manual-virtual-servers.
+        def manual_virtual_servers: () -> Array[String]?
+
+        # modifier-name. The device sets it.
+        def modifier_name: () -> (::BigIP::Model::Auth::User)?
+
+        # policy-builder.
+        def policy_builder: () -> bool?
+        def policy_builder?: () -> bool
+
+        # version-datetime. Unit: seconds since 1970. The device sets it.
+        def version_datetime: () -> Time?
+
+        # version-device-name.
+        def version_device_name: () -> String?
+
+        # version-last-change.
+        def version_last_change: () -> String?
+
+        # version-policy-name.
+        def version_policy_name: () -> (::BigIP::Model::KindObject)?
+
+        # virtual-servers.
+        def virtual_servers: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>asm/policy</tt>.
+      class PolicyLinks < ::BigIP::Model::ObjectLinks
+        def creator_name: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
+        def modifier_name: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
+        def version_policy_name: () -> ::BigIP::Model::Link[::BigIP::Model::KindObject]
       end
 
       # The changes to one <tt>asm/policy</tt> in a transaction. Assign a field to set it, and call its
@@ -5431,6 +5523,21 @@ module BigIP
 
         # Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
         def signatures: () -> String?
+
+        # category. Default: <tt>User-defined</tt>.
+        def category: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros. Default: <tt>0</tt>.
+        def last_update_micros: () -> Integer?
+
+        # signature-count. Default: <tt>0</tt>.
+        def signature_count: () -> Integer?
+
+        # type-enums.
+        def type_enums: () -> Array[String]?
       end
 
       # The changes to one <tt>asm/signature-sets</tt> in a transaction. Assign a field to set it, and call its
@@ -5657,6 +5764,71 @@ module BigIP
 
         # Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it.
         def tag: () -> String?
+
+        # accuracy-enums.
+        def accuracy_enums: () -> Array[String]?
+
+        # has-cve. Default: <tt>false</tt>.
+        def has_cve: () -> bool?
+        def has_cve?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # matches-within-cookie. Default: <tt>false</tt>.
+        def matches_within_cookie: () -> bool?
+        def matches_within_cookie?: () -> bool
+
+        # matches-within-gwt. Default: <tt>false</tt>.
+        def matches_within_gwt: () -> bool?
+        def matches_within_gwt?: () -> bool
+
+        # matches-within-header. Default: <tt>false</tt>.
+        def matches_within_header: () -> bool?
+        def matches_within_header?: () -> bool
+
+        # matches-within-json. Default: <tt>false</tt>.
+        def matches_within_json: () -> bool?
+        def matches_within_json?: () -> bool
+
+        # matches-within-parameter. Default: <tt>false</tt>.
+        def matches_within_parameter: () -> bool?
+        def matches_within_parameter?: () -> bool
+
+        # matches-within-plain-text. Default: <tt>false</tt>.
+        def matches_within_plain_text: () -> bool?
+        def matches_within_plain_text?: () -> bool
+
+        # matches-within-request. Default: <tt>false</tt>.
+        def matches_within_request: () -> bool?
+        def matches_within_request?: () -> bool
+
+        # matches-within-response. Default: <tt>false</tt>.
+        def matches_within_response: () -> bool?
+        def matches_within_response?: () -> bool
+
+        # matches-within-uri. Default: <tt>false</tt>.
+        def matches_within_uri: () -> bool?
+        def matches_within_uri?: () -> bool
+
+        # matches-within-xml. Default: <tt>false</tt>.
+        def matches_within_xml: () -> bool?
+        def matches_within_xml?: () -> bool
+
+        # revision.
+        def revision: () -> String?
+
+        # risk-enums.
+        def risk_enums: () -> Array[String]?
+
+        # signature-id. Default: <tt>0</tt>.
+        def signature_id: () -> Integer?
+
+        # signature-type-enums.
+        def signature_type_enums: () -> Array[String]?
+
+        # tag-policy.
+        def tag_policy: () -> String?
       end
 
       # The changes to one <tt>asm/signatures</tt> in a transaction. Assign a field to set it, and call its
@@ -7239,6 +7411,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> VirtualServerProfilesLinks
+
         # id.
         def id: () -> String?
 
@@ -7252,7 +7427,12 @@ module BigIP
         def profile_type_enums: () -> Array[String]?
 
         # virtual-server-name.
-        def virtual_server_name: () -> String?
+        def virtual_server_name: () -> (::BigIP::Model::Ltm::Virtual)?
+      end
+
+      # The state of each link of a <tt>asm/virtual-server-profiles</tt>.
+      class VirtualServerProfilesLinks < ::BigIP::Model::ObjectLinks
+        def virtual_server_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # asm/webapp-language.

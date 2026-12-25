@@ -803,8 +803,13 @@ extension Asm {
         }
 
         /// virtual-server-name.
-        public var virtualServerName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-server-name") }
+        public var virtualServerName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try virtualServerNameLink?.target }
+        }
+
+        /// The link of `virtualServerName`, with the name of its target. It does not follow the link.
+        public var virtualServerNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual-server-name") }
         }
     }
 
@@ -919,8 +924,13 @@ extension Asm {
         }
 
         /// virtual-server-name.
-        public var virtualServerName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-server-name") }
+        public var virtualServerName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try virtualServerNameLink?.target }
+        }
+
+        /// The link of `virtualServerName`, with the name of its target. It does not follow the link.
+        public var virtualServerNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual-server-name") }
         }
     }
 
@@ -1080,8 +1090,13 @@ extension Asm {
         }
 
         /// virtual-server-name.
-        public var virtualServerName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-server-name") }
+        public var virtualServerName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try virtualServerNameLink?.target }
+        }
+
+        /// The link of `virtualServerName`, with the name of its target. It does not follow the link.
+        public var virtualServerNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual-server-name") }
         }
     }
 
@@ -1191,8 +1206,13 @@ extension Asm {
         }
 
         /// virtual-server-name.
-        public var virtualServerName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-server-name") }
+        public var virtualServerName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try virtualServerNameLink?.target }
+        }
+
+        /// The link of `virtualServerName`, with the name of its target. It does not follow the link.
+        public var virtualServerNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual-server-name") }
         }
     }
 
@@ -1537,8 +1557,13 @@ extension Asm {
         }
 
         /// virtual-server-name.
-        public var virtualServerName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-server-name") }
+        public var virtualServerName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try virtualServerNameLink?.target }
+        }
+
+        /// The link of `virtualServerName`, with the name of its target. It does not follow the link.
+        public var virtualServerNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual-server-name") }
         }
 
         /// web-socket-message-type. Default: `continuation`.
@@ -3465,6 +3490,86 @@ extension Asm {
         /// Inheritance of the sections.
         public var sections: BigipModel.Parts<BigipModel.Asm.PolicySection> {
             get throws(BigipErrors.BigipError) { try _parts("sections") }
+        }
+
+        /// created-datetime. Unit: seconds since 1970. The device sets it.
+        public var createdDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("created-datetime") }
+        }
+
+        /// creator-name. The device sets it.
+        public var creatorName: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try creatorNameLink?.target }
+        }
+
+        /// The link of `creatorName`, with the name of its target. It does not follow the link.
+        public var creatorNameLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("creator-name") }
+        }
+
+        /// has-parent.
+        public var hasParent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-parent") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// managed-by-bewaf.
+        public var managedByBewaf: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("managed-by-bewaf") }
+        }
+
+        /// manual-virtual-servers.
+        public var manualVirtualServers: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("manual-virtual-servers") }
+        }
+
+        /// modifier-name. The device sets it.
+        public var modifierName: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try modifierNameLink?.target }
+        }
+
+        /// The link of `modifierName`, with the name of its target. It does not follow the link.
+        public var modifierNameLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("modifier-name") }
+        }
+
+        /// policy-builder.
+        public var policyBuilder: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("policy-builder") }
+        }
+
+        /// version-datetime. Unit: seconds since 1970. The device sets it.
+        public var versionDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("version-datetime") }
+        }
+
+        /// version-device-name.
+        public var versionDeviceName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("version-device-name") }
+        }
+
+        /// version-last-change.
+        public var versionLastChange: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("version-last-change") }
+        }
+
+        /// version-policy-name.
+        public var versionPolicyName: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try versionPolicyNameLink?.target }
+        }
+
+        /// The link of `versionPolicyName`, with the name of its target. It does not follow the link.
+        public var versionPolicyNameLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("version-policy-name") }
+        }
+
+        /// virtual-servers.
+        public var virtualServers: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("virtual-servers") }
         }
 
         /// The words of `enforcement-mode`.
@@ -9901,6 +10006,31 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("signatures") }
         }
 
+        /// category. Default: `User-defined`.
+        public var category: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("category") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// last-update-micros. Default: `0`.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// signature-count. Default: `0`.
+        public var signatureCount: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("signature-count") }
+        }
+
+        /// type-enums.
+        public var typeEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("type-enums") }
+        }
+
         /// The words of `type`.
         public enum TypeObject: BigipModel.Word {
             /// `filter-based`
@@ -10276,6 +10406,96 @@ extension Asm {
         /// Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it.
         public var tag: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("tag") }
+        }
+
+        /// accuracy-enums.
+        public var accuracyEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("accuracy-enums") }
+        }
+
+        /// has-cve. Default: `false`.
+        public var hasCve: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-cve") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// matches-within-cookie. Default: `false`.
+        public var matchesWithinCookie: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-cookie") }
+        }
+
+        /// matches-within-gwt. Default: `false`.
+        public var matchesWithinGwt: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-gwt") }
+        }
+
+        /// matches-within-header. Default: `false`.
+        public var matchesWithinHeader: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-header") }
+        }
+
+        /// matches-within-json. Default: `false`.
+        public var matchesWithinJson: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-json") }
+        }
+
+        /// matches-within-parameter. Default: `false`.
+        public var matchesWithinParameter: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-parameter") }
+        }
+
+        /// matches-within-plain-text. Default: `false`.
+        public var matchesWithinPlainText: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-plain-text") }
+        }
+
+        /// matches-within-request. Default: `false`.
+        public var matchesWithinRequest: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-request") }
+        }
+
+        /// matches-within-response. Default: `false`.
+        public var matchesWithinResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-response") }
+        }
+
+        /// matches-within-uri. Default: `false`.
+        public var matchesWithinUri: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-uri") }
+        }
+
+        /// matches-within-xml. Default: `false`.
+        public var matchesWithinXml: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("matches-within-xml") }
+        }
+
+        /// revision.
+        public var revision: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("revision") }
+        }
+
+        /// risk-enums.
+        public var riskEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("risk-enums") }
+        }
+
+        /// signature-id. Default: `0`.
+        public var signatureId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("signature-id") }
+        }
+
+        /// signature-type-enums.
+        public var signatureTypeEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("signature-type-enums") }
+        }
+
+        /// tag-policy.
+        public var tagPolicy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-policy") }
         }
 
         /// The words of `signature-type`.
@@ -14192,8 +14412,13 @@ extension Asm {
         }
 
         /// virtual-server-name.
-        public var virtualServerName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-server-name") }
+        public var virtualServerName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try virtualServerNameLink?.target }
+        }
+
+        /// The link of `virtualServerName`, with the name of its target. It does not follow the link.
+        public var virtualServerNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual-server-name") }
         }
 
         /// The words of `profile-type`.

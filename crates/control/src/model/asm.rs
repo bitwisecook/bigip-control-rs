@@ -824,7 +824,17 @@ impl<'v> EventsBotDefenseEvents<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn virtual_server_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("virtual-server-name")
+    }
+
+    /// The full path of the target of [`virtual_server_name`](Self::virtual_server_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_server_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server-name")
     }
 }
@@ -993,7 +1003,17 @@ impl<'v> EventsBotIncidents<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn virtual_server_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("virtual-server-name")
+    }
+
+    /// The full path of the target of [`virtual_server_name`](Self::virtual_server_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_server_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server-name")
     }
 }
@@ -1235,7 +1255,17 @@ impl<'v> EventsBruteForceAttacks<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn virtual_server_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("virtual-server-name")
+    }
+
+    /// The full path of the target of [`virtual_server_name`](Self::virtual_server_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_server_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server-name")
     }
 }
@@ -1396,7 +1426,17 @@ impl<'v> EventsIncidents<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn virtual_server_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("virtual-server-name")
+    }
+
+    /// The full path of the target of [`virtual_server_name`](Self::virtual_server_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_server_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server-name")
     }
 }
@@ -1933,7 +1973,17 @@ impl<'v> EventsRequests<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn virtual_server_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("virtual-server-name")
+    }
+
+    /// The full path of the target of [`virtual_server_name`](Self::virtual_server_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_server_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server-name")
     }
 
@@ -4285,6 +4335,139 @@ impl<'v> Policy<'v> {
     #[must_use]
     pub fn sections(&self) -> BTreeMap<&'v str, PolicySection<'v>> {
         self.0.parts()
+    }
+
+    /// created-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn created_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("created-datetime")
+    }
+
+    /// creator-name. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn creator_name(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("creator-name")
+    }
+
+    /// The full path of the target of [`creator_name`](Self::creator_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn creator_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("creator-name")
+    }
+
+    /// has-parent.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn has_parent(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("has-parent")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// managed-by-bewaf.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn managed_by_bewaf(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("managed-by-bewaf")
+    }
+
+    /// manual-virtual-servers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn manual_virtual_servers(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("manual-virtual-servers")
+    }
+
+    /// modifier-name. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn modifier_name(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("modifier-name")
+    }
+
+    /// The full path of the target of [`modifier_name`](Self::modifier_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn modifier_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("modifier-name")
+    }
+
+    /// policy-builder.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_builder(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("policy-builder")
+    }
+
+    /// version-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("version-datetime")
+    }
+
+    /// version-device-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version_device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("version-device-name")
+    }
+
+    /// version-last-change.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version_last_change(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("version-last-change")
+    }
+
+    /// version-policy-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version_policy_name(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("version-policy-name")
+    }
+
+    /// The full path of the target of [`version_policy_name`](Self::version_policy_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn version_policy_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("version-policy-name")
+    }
+
+    /// virtual-servers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_servers(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("virtual-servers")
     }
 }
 
@@ -13191,6 +13374,46 @@ impl<'v> SignatureSets<'v> {
     pub fn signatures(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signatures")
     }
+
+    /// category. Default: `User-defined`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn category(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("category")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// signature-count. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_count(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("signature-count")
+    }
+
+    /// type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("type-enums")
+    }
 }
 
 words! {
@@ -13746,6 +13969,150 @@ impl<'v> Signatures<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tag(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tag")
+    }
+
+    /// accuracy-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn accuracy_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("accuracy-enums")
+    }
+
+    /// has-cve. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn has_cve(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("has-cve")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// matches-within-cookie. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_cookie(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-cookie")
+    }
+
+    /// matches-within-gwt. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_gwt(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-gwt")
+    }
+
+    /// matches-within-header. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_header(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-header")
+    }
+
+    /// matches-within-json. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_json(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-json")
+    }
+
+    /// matches-within-parameter. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_parameter(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-parameter")
+    }
+
+    /// matches-within-plain-text. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_plain_text(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-plain-text")
+    }
+
+    /// matches-within-request. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_request(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-request")
+    }
+
+    /// matches-within-response. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_response(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-response")
+    }
+
+    /// matches-within-uri. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_uri(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-uri")
+    }
+
+    /// matches-within-xml. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matches_within_xml(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matches-within-xml")
+    }
+
+    /// revision.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn revision(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("revision")
+    }
+
+    /// risk-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("risk-enums")
+    }
+
+    /// signature-id. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_id(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("signature-id")
+    }
+
+    /// signature-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("signature-type-enums")
+    }
+
+    /// tag-policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag-policy")
     }
 }
 
@@ -17741,7 +18108,17 @@ impl<'v> VirtualServerProfiles<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn virtual_server_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("virtual-server-name")
+    }
+
+    /// The full path of the target of [`virtual_server_name`](Self::virtual_server_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_server_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server-name")
     }
 }

@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.BigipObject
 import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.NumberOrWord
@@ -531,8 +532,13 @@ val EventsBotDefenseEvents.supportId: String?
     get() = supportId().orElse(null)
 
 /** virtual-server-name. */
-val EventsBotDefenseEvents.virtualServerName: String?
+val EventsBotDefenseEvents.virtualServerName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServerName().orElse(null)
+
+/** The link of [virtualServerName], with the name of its target. It does not follow the link. */
+val EventsBotDefenseEvents.virtualServerNameLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerNameLink().orElse(null)
 
 /** anomaly. */
 val EventsBotIncidents.anomaly: List<String>?
@@ -611,8 +617,12 @@ val EventsBotIncidents.topIPs: List<String>?
     get() = topIPs().orElse(null)
 
 /** virtual-server-name. */
-val EventsBotIncidents.virtualServerName: String?
+val EventsBotIncidents.virtualServerName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServerName().orElse(null)
+
+/** The link of [virtualServerName], with the name of its target. It does not follow the link. */
+val EventsBotIncidents.virtualServerNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerNameLink().orElse(null)
 
 /** anomaly-attack-type. Default: `brute-force-attack`. */
 val EventsBruteForceAttacks.anomalyAttackType: String?
@@ -727,8 +737,13 @@ val EventsBruteForceAttacks.totalSuccessfulMitigations: Long?
     get() = totalSuccessfulMitigations().orNull()
 
 /** virtual-server-name. */
-val EventsBruteForceAttacks.virtualServerName: String?
+val EventsBruteForceAttacks.virtualServerName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServerName().orElse(null)
+
+/** The link of [virtualServerName], with the name of its target. It does not follow the link. */
+val EventsBruteForceAttacks.virtualServerNameLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerNameLink().orElse(null)
 
 /** average-violation-rating. Default: `0`. */
 val EventsIncidents.averageViolationRating: Long?
@@ -803,8 +818,12 @@ val EventsIncidents.requestsBlockedPercent: Long?
     get() = requestsBlockedPercent().orNull()
 
 /** virtual-server-name. */
-val EventsIncidents.virtualServerName: String?
+val EventsIncidents.virtualServerName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServerName().orElse(null)
+
+/** The link of [virtualServerName], with the name of its target. It does not follow the link. */
+val EventsIncidents.virtualServerNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerNameLink().orElse(null)
 
 /** accept-status. Default: `none`. */
 val EventsRequests.acceptStatus: String?
@@ -1067,8 +1086,12 @@ val EventsRequests.violations: List<String>?
     get() = violations().orElse(null)
 
 /** virtual-server-name. */
-val EventsRequests.virtualServerName: String?
+val EventsRequests.virtualServerName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServerName().orElse(null)
+
+/** The link of [virtualServerName], with the name of its target. It does not follow the link. */
+val EventsRequests.virtualServerNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerNameLink().orElse(null)
 
 /** web-socket-message-type. Default: `continuation`. */
 val EventsRequests.webSocketMessageType: String?
@@ -2155,6 +2178,70 @@ val Policy.microservices: Map<String, PolicyMicroservice>
 /** Inheritance of the sections. */
 val Policy.sections: Map<String, PolicySection>
     get() = sections()
+
+/** created-datetime. Unit: seconds since 1970. The device sets it. */
+val Policy.createdDatetime: Instant?
+    get() = createdDatetime().orNull()
+
+/** creator-name. The device sets it. */
+val Policy.creatorName: io.github.bitwisecook.bigip.model.auth.User?
+    get() = creatorName().orElse(null)
+
+/** The link of [creatorName], with the name of its target. It does not follow the link. */
+val Policy.creatorNameLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = creatorNameLink().orElse(null)
+
+/** has-parent. */
+val Policy.hasParent: Boolean?
+    get() = hasParent().orElse(null)
+
+/** id. */
+val Policy.id: String?
+    get() = id().orElse(null)
+
+/** managed-by-bewaf. */
+val Policy.managedByBewaf: Boolean?
+    get() = managedByBewaf().orElse(null)
+
+/** manual-virtual-servers. */
+val Policy.manualVirtualServers: List<String>?
+    get() = manualVirtualServers().orElse(null)
+
+/** modifier-name. The device sets it. */
+val Policy.modifierName: io.github.bitwisecook.bigip.model.auth.User?
+    get() = modifierName().orElse(null)
+
+/** The link of [modifierName], with the name of its target. It does not follow the link. */
+val Policy.modifierNameLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = modifierNameLink().orElse(null)
+
+/** policy-builder. */
+val Policy.policyBuilder: Boolean?
+    get() = policyBuilder().orElse(null)
+
+/** version-datetime. Unit: seconds since 1970. The device sets it. */
+val Policy.versionDatetime: Instant?
+    get() = versionDatetime().orNull()
+
+/** version-device-name. */
+val Policy.versionDeviceName: String?
+    get() = versionDeviceName().orElse(null)
+
+/** version-last-change. */
+val Policy.versionLastChange: String?
+    get() = versionLastChange().orElse(null)
+
+/** version-policy-name. */
+val Policy.versionPolicyName: BigipObject?
+    get() = versionPolicyName().orElse(null)
+
+/** The link of [versionPolicyName], with the name of its target. It does not follow the link. */
+val Policy.versionPolicyNameLink: Link<BigipObject>?
+    get() = versionPolicyNameLink().orElse(null)
+
+/** virtual-servers. */
+val Policy.virtualServers: List<String>?
+    get() = virtualServers().orElse(null)
 
 /**
  * Edits a `asm/policy` in this transaction, in a block or with the edit that it returns. No I/O.
@@ -6360,6 +6447,26 @@ val SignatureSets.filterUserDefined: String?
 val SignatureSets.signatures: String?
     get() = signatures().orElse(null)
 
+/** category. Default: `User-defined`. */
+val SignatureSets.category: String?
+    get() = category().orElse(null)
+
+/** id. */
+val SignatureSets.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. Default: `0`. */
+val SignatureSets.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** signature-count. Default: `0`. */
+val SignatureSets.signatureCount: Long?
+    get() = signatureCount().orNull()
+
+/** type-enums. */
+val SignatureSets.typeEnums: List<String>?
+    get() = typeEnums().orElse(null)
+
 /**
  * Edits a `asm/signature-sets` in this transaction, in a block or with the edit that it returns. No
  * I/O.
@@ -6634,6 +6741,78 @@ val Signatures.keywords: String?
  */
 val Signatures.tag: String?
     get() = tag().orElse(null)
+
+/** accuracy-enums. */
+val Signatures.accuracyEnums: List<String>?
+    get() = accuracyEnums().orElse(null)
+
+/** has-cve. Default: `false`. */
+val Signatures.hasCve: Boolean?
+    get() = hasCve().orElse(null)
+
+/** id. */
+val Signatures.id: String?
+    get() = id().orElse(null)
+
+/** matches-within-cookie. Default: `false`. */
+val Signatures.matchesWithinCookie: Boolean?
+    get() = matchesWithinCookie().orElse(null)
+
+/** matches-within-gwt. Default: `false`. */
+val Signatures.matchesWithinGwt: Boolean?
+    get() = matchesWithinGwt().orElse(null)
+
+/** matches-within-header. Default: `false`. */
+val Signatures.matchesWithinHeader: Boolean?
+    get() = matchesWithinHeader().orElse(null)
+
+/** matches-within-json. Default: `false`. */
+val Signatures.matchesWithinJson: Boolean?
+    get() = matchesWithinJson().orElse(null)
+
+/** matches-within-parameter. Default: `false`. */
+val Signatures.matchesWithinParameter: Boolean?
+    get() = matchesWithinParameter().orElse(null)
+
+/** matches-within-plain-text. Default: `false`. */
+val Signatures.matchesWithinPlainText: Boolean?
+    get() = matchesWithinPlainText().orElse(null)
+
+/** matches-within-request. Default: `false`. */
+val Signatures.matchesWithinRequest: Boolean?
+    get() = matchesWithinRequest().orElse(null)
+
+/** matches-within-response. Default: `false`. */
+val Signatures.matchesWithinResponse: Boolean?
+    get() = matchesWithinResponse().orElse(null)
+
+/** matches-within-uri. Default: `false`. */
+val Signatures.matchesWithinUri: Boolean?
+    get() = matchesWithinUri().orElse(null)
+
+/** matches-within-xml. Default: `false`. */
+val Signatures.matchesWithinXml: Boolean?
+    get() = matchesWithinXml().orElse(null)
+
+/** revision. */
+val Signatures.revision: String?
+    get() = revision().orElse(null)
+
+/** risk-enums. */
+val Signatures.riskEnums: List<String>?
+    get() = riskEnums().orElse(null)
+
+/** signature-id. Default: `0`. */
+val Signatures.signatureId: Long?
+    get() = signatureId().orNull()
+
+/** signature-type-enums. */
+val Signatures.signatureTypeEnums: List<String>?
+    get() = signatureTypeEnums().orElse(null)
+
+/** tag-policy. */
+val Signatures.tagPolicy: String?
+    get() = tagPolicy().orElse(null)
 
 /**
  * Edits a `asm/signatures` in this transaction, in a block or with the edit that it returns. No
@@ -8295,5 +8474,10 @@ val VirtualServerProfiles.profileTypeEnums: List<String>?
     get() = profileTypeEnums().orElse(null)
 
 /** virtual-server-name. */
-val VirtualServerProfiles.virtualServerName: String?
+val VirtualServerProfiles.virtualServerName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServerName().orElse(null)
+
+/** The link of [virtualServerName], with the name of its target. It does not follow the link. */
+val VirtualServerProfiles.virtualServerNameLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerNameLink().orElse(null)

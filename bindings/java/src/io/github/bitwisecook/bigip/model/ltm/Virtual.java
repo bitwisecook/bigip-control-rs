@@ -21,6 +21,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -1039,6 +1040,28 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
     }
 
     /**
+     * app-cloud-security-services.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> appCloudSecurityServices() {
+        return readList("app-cloud-security-services", text -> text);
+    }
+
+    /**
+     * auto-discovery.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> autoDiscovery() {
+        return readFlag("auto-discovery");
+    }
+
+    /**
      * creation-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
@@ -1050,6 +1073,33 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
     }
 
     /**
+     * ephemeral-auth-access-config.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.apm.EphemeralAuthAccessConfig>
+            ephemeralAuthAccessConfig() {
+        return ephemeralAuthAccessConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ephemeralAuthAccessConfig}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.apm.EphemeralAuthAccessConfig>>
+            ephemeralAuthAccessConfigLink() {
+        return readLink(
+                "ephemeral-auth-access-config",
+                io.github.bitwisecook.bigip.model.apm.EphemeralAuthAccessConfig.class);
+    }
+
+    /**
      * last-modified-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
@@ -1058,6 +1108,17 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
      */
     public Optional<Instant> lastModifiedTime() {
         return readTime("last-modified-time");
+    }
+
+    /**
+     * parent-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> parentName() {
+        return readText("parent-name");
     }
 
     /** The words of <code>auto-lasthop</code>. */
