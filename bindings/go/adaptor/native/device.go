@@ -89,6 +89,13 @@ func cKey(args *memory, key Key) *C.bigip_key {
 
 // Load loads objects into a view.
 func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, error) {
+	maxAge := C.uint64_t(C.BIGIP_ANY_AGE)
+	if options.MaxAge != nil {
+		if *options.MaxAge < 0 {
+			return nil, argumentError("the age of an answer is less than zero")
+		}
+		maxAge = milliseconds(*options.MaxAge)
+	}
 	ptr, ok := device.h.use()
 	if !ok {
 		return nil, closedError("device")
@@ -98,7 +105,7 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 	found, err := wait(ctx, []*handle{device.h}, args,
 		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 			settings.call = call
-			return C.bigip_device_load((*C.bigip_device)(ptr), settings, (**C.bigip_view)(unsafe.Pointer(out)), problem)
+			return C.bigip_device_load_kept((*C.bigip_device)(ptr), settings, maxAge, (**C.bigip_view)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err
@@ -126,7 +133,7 @@ func loadSettings(args *memory, options LoadOptions) *C.bigip_load_options {
 // newView copies a view, and takes it.
 func newView(loaded *C.bigip_view) *View {
 	// The view keeps the view of the library for an adoption that names it.
-	view := &View{authority: goText(C.bigip_view_authority(loaded))}
+	view := &View{authority: goText(C.bigip_view_authority(loaded)), readAt: readAt(loaded)}
 	free := func(p unsafe.Pointer) { C.bigip_view_free((*C.bigip_view)(p)) }
 	view.native = &libraryView{newHandle(unsafe.Pointer(loaded), free)}
 	runtime.SetFinalizer(view, (*View).Close)

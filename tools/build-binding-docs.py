@@ -145,7 +145,7 @@ EXAMPLE_FILES = {
         "bindings/go/examples/profile/sample-timing/main.go",
         "bindings/go/examples/profile/sample-connections/main.go",
         "bindings/go/examples/driver/declared/main.go", "bindings/go/examples/secret/secrets/main.go", "bindings/go/examples/secret/write-secret/main.go", "bindings/go/examples/driver/tmsh-change/main.go", "bindings/go/examples/transport/driver/main.go",
-        "bindings/go/examples/adaptor/pool-members/main.go",
+        "bindings/go/examples/adaptor/pool-members/main.go", "bindings/go/examples/adaptor/cached-drivers/main.go",
         "bindings/go/examples/adaptor/monitor-timing/main.go",
         "bindings/go/examples/adaptor/virtual-configuration/main.go",
         "bindings/go/examples/model/objects/main.go",

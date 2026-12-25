@@ -90,6 +90,8 @@ library then selects the driver of the transport.
 - `TmuiDriver{Connection}`: the tmui driver over HTTPS, for the items that only
   the Configuration utility writes. It is only the `Tmui` option of a REST or a
   tmsh driver.
+- `CachedDriver{Driver, MaxAge, MaxBytes}` and `DriverList{...}`: a
+  [cache and a list](#use-a-cache-and-a-list-of-drivers) of these drivers.
 
 `Drivers` give each authority one driver or more, in order, such as
 `native.Drivers{"east-a": {native.TmshDriver{Connection: fixture}, native.RestDriver{Connection: exchange}}}`.
@@ -141,6 +143,7 @@ catalogue, as here, only for a program that gets the kind or the field at run ti
 | `Follow` | Also reads the objects at the end of each path of links. |
 | `Whole` | Says that the account sees every partition. |
 | `Partial` | Keeps the load if the device refuses a kind. `View.Refused` gives the error of each such kind. |
+| `MaxAge` | The maximum age of an answer from a cache. Without it, the limit of the cache applies. |
 
 `Estate.Load` reads the same objects from every device of the adaptor, some at the same time. A
 device that fails has its error in place of its view.
@@ -167,6 +170,44 @@ driver wins.
   different value: each other driver and its `Field`, as a `SourceField`.
 - `View.Differences()` lists each such field as a `SourceDifference`: `Key`,
   `Field`, `Kept` (or nil), `Source` and `Others`.
+
+## Use a cache and a list of drivers
+
+A cache and a list are drivers too, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `DriverList{rest, tmsh}` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
+| `CachedDriver{Driver: driver, MaxAge: 5 * time.Minute}` | `Device.Load` and `Device.Names` can give an answer that the cache kept. |
+| `DriverList{CachedDriver{Driver: rest, MaxAge: age}, tmsh}` | Only the answers of iControl REST are kept. |
+| `CachedDriver{Driver: DriverList{rest, tmsh}, MaxAge: age}` | The joined answers are kept. |
+
+This program puts a cache in front of a list:
+
+<!-- example: source bindings/go/examples/adaptor/cached-drivers/main.go -->
+
+- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
+  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
+  in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
+  read from the device. Each write, file transfer and ConfigSync push of this adaptor
+  empties the caches of all its devices. While a write runs or is in doubt, the caches of
+  its device give nothing.
+- **A cache does not see a change by another program,** such as the Configuration utility
+  or a ConfigSync that starts on a peer. Give
+  `LoadOptions.MaxAge` a shorter time, or `new(time.Duration(0))` for an answer of the device.
+  `Device.ClearCaches` empties the caches.
+- **A view can have answers of different ages.** `View.ReadAt` gives the time of the oldest one.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a
+  new adaptor for a file that changed.
+- **All drivers of a list must reach one device.** The list compares the version, the build
+  and the base MAC before it uses a second driver, and before each write. If they are
+  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
+  see the base MAC, that driver cannot write in a list. The code is
+  `bigip.device.identity-unknown`.
+- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
+  each change. Give a second driver of the same type a name with the field `Name`. A recovery uses
+  the driver with that name. A cache and a list have no name.
 
 ## Plan onboarding and workloads
 
