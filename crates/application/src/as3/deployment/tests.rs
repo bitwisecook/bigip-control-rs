@@ -474,6 +474,22 @@ fn the_versions_come_from_the_info_reply() {
 }
 
 #[test]
+fn a_word_as_the_code_of_one_task_leaves_the_list_readable() {
+    let odd = json!([{"code": "ECONNRESET", "message": "read ECONNRESET", "tenant": "shop"}]);
+    let good = json!([{"code": 200, "message": "success", "tenant": "shop"}]);
+    let tasks = json!({"items": [{"id": "1", "results": odd}, {"id": "2", "results": good}]});
+    let tasks = Task::list_from_reply(&tasks).unwrap();
+    let outcomes: Vec<_> = tasks
+        .iter()
+        .map(|task| task.outcome("shop").unwrap())
+        .collect();
+    assert_eq!(
+        outcomes,
+        [Outcome::Failed(Failure::Unknown), Outcome::Success]
+    );
+}
+
+#[test]
 fn a_failure_of_a_call_that_as3_makes_proves_nothing() {
     for (code, message, response) in [
         (429, "Too Many Requests", ""),

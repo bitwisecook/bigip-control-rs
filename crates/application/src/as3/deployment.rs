@@ -474,6 +474,7 @@ pub enum Failure {
 pub struct TenantResult {
     /// None for an error before AS3 came to the tenant.
     pub tenant: Option<String>,
+    /// 0 if AS3 gave a word and no number.
     pub code: u16,
     pub outcome: Outcome,
     /// The number of a BIG-IP message, such as `0107176c`.
@@ -589,13 +590,17 @@ impl Task {
 }
 
 fn result(result: &Value) -> Result<TenantResult, UnknownReply> {
+    // A failed call of AS3 can give a word, such as `ECONNRESET`.
+    let is_word = result["code"].is_string();
     let code = result["code"].as_u64().and_then(|c| u16::try_from(c).ok());
+    let code = code.or(is_word.then_some(0));
     let code = code.ok_or(UnknownReply("result code"))?;
     let message_id = result["response"].as_str().and_then(message_id);
     let has_reason = message_id.is_some();
     let outcome = match (code, result["message"].as_str()) {
         (200, Some("success")) => Outcome::Success,
         (200, Some("no change")) => Outcome::NoChange,
+        _ if is_word => Outcome::Failed(Failure::Unknown),
         (400.., message) => Outcome::Failed(failure(code, message.unwrap_or_default(), has_reason)),
         _ => return Err(UnknownReply("result message")),
     };
