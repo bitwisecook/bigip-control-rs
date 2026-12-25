@@ -187,11 +187,14 @@ impl Checked<'_> {
         lock_key == self.review.lock_key.as_deref()
     }
 
-    /// The body of one attempt. A removal takes no declaration, so it has no ID.
+    /// The body of one attempt.
     fn body_of(&self, attempt: &str) -> Json {
         let lock_key = self.review.lock_key.as_deref();
         let document = self.document.as_ref();
-        let mut body = document.map_or_else(removal, |document| document.deploy(attempt, lock_key));
+        let mut body = document.map_or_else(
+            || removal(self.tenant, attempt, lock_key),
+            |document| document.deploy(attempt, lock_key),
+        );
         if let Some(Document::Application {
             name, one: Some(_), ..
         }) = document
@@ -241,9 +244,10 @@ fn declare(tenant: &str) -> String {
 
 /// The request as the preview shows it. The ID of the attempt is not known yet.
 fn step(tenant: &str, document: Option<&Document>, review: &Review) -> Step {
-    let mut body = document.map_or_else(removal, |document| {
-        document.deploy("", review.lock_key.as_deref())
-    });
+    let mut body = document.map_or_else(
+        || removal(tenant, "", review.lock_key.as_deref()),
+        |document| document.deploy("", review.lock_key.as_deref()),
+    );
     if let Some(declaration) = body.get_mut("declaration").and_then(Json::as_object_mut) {
         declaration.remove("id");
     }
@@ -513,12 +517,17 @@ impl<E: HttpExchange> RestCodec<E> {
             Ok(device) => device,
             Err(problem) => return not_sent(problem),
         };
+        let partitions = match self.as3_partitions(call) {
+            Ok(partitions) => partitions,
+            Err(problem) => return not_sent(problem),
+        };
         let names = file_names(&request);
         let before = (!names.is_empty()).then(|| self.files_before(call, &names));
         let receipt = |task| Receipt::As3 {
             task,
             device: Some(device.clone()),
             sent: true,
+            partitions: Some(partitions.clone()),
             before: before.clone(),
             files: vec![],
         };
@@ -614,6 +623,7 @@ impl<E: HttpExchange> RestCodec<E> {
             task,
             device,
             sent: true,
+            partitions,
             before: Some(before),
             files,
         } = receipt
@@ -634,6 +644,7 @@ impl<E: HttpExchange> RestCodec<E> {
             task: task.clone(),
             device: device.clone(),
             sent: true,
+            partitions: partitions.clone(),
             before: Some(before.clone()),
             files,
         })
@@ -746,9 +757,55 @@ impl<E: HttpExchange> RestCodec<E> {
         self.driver.verify_appliance(call, device, TASKS)
     }
 
-    /// The outcome of an attempt that was sent. Only a recovery can compare the
-    /// document with the device, one time.
+    /// The names of all partitions of the device.
+    fn as3_partitions(&self, call: &Call) -> Result<BTreeSet<String>, Problem> {
+        let path = format!("{PARTITIONS}?$select=name");
+        let reply = self.as3_get(call, &path)?;
+        let name = |one: &Json| one["name"].as_str().map(str::to_owned);
+        let names = reply["items"].as_array().into_iter().flatten().map(name);
+        names
+            .collect::<Option<BTreeSet<_>>>()
+            .filter(|names| names.contains("Common"))
+            .ok_or_else(|| bad_reply(UnknownReply("partition")))
+    }
+
+    /// The outcome of an attempt that was sent. It is in doubt if a partition of
+    /// another tenant is gone.
     fn as3_settle(
+        &self,
+        call: &Call,
+        request: &Checked<'_>,
+        attempt: &str,
+        receipt: &Receipt,
+        recovery: bool,
+    ) -> Outcome {
+        let outcome = self.as3_own_outcome(call, request, attempt, receipt, recovery);
+        let Receipt::As3 {
+            partitions: Some(before),
+            ..
+        } = receipt
+        else {
+            return outcome;
+        };
+        let lost = match self.as3_partitions(call) {
+            Ok(now) => before.difference(&now).cloned().collect::<Vec<_>>(),
+            Err(_) if matches!(outcome, Outcome::InDoubt { .. }) => return outcome,
+            Err(problem) => return in_doubt(Some(receipt), problem),
+        };
+        let mut lost = lost
+            .into_iter()
+            .filter(|name| name != request.tenant)
+            .peekable();
+        if lost.peek().is_none() {
+            return outcome;
+        }
+        let lost = lost.collect::<Vec<_>>().join(", ");
+        in_doubt(Some(receipt), other_tenants(request.tenant, &lost))
+    }
+
+    /// What became of the tenant of the request. Only a recovery can compare the
+    /// document with the device, one time.
+    fn as3_own_outcome(
         &self,
         call: &Call,
         request: &Checked<'_>,
@@ -761,7 +818,7 @@ impl<E: HttpExchange> RestCodec<E> {
         };
         let found = match task {
             Some(id) => self.as3_task(call, id),
-            None => self.as3_attempt(call, request, attempt),
+            None => self.as3_attempt(call, attempt),
         };
         let found = match found {
             Ok(found) => found,
@@ -809,16 +866,8 @@ impl<E: HttpExchange> RestCodec<E> {
 
     /// The task of an attempt whose reply was lost. A task shows its attempt
     /// only when it is finished, so this waits for each one that runs.
-    fn as3_attempt(
-        &self,
-        call: &Call,
-        request: &Checked<'_>,
-        attempt: &str,
-    ) -> Result<Option<Task>, Problem> {
-        // AS3 gives a removal an ID of its own.
-        let own = |task: &Task| {
-            request.document.is_some() && !task.dry_run && task.attempt.as_deref() == Some(attempt)
-        };
+    fn as3_attempt(&self, call: &Call, attempt: &str) -> Result<Option<Task>, Problem> {
+        let own = |task: &Task| !task.dry_run && task.attempt.as_deref() == Some(attempt);
         let runs = |tasks: &Vec<Task>| {
             !tasks.iter().any(own) && tasks.iter().any(|one| one.state == TaskState::Running)
         };
@@ -848,6 +897,19 @@ impl<E: HttpExchange> RestCodec<E> {
         let failed = |one: &&TenantResult| matches!(one.outcome, Result_::Failed(_));
         if let Some(failed) = task.results.iter().find(failed) {
             return failed_outcome(request.tenant, failed, receipt);
+        }
+        // AS3 also names `Common`, for the nodes that tenants share.
+        let changed = task
+            .results
+            .iter()
+            .filter(|one| one.outcome == Result_::Success);
+        let others: BTreeSet<_> = changed
+            .filter_map(|one| one.tenant.as_deref())
+            .filter(|name| ![request.tenant, "Common"].contains(name))
+            .collect();
+        if !others.is_empty() {
+            let others = others.into_iter().collect::<Vec<_>>().join(", ");
+            return in_doubt(Some(receipt), other_tenants(request.tenant, &others));
         }
         if task.outcome(request.tenant).is_none() {
             return in_doubt(
@@ -950,6 +1012,12 @@ fn unsettled(review: &Review, now: &[ObjectChange]) -> Option<Problem> {
             "the deployment changes only secrets, and no comparison shows if the device has them",
         )
     })
+}
+
+fn other_tenants(tenant: &str, others: &str) -> Problem {
+    unknown(&format!(
+        "the request for {tenant} also changed or removed other tenants: {others}. Restore them, then recover the run"
+    ))
 }
 
 fn evidence(drift: Vec<String>) -> Evidence {
