@@ -782,6 +782,54 @@ fn a_claim_of_an_entry_stops_each_edit_that_reaches_it() {
     assert_eq!(against(delete(&member("/P/web2:8443")), "payments"), other);
 }
 
+#[test]
+fn a_claimed_tenant_keeps_each_other_change_out_of_its_partition() {
+    let store = MemoryStore::default();
+    let tenant = |name: &str| bigip_planner::as3::key(name).unwrap();
+    let delete = |kind: &str, name: &str| Edit::Delete {
+        key: ObjectRef::new(kind, name),
+    };
+    let request = |name: &str| {
+        let request = bigip_planner::as3::Request {
+            action: bigip_planner::as3::Action::Remove,
+            review: None,
+        };
+        request.edit(tenant(name))
+    };
+    let against = |edit: Edit, owner: &str| {
+        let found = claims_against(&store, "east-a", &[edit], Some(owner), None).unwrap();
+        found.into_iter().map(|p| p.code).collect::<Vec<_>>()
+    };
+    let other = ["bigip.ownership.other"];
+    let claims = [
+        claim(&tenant("P"), "payments"),
+        claim(&ObjectRef::new("ltm/pool", "/Q/web"), "payments"),
+    ];
+    for one in &claims {
+        store.put_claim(one, None).unwrap();
+    }
+    for edit in [
+        delete("ltm/pool", "/P/web"),
+        delete("ltm/virtual", "/P/app/web"),
+        delete("sys/folder", "/P/app"),
+        delete("auth/partition", "P"),
+    ] {
+        assert_eq!(against(edit.clone(), "search"), other, "{edit:?}");
+        assert_eq!(against(edit.clone(), "payments"), other, "{edit:?}");
+    }
+    for name in ["/PP/web", "/Common/P", "/R/web"] {
+        assert_eq!(
+            against(delete("ltm/pool", name), "search"),
+            [""; 0],
+            "{name}"
+        );
+    }
+    assert_eq!(against(request("P"), "payments"), [""; 0]);
+    assert_eq!(against(request("P"), "search"), other);
+    assert_eq!(against(request("Q"), "payments"), other);
+    assert_eq!(against(request("R"), "search"), [""; 0]);
+}
+
 /// The delete names only the object, and its inverse gives back each part
 /// (WB-086).
 #[test]

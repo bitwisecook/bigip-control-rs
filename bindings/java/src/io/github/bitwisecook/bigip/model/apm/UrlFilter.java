@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -88,12 +89,16 @@ public final class UrlFilter extends TypedObject implements Named<UrlFilter> {
     /**
      * confirmed-categories.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> confirmedCategories() {
-        return readList("confirmed-categories", text -> text);
+    public Links<io.github.bitwisecook.bigip.model.ltm.ClassificationCategory>
+            confirmedCategories() {
+        return readLinks(
+                "confirmed-categories",
+                null,
+                io.github.bitwisecook.bigip.model.ltm.ClassificationCategory.class);
     }
 
     /**

@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -388,8 +389,8 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> whitelistCustomAlerts() {
-        return readText("whitelist-custom-alerts");
+    public Optional<List<String>> whitelistCustomAlerts() {
+        return readList("whitelist-custom-alerts", text -> text);
     }
 
     /**
@@ -472,6 +473,28 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
         return readLink(
                 "local-syslog-publisher",
                 io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
+    }
+
+    /**
+     * referrer-info-header.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> referrerInfoHeader() {
+        return readText("referrer-info-header");
+    }
+
+    /**
+     * risk-engine-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> riskEnginePath() {
+        return readText("risk-engine-path");
     }
 
     /** The words of <code>trigger-irule</code>. */

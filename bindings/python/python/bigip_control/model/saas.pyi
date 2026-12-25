@@ -20,6 +20,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -123,7 +124,7 @@ class ApAiProfile(Object):
     def encryption_key(self) -> str | None:
         """encryption-key."""
     @property
-    def gui_advanced(self) -> str | None:
+    def gui_advanced(self) -> bool | None:
         """gui-advanced."""
     @property
     def hostname(self) -> str | None:
@@ -354,7 +355,7 @@ class AtiProfile(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def gui_advanced(self) -> str | None:
+    def gui_advanced(self) -> bool | None:
         """gui-advanced."""
     @property
     def irules(self) -> Links[_ltm.Rule]:
@@ -743,6 +744,28 @@ class BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier(Word):
     HEADER = "header"
     SKIP = "skip"
 
+class BdProfileMobileProtectedEndpointFlowLabel(Word):
+    """The words of ``BdProfileMobileProtectedEndpoint.flow_label``."""
+
+    ACCOUNT_CREATION = "account-creation"
+    ADD_TO_CART = "add-to-cart"
+    CHECKOUT = "checkout"
+    FLIGHT_SEARCH = "flight-search"
+    GIFT_CARD_VALIDATION = "gift-card-validation"
+    LOGIN = "login"
+    LOGIN_MFA = "login-MFA"
+    LOGOUT = "logout"
+    MONEY_TRANSFER = "money-transfer"
+    ORDER_SUBMIT = "order-submit"
+    PASSWORD_RESET = "password-reset"
+    PAYMENT_BILLING = "payment-billing"
+    PRODUCT_SEARCH = "product-search"
+    PROFILE_UPDATE = "profile-update"
+    PROFILE_VIEW = "profile-view"
+    ROOM_SEARCH = "room-search"
+    TOKEN_REFRESH = "token-refresh"
+    UNDEFINED = "undefined"
+
 class BdProfileMobileProtectedEndpointMitigationAction(Word):
     """The words of ``BdProfileMobileProtectedEndpoint.mitigation_action``."""
 
@@ -783,6 +806,9 @@ class BdProfileMobileProtectedEndpoint(Object):
     def endpoint(self) -> str | None:
         """endpoint."""
     @property
+    def flow_label(self) -> BdProfileMobileProtectedEndpointFlowLabel | None:
+        """flow-label."""
+    @property
     def get(self) -> bool | None:
         """get."""
     @property
@@ -796,6 +822,31 @@ class BdProfileMobileProtectedEndpoint(Object):
     @property
     def post(self) -> bool | None:
         """post."""
+    @property
+    def put(self) -> bool | None:
+        """put."""
+
+class BdProfileProtectedEndpointFlowLabel(Word):
+    """The words of ``BdProfileProtectedEndpoint.flow_label``."""
+
+    ACCOUNT_CREATION = "account-creation"
+    ADD_TO_CART = "add-to-cart"
+    CHECKOUT = "checkout"
+    FLIGHT_SEARCH = "flight-search"
+    GIFT_CARD_VALIDATION = "gift-card-validation"
+    LOGIN = "login"
+    LOGIN_MFA = "login-MFA"
+    LOGOUT = "logout"
+    MONEY_TRANSFER = "money-transfer"
+    ORDER_SUBMIT = "order-submit"
+    PASSWORD_RESET = "password-reset"
+    PAYMENT_BILLING = "payment-billing"
+    PRODUCT_SEARCH = "product-search"
+    PROFILE_UPDATE = "profile-update"
+    PROFILE_VIEW = "profile-view"
+    ROOM_SEARCH = "room-search"
+    TOKEN_REFRESH = "token-refresh"
+    UNDEFINED = "undefined"
 
 class BdProfileProtectedEndpointMitigationAction(Word):
     """The words of ``BdProfileProtectedEndpoint.mitigation_action``."""
@@ -833,6 +884,9 @@ class BdProfileProtectedEndpoint(Object):
     @property
     def endpoint(self) -> str | None:
         """endpoint."""
+    @property
+    def flow_label(self) -> BdProfileProtectedEndpointFlowLabel | None:
+        """flow-label."""
     @property
     def get_document(self) -> bool | None:
         """get-document."""
@@ -966,7 +1020,7 @@ class CsdProfile(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def gui_advanced(self) -> str | None:
+    def gui_advanced(self) -> bool | None:
         """gui-advanced."""
     @property
     def irules(self) -> Links[_ltm.Rule]:
@@ -1042,9 +1096,11 @@ __all__ = [
     "BdProfileMobileMitigationHandler",
     "BdProfileMobileProtectedEndpoint",
     "BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier",
+    "BdProfileMobileProtectedEndpointFlowLabel",
     "BdProfileMobileProtectedEndpointLinks",
     "BdProfileMobileProtectedEndpointMitigationAction",
     "BdProfileProtectedEndpoint",
+    "BdProfileProtectedEndpointFlowLabel",
     "BdProfileProtectedEndpointLinks",
     "BdProfileProtectedEndpointMitigationAction",
     "BdProfileRedirectResponse",

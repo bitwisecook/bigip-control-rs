@@ -69,8 +69,8 @@ public final class ProfileHttpProxyConnect extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultState() {
-        return readText("default-state");
+    public Optional<Boolean> defaultState() {
+        return readFlag("default-state");
     }
 
     /**

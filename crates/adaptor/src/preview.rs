@@ -118,6 +118,7 @@ impl Preview {
                     .chain(unit.steps.iter().map(crate::port::Step::native))
                     .chain((!unit.device_wide()).then(|| "commit".to_owned()))
                     .chain(unit.each().flat_map(crate::copy::switch_effects))
+                    .chain(unit.operations.iter().flat_map(bigip_planner::as3::effects))
                     .collect::<Vec<_>>()
                     .join("; "),
             })

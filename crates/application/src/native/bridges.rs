@@ -13,7 +13,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value as Json};
 
 use super::{
-    Management, Workload,
+    BridgeFacts, Management, Workload,
     compile::{Inputs, full_path, literal},
     dimensions::{Instance, render_name},
     invalid,
@@ -51,6 +51,25 @@ pub(super) struct Declared {
     /// The fields of the member.
     #[serde(default)]
     member: BTreeMap<String, Json>,
+}
+
+/// The bridge that a component of a kind can have.
+pub(super) fn facts(kind: &Kind) -> Option<BridgeFacts> {
+    let path = kind.path();
+    if path == "ltm/virtual" {
+        return Some(BridgeFacts {
+            to: Kind::new("asm/policy"),
+            through: Kind::new(POLICY_RULE),
+            member: None,
+            names_entry: true,
+        });
+    }
+    path.starts_with("gtm/pool/").then(|| BridgeFacts {
+        to: Kind::new("ltm/virtual"),
+        through: Kind::new(SERVER_ENTRY),
+        member: Some(Kind::new(&format!("{path}/members"))),
+        names_entry: false,
+    })
 }
 
 fn borrowed() -> Management {

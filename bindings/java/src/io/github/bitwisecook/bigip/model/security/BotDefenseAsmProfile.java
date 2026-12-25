@@ -80,8 +80,8 @@ public final class BotDefenseAsmProfile extends TypedObject implements Named<Bot
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> injectJavascript() {
-        return readText("inject-javascript");
+    public Optional<Boolean> injectJavascript() {
+        return readFlag("inject-javascript");
     }
 
     /**
@@ -113,8 +113,8 @@ public final class BotDefenseAsmProfile extends TypedObject implements Named<Bot
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendBruteForceChallenge() {
-        return readText("send-brute-force-challenge");
+    public Optional<Boolean> sendBruteForceChallenge() {
+        return readFlag("send-brute-force-challenge");
     }
 
     /**
@@ -124,8 +124,8 @@ public final class BotDefenseAsmProfile extends TypedObject implements Named<Bot
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendJavascriptChallenge() {
-        return readText("send-javascript-challenge");
+    public Optional<Boolean> sendJavascriptChallenge() {
+        return readFlag("send-javascript-challenge");
     }
 
     /**
@@ -135,8 +135,8 @@ public final class BotDefenseAsmProfile extends TypedObject implements Named<Bot
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendJavascriptEfoxy() {
-        return readText("send-javascript-efoxy");
+    public Optional<Boolean> sendJavascriptEfoxy() {
+        return readFlag("send-javascript-efoxy");
     }
 
     /**
@@ -146,8 +146,8 @@ public final class BotDefenseAsmProfile extends TypedObject implements Named<Bot
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendJavascriptFingerprint() {
-        return readText("send-javascript-fingerprint");
+    public Optional<Boolean> sendJavascriptFingerprint() {
+        return readFlag("send-javascript-fingerprint");
     }
 
     /**

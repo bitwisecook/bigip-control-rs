@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 //! The JSON forms of the reads of Declarative Onboarding. They have the names
-//! of entries and properties, and never a value of a document.
+//! of entries and properties. Only [`changes`] has values, and never a secret.
 
 use bigip_control::baseline::onboarding::{
-    Entry, Extension, Footprint, History, Preview, SideEffect, Task, TaskState,
+    DocumentChanges, Effect, Entry, Extension, FieldChange, Footprint, History, Preview,
+    SideEffect, Task, TaskState, Unclear,
 };
+use bigip_object::{FieldState, ObjectRef, Value as Native};
 use serde_json::{Value, json};
 
 /// The installed extension and the schemas that it takes.
@@ -63,6 +65,79 @@ pub fn preview(preview: &Preview) -> Value {
         "unknown_variables": preview.unknown_variables,
         "wrong_variables": preview.wrong_variables,
     })
+}
+
+/// Each native field that a document sets, with the values of now and after.
+#[must_use]
+pub fn changes(changes: &DocumentChanges) -> Value {
+    let unmapped = changes.document.unmapped.iter();
+    let unmapped = unmapped.map(|one| json!({"class": one.class, "path": one.path}));
+    json!({
+        "fields": changes.fields.iter().map(change).collect::<Vec<_>>(),
+        "unmapped": unmapped.collect::<Vec<_>>(),
+    })
+}
+
+fn change(change: &FieldChange) -> Value {
+    let (effect, reason) = match change.effect {
+        Effect::Same => ("same", None),
+        Effect::Change => ("change", None),
+        Effect::Create => ("create", None),
+        Effect::Extra => ("extra", None),
+        Effect::Secret => ("secret", None),
+        Effect::Unclear(Unclear::NoName) => ("unclear", Some("no_name")),
+        Effect::Unclear(Unclear::Packed) => ("unclear", Some("packed")),
+        Effect::Unclear(Unclear::NotRead) => ("unclear", Some("not_read")),
+        Effect::Unclear(Unclear::NoType) => ("unclear", Some("no_type")),
+        Effect::Unclear(Unclear::Form) => ("unclear", Some("form")),
+        _ => ("unclear", None),
+    };
+    let mut json = json!({
+        "paths": change.paths,
+        "key": change.key.as_ref().map(key),
+        "field": change.field,
+        "effect": effect,
+    });
+    if effect == "unclear" {
+        json["reason"] = reason.into();
+    }
+    if change.effect != Effect::Secret {
+        json["now"] = change.now.as_ref().map(state).into();
+        json["after"] = change.after.as_ref().map(state).into();
+    }
+    json
+}
+
+fn key(object: &ObjectRef) -> Value {
+    json!({
+        "kind": object.kind.path(),
+        "name": object.name,
+        "parent": object.parent.as_deref().map(key),
+    })
+}
+
+/// The state of a field in the words of the C interface, with its value.
+fn state(state: &FieldState) -> Value {
+    match state {
+        FieldState::Known { value, .. } => json!({"state": "known", "value": native(value)}),
+        FieldState::ExplicitNull => json!({"state": "null"}),
+        FieldState::Unset => json!({"state": "unset"}),
+        FieldState::Unread(_) => json!({"state": "unread"}),
+        FieldState::Opaque(text) => {
+            let value = serde_json::from_str(text).unwrap_or_else(|_| Value::from(&**text));
+            json!({"state": "opaque", "value": value})
+        }
+    }
+}
+
+/// An integer that a double cannot hold is a text.
+fn native(value: &Native) -> Value {
+    match value {
+        Native::Flag(flag) => (*flag).into(),
+        Native::Integer(number) if number.unsigned_abs() < 1 << 53 => (*number).into(),
+        Native::List(items) => items.iter().map(native).collect(),
+        value => value.to_string().into(),
+    }
 }
 
 /// The entry of the tenant itself has the class `Tenant` and no name.

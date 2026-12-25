@@ -707,6 +707,190 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
         return readFlag("unclean-shutdown");
     }
 
+    /**
+     * c3d-ca-cert.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> c3dCaCert() {
+        return c3dCaCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #c3dCaCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> c3dCaCertLink() {
+        return readLink("c3d-ca-cert", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
+    }
+
+    /**
+     * c3d-ca-key.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> c3dCaKey() {
+        return c3dCaKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #c3dCaKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> c3dCaKeyLink() {
+        return readLink("c3d-ca-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
+    }
+
+    /**
+     * c3d-cache-forged-cert.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> c3dCacheForgedCert() {
+        return readFlag("c3d-cache-forged-cert");
+    }
+
+    /**
+     * c3d-override-cert-start-date.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> c3dOverrideCertStartDate() {
+        return readFlag("c3d-override-cert-start-date");
+    }
+
+    /**
+     * log-publisher.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> logPublisher() {
+        return logPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logPublisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            logPublisherLink() {
+        return readLink(
+                "log-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
+    }
+
+    /**
+     * log-ssl-c3d-events.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<LogSslC3dEvents>> logSslC3dEvents() {
+        return readOpenWord("log-ssl-c3d-events", LogSslC3dEvents.values());
+    }
+
+    /**
+     * log-ssl-client-authentication-events.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<LogSslClientAuthenticationEvents>>
+            logSslClientAuthenticationEvents() {
+        return readOpenWord(
+                "log-ssl-client-authentication-events", LogSslClientAuthenticationEvents.values());
+    }
+
+    /**
+     * log-ssl-forward-proxy-events.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<LogSslForwardProxyEvents>> logSslForwardProxyEvents() {
+        return readOpenWord("log-ssl-forward-proxy-events", LogSslForwardProxyEvents.values());
+    }
+
+    /**
+     * log-ssl-handshake-events.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<LogSslHandshakeEvents>> logSslHandshakeEvents() {
+        return readOpenWord("log-ssl-handshake-events", LogSslHandshakeEvents.values());
+    }
+
+    /**
+     * revoked-cert-status-response-control.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<RevokedCertStatusResponseControl>>
+            revokedCertStatusResponseControl() {
+        return readOpenWord(
+                "revoked-cert-status-response-control", RevokedCertStatusResponseControl.values());
+    }
+
+    /**
+     * ssl-c3d.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> sslC3d() {
+        return readFlag("ssl-c3d");
+    }
+
+    /**
+     * ssl-forward-proxy-verified-handshake.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> sslForwardProxyVerifiedHandshake() {
+        return readFlag("ssl-forward-proxy-verified-handshake");
+    }
+
+    /**
+     * unknown-cert-status-response-control.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<UnknownCertStatusResponseControl>>
+            unknownCertStatusResponseControl() {
+        return readOpenWord(
+                "unknown-cert-status-response-control", UnknownCertStatusResponseControl.values());
+    }
+
     /** The words of <code>authenticate</code>. */
     public enum Authenticate implements Word {
         /** <code>always</code>. */
@@ -830,6 +1014,166 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
         private final String text;
 
         SslSignHash(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-ssl-c3d-events</code>. */
+    public enum LogSslC3dEvents implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>err</code>. */
+        ERR("err"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        ;
+
+        private final String text;
+
+        LogSslC3dEvents(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-ssl-client-authentication-events</code>. */
+    public enum LogSslClientAuthenticationEvents implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>err</code>. */
+        ERR("err"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        ;
+
+        private final String text;
+
+        LogSslClientAuthenticationEvents(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-ssl-forward-proxy-events</code>. */
+    public enum LogSslForwardProxyEvents implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>err</code>. */
+        ERR("err"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        ;
+
+        private final String text;
+
+        LogSslForwardProxyEvents(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-ssl-handshake-events</code>. */
+    public enum LogSslHandshakeEvents implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>err</code>. */
+        ERR("err"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        ;
+
+        private final String text;
+
+        LogSslHandshakeEvents(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>revoked-cert-status-response-control</code>. */
+    public enum RevokedCertStatusResponseControl implements Word {
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>mask</code>. */
+        MASK("mask"),
+        ;
+
+        private final String text;
+
+        RevokedCertStatusResponseControl(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>unknown-cert-status-response-control</code>. */
+    public enum UnknownCertStatusResponseControl implements Word {
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>mask</code>. */
+        MASK("mask"),
+        ;
+
+        private final String text;
+
+        UnknownCertStatusResponseControl(String text) {
             this.text = text;
         }
 

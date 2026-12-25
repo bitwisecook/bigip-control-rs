@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
@@ -47,8 +48,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowBrowserAccess() {
-        return readText("allow-browser-access");
+    public Optional<Boolean> allowBrowserAccess() {
+        return readFlag("allow-browser-access");
     }
 
     /**
@@ -116,8 +117,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> browserMitigationAction() {
-        return readText("browser-mitigation-action");
+    public Optional<ValueOrText<BrowserMitigationAction>> browserMitigationAction() {
+        return readOpenWord("browser-mitigation-action", BrowserMitigationAction.values());
     }
 
     /**
@@ -266,12 +267,24 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
     /**
      * redirect-to-pool-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> redirectToPoolName() {
-        return readText("redirect-to-pool-name");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> redirectToPoolName() {
+        return redirectToPoolNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #redirectToPoolName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> redirectToPoolNameLink() {
+        return readLink("redirect-to-pool-name", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
@@ -361,6 +374,30 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      */
     public Map<String, BotDefenseProfileWhitelist> whitelist() {
         return readParts("whitelist", BotDefenseProfileWhitelist.class);
+    }
+
+    /** The words of <code>browser-mitigation-action</code>. */
+    public enum BrowserMitigationAction implements Word {
+        /** <code>block</code>. */
+        BLOCK("block"),
+        /** <code>honeypot-page</code>. */
+        HONEYPOT_PAGE("honeypot-page"),
+        /** <code>redirect-to-pool</code>. */
+        REDIRECT_TO_POOL("redirect-to-pool"),
+        /** <code>tcp-reset</code>. */
+        TCP_RESET("tcp-reset"),
+        ;
+
+        private final String text;
+
+        BrowserMitigationAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>cross-domain-requests</code>. */

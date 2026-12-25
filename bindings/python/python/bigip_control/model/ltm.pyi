@@ -26,6 +26,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -167,6 +168,13 @@ class AuthLdapSsl(Word):
 
     DISABLED = "disabled"
     ENABLED = "enabled"
+    START_TLS = "start-tls"
+
+class AuthLdapReferrals(Word):
+    """The words of ``AuthLdap.referrals``."""
+
+    YES = "yes"
+    NO = "no"
 
 class AuthLdapLinks(ObjectLinks):
     """The state of each link of a ``ltm/auth/ldap``."""
@@ -212,7 +220,7 @@ class AuthLdap(Object):
     def check_host_attr(self) -> bool | None:
         """check-host-attr. Default: ``disabled``."""
     @property
-    def check_roles_group(self) -> str | None:
+    def check_roles_group(self) -> bool | None:
         """check-roles-group. Default: ``disabled``."""
     @property
     def debug(self) -> bool | None:
@@ -293,7 +301,7 @@ class AuthLdap(Object):
     def include(self) -> str | None:
         """include."""
     @property
-    def referrals(self) -> str | None:
+    def referrals(self) -> AuthLdapReferrals | None:
         """referrals. Default: ``yes``."""
 
 class AuthOcspResponderCertIdDigest(Word):
@@ -324,8 +332,17 @@ class AuthOcspResponderLinks(ObjectLinks):
     def sign_key(self) -> Link[_sys.FileSslKey]:
         """sign-key."""
     @property
+    def sign_other(self) -> Link[_sys.FileSslCert]:
+        """sign-other."""
+    @property
     def signer(self) -> Link[_sys.FileSslCert]:
         """signer."""
+    @property
+    def va_file(self) -> Link[_sys.FileSslCert]:
+        """va-file."""
+    @property
+    def verify_other(self) -> Link[_sys.FileSslCert]:
+        """verify-other."""
 
 class AuthOcspResponder(Object):
     """ltm/auth/ocsp-responder.
@@ -385,7 +402,7 @@ class AuthOcspResponder(Object):
     def sign_key_pass_phrase(self) -> str | None:
         """sign-key-pass-phrase."""
     @property
-    def sign_other(self) -> str | None:
+    def sign_other(self) -> _sys.FileSslCert | None:
         """sign-other."""
     @property
     def signer(self) -> _sys.FileSslCert | None:
@@ -400,7 +417,7 @@ class AuthOcspResponder(Object):
     def url(self) -> str | None:
         """url."""
     @property
-    def va_file(self) -> str | None:
+    def va_file(self) -> _sys.FileSslCert | None:
         """va-file."""
     @property
     def validity_period(self) -> int | None:
@@ -412,7 +429,7 @@ class AuthOcspResponder(Object):
     def verify_cert(self) -> bool | None:
         """verify-cert. Default: ``enabled``."""
     @property
-    def verify_other(self) -> str | None:
+    def verify_other(self) -> _sys.FileSslCert | None:
         """verify-other."""
     @property
     def verify_sig(self) -> bool | None:
@@ -1080,7 +1097,7 @@ class ClassificationApplication(Object):
     def risk(self) -> int | None:
         """risk. Default: ``0``."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> bool | None:
         """status. Default: ``enabled``."""
 
 class ClassificationAutoUpdateSettingsAutoUpdateInterval(Word):
@@ -1495,6 +1512,11 @@ class ClassificationUrldbFeedListLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def default_url_category(
+        self,
+    ) -> Link[ClassificationUrlCategory | _sys.UrlDbUrlCategory]:
+        """default-url-category."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
@@ -1511,7 +1533,9 @@ class ClassificationUrldbFeedList(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def default_url_category(self) -> str | None:
+    def default_url_category(
+        self,
+    ) -> ClassificationUrlCategory | _sys.UrlDbUrlCategory | None:
         """default-url-category."""
     @property
     def description(self) -> str | None:
@@ -2128,7 +2152,7 @@ class DnsCacheResolver(Object):
     def prefetch(self) -> bool | None:
         """prefetch. Default: ``no``."""
     @property
-    def qname_minimisation(self) -> str | None:
+    def qname_minimisation(self) -> bool | None:
         """qname-minimisation. Default: ``no``."""
 
 class DnsCacheTransparentRrsetRotate(Word):
@@ -2312,7 +2336,7 @@ class DnsCacheValidatingResolver(Object):
     def prefetch(self) -> bool | None:
         """prefetch. Default: ``no``."""
     @property
-    def qname_minimisation(self) -> str | None:
+    def qname_minimisation(self) -> bool | None:
         """qname-minimisation. Default: ``no``."""
 
 class DnsDnsExpressDb(Object):
@@ -2632,6 +2656,7 @@ class DnsTsigKeyAlgorithm(Word):
     HMACMD5 = "hmacmd5"
     HMACSHA1 = "hmacsha1"
     HMACSHA256 = "hmacsha256"
+    HMACSHA512 = "hmacsha512"
 
 class DnsTsigKeyLinks(ObjectLinks):
     """The state of each link of a ``ltm/dns/tsig-key``."""
@@ -3398,6 +3423,9 @@ class MessageRoutingDiameterProfileRouterLinks(ObjectLinks):
     def defaults_from(self) -> Link[MessageRoutingDiameterProfileRouter]:
         """defaults-from."""
     @property
+    def dictionary_name(self) -> Link[DataGroupInternal]:
+        """dictionary-name."""
+    @property
     def routes(self) -> tuple[Link[MessageRoutingDiameterRoute], ...]:
         """routes."""
     @property
@@ -3426,7 +3454,7 @@ class MessageRoutingDiameterProfileRouter(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def dictionary_name(self) -> str | None:
+    def dictionary_name(self) -> DataGroupInternal | None:
         """dictionary-name."""
     @property
     def ha_message_sweeper_interval(self) -> int | None:
@@ -3450,7 +3478,7 @@ class MessageRoutingDiameterProfileRouter(Object):
     def max_retries(self) -> int | None:
         """max-retries."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror."""
     @property
     def mirrored(self) -> bool | None:
@@ -4032,7 +4060,7 @@ class MessageRoutingGenericRouter(Object):
     def max_retries(self) -> int | None:
         """max-retries."""
     @property
-    def mirror(self) -> str | None:
+    def mirror(self) -> bool | None:
         """mirror."""
     @property
     def mirrored(self) -> bool | None:
@@ -4261,7 +4289,7 @@ class MessageRoutingMqttProfileSession(Object):
     def keepalive_int(self) -> int | None:
         """keepalive-int."""
     @property
-    def peered_session_mode(self) -> str | None:
+    def peered_session_mode(self) -> bool | None:
         """peered-session-mode."""
     @property
     def proxy_topic_prefix(self) -> str | None:
@@ -4523,10 +4551,10 @@ class MessageRoutingSipProfileRouter(Object):
     def mirrored_message_sweeper_interval(self) -> int | None:
         """mirrored-message-sweeper-interval."""
     @property
-    def nonregister_subscriber_callout(self) -> str | None:
+    def nonregister_subscriber_callout(self) -> bool | None:
         """nonregister-subscriber-callout."""
     @property
-    def nonregister_subscriber_listener(self) -> str | None:
+    def nonregister_subscriber_listener(self) -> bool | None:
         """nonregister-subscriber-listener."""
     @property
     def nonregistered_subscriber_callout(self) -> bool | None:
@@ -6035,6 +6063,9 @@ class MonitorMqttLinks(ObjectLinks):
     @property
     def defaults_from(self) -> Link[MonitorMqtt]:
         """defaults-from."""
+    @property
+    def snat_pool(self) -> Link[Snatpool]:
+        """snat-pool."""
 
 class MonitorMqtt(Object):
     """ltm/monitor/mqtt.
@@ -6052,7 +6083,7 @@ class MonitorMqtt(Object):
     def clientid(self) -> str | None:
         """clientid."""
     @property
-    def debug(self) -> str | None:
+    def debug(self) -> bool | None:
         """debug."""
     @property
     def defaults_from(self) -> MonitorMqtt | None:
@@ -6073,7 +6104,7 @@ class MonitorMqtt(Object):
     def mqtt_version(self) -> str | None:
         """mqtt-version."""
     @property
-    def snat_pool(self) -> str | None:
+    def snat_pool(self) -> Snatpool | None:
         """snat-pool."""
     @property
     def time_until_up(self) -> int | None:
@@ -7388,6 +7419,8 @@ class MonitorSoapParameterType(Word):
 
     BOOL = "bool"
     LONG = "long"
+    INT = "int"
+    STRING = "string"
 
 class MonitorSoapProtocol(Word):
     """The words of ``MonitorSoap.protocol``."""
@@ -7403,6 +7436,9 @@ class MonitorSoapReturnType(Word):
     DOUBLE = "double"
     LONG = "long"
     SHORT = "short"
+    FLOAT = "float"
+    INT = "int"
+    STRING = "string"
 
 class MonitorSoapLinks(ObjectLinks):
     """The state of each link of a ``ltm/monitor/soap``."""
@@ -8079,7 +8115,7 @@ class Nat(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def arp(self) -> str | None:
+    def arp(self) -> bool | None:
         """arp. Default: ``enabled``."""
     @property
     def auto_lasthop(self) -> NatAutoLasthop | None:
@@ -8185,7 +8221,7 @@ class Node(Object):
     def description(self) -> str | None:
         """Description."""
     @property
-    def rate_limit(self) -> str | None:
+    def rate_limit(self) -> int | str | None:
         """Connection rate limit. Default: ``disabled``."""
     @property
     def dynamic_ratio(self) -> int | None:
@@ -8258,10 +8294,10 @@ class NodeEdit(Edit):
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
     @property
-    def rate_limit(self) -> str | None:
+    def rate_limit(self) -> int | str | None:
         """Connection rate limit. Default: ``disabled``."""
     @rate_limit.setter
-    def rate_limit(self, value: str) -> None: ...
+    def rate_limit(self, value: int | str) -> None: ...
     def clear_rate_limit(self) -> None: ...
     @property
     def dynamic_ratio(self) -> int | None:
@@ -9184,6 +9220,13 @@ class Policy(Object):
     def rules(self) -> Mapping[str, PolicyRule]:
         """rules."""
 
+class PolicyStrategyStrategy(Word):
+    """The words of ``PolicyStrategy.strategy``."""
+
+    FIRST_MATCH = "first-match"
+    ALL_MATCH = "all-match"
+    BEST_MATCH = "best-match"
+
 class PolicyStrategyLinks(ObjectLinks):
     """The state of each link of a ``ltm/policy-strategy``."""
 
@@ -9210,7 +9253,7 @@ class PolicyStrategy(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def strategy(self) -> str | None:
+    def strategy(self) -> PolicyStrategyStrategy | None:
         """strategy. Default: ``first-match``."""
     @property
     def operands(self) -> str | None:
@@ -9702,10 +9745,10 @@ class PolicyRuleAction(Object):
     def netmask(self) -> str | None:
         """netmask."""
     @property
-    def nexthop(self) -> str | None:
+    def nexthop(self) -> addresses.Address | None:
         """nexthop."""
     @property
-    def node(self) -> str | None:
+    def node(self) -> addresses.Address | None:
         """node."""
     @property
     def offset(self) -> int | None:
@@ -10571,7 +10614,7 @@ class PoolMember(Object):
     def description(self) -> str | None:
         """Description."""
     @property
-    def rate_limit(self) -> str | None:
+    def rate_limit(self) -> int | str | None:
         """Connection rate limit. Default: ``disabled``."""
     @property
     def priority_group(self) -> int | None:
@@ -10647,10 +10690,10 @@ class PoolMemberEdit(Edit):
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
     @property
-    def rate_limit(self) -> str | None:
+    def rate_limit(self) -> int | str | None:
         """Connection rate limit. Default: ``disabled``."""
     @rate_limit.setter
-    def rate_limit(self, value: str) -> None: ...
+    def rate_limit(self, value: int | str) -> None: ...
     def clear_rate_limit(self) -> None: ...
     @property
     def priority_group(self) -> int | None:
@@ -10902,6 +10945,18 @@ class ProfileAnalytics(Object):
     @property
     def traffic_capture(self) -> str | None:
         """traffic-capture."""
+    @property
+    def countries_for_stat_collection(self) -> tuple[str, ...] | None:
+        """countries-for-stat-collection."""
+    @property
+    def ips_for_stat_collection(self) -> tuple[str, ...] | None:
+        """ips-for-stat-collection."""
+    @property
+    def subnets_for_stat_collection(self) -> tuple[str, ...] | None:
+        """subnets-for-stat-collection."""
+    @property
+    def urls_for_stat_collection(self) -> tuple[str, ...] | None:
+        """urls-for-stat-collection."""
 
 class ProfileAnalyticsAlertGranularity(Word):
     """The words of ``ProfileAnalyticsAlert.granularity``."""
@@ -11131,13 +11186,13 @@ class ProfileCertificateAuthority(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def update_crl(self) -> str | None:
+    def update_crl(self) -> bool | None:
         """update-crl."""
 
 class ProfileClassificationAppDetection(Word):
@@ -11146,8 +11201,20 @@ class ProfileClassificationAppDetection(Word):
     ON = "on"
     OFF = "off"
 
+class ProfileClassificationAvrStatCollect(Word):
+    """The words of ``ProfileClassification.avr_stat_collect``."""
+
+    ON = "on"
+    OFF = "off"
+
 class ProfileClassificationIruleEvent(Word):
     """The words of ``ProfileClassification.irule_event``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProfileClassificationLogUnclassifiedDomain(Word):
+    """The words of ``ProfileClassification.log_unclassified_domain``."""
 
     ON = "on"
     OFF = "off"
@@ -11196,7 +11263,7 @@ class ProfileClassification(Object):
     def avr_publisher(self) -> _sys.LogConfigPublisher | None:
         """avr-publisher."""
     @property
-    def avr_stat_collect(self) -> str | None:
+    def avr_stat_collect(self) -> ProfileClassificationAvrStatCollect | None:
         """avr-stat-collect. Default: ``off``."""
     @property
     def defaults_from(self) -> ProfileClassification | None:
@@ -11211,7 +11278,9 @@ class ProfileClassification(Object):
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
-    def log_unclassified_domain(self) -> str | None:
+    def log_unclassified_domain(
+        self,
+    ) -> ProfileClassificationLogUnclassifiedDomain | None:
         """log-unclassified-domain. Default: ``off``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
@@ -11431,7 +11500,9 @@ class ProfileClientSslLinks(ObjectLinks):
     def c3d_client_fallback_cert(self) -> Link[_sys.FileSslCert]:
         """c3d-client-fallback-cert."""
     @property
-    def c3d_ocsp(self) -> Link[_sys.CryptoCertValidatorOcsp]:
+    def c3d_ocsp(
+        self,
+    ) -> Link[ProfileOcspStaplingParams | _sys.CryptoCertValidatorOcsp]:
         """c3d-ocsp."""
 
 class ProfileClientSsl(Object):
@@ -11523,10 +11594,10 @@ class ProfileClientSsl(Object):
     def handshake_timeout(self) -> str | None:
         """Handshake timeout."""
     @property
-    def inherit_ca_certkeychain(self) -> str | None:
+    def inherit_ca_certkeychain(self) -> bool | None:
         """CA key chain comes from the parent. The device sets it."""
     @property
-    def inherit_certkeychain(self) -> str | None:
+    def inherit_certkeychain(self) -> bool | None:
         """Key chain comes from the parent. Default: ``false``. The device sets it."""
     @property
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
@@ -11695,7 +11766,9 @@ class ProfileClientSsl(Object):
     def c3d_client_fallback_cert(self) -> _sys.FileSslCert | None:
         """c3d-client-fallback-cert."""
     @property
-    def c3d_ocsp(self) -> _sys.CryptoCertValidatorOcsp | None:
+    def c3d_ocsp(
+        self,
+    ) -> ProfileOcspStaplingParams | _sys.CryptoCertValidatorOcsp | None:
         """c3d-ocsp."""
     @property
     def cert_key_chain(self) -> Mapping[str, ProfileClientSslCertKeyChain]:
@@ -12280,7 +12353,10 @@ class ProfileClientSslEdit(Edit):
     @c3d_ocsp.setter
     def c3d_ocsp(
         self,
-        value: _sys.CryptoCertValidatorOcsp | Key[_sys.CryptoCertValidatorOcsp] | str,
+        value: ProfileOcspStaplingParams
+        | _sys.CryptoCertValidatorOcsp
+        | Key[ProfileOcspStaplingParams | _sys.CryptoCertValidatorOcsp]
+        | str,
     ) -> None: ...
     def clear_c3d_ocsp(self) -> None: ...
     @property
@@ -12895,6 +12971,7 @@ class ProfileFasthttpUncleanShutdown(Word):
 
     DISABLED = "disabled"
     ENABLED = "enabled"
+    FAST = "fast"
 
 class ProfileFasthttpLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/fasthttp``."""
@@ -13006,6 +13083,7 @@ class ProfileFastl4IpDfMode(Word):
     PRESERVE = "preserve"
     SET = "set"
     CLEAR = "clear"
+    PMTU = "pmtu"
 
 class ProfileFastl4IpTtlMode(Word):
     """The words of ``ProfileFastl4.ip_ttl_mode``."""
@@ -13068,18 +13146,13 @@ class ProfileFastl4OtherPvaWhentoOffload(Word):
     AFTER_PACKETS_PER_DIRECTION = "after-packets-per-direction"
     AFTER_PACKETS_BOTH_DIRECTION = "after-packets-both-direction"
 
-class ProfileFastl4PvaOffloadDynamicPriority(Word):
-    """The words of ``ProfileFastl4.pva_offload_dynamic_priority``."""
-
-    ENABLE = "enable"
-    DISABLE = "disable"
-
 class ProfileFastl4PvaOffloadInitialPriority(Word):
     """The words of ``ProfileFastl4.pva_offload_initial_priority``."""
 
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
+    NONE = "none"
 
 class ProfileFastl4SynCookieDsrFlowResetBy(Word):
     """The words of ``ProfileFastl4.syn_cookie_dsr_flow_reset_by``."""
@@ -13285,9 +13358,7 @@ class ProfileFastl4(Object):
     def other_pva_whento_offload(self) -> ProfileFastl4OtherPvaWhentoOffload | None:
         """other-pva-whento-offload."""
     @property
-    def pva_offload_dynamic_priority(
-        self,
-    ) -> ProfileFastl4PvaOffloadDynamicPriority | None:
+    def pva_offload_dynamic_priority(self) -> bool | None:
         """pva-offload-dynamic-priority."""
     @property
     def pva_offload_initial_priority(
@@ -13674,14 +13745,10 @@ class ProfileFastl4Edit(Edit):
     ) -> None: ...
     def clear_other_pva_whento_offload(self) -> None: ...
     @property
-    def pva_offload_dynamic_priority(
-        self,
-    ) -> ProfileFastl4PvaOffloadDynamicPriority | None:
+    def pva_offload_dynamic_priority(self) -> bool | None:
         """pva-offload-dynamic-priority."""
     @pva_offload_dynamic_priority.setter
-    def pva_offload_dynamic_priority(
-        self, value: ProfileFastl4PvaOffloadDynamicPriority | str
-    ) -> None: ...
+    def pva_offload_dynamic_priority(self, value: bool) -> None: ...
     def clear_pva_offload_dynamic_priority(self) -> None: ...
     @property
     def pva_offload_initial_priority(
@@ -13743,6 +13810,12 @@ class ProfileFastl4Edit(Edit):
     ) -> None: ...
     def clear_tcp_pva_whento_offload(self) -> None: ...
 
+class ProfileFixErrorAction(Word):
+    """The words of ``ProfileFix.error_action``."""
+
+    DONT_FORWARD = "dont-forward"
+    DROP_CONNECTION = "drop-connection"
+
 class ProfileFixLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/fix``."""
 
@@ -13781,7 +13854,7 @@ class ProfileFix(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def error_action(self) -> str | None:
+    def error_action(self) -> ProfileFixErrorAction | None:
         """error-action. Default: ``dont-forward``."""
     @property
     def full_logon_parsing(self) -> bool | None:
@@ -13859,7 +13932,7 @@ class ProfileFtp(Object):
     def inherit_parent_profile(self) -> bool | None:
         """inherit-parent-profile. Default: ``disabled``."""
     @property
-    def inherit_vlan_list(self) -> str | None:
+    def inherit_vlan_list(self) -> bool | None:
         """inherit-vlan-list. Default: ``disabled``."""
     @property
     def log_profile(self) -> AlgLogProfile | None:
@@ -14048,6 +14121,23 @@ class ProfileHttpRedirectRewrite(Word):
     NODES = "nodes"
     NONE = "none"
 
+class ProfileHttpRequestChunking(Word):
+    """The words of ``ProfileHttp.request_chunking``."""
+
+    PRESERVE = "preserve"
+    RECHUNK = "rechunk"
+    SUSTAIN = "sustain"
+    SELECTIVE = "selective"
+
+class ProfileHttpResponseChunking(Word):
+    """The words of ``ProfileHttp.response_chunking``."""
+
+    PRESERVE = "preserve"
+    RECHUNK = "rechunk"
+    SUSTAIN = "sustain"
+    UNCHUNK = "unchunk"
+    SELECTIVE = "selective"
+
 class ProfileHttpViaRequest(Word):
     """The words of ``ProfileHttp.via_request``."""
 
@@ -14139,10 +14229,10 @@ class ProfileHttp(Object):
     def redirect_rewrite(self) -> ProfileHttpRedirectRewrite | None:
         """redirect-rewrite. Default: ``none``."""
     @property
-    def request_chunking(self) -> str | None:
+    def request_chunking(self) -> ProfileHttpRequestChunking | None:
         """request-chunking. Default: ``preserve``."""
     @property
-    def response_chunking(self) -> str | None:
+    def response_chunking(self) -> ProfileHttpResponseChunking | None:
         """response-chunking. Default: ``preserve``."""
     @property
     def response_headers_permitted(self) -> tuple[str, ...] | None:
@@ -14291,16 +14381,16 @@ class ProfileHttpEdit(Edit):
     ) -> None: ...
     def clear_redirect_rewrite(self) -> None: ...
     @property
-    def request_chunking(self) -> str | None:
+    def request_chunking(self) -> ProfileHttpRequestChunking | None:
         """request-chunking. Default: ``preserve``."""
     @request_chunking.setter
-    def request_chunking(self, value: str) -> None: ...
+    def request_chunking(self, value: ProfileHttpRequestChunking | str) -> None: ...
     def clear_request_chunking(self) -> None: ...
     @property
-    def response_chunking(self) -> str | None:
+    def response_chunking(self) -> ProfileHttpResponseChunking | None:
         """response-chunking. Default: ``preserve``."""
     @response_chunking.setter
-    def response_chunking(self, value: str) -> None: ...
+    def response_chunking(self, value: ProfileHttpResponseChunking | str) -> None: ...
     def clear_response_chunking(self) -> None: ...
     @property
     def response_headers_permitted(self) -> tuple[str, ...] | None:
@@ -14617,7 +14707,7 @@ class ProfileHttpProxyConnect(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def default_state(self) -> str | None:
+    def default_state(self) -> bool | None:
         """default-state. Default: ``enabled``."""
     @property
     def defaults_from(self) -> ProfileHttpProxyConnect | None:
@@ -14701,7 +14791,7 @@ class ProfileHttp2(Object):
     def write_size(self) -> int | None:
         """write-size. Default: ``16384``."""
     @property
-    def include_content_length(self) -> str | None:
+    def include_content_length(self) -> bool | None:
         """include-content-length."""
     def _edit(self) -> ProfileHttp2Edit: ...
 
@@ -14799,10 +14889,10 @@ class ProfileHttp2Edit(Edit):
     def write_size(self, value: int) -> None: ...
     def clear_write_size(self) -> None: ...
     @property
-    def include_content_length(self) -> str | None:
+    def include_content_length(self) -> bool | None:
         """include-content-length."""
     @include_content_length.setter
-    def include_content_length(self, value: str) -> None: ...
+    def include_content_length(self, value: bool) -> None: ...
     def clear_include_content_length(self) -> None: ...
 
 class ProfileHttp3Links(ObjectLinks):
@@ -15043,6 +15133,13 @@ class ProfileImap(Object):
     def description(self) -> str | None:
         """description."""
 
+class ProfileIpotherIpTtlMode(Word):
+    """The words of ``ProfileIpother.ip_ttl_mode``."""
+
+    PRESERVE = "preserve"
+    PROXY = "proxy"
+    SET = "set"
+
 class ProfileIpotherLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/ipother``."""
 
@@ -15081,7 +15178,7 @@ class ProfileIpother(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def ip_ttl_mode(self) -> str | None:
+    def ip_ttl_mode(self) -> ProfileIpotherIpTtlMode | None:
         """ip-ttl-mode."""
     @property
     def ip_ttl_v4(self) -> int | None:
@@ -15531,8 +15628,19 @@ class ProfileMssql(Object):
 class ProfileNatStats(Object):
     """ltm/profile/nat-stats.
 
-    Kind ``ltm/profile/nat-stats``. Access: refer.
+    Kind ``ltm/profile/nat-stats``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class ProfileNetflowNetflowVersion(Word):
+    """The words of ``ProfileNetflow.netflow_version``."""
+
+    VERSION_5 = "version-5"
+    EITHER_VERSION = "either-version"
+    VERSION_9 = "version-9"
 
 class ProfileNetflowLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/netflow``."""
@@ -15566,7 +15674,7 @@ class ProfileNetflow(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def netflow_version(self) -> str | None:
+    def netflow_version(self) -> ProfileNetflowNetflowVersion | None:
         """netflow-version. Default: ``version-5``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
@@ -15666,6 +15774,12 @@ class ProfileOcsp(Object):
     def nonce(self) -> bool | None:
         """nonce."""
 
+class ProfileOcspStaplingParamsSignHash(Word):
+    """The words of ``ProfileOcspStaplingParams.sign_hash``."""
+
+    SHA256 = "sha256"
+    SHA1 = "sha1"
+
 class ProfileOcspStaplingParamsLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/ocsp-stapling-params``."""
 
@@ -15710,7 +15824,7 @@ class ProfileOcspStaplingParams(Object):
     def cache_error_timeout(self) -> int | None:
         """cache-error-timeout. Default: ``3600``."""
     @property
-    def cache_timeout(self) -> str | None:
+    def cache_timeout(self) -> int | str | None:
         """cache-timeout. Default: ``-1``."""
     @property
     def clock_skew(self) -> int | None:
@@ -15731,7 +15845,7 @@ class ProfileOcspStaplingParams(Object):
     def responder_url(self) -> str | None:
         """responder-url."""
     @property
-    def sign_hash(self) -> str | None:
+    def sign_hash(self) -> ProfileOcspStaplingParamsSignHash | None:
         """sign-hash. Default: ``sha256``."""
     @property
     def signer_cert(self) -> _sys.FileSslCert | None:
@@ -15746,7 +15860,7 @@ class ProfileOcspStaplingParams(Object):
     def status_age(self) -> int | None:
         """status-age. Default: ``0``."""
     @property
-    def strict_resp_cert_check(self) -> str | None:
+    def strict_resp_cert_check(self) -> bool | None:
         """strict-resp-cert-check. Default: ``disabled``."""
     @property
     def timeout(self) -> int | None:
@@ -16276,6 +16390,42 @@ class ProfileRequestAdapt(Object):
     def timeout(self) -> int | None:
         """timeout. Default: ``0``."""
 
+class ProfileRequestLogRequestLogErrorProtocol(Word):
+    """The words of ``ProfileRequestLog.request_log_error_protocol``."""
+
+    MDS_UDP = "mds-udp"
+    TCP = "TCP"
+    UDP = "UDP"
+    NONE = "none"
+    MDS_TCP = "mds-tcp"
+
+class ProfileRequestLogRequestLogProtocol(Word):
+    """The words of ``ProfileRequestLog.request_log_protocol``."""
+
+    MDS_UDP = "mds-udp"
+    TCP = "TCP"
+    UDP = "UDP"
+    NONE = "none"
+    MDS_TCP = "mds-tcp"
+
+class ProfileRequestLogResponseLogErrorProtocol(Word):
+    """The words of ``ProfileRequestLog.response_log_error_protocol``."""
+
+    MDS_UDP = "mds-udp"
+    TCP = "TCP"
+    UDP = "UDP"
+    NONE = "none"
+    MDS_TCP = "mds-tcp"
+
+class ProfileRequestLogResponseLogProtocol(Word):
+    """The words of ``ProfileRequestLog.response_log_protocol``."""
+
+    MDS_UDP = "mds-udp"
+    TCP = "TCP"
+    UDP = "UDP"
+    NONE = "none"
+    MDS_TCP = "mds-tcp"
+
 class ProfileRequestLogLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/request-log``."""
 
@@ -16320,22 +16470,22 @@ class ProfileRequestLog(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def log_request_logging_errors(self) -> str | None:
+    def log_request_logging_errors(self) -> bool | None:
         """log-request-logging-errors. Default: ``no``."""
     @property
-    def log_response_by_default(self) -> str | None:
+    def log_response_by_default(self) -> bool | None:
         """log-response-by-default. Default: ``yes``."""
     @property
-    def log_response_logging_errors(self) -> str | None:
+    def log_response_logging_errors(self) -> bool | None:
         """log-response-logging-errors. Default: ``disabled``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def proxy_close_on_error(self) -> str | None:
+    def proxy_close_on_error(self) -> bool | None:
         """proxy-close-on-error. Default: ``no``."""
     @property
-    def proxy_respond_on_logging_error(self) -> str | None:
+    def proxy_respond_on_logging_error(self) -> bool | None:
         """proxy-respond-on-logging-error. Default: ``no``."""
     @property
     def proxy_response(self) -> str | None:
@@ -16344,7 +16494,9 @@ class ProfileRequestLog(Object):
     def request_log_error_pool(self) -> Pool | None:
         """request-log-error-pool."""
     @property
-    def request_log_error_protocol(self) -> str | None:
+    def request_log_error_protocol(
+        self,
+    ) -> ProfileRequestLogRequestLogErrorProtocol | None:
         """request-log-error-protocol. Default: ``mds-udp``."""
     @property
     def request_log_error_template(self) -> str | None:
@@ -16353,7 +16505,7 @@ class ProfileRequestLog(Object):
     def request_log_pool(self) -> Pool | None:
         """request-log-pool."""
     @property
-    def request_log_protocol(self) -> str | None:
+    def request_log_protocol(self) -> ProfileRequestLogRequestLogProtocol | None:
         """request-log-protocol. Default: ``mds-udp``."""
     @property
     def request_log_template(self) -> str | None:
@@ -16365,7 +16517,9 @@ class ProfileRequestLog(Object):
     def response_log_error_pool(self) -> Pool | None:
         """response-log-error-pool."""
     @property
-    def response_log_error_protocol(self) -> str | None:
+    def response_log_error_protocol(
+        self,
+    ) -> ProfileRequestLogResponseLogErrorProtocol | None:
         """response-log-error-protocol. Default: ``mds-udp``."""
     @property
     def response_log_error_template(self) -> str | None:
@@ -16374,7 +16528,7 @@ class ProfileRequestLog(Object):
     def response_log_pool(self) -> Pool | None:
         """response-log-pool."""
     @property
-    def response_log_protocol(self) -> str | None:
+    def response_log_protocol(self) -> ProfileRequestLogResponseLogProtocol | None:
         """response-log-protocol. Default: ``mds-udp``."""
     @property
     def response_log_template(self) -> str | None:
@@ -16679,7 +16833,7 @@ class ProfileSctp(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def client_side_multihoming(self) -> str | None:
+    def client_side_multihoming(self) -> bool | None:
         """client-side-multihoming. Default: ``disabled``."""
     @property
     def cookie_expiration(self) -> int | None:
@@ -16757,7 +16911,7 @@ class ProfileSctp(Object):
     def send_partial(self) -> bool | None:
         """send-partial."""
     @property
-    def server_side_multihoming(self) -> str | None:
+    def server_side_multihoming(self) -> bool | None:
         """server-side-multihoming. Default: ``disabled``."""
     @property
     def tcp_shutdown(self) -> bool | None:
@@ -16877,6 +17031,62 @@ class ProfileServerSslSslSignHash(Word):
     SHA256 = "sha256"
     SHA384 = "sha384"
 
+class ProfileServerSslLogSslC3dEvents(Word):
+    """The words of ``ProfileServerSsl.log_ssl_c3d_events``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+
+class ProfileServerSslLogSslClientAuthenticationEvents(Word):
+    """The words of ``ProfileServerSsl.log_ssl_client_authentication_events``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+
+class ProfileServerSslLogSslForwardProxyEvents(Word):
+    """The words of ``ProfileServerSsl.log_ssl_forward_proxy_events``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+
+class ProfileServerSslLogSslHandshakeEvents(Word):
+    """The words of ``ProfileServerSsl.log_ssl_handshake_events``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+
+class ProfileServerSslRevokedCertStatusResponseControl(Word):
+    """The words of ``ProfileServerSsl.revoked_cert_status_response_control``."""
+
+    IGNORE = "ignore"
+    MASK = "mask"
+
+class ProfileServerSslUnknownCertStatusResponseControl(Word):
+    """The words of ``ProfileServerSsl.unknown_cert_status_response_control``."""
+
+    DROP = "drop"
+    MASK = "mask"
+
 class ProfileServerSslLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/server-ssl``."""
 
@@ -16910,6 +17120,15 @@ class ProfileServerSslLinks(ObjectLinks):
     @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def c3d_ca_cert(self) -> Link[_sys.FileSslCert]:
+        """c3d-ca-cert."""
+    @property
+    def c3d_ca_key(self) -> Link[_sys.FileSslKey]:
+        """c3d-ca-key."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
 
 class ProfileServerSsl(Object):
     """Server SSL profile.
@@ -17074,6 +17293,53 @@ class ProfileServerSsl(Object):
     @property
     def unclean_shutdown(self) -> bool | None:
         """unclean-shutdown."""
+    @property
+    def c3d_ca_cert(self) -> _sys.FileSslCert | None:
+        """c3d-ca-cert."""
+    @property
+    def c3d_ca_key(self) -> _sys.FileSslKey | None:
+        """c3d-ca-key."""
+    @property
+    def c3d_cache_forged_cert(self) -> bool | None:
+        """c3d-cache-forged-cert."""
+    @property
+    def c3d_override_cert_start_date(self) -> bool | None:
+        """c3d-override-cert-start-date."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+    @property
+    def log_ssl_c3d_events(self) -> ProfileServerSslLogSslC3dEvents | None:
+        """log-ssl-c3d-events."""
+    @property
+    def log_ssl_client_authentication_events(
+        self,
+    ) -> ProfileServerSslLogSslClientAuthenticationEvents | None:
+        """log-ssl-client-authentication-events."""
+    @property
+    def log_ssl_forward_proxy_events(
+        self,
+    ) -> ProfileServerSslLogSslForwardProxyEvents | None:
+        """log-ssl-forward-proxy-events."""
+    @property
+    def log_ssl_handshake_events(self) -> ProfileServerSslLogSslHandshakeEvents | None:
+        """log-ssl-handshake-events."""
+    @property
+    def revoked_cert_status_response_control(
+        self,
+    ) -> ProfileServerSslRevokedCertStatusResponseControl | None:
+        """revoked-cert-status-response-control."""
+    @property
+    def ssl_c3d(self) -> bool | None:
+        """ssl-c3d."""
+    @property
+    def ssl_forward_proxy_verified_handshake(self) -> bool | None:
+        """ssl-forward-proxy-verified-handshake."""
+    @property
+    def unknown_cert_status_response_control(
+        self,
+    ) -> ProfileServerSslUnknownCertStatusResponseControl | None:
+        """unknown-cert-status-response-control."""
     def _edit(self) -> ProfileServerSslEdit: ...
 
 class ProfileServerSslEdit(Edit):
@@ -17407,6 +17673,120 @@ class ProfileServerSslEdit(Edit):
     @unclean_shutdown.setter
     def unclean_shutdown(self, value: bool) -> None: ...
     def clear_unclean_shutdown(self) -> None: ...
+    @property
+    def c3d_ca_cert(self) -> str | None:
+        """c3d-ca-cert."""
+    @c3d_ca_cert.setter
+    def c3d_ca_cert(
+        self, value: _sys.FileSslCert | Key[_sys.FileSslCert] | str
+    ) -> None: ...
+    def clear_c3d_ca_cert(self) -> None: ...
+    @property
+    def c3d_ca_key(self) -> str | None:
+        """c3d-ca-key."""
+    @c3d_ca_key.setter
+    def c3d_ca_key(
+        self, value: _sys.FileSslKey | Key[_sys.FileSslKey] | str
+    ) -> None: ...
+    def clear_c3d_ca_key(self) -> None: ...
+    @property
+    def c3d_cache_forged_cert(self) -> bool | None:
+        """c3d-cache-forged-cert."""
+    @c3d_cache_forged_cert.setter
+    def c3d_cache_forged_cert(self, value: bool) -> None: ...
+    def clear_c3d_cache_forged_cert(self) -> None: ...
+    @property
+    def c3d_override_cert_start_date(self) -> bool | None:
+        """c3d-override-cert-start-date."""
+    @c3d_override_cert_start_date.setter
+    def c3d_override_cert_start_date(self, value: bool) -> None: ...
+    def clear_c3d_override_cert_start_date(self) -> None: ...
+    @property
+    def log_publisher(self) -> str | None:
+        """log-publisher."""
+    @log_publisher.setter
+    def log_publisher(
+        self, value: _sys.LogConfigPublisher | Key[_sys.LogConfigPublisher] | str
+    ) -> None: ...
+    def clear_log_publisher(self) -> None: ...
+    @property
+    def log_ssl_c3d_events(self) -> ProfileServerSslLogSslC3dEvents | None:
+        """log-ssl-c3d-events."""
+    @log_ssl_c3d_events.setter
+    def log_ssl_c3d_events(
+        self, value: ProfileServerSslLogSslC3dEvents | str
+    ) -> None: ...
+    def clear_log_ssl_c3d_events(self) -> None: ...
+    @property
+    def log_ssl_client_authentication_events(
+        self,
+    ) -> ProfileServerSslLogSslClientAuthenticationEvents | None:
+        """log-ssl-client-authentication-events."""
+    @log_ssl_client_authentication_events.setter
+    def log_ssl_client_authentication_events(
+        self, value: ProfileServerSslLogSslClientAuthenticationEvents | str
+    ) -> None: ...
+    def clear_log_ssl_client_authentication_events(self) -> None: ...
+    @property
+    def log_ssl_forward_proxy_events(
+        self,
+    ) -> ProfileServerSslLogSslForwardProxyEvents | None:
+        """log-ssl-forward-proxy-events."""
+    @log_ssl_forward_proxy_events.setter
+    def log_ssl_forward_proxy_events(
+        self, value: ProfileServerSslLogSslForwardProxyEvents | str
+    ) -> None: ...
+    def clear_log_ssl_forward_proxy_events(self) -> None: ...
+    @property
+    def log_ssl_handshake_events(self) -> ProfileServerSslLogSslHandshakeEvents | None:
+        """log-ssl-handshake-events."""
+    @log_ssl_handshake_events.setter
+    def log_ssl_handshake_events(
+        self, value: ProfileServerSslLogSslHandshakeEvents | str
+    ) -> None: ...
+    def clear_log_ssl_handshake_events(self) -> None: ...
+    @property
+    def revoked_cert_status_response_control(
+        self,
+    ) -> ProfileServerSslRevokedCertStatusResponseControl | None:
+        """revoked-cert-status-response-control."""
+    @revoked_cert_status_response_control.setter
+    def revoked_cert_status_response_control(
+        self, value: ProfileServerSslRevokedCertStatusResponseControl | str
+    ) -> None: ...
+    def clear_revoked_cert_status_response_control(self) -> None: ...
+    @property
+    def ssl_c3d(self) -> bool | None:
+        """ssl-c3d."""
+    @ssl_c3d.setter
+    def ssl_c3d(self, value: bool) -> None: ...
+    def clear_ssl_c3d(self) -> None: ...
+    @property
+    def ssl_forward_proxy_verified_handshake(self) -> bool | None:
+        """ssl-forward-proxy-verified-handshake."""
+    @ssl_forward_proxy_verified_handshake.setter
+    def ssl_forward_proxy_verified_handshake(self, value: bool) -> None: ...
+    def clear_ssl_forward_proxy_verified_handshake(self) -> None: ...
+    @property
+    def unknown_cert_status_response_control(
+        self,
+    ) -> ProfileServerSslUnknownCertStatusResponseControl | None:
+        """unknown-cert-status-response-control."""
+    @unknown_cert_status_response_control.setter
+    def unknown_cert_status_response_control(
+        self, value: ProfileServerSslUnknownCertStatusResponseControl | str
+    ) -> None: ...
+    def clear_unknown_cert_status_response_control(self) -> None: ...
+
+class ProfileServiceType(Word):
+    """The words of ``ProfileService.type``."""
+
+    INLINE = "inline"
+    CAPTIVE_PORTAL = "captive-portal"
+    ICAP = "icap"
+    INLINE_HTTP = "inline-http"
+    INLINE_HTTP_EXPLICIT = "inline-http-explicit"
+    TAP = "tap"
 
 class ProfileServiceLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/service``."""
@@ -17428,7 +17808,7 @@ class ProfileService(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> ProfileServiceType | None:
         """type. Default: ``inline``."""
 
 class ProfileSipRtpProxyStyle(Word):
@@ -17691,6 +18071,12 @@ class ProfileSocks(Object):
     def ipv6(self) -> bool | None:
         """ipv6."""
 
+class ProfileSplitsessionclientSessionLookupType(Word):
+    """The words of ``ProfileSplitsessionclient.session_lookup_type``."""
+
+    HTTP_HEADER = "http-header"
+    SESSION_FLOW = "session-flow"
+
 class ProfileSplitsessionclientLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/splitsessionclient``."""
 
@@ -17735,11 +18121,17 @@ class ProfileSplitsessionclient(Object):
     def http_header(self) -> str | None:
         """http-header."""
     @property
-    def local_peer(self) -> str | None:
+    def local_peer(self) -> bool | None:
         """local-peer."""
     @property
-    def session_lookup_type(self) -> str | None:
+    def session_lookup_type(self) -> ProfileSplitsessionclientSessionLookupType | None:
         """session-lookup-type."""
+
+class ProfileSplitsessionserverSessionLookupType(Word):
+    """The words of ``ProfileSplitsessionserver.session_lookup_type``."""
+
+    HTTP_HEADER = "http-header"
+    SESSION_FLOW = "session-flow"
 
 class ProfileSplitsessionserverLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/splitsessionserver``."""
@@ -17788,10 +18180,10 @@ class ProfileSplitsessionserver(Object):
     def http_header(self) -> str | None:
         """http-header."""
     @property
-    def local_peer(self) -> str | None:
+    def local_peer(self) -> bool | None:
         """local-peer."""
     @property
-    def session_lookup_type(self) -> str | None:
+    def session_lookup_type(self) -> ProfileSplitsessionserverSessionLookupType | None:
         """session-lookup-type."""
     @property
     def splitsessionclient(self) -> ProfileSplitsessionclient | None:
@@ -19979,7 +20371,7 @@ class RuleProfiler(Object):
     def rule_filter(self) -> tuple[str, ...] | None:
         """rule-filter."""
     @property
-    def state(self) -> str | None:
+    def state(self) -> bool | None:
         """state. Default: ``disabled``."""
     @property
     def vs_filter(self) -> tuple[str, ...] | None:
@@ -20474,6 +20866,9 @@ class TrafficMatchingCriteriaLinks(ObjectLinks):
     def destination_port_list(self) -> Link[_net.PortList]:
         """destination-port-list."""
     @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
     def source_address_list(self) -> Link[_net.AddressList]:
         """source-address-list."""
     @property
@@ -20511,8 +20906,8 @@ class TrafficMatchingCriteria(Object):
     def protocol(self) -> str | None:
         """protocol. Default: ``any``."""
     @property
-    def route_domain(self) -> str | None:
-        """route-domain. Default: ``any``."""
+    def route_domain(self) -> _net.RouteDomain | str | None:
+        """route-domain."""
     @property
     def source_address_inline(self) -> addresses.Network | None:
         """source-address-inline."""
@@ -20551,6 +20946,12 @@ class VirtualAutoLasthop(Word):
     DEFAULT = "default"
     ENABLED = "enabled"
     DISABLED = "disabled"
+
+class VirtualIpProtocol(Word):
+    """The words of ``Virtual.ip_protocol``."""
+
+    ANY = "any"
+    TCP = "tcp"
 
 class VirtualMask(Word):
     """The words of ``Virtual.mask``."""
@@ -20694,7 +21095,7 @@ class Virtual(Object):
     def cmp_enabled(self) -> bool | None:
         """CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
     @property
-    def ip_protocol(self) -> str | None:
+    def ip_protocol(self) -> VirtualIpProtocol | None:
         """Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: ``any``."""
     @property
     def connection_limit(self) -> int | None:
@@ -20760,7 +21161,7 @@ class Virtual(Object):
     def rate_class(self) -> _net.RateShapingClass | None:
         """Rate class. Name of the configured traffic rate class."""
     @property
-    def rate_limit(self) -> str | None:
+    def rate_limit(self) -> int | str | None:
         """Connection rate limit. Maximum accepted connection rate per second. Default: ``disabled``."""
     @property
     def rate_limit_dst_mask(self) -> int | None:
@@ -20822,7 +21223,7 @@ class Virtual(Object):
     def ip_intelligence_policy(self) -> _security.IpIntelligencePolicy | None:
         """ip-intelligence-policy. Attached IP Intelligence policy."""
     @property
-    def mobile_app_tunnel(self) -> str | None:
+    def mobile_app_tunnel(self) -> bool | None:
         """mobile-app-tunnel. Deprecated since version 13.1. Default: ``disabled``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
@@ -20930,10 +21331,10 @@ class VirtualEdit(Edit):
     def cmp_enabled(self, value: bool) -> None: ...
     def clear_cmp_enabled(self) -> None: ...
     @property
-    def ip_protocol(self) -> str | None:
+    def ip_protocol(self) -> VirtualIpProtocol | None:
         """Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: ``any``."""
     @ip_protocol.setter
-    def ip_protocol(self, value: str) -> None: ...
+    def ip_protocol(self, value: VirtualIpProtocol | str) -> None: ...
     def clear_ip_protocol(self) -> None: ...
     @property
     def connection_limit(self) -> int | None:
@@ -21083,10 +21484,10 @@ class VirtualEdit(Edit):
     ) -> None: ...
     def clear_rate_class(self) -> None: ...
     @property
-    def rate_limit(self) -> str | None:
+    def rate_limit(self) -> int | str | None:
         """Connection rate limit. Maximum accepted connection rate per second. Default: ``disabled``."""
     @rate_limit.setter
-    def rate_limit(self, value: str) -> None: ...
+    def rate_limit(self, value: int | str) -> None: ...
     def clear_rate_limit(self) -> None: ...
     @property
     def rate_limit_dst_mask(self) -> int | None:
@@ -21237,10 +21638,10 @@ class VirtualEdit(Edit):
     ) -> None: ...
     def clear_ip_intelligence_policy(self) -> None: ...
     @property
-    def mobile_app_tunnel(self) -> str | None:
+    def mobile_app_tunnel(self) -> bool | None:
         """mobile-app-tunnel. Deprecated since version 13.1. Default: ``disabled``."""
     @mobile_app_tunnel.setter
-    def mobile_app_tunnel(self, value: str) -> None: ...
+    def mobile_app_tunnel(self, value: bool) -> None: ...
     def clear_mobile_app_tunnel(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
@@ -21791,6 +22192,7 @@ __all__ = [
     "AuthKerberosDelegationLinks",
     "AuthLdap",
     "AuthLdapLinks",
+    "AuthLdapReferrals",
     "AuthLdapScope",
     "AuthLdapSsl",
     "AuthOcspResponder",
@@ -22185,6 +22587,7 @@ __all__ = [
     "PolicyStrategyLinks",
     "PolicyStrategyOperand",
     "PolicyStrategyOperandLinks",
+    "PolicyStrategyStrategy",
     "Pool",
     "PoolEdit",
     "PoolLinks",
@@ -22219,8 +22622,10 @@ __all__ = [
     "ProfileCertificateAuthorityLinks",
     "ProfileClassification",
     "ProfileClassificationAppDetection",
+    "ProfileClassificationAvrStatCollect",
     "ProfileClassificationIruleEvent",
     "ProfileClassificationLinks",
+    "ProfileClassificationLogUnclassifiedDomain",
     "ProfileClassificationUrlcat",
     "ProfileClientLdap",
     "ProfileClientLdapActivationMode",
@@ -22277,7 +22682,6 @@ __all__ = [
     "ProfileFastl4OtherPvaOffloadDirection",
     "ProfileFastl4OtherPvaWhentoOffload",
     "ProfileFastl4PvaAcceleration",
-    "ProfileFastl4PvaOffloadDynamicPriority",
     "ProfileFastl4PvaOffloadInitialPriority",
     "ProfileFastl4PvaOffloadState",
     "ProfileFastl4SynCookieDsrFlowResetBy",
@@ -22288,6 +22692,7 @@ __all__ = [
     "ProfileFastl4TcpWscaleMode",
     "ProfileFastl4TimeoutRecovery",
     "ProfileFix",
+    "ProfileFixErrorAction",
     "ProfileFixLinks",
     "ProfileFtp",
     "ProfileFtpFtpsMode",
@@ -22315,6 +22720,8 @@ __all__ = [
     "ProfileHttpProxyConnectLinks",
     "ProfileHttpProxyType",
     "ProfileHttpRedirectRewrite",
+    "ProfileHttpRequestChunking",
+    "ProfileHttpResponseChunking",
     "ProfileHttpViaRequest",
     "ProfileHttpViaResponse",
     "ProfileHttprouter",
@@ -22329,6 +22736,7 @@ __all__ = [
     "ProfileImapActivationMode",
     "ProfileImapLinks",
     "ProfileIpother",
+    "ProfileIpotherIpTtlMode",
     "ProfileIpotherLinks",
     "ProfileIpsecalg",
     "ProfileIpsecalgLinks",
@@ -22353,12 +22761,14 @@ __all__ = [
     "ProfileNatStats",
     "ProfileNetflow",
     "ProfileNetflowLinks",
+    "ProfileNetflowNetflowVersion",
     "ProfileNtlm",
     "ProfileNtlmLinks",
     "ProfileOcsp",
     "ProfileOcspLinks",
     "ProfileOcspStaplingParams",
     "ProfileOcspStaplingParamsLinks",
+    "ProfileOcspStaplingParamsSignHash",
     "ProfileOneConnect",
     "ProfileOneConnectEdit",
     "ProfileOneConnectLimitType",
@@ -22382,6 +22792,10 @@ __all__ = [
     "ProfileRequestAdaptServiceDownAction",
     "ProfileRequestLog",
     "ProfileRequestLogLinks",
+    "ProfileRequestLogRequestLogErrorProtocol",
+    "ProfileRequestLogRequestLogProtocol",
+    "ProfileRequestLogResponseLogErrorProtocol",
+    "ProfileRequestLogResponseLogProtocol",
     "ProfileResponseAdapt",
     "ProfileResponseAdaptLinks",
     "ProfileResponseAdaptServiceDownAction",
@@ -22405,12 +22819,19 @@ __all__ = [
     "ProfileServerSslEdit",
     "ProfileServerSslExpireCertResponseControl",
     "ProfileServerSslLinks",
+    "ProfileServerSslLogSslC3dEvents",
+    "ProfileServerSslLogSslClientAuthenticationEvents",
+    "ProfileServerSslLogSslForwardProxyEvents",
+    "ProfileServerSslLogSslHandshakeEvents",
     "ProfileServerSslPeerCertMode",
+    "ProfileServerSslRevokedCertStatusResponseControl",
     "ProfileServerSslSecureRenegotiation",
     "ProfileServerSslSslSignHash",
+    "ProfileServerSslUnknownCertStatusResponseControl",
     "ProfileServerSslUntrustedCertResponseControl",
     "ProfileService",
     "ProfileServiceLinks",
+    "ProfileServiceType",
     "ProfileSip",
     "ProfileSipLinks",
     "ProfileSipRtpProxyStyle",
@@ -22425,8 +22846,10 @@ __all__ = [
     "ProfileSocksProtocolVersions",
     "ProfileSplitsessionclient",
     "ProfileSplitsessionclientLinks",
+    "ProfileSplitsessionclientSessionLookupType",
     "ProfileSplitsessionserver",
     "ProfileSplitsessionserverLinks",
+    "ProfileSplitsessionserverSessionLookupType",
     "ProfileSse",
     "ProfileSseLinks",
     "ProfileStatistics",
@@ -22518,6 +22941,7 @@ __all__ = [
     "VirtualFwEnforcedPolicyRuleLinks",
     "VirtualFwStagedPolicyRule",
     "VirtualFwStagedPolicyRuleLinks",
+    "VirtualIpProtocol",
     "VirtualLinks",
     "VirtualMask",
     "VirtualMirror",

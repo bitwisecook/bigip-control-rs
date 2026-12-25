@@ -112,7 +112,7 @@ public final class DnsProfile extends TypedObject implements Named<DnsProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> queryTypeInclusion() {
-        return readText("query-type-inclusion");
+    public Optional<Boolean> queryTypeInclusion() {
+        return readFlag("query-type-inclusion");
     }
 }

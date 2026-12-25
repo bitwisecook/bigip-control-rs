@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,8 +125,8 @@ public final class VcmpReport extends TypedObject implements Named<VcmpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class VcmpReport extends TypedObject implements Named<VcmpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -203,7 +205,175 @@ public final class VcmpReport extends TypedObject implements Named<VcmpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>network-bytes-in</code>. */
+        NETWORK_BYTES_IN("network-bytes-in"),
+        /** <code>network-bytes-out</code>. */
+        NETWORK_BYTES_OUT("network-bytes-out"),
+        /** <code>network-average-in-throughput</code>. */
+        NETWORK_AVERAGE_IN_THROUGHPUT("network-average-in-throughput"),
+        /** <code>network-average-out-throughput</code>. */
+        NETWORK_AVERAGE_OUT_THROUGHPUT("network-average-out-throughput"),
+        /** <code>average-guest-cpu-usage</code>. */
+        AVERAGE_GUEST_CPU_USAGE("average-guest-cpu-usage"),
+        /** <code>diskio-bytes-read</code>. */
+        DISKIO_BYTES_READ("diskio-bytes-read"),
+        /** <code>diskio-bytes-written</code>. */
+        DISKIO_BYTES_WRITTEN("diskio-bytes-written"),
+        /** <code>diskio-requests-read</code>. */
+        DISKIO_REQUESTS_READ("diskio-requests-read"),
+        /** <code>diskio-requests-written</code>. */
+        DISKIO_REQUESTS_WRITTEN("diskio-requests-written"),
+        /** <code>average-process-cpu-usage</code>. */
+        AVERAGE_PROCESS_CPU_USAGE("average-process-cpu-usage"),
+        /** <code>traffic-client-new-connections</code>. */
+        TRAFFIC_CLIENT_NEW_CONNECTIONS("traffic-client-new-connections"),
+        /** <code>traffic-client-avg-connections</code>. */
+        TRAFFIC_CLIENT_AVG_CONNECTIONS("traffic-client-avg-connections"),
+        /** <code>traffic-client-packets-in</code>. */
+        TRAFFIC_CLIENT_PACKETS_IN("traffic-client-packets-in"),
+        /** <code>traffic-client-packets-out</code>. */
+        TRAFFIC_CLIENT_PACKETS_OUT("traffic-client-packets-out"),
+        /** <code>traffic-client-bytes-in</code>. */
+        TRAFFIC_CLIENT_BYTES_IN("traffic-client-bytes-in"),
+        /** <code>traffic-client-bytes-out</code>. */
+        TRAFFIC_CLIENT_BYTES_OUT("traffic-client-bytes-out"),
+        /** <code>traffic-server-new-connections</code>. */
+        TRAFFIC_SERVER_NEW_CONNECTIONS("traffic-server-new-connections"),
+        /** <code>traffic-server-avg-connections</code>. */
+        TRAFFIC_SERVER_AVG_CONNECTIONS("traffic-server-avg-connections"),
+        /** <code>traffic-server-packets-in</code>. */
+        TRAFFIC_SERVER_PACKETS_IN("traffic-server-packets-in"),
+        /** <code>traffic-server-packets-out</code>. */
+        TRAFFIC_SERVER_PACKETS_OUT("traffic-server-packets-out"),
+        /** <code>traffic-server-bytes-in</code>. */
+        TRAFFIC_SERVER_BYTES_IN("traffic-server-bytes-in"),
+        /** <code>traffic-server-bytes-out</code>. */
+        TRAFFIC_SERVER_BYTES_OUT("traffic-server-bytes-out"),
+        /** <code>total-assisted-connections</code>. */
+        TOTAL_ASSISTED_CONNECTIONS("total-assisted-connections"),
+        /** <code>current-assisted-connections</code>. */
+        CURRENT_ASSISTED_CONNECTIONS("current-assisted-connections"),
+        /** <code>hardware-syncookies-generated</code>. */
+        HARDWARE_SYNCOOKIES_GENERATED("hardware-syncookies-generated"),
+        /** <code>hardware-syncookies-detected</code>. */
+        HARDWARE_SYNCOOKIES_DETECTED("hardware-syncookies-detected"),
+        /** <code>hw-accel-client-packets-in</code>. */
+        HW_ACCEL_CLIENT_PACKETS_IN("hw-accel-client-packets-in"),
+        /** <code>hw-accel-client-packets-out</code>. */
+        HW_ACCEL_CLIENT_PACKETS_OUT("hw-accel-client-packets-out"),
+        /** <code>hw-accel-client-bytes-in</code>. */
+        HW_ACCEL_CLIENT_BYTES_IN("hw-accel-client-bytes-in"),
+        /** <code>hw-accel-client-bytes-out</code>. */
+        HW_ACCEL_CLIENT_BYTES_OUT("hw-accel-client-bytes-out"),
+        /** <code>hw-accel-client-max-connections</code>. */
+        HW_ACCEL_CLIENT_MAX_CONNECTIONS("hw-accel-client-max-connections"),
+        /** <code>hw-accel-client-new-connections</code>. */
+        HW_ACCEL_CLIENT_NEW_CONNECTIONS("hw-accel-client-new-connections"),
+        /** <code>hw-accel-client-current-connections</code>. */
+        HW_ACCEL_CLIENT_CURRENT_CONNECTIONS("hw-accel-client-current-connections"),
+        /** <code>hw-accel-server-packets-in</code>. */
+        HW_ACCEL_SERVER_PACKETS_IN("hw-accel-server-packets-in"),
+        /** <code>hw-accel-server-packets-out</code>. */
+        HW_ACCEL_SERVER_PACKETS_OUT("hw-accel-server-packets-out"),
+        /** <code>hw-accel-server-bytes-in</code>. */
+        HW_ACCEL_SERVER_BYTES_IN("hw-accel-server-bytes-in"),
+        /** <code>hw-accel-server-bytes-out</code>. */
+        HW_ACCEL_SERVER_BYTES_OUT("hw-accel-server-bytes-out"),
+        /** <code>hw-accel-server-max-connections</code>. */
+        HW_ACCEL_SERVER_MAX_CONNECTIONS("hw-accel-server-max-connections"),
+        /** <code>hw-accel-server-new-connections</code>. */
+        HW_ACCEL_SERVER_NEW_CONNECTIONS("hw-accel-server-new-connections"),
+        /** <code>hw-accel-server-current-connections</code>. */
+        HW_ACCEL_SERVER_CURRENT_CONNECTIONS("hw-accel-server-current-connections"),
+        /** <code>tmm-total-ram</code>. */
+        TMM_TOTAL_RAM("tmm-total-ram"),
+        /** <code>tmm-used-ram</code>. */
+        TMM_USED_RAM("tmm-used-ram"),
+        /** <code>tmm-free-ram</code>. */
+        TMM_FREE_RAM("tmm-free-ram"),
+        /** <code>other-total-ram</code>. */
+        OTHER_TOTAL_RAM("other-total-ram"),
+        /** <code>other-used-ram</code>. */
+        OTHER_USED_RAM("other-used-ram"),
+        /** <code>other-free-ram</code>. */
+        OTHER_FREE_RAM("other-free-ram"),
+        /** <code>system-total-ram</code>. */
+        SYSTEM_TOTAL_RAM("system-total-ram"),
+        /** <code>system-used-ram</code>. */
+        SYSTEM_USED_RAM("system-used-ram"),
+        /** <code>system-free-ram</code>. */
+        SYSTEM_FREE_RAM("system-free-ram"),
+        /** <code>swap-total-ram</code>. */
+        SWAP_TOTAL_RAM("swap-total-ram"),
+        /** <code>swap-used-ram</code>. */
+        SWAP_USED_RAM("swap-used-ram"),
+        /** <code>swap-free-ram</code>. */
+        SWAP_FREE_RAM("swap-free-ram"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>guest</code>. */
+        GUEST("guest"),
+        /** <code>slot</code>. */
+        SLOT("slot"),
+        /** <code>interface</code>. */
+        INTERFACE("interface"),
+        /** <code>process-name</code>. */
+        PROCESS_NAME("process-name"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

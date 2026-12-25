@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -70,8 +72,8 @@ public final class AaaHttpConnectorRequest extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> auth() {
-        return readText("auth");
+    public Optional<ValueOrText<Auth>> auth() {
+        return readOpenWord("auth", Auth.values());
     }
 
     /**
@@ -114,8 +116,8 @@ public final class AaaHttpConnectorRequest extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> responseAction() {
-        return readText("response-action");
+    public Optional<ValueOrText<ResponseAction>> responseAction() {
+        return readOpenWord("response-action", ResponseAction.values());
     }
 
     /**
@@ -182,5 +184,51 @@ public final class AaaHttpConnectorRequest extends TypedObject
      */
     public Optional<String> username() {
         return readText("username");
+    }
+
+    /** The words of <code>auth</code>. */
+    public enum Auth implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        /** <code>bearer</code>. */
+        BEARER("bearer"),
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        ;
+
+        private final String text;
+
+        Auth(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-action</code>. */
+    public enum ResponseAction implements Word {
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>parse</code>. */
+        PARSE("parse"),
+        /** <code>save</code>. */
+        SAVE("save"),
+        ;
+
+        private final String text;
+
+        ResponseAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

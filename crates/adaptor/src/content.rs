@@ -322,6 +322,7 @@ impl Content {
                     field,
                     Some(bigip_planner::iapps::REVIEW | bigip_planner::iapps::RECONFIGURE)
                 ))
+            || bigip_planner::as3::of_operation(op).is_some()
             || (field == Some(bigip_planner::iapps_lx::REVIEW)
                 && bigip_planner::iapps_lx::creation_name(&op.target).is_some())
             || (kind == bigip_planner::baseline::software_boot::KIND
@@ -458,6 +459,9 @@ mod tests {
         }
         let record = "ltm/data-group/internal/records";
         assert!(content.check(record, "data", &quoted).is_ok());
+        for kind in ["security/firewall/policy", "security/firewall/policy/rules"] {
+            assert!(content.check(kind, "description", &quoted).is_ok());
+        }
         let list = Value::List(vec![Value::Text("x\"y".into())]);
         assert!(content.check("ltm/virtual", "rules", &list).is_err());
         assert!(content.check("ltm/rule", "definition", &quoted).is_ok());

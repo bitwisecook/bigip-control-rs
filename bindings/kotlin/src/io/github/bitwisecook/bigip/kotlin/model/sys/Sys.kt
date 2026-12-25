@@ -23,6 +23,8 @@ import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.Network
 import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.ValueOrText
+import io.github.bitwisecook.bigip.model.VariableRange
+import io.github.bitwisecook.bigip.model.VariableValue
 import io.github.bitwisecook.bigip.model.sys.AlertLcd
 import io.github.bitwisecook.bigip.model.sys.Aom
 import io.github.bitwisecook.bigip.model.sys.AppService
@@ -380,7 +382,7 @@ val ApplicationTemplate.description: String?
     get() = description().orElse(null)
 
 /** ignore-verification. Default: `false`. */
-val ApplicationTemplate.ignoreVerification: String?
+val ApplicationTemplate.ignoreVerification: ValueOrText<ApplicationTemplate.IgnoreVerification>?
     get() = ignoreVerification().orElse(null)
 
 /** tm-partition. */
@@ -1544,6 +1546,23 @@ val Db.realm: String?
 /** Description. The device sets it. */
 val Db.description: String?
     get() = description().orElse(null)
+
+/**
+ * The value in its own type, or null for no value. [value] is the text of the device. It throws for
+ * a secret, and if the source does not give the range, such as an SCF.
+ */
+val Db.typedValue: VariableValue?
+    get() = typedValue().orElse(null)
+
+/**
+ * The default of the device in its own type, or null for no value. It throws as [typedValue] does.
+ */
+val Db.typedDefault: VariableValue?
+    get() = typedDefault().orElse(null)
+
+/** The values that the device permits, also for a secret. */
+val Db.permits: VariableRange
+    get() = permits()
 
 /** Edits a `sys/db` in this transaction, in a block or with the edit that it returns. No I/O. */
 fun Transaction.edit(target: Named<Db>, block: DbEdit.() -> Unit = {}): DbEdit =
@@ -4123,8 +4142,13 @@ val LogConfigDestinationIpfix.templateRetransmitInterval: Long?
     get() = templateRetransmitInterval().orNull()
 
 /** transport-profile. Default: `udp`. */
-val LogConfigDestinationIpfix.transportProfile: String?
+val LogConfigDestinationIpfix.transportProfile: io.github.bitwisecook.bigip.model.ltm.ProfileUdp?
     get() = transportProfile().orElse(null)
+
+/** The link of [transportProfile], with the name of its target. It does not follow the link. */
+val LogConfigDestinationIpfix.transportProfileLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.ProfileUdp>?
+    get() = transportProfileLink().orElse(null)
 
 /** description. */
 val LogConfigDestinationLocalDatabase.description: String?
@@ -4313,9 +4337,9 @@ val LogRotate.description: String?
 val LogRotate.ilxInclude: String?
     get() = ilxInclude().orElse(null)
 
-/** ilx-rotations. */
-val LogRotate.ilxRotations: String?
-    get() = ilxRotations().orElse(null)
+/** ilx-rotations. Default: `10`. */
+val LogRotate.ilxRotations: Long?
+    get() = ilxRotations().orNull()
 
 /** ilx-schedule. */
 val LogRotate.ilxSchedule: String?

@@ -41,12 +41,24 @@ public final class KerberosKerberosAuth extends TypedObject implements Named<Ker
     /**
      * aaa-kerberos-server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> aaaKerberosServer() {
-        return readText("aaa-kerberos-server");
+    public Optional<AaaKerberos> aaaKerberosServer() {
+        return aaaKerberosServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #aaaKerberosServer}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaKerberos>> aaaKerberosServerLink() {
+        return readLink("aaa-kerberos-server", AaaKerberos.class);
     }
 
     /**
@@ -80,8 +92,8 @@ public final class KerberosKerberosAuth extends TypedObject implements Named<Ker
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> extractGroupSids() {
-        return readText("extract-group-sids");
+    public Optional<Boolean> extractGroupSids() {
+        return readFlag("extract-group-sids");
     }
 
     /**

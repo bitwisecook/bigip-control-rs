@@ -17,6 +17,8 @@ import * as fast from "bigip-control/document/fast";
 import * as iapps from "bigip-control/document/iapps";
 import * as iappsLx from "bigip-control/document/iappsLx";
 import * as ltm from "bigip-control/model/ltm";
+import * as net from "bigip-control/model/net";
+import * as sys from "bigip-control/model/sys";
 
 const POOL = "/P/checkout";
 
@@ -208,6 +210,39 @@ test("a resource of the Declarative API is an object of its native kind, with it
   for (const name of ["description", "profiles", "defaultPool"]) assert.throws(() => bare.object[name], absent, name);
   assert.doesNotMatch(inspect([root, probe.object, bare.object], { depth: 9 }), /hush|not-provided/);
   const alone = declarativeApi.parse({ kind: "tm:ltm:pool", properties: { name: "web" } }, declarativeApi.Resource);
+  assert.throws(() => alone.root.object, codeOf(InvalidError, "bigip.call.argument"));
+});
+
+test("a block of Declarative Onboarding is an object of its native kind, with its links", () => {
+  const document = onboarding.parse(device({
+    internal: { class: "VLAN", tag: 10, mtu: 9000, interfaces: [{ name: "1.1" }] },
+    own: { class: "SelfIp", address: "192.0.2.5/24", vlan: "internal" },
+    "hush-one": { class: "SnmpCommunity", name: "hush-real" },
+    "hush-two": { class: "SnmpCommunity", source: "192.0.2.9" },
+    system: { class: "System", hostname: "one.example.test", cliInactivityTimeout: 1200 },
+    variables: { class: "DbVariables", "log.level": "debug", "ui.advisory.enabled": true },
+    sync: { class: "ConfigSync", configsyncIp: "192.0.2.5" },
+  }));
+  const own = document.at("/Common/own");
+  const vlan = document.at("/Common/internal");
+  assert.ok(vlan.object instanceof net.Vlan);
+  assert.deepEqual([vlan.object.name, vlan.object.mtu], ["/Common/internal", 9000]);
+  assert.equal(own.object.vlan, vlan.object, "the link leads to the object of the other block");
+  assert.deepEqual([...net.Self.allIn(document.root.view).keys()], ["/Common/own"]);
+  // A block can set more than one object. The main one is the first one.
+  const system = document.at("/Common/system");
+  assert.ok(system.object instanceof sys.GlobalSettings && system.nativeObjects[0] === system.object);
+  assert.deepEqual(system.nativeObjects.map(({ kind }) => kind).slice(0, 2), ["sys/global-settings", "cli/global-settings"]);
+  const variables = document.at("/Common/variables");
+  assert.deepEqual(variables.nativeObjects.map(({ name }) => name), ["log.level", "ui.advisory.enabled"]);
+  assert.equal(variables.object, undefined);
+
+  const [first, second] = document.all(onboarding.SnmpCommunity);
+  assert.notEqual(first.object, second.object);
+  assert.equal(second.object.source, "192.0.2.9");
+  assert.doesNotMatch(inspect([document, first.object, second.object], { depth: 9 }), /hush/);
+  assert.throws(() => document.at("/Common/sync").object, codeOf(InvalidError, "bigip.document.device"));
+  const alone = onboarding.parse({ class: "VLAN", interfaces: [{ name: "1.1" }] }, onboarding.Vlan);
   assert.throws(() => alone.root.object, codeOf(InvalidError, "bigip.call.argument"));
 });
 

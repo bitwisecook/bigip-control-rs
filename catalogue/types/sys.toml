@@ -330,8 +330,14 @@ facts = { name = "value" }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/application/template#actions"
+facts = { to = ["sys/application/template/actions"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/application/template#ignore-verification"
-facts = { keywords = ["false"] }
+facts = { keywords = ["false", "true"] }
 
 [[record]]
 part = "model"
@@ -1056,6 +1062,12 @@ facts = { keywords = ["ocsp"], form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/crypto/cert#cert-validators"
+facts = { to = ["sys/crypto/cert/cert-validators"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/crypto/cert#consumer"
 facts = { keywords = ["enterprise-manager", "iquery", "iquery-big3d", "ltm", "webserver"], closed = true }
 
@@ -1514,6 +1526,30 @@ part = "model"
 record = "field"
 id = "sys/crypto/key#security-type"
 facts = { keywords = ["fips", "normal", "nethsm"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/key/acme-provider#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/key/acme-provider#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/key/acme-provider#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/key/acme-provider#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
 
 [[record]]
 part = "model"
@@ -3090,6 +3126,12 @@ facts = { keywords = ["active", "inactive", "suspend"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/icall/handler/perpetual#subscriptions"
+facts = { to = ["sys/icall/handler/perpetual/subscriptions"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/icall/handler/perpetual/subscriptions#event-name"
 facts = { form = "text", unstated = "unread" }
 
@@ -3164,6 +3206,12 @@ part = "model"
 record = "field"
 id = "sys/icall/handler/triggered#status"
 facts = { keywords = ["active", "inactive"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/triggered#subscriptions"
+facts = { to = ["sys/icall/handler/triggered/subscriptions"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -3390,6 +3438,12 @@ facts = { to = ["ltm/profile/server-ssl"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/log-config/destination/ipfix#transport-profile"
+facts = { to = ["ltm/profile/udp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/log-config/destination/local-syslog#default-facility"
 facts = { keywords = ["local0", "local1", "local2", "local3", "local4", "local5", "local6", "local7"], closed = true }
 
@@ -3505,7 +3559,7 @@ facts = { to = ["sys/log-config/publisher"], form = "link" }
 part = "model"
 record = "field"
 id = "sys/log-config/filter#source"
-facts = { keywords = ["accesscontrol", "accessperrequest", "adapt", "adfs-proxy", "alertd", "all", "api-protection", "apmacl", "arp", "authz", "autodiscd", "autodosd", "avr", "based", "bcm56xxd", "bdosd", "big3d", "big3dshim", "bigd", "bigdb", "bigdbd", "bigpipe", "bigstart", "bp", "keymgmtd", "checkcert", "chmand", "cifs", "clusterd", "coapi", "common", "common-f5logging", "common-fpdd", "config-db", "connapi", "cs", "cssd", "csyncd", "daemon", "debugd", "deflate", "devmgmtd", "diameter", "dmon", "dosprotect", "dummy", "dwbld", "dynad", "eca", "em-admin", "em-alert", "em-clientlib", "em-common", "em-device", "em-discovery", "em-file", "em-lib", "em-report", "em-stats", "em-swim", "errdefsd", "eventd", "evrouted", "fflag", "fips", "firewall-FQDN", "firewall-nat", "fix", "ftp", "get-dossier", "gtmd", "gtp", "guestagentd", "ha", "ha-table", "halmsg", "hclientd", "hornet-lib", "hornet-nest", "hornet-nest-flow-manager", "hornet-nest-updater", "hornet-neuron-updater", "hornet-server", "hornet-text-client", "hostagentd", "http", "htconnector", "hwctl", "hwpd", "icrd", "imap", "ipfix", "ipfix-proxy", "ipfixirules", "iprepd", "ipsec", "isession", "istatsd", "ivs", "lacpd", "layer4", "libhal", "lind", "lldpd", "localdb", "lopd", "lsn", "lsnapi", "mamidbridged", "map", "mapi", "mcp", "mcpd", "mcpd-apm", "mcpd-asm", "mcpd-centmgmt", "mcpd-clustering", "mcpd-dev", "mcpd-dpi", "mcpd-firewall", "mcpd-framework", "mcpd-gtm", "mcpd-ips", "mcpd-ltm", "mcpd-net", "mcpd-pem", "mcpd-sys", "mcpd-wam", "mcpd-woc", "mdm", "mgmt-acld", "mr", "mrsip", "msgbusd", "mysqlhad", "natstatsd", "net", "no-source", "packet-filter", "pccd", "pcp", "pem", "pfmand", "pgadmind", "pkcs11d", "pktclass", "plugin", "policy", "pop3", "portal-access", "pptp", "probe-plusplus", "promptstatusd", "provisioning", "pva", "pvad", "qkcloud", "radius", "ramcache", "rba", "rewrite", "rtsp", "rules", "saas", "saspd", "scim", "scriptd", "sctp", "sdmd", "sflow", "shell", "shmmapd", "smtps", "snmp", "sod", "spolicy", "ssl", "ssl-c3d", "ssl-certificate", "ssl-client-auth", "ssl-forward-proxy", "ssl-handshake", "ssl-orchestrator", "sso", "stated", "statsd", "statusd", "stmm", "stpd", "subagents", "swg", "syscall", "system-check", "tamd", "tcl-checker", "tcpdump", "tftp", "tmm", "tmm-tcp", "tmrouted", "tmsh", "ts", "tunnel", "urlc", "urldb", "urldbmgrd", "vcmpd", "vdi", "vxland", "webssh", "websso", "woc-plugin", "wr-urldbd", "xconfig", "xdb", "zfd", "zxfrd", "gpa", "cryptod", "icr-eventd", "ips", "dpi"] }
+facts = { keywords = ["accesscontrol", "accessperrequest", "adapt", "adfs-proxy", "alertd", "all", "api-protection", "apm-websso", "apmacl", "arp", "authz", "autodiscd", "autodosd", "avr", "based", "bcm56xxd", "bdosd", "big3d", "big3dshim", "bigd", "bigdb", "bigdbd", "bigpipe", "bigstart", "bp", "checkcert", "chmand", "cifs", "clusterd", "coapi", "common", "common-f5logging", "common-fpdd", "config-db", "connapi", "connector", "cryptod", "cs", "cssd", "csyncd", "daemon", "debugd", "deflate", "devmgmtd", "diameter", "dmon", "dosprotect", "dpi", "dummy", "dwbld", "dynad", "dynconfd", "eca", "em-admin", "em-alert", "em-clientlib", "em-common", "em-device", "em-discovery", "em-file", "em-lib", "em-report", "em-stats", "em-swim", "errdefsd", "eventd", "evrouted", "f5-api-com", "fflag", "fips", "firewall-fqdn", "firewall-nat", "fix", "flowspecd", "ftp", "get-dossier", "gpa", "gtmd", "gtp", "guestagentd", "ha", "ha-table", "halmsg", "hclientd", "hornet-lib", "hornet-nest", "hornet-nest-flow-manager", "hornet-nest-flow-mgr", "hornet-nest-updater", "hornet-neuron-updater", "hornet-server", "hornet-text-client", "hostagentd", "htconnector", "http", "hwctl", "hwpd", "icap", "icr-eventd", "icrd", "imap", "ip", "ipfix", "ipfix-proxy", "ipfixirules", "iprepd", "ips", "ipsec", "ipsecalg", "isession", "istatsd", "ivs", "keymgmtd", "lacpd", "layer4", "libhal", "lind", "lldpd", "localdb", "lopd", "lsn", "lsnapi", "mamidbridged", "map", "mapi", "mcp", "mcpd", "mcpd-apm", "mcpd-asm", "mcpd-centmgmt", "mcpd-clustering", "mcpd-dev", "mcpd-dpi", "mcpd-firewall", "mcpd-framework", "mcpd-gtm", "mcpd-ips", "mcpd-ltm", "mcpd-net", "mcpd-pem", "mcpd-sys", "mcpd-wam", "mcpd-woc", "mdm", "mgmt-acld", "mr", "mrftrap", "mrmqtt", "mrsip", "msgbusd", "mysqlhad", "natstatsd", "net", "netflow", "network", "no-source", "oauth", "ocsp-responder", "paa", "packet-filter", "pccd", "pcp", "pem", "pfmand", "pgadmind", "phonehome", "pkcs11d", "pktclass", "pktfilter", "plugin", "policy", "pop3", "portal-access", "pptp", "probe-plusplus", "promptstatusd", "provisioning", "pva", "pvad", "qkcloud", "radius", "ramcache", "rba", "rewrite", "rtsp", "rules", "saas", "saspd", "scim", "scriptd", "sctp", "sdmd", "service", "sflow", "shell", "shmmapd", "smtps", "snmp", "sod", "spolicy", "ssl", "ssl-c3d", "ssl-certificate", "ssl-client-auth", "ssl-forward-proxy", "ssl-handshake", "ssl-orchestrator", "sso", "stated", "statsd", "statusd", "stmm", "stpd", "subagents", "swg", "syscall", "system-check", "tamd", "tcl-checker", "tcpdump", "tftp", "tma", "tmm", "tmm-tcp", "tmrouted", "tmsh", "ts", "tunnel", "urlc", "urldb", "urldbmgrd", "vcmpd", "vdi", "vxland", "webssh", "websso", "woc-plugin", "wr-urldbd", "xconfig", "xdb", "zfd", "zxfrd"] }
 
 [[record]]
 part = "model"
@@ -3536,6 +3590,12 @@ part = "rest"
 record = "member"
 id = "sys/log-config/publisher#destinations/name"
 facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/log-rotate#ilx-rotations"
+facts = { default = "10", form = "integer" }
 
 [[record]]
 part = "model"
@@ -3722,6 +3782,12 @@ part = "model"
 record = "field"
 id = "sys/management-route#type"
 facts = { keywords = ["interface", "blackhole", "gateway"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ntp#restrict"
+facts = { to = ["sys/ntp/restrict"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -4049,6 +4115,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 
 [[record]]
 part = "model"
+record = "field"
+id = "sys/snmp#communities"
+facts = { to = ["sys/snmp/communities"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "sys/snmp#disk-monitors"
 facts = { form = "blocks", key = "name" }
@@ -4226,6 +4298,18 @@ part = "model"
 record = "field"
 id = "sys/snmp#trap-source"
 facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#traps"
+facts = { to = ["sys/snmp/traps"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#users"
+facts = { to = ["sys/snmp/users"], form = "parts" }
 
 [[record]]
 part = "model"

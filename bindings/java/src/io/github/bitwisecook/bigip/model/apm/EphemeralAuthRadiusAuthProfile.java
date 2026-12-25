@@ -137,8 +137,8 @@ public final class EphemeralAuthRadiusAuthProfile extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableRadiusAttributes() {
-        return readText("enable-radius-attributes");
+    public Optional<Boolean> enableRadiusAttributes() {
+        return readFlag("enable-radius-attributes");
     }
 
     /**

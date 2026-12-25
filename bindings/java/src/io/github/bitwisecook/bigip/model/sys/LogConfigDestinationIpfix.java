@@ -156,12 +156,25 @@ public final class LogConfigDestinationIpfix extends TypedObject
     /**
      * transport-profile. Default: <code>udp</code>.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> transportProfile() {
-        return readText("transport-profile");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileUdp> transportProfile() {
+        return transportProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #transportProfile}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileUdp>> transportProfileLink() {
+        return readLink(
+                "transport-profile", io.github.bitwisecook.bigip.model.ltm.ProfileUdp.class);
     }
 
     /** The words of <code>protocol-version</code>. */

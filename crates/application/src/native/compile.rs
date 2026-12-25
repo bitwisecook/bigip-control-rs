@@ -301,6 +301,9 @@ fn compile_on(
                 .map(|content| content.artifact.clone()),
         });
         for edit in component_edits {
+            if edit.is_requirement() && edits.contains(&edit) {
+                continue;
+            }
             // Two components can use one entry, if both give it the same fields.
             if let Edit::Ensure { key, .. } = &edit
                 && let Some(other) = edits
@@ -317,7 +320,21 @@ fn compile_on(
             edits.push(edit);
         }
     }
-    for edit in &edits {
+    one_writer(&edits)?;
+    Ok(Workload {
+        application: document.application.clone(),
+        owner: document.owner.clone(),
+        authority: authority.into(),
+        resources,
+        dimensions,
+        bridges,
+        edits,
+    })
+}
+
+/// Refuses an entry that a table and a managed bridge both make.
+fn one_writer(edits: &[Edit]) -> Result<(), Problem> {
+    for edit in edits {
         if let Edit::Ensure { key, .. } = edit
             && edits
                 .iter()
@@ -328,15 +345,7 @@ fn compile_on(
             )));
         }
     }
-    Ok(Workload {
-        application: document.application.clone(),
-        owner: document.owner.clone(),
-        authority: authority.into(),
-        resources,
-        dimensions,
-        bridges,
-        edits,
-    })
+    Ok(())
 }
 
 fn key_of(
@@ -366,25 +375,8 @@ fn key_of(
             "read-only component {name} cannot declare writes"
         )));
     }
-    if managed && baseline_kind(&kind.path()) {
-        return Err(invalid(format!(
-            "component {name} must borrow its device baseline resource"
-        )));
-    }
-    if managed
-        && matches!(
-            kind.path().as_str(),
-            "sys/app-service" | bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE
-        )
-    {
-        return Err(invalid(format!(
-            "component {name} requires its application engine"
-        )));
-    }
-    if managed && kind.path() == crate::iapps_lx::KIND {
-        return Err(invalid(format!(
-            "component {name} requires its iApps LX workload codec"
-        )));
+    if managed && let Some(why) = only_borrowed(&kind) {
+        return Err(invalid(format!("component {name} {why}")));
     }
     Ok(ObjectRef::new(kind, native_name))
 }
@@ -400,6 +392,18 @@ pub(super) fn full_path(path: &str) -> bool {
                     .bytes()
                     .all(|byte| byte.is_ascii_alphanumeric() || b"_.-:".contains(&byte))
         })
+}
+
+/// Why no component can write an object of this kind.
+pub(super) fn only_borrowed(kind: &Kind) -> Option<&'static str> {
+    let path = kind.path();
+    match path.as_str() {
+        "sys/app-service" | bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE => {
+            Some("requires its application engine")
+        }
+        crate::iapps_lx::KIND => Some("requires its iApps LX workload codec"),
+        path => baseline_kind(path).then_some("must borrow its device baseline resource"),
+    }
 }
 
 fn baseline_kind(kind: &str) -> bool {
@@ -438,6 +442,8 @@ fn baseline_kind(kind: &str) -> bool {
         })
 }
 
+const SNAT_ADDRESS: &str = "ltm/snat-translation";
+
 type Dependencies = BTreeSet<String>;
 type Compiled<'a> = (&'a Instance<'a>, Vec<Edit>, Dependencies);
 
@@ -451,10 +457,8 @@ fn compile_component(
     let component = instance.component;
     let key = &inputs.keys[name];
     if component.management != Management::Managed {
-        return Ok((
-            vec![Edit::RequirePresent { key: key.clone() }],
-            BTreeSet::new(),
-        ));
+        let present = Edit::RequirePresent { key: key.clone() };
+        return Ok((vec![present], BTreeSet::new()));
     }
     let known = schema.get(&key.kind).expect("validated catalogue kind");
     let field = |name: &str| {
@@ -474,6 +478,7 @@ fn compile_component(
         inputs,
         authority,
         dependencies: BTreeSet::new(),
+        outside: BTreeSet::new(),
     };
     let mut desired = BTreeMap::new();
     let mut secret_edits = Vec::new();
@@ -546,7 +551,7 @@ fn compile_component(
     let entries = super::tables::edits(key, &spec, &used, &components, schema)?;
     links.entry_targets(&entries);
     edits.extend(entries);
-    Ok((edits, links.dependencies))
+    Ok(links.finish(edits))
 }
 
 /// The value of a field that takes no reference and no input.
@@ -619,12 +624,7 @@ fn spec_value(
     if matches!(field.form, Form::Links(_) | Form::Monitors(_))
         && let Some(values) = value.as_array()
     {
-        let references = values
-            .iter()
-            .map(reference)
-            .collect::<Option<Vec<_>>>()
-            .ok_or_else(|| invalid(format!("{} requires component references", field.name)))?;
-        return links.resolve(field, references);
+        return links.resolve_values(field, values);
     }
     if let (Form::List(item), Some(items)) = (&field.form, value.as_array()) {
         let words = items.iter().map(|value| match value {
@@ -649,7 +649,7 @@ fn spec_value(
     if let (Form::Link(kinds), Some(name)) = (&field.form, value.as_str())
         && name.starts_with('/')
     {
-        links.names(kinds, name);
+        links.outside(kinds, name);
         return Ok(Desired::Value(name.into()));
     }
     let candidate = match value {
@@ -688,6 +688,9 @@ struct Links<'a> {
     inputs: &'a Inputs<'a>,
     authority: &'a str,
     dependencies: Dependencies,
+    /// The objects that the document names only by their path. The plan requires
+    /// each of them, and writes and claims none.
+    outside: BTreeSet<ObjectRef>,
 }
 
 impl Links<'_> {
@@ -702,14 +705,41 @@ impl Links<'_> {
         }
     }
 
-    fn names(&mut self, kinds: &[Kind], name: &str) {
+    /// The edits after the requirements of the component, and what it needs first.
+    fn finish(self, edits: Vec<Edit>) -> (Vec<Edit>, Dependencies) {
+        let outside = self.outside.into_iter();
+        let required = outside.map(|key| Edit::RequirePresent { key });
+        (required.chain(edits).collect(), self.dependencies)
+    }
+
+    /// Requires an object that a path names, unless a component of the document
+    /// makes it. False if the path does not tell the kind of the object.
+    fn outside(&mut self, kinds: &[Kind], name: &str) -> bool {
+        if self.names(kinds, name) {
+            return true;
+        }
+        let [kind] = kinds else { return false };
+        let path = kind.path();
+        // The device makes the address of a SNAT pool with the pool, and it has
+        // the strategies itself.
+        if path.ends_with('*') || [SNAT_ADDRESS, "ltm/policy-strategy"].contains(&&*path) {
+            return false;
+        }
+        self.outside.insert(ObjectRef::new(kind.clone(), name));
+        true
+    }
+
+    fn names(&mut self, kinds: &[Kind], name: &str) -> bool {
         let provider = self.inputs.keys.iter().find(|(id, key)| {
             let placed = self.inputs.locations[*id];
             key.name.as_deref() == Some(name)
                 && kinds.iter().any(|kind| key.kind.is(kind))
                 && placed.is_none_or(|placed| placed == self.authority)
         });
-        self.dependencies.extend(provider.map(|(id, _)| id.clone()));
+        let provider = provider.map(|(id, _)| id.clone());
+        let found = provider.is_some();
+        self.dependencies.extend(provider);
+        found
     }
 
     /// The spec with the native name of each object that a rule names.
@@ -743,11 +773,61 @@ impl Links<'_> {
         Ok(value.clone())
     }
 
+    /// The objects of a list. An item is a reference to a component or the full
+    /// path of an object that the document does not make. A member of a SNAT pool
+    /// can also be an address.
+    fn resolve_values(&mut self, field: &Field, values: &[Json]) -> Result<Desired, Problem> {
+        let kinds = field.form.targets();
+        let addresses = kinds.iter().any(|kind| kind.path() == SNAT_ADDRESS);
+        let mut names = Vec::new();
+        for value in values {
+            let text = value.as_str().filter(|name| {
+                name.starts_with('/') || addresses && name.parse::<std::net::IpAddr>().is_ok()
+            });
+            if let Some(name) = text {
+                if !self.outside(kinds, name) && !addresses {
+                    return Err(invalid(format!(
+                        "{} names {name}, which can have more than one kind: add it to the document as a borrowed component",
+                        field.name
+                    )));
+                }
+                names.push(Value::from(name));
+                continue;
+            }
+            let name = reference(value).ok_or_else(|| {
+                invalid(format!(
+                    "{} needs component references or full paths",
+                    field.name
+                ))
+            })?;
+            names.extend(self.collect(field, [name])?.0);
+        }
+        joined(field, names)
+    }
+
     fn resolve<'a>(
         &mut self,
         field: &Field,
         targets: impl IntoIterator<Item = &'a str>,
     ) -> Result<Desired, Problem> {
+        let (values, selected) = self.collect(field, targets)?;
+        if matches!(field.form, Form::Link(_)) && values.len() != 1 {
+            return Err(invalid(format!(
+                "component {} slot {} needs exactly one component, collected [{}]",
+                self.consumer.id,
+                field.name,
+                selected.join(", ")
+            )));
+        }
+        joined(field, values)
+    }
+
+    /// The native name and the instance of each component that a field names.
+    fn collect<'a>(
+        &mut self,
+        field: &Field,
+        targets: impl IntoIterator<Item = &'a str>,
+    ) -> Result<(Vec<Value>, Vec<String>), Problem> {
         if !matches!(
             field.form,
             Form::Link(_) | Form::Links(_) | Form::Monitors(_)
@@ -793,24 +873,25 @@ impl Links<'_> {
                 )));
             }
         }
-        self.dependencies
-            .extend(selected.iter().map(|name| (*name).into()));
-        match field.form {
-            Form::Links(_) => Ok(Desired::Value(Value::List(values))),
-            // Each monitor must pass.
-            Form::Monitors(_) if !values.is_empty() => {
-                let names: Vec<_> = values.iter().map(Value::to_string).collect();
-                Ok(Desired::Value(Value::Text(names.join(" and ").into())))
-            }
-            _ if values.len() == 1 => Ok(Desired::Value(values.remove(0))),
-            _ => Err(invalid(format!(
-                "component {} slot {} needs exactly one component, collected [{}]",
-                self.consumer.id,
-                field.name,
-                selected.join(", ")
-            ))),
-        }
+        let selected: Vec<String> = selected.into_iter().map(str::to_owned).collect();
+        self.dependencies.extend(selected.iter().cloned());
+        Ok((values, selected))
     }
+}
+
+/// The value of a field with these objects.
+fn joined(field: &Field, mut names: Vec<Value>) -> Result<Desired, Problem> {
+    let value = match field.form {
+        Form::Links(_) => Value::List(names),
+        // Each monitor must pass.
+        Form::Monitors(_) if !names.is_empty() => {
+            let names: Vec<_> = names.iter().map(Value::to_string).collect();
+            Value::Text(names.join(" and ").into())
+        }
+        _ if names.len() == 1 => names.remove(0),
+        _ => return Err(invalid(format!("{} needs a component", field.name))),
+    };
+    Ok(Desired::Value(value))
 }
 
 fn dependency_order(components: &BTreeMap<String, Compiled<'_>>) -> Result<Vec<String>, Problem> {

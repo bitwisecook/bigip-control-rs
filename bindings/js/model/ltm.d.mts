@@ -145,7 +145,7 @@ export class AuthLdap extends $kinds.KindObject<
   /** check-host-attr. Default: `disabled`. */
   get checkHostAttr(): boolean | null;
   /** check-roles-group. Default: `disabled`. */
-  get checkRolesGroup(): string | null;
+  get checkRolesGroup(): boolean | null;
   /** debug. Default: `disabled`. */
   get debug(): boolean | null;
   /** description. */
@@ -179,7 +179,7 @@ export class AuthLdap extends $kinds.KindObject<
   /** servers. */
   get servers(): readonly string[] | null;
   /** ssl. Default: `disabled`. */
-  get ssl(): $kinds.Word<"disabled" | "enabled"> | null;
+  get ssl(): $kinds.Word<"disabled" | "enabled" | "start-tls"> | null;
   /** ssl-ca-cert-file. */
   get sslCaCertFile(): $sys.FileSslCert | null;
   /** The full path that `sslCaCertFile` gives, also if the load did not read the object. */
@@ -207,7 +207,7 @@ export class AuthLdap extends $kinds.KindObject<
   /** include. */
   get include(): string | null;
   /** referrals. Default: `yes`. */
-  get referrals(): string | null;
+  get referrals(): $kinds.Word<"yes" | "no"> | null;
 }
 
 /**
@@ -265,7 +265,9 @@ export class AuthOcspResponder extends $kinds.KindObject<
    */
   get signKeyPassPhrase(): never;
   /** sign-other. */
-  get signOther(): string | null;
+  get signOther(): $sys.FileSslCert | null;
+  /** The full path that `signOther` gives, also if the load did not read the object. */
+  get signOtherName(): string | null;
   /** signer. */
   get signer(): $sys.FileSslCert | null;
   /** The full path that `signer` gives, also if the load did not read the object. */
@@ -277,7 +279,9 @@ export class AuthOcspResponder extends $kinds.KindObject<
   /** url. */
   get url(): string | null;
   /** va-file. */
-  get vaFile(): string | null;
+  get vaFile(): $sys.FileSslCert | null;
+  /** The full path that `vaFile` gives, also if the load did not read the object. */
+  get vaFileName(): string | null;
   /** validity-period. Default: `300`. */
   get validityPeriod(): number | null;
   /** verify. Default: `enabled`. */
@@ -285,7 +289,9 @@ export class AuthOcspResponder extends $kinds.KindObject<
   /** verify-cert. Default: `enabled`. */
   get verifyCert(): boolean | null;
   /** verify-other. */
-  get verifyOther(): string | null;
+  get verifyOther(): $sys.FileSslCert | null;
+  /** The full path that `verifyOther` gives, also if the load did not read the object. */
+  get verifyOtherName(): string | null;
   /** verify-sig. Default: `enabled`. */
   get verifySig(): boolean | null;
 }
@@ -752,7 +758,7 @@ export class ClassificationApplication extends $kinds.KindObject<
   /** risk. Default: `0`. */
   get risk(): number | null;
   /** status. Default: `enabled`. */
-  get status(): string | null;
+  get status(): boolean | null;
 }
 
 /**
@@ -1080,7 +1086,12 @@ export class ClassificationUrldbFeedList extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** default-url-category. */
-  get defaultUrlCategory(): string | null;
+  get defaultUrlCategory():
+    | ClassificationUrlCategory
+    | $sys.UrlDbUrlCategory
+    | null;
+  /** The full path that `defaultUrlCategory` gives, also if the load did not read the object. */
+  get defaultUrlCategoryName(): string | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `false`. */
@@ -1275,7 +1286,7 @@ export class DataGroupInternal extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** type. */
-  get type(): string | null;
+  get type(): $kinds.Word<"integer"> | null;
   /** records. */
   get records(): $kinds.Parts<DataGroupInternalRecord>;
 }
@@ -1559,7 +1570,7 @@ export class DnsCacheResolver extends $kinds.KindObject<
   /** prefetch. Default: `no`. */
   get prefetch(): boolean | null;
   /** qname-minimisation. Default: `no`. */
-  get qnameMinimisation(): string | null;
+  get qnameMinimisation(): boolean | null;
 }
 
 /**
@@ -1679,7 +1690,7 @@ export class DnsCacheValidatingResolver extends $kinds.KindObject<
   /** prefetch. Default: `no`. */
   get prefetch(): boolean | null;
   /** qname-minimisation. Default: `no`. */
-  get qnameMinimisation(): string | null;
+  get qnameMinimisation(): boolean | null;
 }
 
 /**
@@ -1853,7 +1864,7 @@ export class DnsHpkeProfile extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/hpke/profile";
   static readonly ACCESS: "read";
   /** aead. Default: `aes128gcm`. */
-  get aead(): string | null;
+  get aead(): $kinds.Word<"aes128gcm"> | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -1915,7 +1926,9 @@ export class DnsTsigKey extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/tsig-key";
   static readonly ACCESS: "read";
   /** algorithm. Default: `hmacmd5`. */
-  get algorithm(): $kinds.Word<"hmacmd5" | "hmacsha1" | "hmacsha256"> | null;
+  get algorithm():
+    | $kinds.Word<"hmacmd5" | "hmacsha1" | "hmacsha256" | "hmacsha512">
+    | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -2528,7 +2541,9 @@ export class MessageRoutingDiameterProfileRouter extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** dictionary-name. */
-  get dictionaryName(): string | null;
+  get dictionaryName(): DataGroupInternal | null;
+  /** The full path that `dictionaryName` gives, also if the load did not read the object. */
+  get dictionaryNameName(): string | null;
   /** ha-message-sweeper-interval. */
   get haMessageSweeperInterval(): number | null;
   /** ignore-peer-port. */
@@ -2544,7 +2559,7 @@ export class MessageRoutingDiameterProfileRouter extends $kinds.KindObject<
   /** max-retries. */
   get maxRetries(): number | null;
   /** mirror. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mirrored. */
   get mirrored(): boolean | null;
   /** mirrored-message-sweeper-interval. */
@@ -2939,7 +2954,7 @@ export class MessageRoutingGenericRouter extends $kinds.KindObject<
   /** max-retries. */
   get maxRetries(): number | null;
   /** mirror. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mirrored. */
   get mirrored(): boolean | null;
   /** mirrored-message-sweeper-interval. */
@@ -3108,7 +3123,7 @@ export class MessageRoutingMqttProfileSession extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** client-will-handling-mode. */
-  get clientWillHandlingMode(): string | null;
+  get clientWillHandlingMode(): $kinds.Word<"ignore"> | null;
   /** clientid-prefix. */
   get clientidPrefix(): string | null;
   /** defaults-from. */
@@ -3120,11 +3135,11 @@ export class MessageRoutingMqttProfileSession extends $kinds.KindObject<
   /** keepalive-int. */
   get keepaliveInt(): number | null;
   /** peered-session-mode. */
-  get peeredSessionMode(): string | null;
+  get peeredSessionMode(): boolean | null;
   /** proxy-topic-prefix. */
   get proxyTopicPrefix(): string | null;
   /** server-will-handling-mode. */
-  get serverWillHandlingMode(): string | null;
+  get serverWillHandlingMode(): $kinds.Word<"ignore"> | null;
 }
 
 /**
@@ -3317,9 +3332,9 @@ export class MessageRoutingSipProfileRouter extends $kinds.KindObject<
   /** mirrored-message-sweeper-interval. */
   get mirroredMessageSweeperInterval(): number | null;
   /** nonregister-subscriber-callout. */
-  get nonregisterSubscriberCallout(): string | null;
+  get nonregisterSubscriberCallout(): boolean | null;
   /** nonregister-subscriber-listener. */
-  get nonregisterSubscriberListener(): string | null;
+  get nonregisterSubscriberListener(): boolean | null;
   /** nonregistered-subscriber-callout. */
   get nonregisteredSubscriberCallout(): boolean | null;
   /** nonregistered-subscriber-listener. */
@@ -3789,7 +3804,7 @@ export class MonitorFtp extends $kinds.KindObject<
   /** manual-resume. */
   get manualResume(): boolean | null;
   /** mode. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"port"> | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -4349,7 +4364,7 @@ export class MonitorMqtt extends $kinds.KindObject<
   /** clientid. */
   get clientid(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
   get defaultsFrom(): MonitorMqtt | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -4363,9 +4378,11 @@ export class MonitorMqtt extends $kinds.KindObject<
   /** manual-resume. */
   get manualResume(): boolean | null;
   /** mqtt-version. */
-  get mqttVersion(): string | null;
+  get mqttVersion(): $kinds.Word<"3.1"> | null;
   /** snat-pool. */
-  get snatPool(): string | null;
+  get snatPool(): Snatpool | null;
+  /** The full path that `snatPool` gives, also if the load did not read the object. */
+  get snatPoolName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
@@ -5349,7 +5366,7 @@ export class MonitorSoap extends $kinds.KindObject<
   /** parameter-name. */
   get parameterName(): string | null;
   /** parameter-type. */
-  get parameterType(): $kinds.Word<"bool" | "long"> | null;
+  get parameterType(): $kinds.Word<"bool" | "long" | "int" | "string"> | null;
   /** parameter-value. */
   get parameterValue(): string | null;
   /** tm-partition. */
@@ -5366,7 +5383,9 @@ export class MonitorSoap extends $kinds.KindObject<
   get protocol(): $kinds.Word<"http" | "https"> | null;
   /** return-type. */
   get returnType():
-    | $kinds.Word<"bool" | "char" | "double" | "long" | "short">
+    | $kinds.Word<
+      "bool" | "char" | "double" | "long" | "short" | "float" | "int" | "string"
+    >
     | null;
   /** return-value. */
   get returnValue(): string | null;
@@ -5775,7 +5794,7 @@ export class Nat extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** arp. Default: `enabled`. */
-  get arp(): string | null;
+  get arp(): boolean | null;
   /** auto-lasthop. Default: `default`. */
   get autoLasthop(): $kinds.Word<"default" | "enabled" | "disabled"> | null;
   /** description. */
@@ -5843,7 +5862,7 @@ export class Node extends $kinds.KindObject<
   /** Description. */
   get description(): string | null;
   /** Connection rate limit. Default: `disabled`. */
-  get rateLimit(): string | null;
+  get rateLimit(): number | "disabled" | null;
   /** Dynamic ratio. Default: `1`. */
   get dynamicRatio(): number | null;
   /** Health monitors. Default: `default`. */
@@ -5889,7 +5908,7 @@ export interface NodeFields {
   /** Description. */
   description?: string;
   /** Connection rate limit. Default: `disabled`. */
-  rateLimit?: string;
+  rateLimit?: number | bigint | "disabled";
   /** Dynamic ratio. Default: `1`. */
   dynamicRatio?: number | bigint;
   /** Health monitors. Default: `default`. */
@@ -6514,7 +6533,9 @@ export class PolicyStrategy extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** strategy. Default: `first-match`. */
-  get strategy(): string | null;
+  get strategy():
+    | $kinds.Word<"first-match" | "all-match" | "best-match">
+    | null;
   /** operands. */
   get operands(): string | null;
 }
@@ -7415,7 +7436,7 @@ export class PoolMember extends $kinds.KindObject<
   /** Description. */
   get description(): string | null;
   /** Connection rate limit. Default: `disabled`. */
-  get rateLimit(): string | null;
+  get rateLimit(): number | "disabled" | null;
   /** Priority group. Default: `0`. */
   get priorityGroup(): number | null;
   /** Ratio. Default: `1`. */
@@ -7461,7 +7482,7 @@ export interface PoolMemberFields {
   /** Description. */
   description?: string;
   /** Connection rate limit. Default: `disabled`. */
-  rateLimit?: string;
+  rateLimit?: number | bigint | "disabled";
   /** Priority group. Default: `0`. */
   priorityGroup?: number | bigint;
   /** Ratio. Default: `1`. */
@@ -7613,6 +7634,14 @@ export class ProfileAnalytics extends $kinds.KindObject<
   get alerts(): string | null;
   /** traffic-capture. */
   get trafficCapture(): string | null;
+  /** countries-for-stat-collection. */
+  get countriesForStatCollection(): readonly string[] | null;
+  /** ips-for-stat-collection. */
+  get ipsForStatCollection(): readonly string[] | null;
+  /** subnets-for-stat-collection. */
+  get subnetsForStatCollection(): readonly string[] | null;
+  /** urls-for-stat-collection. */
+  get urlsForStatCollection(): readonly string[] | null;
 }
 
 /**
@@ -7735,13 +7764,13 @@ export class ProfileCertificateAuthority extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** update-crl. */
-  get updateCrl(): string | null;
+  get updateCrl(): boolean | null;
 }
 
 /**
@@ -7761,7 +7790,7 @@ export class ProfileClassification extends $kinds.KindObject<
   /** The full path that `avrPublisher` gives, also if the load did not read the object. */
   get avrPublisherName(): string | null;
   /** avr-stat-collect. Default: `off`. */
-  get avrStatCollect(): string | null;
+  get avrStatCollect(): $kinds.Word<"on" | "off"> | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileClassification | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -7775,7 +7804,7 @@ export class ProfileClassification extends $kinds.KindObject<
   /** The full path that `logPublisher` gives, also if the load did not read the object. */
   get logPublisherName(): string | null;
   /** log-unclassified-domain. Default: `off`. */
-  get logUnclassifiedDomain(): string | null;
+  get logUnclassifiedDomain(): $kinds.Word<"on" | "off"> | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -7901,9 +7930,9 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** Handshake timeout. */
   get handshakeTimeout(): $kinds.Word<"indefinite"> | null;
   /** CA key chain comes from the parent. The device sets it. */
-  get inheritCaCertkeychain(): string | null;
+  get inheritCaCertkeychain(): boolean | null;
   /** Key chain comes from the parent. Default: `false`. The device sets it. */
-  get inheritCertkeychain(): string | null;
+  get inheritCertkeychain(): boolean | null;
   /** Log publisher. */
   get logPublisher(): $sys.LogConfigPublisher | null;
   /** The full path that `logPublisher` gives, also if the load did not read the object. */
@@ -8067,7 +8096,10 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** The full path that `c3dClientFallbackCert` gives, also if the load did not read the object. */
   get c3dClientFallbackCertName(): string | null;
   /** c3d-ocsp. */
-  get c3dOcsp(): $sys.CryptoCertValidatorOcsp | null;
+  get c3dOcsp():
+    | ProfileOcspStaplingParams
+    | $sys.CryptoCertValidatorOcsp
+    | null;
   /** The full path that `c3dOcsp` gives, also if the load did not read the object. */
   get c3dOcspName(): string | null;
   /** cert-key-chain. */
@@ -8255,7 +8287,9 @@ export interface ProfileClientSslFields {
   /** c3d-client-fallback-cert. */
   c3dClientFallbackCert?: $kinds.LinkInput<"sys/file/ssl-cert">;
   /** c3d-ocsp. */
-  c3dOcsp?: $kinds.LinkInput<"sys/crypto/cert-validator/ocsp">;
+  c3dOcsp?: $kinds.LinkInput<
+    "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
+  >;
 }
 
 /** The parts of `ltm/profile/client-ssl` that an edit can set, by name. A part that is not here stays as it is. */
@@ -8752,7 +8786,7 @@ export class ProfileFasthttp extends $kinds.KindObject<
   /** server-timestamp. Default: `disabled`. */
   get serverTimestamp(): boolean | null;
   /** unclean-shutdown. Default: `disabled`. */
-  get uncleanShutdown(): $kinds.Word<"disabled" | "enabled"> | null;
+  get uncleanShutdown(): $kinds.Word<"disabled" | "enabled" | "fast"> | null;
 }
 
 /**
@@ -8784,7 +8818,7 @@ export class ProfileFastl4 extends $kinds.KindObject<
   /** idle-timeout. Default: `300`. */
   get idleTimeout(): number | "immediate" | "indefinite" | null;
   /** ip-df-mode. Default: `preserve`. */
-  get ipDfMode(): $kinds.Word<"preserve" | "set" | "clear"> | null;
+  get ipDfMode(): $kinds.Word<"preserve" | "set" | "clear" | "pmtu"> | null;
   /** ip-tos-to-client. Default: `65535`. */
   get ipTosToClient(): number | "pass-through" | null;
   /** ip-tos-to-server. Default: `65535`. */
@@ -8890,7 +8924,7 @@ export class ProfileFastl4 extends $kinds.KindObject<
     >
     | null;
   /** pva-offload-dynamic-priority. */
-  get pvaOffloadDynamicPriority(): $kinds.Word<"enable" | "disable"> | null;
+  get pvaOffloadDynamicPriority(): boolean | null;
   /** pva-offload-initial-priority. */
   get pvaOffloadInitialPriority():
     | $kinds.Word<"low" | "medium" | "high">
@@ -8932,7 +8966,7 @@ export interface ProfileFastl4Fields {
   /** idle-timeout. Default: `300`. */
   idleTimeout?: number | bigint | "immediate" | "indefinite";
   /** ip-df-mode. Default: `preserve`. */
-  ipDfMode?: $kinds.Word<"preserve" | "set" | "clear">;
+  ipDfMode?: $kinds.Word<"preserve" | "set" | "clear" | "pmtu">;
   /** ip-tos-to-client. Default: `65535`. */
   ipTosToClient?: number | bigint | "pass-through";
   /** ip-tos-to-server. Default: `65535`. */
@@ -9029,7 +9063,7 @@ export interface ProfileFastl4Fields {
     | "after-packets-per-direction"
     | "after-packets-both-direction";
   /** pva-offload-dynamic-priority. */
-  pvaOffloadDynamicPriority?: $kinds.Word<"enable" | "disable">;
+  pvaOffloadDynamicPriority?: boolean;
   /** pva-offload-initial-priority. */
   pvaOffloadInitialPriority?: $kinds.Word<"low" | "medium" | "high">;
   /** reset-on-client-fin. */
@@ -9085,7 +9119,7 @@ export class ProfileFix extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** error-action. Default: `dont-forward`. */
-  get errorAction(): string | null;
+  get errorAction(): $kinds.Word<"dont-forward" | "drop-connection"> | null;
   /** full-logon-parsing. Default: `true`. */
   get fullLogonParsing(): boolean | null;
   /** message-log-publisher. */
@@ -9135,7 +9169,7 @@ export class ProfileFtp extends $kinds.KindObject<
   /** inherit-parent-profile. Default: `disabled`. */
   get inheritParentProfile(): boolean | null;
   /** inherit-vlan-list. Default: `disabled`. */
-  get inheritVlanList(): string | null;
+  get inheritVlanList(): boolean | null;
   /** log-profile. */
   get logProfile(): AlgLogProfile | null;
   /** The full path that `logProfile` gives, also if the load did not read the object. */
@@ -9323,9 +9357,13 @@ export class ProfileHttp extends $kinds.KindObject<
     | $kinds.Word<"all" | "matching" | "nodes" | "none">
     | null;
   /** request-chunking. Default: `preserve`. */
-  get requestChunking(): $kinds.Word<"rechunk" | "sustain"> | null;
+  get requestChunking():
+    | $kinds.Word<"preserve" | "rechunk" | "sustain" | "selective">
+    | null;
   /** response-chunking. Default: `preserve`. */
-  get responseChunking(): $kinds.Word<"rechunk" | "sustain" | "unchunk"> | null;
+  get responseChunking():
+    | $kinds.Word<"preserve" | "rechunk" | "sustain" | "unchunk" | "selective">
+    | null;
   /** response-headers-permitted. */
   get responseHeadersPermitted(): readonly string[] | null;
   /** server-agent-name. Default: `BigIP`. */
@@ -9381,9 +9419,13 @@ export interface ProfileHttpFields {
   /** redirect-rewrite. Default: `none`. */
   redirectRewrite?: "all" | "matching" | "nodes" | "none";
   /** request-chunking. Default: `preserve`. */
-  requestChunking?: $kinds.Word<"rechunk" | "sustain">;
+  requestChunking?: $kinds.Word<
+    "preserve" | "rechunk" | "sustain" | "selective"
+  >;
   /** response-chunking. Default: `preserve`. */
-  responseChunking?: $kinds.Word<"rechunk" | "sustain" | "unchunk">;
+  responseChunking?: $kinds.Word<
+    "preserve" | "rechunk" | "sustain" | "unchunk" | "selective"
+  >;
   /** response-headers-permitted. */
   responseHeadersPermitted?: readonly string[];
   /** server-agent-name. Default: `BigIP`. */
@@ -9555,7 +9597,7 @@ export class ProfileHttpProxyConnect extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** default-state. Default: `enabled`. */
-  get defaultState(): string | null;
+  get defaultState(): boolean | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileHttpProxyConnect | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -9615,7 +9657,7 @@ export class ProfileHttp2 extends $kinds.KindObject<
   /** write-size. Default: `16384`. */
   get writeSize(): number | null;
   /** include-content-length. */
-  get includeContentLength(): string | null;
+  get includeContentLength(): boolean | null;
 }
 
 /** The fields of `ltm/profile/http2` that an edit can set. */
@@ -9649,7 +9691,7 @@ export interface ProfileHttp2Fields {
   /** write-size. Default: `16384`. */
   writeSize?: number | bigint;
   /** include-content-length. */
-  includeContentLength?: string;
+  includeContentLength?: boolean;
 }
 
 /** The changes to one `ltm/profile/http2` in a transaction. */
@@ -9864,7 +9906,7 @@ export class ProfileIpother extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** ip-ttl-mode. */
-  get ipTtlMode(): string | null;
+  get ipTtlMode(): $kinds.Word<"preserve" | "proxy" | "set"> | null;
   /** ip-ttl-v4. */
   get ipTtlV4(): number | null;
   /** ip-ttl-v6. */
@@ -10202,13 +10244,15 @@ export class ProfileMssql extends $kinds.KindObject<
 /**
  * ltm/profile/nat-stats.
  *
- * Kind `ltm/profile/nat-stats`. Access: refer.
+ * Kind `ltm/profile/nat-stats`. Access: read.
  */
 export class ProfileNatStats extends $kinds.KindObject<
   "ltm/profile/nat-stats"
 > {
   static readonly KIND: "ltm/profile/nat-stats";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -10232,7 +10276,9 @@ export class ProfileNetflow extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** netflow-version. Default: `version-5`. */
-  get netflowVersion(): string | null;
+  get netflowVersion():
+    | $kinds.Word<"version-5" | "either-version" | "version-9">
+    | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -10328,7 +10374,7 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject<
   /** cache-error-timeout. Default: `3600`. */
   get cacheErrorTimeout(): number | null;
   /** cache-timeout. Default: `-1`. */
-  get cacheTimeout(): string | null;
+  get cacheTimeout(): number | "indefinite" | null;
   /** clock-skew. Default: `300`. */
   get clockSkew(): number | null;
   /** description. */
@@ -10348,7 +10394,7 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject<
   /** responder-url. */
   get responderUrl(): string | null;
   /** sign-hash. Default: `sha256`. */
-  get signHash(): string | null;
+  get signHash(): $kinds.Word<"sha256" | "sha1"> | null;
   /** signer-cert. */
   get signerCert(): $sys.FileSslCert | null;
   /** The full path that `signerCert` gives, also if the load did not read the object. */
@@ -10366,7 +10412,7 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject<
   /** status-age. Default: `0`. */
   get statusAge(): number | null;
   /** strict-resp-cert-check. Default: `disabled`. */
-  get strictRespCertCheck(): string | null;
+  get strictRespCertCheck(): boolean | null;
   /** timeout. Default: `8`. */
   get timeout(): number | null;
   /** trusted-ca. */
@@ -10747,19 +10793,19 @@ export class ProfileRequestLog extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** log-request-logging-errors. Default: `no`. */
-  get logRequestLoggingErrors(): $kinds.Word<"disabled" | "enabled"> | null;
+  get logRequestLoggingErrors(): boolean | null;
   /** log-response-by-default. Default: `yes`. */
-  get logResponseByDefault(): $kinds.Word<"disabled" | "enabled"> | null;
+  get logResponseByDefault(): boolean | null;
   /** log-response-logging-errors. Default: `disabled`. */
-  get logResponseLoggingErrors(): string | null;
+  get logResponseLoggingErrors(): boolean | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** proxy-close-on-error. Default: `no`. */
-  get proxyCloseOnError(): $kinds.Word<"disabled" | "enabled"> | null;
+  get proxyCloseOnError(): boolean | null;
   /** proxy-respond-on-logging-error. Default: `no`. */
-  get proxyRespondOnLoggingError(): $kinds.Word<"disabled" | "enabled"> | null;
+  get proxyRespondOnLoggingError(): boolean | null;
   /** proxy-response. */
   get proxyResponse(): string | null;
   /** request-log-error-pool. */
@@ -10767,7 +10813,9 @@ export class ProfileRequestLog extends $kinds.KindObject<
   /** The full path that `requestLogErrorPool` gives, also if the load did not read the object. */
   get requestLogErrorPoolName(): string | null;
   /** request-log-error-protocol. Default: `mds-udp`. */
-  get requestLogErrorProtocol(): $kinds.Word<"TCP" | "UDP"> | null;
+  get requestLogErrorProtocol():
+    | $kinds.Word<"mds-udp" | "TCP" | "UDP" | "mds-tcp">
+    | null;
   /** request-log-error-template. */
   get requestLogErrorTemplate(): string | null;
   /** request-log-pool. */
@@ -10775,7 +10823,9 @@ export class ProfileRequestLog extends $kinds.KindObject<
   /** The full path that `requestLogPool` gives, also if the load did not read the object. */
   get requestLogPoolName(): string | null;
   /** request-log-protocol. Default: `mds-udp`. */
-  get requestLogProtocol(): $kinds.Word<"TCP" | "UDP"> | null;
+  get requestLogProtocol():
+    | $kinds.Word<"mds-udp" | "TCP" | "UDP" | "mds-tcp">
+    | null;
   /** request-log-template. */
   get requestLogTemplate(): string | null;
   /** request-logging. Default: `enabled`. */
@@ -10785,7 +10835,9 @@ export class ProfileRequestLog extends $kinds.KindObject<
   /** The full path that `responseLogErrorPool` gives, also if the load did not read the object. */
   get responseLogErrorPoolName(): string | null;
   /** response-log-error-protocol. Default: `mds-udp`. */
-  get responseLogErrorProtocol(): $kinds.Word<"TCP" | "UDP"> | null;
+  get responseLogErrorProtocol():
+    | $kinds.Word<"mds-udp" | "TCP" | "UDP" | "mds-tcp">
+    | null;
   /** response-log-error-template. */
   get responseLogErrorTemplate(): string | null;
   /** response-log-pool. */
@@ -10793,7 +10845,9 @@ export class ProfileRequestLog extends $kinds.KindObject<
   /** The full path that `responseLogPool` gives, also if the load did not read the object. */
   get responseLogPoolName(): string | null;
   /** response-log-protocol. Default: `mds-udp`. */
-  get responseLogProtocol(): $kinds.Word<"TCP" | "UDP"> | null;
+  get responseLogProtocol():
+    | $kinds.Word<"mds-udp" | "TCP" | "UDP" | "mds-tcp">
+    | null;
   /** response-log-template. */
   get responseLogTemplate(): string | null;
   /** response-logging. Default: `enabled`. */
@@ -10997,7 +11051,7 @@ export class ProfileSctp extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** client-side-multihoming. Default: `disabled`. */
-  get clientSideMultihoming(): string | null;
+  get clientSideMultihoming(): boolean | null;
   /** cookie-expiration. Default: `60`. */
   get cookieExpiration(): number | null;
   /** defaults-from. */
@@ -11057,7 +11111,7 @@ export class ProfileSctp extends $kinds.KindObject<
   /** send-partial. */
   get sendPartial(): boolean | null;
   /** server-side-multihoming. Default: `disabled`. */
-  get serverSideMultihoming(): string | null;
+  get serverSideMultihoming(): boolean | null;
   /** tcp-shutdown. */
   get tcpShutdown(): boolean | null;
   /** transmit-chunks. Default: `256`. */
@@ -11244,6 +11298,54 @@ export class ProfileServerSsl extends $kinds.KindObject<
   get strictResume(): boolean | null;
   /** unclean-shutdown. */
   get uncleanShutdown(): boolean | null;
+  /** c3d-ca-cert. */
+  get c3dCaCert(): $sys.FileSslCert | null;
+  /** The full path that `c3dCaCert` gives, also if the load did not read the object. */
+  get c3dCaCertName(): string | null;
+  /** c3d-ca-key. */
+  get c3dCaKey(): $sys.FileSslKey | null;
+  /** The full path that `c3dCaKey` gives, also if the load did not read the object. */
+  get c3dCaKeyName(): string | null;
+  /** c3d-cache-forged-cert. */
+  get c3dCacheForgedCert(): boolean | null;
+  /** c3d-override-cert-start-date. */
+  get c3dOverrideCertStartDate(): boolean | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+  /** log-ssl-c3d-events. */
+  get logSslC3dEvents():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+    >
+    | null;
+  /** log-ssl-client-authentication-events. */
+  get logSslClientAuthenticationEvents():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+    >
+    | null;
+  /** log-ssl-forward-proxy-events. */
+  get logSslForwardProxyEvents():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+    >
+    | null;
+  /** log-ssl-handshake-events. */
+  get logSslHandshakeEvents():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+    >
+    | null;
+  /** revoked-cert-status-response-control. */
+  get revokedCertStatusResponseControl(): $kinds.Word<"ignore" | "mask"> | null;
+  /** ssl-c3d. */
+  get sslC3d(): boolean | null;
+  /** ssl-forward-proxy-verified-handshake. */
+  get sslForwardProxyVerifiedHandshake(): boolean | null;
+  /** unknown-cert-status-response-control. */
+  get unknownCertStatusResponseControl(): $kinds.Word<"drop" | "mask"> | null;
 }
 
 /** The fields of `ltm/profile/server-ssl` that an edit can set. */
@@ -11348,6 +11450,40 @@ export interface ProfileServerSslFields {
   strictResume?: boolean;
   /** unclean-shutdown. */
   uncleanShutdown?: boolean;
+  /** c3d-ca-cert. */
+  c3dCaCert?: $kinds.LinkInput<"sys/file/ssl-cert">;
+  /** c3d-ca-key. */
+  c3dCaKey?: $kinds.LinkInput<"sys/file/ssl-key">;
+  /** c3d-cache-forged-cert. */
+  c3dCacheForgedCert?: boolean;
+  /** c3d-override-cert-start-date. */
+  c3dOverrideCertStartDate?: boolean;
+  /** log-publisher. */
+  logPublisher?: $kinds.LinkInput<"sys/log-config/publisher">;
+  /** log-ssl-c3d-events. */
+  logSslC3dEvents?: $kinds.Word<
+    "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+  >;
+  /** log-ssl-client-authentication-events. */
+  logSslClientAuthenticationEvents?: $kinds.Word<
+    "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+  >;
+  /** log-ssl-forward-proxy-events. */
+  logSslForwardProxyEvents?: $kinds.Word<
+    "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+  >;
+  /** log-ssl-handshake-events. */
+  logSslHandshakeEvents?: $kinds.Word<
+    "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+  >;
+  /** revoked-cert-status-response-control. */
+  revokedCertStatusResponseControl?: $kinds.Word<"ignore" | "mask">;
+  /** ssl-c3d. */
+  sslC3d?: boolean;
+  /** ssl-forward-proxy-verified-handshake. */
+  sslForwardProxyVerifiedHandshake?: boolean;
+  /** unknown-cert-status-response-control. */
+  unknownCertStatusResponseControl?: $kinds.Word<"drop" | "mask">;
 }
 
 /** The changes to one `ltm/profile/server-ssl` in a transaction. */
@@ -11380,7 +11516,16 @@ export class ProfileService extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** type. Default: `inline`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "inline"
+      | "captive-portal"
+      | "icap"
+      | "inline-http"
+      | "inline-http-explicit"
+      | "tap"
+    >
+    | null;
 }
 
 /**
@@ -11584,9 +11729,9 @@ export class ProfileSplitsessionclient extends $kinds.KindObject<
   /** http-header. */
   get httpHeader(): string | null;
   /** local-peer. */
-  get localPeer(): string | null;
+  get localPeer(): boolean | null;
   /** session-lookup-type. */
-  get sessionLookupType(): string | null;
+  get sessionLookupType(): $kinds.Word<"http-header" | "session-flow"> | null;
 }
 
 /**
@@ -11620,9 +11765,9 @@ export class ProfileSplitsessionserver extends $kinds.KindObject<
   /** http-header. */
   get httpHeader(): string | null;
   /** local-peer. */
-  get localPeer(): string | null;
+  get localPeer(): boolean | null;
   /** session-lookup-type. */
-  get sessionLookupType(): string | null;
+  get sessionLookupType(): $kinds.Word<"http-header" | "session-flow"> | null;
   /** splitsessionclient. */
   get splitsessionclient(): ProfileSplitsessionclient | null;
   /** The full path that `splitsessionclient` gives, also if the load did not read the object. */
@@ -12697,7 +12842,7 @@ export class ProfileWebsocket extends $kinds.KindObject<
   /** no-delay. */
   get noDelay(): boolean | null;
   /** payload-processing-mode. */
-  get payloadProcessingMode(): string | null;
+  get payloadProcessingMode(): $kinds.Word<"termination"> | null;
   /** payload-protocol-profile. */
   get payloadProtocolProfile(): ProfileMqtt | null;
   /** The full path that `payloadProtocolProfile` gives, also if the load did not read the object. */
@@ -12850,7 +12995,7 @@ export class RuleProfiler extends $kinds.KindObject<
   /** rule-filter. */
   get ruleFilter(): readonly string[] | null;
   /** state. Default: `disabled`. */
-  get state(): string | null;
+  get state(): boolean | null;
   /** vs-filter. */
   get vsFilter(): readonly string[] | null;
 }
@@ -13215,8 +13360,10 @@ export class TrafficMatchingCriteria extends $kinds.KindObject<
   get destinationPortListName(): string | null;
   /** protocol. Default: `any`. */
   get protocol(): string | null;
-  /** route-domain. Default: `any`. */
-  get routeDomain(): string | null;
+  /** route-domain. */
+  get routeDomain(): $net.RouteDomain | "any" | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** source-address-inline. */
   get sourceAddressInline(): string | null;
   /** source-address-list. */
@@ -13280,7 +13427,7 @@ export class Virtual extends $kinds.KindObject<
   /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
   get cmpEnabled(): boolean | null;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-  get ipProtocol(): string | null;
+  get ipProtocol(): $kinds.Word<"any" | "tcp"> | null;
   /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
   get connectionLimit(): number | null;
   /** Source address. Source address or network allowed to match this virtual. */
@@ -13342,7 +13489,7 @@ export class Virtual extends $kinds.KindObject<
   /** The full path that `rateClass` gives, also if the load did not read the object. */
   get rateClassName(): string | null;
   /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-  get rateLimit(): string | null;
+  get rateLimit(): number | "disabled" | null;
   /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
   get rateLimitDstMask(): number | null;
   /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
@@ -13410,7 +13557,7 @@ export class Virtual extends $kinds.KindObject<
   /** The full path that `ipIntelligencePolicy` gives, also if the load did not read the object. */
   get ipIntelligencePolicyName(): string | null;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-  get mobileAppTunnel(): string | null;
+  get mobileAppTunnel(): boolean | null;
   /** tm-partition. Administrative partition indicated by this property. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -13482,7 +13629,7 @@ export interface VirtualFields {
   /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
   cmpEnabled?: boolean;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-  ipProtocol?: string;
+  ipProtocol?: $kinds.Word<"any" | "tcp">;
   /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
   connectionLimit?: number | bigint;
   /** Source address. Source address or network allowed to match this virtual. */
@@ -13530,7 +13677,7 @@ export interface VirtualFields {
   /** Rate class. Name of the configured traffic rate class. */
   rateClass?: $kinds.LinkInput<"net/rate-shaping/class">;
   /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-  rateLimit?: string;
+  rateLimit?: number | bigint | "disabled";
   /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
   rateLimitDstMask?: number | bigint;
   /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
@@ -13579,7 +13726,7 @@ export interface VirtualFields {
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
   ipIntelligencePolicy?: $kinds.LinkInput<"security/ip-intelligence/policy">;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-  mobileAppTunnel?: string;
+  mobileAppTunnel?: boolean;
   /** tm-partition. Administrative partition indicated by this property. */
   tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */

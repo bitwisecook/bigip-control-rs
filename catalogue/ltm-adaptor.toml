@@ -29,7 +29,7 @@ display = "Connection limit"
 # A number of connections each second, or the word `disabled`.
 [[kind.field]]
 name = "rate-limit"
-form = "text"
+form = "integer"
 default = "disabled"
 rest = "rateLimit"
 display = "Connection rate limit"
@@ -47,7 +47,7 @@ display = "Connection limit"
 # A number of connections each second, or the word `disabled`.
 [[kind.field]]
 name = "rate-limit"
-form = "text"
+form = "integer"
 rest = "rateLimit"
 default = "disabled"
 display = "Connection rate limit"
@@ -368,7 +368,7 @@ display = "Rate class"
 # A number of connections each second, or the word `disabled`.
 [[kind.field]]
 name = "rate-limit"
-form = "text"
+form = "integer"
 default = "disabled"
 rest = "rateLimit"
 display = "Connection rate limit"

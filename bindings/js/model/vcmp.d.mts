@@ -93,7 +93,9 @@ export class Guest extends $kinds.KindObject<
   /** The full path that `trafficProfile` gives, also if the load did not read the object. */
   get trafficProfileName(): string | null;
   /** virtual-disk. */
-  get virtualDisk(): string | null;
+  get virtualDisk(): VirtualDisk | null;
+  /** The full path that `virtualDisk` gives, also if the load did not read the object. */
+  get virtualDiskName(): string | null;
   /** vlans. */
   get vlans(): $kinds.Links<$net.Vlan>;
 }

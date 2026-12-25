@@ -117,10 +117,10 @@
         nameserver_ttl {nameserver-ttl integer 1 {} {} 0 {}}
         outbound_msg_retry {outbound-msg-retry integer 1 {} {} 0 {}}
         prefetch {prefetch text 1 {} no 0 {}}
-        qname_minimisation {qname-minimisation text 1 {} no 0 {}}
+        qname_minimisation {qname-minimisation words 1 {} {no yes} 0 {}}
     }}
     DnsValidatingResolver {read {
-        answer_default_zones {answer-default-zones text 1 {} {} 0 {}}
+        answer_default_zones {answer-default-zones words 1 {} {no yes} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_size {cache-size integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
@@ -128,16 +128,16 @@
         nameserver_min_rtt {nameserver-min-rtt integer 1 {} {} 0 {}}
         nameserver_ttl {nameserver-ttl integer 1 {} {} 0 {}}
         outbound_msg_retry {outbound-msg-retry integer 1 {} {} 0 {}}
-        prefetch {prefetch text 1 {} {} 0 {}}
-        prefetch_key {prefetch-key text 1 {} {} 0 {}}
-        qname_minimisation {qname-minimisation text 1 {} {} 0 {}}
-        randomize_query_name_case {randomize-query-name-case text 1 {} {} 0 {}}
-        route_domain {route-domain text 1 {} {} 0 {}}
+        prefetch {prefetch words 1 {} {no yes} 0 {}}
+        prefetch_key {prefetch-key words 1 {} {no yes} 0 {}}
+        qname_minimisation {qname-minimisation words 1 {} {no yes} 0 {}}
+        randomize_query_name_case {randomize-query-name-case words 1 {} {no yes} 0 {}}
+        route_domain {route-domain link 1 net/route-domain {} 0 {}}
         trust_anchors {trust-anchors texts 1 {} {} 0 {}}
-        use_ipv4 {use-ipv4 text 1 {} {} 0 {}}
-        use_ipv6 {use-ipv6 text 1 {} {} 0 {}}
-        use_tcp {use-tcp text 1 {} {} 0 {}}
-        use_udp {use-udp text 1 {} {} 0 {}}
+        use_ipv4 {use-ipv4 words 1 {} {no yes} 0 {}}
+        use_ipv6 {use-ipv6 words 1 {} {no yes} 0 {}}
+        use_tcp {use-tcp words 1 {} {no yes} 0 {}}
+        use_udp {use-udp words 1 {} {no yes} 0 {}}
     }}
     F5optics {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -254,8 +254,8 @@
         peers_id_type {peers-id-type words 1 {} {address asn1dn fqdn keyid-tag user-fqdn} 1 {}}
         peers_id_value {peers-id-value text 1 {} {} 0 {}}
         phase1_auth_method {phase1-auth-method words 1 {} {pre-shared-key rsa-signature dss ecdsa-256 ecdsa-384 ecdsa-521} 1 {}}
-        phase1_encrypt_algorithm {phase1-encrypt-algorithm words 1 {} {3des aes blowfish camellia cast128 des} 0 {}}
-        phase1_hash_algorithm {phase1-hash-algorithm words 1 {} {md5 sha1 sha256 sha384 sha512} 0 {}}
+        phase1_encrypt_algorithm {phase1-encrypt-algorithm words 1 {} {3des aes aes-gcm128 aes-gcm192 aes-gcm256 aes128 aes192 aes256 blowfish camellia cast128 des} 0 {}}
+        phase1_hash_algorithm {phase1-hash-algorithm words 1 {} {aes-gcm128 aes-gcm192 aes-gcm256 md5 sha1 sha256 sha384 sha512} 0 {}}
         phase1_perfect_forward_secrecy {phase1-perfect-forward-secrecy words 1 {} {modp768 modp1024 modp1536 modp2048 modp3072 modp4096 modp6144 modp8192 ecp256 ecp384 ecp521} 1 {}}
         preshared_key {preshared-key secret 1 {} {} 0 {}}
         preshared_key_encrypted {preshared-key-encrypted secret 1 {} {} 0 {}}
@@ -275,9 +275,9 @@
         ip4_dns {ip4-dns address 1 {} any6 0 {}}
         ip6_dhcp {ip6-dhcp address 1 {} any6 0 {}}
         ip6_dns {ip6-dns address 1 {} any6 0 {}}
-        is_access_ipsec {is-access-ipsec text 1 {} false 0 {}}
+        is_access_ipsec {is-access-ipsec words 1 {} {false true} 0 {}}
         local_port {local-port integer 1 {} {} 0 {}}
-        ocsp_cert_validator {ocsp-cert-validator text 1 {} {} 0 {}}
+        ocsp_cert_validator {ocsp-cert-validator link 1 {ltm/profile/ocsp-stapling-params sys/crypto/cert-validator/ocsp} {} 0 {}}
         ocsp_ha_reauth {ocsp-ha-reauth integer 1 {} {} 0 {}}
         ocsp_jitter_percent {ocsp-jitter-percent integer 1 {} {} 0 {}}
         ocsp_lifetime {ocsp-lifetime integer 1 {} {} 0 {}}
@@ -306,13 +306,13 @@
         ipcomp {ipcomp words 1 {} {deflate none null} 1 {}}
         mode {mode words 1 {} {transport tunnel interface} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        protocol {protocol text 1 {} esp 0 {}}
+        protocol {protocol words 1 {} {ah esp} 0 {}}
         tunnel_local_address {tunnel-local-address address 1 {} any6 0 {}}
         tunnel_remote_address {tunnel-remote-address address 1 {} any6 0 {}}
         ike_phase2_auth_algorithms {ike-phase2-auth-algorithms texts 1 {} {} 0 {}}
         ike_phase2_encrypt_algorithms {ike-phase2-encrypt-algorithms texts 1 {} {} 0 {}}
         ike_phase2_perfect_forward_secrecies {ike-phase2-perfect-forward-secrecies texts 1 {} {} 0 {}}
-        is_access_ipsec {is-access-ipsec text 1 {} false 0 {}}
+        is_access_ipsec {is-access-ipsec words 1 {} {false true} 0 {}}
     }}
     IpsecIpsecSa {read {
         dst_addr {dst-addr text 1 {} {} 0 {}}
@@ -332,12 +332,12 @@
         encrypt_key {encrypt-key secret 1 {} {} 0 {}}
         encrypt_key_encrypted {encrypt-key-encrypted secret 1 {} {} 0 {}}
         ipsec_policy {ipsec-policy link 1 net/ipsec/ipsec-policy {} 0 {}}
-        protocol {protocol text 1 {} {} 0 {}}
+        protocol {protocol text 1 {} ah 0 {}}
         source_address {source-address address 1 {} any6 0 {}}
         spi {spi integer 1 {} {} 0 {}}
     }}
     IpsecTrafficSelector {read {
-        action {action text 1 {} protect 0 {}}
+        action {action words 1 {} {discard protect} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         destination_address {destination-address network 1 {} {} 0 {}}
@@ -349,7 +349,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         source_address {source-address network 1 {} {} 0 {}}
         source_port {source-port integer 1 {} {} 0 {}}
-        is_access_ipsec {is-access-ipsec text 1 {} false 0 {}}
+        is_access_ipsec {is-access-ipsec words 1 {} {false true} 0 {}}
     }}
     Ipv6SubscriberPrefix {refer {
     }}
@@ -444,7 +444,7 @@
         shaping_policy {shaping-policy link 1 net/rate-shaping/shaping-policy {} 0 {}}
     }}
     RateShapingColorPolicer {read {
-        action {action text 1 {} {} 0 {}}
+        action {action text 1 {} default 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         committed_burst_size {committed-burst-size integer 1 {} {} 0 {}}
         committed_information_rate {committed-information-rate integer 1 {} {} 0 {}}
@@ -519,7 +519,7 @@
         undefined {undefined text 1 {} {} 0 {}}
         vlans {vlans links 1 {net/tunnels/tunnel net/vlan} {} 0 {}}
         routing_protocol {routing-protocol texts 1 {} {} 0 {}}
-        security_packet_filter_policy {security-packet-filter-policy text 1 {} {} 0 {}}
+        security_packet_filter_policy {security-packet-filter-policy link 1 security/packet-filter/policy {} 0 {}}
     }}
     RouteDomainFwActive {read {
         action {action text 1 {} {} 0 {}}
@@ -626,7 +626,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         entries {entries parts 1 net/routing/as-path/entries {} 0 {}}
-        route_domain {route-domain text 1 {} {} 0 {}}
+        route_domain {route-domain link 1 net/route-domain {} 0 {}}
     }}
     RoutingAsPathEntry {read {
         action {action text 1 {} permit 0 {}}
@@ -673,7 +673,7 @@
         neighbor {neighbor parts 1 net/routing/bgp/neighbor {} 0 {}}
         network {network parts 1 net/routing/bgp/network {} 0 {}}
         peer_group {peer-group parts 1 net/routing/bgp/peer-group {} 0 {}}
-        profile {profile text 1 {} {} 0 {}}
+        profile {profile link 1 net/routing/profile/bgp {} 0 {}}
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
         router_id {router-id address 1 {} any6 0 {}}
         scan_time {scan-time integer 1 {} {} 0 {}}
@@ -722,7 +722,7 @@
         ebgp_multihop {ebgp-multihop integer 1 {} {} 0 {}}
         enabled {enabled switch 1 {} {true false} 1 {}}
         enforce_multihop {enforce-multihop switch 1 {} {enabled disabled} 1 {}}
-        fall_over {fall-over text 1 {} {} 0 {}}
+        fall_over {fall-over words 1 {} {bfd bfd-multihop none} 0 {}}
         hold_time {hold-time integer 1 {} {} 0 {}}
         keep_alive {keep-alive integer 1 {} {} 0 {}}
         local_as {local-as integer 1 {} {} 0 {}}
@@ -738,7 +738,7 @@
         description {description text 1 {} {} 0 {}}
         entries {entries parts 1 net/routing/community-list/entries {} 0 {}}
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        type {type words 1 {} {expanded standard} 0 {}}
     }}
     RoutingCommunityListEntry {read {
         action {action text 1 {} {} 0 {}}
@@ -756,7 +756,7 @@
         description {description text 1 {} {} 0 {}}
         entries {entries parts 1 net/routing/extcommunity-list/entries {} 0 {}}
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        type {type words 1 {} {expanded standard} 0 {}}
     }}
     RoutingExtcommunityListEntry {read {
         action {action text 1 {} {} 0 {}}
@@ -879,7 +879,7 @@
     }}
     SfcChain {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        chain_type {chain-type text 1 {} {} 0 {}}
+        chain_type {chain-type words 1 {} {asymmetric symmetric} 0 {}}
         description {description text 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
         hops {hops parts 1 net/sfc/chain/hops {} 0 {}}
@@ -898,7 +898,7 @@
     SfcHop {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        hopkey {hopkey text 1 {} {} 0 {}}
+        hopkey {hopkey words 1 {} {interface service-index} 0 {}}
         nexthop_endpoint_ip {nexthop-endpoint-ip text 1 {} {} 0 {}}
         nexthop_service {nexthop-service text 1 {} {} 0 {}}
         service_index {service-index integer 1 {} {} 0 {}}
@@ -998,7 +998,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 net/tunnels/gre {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        encapsulation {encapsulation words 1 {} {standard nvgre} 0 {}}
+        encapsulation {encapsulation words 1 {} {nvgre standard transparent-ethernet-bridging} 0 {}}
         flooding_type {flooding-type words 1 {} {none multipoint} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         rx_csum {rx-csum switch 1 {} {enabled disabled} 1 {}}
@@ -1042,8 +1042,8 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 net/tunnels/ppp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        ipcp {ipcp text 1 {} enabled 0 {}}
-        ipv6cp {ipv6cp text 1 {} enabled 0 {}}
+        ipcp {ipcp words 1 {} {disabled enabled} 0 {}}
+        ipv6cp {ipv6cp words 1 {} {disabled enabled} 0 {}}
         lcp_echo_failure {lcp-echo-failure integer 1 {} {} 0 {}}
         lcp_echo_interval {lcp-echo-interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1106,7 +1106,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         auto_lasthop {auto-lasthop words 1 {} {default enabled disabled} 1 {}}
         cmp_hash {cmp-hash words 1 {} {default dst-ip src-ip ipport} 1 {}}
-        customer_tag {customer-tag text 1 {} {} 0 {}}
+        customer_tag {customer-tag integer-or-word 1 {} none 0 {}}
         dag_round_robin {dag-round-robin switch 1 {} {enabled disabled} 1 {}}
         dag_tunnel {dag-tunnel words 1 {} {outer inner} 1 {}}
         description {description text 1 {} {} 0 {}}
@@ -1143,7 +1143,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         members {members links 1 net/tunnels/tunnel {} 0 {}}
         proxy_excludes {proxy-excludes texts 1 {} {} 0 {}}
-        vwire_propagate_linkstatus {vwire-propagate-linkstatus text 1 {} {} 0 {}}
+        vwire_propagate_linkstatus {vwire-propagate-linkstatus words 1 {} {disabled enabled} 0 {}}
     }}
     VlanInterface {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

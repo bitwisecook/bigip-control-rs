@@ -49,7 +49,7 @@ export class ProfileApiprotection extends $kinds.KindObject<
   /** black-white-lists. */
   get blackWhiteLists(): $kinds.Parts<ProfileApiprotectionBlackWhiteList>;
   /** create-security-policy. */
-  get createSecurityPolicy(): string | null;
+  get createSecurityPolicy(): boolean | null;
   /** default-response. */
   get defaultResponse(): Response | null;
   /** The full path that `defaultResponse` gives, also if the load did not read the object. */
@@ -101,16 +101,18 @@ export class ProfileApiprotection extends $kinds.KindObject<
 /**
  * api-protection/profile/apiprotection/black-white-lists.
  *
- * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
+ * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: read.
  */
 export class ProfileApiprotectionBlackWhiteList extends $kinds.KindObject<
   "api-protection/profile/apiprotection/black-white-lists"
 > {
   static readonly KIND:
     "api-protection/profile/apiprotection/black-white-lists";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): ProfileApiprotection;
+  /** type. */
+  get type(): $kinds.Word<"blacklist" | "whitelist"> | null;
 }
 
 /**
@@ -220,9 +222,9 @@ export class RateLimitingConfig extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** enable-quota. Default: `true`. */
-  get enableQuota(): string | null;
+  get enableQuota(): boolean | null;
   /** enable-spike-limit. Default: `true`. */
-  get enableSpikeLimit(): string | null;
+  get enableSpikeLimit(): boolean | null;
   /** keys. */
   get keys(): $kinds.Parts<RateLimitingConfigKey>;
   /** max-quota-requests. */

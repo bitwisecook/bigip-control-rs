@@ -645,6 +645,8 @@ public final class SsoSaml extends TypedObject implements Named<SsoSaml> {
         UNSPECIFIED("unspecified"),
         /** <code>x509-subject</code>. */
         X509_SUBJECT("x509-subject"),
+        /** <code>win-domain-qualified-name</code>. */
+        WIN_DOMAIN_QUALIFIED_NAME("win-domain-qualified-name"),
         ;
 
         private final String text;

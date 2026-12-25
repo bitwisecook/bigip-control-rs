@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.MonitorRule;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
@@ -110,7 +111,7 @@ public final class NodeEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public NodeEdit setRateLimit(String value) {
+    public NodeEdit setRateLimit(NumberOrWord value) {
         change("rate-limit", value);
         return this;
     }
@@ -122,6 +123,17 @@ public final class NodeEdit extends Edit {
      */
     public NodeEdit clearRateLimit() {
         clearField("rate-limit");
+        return this;
+    }
+
+    /**
+     * Sets: Connection rate limit. Default: <code>disabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public NodeEdit setRateLimit(long value) {
+        change("rate-limit", value);
         return this;
     }
 

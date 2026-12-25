@@ -179,17 +179,27 @@ extension Cloud {
 
     /// cloud/services/iapp.
     ///
-    /// Kind `cloud/services/iapp`. Access: refer.
+    /// Kind `cloud/services/iapp`. Access: read.
     public struct ServicesIapp: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "cloud/services/iapp"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// items.
+        public var items: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("items") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
     }
 }

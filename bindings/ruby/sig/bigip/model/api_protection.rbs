@@ -38,7 +38,8 @@ module BigIP
         def black_white_lists: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionBlackWhiteList]
 
         # create-security-policy.
-        def create_security_policy: () -> String?
+        def create_security_policy: () -> bool?
+        def create_security_policy?: () -> bool
 
         # default-response.
         def default_response: () -> (::BigIP::Model::ApiProtection::Response)?
@@ -106,10 +107,13 @@ module BigIP
 
       # api-protection/profile/apiprotection/black-white-lists.
       #
-      # Kind <tt>api-protection/profile/apiprotection/black-white-lists</tt>. Access: refer.
+      # Kind <tt>api-protection/profile/apiprotection/black-white-lists</tt>. Access: read.
       class ProfileApiprotectionBlackWhiteList < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # type.
+        def `type`: () -> (:blacklist | :whitelist | String)?
       end
 
       # api-protection/profile/apiprotection/paths.
@@ -200,10 +204,12 @@ module BigIP
         def description: () -> String?
 
         # enable-quota. Default: <tt>true</tt>.
-        def enable_quota: () -> String?
+        def enable_quota: () -> bool?
+        def enable_quota?: () -> bool
 
         # enable-spike-limit. Default: <tt>true</tt>.
-        def enable_spike_limit: () -> String?
+        def enable_spike_limit: () -> bool?
+        def enable_spike_limit?: () -> bool
 
         # keys.
         def keys: () -> Hash[String, ::BigIP::Model::ApiProtection::RateLimitingConfigKey]

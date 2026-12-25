@@ -2,8 +2,11 @@
 # They win over the syntax. `closed` gives all the words. `open` says that the words are not all the words. `default` is the value that the page states.
 # `reviewed` says that its owner compared a property of a reviewed kind with the page and the lab.
 # `device` says that only the device sets it, and `rest` gives the name in REST.
+# A word with a space is in quotation marks.
 property	form	kinds or words
 analytics/afm-sweeper/report#email-addresses	list	
+analytics/afm-sweeper/report#measures	open	avg-connections-age evicted-connections total-bytes-in total-bytes-out
+analytics/afm-sweeper/report#order-by/measure	open	avg-connections-age evicted-connections total-bytes-in total-bytes-out
 analytics/afm-sweeper/report#smtp-config-override	link	sys/smtp-server
 analytics/afm-sweeper/scheduled-report#app-service	link	sys/application/service
 analytics/afm-sweeper/scheduled-report#device-group	link	cm/device-group
@@ -14,12 +17,14 @@ analytics/afm-sweeper/scheduled-report#multi-leveled-report	block
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/limit	integer	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/measures	list	
-analytics/afm-sweeper/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/afm-sweeper/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by	text	
 analytics/afm-sweeper/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/afm-sweeper/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/apm-api-protection/scheduled-report#device-group	link	cm/device-group
 analytics/application-security-anomalies/report#email-addresses	list	
+analytics/application-security-anomalies/report#measures	open	rejected-requests total-attacks total-violations
+analytics/application-security-anomalies/report#order-by/measure	open	rejected-requests total-attacks total-violations
 analytics/application-security-anomalies/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-anomalies/scheduled-report#app-service	link	sys/application/service
 analytics/application-security-anomalies/scheduled-report#device-group	link	cm/device-group
@@ -30,13 +35,17 @@ analytics/application-security-anomalies/scheduled-report#multi-leveled-report	b
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/limit	integer	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/measures	list	
-analytics/application-security-anomalies/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/application-security-anomalies/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/view-by	text	
 analytics/application-security-anomalies/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-anomalies/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/application-security-incidents/report#email-addresses	list	
+analytics/application-security-incidents/report#measures	open	rejected-requests total-attacks total-violations
+analytics/application-security-incidents/report#order-by/measure	open	rejected-requests total-attacks total-violations
 analytics/application-security-incidents/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-network/report#email-addresses	list	
+analytics/application-security-network/report#measures	open	events throughput tps
+analytics/application-security-network/report#order-by/measure	open	events throughput tps
 analytics/application-security-network/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-network/scheduled-report#app-service	link	sys/application/service
 analytics/application-security-network/scheduled-report#device-group	link	cm/device-group
@@ -47,12 +56,16 @@ analytics/application-security-network/scheduled-report#multi-leveled-report	blo
 analytics/application-security-network/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security-network/scheduled-report#multi-leveled-report/limit	integer	
 analytics/application-security-network/scheduled-report#multi-leveled-report/measures	list	
-analytics/application-security-network/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/application-security-network/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/application-security-network/scheduled-report#multi-leveled-report/view-by	text	
 analytics/application-security-network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-network/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/application-security/report#drilldown/entity	closed	application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code
 analytics/application-security/report#email-addresses	list	
+analytics/application-security/report#measures	open	requests occurrences
+analytics/application-security/report#order-by/measure	open	requests occurrences
 analytics/application-security/report#smtp-config-override	link	sys/smtp-server
+analytics/application-security/report#view-by	closed	application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code
 analytics/application-security/scheduled-report#app-service	link	sys/application/service
 analytics/application-security/scheduled-report#device-group	link	cm/device-group
 analytics/application-security/scheduled-report#email-addresses	list	
@@ -62,11 +75,13 @@ analytics/application-security/scheduled-report#multi-leveled-report	block
 analytics/application-security/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security/scheduled-report#multi-leveled-report/limit	integer	
 analytics/application-security/scheduled-report#multi-leveled-report/measures	list	
-analytics/application-security/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/application-security/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/application-security/scheduled-report#multi-leveled-report/view-by	text	
 analytics/application-security/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-bypass/report#email-addresses	list	
+analytics/asm-bypass/report#measures	open	backlog-messages http-requests transactions-bypass
+analytics/asm-bypass/report#order-by/measure	open	backlog-messages http-requests transactions-bypass
 analytics/asm-bypass/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-bypass/scheduled-report#app-service	link	sys/application/service
 analytics/asm-bypass/scheduled-report#device-group	link	cm/device-group
@@ -77,11 +92,13 @@ analytics/asm-bypass/scheduled-report#multi-leveled-report	block
 analytics/asm-bypass/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-bypass/scheduled-report#multi-leveled-report/limit	integer	
 analytics/asm-bypass/scheduled-report#multi-leveled-report/measures	list	
-analytics/asm-bypass/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/asm-bypass/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by	text	
 analytics/asm-bypass/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-bypass/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-cpu/report#email-addresses	list	
+analytics/asm-cpu/report#measures	open	bd-cpu-utilization tmm-cpu-utilization
+analytics/asm-cpu/report#order-by/measure	open	bd-cpu-utilization tmm-cpu-utilization
 analytics/asm-cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-cpu/scheduled-report#app-service	link	sys/application/service
 analytics/asm-cpu/scheduled-report#device-group	link	cm/device-group
@@ -92,15 +109,21 @@ analytics/asm-cpu/scheduled-report#multi-leveled-report	block
 analytics/asm-cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-cpu/scheduled-report#multi-leveled-report/limit	integer	
 analytics/asm-cpu/scheduled-report#multi-leveled-report/measures	list	
-analytics/asm-cpu/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/asm-cpu/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by	text	
 analytics/asm-cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-cpu/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-enforced-entities/report#email-addresses	list	
+analytics/asm-enforced-entities/report#measures	open	enforced-entities-count not-enforced-entities-count
+analytics/asm-enforced-entities/report#order-by/measure	open	enforced-entities-count not-enforced-entities-count
 analytics/asm-enforced-entities/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-learning-suggestions/report#email-addresses	list	
+analytics/asm-learning-suggestions/report#measures	open	accepted-suggestions-count ignored-suggestions-count pending-high-score-suggestions-count pending-low-score-suggestions-count
+analytics/asm-learning-suggestions/report#order-by/measure	open	accepted-suggestions-count ignored-suggestions-count pending-high-score-suggestions-count pending-low-score-suggestions-count
 analytics/asm-learning-suggestions/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-memory/report#email-addresses	list	
+analytics/asm-memory/report#measures	open	bd-memory-utilization tmm-memory-util bd-swap-size total-swap-size
+analytics/asm-memory/report#order-by/measure	open	bd-memory-utilization tmm-memory-util bd-swap-size total-swap-size
 analytics/asm-memory/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-memory/scheduled-report#app-service	link	sys/application/service
 analytics/asm-memory/scheduled-report#device-group	link	cm/device-group
@@ -111,22 +134,32 @@ analytics/asm-memory/scheduled-report#multi-leveled-report	block
 analytics/asm-memory/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-memory/scheduled-report#multi-leveled-report/limit	integer	
 analytics/asm-memory/scheduled-report#multi-leveled-report/measures	list	
-analytics/asm-memory/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/asm-memory/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/asm-memory/scheduled-report#multi-leveled-report/view-by	text	
 analytics/asm-memory/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-memory/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-policy-changes/report#email-addresses	list	
+analytics/asm-policy-changes/report#measures	open	policy-changes-count
+analytics/asm-policy-changes/report#order-by/measure	open	policy-changes-count
 analytics/asm-policy-changes/report#smtp-config-override	link	sys/smtp-server
+analytics/asm-violation/report#measures	open	occurrences requests
+analytics/asm-violation/report#order-by/measure	open	occurrences requests
 analytics/asm-violation/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-violation/scheduled-report#device-group	link	cm/device-group
 analytics/asm-violation/scheduled-report#multi-leveled-report	block	
 analytics/asm-violation/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-violation/scheduled-report#multi-leveled-report/limit	integer	
 analytics/asm-violation/scheduled-report#multi-leveled-report/measures	list	
-analytics/asm-violation/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/asm-violation/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/asm-violation/scheduled-report#multi-leveled-report/view-by	text	
+analytics/bot-defense-event/report#measures	open	occurrences
+analytics/bot-defense-event/report#order-by/measure	open	occurrences
 analytics/bot-defense-event/report#smtp-config-override	link	sys/smtp-server
+analytics/cpu-per-vip/report#measures	open	avg-1min avg-5min avg-5sec
+analytics/cpu-per-vip/report#order-by/measure	open	avg-1min avg-5min avg-5sec
 analytics/cpu/report#email-addresses	list	
+analytics/cpu/report#measures	open	cpu-usage io stolen
+analytics/cpu/report#order-by/measure	open	cpu-usage io stolen
 analytics/cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/cpu/scheduled-report#app-service	link	sys/application/service
 analytics/cpu/scheduled-report#device-group	link	cm/device-group
@@ -137,18 +170,22 @@ analytics/cpu/scheduled-report#multi-leveled-report	block
 analytics/cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/cpu/scheduled-report#multi-leveled-report/limit	integer	
 analytics/cpu/scheduled-report#multi-leveled-report/measures	list	
-analytics/cpu/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/cpu/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/cpu/scheduled-report#multi-leveled-report/view-by	text	
 analytics/cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/cpu/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/device-traffic/report#measures	open	avg-client-concurrent-connections avg-server-concurrent-connections client-bits-in client-bits-out client-connections client-packets-in client-packets-out max-client-concurrent-connections max-server-concurrent-connections requests server-bits-in server-bits-out server-connections server-packets-in server-packets-out
+analytics/device-traffic/report#order-by/measure	open	avg-client-concurrent-connections avg-server-concurrent-connections client-bits-in client-bits-out client-connections client-packets-in client-packets-out max-client-concurrent-connections max-server-concurrent-connections requests server-bits-in server-bits-out server-connections server-packets-in server-packets-out
 analytics/device-traffic/scheduled-report#device-group	link	cm/device-group
 analytics/device-traffic/scheduled-report#multi-leveled-report	block	
 analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/device-traffic/scheduled-report#multi-leveled-report/limit	integer	
 analytics/device-traffic/scheduled-report#multi-leveled-report/measures	list	
-analytics/device-traffic/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/device-traffic/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/device-traffic/scheduled-report#multi-leveled-report/view-by	text	
 analytics/disk-info/report#email-addresses	list	
+analytics/disk-info/report#measures	open	total-ios read-operations read-merged write-operations write-merged read-bytes write-bytes max-read-latency average-read-latency
+analytics/disk-info/report#order-by/measure	open	total-ios read-operations read-merged write-operations write-merged read-bytes write-bytes max-read-latency average-read-latency
 analytics/disk-info/report#smtp-config-override	link	sys/smtp-server
 analytics/disk-info/scheduled-report#app-service	link	sys/application/service
 analytics/disk-info/scheduled-report#device-group	link	cm/device-group
@@ -159,15 +196,19 @@ analytics/disk-info/scheduled-report#multi-leveled-report	block
 analytics/disk-info/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/disk-info/scheduled-report#multi-leveled-report/limit	integer	
 analytics/disk-info/scheduled-report#multi-leveled-report/measures	list	
-analytics/disk-info/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/disk-info/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/disk-info/scheduled-report#multi-leveled-report/view-by	text	
 analytics/disk-info/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/disk-info/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dns-cache-resolver/report#email-addresses	list	
+analytics/dns-cache-resolver/report#measures	open	hit-ratio rpz-rewrite
+analytics/dns-cache-resolver/report#order-by/measure	open	hit-ratio rpz-rewrite
 analytics/dns-cache-resolver/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-dos/report#email-addresses	list	
 analytics/dns-dos/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-profile/report#email-addresses	list	
+analytics/dns-profile/report#measures	open	average-a-reqs average-aaaa-reqs average-any-reqs average-cname-reqs average-dns64fails average-dns64reqs average-dns64trans average-drops average-fast-dns-allowed average-fast-dns-drops average-fast-dns-queries average-fast-dns-resp-ne average-fast-dns-resp-nx average-fast-dns-resp-rf average-fast-dns-resp-tc average-fast-dns-responses average-hdr-aa average-hdr-ad average-hdr-ra average-hdr-tc average-hints average-hit-ratio average-hw-inspected average-improperly-formatted average-invalid-authority average-malformed average-mx-reqs average-naptr-reqs average-ns-reqs average-other-reqs average-ptr-reqs average-queries average-r-noerror average-r-nxdomain average-r-refused average-r-servfail average-rejects average-responses average-soa-reqs average-srv-reqs average-success-queries average-todns average-txt-reqs
+analytics/dns-profile/report#order-by/measure	open	average-a-reqs average-aaaa-reqs average-any-reqs average-cname-reqs average-dns64fails average-dns64reqs average-dns64trans average-drops average-fast-dns-allowed average-fast-dns-drops average-fast-dns-queries average-fast-dns-resp-ne average-fast-dns-resp-nx average-fast-dns-resp-rf average-fast-dns-resp-tc average-fast-dns-responses average-hdr-aa average-hdr-ad average-hdr-ra average-hdr-tc average-hints average-hit-ratio average-hw-inspected average-improperly-formatted average-invalid-authority average-malformed average-mx-reqs average-naptr-reqs average-ns-reqs average-other-reqs average-ptr-reqs average-queries average-r-noerror average-r-nxdomain average-r-refused average-r-servfail average-rejects average-responses average-soa-reqs average-srv-reqs average-success-queries average-todns average-txt-reqs
 analytics/dns-profile/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-protocol/report#email-addresses	list	
 analytics/dns-protocol/report#smtp-config-override	link	sys/smtp-server
@@ -176,9 +217,13 @@ analytics/dns-protocol/scheduled-report#multi-leveled-report	block
 analytics/dns-protocol/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dns-protocol/scheduled-report#multi-leveled-report/limit	integer	
 analytics/dns-protocol/scheduled-report#multi-leveled-report/measures	list	
-analytics/dns-protocol/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/dns-protocol/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/dns-protocol/scheduled-report#multi-leveled-report/view-by	text	
+analytics/dns-rpz/report#measures	open	queries rpz-queries
+analytics/dns-rpz/report#order-by/measure	open	queries rpz-queries
 analytics/dns/report#email-addresses	list	
+analytics/dns/report#measures	open	attacks-count packets packets-per-second
+analytics/dns/report#order-by/measure	open	attacks-count packets packets-per-second
 analytics/dns/report#smtp-config-override	link	sys/smtp-server
 analytics/dns/scheduled-report#app-service	link	sys/application/service
 analytics/dns/scheduled-report#device-group	link	cm/device-group
@@ -189,11 +234,13 @@ analytics/dns/scheduled-report#multi-leveled-report	block
 analytics/dns/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dns/scheduled-report#multi-leveled-report/limit	integer	
 analytics/dns/scheduled-report#multi-leveled-report/measures	list	
-analytics/dns/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/dns/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/dns/scheduled-report#multi-leveled-report/view-by	text	
 analytics/dns/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/dns/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dos-l3/report#email-addresses	list	
+analytics/dos-l3/report#measures	open	allowed-requests allowed-requests-per-second attacks-count dropped-requests dropped-requests-per-second total-requests total-requests-per-second
+analytics/dos-l3/report#order-by/measure	open	allowed-requests allowed-requests-per-second attacks-count dropped-requests dropped-requests-per-second total-requests total-requests-per-second
 analytics/dos-l3/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-l3/scheduled-report#app-service	link	sys/application/service
 analytics/dos-l3/scheduled-report#device-group	link	cm/device-group
@@ -204,24 +251,34 @@ analytics/dos-l3/scheduled-report#multi-leveled-report	block
 analytics/dos-l3/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dos-l3/scheduled-report#multi-leveled-report/limit	integer	
 analytics/dos-l3/scheduled-report#multi-leveled-report/measures	list	
-analytics/dos-l3/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/dos-l3/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/dos-l3/scheduled-report#multi-leveled-report/view-by	text	
 analytics/dos-l3/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/dos-l3/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dos-l7/report#email-addresses	list	
+analytics/dos-l7/report#measures	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
+analytics/dos-l7/report#order-by/measure	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
 analytics/dos-l7/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-attacks/report#email-addresses	list	
+analytics/dos-vis-attacks/report#measures	open	event-start event-end total-blocked concurrent-ips severity
+analytics/dos-vis-attacks/report#order-by/measure	open	event-start event-end total-blocked concurrent-ips severity
 analytics/dos-vis-attacks/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-common/report#email-addresses	list	
+analytics/dos-vis-common/report#measures	open	attacks-count average-tps dns-hits-count http-transactions network-allowed-requests network-allowed-requests-per-second network-dropped-requests network-dropped-requests-per-second network-total-requests network-total-requests-per-second packets-per-second sip-hits-count sip-requests-per-sec
+analytics/dos-vis-common/report#order-by/measure	open	attacks-count average-tps dns-hits-count http-transactions network-allowed-requests network-allowed-requests-per-second network-dropped-requests network-dropped-requests-per-second network-total-requests network-total-requests-per-second packets-per-second sip-hits-count sip-requests-per-sec
 analytics/dos-vis-common/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-vips/report#email-addresses	list	
+analytics/dos-vis-vips/report#measures	open	avg-abandoned-conns avg-client-in-pps avg-client-in-throughput avg-client-out-pps avg-client-out-throughput avg-client-side-concurrent-conns avg-expired-conns avg-failed-conns avg-new-client-conns avg-new-server-conns avg-server-in-pps avg-server-in-throughput avg-server-latency avg-server-latency-health avg-server-out-pps avg-server-out-throughput avg-server-side-concurrent-conns avg-throughput-health concurrent-attacking-ips concurrent-blocked-ips concurrent-conns-health concurrent-ips max-concurrent-attacks max-concurrent-attacks-overtime max-concurrent-client-conns max-concurrent-server-conns special-concurrent-ips-for-all-vips total-abandoned-conns total-client-in-bytes total-client-out-bytes total-expired-conns total-failed-conns total-health total-new-client-conns total-new-server-conns total-server-in-bytes total-server-out-bytes
+analytics/dos-vis-vips/report#order-by/measure	open	avg-abandoned-conns avg-client-in-pps avg-client-in-throughput avg-client-out-pps avg-client-out-throughput avg-client-side-concurrent-conns avg-expired-conns avg-failed-conns avg-new-client-conns avg-new-server-conns avg-server-in-pps avg-server-in-throughput avg-server-latency avg-server-latency-health avg-server-out-pps avg-server-out-throughput avg-server-side-concurrent-conns avg-throughput-health concurrent-attacking-ips concurrent-blocked-ips concurrent-conns-health concurrent-ips max-concurrent-attacks max-concurrent-attacks-overtime max-concurrent-client-conns max-concurrent-server-conns special-concurrent-ips-for-all-vips total-abandoned-conns total-client-in-bytes total-client-out-bytes total-expired-conns total-failed-conns total-health total-new-client-conns total-new-server-conns total-server-in-bytes total-server-out-bytes
 analytics/dos-vis-vips/report#smtp-config-override	link	sys/smtp-server
+analytics/fw-nat/report#measures	open	avg-source-translation-requests avg-source-translation-request-failures avg-destination-translation-requests avg-destination-translation-request-failures avg-active-translations avg-backup-pool-translations avg-log-attempts avg-log-failures avg-active-port-blocks avg-port-block-allocations avg-port-block-deallocations avg-zombie-port-blocks-created avg-zombie-port-blocks-deleted avg-active-clients-reached-limit avg-clients-reached-limit avg-pcp-request avg-pcp-response avg-pcp-error
+analytics/fw-nat/report#order-by/measure	open	avg-source-translation-requests avg-source-translation-request-failures avg-destination-translation-requests avg-destination-translation-request-failures avg-active-translations avg-backup-pool-translations avg-log-attempts avg-log-failures avg-active-port-blocks avg-port-block-allocations avg-port-block-deallocations avg-zombie-port-blocks-created avg-zombie-port-blocks-deleted avg-active-clients-reached-limit avg-clients-reached-limit avg-pcp-request avg-pcp-response avg-pcp-error
 analytics/fw-nat/scheduled-report#device-group	link	cm/device-group
 analytics/fw-nat/scheduled-report#multi-leveled-report	block	
 analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/fw-nat/scheduled-report#multi-leveled-report/limit	integer	
 analytics/fw-nat/scheduled-report#multi-leveled-report/measures	list	
-analytics/fw-nat/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/fw-nat/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/fw-nat/scheduled-report#multi-leveled-report/view-by	text	
 analytics/global-settings#avrd-debug-mode	open	disabled
 analytics/global-settings#disable-all-internal-logging	open	disabled
@@ -231,9 +288,13 @@ analytics/global-settings#use-ecm	open	disabled
 analytics/global-settings#use-hsl	open	disabled
 analytics/global-settings#use-offbox	open	disabled
 analytics/gtm-wideip/report#email-addresses	list	
+analytics/gtm-wideip/report#measures	open	alternate cname-resolutions dropped fallback preferred requests resolutions return-from-dns return-to-dns
+analytics/gtm-wideip/report#order-by/measure	open	alternate cname-resolutions dropped fallback preferred requests resolutions return-from-dns return-to-dns
 analytics/gtm-wideip/report#smtp-config-override	link	sys/smtp-server
 analytics/gui-widget#app-service	link	sys/application/service
 analytics/http/report#email-addresses	list	
+analytics/http/report#measures	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
+analytics/http/report#order-by/measure	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
 analytics/http/report#smtp-config-override	link	sys/smtp-server
 analytics/http/scheduled-report#app-service	link	sys/application/service
 analytics/http/scheduled-report#device-group	link	cm/device-group
@@ -244,11 +305,13 @@ analytics/http/scheduled-report#multi-leveled-report	block
 analytics/http/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/http/scheduled-report#multi-leveled-report/limit	integer	
 analytics/http/scheduled-report#multi-leveled-report/measures	list	
-analytics/http/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/http/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/http/scheduled-report#multi-leveled-report/view-by	text	
 analytics/http/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/http/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ip-intelligence/report#email-addresses	list	
+analytics/ip-intelligence/report#measures	open	count-class request-count
+analytics/ip-intelligence/report#order-by/measure	open	count-class request-count
 analytics/ip-intelligence/report#smtp-config-override	link	sys/smtp-server
 analytics/ip-intelligence/scheduled-report#app-service	link	sys/application/service
 analytics/ip-intelligence/scheduled-report#device-group	link	cm/device-group
@@ -259,11 +322,13 @@ analytics/ip-intelligence/scheduled-report#multi-leveled-report	block
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/limit	integer	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/measures	list	
-analytics/ip-intelligence/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/ip-intelligence/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ip-intelligence/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ip-intelligence/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ip-layer/report#email-addresses	list	
+analytics/ip-layer/report#measures	open	transmitted-pkts received-pkts dropped-pkts err-invalid-len err-memory err-retransmitted err-protocol err-options err-checksum received-frags received_dropped_frags transmitted-frags transmitted-dropped-frags reassembled-frags reassembled-dropped-frags
+analytics/ip-layer/report#order-by/measure	open	transmitted-pkts received-pkts dropped-pkts err-invalid-len err-memory err-retransmitted err-protocol err-options err-checksum received-frags received_dropped_frags transmitted-frags transmitted-dropped-frags reassembled-frags reassembled-dropped-frags
 analytics/ip-layer/report#smtp-config-override	link	sys/smtp-server
 analytics/ip-layer/scheduled-report#app-service	link	sys/application/service
 analytics/ip-layer/scheduled-report#device-group	link	cm/device-group
@@ -274,11 +339,13 @@ analytics/ip-layer/scheduled-report#multi-leveled-report	block
 analytics/ip-layer/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ip-layer/scheduled-report#multi-leveled-report/limit	integer	
 analytics/ip-layer/scheduled-report#multi-leveled-report/measures	list	
-analytics/ip-layer/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/ip-layer/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/ip-layer/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ip-layer/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ip-layer/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/lsn-pool/report#email-addresses	list	
+analytics/lsn-pool/report#measures	open	active-translations translation-request translation-failure translation-from-backup active-pb pb-allocations pb-freed zombie-block-created zombie-block-deleted active-pb-clients-reached-limit pb-client-reached-limit pcp-requests pcp-responses pcp-errors log-attempts log-failures
+analytics/lsn-pool/report#order-by/measure	open	active-translations translation-request translation-failure translation-from-backup active-pb pb-allocations pb-freed zombie-block-created zombie-block-deleted active-pb-clients-reached-limit pb-client-reached-limit pcp-requests pcp-responses pcp-errors log-attempts log-failures
 analytics/lsn-pool/report#smtp-config-override	link	sys/smtp-server
 analytics/lsn-pool/scheduled-report#app-service	link	sys/application/service
 analytics/lsn-pool/scheduled-report#device-group	link	cm/device-group
@@ -289,10 +356,12 @@ analytics/lsn-pool/scheduled-report#multi-leveled-report	block
 analytics/lsn-pool/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/lsn-pool/scheduled-report#multi-leveled-report/limit	integer	
 analytics/lsn-pool/scheduled-report#multi-leveled-report/measures	list	
-analytics/lsn-pool/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/lsn-pool/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by	text	
 analytics/lsn-pool/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/lsn-pool/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/memory-per-process/report#measures	open	rss vsz
+analytics/memory-per-process/report#order-by/measure	open	rss vsz
 analytics/memory/report#email-addresses	list	
 analytics/memory/report#smtp-config-override	link	sys/smtp-server
 analytics/memory/scheduled-report#app-service	link	sys/application/service
@@ -304,11 +373,13 @@ analytics/memory/scheduled-report#multi-leveled-report	block
 analytics/memory/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/memory/scheduled-report#multi-leveled-report/limit	integer	
 analytics/memory/scheduled-report#multi-leveled-report/measures	list	
-analytics/memory/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/memory/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/memory/scheduled-report#multi-leveled-report/view-by	text	
 analytics/memory/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/memory/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/network/report#email-addresses	list	
+analytics/network/report#measures	open	acl-matches errors
+analytics/network/report#order-by/measure	open	acl-matches errors
 analytics/network/report#smtp-config-override	link	sys/smtp-server
 analytics/network/scheduled-report#app-service	link	sys/application/service
 analytics/network/scheduled-report#device-group	link	cm/device-group
@@ -319,11 +390,13 @@ analytics/network/scheduled-report#multi-leveled-report	block
 analytics/network/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/network/scheduled-report#multi-leveled-report/limit	integer	
 analytics/network/scheduled-report#multi-leveled-report/measures	list	
-analytics/network/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/network/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/network/scheduled-report#multi-leveled-report/view-by	text	
 analytics/network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/network/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/pem/report#email-addresses	list	
+analytics/pem/report#measures	open	hitcount total-bytes-in total-bytes-out total-flows-opened total-flows-closed total-subscribers-login total-subscribers-logout avg-distinct-apps avg-distinct-categories
+analytics/pem/report#order-by/measure	open	hitcount total-bytes-in total-bytes-out total-flows-opened total-flows-closed total-subscribers-login total-subscribers-logout avg-distinct-apps avg-distinct-categories
 analytics/pem/report#smtp-config-override	link	sys/smtp-server
 analytics/pem/scheduled-report#app-service	link	sys/application/service
 analytics/pem/scheduled-report#device-group	link	cm/device-group
@@ -334,11 +407,13 @@ analytics/pem/scheduled-report#multi-leveled-report	block
 analytics/pem/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/pem/scheduled-report#multi-leveled-report/limit	integer	
 analytics/pem/scheduled-report#multi-leveled-report/measures	list	
-analytics/pem/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/pem/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/pem/scheduled-report#multi-leveled-report/view-by	text	
 analytics/pem/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/pem/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/pool-traffic/report#email-addresses	list	
+analytics/pool-traffic/report#measures	open	max-server-concurrent-connections server-bits-in server-bits-out server-concurrent-connections server-connections server-packets-in server-packets-out
+analytics/pool-traffic/report#order-by/measure	open	max-server-concurrent-connections server-bits-in server-bits-out server-concurrent-connections server-connections server-packets-in server-packets-out
 analytics/pool-traffic/report#smtp-config-override	link	sys/smtp-server
 analytics/pool-traffic/scheduled-report#app-service	link	sys/application/service
 analytics/pool-traffic/scheduled-report#device-group	link	cm/device-group
@@ -349,7 +424,7 @@ analytics/pool-traffic/scheduled-report#multi-leveled-report	block
 analytics/pool-traffic/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/pool-traffic/scheduled-report#multi-leveled-report/limit	integer	
 analytics/pool-traffic/scheduled-report#multi-leveled-report/measures	list	
-analytics/pool-traffic/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/pool-traffic/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by	text	
 analytics/pool-traffic/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/pool-traffic/scheduled-report#smtp-config	link	sys/smtp-server
@@ -357,6 +432,8 @@ analytics/predefined-report#app-service	link	sys/application/service
 analytics/predefined-report#has-irrelevant-proxy-log-fields	open	disabled
 analytics/predefined-report#is-proxy-log-filter	open	disabled
 analytics/proc-cpu/report#email-addresses	list	
+analytics/proc-cpu/report#measures	open	cpu-usage
+analytics/proc-cpu/report#order-by/measure	open	cpu-usage
 analytics/proc-cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/proc-cpu/scheduled-report#app-service	link	sys/application/service
 analytics/proc-cpu/scheduled-report#device-group	link	cm/device-group
@@ -367,11 +444,15 @@ analytics/proc-cpu/scheduled-report#multi-leveled-report	block
 analytics/proc-cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/proc-cpu/scheduled-report#multi-leveled-report/limit	integer	
 analytics/proc-cpu/scheduled-report#multi-leveled-report/measures	list	
-analytics/proc-cpu/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/proc-cpu/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by	text	
 analytics/proc-cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/proc-cpu/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/protocol-inspection/report#measures	open	dest-ip-count last-updated occurrences source-ip-count virtual-count
+analytics/protocol-inspection/report#order-by/measure	open	dest-ip-count last-updated occurrences source-ip-count virtual-count
 analytics/protocol-security-http/report#email-addresses	list	
+analytics/protocol-security-http/report#measures	open	occurrences requests
+analytics/protocol-security-http/report#order-by/measure	open	occurrences requests
 analytics/protocol-security-http/report#smtp-config-override	link	sys/smtp-server
 analytics/protocol-security-http/scheduled-report#app-service	link	sys/application/service
 analytics/protocol-security-http/scheduled-report#device-group	link	cm/device-group
@@ -382,11 +463,13 @@ analytics/protocol-security-http/scheduled-report#multi-leveled-report	block
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/limit	integer	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/measures	list	
-analytics/protocol-security-http/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/protocol-security-http/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by	text	
 analytics/protocol-security-http/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/protocol-security-http/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/protocol-security/report#email-addresses	list	
+analytics/protocol-security/report#measures	open	requests occurrences
+analytics/protocol-security/report#order-by/measure	open	requests occurrences
 analytics/protocol-security/report#smtp-config-override	link	sys/smtp-server
 analytics/protocol-security/scheduled-report#app-service	link	sys/application/service
 analytics/protocol-security/scheduled-report#device-group	link	cm/device-group
@@ -397,13 +480,17 @@ analytics/protocol-security/scheduled-report#multi-leveled-report	block
 analytics/protocol-security/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/protocol-security/scheduled-report#multi-leveled-report/limit	integer	
 analytics/protocol-security/scheduled-report#multi-leveled-report/measures	list	
-analytics/protocol-security/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/protocol-security/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/protocol-security/scheduled-report#multi-leveled-report/view-by	text	
 analytics/protocol-security/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/protocol-security/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/report#email-addresses	list	
+analytics/report#measures	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
+analytics/report#order-by/measure	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
 analytics/report#smtp-config-override	link	sys/smtp-server
 analytics/sip-dos/report#email-addresses	list	
+analytics/sip-dos/report#measures	open	attacks-count requests-count requests-per-sec
+analytics/sip-dos/report#order-by/measure	open	attacks-count requests-count requests-per-sec
 analytics/sip-dos/report#smtp-config-override	link	sys/smtp-server
 analytics/sip-dos/scheduled-report#app-service	link	sys/application/service
 analytics/sip-dos/scheduled-report#device-group	link	cm/device-group
@@ -414,11 +501,13 @@ analytics/sip-dos/scheduled-report#multi-leveled-report	block
 analytics/sip-dos/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/sip-dos/scheduled-report#multi-leveled-report/limit	integer	
 analytics/sip-dos/scheduled-report#multi-leveled-report/measures	list	
-analytics/sip-dos/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/sip-dos/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/sip-dos/scheduled-report#multi-leveled-report/view-by	text	
 analytics/sip-dos/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/sip-dos/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/sip/report#email-addresses	list	
+analytics/sip/report#measures	open	attacks-count requests-count requests-per-sec
+analytics/sip/report#order-by/measure	open	attacks-count requests-count requests-per-sec
 analytics/sip/report#smtp-config-override	link	sys/smtp-server
 analytics/sip/scheduled-report#app-service	link	sys/application/service
 analytics/sip/scheduled-report#device-group	link	cm/device-group
@@ -429,18 +518,22 @@ analytics/sip/scheduled-report#multi-leveled-report	block
 analytics/sip/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/sip/scheduled-report#multi-leveled-report/limit	integer	
 analytics/sip/scheduled-report#multi-leveled-report/measures	list	
-analytics/sip/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/sip/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/sip/scheduled-report#multi-leveled-report/view-by	text	
 analytics/sip/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/sip/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/ssl-orchestrator-service-virtual/report#measures	open	avg-server-side-concurrent-conns max-server-side-concurrent-conns server-side-bits-in server-side-bits-out server-side-conns
+analytics/ssl-orchestrator-service-virtual/report#order-by/measure	open	avg-server-side-concurrent-conns max-server-side-concurrent-conns server-side-bits-in server-side-bits-out server-side-conns
 analytics/ssl-orchestrator-service-virtual/scheduled-report#device-group	link	cm/device-group
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report	block	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/limit	integer	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/measures	list	
-analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ssl-orchestrator/report#email-addresses	list	
+analytics/ssl-orchestrator/report#measures	open	client-bytes-in client-bytes-in-per-sec client-bytes-out client-bytes-per-sec duration hits-count hits-count-per-sec server-bytes-in server-bytes-in-per-sec server-bytes-out server-bytes-out-per-sec
+analytics/ssl-orchestrator/report#order-by/measure	open	client-bytes-in client-bytes-in-per-sec client-bytes-out client-bytes-per-sec duration hits-count hits-count-per-sec server-bytes-in server-bytes-in-per-sec server-bytes-out server-bytes-out-per-sec
 analytics/ssl-orchestrator/report#smtp-config-override	link	sys/smtp-server
 analytics/ssl-orchestrator/scheduled-report#app-service	link	sys/application/service
 analytics/ssl-orchestrator/scheduled-report#device-group	link	cm/device-group
@@ -451,11 +544,13 @@ analytics/ssl-orchestrator/scheduled-report#multi-leveled-report	block
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/limit	integer	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/measures	list	
-analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ssl-orchestrator/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ssl-orchestrator/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/swg-blocked/report#email-addresses	list	
+analytics/swg-blocked/report#measures	open	blocked-count
+analytics/swg-blocked/report#order-by/measure	open	blocked-count
 analytics/swg-blocked/report#smtp-config-override	link	sys/smtp-server
 analytics/swg-blocked/scheduled-report#app-service	link	sys/application/service
 analytics/swg-blocked/scheduled-report#device-group	link	cm/device-group
@@ -466,11 +561,13 @@ analytics/swg-blocked/scheduled-report#multi-leveled-report	block
 analytics/swg-blocked/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/swg-blocked/scheduled-report#multi-leveled-report/limit	integer	
 analytics/swg-blocked/scheduled-report#multi-leveled-report/measures	list	
-analytics/swg-blocked/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/swg-blocked/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by	text	
 analytics/swg-blocked/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/swg-blocked/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/swg/report#email-addresses	list	
+analytics/swg/report#measures	open	request-count
+analytics/swg/report#order-by/measure	open	request-count
 analytics/swg/report#smtp-config-override	link	sys/smtp-server
 analytics/swg/scheduled-report#app-service	link	sys/application/service
 analytics/swg/scheduled-report#device-group	link	cm/device-group
@@ -481,13 +578,17 @@ analytics/swg/scheduled-report#multi-leveled-report	block
 analytics/swg/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/swg/scheduled-report#multi-leveled-report/limit	integer	
 analytics/swg/scheduled-report#multi-leveled-report/measures	list	
-analytics/swg/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/swg/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/swg/scheduled-report#multi-leveled-report/view-by	text	
 analytics/swg/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/swg/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/system-monitor/report#email-addresses	list	
+analytics/system-monitor/report#measures	open	avg-concurrent-connections avg-cpu avg-memory avg-throughput concurrent-connections-health cpu-health max-concurrent-connections max-cpu max-memory max-throughput memory-health throughput-health
+analytics/system-monitor/report#order-by/measure	open	avg-concurrent-connections avg-cpu avg-memory avg-throughput concurrent-connections-health cpu-health max-concurrent-connections max-cpu max-memory max-throughput memory-health throughput-health
 analytics/system-monitor/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp-analytics/report#email-addresses	list	
+analytics/tcp-analytics/report#measures	open	avg-connection-goodput-received avg-connection-goodput-sent connections-closed connections-length-mean connections-opened delaystate-3whs delaystate-app delaystate-closing delaystate-cwnd delaystate-nagle delaystate-ratepace delaystate-retx delaystate-rwnd delaystate-sndbuf delaystate-waitforack goodput-received goodput-sent max-connection-goodput-received max-connection-goodput-sent min-connection-goodput-received min-connection-goodput-sent packet-loss-rate packets-lost packets-received packets-sent rtt-avg rtt-max rtt-min rttvar-mean
+analytics/tcp-analytics/report#order-by/measure	open	avg-connection-goodput-received avg-connection-goodput-sent connections-closed connections-length-mean connections-opened delaystate-3whs delaystate-app delaystate-closing delaystate-cwnd delaystate-nagle delaystate-ratepace delaystate-retx delaystate-rwnd delaystate-sndbuf delaystate-waitforack goodput-received goodput-sent max-connection-goodput-received max-connection-goodput-sent min-connection-goodput-received min-connection-goodput-sent packet-loss-rate packets-lost packets-received packets-sent rtt-avg rtt-max rtt-min rttvar-mean
 analytics/tcp-analytics/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp-analytics/scheduled-report#app-service	link	sys/application/service
 analytics/tcp-analytics/scheduled-report#device-group	link	cm/device-group
@@ -498,11 +599,13 @@ analytics/tcp-analytics/scheduled-report#multi-leveled-report	block
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/limit	integer	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/measures	list	
-analytics/tcp-analytics/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/tcp-analytics/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by	text	
 analytics/tcp-analytics/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/tcp-analytics/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/tcp/report#email-addresses	list	
+analytics/tcp/report#measures	open	avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-abandoned-connections total-rst-packets total-malformed-segments total-oo-segs total-rx-cookie total-rxbadcookies total-hw-cookies total-syncacheover total-txrexmits total-sndpack
+analytics/tcp/report#order-by/measure	open	avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-abandoned-connections total-rst-packets total-malformed-segments total-oo-segs total-rx-cookie total-rxbadcookies total-hw-cookies total-syncacheover total-txrexmits total-sndpack
 analytics/tcp/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp/scheduled-report#app-service	link	sys/application/service
 analytics/tcp/scheduled-report#device-group	link	cm/device-group
@@ -513,13 +616,17 @@ analytics/tcp/scheduled-report#multi-leveled-report	block
 analytics/tcp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/tcp/scheduled-report#multi-leveled-report/limit	integer	
 analytics/tcp/scheduled-report#multi-leveled-report/measures	list	
-analytics/tcp/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/tcp/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/tcp/scheduled-report#multi-leveled-report/view-by	text	
 analytics/tcp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/tcp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/tmm-dns-zone/report#email-addresses	list	
+analytics/tmm-dns-zone/report#measures	open	a-queries aaaa-queries any-queries axfr-queries cname-queries ixfr-queries mx-queries ns-queries other-queries queries responses soa-queries srv-queries tsig-bad-key tsig-bad-sig tsig-bad-time tsig-missing tsig-not-required tsig-verified txt-queries
+analytics/tmm-dns-zone/report#order-by/measure	open	a-queries aaaa-queries any-queries axfr-queries cname-queries ixfr-queries mx-queries ns-queries other-queries queries responses soa-queries srv-queries tsig-bad-key tsig-bad-sig tsig-bad-time tsig-missing tsig-not-required tsig-verified txt-queries
 analytics/tmm-dns-zone/report#smtp-config-override	link	sys/smtp-server
 analytics/traffic-classification/report#email-addresses	list	
+analytics/traffic-classification/report#measures	open	average-throughput average-throughput-in average-throughput-out flows total-bytes total-bytes-in total-bytes-out
+analytics/traffic-classification/report#order-by/measure	open	average-throughput average-throughput-in average-throughput-out flows total-bytes total-bytes-in total-bytes-out
 analytics/traffic-classification/report#smtp-config-override	link	sys/smtp-server
 analytics/traffic-classification/scheduled-report#app-service	link	sys/application/service
 analytics/traffic-classification/scheduled-report#device-group	link	cm/device-group
@@ -530,11 +637,13 @@ analytics/traffic-classification/scheduled-report#multi-leveled-report	block
 analytics/traffic-classification/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/traffic-classification/scheduled-report#multi-leveled-report/limit	integer	
 analytics/traffic-classification/scheduled-report#multi-leveled-report/measures	list	
-analytics/traffic-classification/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/traffic-classification/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by	text	
 analytics/traffic-classification/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/traffic-classification/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/udp/report#email-addresses	list	
+analytics/udp/report#measures	open	avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-received-datagrams total-malformed-datagrams total-icmp-unreachable total-bad-sum-datagrams total-no-sum-datagrams total-transmitted-datagrams
+analytics/udp/report#order-by/measure	open	avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-received-datagrams total-malformed-datagrams total-icmp-unreachable total-bad-sum-datagrams total-no-sum-datagrams total-transmitted-datagrams
 analytics/udp/report#smtp-config-override	link	sys/smtp-server
 analytics/udp/scheduled-report#app-service	link	sys/application/service
 analytics/udp/scheduled-report#device-group	link	cm/device-group
@@ -545,11 +654,13 @@ analytics/udp/scheduled-report#multi-leveled-report	block
 analytics/udp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/udp/scheduled-report#multi-leveled-report/limit	integer	
 analytics/udp/scheduled-report#multi-leveled-report/measures	list	
-analytics/udp/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/udp/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/udp/scheduled-report#multi-leveled-report/view-by	text	
 analytics/udp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/udp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/vcmp/report#email-addresses	list	
+analytics/vcmp/report#measures	open	network-bytes-in network-bytes-out network-average-in-throughput network-average-out-throughput average-guest-cpu-usage diskio-bytes-read diskio-bytes-written diskio-requests-read diskio-requests-written average-process-cpu-usage traffic-client-new-connections traffic-client-avg-connections traffic-client-packets-in traffic-client-packets-out traffic-client-bytes-in traffic-client-bytes-out traffic-server-new-connections traffic-server-avg-connections traffic-server-packets-in traffic-server-packets-out traffic-server-bytes-in traffic-server-bytes-out total-assisted-connections current-assisted-connections hardware-syncookies-generated hardware-syncookies-detected hw-accel-client-packets-in hw-accel-client-packets-out hw-accel-client-bytes-in hw-accel-client-bytes-out hw-accel-client-max-connections hw-accel-client-new-connections hw-accel-client-current-connections hw-accel-server-packets-in hw-accel-server-packets-out hw-accel-server-bytes-in hw-accel-server-bytes-out hw-accel-server-max-connections hw-accel-server-new-connections hw-accel-server-current-connections tmm-total-ram tmm-used-ram tmm-free-ram other-total-ram other-used-ram other-free-ram system-total-ram system-used-ram system-free-ram swap-total-ram swap-used-ram swap-free-ram
+analytics/vcmp/report#order-by/measure	open	network-bytes-in network-bytes-out network-average-in-throughput network-average-out-throughput average-guest-cpu-usage diskio-bytes-read diskio-bytes-written diskio-requests-read diskio-requests-written average-process-cpu-usage traffic-client-new-connections traffic-client-avg-connections traffic-client-packets-in traffic-client-packets-out traffic-client-bytes-in traffic-client-bytes-out traffic-server-new-connections traffic-server-avg-connections traffic-server-packets-in traffic-server-packets-out traffic-server-bytes-in traffic-server-bytes-out total-assisted-connections current-assisted-connections hardware-syncookies-generated hardware-syncookies-detected hw-accel-client-packets-in hw-accel-client-packets-out hw-accel-client-bytes-in hw-accel-client-bytes-out hw-accel-client-max-connections hw-accel-client-new-connections hw-accel-client-current-connections hw-accel-server-packets-in hw-accel-server-packets-out hw-accel-server-bytes-in hw-accel-server-bytes-out hw-accel-server-max-connections hw-accel-server-new-connections hw-accel-server-current-connections tmm-total-ram tmm-used-ram tmm-free-ram other-total-ram other-used-ram other-free-ram system-total-ram system-used-ram system-free-ram swap-total-ram swap-used-ram swap-free-ram
 analytics/vcmp/report#smtp-config-override	link	sys/smtp-server
 analytics/vcmp/scheduled-report#app-service	link	sys/application/service
 analytics/vcmp/scheduled-report#device-group	link	cm/device-group
@@ -560,11 +671,13 @@ analytics/vcmp/scheduled-report#multi-leveled-report	block
 analytics/vcmp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/vcmp/scheduled-report#multi-leveled-report/limit	integer	
 analytics/vcmp/scheduled-report#multi-leveled-report/measures	list	
-analytics/vcmp/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/vcmp/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/vcmp/scheduled-report#multi-leveled-report/view-by	text	
 analytics/vcmp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/vcmp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/virtual/report#email-addresses	list	
+analytics/virtual/report#measures	open	total-client-packets-in total-client-packets-out total-server-packets-in total-server-packets-out total-client-bits-in total-client-bits-out total-server-bits-in total-server-bits-out total-client-conns avg-client-concurrent-conns max-client-concurrent-conns total-server-conns avg-server-concurrent-conns max-server-concurrent-conns total-syncookies total-syncookies-accepts total-syncookies-rejects total-hw-syncookies total-hw-syncookies-accepts
+analytics/virtual/report#order-by/measure	open	total-client-packets-in total-client-packets-out total-server-packets-in total-server-packets-out total-client-bits-in total-client-bits-out total-server-bits-in total-server-bits-out total-client-conns avg-client-concurrent-conns max-client-concurrent-conns total-server-conns avg-server-concurrent-conns max-server-concurrent-conns total-syncookies total-syncookies-accepts total-syncookies-rejects total-hw-syncookies total-hw-syncookies-accepts
 analytics/virtual/report#smtp-config-override	link	sys/smtp-server
 analytics/virtual/scheduled-report#app-service	link	sys/application/service
 analytics/virtual/scheduled-report#device-group	link	cm/device-group
@@ -575,29 +688,46 @@ analytics/virtual/scheduled-report#multi-leveled-report	block
 analytics/virtual/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/virtual/scheduled-report#multi-leveled-report/limit	integer	
 analytics/virtual/scheduled-report#multi-leveled-report/measures	list	
-analytics/virtual/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
+analytics/virtual/scheduled-report#multi-leveled-report/time-diff	open	last-hour last-day last-week last-month last-year
 analytics/virtual/scheduled-report#multi-leveled-report/view-by	text	
 analytics/virtual/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/virtual/scheduled-report#smtp-config	link	sys/smtp-server
+api-protection/profile/apiprotection#create-security-policy	closed	true false
 api-protection/profile/apiprotection#dns-mode	closed	ipv4-only ipv6-only ipv6-prefer
+api-protection/profile/apiprotection/black-white-lists#type	open	blacklist whitelist
+api-protection/rate-limiting-config#enable-quota	closed	true false
+api-protection/rate-limiting-config#enable-spike-limit	closed	true false
+apm/aaa/active-directory#kdc-validation	closed	enabled disabled
+apm/aaa/active-directory#padata	open	none aes128-cts-hmac-sha1-96 aes256-cts-hmac-sha1-96 des-cbc-crc des-cbc-md4 des-cbc-md5 des-cbc-raw des-hmac-sha1 des3-cbc-env des3-cbc-raw des3-cbc-sha des3-cbc-sha1 dsa-sha1-cms md5-rsa-cms rc2-cbc-env rc4-hmac rc4-hmac-exp
+apm/aaa/active-directory#use-pool	closed	enabled disabled
 apm/aaa/endpoint-management-system#localdb	link	apm/aaa/localdb
 apm/aaa/endpoint-management-system#pool	link	ltm/pool
+apm/aaa/http#success-match-type	open	url cookie exact-cookie string
+apm/aaa/http-connector-request#auth	open	none basic bearer custom
+apm/aaa/http-connector-request#response-action	open	ignore parse save
 apm/aaa/http-connector-request#transport	link	apm/aaa/http-connector-transport
 apm/aaa/http-connector-transport#dns-resolver	link	net/dns-resolver
 apm/aaa/http-connector-transport#ssl-profile	link	ltm/profile/server-ssl
 apm/aaa/kerberos#keytab-file-obj	link	apm/aaa/kerberos-keytab-file
+apm/aaa/kerberos#spn-format	open	host-based-service krb5-nt-principal-name
 apm/aaa/ldap#serverssl-profile	link	ltm/profile/server-ssl
 apm/aaa/oam#access-server-port	text	
-apm/aaa/oauth-provider#allow-self-signed-jwk-cert	open	true false
+apm/aaa/oauth-provider#allow-self-signed-jwk-cert	closed	yes no
 apm/aaa/oauth-provider#auto-jwt-config-name	link	apm/oauth/jwt-config
 apm/aaa/oauth-provider#ignore-expired-cert	open	true false
 apm/aaa/oauth-provider#manual-jwt-config-name	link	apm/oauth/jwt-config
 apm/aaa/oauth-provider#use-auto-jwt-config	open	true false
+apm/aaa/oauth-request#parameters/type	open	custom client-secret grant-type nonce resource-server-secret vendor-specific
+apm/aaa/oauth-request#type	open	scope-data-request token-revocation-request
+apm/aaa/oauth-server#client-jwe-key	link	apm/oauth/jwk-config
+apm/aaa/oauth-server#route-domain	link	net/route-domain
 apm/aaa/ocsp#sign-key	link	sys/file/ssl-key
 apm/aaa/ocsp#sign-other	link	sys/file/ssl-cert
 apm/aaa/ocsp#signer	link	sys/file/ssl-cert
 apm/aaa/ocsp#va-file	link	sys/file/ssl-cert
 apm/aaa/ocsp#verify-other	link	sys/file/ssl-cert
+apm/aaa/okta-connector#transport	link	apm/aaa/http-connector-transport
+apm/aaa/radius#radius-charset	open	cp1252 utf8
 apm/aaa/radius#service-type	open	default login framed callback-login callback-framed outbound administrative nas-prompt authenticate-only callback-nas-prompt call-check callback-administrative
 apm/aaa/saml#artifact-resolution-service-name	link	apm/saml/artifact-resolution-service
 apm/aaa/saml#auth-context-class-list	link	apm/saml/auth-context-class-list
@@ -605,74 +735,250 @@ apm/aaa/saml#default-attribute-consuming-service	link	apm/saml/attribute-consumi
 apm/aaa/saml#metadata-cert	link	sys/file/ssl-cert
 apm/aaa/saml#metadata-signkey	link	sys/file/ssl-key
 apm/aaa/saml#sp-certificate	link	sys/file/ssl-cert
+apm/aaa/saml#sp-decryption-cert	link	sys/file/ssl-cert
+apm/aaa/saml#sp-decryption-key	link	sys/file/ssl-key
 apm/aaa/saml#sp-signkey	link	sys/file/ssl-key
 apm/aaa/saml-idp-automation#aaa-saml-server	link	apm/aaa/saml
 apm/aaa/saml-idp-connector#idp-certificate	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#metadata-cert	link	sys/file/ssl-cert
+apm/aaa/saml-idp-connector#secondary-idp-certificate	link	sys/file/ssl-cert
+apm/aaa/saml-idp-connector#signature-type	open	rsa-sha1 rsa-sha384 rsa-sha512
+apm/aaa/tacacsplus#use-pool	closed	enabled disabled
+apm/application#default-action	open	block allow
+apm/client-packaging#mac-ec/auto-launch	closed	true false
+apm/client-packaging#win-dialup/enforce-access-policy	closed	true false
+apm/client-packaging#win-dialup/include-logon-domain	closed	true false
+apm/client-packaging#win-dialup/promote-alternate-server	closed	true false
+apm/client-packaging#win-dialup/prompt-address	closed	true false
+apm/client-packaging#win-dialup/prompt-user-password	closed	true false
+apm/client-packaging#win-dialup/show-dialing-progress	closed	true false
+apm/client-packaging#win-dialup/show-taskbar-monitor	closed	true false
+apm/client-packaging#win-dialup/use-alternate-server	closed	true false
+apm/client-packaging#win-ec/add-virtuals-to-trusted	closed	true false
+apm/client-packaging#win-ec/auto-launch	closed	true false
+apm/client-packaging#win-ec/disconnected-vpn-traffic-option	open	block allow allow-in-enterprise-lan
+apm/client-packaging#win-ec/enable-always-connected-mode	closed	true false
+apm/client-packaging#win-feature/client-api	closed	true false
+apm/client-packaging#win-feature/dialup-entry	closed	true false
+apm/client-packaging#win-feature/dns-relay-service	closed	true false
+apm/client-packaging#win-feature/endpoint-security	closed	true false
+apm/client-packaging#win-feature/inspection-host-service	closed	true false
+apm/client-packaging#win-feature/installer-service	closed	true false
+apm/client-packaging#win-feature/logon-credentials-service	closed	true false
+apm/client-packaging#win-feature/machine-cert-service	closed	true false
+apm/client-packaging#win-feature/machine-tunnel-service	closed	true false
+apm/client-packaging#win-feature/standalone-client	closed	true false
+apm/client-packaging#win-feature/traffic-control-service	closed	true false
+apm/client-packaging#win-feature/web-client-controls	closed	true false
+apm/ephemeral-auth/access-config#ephemeral-auth-auth-config	link	apm/ephemeral-auth/auth-config
+apm/ephemeral-auth/access-config#ephemeral-auth-ssh-security-config	link	apm/ephemeral-auth/ssh-security-config
+apm/ephemeral-auth/auth-config#enforce-ldap-auth	closed	true false
+apm/ephemeral-auth/auth-config#enforce-radius-auth	closed	true false
+apm/ephemeral-auth/auth-config#one-time-usage	closed	true false
+apm/ephemeral-auth/radius-auth/client#vendor-name	open	cisco bluecoat f5 juniper paloalto
+apm/ephemeral-auth/radius-auth/client/host-groups#host-group	text	
+apm/ephemeral-auth/radius-auth/client/host-groups#privilege-level	integer	
+apm/ephemeral-auth/radius-auth/profile#enable-radius-attributes	closed	true false
+apm/ephemeral-auth/ssh-security-config#ciphers/cipher-name	open	3des-cbc aes128-cbc aes192-cbc aes256-cbc arcfour arcfour128 blowfish-cbc cast128-cbc
+apm/ephemeral-auth/ssh-security-config#compressions/compression-name	open	zlib zlib-openssh
+apm/ephemeral-auth/ssh-security-config#hmacs/hmac-name	open	hmac-md5 hmac-md5-96 hmac-ripemd160 hmac-sha1 hmac-sha1-96
+apm/ephemeral-auth/ssh-security-config#kex-methods/kex-method-name	open	diffie-hellman-group-exchange-sha1 diffie-hellman-group-exchange-sha256 diffie-hellman-group1-sha1 diffie-hellman-group14-sha1 ecdh-sha2-nistp384 ecdh-sha2-nistp521
 apm/epsec/epsec-package#device-group	link	cm/device-group
+apm/kerberos/kerberos-auth#aaa-kerberos-server	link	apm/aaa/kerberos
+apm/kerberos/kerberos-auth#extract-group-sids	closed	true false
+apm/log-setting#access/enabled	closed	true false
+apm/log-setting#url-filters/enabled	closed	true false
+apm/log-setting#url-filters/filter/log-confimed-url	closed	true false
 apm/ntlm/ntlm-auth#machine-account-name	link	apm/ntlm/machine-account
-apm/oauth/jwk-config#auto-generated	open	
+apm/oauth/jwk-config#auto-generated	closed	true false
 apm/oauth/jwk-config#cert	link	sys/file/ssl-cert
 apm/oauth/jwk-config#cert-chain	link	sys/file/ssl-cert
 apm/oauth/jwk-config#cert-key	link	sys/file/ssl-key
-apm/oauth/jwk-config#include-x5c	open	
+apm/oauth/jwk-config#content-encryption-algorithm	open	a128gcm a128cbc-hs256 a192cbc-hs384 a256cbc-hs512 a256gcm
+apm/oauth/jwk-config#include-x5c	closed	yes no
+apm/oauth/jwk-config#jwt-type	open	jws jwe
+apm/oauth/jwk-config#key-encryption-algorithm	open	rsa-oaep a128kw a256kw dir ecdh-es-a128kw ecdh-es-a256kw rsa1-5
+apm/oauth/jwk-config#shared-secret-enc-format	open	base64url none
 apm/oauth/jwt-config#allowed-signing-algorithms	open	
 apm/oauth/jwt-config#allowed-signing-algorithms	open	HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384
 apm/oauth/jwt-config#auto-generated	open	true false
 apm/oauth/jwt-config#blocked-signing-algorithms	open	
 apm/oauth/jwt-config#blocked-signing-algorithms	open	HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384
 apm/oauth/jwt-config#use-jwt-provider-list-settings	open	true false
+apm/oauth/oauth-claim#claim-type	open	string boolean custom number
+apm/oauth/oauth-client-app#client-secret-auth-location	open	body header header-and-body
+apm/oauth/oauth-client-app#grant-client-credentials	closed	enabled disabled
 apm/oauth/token-details#grant-type	closed	ropc implicit auth-code
+apm/policy/access-policy#oneshot-macro	closed	true false
+apm/policy/access-policy#per-req-policy-properties	blocks	
+apm/policy/access-policy#per-req-policy-properties/incomplete-action	open	allow deny
+apm/policy/access-policy#type	open	access-policy api-protection api-protection-macro api-protection-subroutine api-protection-subroutine-macro macro per-rq-policy per-rq-policy-macro ssl-orchestrator-policy ssl-orchestrator-policy-macro subroutine subroutine-macro
+apm/policy/agent/aaa-active-directory#fetch-primary-group	closed	true false
+apm/policy/agent/aaa-active-directory#pwd-complexity-check	closed	true false
 apm/policy/agent/aaa-active-directory#server	link	apm/aaa/active-directory
-apm/policy/agent/aaa-active-directory#type	open	
+apm/policy/agent/aaa-active-directory#type	open	last query auth group-sid-resolver
 apm/policy/agent/aaa-crldp#server	link	apm/aaa/crldp
 apm/policy/agent/aaa-http#server	link	apm/aaa/http
+apm/policy/agent/aaa-ldap#pwd-complexity-check	closed	true false
 apm/policy/agent/aaa-ldap#server	link	apm/aaa/ldap
 apm/policy/agent/aaa-localdb#localdb-instance	link	apm/aaa/localdb
+apm/policy/agent/aaa-managed-endpoint-query#apps-info	closed	true false
+apm/policy/agent/aaa-managed-endpoint-query#location-info	closed	true false
+apm/policy/agent/aaa-managed-endpoint-query#network-info	closed	true false
+apm/policy/agent/aaa-managed-endpoint-query#security-info	closed	true false
+apm/policy/agent/aaa-managed-endpoint-query#user-info	closed	true false
+apm/policy/agent/aaa-oauth#grant-type	open	authorization-code password
+apm/policy/agent/aaa-oauth#openid-connect	closed	enabled disabled
+apm/policy/agent/aaa-oauth#openid-flow-type	open	code hybrid
+apm/policy/agent/aaa-oauth#openid-hybrid-response-type	open	code-idtoken code-idtoken-token code-token
+apm/policy/agent/aaa-oauth#token-validation-mode	open	external internal
+apm/policy/agent/aaa-oauth#using-dynamic-server	closed	enabled disabled
 apm/policy/agent/aaa-ocsp#certificate-type	closed	user machine
 apm/policy/agent/aaa-ocsp#ocsp-responder	link	apm/aaa/ocsp
 apm/policy/agent/aaa-radius#server	link	apm/aaa/radius
+apm/policy/agent/aaa-rsa-aa#answer-complexity-check	closed	true false
+apm/policy/agent/aaa-rsa-aa#device-auth-option	open	nobind bind last none
+apm/policy/agent/aaa-rsa-aa#device-auth-option-remember-me	closed	true false
+apm/policy/agent/aaa-rsa-aa#enroll-action	open	collect last nocollect
+apm/policy/agent/aaa-rsa-aa#noresponse-challenge-action	open	deny allow last
+apm/policy/agent/aaa-rsa-aa#noresponse-enroll-action	open	allow deny last
+apm/policy/agent/aaa-rsa-aa#noresponse-logon-action	open	deny allow last
+apm/policy/agent/aaa-rsa-aa#out-of-band-phone	closed	true false
+apm/policy/agent/aaa-rsa-aa#security-question	closed	true false
+apm/policy/agent/aaa-rsa-aa#security-question-rotate-on-error	closed	true false
+apm/policy/agent/aaa-rsa-aa#show-extended-error	closed	true false
+apm/policy/agent/aaa-rsa-aa#user-enrollment	closed	true false
+apm/policy/agent/aaa-rsa-aa#username-case-senstive	closed	true false
 apm/policy/agent/aaa-saml#attribute-consuming-service	link	apm/saml/attribute-consuming-service
+apm/policy/agent/aaa-saml#force-authn	open	use-aaa-server-setting disable enable session-var-setting
 apm/policy/agent/aaa-saml#server	link	apm/aaa/saml
 apm/policy/agent/aaa-securid#server	link	apm/aaa/securid
 apm/policy/agent/acct-radius#server	link	apm/aaa/radius
 apm/policy/agent/acct-tacacsplus#server	link	apm/aaa/tacacsplus
+apm/policy/agent/api-rate-limiting#enable-blacklist	closed	enabled disabled
+apm/policy/agent/api-rate-limiting#enable-whitelist	closed	enabled disabled
+apm/policy/agent/api-rate-limiting#rate-limiting-configs/rate-limiting-config	link	api-protection/rate-limiting-config
 apm/policy/agent/api-server-selection#server	link	api-protection/server
+apm/policy/agent/application-filter-lookup#filter-name	link	apm/application-filter
+apm/policy/agent/category-lookup#input	open	sni http-connect-host http-uri subject-cn
+apm/policy/agent/category-lookup#lookup-type	open	custom-first all custom-only standard
+apm/policy/agent/category-lookup#reset-on-failure	open	enable disable
+apm/policy/agent/category-lookup#safe-search	open	enable disable
+apm/policy/agent/category-lookup#type	open	standard branch-only
+apm/policy/agent/client-information#allow-unsigned-client-info	closed	true false
+apm/policy/agent/client-information#certificate-file	link	sys/file/ssl-cert
+apm/policy/agent/client-information#type	open	standard check-data
+apm/policy/agent/decision-box#type	open	decision-box confirm-box
+apm/policy/agent/dynamic-acl#entries/format	open	f5 cisco
+apm/policy/agent/email#smtp-config-name	link	sys/smtp-server
 apm/policy/agent/endpoint-check-machine-cert#ca-profile-name	link	ltm/profile/certificate-authority
 apm/policy/agent/endpoint-check-machine-cert#ocsp-responder-name	link	ltm/auth/ocsp-responder
 apm/policy/agent/endpoint-check-machine-cert#serial-number	text	
+apm/policy/agent/endpoint-check-machine-cert#subject-match-fqdn	closed	true false
+apm/policy/agent/endpoint-check-software/items#db-age	integer	
+apm/policy/agent/endpoint-check-software/items#last-scan	integer	
+apm/policy/agent/endpoint-check-software/items#product-id	integer	
+apm/policy/agent/endpoint-check-software/items#vendor-id	integer	
+apm/policy/agent/endpoint-windows-browser-cache-cleaner#empty-temp-folder	closed	true false
+apm/policy/agent/endpoint-windows-browser-cache-cleaner#monitor-webtop	closed	true false
+apm/policy/agent/endpoint-windows-protected-workspace#clean-memory-on-exit	closed	true false
+apm/policy/agent/endpoint-windows-protected-workspace#storage-location-selection	closed	true false
+apm/policy/agent/endpoint-windows-protected-workspace#storage-password-protection	closed	true false
+apm/policy/agent/endpoint-windows-protected-workspace#storage-persistence	closed	true false
+apm/policy/agent/event-wait#event-name	open	ssl-client-hello ssl-cert-available
+apm/policy/agent/http-connector#request-name	link	apm/aaa/http-connector-request
+apm/policy/agent/ip-geolocation-lookup#input	open	client server
+apm/policy/agent/ip-geolocation-lookup#reset-on-failure	open	enable disable
+apm/policy/agent/ip-reputation-lookup#input	open	client server
+apm/policy/agent/ip-reputation-lookup#reset-on-failure	open	enable disable
+apm/policy/agent/irule-event#expect-data	open	http client-accepted ssl-cert-available ssl-client-hello
+apm/policy/agent/kerberos#extract-group-sids	closed	true false
+apm/policy/agent/kerberos#request-based-auth	closed	true false
 apm/policy/agent/kerberos#server	link	apm/aaa/kerberos
+apm/policy/agent/localdb#allow-create-user	closed	true false
+apm/policy/agent/localdb#entries/action-type	open	read write
+apm/policy/agent/localdb#entries/db-property	open	login-failures groups locked-out
 apm/policy/agent/localdb#localdb-instance	link	apm/aaa/localdb
 apm/policy/agent/logon-page#aaa-captcha-configuration	link	apm/configuration/captcha
+apm/policy/agent/logon-page#aaa-kerberos-server	link	apm/aaa/kerberos
+apm/policy/agent/logon-page#citrix-client-auth-type	open	domain-only otp-challenge two-factor
+apm/policy/agent/logon-page#field-type2	open	password checkbox none button radio select text
+apm/policy/agent/logon-page#field-type3	open	none checkbox button password radio select text
+apm/policy/agent/logon-page#field-type4	open	none checkbox button password radio select text
+apm/policy/agent/logon-page#field-type5	open	none checkbox button password radio select text
+apm/policy/agent/logon-page#fieldtype1	open	text checkbox none button password radio select
 apm/policy/agent/logon-page#post-var-name1	text	
 apm/policy/agent/logon-page#post-var-name2	text	
 apm/policy/agent/logon-page#post-var-name3	text	
 apm/policy/agent/logon-page#post-var-name4	text	
 apm/policy/agent/logon-page#post-var-name5	text	
-apm/policy/agent/logon-page#type	open	
+apm/policy/agent/logon-page#type	open	form-based 401 407 citrix vmware-view
+apm/policy/agent/logon-page#vmware-view-logon-screen	open	windows-password cert-auth disclaimer radius rsa-securid
 apm/policy/agent/oam#server	link	apm/aaa/oam
 apm/policy/agent/oauth-authz#entries/id-token-claim-entries/claim-name	link	apm/oauth/oauth-claim
 apm/policy/agent/oauth-authz#entries/jwt-access-token-claim-entries/claim-name	link	apm/oauth/oauth-claim
 apm/policy/agent/oauth-authz#entries/userinfo-claim-entries/claim-name	link	apm/oauth/oauth-claim
+apm/policy/agent/okta-mfa#connector	link	apm/aaa/okta-connector
 apm/policy/agent/proxy-select#pool	link	ltm/pool
-apm/policy/agent/resource-assign#type	open	
+apm/policy/agent/proxy-select#upstream-proxy-mode	open	explicit explicit-no-uri-rewrite transparent
+apm/policy/agent/resource-assign#type	open	general acls resources webtop-and-webtop-links ad-group-mapping bwc-policy ldap-group-mapping pool rdg-policy swg
+apm/policy/agent/response-analytics#excluded-content-types	links	apm/swg-content-type
+apm/policy/agent/response-analytics#reset-on-failure	open	enable disable
+apm/policy/agent/response-analytics#type	open	response-analytics request-analytics
 apm/policy/agent/response-selection#response	link	api-protection/response
 apm/policy/agent/route-domain-selection#snatpool	link	ltm/snatpool
-apm/policy/agent/server-cert-response-control#action	text	
+apm/policy/agent/server-cert-response-control#action	open	ignore mask
+apm/policy/agent/service-connect#connector-profile	link	ltm/profile/connector
+apm/policy/agent/ssl-bypass-set#action	open	bypass intercept ip-based-bypass
+apm/policy/agent/ssl-bypass-set#bypass-on-ssl-client-hello	closed	true false
+apm/policy/agent/ssl-bypass-set#incomplete-action	open	default allow deny
 apm/policy/agent/tacacsplus#server	link	apm/aaa/tacacsplus
-apm/policy/agent/variable-assign#type	open	
+apm/policy/agent/url-filter-lookup#filter-name	link	apm/url-filter
+apm/policy/agent/variable-assign#type	open	general citrix-smart-access intranet-webtop sso-cred-mapping virtual-keyboard assign-credentials vmware-view-policy
+apm/policy/customization-group#type	open	logon aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification decision-box message-box oauth-authz oauth-authz-client-app oauth-authz-scope okta-mfa resource-app-tunnel resource-network-access resource-portal-access resource-remote-desktop resource-saml resource-webssh resource-webtop-link resource-webtop-section secure-access-client webtop
+apm/policy/policy-item#agents/type	open	ending-section aaa-active-directory aaa-client-cert aaa-crldp aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification aaa-http aaa-identity aaa-ldap aaa-localdb aaa-madm aaa-managed-endpoint-notification aaa-managed-endpoint-query aaa-managed-endpoint-status aaa-ntlm aaa-oam aaa-oauth aaa-ocsp aaa-radius aaa-rsa-aa aaa-saml aaa-securid aaa-tacacsplus acct-radius acct-tacacsplus api-authentication api-rate-limiting api-server-selection application-filter-lookup application-lookup category-lookup client-information connectivity-resource decision-box dynamic-acl email ending-abort ending-redirect ending-reject endpoint-check-machine-cert endpoint-check-software endpoint-linux-check-file endpoint-linux-check-process endpoint-mac-check-file endpoint-mac-checkprocess
+apm/policy/policy-item#item-type	open	action last macro-call terminal-out
+apm/policy/policy-item#item-type	reviewed	
+apm/policy/policy-item#loop	closed	true false
+apm/policy/psync-data#created-by-psync-mgr	closed	true false
+apm/policy/psync-data#has-location-specific	closed	true false
 apm/policy/psync-data#psync-data-file	link	apm/policy/psync-data-file
 apm/policy/psync-dynamic-resource#access-profile	link	apm/profile/access
 apm/policy/psync-history#psync-data-file	link	apm/policy/psync-data-file
+apm/policy/psync-history#sync-status	open	not-initiated aborted completed create-failed-on-target initiated invalid pending-creation-on-target pending-location-specific-updates success-secondary sync-blob-arrived-on-target user-changes-failed
+apm/profile/access#cpc-inspection-enabled	closed	true false
+apm/profile/access#cpc-log-level	open	critical error trace warning
+apm/profile/access#enforce-policy	closed	true false
 apm/profile/access#exchange-profile	link	apm/profile/exchange
-apm/profile/access#generation-action	open	
+apm/profile/access#generation-action	open	noop increment sync
 apm/profile/access#ntlm-auth-name	link	apm/ntlm/ntlm-auth
+apm/profile/access#samesite-cookie	closed	true false
+apm/profile/access#samesite-cookie-attr-value	open	lax none
 apm/profile/access#sandboxes	links	apm/resource/sandbox
 apm/profile/access#sso-name	link	apm/sso/*
-apm/profile/access#type	open	
-apm/profile/access#user-identity-method	open	
+apm/profile/access#type	open	all identity-service ltm-apm oauth-resource-server rdg-rap ssl-vpn sso swg-explicit swg-transparent system-authentication api-protection ssl-orchestrator
+apm/profile/access#user-identity-method	open	http ip-address credentials oauth-token
+apm/profile/access#webtop-redirect-on-root-uri	closed	true false
+apm/profile/access/domain-groups#httponly-cookie	closed	true false
+apm/profile/access/domain-groups#persistent-cookie	closed	true false
+apm/profile/access/domain-groups#samesite-cookie	closed	true false
+apm/profile/access/domain-groups#samesite-cookie-attr-value	open	lax none strict
+apm/profile/access/domain-groups#secure-cookie	closed	true false
+apm/profile/connectivity#allow-tls-fallback	closed	true false
+apm/profile/connectivity#apm-clients-log-level	open	debug error trace warning
+apm/profile/connectivity#compress-preferred-method	open	zlib deflate gzip
 apm/profile/connectivity#defaults-from	link	apm/profile/connectivity
+apm/profile/connectivity#fec-name	link	net/tunnels/fec
 apm/profile/connectivity#tunnel-name	link	net/tunnels/tunnel
+apm/profile/connectivity#vpn-profile-type	open	ipsec
+apm/profile/connectivity/client-policy#android-ec/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#android-ep/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#ec/enable-system-browser	closed	true false
+apm/profile/connectivity/client-policy#ec/run-logoff-script	closed	true false
+apm/profile/connectivity/client-policy#ec/warn-before-script-launch	closed	true false
+apm/profile/connectivity/client-policy#ios-ec/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#ios-ep/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#location-specific	closed	true false
 apm/profile/exchange#active-sync-sso-config	link	apm/sso/*
 apm/profile/exchange#auto-discover-sso-config	link	apm/sso/*
 apm/profile/exchange#defaults-from	link	apm/profile/exchange
@@ -680,44 +986,153 @@ apm/profile/exchange#ntlm-auth-name	link	apm/ntlm/ntlm-auth
 apm/profile/exchange#offline-address-book-sso-config	link	apm/sso/*
 apm/profile/exchange#rpc-over-http-sso-config	link	apm/sso/*
 apm/profile/exchange#web-service-sso-config	link	apm/sso/*
+apm/profile/oauth#dynamic-client-auth-type-cert	closed	enabled disabled
+apm/profile/oauth#dynamic-client-auth-type-none	closed	enabled disabled
+apm/profile/oauth#dynamic-client-auth-type-secret	closed	enabled disabled
+apm/profile/oauth#dynamic-client-grant-client-credential	closed	enabled disabled
+apm/profile/oauth#dynamic-client-grant-code	closed	enabled disabled
+apm/profile/oauth#dynamic-client-grant-password	closed	enabled disabled
+apm/profile/oauth#dynamic-client-grant-token	closed	enabled disabled
+apm/profile/oauth#dynamic-client-openid-connect	closed	enabled disabled
+apm/profile/oauth#dynamic-client-registration	closed	enabled disabled
+apm/profile/oauth#dynamic-client-secret-auth-location	open	body header header-and-body
+apm/profile/oauth#jwt-type	open	jwe
 apm/profile/ping-access#pool	link	ltm/pool
+apm/profile/ping-access#use-https	closed	true false
 apm/profile/remote-desktop#defaults-from	link	apm/profile/remote-desktop
 apm/profile/remote-desktop#location-specific	closed	true false
 apm/profile/vdi#defaults-from	link	apm/profile/vdi
 apm/profile/vdi#msrdp-ntlm-auth-name	link	apm/ntlm/ntlm-auth
+apm/profile/vdi#vmware-view-udp-transport	open	blast
 apm/report/custom-report-field#report-name	link	apm/report/custom-report
-apm/resource/app-tunnel#type	open	
+apm/resource/address-space#type	open	custom microsoft zoom
+apm/resource/app-tunnel#type	open	app-tunnel last network-access remote-desktop web-application saml webssh
+apm/resource/app-tunnel/apps#compression-adaptive	open	true
+apm/resource/app-tunnel/apps#compression-bzip2	open	true
+apm/resource/app-tunnel/apps#compression-deflate	open	true
+apm/resource/app-tunnel/apps#compression-lzo	open	true
+apm/resource/app-tunnel/apps#compression-null	open	true
+apm/resource/app-tunnel/apps#deflate-level	integer	
+apm/resource/app-tunnel/apps#description	text	
+apm/resource/app-tunnel/apps#host	text	
+apm/resource/app-tunnel/apps#ip	address	
+apm/resource/app-tunnel/apps#local-ip	address	
+apm/resource/app-tunnel/apps#log	open	config none packet summary verbose
+apm/resource/app-tunnel/apps#order	integer	
+apm/resource/app-tunnel/apps#os-type	open	android ios mac unix windows
+apm/resource/app-tunnel/apps#param	text	
+apm/resource/app-tunnel/apps#path	text	
+apm/resource/app-tunnel/apps#port-range	text	
+apm/resource/app-tunnel/apps#protocol	open	exch-comm exch-imap exch-ldap exch-mtax400 exch-nntp exch-pop3 exch-smtp ftp http https ica icasr imap ldap msfs msrpc none pop rdp smtp ssh telnet vnc
 apm/resource/client-traffic-classifier#location-specific	closed	true false
 apm/resource/client-traffic-classifier/entries#client-rate-class	link	apm/resource/client-rate-class
+apm/resource/client-traffic-classifier/entries#interface	open	all local vpn
 apm/resource/network-access#client-traffic-classifier	link	apm/resource/client-traffic-classifier
+apm/resource/network-access#client-tray-icon	closed	true false
+apm/resource/network-access#dns-enforce-search-order	closed	true false
+apm/resource/network-access#dns-register-connection	closed	true false
+apm/resource/network-access#dns-use-dns-suffix-for-registration	closed	true false
 apm/resource/network-access#ipv6-leasepool-name	link	apm/resource/ipv6-leasepool
 apm/resource/network-access#leasepool-name	link	apm/resource/leasepool
+apm/resource/network-access#preserve-source-port-strict	open	none all
+apm/resource/network-access#snat	open	automap none
 apm/resource/network-access#snatpool	link	ltm/snatpool
-apm/resource/network-access#type	open	
+apm/resource/network-access#type	open	network-access app-tunnel last remote-desktop web-application saml webssh
+apm/resource/network-access/optimized-app#compression-adaptive	open	true
+apm/resource/network-access/optimized-app#compression-bzip2	open	true
+apm/resource/network-access/optimized-app#compression-deflate	open	true
+apm/resource/network-access/optimized-app#compression-lzo	open	true
+apm/resource/network-access/optimized-app#compression-null	open	true
+apm/resource/network-access/optimized-app#deflate-level	integer	
+apm/resource/network-access/optimized-app#host	text	
+apm/resource/network-access/optimized-app#port-range	text	
+apm/resource/portal-access#ephemeral-auth	closed	true false
+apm/resource/portal-access#java-patching	closed	true false
+apm/resource/portal-access#link-type	open	uri hosted-content
+apm/resource/portal-access/items#client-caching-type	open	cache-all default no-cache
+apm/resource/portal-access/items#compression-type	open	gzip none
+apm/resource/portal-access/items#home-tab	closed	true false
+apm/resource/portal-access/items#host	text	
+apm/resource/portal-access/items#link-type	open	hosted-content uri
+apm/resource/portal-access/items#log	open	config none packet summary verbose
+apm/resource/portal-access/items#order	integer	
+apm/resource/portal-access/items#paths	text	
+apm/resource/portal-access/items#port	integer	
+apm/resource/portal-access/items#scheme	open	any http https
+apm/resource/portal-access/items#session-timeout	closed	true false
+apm/resource/portal-access/items#session-update	closed	true false
+apm/resource/portal-access/items#sso	link	apm/sso/*
+apm/resource/remote-desktop/citrix#auto-launch	closed	enabled disabled
+apm/resource/remote-desktop/citrix#broker-auth	open	password anonymous kerberos smartcard
 apm/resource/remote-desktop/citrix#customization-group	link	apm/policy/customization-group
 apm/resource/remote-desktop/rdp#customization-group	link	apm/policy/customization-group
 apm/resource/remote-desktop/rdp#pool	link	ltm/pool
+apm/resource/remote-desktop/rdp#server-type	open	rdsh rdweb
+apm/resource/remote-desktop/rdp#sso-config-name	link	apm/sso/*
+apm/resource/remote-desktop/rdp#user-defined-dst	closed	enabled disabled
+apm/resource/remote-desktop/vmware-view#broker-auth	open	password saml
 apm/resource/remote-desktop/vmware-view#customization-group	link	apm/policy/customization-group
 apm/resource/remote-desktop/vmware-view#sso-saml-resource	link	apm/sso/saml-resource
+apm/resource/sandbox#location-specific	closed	true false
+apm/resource/sandbox/files#location-specific	closed	true false
+apm/resource/sandbox/files#secure-level	open	policy public session
+apm/resource/webssh-resource#location-specific	closed	true false
+apm/resource/webssh-resource#pua-auth-name	link	apm/ephemeral-auth/auth-config
+apm/resource/webssh-resource#publish-on-webtop	closed	true false
+apm/resource/webtop#fallback-section-initial-state	open	expanded collapsed
+apm/resource/webtop#link-type	open	uri hosted-content
+apm/resource/webtop#show-search	closed	true false
+apm/resource/webtop#show-url-entry-field	closed	true false
+apm/resource/webtop-link#ephemeral-auth	closed	true false
+apm/resource/webtop-link#link-type	open	uri hosted-content
 apm/resource/webtop-section#customization-group	link	apm/policy/customization-group
+apm/resource/webtop-section#initial-state	open	expanded collapsed
+apm/resource/webtop-section#resources/resource-type	open	portal-access app-tunnel network-access remote-desktop saml-resource webssh-resource webtop-link
+apm/resource/webtop-section#sort-resources	open	by-priority alphabetically
 apm/sso/basic#apm-log-config	link	apm/log-setting
+apm/sso/basic#external-access-management	open	none oam
 apm/sso/basic#headers/hvalue	text	
 apm/sso/basic#location-specific	closed	true false
 apm/sso/basic#oam-server	link	apm/aaa/oam
 apm/sso/form-based#apm-log-config	link	apm/log-setting
 apm/sso/form-based#headers/hvalue	text	
 apm/sso/form-based#oam-server	link	apm/aaa/oam
+apm/sso/form-based#passthru	closed	true false
 apm/sso/form-basedv2#apm-log-config	link	apm/log-setting
+apm/sso/form-basedv2#passthrough-mode	closed	true false
+apm/sso/form-basedv2/forms#controls/secure	closed	true false
+apm/sso/form-basedv2/forms#id-type	open	action id inputs name order
+apm/sso/form-basedv2/forms#request-method	open	get post
+apm/sso/form-basedv2/forms#request-negative	closed	true false
+apm/sso/form-basedv2/forms#request-prefix	closed	true false
+apm/sso/form-basedv2/forms#request-type	open	cookie header uri
+apm/sso/form-basedv2/forms#submit-autodetect	closed	true false
+apm/sso/form-basedv2/forms#submit-javascript-type	open	auto custom extra
+apm/sso/form-basedv2/forms#submit-method	open	get post
+apm/sso/form-basedv2/forms#submit-negative	closed	true false
+apm/sso/form-basedv2/forms#submit-prefix	closed	true false
+apm/sso/form-basedv2/forms#submit-type	open	cookie header uri
+apm/sso/form-basedv2/forms#success-match-type	open	cookie none url
 apm/sso/kerberos#apm-log-config	link	apm/log-setting
 apm/sso/kerberos#headers/hvalue	text	
 apm/sso/ntlmv1#apm-log-config	link	apm/log-setting
+apm/sso/ntlmv1#external-access-management	open	none oam
 apm/sso/ntlmv1#headers/hvalue	text	
 apm/sso/ntlmv1#oam-server	link	apm/aaa/oam
 apm/sso/ntlmv2#apm-log-config	link	apm/log-setting
+apm/sso/ntlmv2#external-access-management	open	none oam
 apm/sso/ntlmv2#headers/hvalue	text	
 apm/sso/ntlmv2#oam-server	link	apm/aaa/oam
+apm/sso/oauth-bearer#apm-log-config	link	apm/log-setting
+apm/sso/oauth-bearer#enable-token-cache	closed	true false
 apm/sso/oauth-bearer#headers/hvalue	text	
+apm/sso/oauth-bearer#ignore-expired-cert	closed	true false
+apm/sso/oauth-bearer#jwt-type	open	jws jwe
 apm/sso/oauth-bearer#oauth-server	link	apm/aaa/oauth-server
+apm/sso/oauth-bearer#send-token-always	closed	true false
+apm/sso/oauth-bearer#signing-key	link	apm/oauth/jwk-config
+apm/sso/oauth-bearer#token-source	open	passthrough generate
+apm/sso/oauth-bearer#token-validation-mode	open	external internal
 apm/sso/saml#apm-log-config	link	apm/log-setting
 apm/sso/saml#artifact-resolution-service-name	link	apm/saml/artifact-resolution-service
 apm/sso/saml#auth-context-class-list	link	apm/saml/auth-context-class-list
@@ -725,12 +1140,135 @@ apm/sso/saml#idp-certificate	link	sys/file/ssl-cert
 apm/sso/saml#idp-signkey	link	sys/file/ssl-key
 apm/sso/saml#metadata-cert	link	sys/file/ssl-cert
 apm/sso/saml#metadata-signkey	link	sys/file/ssl-key
+apm/sso/saml#subject-type	open	email-address kerberos transient entity persistent unspecified x509-subject win-domain-qualified-name
 apm/sso/saml-resource#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-automation#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-certificate	link	sys/file/ssl-cert
+apm/sso/saml-sp-connector#sp-encryption-certificate	link	sys/file/ssl-cert
+apm/url-filter#confirmed-categories	links	ltm/classification/category
+asm/action-items#severity	open	high low
+asm/action-items#type	open	missing-sync-group policy-summary
+asm/advanced-settings#format	open	integer string
+asm/advanced-settings#value	text	
+asm/certificates#certificate-type	open	client
+asm/events/bot-defense-events#schema	open	http
+asm/events/brute-force-attacks#anomaly-attack-type	open	brute-force-attack
+asm/events/brute-force-attacks#attack-status	open	started
+asm/events/brute-force-attacks#current-mitigation	open	alarm
+asm/events/brute-force-attacks#detection-mode	open	number-of-failed-logins-increased
+asm/events/brute-force-attacks#login-page-protocol	open	http
+asm/events/requests#authentication-type	open	request-body
+asm/events/requests#blocking-exception-reason	open	hostname
+asm/events/requests#captcha-result	open	captcha-expired
+asm/events/requests#client-type	open	bot
+asm/events/requests#direction	open	serverToClient
+asm/events/requests#enforced-by	open	application-security-policy
+asm/events/requests#enforcement-state/severity	open	emergency
+asm/events/requests#login-result	open	failed
+asm/events/requests#method	open	GET
+asm/events/requests#raw-request/compression-method	open	gzip
+asm/events/requests#raw-response/compression-method	open	gzip
+asm/events/requests#request-status	open	legal
+asm/events/requests#schema	open	http
+asm/events/requests#web-socket-message-type	open	continuation
+asm/http-methods#default-act-as	open	GET
 asm/httpclass-asm#active-policy-name	link	asm/policy
 asm/httpclass-asm#predefined-policy	link	asm/predefined-policy
+asm/monitors/brute-force-login-pages#login-page-protocol	open	http
+asm/policies#application-language	open	utf-8
+asm/policies#enforcement-mode	open	blocking transparent
+asm/policies#type	open	security
+asm/policies/action-items#severity	open	low
+asm/policies/action-items#type	open	modified-policy
+asm/policies/audit-logs#event-type	open	update
+asm/policies/character-sets#character-set-type	open	url
+asm/policies/extractions#extract-level	open	global
+asm/policies/graphql-profiles#defense-attributes/maximum-batched-queries	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-batched-queries	open	any
+asm/policies/graphql-profiles#defense-attributes/maximum-query-cost	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-query-cost	open	any
+asm/policies/graphql-profiles#defense-attributes/maximum-structure-depth	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-structure-depth	open	any
+asm/policies/graphql-profiles#defense-attributes/maximum-total-length	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-total-length	open	any
+asm/policies/graphql-profiles#defense-attributes/maximum-value-length	integer	
+asm/policies/graphql-profiles#defense-attributes/maximum-value-length	open	any
+asm/policies/json-profiles#defense-attributes/maximum-array-length	integer	
+asm/policies/json-profiles#defense-attributes/maximum-array-length	open	any
+asm/policies/json-profiles#defense-attributes/maximum-structure-depth	integer	
+asm/policies/json-profiles#defense-attributes/maximum-structure-depth	open	any
+asm/policies/json-profiles#defense-attributes/maximum-total-length-of-j-s-o-n-data	integer	
+asm/policies/json-profiles#defense-attributes/maximum-total-length-of-j-s-o-n-data	open	any
+asm/policies/json-profiles#defense-attributes/maximum-value-length	integer	
+asm/policies/json-profiles#defense-attributes/maximum-value-length	open	any
+asm/policies/plain-text-profiles#defense-attributes/maximum-line-length	integer	
+asm/policies/plain-text-profiles#defense-attributes/maximum-line-length	open	any
+asm/policies/plain-text-profiles#defense-attributes/maximum-total-length	integer	
+asm/policies/plain-text-profiles#defense-attributes/maximum-total-length	open	any
+asm/policy-templates#policy-type	open	security
+asm/policy-templates#template-defaults/application-language	open	auto-detect utf-8
+asm/policy-templates#template-defaults/enforcement-mode	open	blocking transparent
+asm/policy-templates#template-defaults/learning-mode	open	automatic disabled manual
+asm/policy-templates#template-defaults/minimum-accuracy-for-auto-added-signatures	open	high medium
+asm/policy-templates#template-defaults/type	open	security
+asm/policy-templates#template-type	open	application-ready generic user-defined
+asm/sections#section-type	open	antivirus attack-signatures content-profiles cookies csrf-protection data-guard database-protection evasion-techniques filetypes general-settings headers http-protocol-compliance ip-addresses parameters policy-building redirection-protection server-technologies sessions-and-logins threat-campaigns urls violations vulnerability-assessment websocket-protocol
+asm/signature-sets#filter/accuracy-filter	open	all ge
+asm/signature-sets#filter/accuracy-value	open	all high low medium
+asm/signature-sets#filter/has-cve	open	all
+asm/signature-sets#filter/last-updated-filter	open	all
+asm/signature-sets#filter/risk-filter	open	all
+asm/signature-sets#filter/risk-value	open	all
+asm/signature-sets#filter/signature-type	open	all request response
+asm/signature-sets#filter/tag-filter	open	all untagged
+asm/signature-sets#filter/user-defined-filter	open	all
+asm/signature-statuses#update-mode	open	Scheduled
+asm/tasks/api-protection-profile-config#status	open	NEW COMPLETED FAILURE
+asm/tasks/apply-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/apply-server-technologies#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-idl-files-to-graphql-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-json-validation-files-to-json-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-xml-validation-files-to-xml-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/bulk#status	open	NEW COMPLETED FAILURE
+asm/tasks/check-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/check-threat-campaigns#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-data-protection#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-policy#format	open	xml
+asm/tasks/export-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-policy-template#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-requests#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-signatures#format	open	xml
+asm/tasks/export-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-suggestions#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-to-file#status	open	NEW COMPLETED FAILURE
+asm/tasks/get-vulnerability-assessment-subscriptions#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-certificate#certificate-type	open	client
+asm/tasks/import-certificate#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-data-protection#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-open-api#api-content-format	open	json
+asm/tasks/import-open-api#api-type	open	swagger
+asm/tasks/import-open-api#application-language	open	utf-8
+asm/tasks/import-open-api#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-policy#policy-type	open	parent
+asm/tasks/import-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-policy-template#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-vulnerabilities#status	open	NEW COMPLETED FAILURE
+asm/tasks/initiate-vulnerability-assessment#status	open	NEW COMPLETED FAILURE
+asm/tasks/policy-diff#status	open	NEW COMPLETED FAILURE
+asm/tasks/policy-merge#handle-common-entities	open	ignore
+asm/tasks/policy-merge#status	open	NEW COMPLETED FAILURE
+asm/tasks/resolve-vulnerabilities#status	open	NEW COMPLETED FAILURE
+asm/tasks/terminate-vulnerability-assessment#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-enforcer#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-threat-campaigns#status	open	NEW COMPLETED FAILURE
+asm/threat-campaign-statuses#update-mode	open	Scheduled
+asm/threat-campaigns#risk	open	high
+asm/threat-campaigns#status	open	active
+asm/violations#severity	open	critical emergency error informational notice warning
+asm/violations#type	open	access-violation cookie-violation input-violation length-violation negative-security-violation none rfc-violation
+asm/virtual-server-profiles#profile-type	open	access botdefenseasm http ipip tcp websecurity
 auth/apm-auth#app-service	link	sys/application/service
 auth/apm-auth#profile-access	link	apm/profile/access
 auth/cert-ldap#app-service	link	sys/application/service
@@ -1050,19 +1588,29 @@ gtm/wideip/svcb#rules	links	gtm/rule
 ilx/plugin#from-workspace	link	ilx/workspace
 ilx/workspace#from-plugin	link	ilx/plugin
 ilx/workspace#from-workspace	link	ilx/workspace
+live-update/asm-attack-signatures/installations#status	open	install-complete
+live-update/behavioral-waf/installations#status	open	install-complete
+live-update/bot-signatures/installations#status	open	install-complete
+live-update/browser-challenges/installations#status	open	install-complete
+live-update/server-technologies/installations#status	open	install-complete
 ltm/alg-log-profile#defaults-from	link	ltm/alg-log-profile
 ltm/alg-log-profile#end-control-channel/elements	list	
 ltm/alg-log-profile#end-data-channel/elements	list	
 ltm/alg-log-profile#start-control-channel/elements	list	
 ltm/alg-log-profile#start-data-channel/elements	list	
 ltm/auth/crldp-server#host	address	
+ltm/auth/ldap#check-roles-group	closed	enabled disabled
+ltm/auth/ldap#referrals	open	yes no
 ltm/auth/ldap#servers	list	
-ltm/auth/ldap#ssl	open	
+ltm/auth/ldap#ssl	open	disabled enabled start-tls
 ltm/auth/ldap#ssl-ca-cert-file	link	sys/file/ssl-cert
 ltm/auth/ldap#ssl-client-cert	link	sys/file/ssl-cert
 ltm/auth/ldap#ssl-client-key	link	sys/file/ssl-key
 ltm/auth/ocsp-responder#sign-key	link	sys/file/ssl-key
+ltm/auth/ocsp-responder#sign-other	link	sys/file/ssl-cert
 ltm/auth/ocsp-responder#signer	link	sys/file/ssl-cert
+ltm/auth/ocsp-responder#va-file	link	sys/file/ssl-cert
+ltm/auth/ocsp-responder#verify-other	link	sys/file/ssl-cert
 ltm/auth/profile#configuration	link	ltm/auth/kerberos-delegation ltm/auth/ldap ltm/auth/radius ltm/auth/ssl-cc-ldap ltm/auth/ssl-crldp ltm/auth/ssl-ocsp ltm/auth/tacacs
 ltm/auth/profile#defaults-from	link	ltm/auth/profile
 ltm/auth/radius#servers	links	ltm/auth/radius-server
@@ -1072,6 +1620,7 @@ ltm/auth/ssl-cc-ldap#valid-roles	list
 ltm/auth/tacacs#servers	list	
 ltm/cipher/group#ordering	open	
 ltm/cipher/rule#signature-algorithms	reviewed	
+ltm/classification/application#status	closed	enabled disabled
 ltm/classification/auto-update/status#last-updated-time	device	
 ltm/classification/auto-update/status#last-updated-time	text	
 ltm/classification/auto-update/status#message	device	
@@ -1079,36 +1628,46 @@ ltm/classification/auto-update/status#message	text
 ltm/classification/auto-update/status#progress-status	device	
 ltm/classification/auto-update/status#progress-status	text	
 ltm/classification/signature-definition#progress-status	open	none success failure
+ltm/classification/urldb-feed-list#default-url-category	link	ltm/classification/url-category sys/url-db/url-category
 ltm/classification/urldb-file#ca-file	link	sys/file/ssl-cert
 ltm/clientssl-proxy/cached-certs#clientssl-profile	link	ltm/profile/client-ssl
 ltm/clientssl-proxy/cached-certs#virtual	link	ltm/virtual
 ltm/clientssl/ocsp-stapling-responses#clientssl-profile	link	ltm/profile/client-ssl
 ltm/clientssl/ocsp-stapling-responses#virtual	link	ltm/virtual
 ltm/data-group/external#ca-file	link	sys/file/ssl-cert
+ltm/data-group/internal#type	open	integer
 ltm/dns/cache/records/key#cache	link	ltm/dns/cache/resolver ltm/dns/cache/transparent ltm/dns/cache/validating-resolver
 ltm/dns/cache/records/msg#cache	link	ltm/dns/cache/resolver ltm/dns/cache/transparent ltm/dns/cache/validating-resolver
 ltm/dns/cache/records/nameserver#address	address	
 ltm/dns/cache/records/nameserver#cache	link	ltm/dns/cache/resolver ltm/dns/cache/transparent ltm/dns/cache/validating-resolver
 ltm/dns/cache/records/rrset#cache	link	ltm/dns/cache/resolver ltm/dns/cache/transparent ltm/dns/cache/validating-resolver
-ltm/dns/cache/resolver#response-policy-zones/action	open	
+ltm/dns/cache/resolver#qname-minimisation	closed	yes no
+ltm/dns/cache/resolver#response-policy-zones/action	open	donotuse nxdomain walled-garden disabled drop given nodata passthru
+ltm/dns/cache/resolver#response-policy-zones/logs-and-stats-only	closed	yes no
 ltm/dns/cache/resolver#root-hints	list:address	
 ltm/dns/cache/resolver#route-domain	link	net/route-domain
-ltm/dns/cache/transparent#response-policy-zones/action	open	
+ltm/dns/cache/transparent#response-policy-zones/action	open	donotuse nxdomain walled-garden disabled drop given nodata passthru
+ltm/dns/cache/transparent#response-policy-zones/logs-and-stats-only	closed	yes no
 ltm/dns/cache/validating-resolver#dlv-anchors	list	
-ltm/dns/cache/validating-resolver#response-policy-zones/action	open	
+ltm/dns/cache/validating-resolver#qname-minimisation	closed	yes no
+ltm/dns/cache/validating-resolver#response-policy-zones/action	open	donotuse nxdomain walled-garden disabled drop given nodata passthru
+ltm/dns/cache/validating-resolver#response-policy-zones/logs-and-stats-only	closed	yes no
 ltm/dns/cache/validating-resolver#root-hints	list:address	
 ltm/dns/cache/validating-resolver#route-domain	link	net/route-domain
 ltm/dns/cache/validating-resolver#trust-anchors	list	
 ltm/dns/dnssec/key#certificate-file	link	sys/file/ssl-cert
 ltm/dns/dnssec/key#key-file	link	sys/file/ssl-key
 ltm/dns/hpke/key#profile	link	ltm/dns/hpke/profile
+ltm/dns/hpke/profile#aead	open	aes128gcm
 ltm/dns/nameserver#address	address	
 ltm/dns/nameserver#route-domain	link	net/route-domain
 ltm/dns/nameserver#tsig-key	link	ltm/dns/tsig-key
-ltm/dns/tsig-key#algorithm	open	
+ltm/dns/tsig-key#algorithm	open	hmacmd5 hmacsha1 hmacsha256 hmacsha512
 ltm/dns/zone#dns-express-allow-notify	list:address	
 ltm/dns/zone#dns-express-server	link	ltm/dns/nameserver
 ltm/dns/zone#server-tsig-key	link	ltm/dns/tsig-key
+ltm/eviction-policy#strategies/bias-fast/enabled	closed	true false
+ltm/eviction-policy#strategies/bias-slow/enabled	closed	true false
 ltm/eviction-policy#strategies/low-priority-route-domain/names	links	net/route-domain
 ltm/eviction-policy#strategies/low-priority-virtual-server/names	links	ltm/virtual
 ltm/ifile#file-name	link	sys/file/ifile
@@ -1120,12 +1679,14 @@ ltm/lsn-pool#egress-interfaces	links	net/tunnels/tunnel net/vlan net/vlan-group
 ltm/lsn-pool#log-profile	link	ltm/lsn-log-profile
 ltm/lsn-pool#log-publisher	link	sys/log-config/publisher
 ltm/lsn-pool#members	list:network	
-ltm/lsn-pool#pcp/dslite_tunnel	link	net/tunnels/tunnel
+ltm/lsn-pool#pcp/dslite	link	net/tunnels/tunnel
 ltm/lsn-pool#pcp/profile	link	ltm/profile/pcp
 ltm/lsn-pool#pcp/selfip	link	net/self
 ltm/message-routing/diameter/peer#pool	link	ltm/pool
 ltm/message-routing/diameter/peer#transport-config	link	ltm/message-routing/diameter/transport-config
 ltm/message-routing/diameter/profile/router#defaults-from	link	ltm/message-routing/diameter/profile/router
+ltm/message-routing/diameter/profile/router#dictionary-name	link	ltm/data-group/internal
+ltm/message-routing/diameter/profile/router#mirror	closed	enabled disabled
 ltm/message-routing/diameter/profile/router#routes	links	ltm/message-routing/diameter/route
 ltm/message-routing/diameter/profile/session#array-acct-application-id	list:integer	
 ltm/message-routing/diameter/profile/session#array-auth-application-id	list:integer	
@@ -1139,13 +1700,17 @@ ltm/message-routing/generic/peer#transport-config	link	ltm/message-routing/gener
 ltm/message-routing/generic/protocol#defaults-from	link	ltm/message-routing/generic/protocol
 ltm/message-routing/generic/route#peers	links	ltm/message-routing/generic/peer
 ltm/message-routing/generic/router#defaults-from	link	ltm/message-routing/generic/router
+ltm/message-routing/generic/router#mirror	closed	enabled disabled
 ltm/message-routing/generic/router#routes	links	ltm/message-routing/generic/route
 ltm/message-routing/generic/transport-config#source-address-translation/pool	link	ltm/snatpool
 ltm/message-routing/mqtt/peer#pool	link	ltm/pool
 ltm/message-routing/mqtt/peer#transport-config	link	ltm/message-routing/mqtt/transport-config
 ltm/message-routing/mqtt/profile/router#defaults-from	link	ltm/message-routing/mqtt/profile/router
 ltm/message-routing/mqtt/profile/router#route	links	ltm/message-routing/mqtt/route
+ltm/message-routing/mqtt/profile/session#client-will-handling-mode	open	ignore
 ltm/message-routing/mqtt/profile/session#defaults-from	link	ltm/message-routing/mqtt/profile/session
+ltm/message-routing/mqtt/profile/session#peered-session-mode	closed	enabled disabled
+ltm/message-routing/mqtt/profile/session#server-will-handling-mode	open	ignore
 ltm/message-routing/mqtt/route#peer	link	ltm/message-routing/mqtt/peer
 ltm/message-routing/mqtt/route#virtual-server	link	ltm/virtual
 ltm/message-routing/mqtt/transport-config#source-address-translation/pool	link	ltm/snatpool
@@ -1153,6 +1718,8 @@ ltm/message-routing/sip/peer#pool	link	ltm/pool
 ltm/message-routing/sip/peer#transport-config	link	ltm/message-routing/sip/transport-config
 ltm/message-routing/sip/profile/router#log-profile	link	ltm/alg-log-profile
 ltm/message-routing/sip/profile/router#log-publisher	link	sys/log-config/publisher
+ltm/message-routing/sip/profile/router#nonregister-subscriber-callout	closed	enabled disabled
+ltm/message-routing/sip/profile/router#nonregister-subscriber-listener	closed	enabled disabled
 ltm/message-routing/sip/profile/router#routes	links	ltm/message-routing/sip/route
 ltm/message-routing/sip/profile/session#loop-detection-mode	open	
 ltm/message-routing/sip/profile/session#persistence/persist-key	open	
@@ -1172,6 +1739,7 @@ ltm/monitor/firepass#defaults-from	link	ltm/monitor/firepass
 ltm/monitor/firepass#destination	text	
 ltm/monitor/ftp#defaults-from	link	ltm/monitor/ftp
 ltm/monitor/ftp#destination	text	
+ltm/monitor/ftp#mode	open	port
 ltm/monitor/gateway-icmp#defaults-from	link	ltm/monitor/gateway-icmp
 ltm/monitor/gateway-icmp#destination	text	
 ltm/monitor/http#defaults-from	link	ltm/monitor/http
@@ -1196,8 +1764,11 @@ ltm/monitor/module-score#defaults-from	link	ltm/monitor/module-score
 ltm/monitor/module-score#destination	text	
 ltm/monitor/module-score#pool	link	ltm/pool
 ltm/monitor/module-score#snmp-ip-address	address	
+ltm/monitor/mqtt#debug	closed	yes no
 ltm/monitor/mqtt#defaults-from	link	ltm/monitor/mqtt
 ltm/monitor/mqtt#destination	text	
+ltm/monitor/mqtt#mqtt-version	open	3.1
+ltm/monitor/mqtt#snat-pool	link	ltm/snatpool
 ltm/monitor/mssql#defaults-from	link	ltm/monitor/mssql
 ltm/monitor/mssql#destination	text	
 ltm/monitor/mysql#defaults-from	link	ltm/monitor/mysql
@@ -1242,6 +1813,8 @@ ltm/monitor/snmp-dca-base#defaults-from	link	ltm/monitor/snmp-dca-base
 ltm/monitor/snmp-dca-base#destination	text	
 ltm/monitor/soap#defaults-from	link	ltm/monitor/soap
 ltm/monitor/soap#destination	text	
+ltm/monitor/soap#parameter-type	open	bool long int string
+ltm/monitor/soap#return-type	open	bool char double long short float int string
 ltm/monitor/tcp#defaults-from	link	ltm/monitor/tcp
 ltm/monitor/tcp#destination	text	
 ltm/monitor/tcp-echo#defaults-from	link	ltm/monitor/tcp-echo
@@ -1258,10 +1831,14 @@ ltm/monitor/wap#destination	text
 ltm/monitor/wap#framed-address	address	
 ltm/monitor/wmi#defaults-from	link	ltm/monitor/wmi
 ltm/monitor/wmi#destination	text	
+ltm/nat#arp	closed	enabled disabled
 ltm/nat#originating-address	address	
 ltm/nat#traffic-group	link	cm/traffic-group
 ltm/nat#translation-address	address	
 ltm/nat#vlans	links	net/tunnels/tunnel net/vlan net/vlan-group
+ltm/node#rate-limit	integer	
+ltm/node#rate-limit	open	disabled
+ltm/node#rate-limit	reviewed	
 ltm/node#session	open	
 ltm/node#session	reviewed	
 ltm/node#state	open	
@@ -1291,9 +1868,12 @@ ltm/persistence/universal#rule	link	ltm/rule
 ltm/policy#copy-from	link	ltm/policy
 ltm/policy#draft-copy	link	ltm/policy
 ltm/policy#published-copy	link	ltm/policy
+ltm/policy-strategy#strategy	open	first-match all-match best-match
 ltm/policy/rules/actions#clone-pool	link	ltm/pool
 ltm/policy/rules/actions#ifile	link	ltm/ifile
 ltm/policy/rules/actions#internal-virtual	link	ltm/virtual
+ltm/policy/rules/actions#nexthop	address	
+ltm/policy/rules/actions#node	address	
 ltm/policy/rules/actions#pool	link	ltm/pool
 ltm/policy/rules/actions#rateclass	link	net/rate-shaping/class
 ltm/policy/rules/actions#snatpool	link	ltm/snatpool
@@ -1309,8 +1889,13 @@ ltm/pool#load-balancing-mode	open	dynamic-ratio-member dynamic-ratio-node fastes
 ltm/pool#load-balancing-mode	reviewed	
 ltm/pool#profiles	links	net/tunnels/*
 ltm/pool#profiles	open	
+ltm/pool/members#delay-timeout	integer	
+ltm/pool/members#metadata	blocks	
 ltm/pool/members#profiles	links	net/tunnels/*
 ltm/pool/members#profiles	open	
+ltm/pool/members#rate-limit	integer	
+ltm/pool/members#rate-limit	open	disabled
+ltm/pool/members#rate-limit	reviewed	
 ltm/pool/members#session	reviewed	
 ltm/profile/aimcp#defaults-from	link	ltm/profile/aimcp
 ltm/profile/analytics#defaults-from	link	ltm/profile/analytics
@@ -1320,15 +1905,19 @@ ltm/profile/analytics/alerts#metric	open
 ltm/profile/certificate-authority#ca-file	link	sys/file/ssl-cert
 ltm/profile/certificate-authority#crl-file	link	sys/file/ssl-crl
 ltm/profile/certificate-authority#defaults-from	link	ltm/profile/certificate-authority
+ltm/profile/certificate-authority#location-specific	closed	true false
+ltm/profile/certificate-authority#update-crl	closed	true false
 ltm/profile/classification#avr-publisher	link	sys/log-config/publisher
+ltm/profile/classification#avr-stat-collect	closed	on off
 ltm/profile/classification#log-publisher	link	sys/log-config/publisher
+ltm/profile/classification#log-unclassified-domain	closed	on off
 ltm/profile/classification#smtp-server	link	sys/smtp-server
 ltm/profile/client-ldap#defaults-from	link	ltm/profile/client-ldap
 ltm/profile/client-ssl#c3d-client-fallback-cert	link	sys/file/ssl-cert
 ltm/profile/client-ssl#c3d-client-fallback-cert	reviewed	
 ltm/profile/client-ssl#c3d-drop-unknown-ocsp-status	open	
 ltm/profile/client-ssl#c3d-drop-unknown-ocsp-status	reviewed	
-ltm/profile/client-ssl#c3d-ocsp	link	sys/crypto/cert-validator/ocsp
+ltm/profile/client-ssl#c3d-ocsp	link	ltm/profile/ocsp-stapling-params sys/crypto/cert-validator/ocsp
 ltm/profile/client-ssl#c3d-ocsp	reviewed	
 ltm/profile/client-ssl#cert-key-chain/chain	link	sys/file/ssl-cert
 ltm/profile/client-ssl#cert-key-chain/usage	open	
@@ -1339,6 +1928,10 @@ ltm/profile/client-ssl#destination-ip-whitelist	link	ltm/data-group/external ltm
 ltm/profile/client-ssl#handshake-timeout	reviewed	
 ltm/profile/client-ssl#hostname-blacklist	link	ltm/data-group/external ltm/data-group/internal
 ltm/profile/client-ssl#hostname-whitelist	link	ltm/data-group/external ltm/data-group/internal
+ltm/profile/client-ssl#inherit-ca-certkeychain	closed	true false
+ltm/profile/client-ssl#inherit-ca-certkeychain	reviewed	
+ltm/profile/client-ssl#inherit-certkeychain	closed	true false
+ltm/profile/client-ssl#inherit-certkeychain	reviewed	
 ltm/profile/client-ssl#log-ssl-c3d-events	open	
 ltm/profile/client-ssl#log-ssl-c3d-events	reviewed	
 ltm/profile/client-ssl#log-ssl-client-authentication-events	open	
@@ -1363,7 +1956,7 @@ ltm/profile/client-ssl#ssl-forward-proxy-verified-handshake	reviewed
 ltm/profile/client-ssl#ssl-sign-hash	reviewed	
 ltm/profile/connector#entry-virtual-server	link	ltm/virtual
 ltm/profile/dhcpv4#authentication/virtual	link	ltm/virtual
-ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/format	open	
+ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/format	open	mac-address mac-and-relay-id tcl-snippet mac-and-relay-option relay-option
 ltm/profile/dhcpv6#authentication/virtual	link	ltm/virtual
 ltm/profile/diameter#defaults-from	link	ltm/profile/diameter
 ltm/profile/dns#cache	link	ltm/dns/cache/resolver ltm/dns/cache/transparent ltm/dns/cache/validating-resolver
@@ -1376,16 +1969,17 @@ ltm/profile/dns-logging#log-publisher	link	sys/log-config/publisher
 ltm/profile/doh-proxy#defaults-from	link	ltm/profile/doh-proxy
 ltm/profile/doh-server#defaults-from	link	ltm/profile/doh-server
 ltm/profile/fasthttp#defaults-from	link	ltm/profile/fasthttp
-ltm/profile/fasthttp#unclean-shutdown	open	
-ltm/profile/fastl4#ip-df-mode	open	
-ltm/profile/fastl4#pva-offload-dynamic-priority	open	
-ltm/profile/fastl4#pva-offload-initial-priority	open	
+ltm/profile/fasthttp#unclean-shutdown	open	disabled enabled fast
+ltm/profile/fastl4#ip-df-mode	open	preserve set clear pmtu
+ltm/profile/fastl4#pva-offload-dynamic-priority	closed	enabled disabled
+ltm/profile/fastl4#pva-offload-initial-priority	open	low medium high none
 ltm/profile/fastl4#tcp-generate-isn	open	enabled disabled
 ltm/profile/fix#defaults-from	link	ltm/profile/fix
-ltm/profile/fix#error-action	open	
+ltm/profile/fix#error-action	open	dont-forward drop-connection
 ltm/profile/fix#message-log-publisher	link	sys/log-config/publisher
 ltm/profile/fix#report-log-publisher	link	sys/log-config/publisher
 ltm/profile/ftp#defaults-from	link	ltm/profile/ftp
+ltm/profile/ftp#inherit-vlan-list	closed	enabled disabled
 ltm/profile/ftp#log-profile	link	ltm/alg-log-profile
 ltm/profile/ftp#log-publisher	link	sys/log-config/publisher
 ltm/profile/georedundancy#defaults-from	link	ltm/profile/georedundancy
@@ -1398,10 +1992,12 @@ ltm/profile/http#enforcement/excess-server-headers	open
 ltm/profile/http#enforcement/oversize-client-headers	open	
 ltm/profile/http#enforcement/oversize-server-headers	open	
 ltm/profile/http#explicit-proxy/dns-resolver	link	net/dns-resolver
-ltm/profile/http#request-chunking	open	
-ltm/profile/http#response-chunking	open	
+ltm/profile/http#request-chunking	open	preserve rechunk sustain selective
+ltm/profile/http#response-chunking	open	preserve rechunk sustain unchunk selective
+ltm/profile/http-proxy-connect#default-state	closed	enabled disabled
 ltm/profile/http-proxy-connect#defaults-from	link	ltm/profile/http-proxy-connect
 ltm/profile/http2#defaults-from	link	ltm/profile/http2
+ltm/profile/http2#include-content-length	closed	enabled disabled
 ltm/profile/http3#defaults-from	link	ltm/profile/http3
 ltm/profile/httprouter#defaults-from	link	ltm/profile/httprouter
 ltm/profile/icap#defaults-from	link	ltm/profile/icap
@@ -1410,6 +2006,7 @@ ltm/profile/ilx#defaults-from	link	ltm/profile/ilx
 ltm/profile/ilx#plugin	link	ilx/plugin
 ltm/profile/imap#defaults-from	link	ltm/profile/imap
 ltm/profile/ipother#defaults-from	link	ltm/profile/ipother
+ltm/profile/ipother#ip-ttl-mode	open	preserve proxy set
 ltm/profile/ipsecalg#defaults-from	link	ltm/profile/ipsecalg
 ltm/profile/ipsecalg#log-profile	link	ltm/alg-log-profile
 ltm/profile/ipsecalg#log-publisher	link	sys/log-config/publisher
@@ -1429,13 +2026,25 @@ ltm/profile/mr-ratelimit-action#defaults-from	link	ltm/profile/mr-ratelimit-acti
 ltm/profile/mssql#defaults-from	link	ltm/profile/mssql
 ltm/profile/mssql#read-pool	link	ltm/pool
 ltm/profile/mssql#write-pool	link	ltm/pool
+ltm/profile/nat-stats#address-utilization-thresholds/high-threshold	integer	
+ltm/profile/nat-stats#address-utilization-thresholds/low-threshold	integer	
+ltm/profile/nat-stats#description	text	
+ltm/profile/nat-stats#error-thresholds/threshold	integer	
+ltm/profile/nat-stats#error-thresholds/time-frame	integer	
+ltm/profile/nat-stats#port-utilization-thresholds/high-threshold	integer	
+ltm/profile/nat-stats#port-utilization-thresholds/low-threshold	integer	
 ltm/profile/netflow#defaults-from	link	ltm/profile/netflow
+ltm/profile/netflow#netflow-version	open	version-5 either-version version-9
 ltm/profile/ntlm#defaults-from	link	ltm/profile/ntlm
 ltm/profile/ocsp#defaults-from	link	ltm/profile/ocsp
+ltm/profile/ocsp-stapling-params#cache-timeout	integer	
+ltm/profile/ocsp-stapling-params#cache-timeout	open	indefinite
 ltm/profile/ocsp-stapling-params#dns-resolver	link	net/dns-resolver
 ltm/profile/ocsp-stapling-params#proxy-server-pool	link	ltm/pool
+ltm/profile/ocsp-stapling-params#sign-hash	open	sha256 sha1
 ltm/profile/ocsp-stapling-params#signer-cert	link	sys/file/ssl-cert
 ltm/profile/ocsp-stapling-params#signer-key	link	sys/file/ssl-key
+ltm/profile/ocsp-stapling-params#strict-resp-cert-check	closed	enabled disabled
 ltm/profile/ocsp-stapling-params#trusted-ca	link	sys/file/ssl-cert
 ltm/profile/ocsp-stapling-params#trusted-responders	link	sys/file/ssl-cert
 ltm/profile/one-connect#defaults-from	link	ltm/profile/one-connect
@@ -1453,40 +2062,71 @@ ltm/profile/radius#pem-protocol-profile-radius	link	pem/protocol/profile/radius
 ltm/profile/request-adapt#defaults-from	link	ltm/profile/request-adapt
 ltm/profile/request-adapt#internal-virtual	link	ltm/virtual
 ltm/profile/request-log#defaults-from	link	ltm/profile/request-log
-ltm/profile/request-log#log-request-logging-errors	open	
-ltm/profile/request-log#log-response-by-default	open	
-ltm/profile/request-log#proxy-close-on-error	open	
-ltm/profile/request-log#proxy-respond-on-logging-error	open	
+ltm/profile/request-log#log-request-logging-errors	closed	yes no
+ltm/profile/request-log#log-response-by-default	closed	yes no
+ltm/profile/request-log#log-response-logging-errors	closed	enabled disabled
+ltm/profile/request-log#proxy-close-on-error	closed	yes no
+ltm/profile/request-log#proxy-respond-on-logging-error	closed	yes no
 ltm/profile/request-log#request-log-error-pool	link	ltm/pool
-ltm/profile/request-log#request-log-error-protocol	open	
+ltm/profile/request-log#request-log-error-protocol	open	mds-udp TCP UDP none mds-tcp
 ltm/profile/request-log#request-log-pool	link	ltm/pool
-ltm/profile/request-log#request-log-protocol	open	
+ltm/profile/request-log#request-log-protocol	open	mds-udp TCP UDP none mds-tcp
 ltm/profile/request-log#response-log-error-pool	link	ltm/pool
-ltm/profile/request-log#response-log-error-protocol	open	
+ltm/profile/request-log#response-log-error-protocol	open	mds-udp TCP UDP none mds-tcp
 ltm/profile/request-log#response-log-pool	link	ltm/pool
-ltm/profile/request-log#response-log-protocol	open	
+ltm/profile/request-log#response-log-protocol	open	mds-udp TCP UDP none mds-tcp
 ltm/profile/response-adapt#defaults-from	link	ltm/profile/response-adapt
 ltm/profile/response-adapt#internal-virtual	link	ltm/virtual
 ltm/profile/rewrite#java-crl	link	sys/file/ssl-crl
+ltm/profile/rewrite#request/insert-xforwarded-for	closed	enabled disabled
+ltm/profile/rewrite#request/insert-xforwarded-host	closed	enabled disabled
+ltm/profile/rewrite#request/insert-xforwarded-proto	closed	enabled disabled
+ltm/profile/rewrite#request/rewrite-headers	closed	enabled disabled
+ltm/profile/rewrite#response/rewrite-content	closed	enabled disabled
+ltm/profile/rewrite#response/rewrite-headers	closed	enabled disabled
+ltm/profile/rewrite/uri-rules#client/port	integer	
+ltm/profile/rewrite/uri-rules#server/port	integer	
 ltm/profile/rtsp#defaults-from	link	ltm/profile/rtsp
 ltm/profile/rtsp#log-profile	link	ltm/alg-log-profile
 ltm/profile/rtsp#log-publisher	link	sys/log-config/publisher
+ltm/profile/sctp#client-side-multihoming	closed	enabled disabled
 ltm/profile/sctp#defaults-from	link	ltm/profile/sctp
+ltm/profile/sctp#server-side-multihoming	closed	enabled disabled
 ltm/profile/server-ldap#defaults-from	link	ltm/profile/server-ldap
 ltm/profile/server-ssl#authenticate	reviewed	
 ltm/profile/server-ssl#c3d-ca-cert	link	sys/file/ssl-cert
+ltm/profile/server-ssl#c3d-ca-cert	reviewed	
 ltm/profile/server-ssl#c3d-ca-key	link	sys/file/ssl-key
+ltm/profile/server-ssl#c3d-ca-key	reviewed	
+ltm/profile/server-ssl#c3d-cache-forged-cert	closed	enabled disabled
+ltm/profile/server-ssl#c3d-cache-forged-cert	reviewed	
+ltm/profile/server-ssl#c3d-override-cert-start-date	closed	enabled disabled
+ltm/profile/server-ssl#c3d-override-cert-start-date	reviewed	
 ltm/profile/server-ssl#crl	link	sys/crypto/cert-validator/crl
 ltm/profile/server-ssl#crl-file	link	sys/file/ssl-crl
 ltm/profile/server-ssl#expire-cert-response-control	reviewed	
 ltm/profile/server-ssl#log-publisher	link	sys/log-config/publisher
-ltm/profile/server-ssl#log-ssl-c3d-events	open	
-ltm/profile/server-ssl#log-ssl-client-authentication-events	open	
-ltm/profile/server-ssl#log-ssl-forward-proxy-events	open	
-ltm/profile/server-ssl#log-ssl-handshake-events	open	
+ltm/profile/server-ssl#log-publisher	reviewed	
+ltm/profile/server-ssl#log-ssl-c3d-events	open	alert crit debug emerg err info notice
+ltm/profile/server-ssl#log-ssl-c3d-events	reviewed	
+ltm/profile/server-ssl#log-ssl-client-authentication-events	open	alert crit debug emerg err info notice
+ltm/profile/server-ssl#log-ssl-client-authentication-events	reviewed	
+ltm/profile/server-ssl#log-ssl-forward-proxy-events	open	alert crit debug emerg err info notice
+ltm/profile/server-ssl#log-ssl-forward-proxy-events	reviewed	
+ltm/profile/server-ssl#log-ssl-handshake-events	open	alert crit debug emerg err info notice
+ltm/profile/server-ssl#log-ssl-handshake-events	reviewed	
 ltm/profile/server-ssl#ocsp	link	sys/crypto/cert-validator/ocsp
 ltm/profile/server-ssl#peer-cert-mode	reviewed	
+ltm/profile/server-ssl#revoked-cert-status-response-control	open	ignore mask
+ltm/profile/server-ssl#revoked-cert-status-response-control	reviewed	
+ltm/profile/server-ssl#ssl-c3d	closed	enabled disabled
+ltm/profile/server-ssl#ssl-c3d	reviewed	
+ltm/profile/server-ssl#ssl-forward-proxy-verified-handshake	closed	enabled disabled
+ltm/profile/server-ssl#ssl-forward-proxy-verified-handshake	reviewed	
+ltm/profile/server-ssl#unknown-cert-status-response-control	open	drop mask
+ltm/profile/server-ssl#unknown-cert-status-response-control	reviewed	
 ltm/profile/server-ssl#untrusted-cert-response-control	reviewed	
+ltm/profile/service#type	open	inline captive-portal icap inline-http inline-http-explicit tap
 ltm/profile/sip#defaults-from	link	ltm/profile/sip
 ltm/profile/sip#log-profile	link	ltm/alg-log-profile
 ltm/profile/sip#log-publisher	link	sys/log-config/publisher
@@ -1495,9 +2135,13 @@ ltm/profile/smtps#defaults-from	link	ltm/profile/smtps
 ltm/profile/socks#defaults-from	link	ltm/profile/socks
 ltm/profile/socks#dns-resolver	link	net/dns-resolver
 ltm/profile/splitsessionclient#defaults-from	link	ltm/profile/splitsessionclient
+ltm/profile/splitsessionclient#local-peer	closed	true false
 ltm/profile/splitsessionclient#peer-ip	address	
+ltm/profile/splitsessionclient#session-lookup-type	open	http-header session-flow
 ltm/profile/splitsessionserver#defaults-from	link	ltm/profile/splitsessionserver
 ltm/profile/splitsessionserver#listen-ip	address	
+ltm/profile/splitsessionserver#local-peer	closed	true false
+ltm/profile/splitsessionserver#session-lookup-type	open	http-header session-flow
 ltm/profile/splitsessionserver#splitsessionclient	link	ltm/profile/splitsessionclient
 ltm/profile/sse#defaults-from	link	ltm/profile/sse
 ltm/profile/statistics#defaults-from	link	ltm/profile/statistics
@@ -1512,10 +2156,14 @@ ltm/profile/tftp#log-publisher	link	sys/log-config/publisher
 ltm/profile/traffic-acceleration#defaults-from	link	ltm/profile/traffic-acceleration
 ltm/profile/web-security#defaults-from	link	ltm/profile/web-security
 ltm/profile/websocket#defaults-from	link	ltm/profile/websocket
+ltm/profile/websocket#payload-processing-mode	open	termination
 ltm/profile/websocket#payload-protocol-profile	link	ltm/profile/mqtt
 ltm/profile/xml#defaults-from	link	ltm/profile/xml
+ltm/rule#metadata/persist	closed	true false
 ltm/rule-profiler#publisher	link	sys/log-config/publisher
+ltm/rule-profiler#state	closed	enabled disabled
 ltm/snat#mirror	open	
+ltm/snat#origins/name	network	
 ltm/snat#snatpool	link	ltm/snatpool
 ltm/snat#translation	link	ltm/snat-translation
 ltm/snat#vlans	links	net/tunnels/tunnel net/vlan net/vlan-group
@@ -1529,38 +2177,103 @@ ltm/traffic-class#source-mask	address
 ltm/traffic-matching-criteria#destination-address-inline	network	
 ltm/traffic-matching-criteria#destination-address-list	link	net/address-list
 ltm/traffic-matching-criteria#destination-port-list	link	net/port-list
+ltm/traffic-matching-criteria#route-domain	link	net/route-domain
+ltm/traffic-matching-criteria#route-domain	open	any
 ltm/traffic-matching-criteria#source-address-inline	network	
 ltm/traffic-matching-criteria#source-address-list	link	net/address-list
 ltm/traffic-matching-criteria#source-port-list	link	net/port-list
+ltm/virtual#auto-discovery	closed	enabled disabled
 ltm/virtual#bwc-policy	link	net/bwc/policy
 ltm/virtual#clone-pools/name	link	ltm/pool
 ltm/virtual#creation-time	device	
 ltm/virtual#creation-time	reviewed	
+ltm/virtual#ephemeral-auth-access-config	link	apm/ephemeral-auth/access-config
 ltm/virtual#ip-intelligence-policy	link	security/ip-intelligence/policy
+ltm/virtual#ip-protocol	open	any tcp
+ltm/virtual#ip-protocol	reviewed	
 ltm/virtual#last-modified-time	device	
 ltm/virtual#last-modified-time	reviewed	
 ltm/virtual#mirror	open	
+ltm/virtual#mobile-app-tunnel	closed	enabled disabled
+ltm/virtual#rate-limit	integer	
+ltm/virtual#rate-limit	open	disabled
+ltm/virtual#rate-limit	reviewed	
 ltm/virtual#security-nat-policy/policy	link	security/nat/policy
 ltm/virtual#snatpool	link	ltm/snatpool
 ltm/virtual#source-address-translation/pool	link	ltm/lsn-pool ltm/snatpool
 ltm/virtual-address#address	address	
 ltm/virtual-address#icmp-echo	open	
 ltm/virtual-address#mask	address	
+ltm/virtual/fw-active#destination	block	
+ltm/virtual/fw-active#destination/addresses	blocks	
+ltm/virtual/fw-active#destination/fqdns	blocks	
+ltm/virtual/fw-active#destination/geo	blocks	
+ltm/virtual/fw-active#destination/ports	blocks	
+ltm/virtual/fw-active#icmp	blocks	
 ltm/virtual/fw-active#irule	link	ltm/rule
 ltm/virtual/fw-active#rule-list	link	security/firewall/rule-list
 ltm/virtual/fw-active#schedule	link	security/firewall/schedule
 ltm/virtual/fw-active#service-policy	link	net/service-policy
+ltm/virtual/fw-active#source	block	
+ltm/virtual/fw-active#source/addresses	blocks	
+ltm/virtual/fw-active#source/fqdns	blocks	
+ltm/virtual/fw-active#source/geo	blocks	
+ltm/virtual/fw-active#source/identity	block	
+ltm/virtual/fw-active#source/identity/subscriber-groups	blocks	
+ltm/virtual/fw-active#source/identity/subscribers	blocks	
+ltm/virtual/fw-active#source/identity/user-groups	blocks	
+ltm/virtual/fw-active#source/identity/users	blocks	
+ltm/virtual/fw-active#source/ports	blocks	
 ltm/virtual/fw-active#virtual-server	link	ltm/virtual
+ltm/virtual/fw-enforced-policy-rules#destination	block	
+ltm/virtual/fw-enforced-policy-rules#destination/addresses	blocks	
+ltm/virtual/fw-enforced-policy-rules#destination/fqdns	blocks	
+ltm/virtual/fw-enforced-policy-rules#destination/geo	blocks	
+ltm/virtual/fw-enforced-policy-rules#destination/ports	blocks	
+ltm/virtual/fw-enforced-policy-rules#icmp	blocks	
 ltm/virtual/fw-enforced-policy-rules#irule	link	ltm/rule
 ltm/virtual/fw-enforced-policy-rules#rule-list	link	security/firewall/rule-list
 ltm/virtual/fw-enforced-policy-rules#schedule	link	security/firewall/schedule
 ltm/virtual/fw-enforced-policy-rules#service-policy	link	net/service-policy
+ltm/virtual/fw-enforced-policy-rules#source	block	
+ltm/virtual/fw-enforced-policy-rules#source/addresses	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/fqdns	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/geo	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/identity	block	
+ltm/virtual/fw-enforced-policy-rules#source/identity/subscriber-groups	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/identity/subscribers	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/identity/user-groups	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/identity/users	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/ports	blocks	
 ltm/virtual/fw-enforced-policy-rules#virtual-server	link	ltm/virtual
+ltm/virtual/fw-staged-policy-rules#destination	block	
+ltm/virtual/fw-staged-policy-rules#destination/addresses	blocks	
+ltm/virtual/fw-staged-policy-rules#destination/fqdns	blocks	
+ltm/virtual/fw-staged-policy-rules#destination/geo	blocks	
+ltm/virtual/fw-staged-policy-rules#destination/ports	blocks	
+ltm/virtual/fw-staged-policy-rules#icmp	blocks	
 ltm/virtual/fw-staged-policy-rules#irule	link	ltm/rule
 ltm/virtual/fw-staged-policy-rules#rule-list	link	security/firewall/rule-list
 ltm/virtual/fw-staged-policy-rules#schedule	link	security/firewall/schedule
 ltm/virtual/fw-staged-policy-rules#service-policy	link	net/service-policy
+ltm/virtual/fw-staged-policy-rules#source	block	
+ltm/virtual/fw-staged-policy-rules#source/addresses	blocks	
+ltm/virtual/fw-staged-policy-rules#source/fqdns	blocks	
+ltm/virtual/fw-staged-policy-rules#source/geo	blocks	
+ltm/virtual/fw-staged-policy-rules#source/identity	block	
+ltm/virtual/fw-staged-policy-rules#source/identity/subscriber-groups	blocks	
+ltm/virtual/fw-staged-policy-rules#source/identity/subscribers	blocks	
+ltm/virtual/fw-staged-policy-rules#source/identity/user-groups	blocks	
+ltm/virtual/fw-staged-policy-rules#source/identity/users	blocks	
+ltm/virtual/fw-staged-policy-rules#source/ports	blocks	
 ltm/virtual/fw-staged-policy-rules#virtual-server	link	ltm/virtual
+ltm/virtual/security-nat-rules#destination	block	
+ltm/virtual/security-nat-rules#destination/addresses	blocks	
+ltm/virtual/security-nat-rules#destination/ports	blocks	
+ltm/virtual/security-nat-rules#source	block	
+ltm/virtual/security-nat-rules#source/addresses	blocks	
+ltm/virtual/security-nat-rules#source/ports	blocks	
+ltm/virtual/security-nat-rules#translation	block	
 net/address-list#address-lists	blocks	
 net/address-list#address-lists/name	link	net/address-list security/firewall/address-list
 net/address-list#addresses	blocks	
@@ -1602,12 +2315,22 @@ net/dns-resolver#app-service	link	sys/application/service
 net/dns-resolver#forward-zones/nameservers/name	endpoint	
 net/dns-resolver#nameserver-ttl	unit	seconds
 net/dns-resolver#prefetch	open	no
-net/dns-resolver#qname-minimisation	open	no
+net/dns-resolver#qname-minimisation	open	no yes
 net/dns-resolver#randomize-query-name-case	closed	yes no
 net/dns-resolver#use-ipv4	closed	yes no
 net/dns-resolver#use-ipv6	closed	yes no
 net/dns-resolver#use-tcp	closed	yes no
 net/dns-resolver#use-udp	closed	yes no
+net/dns-validating-resolver#answer-default-zones	open	no yes
+net/dns-validating-resolver#prefetch	open	no yes
+net/dns-validating-resolver#prefetch-key	open	no yes
+net/dns-validating-resolver#qname-minimisation	open	no yes
+net/dns-validating-resolver#randomize-query-name-case	open	no yes
+net/dns-validating-resolver#route-domain	link	net/route-domain
+net/dns-validating-resolver#use-ipv4	open	no yes
+net/dns-validating-resolver#use-ipv6	open	no yes
+net/dns-validating-resolver#use-tcp	open	no yes
+net/dns-validating-resolver#use-udp	open	no yes
 net/f5optics#app-service	link	sys/application/service
 net/fdb/tunnel#app-service	link	sys/application/service
 net/fdb/tunnel/records#app-service	link	sys/application/service
@@ -1626,6 +2349,7 @@ net/interface#force-gigabit-fiber	closed	enabled disabled
 net/interface#forward-error-correction	open	enabled disabled not-supported
 net/interface#link-traps-enabled	closed	true false
 net/interface#lldp-admin	closed	disable rxonly txonly txrx
+net/interface#mac-address	text	
 net/interface#media	open	auto no-phy
 net/interface#media-fixed	open	auto no-phy
 net/interface#media-sfp	open	auto none no-phy
@@ -1645,10 +2369,11 @@ net/ipsec/ike-peer#ip4-dhcp	address
 net/ipsec/ike-peer#ip4-dns	address	
 net/ipsec/ike-peer#ip6-dhcp	address	
 net/ipsec/ike-peer#ip6-dns	address	
-net/ipsec/ike-peer#is-access-ipsec	open	false
+net/ipsec/ike-peer#is-access-ipsec	open	false true
 net/ipsec/ike-peer#mode	closed	main aggressive
 net/ipsec/ike-peer#my-id-type	closed	address asn1dn fqdn keyid-tag user-fqdn
 net/ipsec/ike-peer#nat-traversal	closed	on off force
+net/ipsec/ike-peer#ocsp-cert-validator	link	ltm/profile/ocsp-stapling-params sys/crypto/cert-validator/ocsp
 net/ipsec/ike-peer#ocsp-ha-reauth	unit	minutes
 net/ipsec/ike-peer#ocsp-jitter-percent	unit	percent
 net/ipsec/ike-peer#ocsp-lifetime	unit	minutes
@@ -1659,8 +2384,8 @@ net/ipsec/ike-peer#peers-cert-file	link	sys/file/ssl-cert
 net/ipsec/ike-peer#peers-cert-type	closed	certfile none
 net/ipsec/ike-peer#peers-id-type	closed	address asn1dn fqdn keyid-tag user-fqdn
 net/ipsec/ike-peer#phase1-auth-method	closed	pre-shared-key rsa-signature dss ecdsa-256 ecdsa-384 ecdsa-521
-net/ipsec/ike-peer#phase1-encrypt-algorithm	open	3des aes blowfish camellia cast128 des
-net/ipsec/ike-peer#phase1-hash-algorithm	open	md5 sha1 sha256 sha384 sha512
+net/ipsec/ike-peer#phase1-encrypt-algorithm	open	3des aes aes-gcm128 aes-gcm192 aes-gcm256 aes128 aes192 aes256 blowfish camellia cast128 des
+net/ipsec/ike-peer#phase1-hash-algorithm	open	aes-gcm128 aes-gcm192 aes-gcm256 md5 sha1 sha256 sha384 sha512
 net/ipsec/ike-peer#phase1-perfect-forward-secrecy	closed	modp768 modp1024 modp1536 modp2048 modp3072 modp4096 modp6144 modp8192 ecp256 ecp384 ecp521
 net/ipsec/ike-peer#prf	closed	sha1 sha256 sha384 sha512
 net/ipsec/ike-peer#proxy-support	closed	enabled disabled
@@ -1675,22 +2400,26 @@ net/ipsec/ipsec-policy#ike-phase2-auth-algorithm	closed	aes-gcm128 aes-gcm192 ae
 net/ipsec/ipsec-policy#ike-phase2-encrypt-algorithm	closed	3des aes128 aes192 aes256 null aes-gcm128 aes-gcm192 aes-gcm256 aes-gmac128 aes-gmac192 aes-gmac256
 net/ipsec/ipsec-policy#ike-phase2-perfect-forward-secrecy	open	modp768 modp1024 modp1536 modp2048 modp3072 modp4096 modp6144 modp8192 none
 net/ipsec/ipsec-policy#ipcomp	closed	deflate none null
-net/ipsec/ipsec-policy#is-access-ipsec	open	false
+net/ipsec/ipsec-policy#is-access-ipsec	open	false true
 net/ipsec/ipsec-policy#mode	closed	transport tunnel interface
-net/ipsec/ipsec-policy#protocol	open	esp
+net/ipsec/ipsec-policy#protocol	open	ah esp
 net/ipsec/ipsec-policy#tunnel-local-address	address	
 net/ipsec/ipsec-policy#tunnel-remote-address	address	
 net/ipsec/ipsec-sa#traffic-selector	link	net/ipsec/traffic-selector
 net/ipsec/manual-security-association#app-service	link	sys/application/service
+net/ipsec/manual-security-association#auth-algorithm	text	
+net/ipsec/manual-security-association#auth-key-encrypted	text	
 net/ipsec/manual-security-association#destination-address	address	
 net/ipsec/manual-security-association#encrypt-algorithm	closed	3des aes128 aes192 aes256 null
+net/ipsec/manual-security-association#encrypt-key-encrypted	text	
 net/ipsec/manual-security-association#ipsec-policy	link	net/ipsec/ipsec-policy
+net/ipsec/manual-security-association#protocol	open	ah
 net/ipsec/manual-security-association#source-address	address	
-net/ipsec/traffic-selector#action	open	protect
+net/ipsec/traffic-selector#action	open	discard protect
 net/ipsec/traffic-selector#app-service	link	sys/application/service
 net/ipsec/traffic-selector#destination-address	network	
 net/ipsec/traffic-selector#direction	closed	both in out
-net/ipsec/traffic-selector#is-access-ipsec	open	false
+net/ipsec/traffic-selector#is-access-ipsec	open	false true
 net/ipsec/traffic-selector#source-address	network	
 net/multicast-globals#rate-limit	closed	enabled disabled
 net/ndp#app-service	link	sys/application/service
@@ -1711,6 +2440,7 @@ net/rate-shaping/class#direction	closed	any to-client to-server
 net/rate-shaping/class#drop-policy	open	fred red tail
 net/rate-shaping/class#parent	link	net/rate-shaping/class
 net/rate-shaping/class#shaping-policy	link	net/rate-shaping/shaping-policy
+net/rate-shaping/color-policer#action	open	default
 net/rate-shaping/color-policer#app-service	link	sys/application/service
 net/rate-shaping/drop-policy#app-service	link	sys/application/service
 net/rate-shaping/drop-policy#type	closed	fred red tail
@@ -1733,19 +2463,76 @@ net/route-domain#fw-staged-policy	link	security/firewall/policy
 net/route-domain#ip-intelligence-policy	link	security/ip-intelligence/policy
 net/route-domain#parent	link	net/route-domain
 net/route-domain#security-nat-policy	link	security/nat/policy
+net/route-domain#security-packet-filter-policy	link	security/packet-filter/policy
 net/route-domain#service-policy	link	net/service-policy
 net/route-domain#strict	closed	enabled disabled
 net/route-domain#vlans	links	net/tunnels/tunnel net/vlan
 net/route-domain/fw-active#app-service	link	sys/application/service
+net/route-domain/fw-active#destination	block	
+net/route-domain/fw-active#destination/addresses	blocks	
+net/route-domain/fw-active#destination/fqdns	blocks	
+net/route-domain/fw-active#destination/geo	blocks	
+net/route-domain/fw-active#destination/ports	blocks	
+net/route-domain/fw-active#icmp	blocks	
+net/route-domain/fw-active#source	block	
+net/route-domain/fw-active#source/addresses	blocks	
+net/route-domain/fw-active#source/fqdns	blocks	
+net/route-domain/fw-active#source/geo	blocks	
+net/route-domain/fw-active#source/identity	block	
+net/route-domain/fw-active#source/identity/subscriber-groups	blocks	
+net/route-domain/fw-active#source/identity/subscribers	blocks	
+net/route-domain/fw-active#source/identity/user-groups	blocks	
+net/route-domain/fw-active#source/identity/users	blocks	
+net/route-domain/fw-active#source/ports	blocks	
 net/route-domain/fw-enforced-policy-rules#app-service	link	sys/application/service
+net/route-domain/fw-enforced-policy-rules#destination	block	
+net/route-domain/fw-enforced-policy-rules#destination/addresses	blocks	
+net/route-domain/fw-enforced-policy-rules#destination/fqdns	blocks	
+net/route-domain/fw-enforced-policy-rules#destination/geo	blocks	
+net/route-domain/fw-enforced-policy-rules#destination/ports	blocks	
+net/route-domain/fw-enforced-policy-rules#icmp	blocks	
+net/route-domain/fw-enforced-policy-rules#source	block	
+net/route-domain/fw-enforced-policy-rules#source/addresses	blocks	
+net/route-domain/fw-enforced-policy-rules#source/fqdns	blocks	
+net/route-domain/fw-enforced-policy-rules#source/geo	blocks	
+net/route-domain/fw-enforced-policy-rules#source/identity	block	
+net/route-domain/fw-enforced-policy-rules#source/identity/subscriber-groups	blocks	
+net/route-domain/fw-enforced-policy-rules#source/identity/subscribers	blocks	
+net/route-domain/fw-enforced-policy-rules#source/identity/user-groups	blocks	
+net/route-domain/fw-enforced-policy-rules#source/identity/users	blocks	
+net/route-domain/fw-enforced-policy-rules#source/ports	blocks	
 net/route-domain/fw-staged-policy-rules#app-service	link	sys/application/service
+net/route-domain/fw-staged-policy-rules#destination	block	
+net/route-domain/fw-staged-policy-rules#destination/addresses	blocks	
+net/route-domain/fw-staged-policy-rules#destination/fqdns	blocks	
+net/route-domain/fw-staged-policy-rules#destination/geo	blocks	
+net/route-domain/fw-staged-policy-rules#destination/ports	blocks	
+net/route-domain/fw-staged-policy-rules#icmp	blocks	
+net/route-domain/fw-staged-policy-rules#source	block	
+net/route-domain/fw-staged-policy-rules#source/addresses	blocks	
+net/route-domain/fw-staged-policy-rules#source/fqdns	blocks	
+net/route-domain/fw-staged-policy-rules#source/geo	blocks	
+net/route-domain/fw-staged-policy-rules#source/identity	block	
+net/route-domain/fw-staged-policy-rules#source/identity/subscriber-groups	blocks	
+net/route-domain/fw-staged-policy-rules#source/identity/subscribers	blocks	
+net/route-domain/fw-staged-policy-rules#source/identity/user-groups	blocks	
+net/route-domain/fw-staged-policy-rules#source/identity/users	blocks	
+net/route-domain/fw-staged-policy-rules#source/ports	blocks	
 net/route-domain/security-nat-rules#app-service	link	sys/application/service
+net/route-domain/security-nat-rules#destination	block	
+net/route-domain/security-nat-rules#destination/addresses	blocks	
+net/route-domain/security-nat-rules#destination/ports	blocks	
+net/route-domain/security-nat-rules#source	block	
+net/route-domain/security-nat-rules#source/addresses	blocks	
+net/route-domain/security-nat-rules#source/ports	blocks	
+net/route-domain/security-nat-rules#translation	block	
 net/router-advertisement#app-service	link	sys/application/service
 net/router-advertisement#vlan	link	net/vlan
 net/router-advertisement/prefixes#app-service	link	sys/application/service
 net/routing/access-list/entries#destination	address	
 net/routing/access-list/entries#exact-match	closed	disabled enabled
 net/routing/access-list/entries#source	address	
+net/routing/as-path#route-domain	link	net/route-domain
 net/routing/as-path/entries#action	open	permit
 net/routing/as-path/entries#regex	text	
 net/routing/bfd/vlan#enabled	closed	true false
@@ -1790,6 +2577,7 @@ net/routing/bgp#graceful-shutdown	block
 net/routing/bgp#graceful-shutdown/capable	closed	disabled enabled
 net/routing/bgp#graceful-shutdown/local-preference	integer	
 net/routing/bgp#graceful-shutdown/mode	closed	disabled enabled
+net/routing/bgp#profile	link	net/routing/profile/bgp
 net/routing/bgp/distance#access-list	link	net/routing/access-list
 net/routing/bgp/distance#distance	integer	
 net/routing/bgp/neighbor#address-family	blocks	
@@ -1900,6 +2688,7 @@ net/routing/bgp/peer-group#connect-timer	integer
 net/routing/bgp/peer-group#ebgp-multihop	integer	
 net/routing/bgp/peer-group#enabled	closed	true false
 net/routing/bgp/peer-group#enforce-multihop	closed	disabled enabled
+net/routing/bgp/peer-group#fall-over	open	bfd bfd-multihop none
 net/routing/bgp/peer-group#graceful-shutdown	block	
 net/routing/bgp/peer-group#graceful-shutdown/mode	closed	disabled enabled
 net/routing/bgp/peer-group#graceful-shutdown/timer	integer	
@@ -1911,6 +2700,8 @@ net/routing/bgp/peer-group#port	integer
 net/routing/bgp/peer-group#remote-as	integer	
 net/routing/bgp/peer-group#restart-time	integer	
 net/routing/bgp/peer-group#version	integer	
+net/routing/community-list#type	open	expanded standard
+net/routing/extcommunity-list#type	open	expanded standard
 net/routing/prefix-list/entries#prefix	address	
 net/routing/profile/bgp#adj-out	closed	enabled disabled
 net/routing/profile/bgp#aggregate-nexthop-check	closed	enabled disabled
@@ -1923,6 +2714,24 @@ net/routing/profile/bgp#router-id	address
 net/routing/route-map/entries#match	block	
 net/routing/route-map/entries#match/as-path	link	net/routing/as-path
 net/routing/route-map/entries#match/community	block	
+net/routing/route-map/entries#match/community/list	link	net/routing/community-list
+net/routing/route-map/entries#match/extcommunity/list	link	net/routing/extcommunity-list
+net/routing/route-map/entries#match/ipv4/address/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv4/address/prefix-list	link	net/routing/prefix-list
+net/routing/route-map/entries#match/ipv4/next-hop/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv4/next-hop/prefix-list	link	net/routing/prefix-list
+net/routing/route-map/entries#match/ipv4/peer/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv6/address/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv6/address/prefix-list	link	net/routing/prefix-list
+net/routing/route-map/entries#match/ipv6/next-hop/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv6/next-hop/prefix-list	link	net/routing/prefix-list
+net/routing/route-map/entries#match/ipv6/peer/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/origin	open	egp igp incomplete none
+net/routing/route-map/entries#match/route-type	open	external-type-1 external-type-2 none
+net/routing/route-map/entries#set/community/value	text	
+net/routing/route-map/entries#set/level	open	level-1 level-1-2 level-2 none
+net/routing/route-map/entries#set/metric/type	open	external internal none type-1 type-2
+net/routing/route-map/entries#set/origin	open	egp igp incomplete none
 net/self#address	network	
 net/self#address-source	closed	from-management from-user
 net/self#allow-service	list	
@@ -1934,17 +2743,67 @@ net/self#inherited-traffic-group	open	false
 net/self#service-policy	link	net/service-policy
 net/self-allow#defaults	open	all
 net/self/fw-active#app-service	link	sys/application/service
+net/self/fw-active#destination	block	
+net/self/fw-active#destination/addresses	blocks	
+net/self/fw-active#destination/fqdns	blocks	
+net/self/fw-active#destination/geo	blocks	
+net/self/fw-active#destination/ports	blocks	
+net/self/fw-active#icmp	blocks	
+net/self/fw-active#source	block	
+net/self/fw-active#source/addresses	blocks	
+net/self/fw-active#source/fqdns	blocks	
+net/self/fw-active#source/geo	blocks	
+net/self/fw-active#source/identity	block	
+net/self/fw-active#source/identity/subscriber-groups	blocks	
+net/self/fw-active#source/identity/subscribers	blocks	
+net/self/fw-active#source/identity/user-groups	blocks	
+net/self/fw-active#source/identity/users	blocks	
+net/self/fw-active#source/ports	blocks	
 net/self/fw-enforced-policy-rules#app-service	link	sys/application/service
+net/self/fw-enforced-policy-rules#destination	block	
+net/self/fw-enforced-policy-rules#destination/addresses	blocks	
+net/self/fw-enforced-policy-rules#destination/fqdns	blocks	
+net/self/fw-enforced-policy-rules#destination/geo	blocks	
+net/self/fw-enforced-policy-rules#destination/ports	blocks	
+net/self/fw-enforced-policy-rules#icmp	blocks	
+net/self/fw-enforced-policy-rules#source	block	
+net/self/fw-enforced-policy-rules#source/addresses	blocks	
+net/self/fw-enforced-policy-rules#source/fqdns	blocks	
+net/self/fw-enforced-policy-rules#source/geo	blocks	
+net/self/fw-enforced-policy-rules#source/identity	block	
+net/self/fw-enforced-policy-rules#source/identity/subscriber-groups	blocks	
+net/self/fw-enforced-policy-rules#source/identity/subscribers	blocks	
+net/self/fw-enforced-policy-rules#source/identity/user-groups	blocks	
+net/self/fw-enforced-policy-rules#source/identity/users	blocks	
+net/self/fw-enforced-policy-rules#source/ports	blocks	
 net/self/fw-staged-policy-rules#app-service	link	sys/application/service
+net/self/fw-staged-policy-rules#destination	block	
+net/self/fw-staged-policy-rules#destination/addresses	blocks	
+net/self/fw-staged-policy-rules#destination/fqdns	blocks	
+net/self/fw-staged-policy-rules#destination/geo	blocks	
+net/self/fw-staged-policy-rules#destination/ports	blocks	
+net/self/fw-staged-policy-rules#icmp	blocks	
+net/self/fw-staged-policy-rules#source	block	
+net/self/fw-staged-policy-rules#source/addresses	blocks	
+net/self/fw-staged-policy-rules#source/fqdns	blocks	
+net/self/fw-staged-policy-rules#source/geo	blocks	
+net/self/fw-staged-policy-rules#source/identity	block	
+net/self/fw-staged-policy-rules#source/identity/subscriber-groups	blocks	
+net/self/fw-staged-policy-rules#source/identity/subscribers	blocks	
+net/self/fw-staged-policy-rules#source/identity/user-groups	blocks	
+net/self/fw-staged-policy-rules#source/identity/users	blocks	
+net/self/fw-staged-policy-rules#source/ports	blocks	
 net/service-policy#app-service	link	sys/application/service
 net/service-policy#port-misuse-policy	link	security/firewall/port-misuse-policy
 net/service-policy#timer-policy	link	net/timer-policy
+net/sfc/chain#chain-type	open	asymmetric symmetric
 net/sfc/chain/hops#app-service	link	sys/application/service
 net/sfc/chain/hops#hopkey	closed	service-index interface
 net/sfc/chain/hops#nexthop-endpoint-ip	address	
 net/sfc/chain/hops#nexthop-service	link	net/sfc/sf
 net/sfc/chain/hops#service-index	integer	
 net/sfc/chain/hops#source-interface	link	net/vlan
+net/sfc/hop#hopkey	open	interface service-index
 net/sfc/sf#virtual-name	link	ltm/virtual
 net/stp#app-service	link	sys/application/service
 net/stp#interfaces/app-service	link	sys/application/service
@@ -1978,7 +2837,7 @@ net/tunnels/geneve#app-service	link	sys/application/service
 net/tunnels/geneve#defaults-from	link	net/tunnels/geneve
 net/tunnels/geneve#flooding-type	closed	none multicast multipoint
 net/tunnels/gre#app-service	link	sys/application/service
-net/tunnels/gre#encapsulation	open	standard nvgre
+net/tunnels/gre#encapsulation	open	nvgre standard transparent-ethernet-bridging
 net/tunnels/gre#flooding-type	closed	none multipoint
 net/tunnels/gre#rx-csum	closed	enabled disabled
 net/tunnels/gre#rx-csum	default	disabled
@@ -1999,8 +2858,8 @@ net/tunnels/map#ip4-prefix	network
 net/tunnels/map#ip6-prefix	network	
 net/tunnels/ppp#app-service	link	sys/application/service
 net/tunnels/ppp#defaults-from	link	net/tunnels/ppp
-net/tunnels/ppp#ipcp	open	enabled
-net/tunnels/ppp#ipv6cp	open	enabled
+net/tunnels/ppp#ipcp	open	disabled enabled
+net/tunnels/ppp#ipv6cp	open	disabled enabled
 net/tunnels/ppp#vj	closed	enabled disabled
 net/tunnels/tcp-forward#app-service	link	sys/application/service
 net/tunnels/tcp-forward#defaults-from	link	net/tunnels/tcp-forward
@@ -2031,6 +2890,9 @@ net/tunnels/wccp#wccp-version	default	2
 net/vlan#app-service	link	sys/application/service
 net/vlan#auto-lasthop	closed	default enabled disabled
 net/vlan#cmp-hash	closed	default dst-ip src-ip ipport
+net/vlan#customer-tag	default	none
+net/vlan#customer-tag	integer	
+net/vlan#customer-tag	open	none
 net/vlan#dag-adjustment	closed	none bit-roll xor-5mid-xor-5low nibble-roll
 net/vlan#dag-round-robin	closed	enabled disabled
 net/vlan#dag-tunnel	closed	outer inner
@@ -2049,6 +2911,7 @@ net/vlan-group#bridge-multicast	closed	disabled enabled
 net/vlan-group#bridge-traffic	closed	disabled enabled
 net/vlan-group#migration-keepalive	closed	disabled enabled
 net/vlan-group#mode	closed	opaque translucent transparent virtual-wire
+net/vlan-group#vwire-propagate-linkstatus	open	disabled enabled
 net/vlan/interfaces#app-service	link	sys/application/service
 net/vlan/interfaces#tag-mode	open	customer double none
 net/wccp#app-service	link	sys/application/service
@@ -2072,10 +2935,16 @@ pem/profile/spm#fast-vs-name	link	ltm/virtual
 pem/profile/subscriber-mgmt#dhcp-lease-query/vs-name	link	ltm/virtual
 pem/protocol/profile/radius#messages/message-type	open	
 pem/service-chain-endpoint#service-endpoints/to-endpoint	link	pem/forwarding-endpoint
+saas/ap-ai/profile#gui-advanced	closed	enabled disabled
 saas/ap-ai/profile#ivs-ssl	link	ltm/profile/server-ssl
+saas/ati/profile#gui-advanced	closed	enabled disabled
 saas/bd/profile#mobile-shape-protection-pool	link	ltm/pool
 saas/bd/profile#shape-protection-pool	link	ltm/pool
 saas/bd/profile#ssl-profile	link	ltm/profile/server-ssl
+saas/bd/profile/mobile-protected-endpoints#flow-label	open	account-creation add-to-cart checkout flight-search gift-card-validation login login-MFA logout money-transfer order-submit password-reset payment-billing product-search profile-update profile-view room-search token-refresh undefined
+saas/bd/profile/mobile-protected-endpoints#put	closed	enabled disabled
+saas/bd/profile/protected-endpoints#flow-label	open	account-creation add-to-cart checkout flight-search gift-card-validation login login-MFA logout money-transfer order-submit password-reset payment-billing product-search profile-update profile-view room-search token-refresh undefined
+saas/csd/profile#gui-advanced	closed	enabled disabled
 security/anti-fraud/profile#phishing/application-css	open	enabled disabled
 security/anti-fraud/profile#phishing/expiration-checks	open	enabled disabled
 security/anti-fraud/profile#risk-engine-publisher	link	sys/log-config/publisher
@@ -2085,55 +2954,203 @@ security/anti-fraud/profile#urls/inject-javascript	open	enabled disabled
 security/anti-fraud/profile#urls/mobilesafe-encryption	open	enabled disabled
 security/blacklist-publisher/blacklist-publisher-stats#category-name	link	security/blacklist-publisher/category
 security/blacklist-publisher/blacklist-publisher-stats#profile-name	link	security/blacklist-publisher/profile
+security/bot-defense/asm-profile#inject-javascript	closed	enabled disabled
+security/bot-defense/asm-profile#send-brute-force-challenge	closed	enabled disabled
+security/bot-defense/asm-profile#send-javascript-challenge	closed	enabled disabled
+security/bot-defense/asm-profile#send-javascript-efoxy	closed	enabled disabled
+security/bot-defense/asm-profile#send-javascript-fingerprint	closed	enabled disabled
+security/bot-defense/profile#allow-browser-access	closed	enabled disabled
+security/bot-defense/profile#browser-mitigation-action	open	block honeypot-page redirect-to-pool tcp-reset
+security/bot-defense/profile#honeypot-page/type	open	custom
+security/bot-defense/profile#redirect-to-pool-name	link	ltm/pool
+security/bot-defense/profile/class-overrides#verification/action	open	browser-challenge-free-verification browser-verify-after-access-detection browser-verify-before-access none browser-verify-after-access-blocking mobile-verify-integrity
+security/bot-defense/profile/micro-services#allow-browser-access	closed	enabled disabled
+security/bot-defense/profile/micro-services#browser-mitigation-action	open	block honeypot-page none redirect-to-pool tcp-reset
 security/bot-defense/profile/micro-services#type	link	security/bot-defense/micro-service
+security/cloud-services/application#service-class	open	globapp
+security/cloud-services/endpoint#compression	closed	enabled disabled
+security/cloud-services/endpoint#dns-resolver	link	net/dns-resolver
+security/cloud-services/endpoint#ssl-profile	link	ltm/profile/server-ssl
+security/dns/profile#query-type-inclusion	closed	yes no
 security/dos/bot-signature#category	link	security/dos/bot-signature-category
-security/dos/bot-signature#risk	open	
+security/dos/bot-signature#risk	open	medium high low na
+security/dos/device-config#dos-device-vector/multiplier-mitigation-percentage	integer	
+security/dos/device-config#dos-device-vector/multiplier-mitigation-percentage	open	inherited-default
+security/dos/device-config#dos-device-vector/simulate-auto-threshold	open	disabled
 security/dos/device-config#dynamic-signatures/scrubber-enable	open	yes no
 security/dos/device-config#ip-uncommon-protolist	link	security/dos/ip-uncommon-protolist
 security/dos/device-config#log-publisher	link	sys/log-config/publisher
 security/dos/dos-signature#parent-context-type	open	
 security/dos/dos-signature#parent-profile	link	security/dos/device-config security/dos/profile
 security/dos/l4bdos-file-object#context-name	link	ltm/virtual
+security/dos/profile#threshold-sensitivity	open	medium high low
 security/dos/profile/application#bot-signatures/categories/action	open	
-security/dos/profile/application#stress-based/behavioral/accelerated-signatures	open	
+security/dos/profile/application#geolocations/black-listed	closed	true false
+security/dos/profile/application#geolocations/white-listed	closed	true false
+security/dos/profile/application#mobile-detection/allow-android-rooted-device	closed	true false
+security/dos/profile/application#mobile-detection/allow-any-android-package	closed	true false
+security/dos/profile/application#mobile-detection/allow-any-ios-package	closed	true false
+security/dos/profile/application#mobile-detection/allow-emulators	closed	true false
+security/dos/profile/application#mobile-detection/allow-jailbroken-devices	closed	true false
+security/dos/profile/application#mobile-detection/client-side-challenge-mode	open	cshui pass
+security/dos/profile/application#mobile-detection/enabled	closed	enabled disabled
+security/dos/profile/application#stress-based/behavioral/accelerated-signatures	closed	enabled disabled
+security/dos/profile/application#stress-based/behavioral/signatures-approved-only	closed	enabled disabled
 security/dos/profile/custom-signatures#threshold-mode	open	
 security/dos/profile/dos-network#network-attack-vector/packet-types	open	
 security/dos/profile/dos-network#network-attack-vector/threshold-mode	open	
 security/dos/profile/protocol-dns#dns-query-vector/threshold-mode	open	
+security/dos/profile/protocol-dns#dns-security	link	security/dns/profile
+security/dos/profile/protocol-dns#dynamic-signatures/detection	open	disabled enabled learn-only
+security/dos/profile/protocol-dns#dynamic-signatures/mitigation	open	high low manual-multiplier medium none
+security/dos/profile/protocol-dns#multiplier-mitigation-percentage	integer	
+security/dos/profile/protocol-dns#use-from-dns-profile	closed	yes no
 security/dos/profile/protocol-sip#prot-err-attack-detection	text	
 security/dos/udp-portlist#entries/match-direction	open	
 security/firewall/address-list#address-lists/name	link	net/address-list security/firewall/address-list
 security/firewall/address-list#addresses/name	network	
 security/firewall/config-change-log#log-publisher	link	sys/log-config/publisher
+security/firewall/config-entity-id#entity-id	integer	
 security/firewall/policy#copy-from	link	security/firewall/policy
+security/firewall/policy/rules#action	open	none accept accept-decisively drop reject
+security/firewall/policy/rules#source/identity/subscriber-groups	blocks	
+security/firewall/policy/rules#source/identity/subscribers	blocks	
 security/firewall/port-list#port-lists/name	link	net/port-list security/firewall/port-list
+security/firewall/port-misuse-policy#rules/l7-protocol	open	aim bgp cstrike dc dhcp diameter
+security/firewall/port-misuse-policy#rules/port	integer	
+security/firewall/rule-list/rules#action	open	none accept accept-decisively drop reject
+security/firewall/rule-list/rules#ip-protocol	open	any igmp ospf pim tcp udp
+security/firewall/rule-list/rules#source/identity	block	
+security/firewall/rule-list/rules#source/identity/subscriber-groups	blocks	
+security/firewall/rule-list/rules#source/identity/subscribers	blocks	
+security/firewall/rule-list/rules#source/identity/user-groups	blocks	
+security/firewall/rule-list/rules#source/identity/users	blocks	
 security/firewall/schedule#days-of-week	list	
 security/firewall/schedule#days-of-week	open	monday tuesday wednesday thursday friday saturday sunday
 security/flowspec-route-injector/profile#security-log-profile	link	sys/log-config/publisher
+security/flowspec-route-injector/profile/rules#action/type	open	drop qos rate-limit redirect
+security/flowspec-route-injector/profile/rules#remove-config-upon-expiry	closed	true false
 security/http/profile#file-types/values	links	security/http/file-type
 security/ip-intelligence/feed-list#feeds/default-blacklist-category	link	security/ip-intelligence/blacklist-category
 security/ip-intelligence/info#route-domain	link	net/route-domain
 security/ip-intelligence/info#virtual-server	link	ltm/virtual
-security/ip-intelligence/policy#blacklist-categories/log-blacklist-hit-only	open	
-security/ip-intelligence/policy#default-log-blacklist-hit-only	open	
+security/ip-intelligence/policy#blacklist-categories/log-blacklist-hit-only	open	use-policy-setting no yes limited
+security/ip-intelligence/policy#default-log-blacklist-hit-only	open	no yes limited
+security/log/profile#bot-defense/filter/log-alarm	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-block	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-browser	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-browser-verification-action	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-captcha	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-challenge-failure-request	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-device-id-collection-request	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-honey-pot-page	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-malicious-bot	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-mobile-application	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-none	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-rate-limit	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-redirect-to-pool	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-suspicious-browser	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-tcp-reset	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-trusted-bot	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-unknown	closed	enabled disabled
+security/log/profile#bot-defense/filter/log-untrusted-bot	closed	enabled disabled
+security/log/profile#bot-defense/send-remote-challenge-failure-messages	closed	enabled disabled
+security/log/profile#classification/log-all-classification-matches	closed	enabled disabled
+security/log/profile#protocol-inspection/log-packet	closed	enabled disabled
+security/log/profile#ssh-proxy/allowed-channel-action	closed	enabled disabled
+security/log/profile#ssh-proxy/disallowed-channel-action	closed	enabled disabled
+security/log/profile#ssh-proxy/non-ssh-traffic	closed	enabled disabled
+security/log/profile#ssh-proxy/partial-client-side-auth	closed	enabled disabled
+security/log/profile#ssh-proxy/partial-server-side-auth	closed	enabled disabled
+security/log/profile#ssh-proxy/ssh-timeout	closed	enabled disabled
+security/log/profile#ssh-proxy/successful-client-side-auth	closed	enabled disabled
+security/log/profile#ssh-proxy/successful-server-side-auth	closed	enabled disabled
+security/log/profile#ssh-proxy/unsuccessful-client-side-auth	closed	enabled disabled
+security/log/profile#ssh-proxy/unsuccessful-server-side-auth	closed	enabled disabled
+security/log/profile#traffic-statistics/active-flows	closed	enabled disabled
+security/log/profile#traffic-statistics/missed-flows	closed	enabled disabled
+security/log/profile#traffic-statistics/reaped-flows	closed	enabled disabled
+security/log/profile#traffic-statistics/syncookies	closed	enabled disabled
+security/log/profile#traffic-statistics/syncookies-whitelist	closed	enabled disabled
 security/log/profile/antifraud#encode-fields	links	security/log/antifraud-storage-field
-security/log/profile/application#remote-storage	open	
+security/log/profile/application#filter-gui-config-level	open	advanced basic
+security/log/profile/application#gui-config-level	open	advanced basic
+security/log/profile/application#logger-type	open	local remote
+security/log/profile/application#maximum-header-size	integer	
+security/log/profile/application#maximum-header-size	open	any
+security/log/profile/application#maximum-query-size	integer	
+security/log/profile/application#maximum-query-size	open	any
+security/log/profile/application#maximum-request-size	integer	
+security/log/profile/application#maximum-request-size	open	any
+security/log/profile/application#remote-storage	open	none remote splunk arcsight bigiq grpc splunk-extended
+security/log/profile/application#report-challenge-failure-messages	closed	enabled disabled
+security/log/profile/network#filter/log-acl-to-box-deny	closed	enabled disabled
+security/log/profile/network#filter/log-user-always	closed	enabled disabled
+security/log/storage-field#hidden	closed	true false
+security/nat/source-translation#nat-stats-profile	link	ltm/profile/nat-stats
 security/nat/source-translation#pcp/profile	link	ltm/profile/pcp
+security/nat/source-translation#port-block-allocation/periodic-refresh-log	integer	
 security/packet-filter/default-rules#policy	link	security/packet-filter/policy
+security/protected-servers/traffic-matching-criteria#description	text	
+security/protected-servers/traffic-matching-criteria#destination-address-inline	address	
+security/protected-servers/traffic-matching-criteria#destination-address-list	link	net/address-list security/firewall/address-list
+security/protected-servers/traffic-matching-criteria#destination-port-inline	integer	
+security/protected-servers/traffic-matching-criteria#destination-port-list	link	net/port-list security/firewall/port-list
+security/protected-servers/traffic-matching-criteria#route-domain	link	net/route-domain
+security/protected-servers/traffic-matching-criteria#route-domain	open	any
+security/protected-servers/traffic-matching-criteria#source-address-inline	address	
+security/protected-servers/traffic-matching-criteria#source-address-list	link	net/address-list security/firewall/address-list
+security/protected-servers/traffic-matching-criteria#source-port-inline	integer	
+security/protected-servers/traffic-matching-criteria#source-port-list	link	net/port-list security/firewall/port-list
 security/protocol-inspection/auto-update/status#last-updated-time	device	
 security/protocol-inspection/auto-update/status#last-updated-time	text	
 security/protocol-inspection/auto-update/status#message	device	
 security/protocol-inspection/auto-update/status#message	text	
 security/protocol-inspection/auto-update/status#progress-status	device	
 security/protocol-inspection/auto-update/status#progress-status	text	
-security/protocol-inspection/profile#auto-add-new-inspections	open	true false
-security/protocol-inspection/profile#auto-publish-suggestion	open	true false
-security/protocol-inspection/profile#avr-stat-collect	open	true false
+security/protocol-inspection/common-config-compliance-meta#compliances	blocks	
+security/protocol-inspection/common-config-compliance-meta#description	text	
+security/protocol-inspection/common-config-compliance-meta#id	integer	
+security/protocol-inspection/common-config-service-meta#description	text	
+security/protocol-inspection/common-config-service-meta#id	integer	
+security/protocol-inspection/common-config-service-meta#service	text	
+security/protocol-inspection/common-config-service-meta#value	text	
+security/protocol-inspection/profile#auto-add-new-inspections	closed	on off
+security/protocol-inspection/profile#auto-publish-suggestion	closed	on off
+security/protocol-inspection/profile#avr-stat-collect	closed	on off
 security/protocol-inspection/profile#common-config	link	security/protocol-inspection/common-config
-security/protocol-inspection/profile#compliance-enable	open	true false
-security/protocol-inspection/profile#signature-enable	open	true false
+security/protocol-inspection/profile#common-config-merge-type	open	merge replace
+security/protocol-inspection/profile#compliance-enable	closed	on off
+security/protocol-inspection/profile#services/compliance	blocks	
+security/protocol-inspection/profile#services/compliance/action	open	accept drop reject
+security/protocol-inspection/profile#services/compliance/id	integer	
+security/protocol-inspection/profile#services/compliance/log	closed	yes no
+security/protocol-inspection/profile#services/compliance/name	link	security/protocol-inspection/compliance
+security/protocol-inspection/profile#services/compliance/value	text	
+security/protocol-inspection/profile#services/name	link	security/protocol-inspection/service
+security/protocol-inspection/profile#services/ports	blocks	
+security/protocol-inspection/profile#services/signature	blocks	
+security/protocol-inspection/profile#services/signature/action	open	accept drop reject
+security/protocol-inspection/profile#services/signature/id	integer	
+security/protocol-inspection/profile#services/signature/log	closed	yes no
+security/protocol-inspection/profile#services/signature/name	link	security/protocol-inspection/signature
+security/protocol-inspection/profile#services/status	closed	enabled disabled
+security/protocol-inspection/profile#signature-enable	closed	on off
+security/protocol-inspection/profile#staging-confidence	integer	
+security/protocol-inspection/profile#system	blocks	
+security/protocol-inspection/profile#system-enable	closed	on off
+security/protocol-inspection/profile#system/action	open	accept drop reject
+security/protocol-inspection/profile#system/id	integer	
+security/protocol-inspection/profile#system/log	closed	yes no
+security/protocol-inspection/profile#system/name	link	security/protocol-inspection/system
+security/protocol-inspection/profile#system/value	text	
+security/protocol-inspection/service-config-enums#value	text	
 security/protocol-inspection/signature#protocol	open	
 security/protocol-inspection/signature#service	link	security/protocol-inspection/service
+security/protocol-inspection/signature#subscription	integer	
+security/ssh/profile/rules#actions/log	closed	yes no
+security/ssh/profile/rules#log	closed	yes no
+security/zone#description	text	
 sys/aom#ipmi	open	disabled
 sys/aom#media-redirection	open	disabled
 sys/aom#readonly	open	disabled
@@ -2158,9 +3175,11 @@ sys/application/service#tables/rows/row	list
 sys/application/service#template	link	sys/application/template
 sys/application/service#traffic-group	link	cm/traffic-group
 sys/application/service#variables	blocks	
-sys/application/template#ignore-verification	open	false
+sys/application/template#ignore-verification	open	false true
 sys/application/template#metadata	blocks	
 sys/application/template#metadata/persist	closed	true false
+sys/application/template#tmpl-checksum	text	
+sys/application/template#tmpl-signature	text	
 sys/application/template/actions#definition	block	
 sys/application/template/actions#definition/implementation	list	
 sys/application/template/actions#definition/presentation	list	
@@ -2174,6 +3193,7 @@ sys/cluster#min-up-members-enabled	closed	no yes
 sys/crypto/acme-provider#account-key	link	sys/file/ssl-key
 sys/crypto/acme-provider#crl-name	link	sys/file/ssl-crl
 sys/crypto/ca-bundle-manager#app-service	link	sys/application/service
+sys/crypto/ca-bundle-manager#proxy-server	text	
 sys/crypto/ca-bundle-manager#update-now	closed	yes no
 sys/crypto/cert#app-service	link	sys/application/service
 sys/crypto/cert#cert-validation-options	open	none ocsp
@@ -2232,6 +3252,7 @@ sys/daemon-log-settings/tmm#pva-log-level	closed	debug informational notice
 sys/daemon-log-settings/tmm#ssl-log-level	closed	alert critical debug emergency error informational notice warning
 sys/datastor#disk	closed	disabled enabled
 sys/diags/ihealth#no-ihealth	open	false
+sys/diags/ihealth-request#qkview-filename	text	
 sys/diags/ihealth-result#app-service	link	sys/application/service
 sys/disk/logical-disk#mode	open	mixed none
 sys/dns#name-servers	list:address	
@@ -2250,6 +3271,7 @@ sys/ecm/cloud-provider#app-service	link	sys/application/service
 sys/ecm/config#dns-resolver	link	net/dns-resolver
 sys/ecm/config#nodes-dyn-disc	open	enabled
 sys/ecm/config#nodes-dyn-disc-upd	open	disabled
+sys/ecm/config#ssl-key-pair-name	text	
 sys/failover#device	link	cm/device
 sys/file/apache-ssl-cert#app-service	link	sys/application/service
 sys/file/browser-capabilities-db#app-service	link	sys/application/service
@@ -2258,16 +3280,26 @@ sys/file/data-group#app-service	link	sys/application/service
 sys/file/data-group#type	closed	integer ip string
 sys/file/device-capabilities-db#app-service	link	sys/application/service
 sys/file/external-monitor#app-service	link	sys/application/service
+sys/file/external-monitor#checksum	text	
+sys/file/external-monitor#system-path	text	
 sys/file/ifile#app-service	link	sys/application/service
 sys/file/lwtunneltbl#app-service	link	sys/application/service
 sys/file/ssl-cert#app-service	link	sys/application/service
 sys/file/ssl-cert#cert-validation-options	open	none ocsp
+sys/file/ssl-cert#fingerprint	text	
 sys/file/ssl-cert#is-bundle	open	false true
+sys/file/ssl-cert#issuer	text	
 sys/file/ssl-cert#issuer-cert	link	sys/file/ssl-cert
 sys/file/ssl-cert#key-type	open	ec-public rsa-private rsa-public
+sys/file/ssl-cert#subject	text	
+sys/file/ssl-cert#system-path	text	
+sys/file/ssl-cert/bundle-certificates#fingerprint	text	
+sys/file/ssl-cert/bundle-certificates#issuer	text	
+sys/file/ssl-cert/bundle-certificates#subject	text	
 sys/file/ssl-crl#app-service	link	sys/application/service
 sys/file/ssl-csr#app-service	link	sys/application/service
 sys/file/ssl-key#app-service	link	sys/application/service
+sys/file/ssl-key#checksum	text	
 sys/file/ssl-key#key-type	open	rsa-private
 sys/file/ssl-key/cert-order-manager#check-status	closed	no yes
 sys/file/ssl-key/cert-order-manager#order-id	text	
@@ -2286,6 +3318,7 @@ sys/fpga/firmware-config#type	open	l4-performance-fpga l7-intelligent-fpga stand
 sys/fpga/info#app-service	link	sys/application/service
 sys/global-settings#custom-addr	address	
 sys/global-settings#failsafe-action	closed	go-offline reboot restart-all go-offline-restart-tm failover-restart-tm
+sys/global-settings#file-local-path-prefix	text	
 sys/global-settings#gui-audit	closed	disabled enabled
 sys/global-settings#gui-expired-cert-alert	closed	disabled enabled
 sys/global-settings#gui-security-banner	closed	disabled enabled
@@ -2353,6 +3386,7 @@ sys/log-config/destination/ipfix#app-service	link	sys/application/service
 sys/log-config/destination/ipfix#pool-name	link	ltm/pool
 sys/log-config/destination/ipfix#protocol-version	closed	ipfix netflow-9
 sys/log-config/destination/ipfix#serverssl-profile	link	ltm/profile/server-ssl
+sys/log-config/destination/ipfix#transport-profile	link	ltm/profile/udp
 sys/log-config/destination/local-syslog#default-facility	closed	local0 local1 local2 local3 local4 local5 local6 local7
 sys/log-config/destination/local-syslog#default-severity	closed	alert crit debug emerg err info notice warn
 sys/log-config/destination/management-port#app-service	link	sys/application/service
@@ -2372,8 +3406,10 @@ sys/log-config/destination/splunk#forward-to	link	sys/log-config/destination/*
 sys/log-config/filter#app-service	link	sys/application/service
 sys/log-config/filter#level	closed	alert crit debug emerg err info notice warn
 sys/log-config/filter#publisher	link	sys/log-config/publisher
-sys/log-config/filter#source	open	accesscontrol accessperrequest adapt adfs-proxy alertd all api-protection apmacl arp authz autodiscd autodosd avr based bcm56xxd bdosd big3d big3dshim bigd bigdb bigdbd bigpipe bigstart bp keymgmtd checkcert chmand cifs clusterd coapi common common-f5logging common-fpdd config-db connapi cs cssd csyncd daemon debugd deflate devmgmtd diameter dmon dosprotect dummy dwbld dynad eca em-admin em-alert em-clientlib em-common em-device em-discovery em-file em-lib em-report em-stats em-swim errdefsd eventd evrouted fflag fips firewall-FQDN firewall-nat fix ftp get-dossier gtmd gtp guestagentd ha ha-table halmsg hclientd hornet-lib hornet-nest hornet-nest-flow-manager hornet-nest-updater hornet-neuron-updater hornet-server hornet-text-client hostagentd http htconnector hwctl hwpd icrd imap ipfix ipfix-proxy ipfixirules iprepd ipsec isession istatsd ivs lacpd layer4 libhal lind lldpd localdb lopd lsn lsnapi mamidbridged map mapi mcp mcpd mcpd-apm mcpd-asm mcpd-centmgmt mcpd-clustering mcpd-dev mcpd-dpi mcpd-firewall mcpd-framework mcpd-gtm mcpd-ips mcpd-ltm mcpd-net mcpd-pem mcpd-sys mcpd-wam mcpd-woc mdm mgmt-acld mr mrsip msgbusd mysqlhad natstatsd net no-source packet-filter pccd pcp pem pfmand pgadmind pkcs11d pktclass plugin policy pop3 portal-access pptp probe-plusplus promptstatusd provisioning pva pvad qkcloud radius ramcache rba rewrite rtsp rules saas saspd scim scriptd sctp sdmd sflow shell shmmapd smtps snmp sod spolicy ssl ssl-c3d ssl-certificate ssl-client-auth ssl-forward-proxy ssl-handshake ssl-orchestrator sso stated statsd statusd stmm stpd subagents swg syscall system-check tamd tcl-checker tcpdump tftp tmm tmm-tcp tmrouted tmsh ts tunnel urlc urldb urldbmgrd vcmpd vdi vxland webssh websso woc-plugin wr-urldbd xconfig xdb zfd zxfrd gpa cryptod icr-eventd ips dpi
+sys/log-config/filter#source	open	accesscontrol accessperrequest adapt adfs-proxy alertd all api-protection apm-websso apmacl arp authz autodiscd autodosd avr based bcm56xxd bdosd big3d big3dshim bigd bigdb bigdbd bigpipe bigstart bp checkcert chmand cifs clusterd coapi common common-f5logging common-fpdd config-db connapi connector cryptod cs cssd csyncd daemon debugd deflate devmgmtd diameter dmon dosprotect dpi dummy dwbld dynad dynconfd eca em-admin em-alert em-clientlib em-common em-device em-discovery em-file em-lib em-report em-stats em-swim errdefsd eventd evrouted f5-api-com fflag fips firewall-fqdn firewall-nat fix flowspecd ftp get-dossier gpa gtmd gtp guestagentd ha ha-table halmsg hclientd hornet-lib hornet-nest hornet-nest-flow-manager hornet-nest-flow-mgr hornet-nest-updater hornet-neuron-updater hornet-server hornet-text-client hostagentd htconnector http hwctl hwpd icap icr-eventd icrd imap ip ipfix ipfix-proxy ipfixirules iprepd ips ipsec ipsecalg isession istatsd ivs keymgmtd lacpd layer4 libhal lind lldpd localdb lopd lsn lsnapi mamidbridged map mapi mcp mcpd mcpd-apm mcpd-asm mcpd-centmgmt mcpd-clustering mcpd-dev mcpd-dpi mcpd-firewall mcpd-framework mcpd-gtm mcpd-ips mcpd-ltm mcpd-net mcpd-pem mcpd-sys mcpd-wam mcpd-woc mdm mgmt-acld mr mrftrap mrmqtt mrsip msgbusd mysqlhad natstatsd net netflow network no-source oauth ocsp-responder paa packet-filter pccd pcp pem pfmand pgadmind phonehome pkcs11d pktclass pktfilter plugin policy pop3 portal-access pptp probe-plusplus promptstatusd provisioning pva pvad qkcloud radius ramcache rba rewrite rtsp rules saas saspd scim scriptd sctp sdmd service sflow shell shmmapd smtps snmp sod spolicy ssl ssl-c3d ssl-certificate ssl-client-auth ssl-forward-proxy ssl-handshake ssl-orchestrator sso stated statsd statusd stmm stpd subagents swg syscall system-check tamd tcl-checker tcpdump tftp tma tmm tmm-tcp tmrouted tmsh ts tunnel urlc urldb urldbmgrd vcmpd vdi vxland webssh websso woc-plugin wr-urldbd xconfig xdb zfd zxfrd
 sys/log-config/publisher#app-service	link	sys/application/service
+sys/log-rotate#ilx-rotations	default	10
+sys/log-rotate#ilx-rotations	integer	
 sys/log-rotate#ilx-schedule	open	daily
 sys/ltcfg-class/fields#app-service	link	sys/application/service
 sys/ltcfg-instance/fields#app-service	link	sys/application/service
@@ -2441,7 +3477,9 @@ sys/snmp#v1-traps/port	integer
 sys/snmp#v2-traps	blocks	
 sys/snmp#v2-traps/port	integer	
 sys/snmp/communities#access	closed	ro rw
+sys/snmp/communities#community-name	text	
 sys/snmp/communities#ipv6	closed	enabled disabled
+sys/snmp/communities#source	text	
 sys/snmp/traps#auth-protocol	open	md5 sha none
 sys/snmp/traps#privacy-protocol	open	aes des none
 sys/snmp/traps#security-level	closed	auth-no-privacy auth-privacy no-auth-no-privacy
@@ -2452,12 +3490,21 @@ sys/snmp/users#privacy-protocol	open	aes des none
 sys/snmp/users#security-level	closed	auth-no-privacy auth-privacy no-auth-no-privacy
 sys/software/block-device-hotfix#app-service	link	sys/application/service
 sys/software/block-device-image#app-service	link	sys/application/service
+sys/software/image#build	text	
+sys/software/image#checksum	text	
+sys/software/image#file-size	text	
+sys/software/image#product	text	
 sys/software/image#verified	open	yes
+sys/software/image#version	text	
 sys/software/update#auto-check	open	disabled enabled
 sys/software/update#auto-phonehome	open	disabled enabled
 sys/software/update#frequency	open	weekly
 sys/software/update-status#app-service	link	sys/application/service
+sys/software/volume#basebuild	text	
+sys/software/volume#build	text	
+sys/software/volume#product	text	
 sys/software/volume#status	open	complete installing
+sys/software/volume#version	text	
 sys/sshd#banner	closed	disabled enabled
 sys/sshd#log-level	closed	debug debug1 debug2 debug3 error fatal info quiet verbose
 sys/sshd#login	closed	disabled enabled
@@ -2500,6 +3547,7 @@ sys/url-db/url-category#is-custom	open	false
 sys/url-db/url-category#is-recategory	open	false
 vcmp/guest#management-network	open	
 vcmp/guest#traffic-profile	link	vcmp/traffic-profile
+vcmp/guest#virtual-disk	link	vcmp/virtual-disk
 wam/application#policy	link	wam/policy
 wam/application#roi-report-smtp-config	link	sys/smtp-server
 wam/policy#copy-from	link	wam/policy

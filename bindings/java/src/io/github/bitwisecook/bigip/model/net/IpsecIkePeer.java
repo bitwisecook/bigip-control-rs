@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
@@ -569,8 +570,8 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> isAccessIpsec() {
-        return readText("is-access-ipsec");
+    public Optional<ValueOrText<IsAccessIpsec>> isAccessIpsec() {
+        return readOpenWord("is-access-ipsec", IsAccessIpsec.values());
     }
 
     /**
@@ -587,12 +588,24 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
     /**
      * ocsp-cert-validator.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ocspCertValidator() {
-        return readText("ocsp-cert-validator");
+    public Optional<BigipObject> ocspCertValidator() {
+        return ocspCertValidatorLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ocspCertValidator}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> ocspCertValidatorLink() {
+        return readLink("ocsp-cert-validator", BigipObject.class);
     }
 
     /**
@@ -882,6 +895,18 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
         N3DES("3des"),
         /** <code>aes</code>. */
         AES("aes"),
+        /** <code>aes-gcm128</code>. */
+        AES_GCM128("aes-gcm128"),
+        /** <code>aes-gcm192</code>. */
+        AES_GCM192("aes-gcm192"),
+        /** <code>aes-gcm256</code>. */
+        AES_GCM256("aes-gcm256"),
+        /** <code>aes128</code>. */
+        AES128("aes128"),
+        /** <code>aes192</code>. */
+        AES192("aes192"),
+        /** <code>aes256</code>. */
+        AES256("aes256"),
         /** <code>blowfish</code>. */
         BLOWFISH("blowfish"),
         /** <code>camellia</code>. */
@@ -906,6 +931,12 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
 
     /** The words of <code>phase1-hash-algorithm</code>. */
     public enum Phase1HashAlgorithm implements Word {
+        /** <code>aes-gcm128</code>. */
+        AES_GCM128("aes-gcm128"),
+        /** <code>aes-gcm192</code>. */
+        AES_GCM192("aes-gcm192"),
+        /** <code>aes-gcm256</code>. */
+        AES_GCM256("aes-gcm256"),
         /** <code>md5</code>. */
         MD5("md5"),
         /** <code>sha1</code>. */
@@ -1005,6 +1036,26 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
         private final String text;
 
         Version(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>is-access-ipsec</code>. */
+    public enum IsAccessIpsec implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        IsAccessIpsec(String text) {
             this.text = text;
         }
 

@@ -76,6 +76,29 @@ module BigIP
       def matches?: (::BigIP::Model::Sys::FileSslKey key) -> bool
     end
 
+    class OutsideRange
+      attr_reader text: String
+
+      def initialize: (String text) -> void
+    end
+
+    class VariableRange
+      attr_reader type: (:words | :integer | :text | :address | :ports | :other)
+      attr_reader words: Array[String]
+      attr_reader min: Integer?
+      attr_reader max: Integer?
+      attr_reader text: String
+    end
+
+    # The typed value of a database variable. A word and ports are text.
+    type variable_value = bool | Integer | String | Address | OutsideRange | nil
+
+    module Variable
+      def typed_value: () -> variable_value
+      def typed_default: () -> variable_value
+      def permits: () -> VariableRange
+    end
+
     class Link[out T]
       attr_reader name: String?
       attr_reader reason: (:not_configured | :not_found | :not_loaded)?

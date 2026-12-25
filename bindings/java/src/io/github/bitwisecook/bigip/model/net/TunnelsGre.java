@@ -164,10 +164,12 @@ public final class TunnelsGre extends TypedObject implements Named<TunnelsGre> {
 
     /** The words of <code>encapsulation</code>. */
     public enum Encapsulation implements Word {
-        /** <code>standard</code>. */
-        STANDARD("standard"),
         /** <code>nvgre</code>. */
         NVGRE("nvgre"),
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        /** <code>transparent-ethernet-bridging</code>. */
+        TRANSPARENT_ETHERNET_BRIDGING("transparent-ethernet-bridging"),
         ;
 
         private final String text;

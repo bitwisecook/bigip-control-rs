@@ -40,6 +40,27 @@ public final class FirewallPolicyEdit extends Edit {
     }
 
     /**
+     * Sets: Description.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public FirewallPolicyEdit setDescription(String value) {
+        change("description", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyEdit clearDescription() {
+        clearField("description");
+        return this;
+    }
+
+    /**
      * Rules.
      *
      * @return the edits of the parts, by name
@@ -88,27 +109,6 @@ public final class FirewallPolicyEdit extends Edit {
      */
     public FirewallPolicyEdit clearCopyFrom() {
         clearField("copy-from");
-        return this;
-    }
-
-    /**
-     * Sets: description.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FirewallPolicyEdit setDescription(String value) {
-        change("description", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FirewallPolicyEdit clearDescription() {
-        clearField("description");
         return this;
     }
 

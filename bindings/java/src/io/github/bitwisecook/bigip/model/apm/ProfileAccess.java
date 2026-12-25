@@ -667,10 +667,12 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
 
     /** The words of <code>generation-action</code>. */
     public enum GenerationAction implements Word {
-        /** <code>increment</code>. */
-        INCREMENT("increment"),
         /** <code>noop</code>. */
         NOOP("noop"),
+        /** <code>increment</code>. */
+        INCREMENT("increment"),
+        /** <code>sync</code>. */
+        SYNC("sync"),
         ;
 
         private final String text;
@@ -734,6 +736,10 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         SWG_TRANSPARENT("swg-transparent"),
         /** <code>system-authentication</code>. */
         SYSTEM_AUTHENTICATION("system-authentication"),
+        /** <code>api-protection</code>. */
+        API_PROTECTION("api-protection"),
+        /** <code>ssl-orchestrator</code>. */
+        SSL_ORCHESTRATOR("ssl-orchestrator"),
         ;
 
         private final String text;
@@ -754,6 +760,10 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         HTTP("http"),
         /** <code>ip-address</code>. */
         IP_ADDRESS("ip-address"),
+        /** <code>credentials</code>. */
+        CREDENTIALS("credentials"),
+        /** <code>oauth-token</code>. */
+        OAUTH_TOKEN("oauth-token"),
         ;
 
         private final String text;

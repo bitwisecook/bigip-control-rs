@@ -549,6 +549,24 @@ facts = { class = "denied", advice = "never", template = "{reason}, so the SDK e
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.as3.busy"
+facts = { class = "conflict", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.unsupported"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.attempt.not-sent"
 facts = { class = "unavailable", advice = "after-delay", template = "the attempt has no receipt" }
 
@@ -843,6 +861,18 @@ facts = { class = "unsupported", advice = "never", template = "the {driver} driv
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.document.device"
+facts = { class = "invalid", advice = "never", template = "the document does not name the device that it configures" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.name"
+facts = { class = "invalid", advice = "never", template = "the document does not give the name of this object" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.driver.failed"
 facts = { class = "unavailable", advice = "after-delay", template = "the function of the driver gave no answer" }
 
@@ -923,6 +953,18 @@ part = "errors"
 record = "code"
 id = "bigip.estate.wide-ip"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.fast.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.fast.unsupported"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1199,6 +1241,18 @@ part = "errors"
 record = "code"
 id = "bigip.preview.absent"
 facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.as3"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.as3-unchecked"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

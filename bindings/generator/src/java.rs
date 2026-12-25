@@ -361,6 +361,33 @@ fn read_class(
     out
 }
 
+/// The typed value of a database variable, which no field has.
+fn variable(imports: &mut Imports) -> String {
+    let part = imports.name("io.github.bitwisecook.bigip.adaptor.ViewLinks");
+    let optional = imports.name("java.util.Optional");
+    let value = imports.model("VariableValue");
+    let range = imports.model("VariableRange");
+    let throws = "@throws io.github.bitwisecook.bigip.errors.BigipException if the source does \
+              not give the range, such as an SCF";
+    format!(
+        "\n{}    public {optional}<{value}> typedValue() {{ return readVariable({part}.VariablePart.VALUE); }}\n\
+     \n{}    public {optional}<{value}> typedDefault() {{ return readVariable({part}.VariablePart.DEFAULT); }}\n\
+     \n{}    public {range} permits() {{ return readRange(); }}\n",
+        comment(&format!(
+            "Returns the value in its own type. {{@code value()}} returns the text of the device.\n\n\
+         @return the value, or empty for no value\n{throws}, or for a secret"
+        )),
+        comment(&format!(
+            "Returns the default of the device in its own type.\n\n\
+         @return the default, or empty for no value\n{throws}, or for a secret"
+        )),
+        comment(&format!(
+            "Returns the values that the device permits, also for a secret.\n\n\
+         @return the range\n{throws}"
+        )),
+    )
+}
+
 /// The methods that the facts of one kind need.
 fn extras(kind: &str, imports: &mut Imports) -> String {
     match kind {
@@ -374,6 +401,7 @@ fn extras(kind: &str, imports: &mut Imports) -> String {
                  of the two public keys, such as for a key with a passphrase"
             )
         ),
+        "sys/db" => variable(imports),
         "ltm/pool/members" => format!(
             "\n{}    public {}<{}> endpoint() {{ return memberEndpoint(); }}\n",
             comment(

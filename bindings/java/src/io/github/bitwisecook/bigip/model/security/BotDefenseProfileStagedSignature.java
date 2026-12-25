@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * security/bot-defense/profile/staged-signatures.
  *
- * <p>Kind <code>security/bot-defense/profile/staged-signatures</code>. Access: refer.
+ * <p>Kind <code>security/bot-defense/profile/staged-signatures</code>. Access: read.
  */
 public final class BotDefenseProfileStagedSignature extends TypedObject
         implements Named<BotDefenseProfileStagedSignature> {
@@ -22,7 +24,7 @@ public final class BotDefenseProfileStagedSignature extends TypedObject
     public static final String KIND = "security/bot-defense/profile/staged-signatures";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,16 @@ public final class BotDefenseProfileStagedSignature extends TypedObject
      */
     public BotDefenseProfileStagedSignature(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * since.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> since() {
+        return readText("since");
     }
 }

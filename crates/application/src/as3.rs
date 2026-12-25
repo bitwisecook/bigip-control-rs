@@ -28,6 +28,7 @@
 
 #[expect(clippy::large_enum_variant, reason = "a program holds few objects")]
 mod classes;
+pub mod deployment;
 
 use std::fmt;
 use std::str::FromStr;

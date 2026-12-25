@@ -12,7 +12,7 @@ use bigip_object::name::{candidates_in_code, split_port, with_port};
 use bigip_object::{Form, Input, Kind, ObjectRef, View};
 use serde_json::{Map, Value as Json, json};
 
-use crate::codec::{in_no_folder, rest, ssl, text_entries};
+use crate::codec::{in_no_folder, read_entries, rest, ssl, text_entries};
 use crate::{Batch, Joined, Native, Reach, Read, in_kinds};
 
 /// The source of the observations in a [`DeclaredView`].
@@ -210,7 +210,11 @@ impl Names<'_> {
                 continue;
             };
             let items: Vec<_> = items.iter().map(|item| self.part(&part, item)).collect();
-            if matches!(&*rest, "pools" | "records" | ssl::PROPERTY) {
+            let is_field = known.is_some_and(|known| {
+                let mut fields = known.fields.iter();
+                fields.any(|field| *field.rest == *rest && matches!(field.form, Form::Parts(_)))
+            });
+            if !is_field && matches!(&*rest, "pools" | "records" | ssl::PROPERTY) {
                 reply.insert(rest, items.into());
                 continue;
             }
@@ -295,7 +299,7 @@ impl Names<'_> {
 }
 
 /// The REST name and the kind of each list of parts.
-fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
+pub(crate) fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
     let fields = crate::schema()
         .get(kind)
         .into_iter()
@@ -306,7 +310,7 @@ fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
             _ => None,
         })
         .collect();
-    for (word, part) in text_entries(kind) {
+    for (word, part) in text_entries(kind).chain(read_entries(kind)) {
         let rest = match word {
             "virtual-servers" => "virtualServers",
             ssl::ENTRIES => ssl::PROPERTY,
@@ -314,16 +318,11 @@ fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
         };
         parts.insert(rest.into(), part);
     }
-    if kind.path() == "ltm/policy/rules" {
-        for word in ["actions", "conditions"] {
-            parts.insert(word.into(), Kind::new(&format!("ltm/policy/rules/{word}")));
-        }
-    }
     parts
 }
 
 /// Marks each field that the document does not give.
-fn leave_unread(input: &mut Input, reply: &Json) {
+pub(crate) fn leave_unread(input: &mut Input, reply: &Json) {
     if let Some(known) = crate::schema().get(&input.kind) {
         let given = |name: &str| reply.get(name).is_some();
         let missing = known.fields.iter().filter(|field| {

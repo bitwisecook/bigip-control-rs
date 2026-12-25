@@ -374,12 +374,27 @@ public final class SsoSamlSpConnector extends TypedObject implements Named<SsoSa
     /**
      * sp-encryption-certificate.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> spEncryptionCertificate() {
-        return readText("sp-encryption-certificate");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> spEncryptionCertificate() {
+        return spEncryptionCertificateLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #spEncryptionCertificate}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>>
+            spEncryptionCertificateLink() {
+        return readLink(
+                "sp-encryption-certificate",
+                io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**

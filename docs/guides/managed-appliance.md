@@ -167,6 +167,69 @@ refused with `bigip.preview.state`. To correct the block:
 The library does not know which objects a block owns. Thus a direct change of such an
 object has no warning, and the next update of the block can replace the change.
 
+## Deploy a tenant of AS3
+
+A program can deploy an AS3 declaration one tenant at a time. The library needs the feature `document-types`, and the account must be an administrator. The program is in [`as3_tenant.rs`](../../crates/control/examples/as3_tenant.rs).
+
+1. `device.as3_workload(&declaration, tenant, owner, request_id)` makes the transaction. It does not use the device.
+2. `change.compare(&call)` compares the declaration with the device. `load` does not do this, and a preview without a comparison is stopped with `bigip.preview.incomplete-baseline`.
+3. `change.tenant_reviews()` and `change.preview()` show each object that AS3 makes, changes or deletes.
+4. `change.commit(&call)` sends the request and waits for the AS3 task.
+
+**A comparison is not only a read.** AS3 changes no object of the tenant. It makes and removes objects of its own, it keeps a record of the comparison, and it can write the ID of the comparison to its stored declaration.
+
+**AS3 owns the full partition.** It deletes each object that is there and not in the declaration, also one that a person made. After the deployment, the owner has the partition. Another change in it is stopped with `bigip.ownership.other`, also a change of the same owner that does not go through AS3. A deployment is stopped in the same way if the partition has an object with a claim.
+
+**A partition that AS3 has, without a claim.** AS3 can have a partition that this library did not deploy. The plan of a different change in a partition asks AS3 for it:
+
+- AS3 has the partition: the plan stops with `bigip.ownership.other`.
+- The account or the route cannot ask AS3: the plan goes on, with the warning `bigip.preview.as3-unchecked`.
+- The read fails for another cause: the plan stops with `bigip.preview.incomplete-baseline`. Load again.
+
+A device without AS3 gets one more read in ten minutes at most, and none for a change in `/Common`.
+
+**What the program does as a step of its own.** The request does not save the configuration, and does not send it to a device group.
+
+**Secrets.** A declaration has a token in place of each secret, with a version. The driver gets the value immediately before the request. AS3 encrypts a secret again for each request, so a comparison always shows it as changed.
+
+**After a lost reply** the run is in doubt. `recover` looks for the AS3 task. If AS3 does not have the task any more, for example after a restart of its service, `recover` compares the same declaration with the device one time. The run is `satisfied` only if the device has the declaration. The library never sends the deployment again by itself. The same is true if AS3 stopped in the middle, for example because one of its own requests failed.
+
+**Undo.** The undo of a first deployment removes the tenant. The undo of a later one deploys the earlier stored declaration again. There is no undo if someone changed the tenant after the run, or if the earlier declaration has a secret. The preview tells this before the change.
+
+**Temporary files.** A deployment can make temporary files in `/var/config/rest/downloads`. When the run has a result, the library removes the files of its own request, over the iControl REST utility for `bash`. A file stays if one of these is true:
+
+- it was there before the request
+- a different AS3 request ran in the same time, or AS3 does not show the task any more
+- AS3 names it without the tenant, for example the file of a WAF policy
+- the account cannot use the utility
+
+`run.temporary_files()` gives each file, and `removed` or the reason why it stays. While a run is in doubt, the library removes nothing, because AS3 can still use the files. A failure to remove a file does not change the result of the run.
+
+A deployment needs a record of the lab for the exact versions of AS3 and of BIG-IP. Without one, `commit` stops with `bigip.qualify.capability` before it sends the request. There is no such record yet.
+
+## Deploy an application of FAST
+
+FAST makes an AS3 application from a template and its parameters. The library uses FAST only to make the application, and AS3 deploys it as in the section before this one. So the comparison, the preview, the recovery and the undo are the same. The program is in [`fast_application.rs`](../../crates/control/examples/fast_application.rs).
+
+1. `RenderRequest::from_json(definition)` reads the name of the template and the parameters. A secret parameter is a token with a version.
+2. `device.fast_render(&call, &request)` sends them to FAST and gives the application. FAST makes nothing on the device, and gets a marker in place of each secret.
+3. `device.fast_workload(&rendered, owner, request_id)` makes the transaction. Then use `compare`, `preview` and `commit`.
+4. `device.fast_retirement(tenant, application, owner, request_id)` removes one application.
+
+**The other applications of the tenant** stay as AS3 has them. AS3 needs the full tenant in each request, so the driver reads the others immediately before the request and sends them back. The plan and the journal have only the one application. If someone changes the tenant after the comparison, the request is not sent.
+
+**One owner for each tenant.** The owner has the full partition. Two owners cannot each have an application in one tenant.
+
+**The page of FAST** shows the application, because the library writes the same data as FAST. It leaves out each secret parameter there, because FAST keeps the parameters as readable text. A person who changes the application on the page gives the secret again.
+
+**What is refused:**
+
+- a parameter that takes an address from an IPAM provider. Give an address.
+- a template that puts a secret in a place that is not for a secret
+- a parameter or a template with the text `&lt;` or `&gt;`, because the reply of FAST does not keep it apart from `<` or `>`
+- a change of an application that FAST did not make
+- the removal of the last application of a tenant. Use `device.as3_retirement`.
+
 ## Find a run that an earlier build reported as refused
 
 Builds before `bigip-control-v1` could report a tmsh transaction as `refused`

@@ -362,8 +362,8 @@ public final class ResourceNetworkAccess extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> clientTrayIcon() {
-        return readText("client-tray-icon");
+    public Optional<Boolean> clientTrayIcon() {
+        return readFlag("client-tray-icon");
     }
 
     /**
@@ -418,8 +418,8 @@ public final class ResourceNetworkAccess extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsEnforceSearchOrder() {
-        return readText("dns-enforce-search-order");
+    public Optional<Boolean> dnsEnforceSearchOrder() {
+        return readFlag("dns-enforce-search-order");
     }
 
     /**
@@ -440,8 +440,8 @@ public final class ResourceNetworkAccess extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsRegisterConnection() {
-        return readText("dns-register-connection");
+    public Optional<Boolean> dnsRegisterConnection() {
+        return readFlag("dns-register-connection");
     }
 
     /**
@@ -473,8 +473,8 @@ public final class ResourceNetworkAccess extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsUseDnsSuffixForRegistration() {
-        return readText("dns-use-dns-suffix-for-registration");
+    public Optional<Boolean> dnsUseDnsSuffixForRegistration() {
+        return readFlag("dns-use-dns-suffix-for-registration");
     }
 
     /**
@@ -705,8 +705,8 @@ public final class ResourceNetworkAccess extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> preserveSourcePortStrict() {
-        return readText("preserve-source-port-strict");
+    public Optional<ValueOrText<PreserveSourcePortStrict>> preserveSourcePortStrict() {
+        return readOpenWord("preserve-source-port-strict", PreserveSourcePortStrict.values());
     }
 
     /**
@@ -738,8 +738,8 @@ public final class ResourceNetworkAccess extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> snat() {
-        return readText("snat");
+    public Optional<ValueOrText<Snat>> snat() {
+        return readOpenWord("snat", Snat.values());
     }
 
     /**
@@ -917,6 +917,46 @@ public final class ResourceNetworkAccess extends TypedObject
         }
     }
 
+    /** The words of <code>preserve-source-port-strict</code>. */
+    public enum PreserveSourcePortStrict implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>all</code>. */
+        ALL("all"),
+        ;
+
+        private final String text;
+
+        PreserveSourcePortStrict(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>snat</code>. */
+    public enum Snat implements Word {
+        /** <code>automap</code>. */
+        AUTOMAP("automap"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        Snat(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
     /** The words of <code>supported-ip-version</code>. */
     public enum SupportedIpVersion implements Word {
         /** <code>ipv4</code>. */
@@ -940,16 +980,20 @@ public final class ResourceNetworkAccess extends TypedObject
 
     /** The words of <code>type</code>. */
     public enum Type implements Word {
+        /** <code>network-access</code>. */
+        NETWORK_ACCESS("network-access"),
         /** <code>app-tunnel</code>. */
         APP_TUNNEL("app-tunnel"),
         /** <code>last</code>. */
         LAST("last"),
-        /** <code>network-access</code>. */
-        NETWORK_ACCESS("network-access"),
         /** <code>remote-desktop</code>. */
         REMOTE_DESKTOP("remote-desktop"),
         /** <code>web-application</code>. */
         WEB_APPLICATION("web-application"),
+        /** <code>saml</code>. */
+        SAML("saml"),
+        /** <code>webssh</code>. */
+        WEBSSH("webssh"),
         ;
 
         private final String text;

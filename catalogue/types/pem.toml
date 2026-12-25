@@ -420,6 +420,12 @@ facts = { to = ["pem/profile/subscriber-mgmt"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "pem/policy#rules"
+facts = { to = ["pem/policy/rules"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "pem/policy#status"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -599,6 +605,12 @@ facts = { name = "tetheringDetect" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "pem/policy/rules#flow-info-filters"
+facts = { to = ["pem/policy/rules/flow-info-filters"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "pem/policy/rules#forwarding"
 facts = { form = "block" }
@@ -758,18 +770,6 @@ part = "rest"
 record = "member"
 id = "pem/policy/rules#insert-content/position"
 facts = { name = "position" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "pem/policy/rules#insert-content/tag-name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "pem/policy/rules#insert-content/tag-name"
-facts = { name = "tagName" }
 
 [[record]]
 part = "model"

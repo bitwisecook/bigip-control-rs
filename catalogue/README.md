@@ -15,8 +15,8 @@ change which routes are available and the shapes of the fields.
   specify the semantics.
 - `documents/do.json` has the type of each property of a Declarative Onboarding
   document. `tools/collect-document-schema.py` writes it from the schema that F5
-  publishes, and from `documents/do.toml`, which has the reviewed links, units
-  and secrets.
+  publishes, from its map of the native properties, and from `documents/do.toml`,
+  which has the reviewed links, units and secrets.
 - `v21-routes.json` lists the iControl REST routes. The Rust build changes it
   into a compact index.
 - `tmm-opcodes.json` names the iRule bytecode instructions. It is a table of
@@ -28,6 +28,8 @@ change which routes are available and the shapes of the fields.
   types that a profile compresses.
 - `times.toml` names the fields that hold a point in time.
 - `accounts.toml` names the fields that say which account did something.
+- `policy-rules.toml` gives forms to the conditions and the actions of a rule of
+  an LTM policy.
 - `statistics.toml` is the tmstat part. For each kind with statistics, it
   gives the rows: the REST route, the tmsh command and the tmctl table, with
   the key columns that join a row to an object. For each statistic, it gives
@@ -109,8 +111,8 @@ checks a document and follows the links in it.
 | `as3.review.json` | The facts that the schema leaves out. Each one has its reason | |
 | `fast.json` | The FAST 1.26.0 API, and the parameters of each template that F5 supplies | Apache-2.0 |
 | `fast.review.json` | The facts that this API leaves out | |
-| `do.json` | The Declarative Onboarding 1.47.0 schemas that F5 publishes | Apache-2.0 |
-| `do.toml` | The links, units and secrets of DO, reviewed by hand | |
+| `do.json` | The Declarative Onboarding 1.47.0 schemas and `src/lib/configItems.json` that F5 publishes | Apache-2.0 |
+| `do.toml` | The links, units and secrets of DO, and the native fields that F5's map does not have, reviewed by hand | |
 | `iapps.json` | The REST and tmsh references of F5 for the service and the template of an application | Facts only |
 | `iapps-lx.json` | The block reference of F5 for iApps LX, and our lab results | Facts only |
 | `declarative-api.json` | The quick start of F5 for the Declarative API | Facts only |
@@ -139,6 +141,12 @@ python3 tools/import-document-schema.py fast-schema.json \
     --also Task Settings Info <each other reply> \
     --review catalogue/documents/fast.review.json > catalogue/documents/fast.json
 ```
+
+The result for DO also says which native objects a class sets (`objects`) and
+which native field a property sets (`field`). `flag` and `as` have the words of
+the device. DO changes some values: `join` is the text between the entries of a
+list, `divide` is the divisor of a number, and `cut` is the first character that
+the device does not get. `packed` marks a value inside another text.
 
 DO has a tool of its own, because its schema has another form. The second
 command makes the Rust types of the document from the first result:

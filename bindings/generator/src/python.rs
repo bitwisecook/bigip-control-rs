@@ -290,7 +290,11 @@ impl Stub<'_> {
         let class = kind.class(PY);
         // The comparison of a certificate with a key is not a field.
         let certificate = &*kind.id == "sys/file/ssl-cert";
-        let base = if certificate { "Certificate" } else { "Object" };
+        let base = match &*kind.id {
+            "sys/file/ssl-cert" => "Certificate",
+            "sys/db" => "Variable",
+            _ => "Object",
+        };
         let _ = writeln!(self.out, "\n\nclass {class}({base}):");
         self.out.push_str(&docstring(&kind.doc(), "    "));
         self.out.push('\n');
@@ -361,7 +365,7 @@ impl Stub<'_> {
         }
         out.push_str(
             "from bigip_control.model._kinds import (\n    \
-             Certificate, Edit, Link, Links, MonitorRule, Object, ObjectLinks, PartsEdit, Word,\n)\n",
+             Certificate, Edit, Link, Links, MonitorRule, Object, ObjectLinks, PartsEdit, Variable,\n    Word,\n)\n",
         );
         out.push_str(&self.out);
         self.exported.sort();

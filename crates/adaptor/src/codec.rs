@@ -3,12 +3,16 @@
 //! change for its driver and decodes what the driver reads.
 
 pub mod archive;
+#[cfg(feature = "document-types")]
+pub(crate) mod as3;
 pub mod asm;
 pub(crate) mod blocks;
 pub mod declared;
 pub(crate) mod dns;
 mod exact;
 pub(crate) mod extensions;
+#[cfg(feature = "document-types")]
+mod fast;
 pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
@@ -57,10 +61,23 @@ const NO_FOLDER: [&str; 14] = [
     "sys/software/volume",
 ];
 
+/// The route of one AS3 tenant.
+pub(crate) const AS3_ROUTE: &str = "route:rest-as3-tenant:1";
+
+/// Whether the document of a unit has a token in place of a secret.
+pub(crate) fn is_protected(unit: &crate::port::Unit) -> bool {
+    #[cfg(feature = "document-types")]
+    if as3::is_protected(unit) {
+        return true;
+    }
+    declared::is_protected(unit)
+}
+
 /// True for a kind that only a service of the REST interface has.
 pub(crate) fn is_service_kind(kind: &bigip_object::Kind) -> bool {
     [
         declared::KIND,
+        bigip_planner::as3::KIND,
         bigip_planner::iapps_lx::KIND,
         bigip_planner::baseline::extensions::KIND,
         bigip_planner::baseline::onboarding::KIND,
@@ -123,6 +140,7 @@ fn in_folder(key: &bigip_object::ObjectRef) -> Option<&str> {
     if bigip_planner::baseline::step::is_step(&root.kind)
         || zonerunner::is_zonerunner(&root.kind)
         || root.kind.path() == bigip_planner::iapps_lx::KIND
+        || root.kind.path() == bigip_planner::as3::KIND
         || in_no_folder(std::slice::from_ref(&root.kind))
     {
         return None;
@@ -409,6 +427,21 @@ pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> +
     fields
         .iter()
         .map(move |field| (*field, Kind::new(&format!("{path}/{field}"))))
+}
+
+/// The entries that a source gives with types beside the text of their owner:
+/// the conditions and the actions of a rule of an LTM policy. They are only for
+/// reading, because a change writes the text.
+pub fn read_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
+    let is_rule = kind.path() == "ltm/policy/rules";
+    let fields: &[&str] = if is_rule {
+        &["actions", "conditions"]
+    } else {
+        &[]
+    };
+    fields
+        .iter()
+        .map(|field| (*field, Kind::new(&format!("ltm/policy/rules/{field}"))))
 }
 
 #[cfg(test)]

@@ -11,10 +11,13 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * apm/resource/network-access/optimized-app.
  *
- * <p>Kind <code>apm/resource/network-access/optimized-app</code>. Access: refer.
+ * <p>Kind <code>apm/resource/network-access/optimized-app</code>. Access: read.
  */
 public final class ResourceNetworkAccessOptimizedApp extends TypedObject
         implements Named<ResourceNetworkAccessOptimizedApp> {
@@ -22,7 +25,7 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
     public static final String KIND = "apm/resource/network-access/optimized-app";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,104 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
      */
     public ResourceNetworkAccessOptimizedApp(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * compression-adaptive.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionAdaptive() {
+        return readText("compression-adaptive");
+    }
+
+    /**
+     * compression-bzip2.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionBzip2() {
+        return readText("compression-bzip2");
+    }
+
+    /**
+     * compression-deflate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionDeflate() {
+        return readText("compression-deflate");
+    }
+
+    /**
+     * compression-lzo.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionLzo() {
+        return readText("compression-lzo");
+    }
+
+    /**
+     * compression-null.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionNull() {
+        return readText("compression-null");
+    }
+
+    /**
+     * deflate-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong deflateLevel() {
+        return readInteger("deflate-level");
+    }
+
+    /**
+     * host.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> host() {
+        return readText("host");
+    }
+
+    /**
+     * port-range.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> portRange() {
+        return readText("port-range");
+    }
+
+    /**
+     * subnet.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> subnet() {
+        return readText("subnet");
     }
 }

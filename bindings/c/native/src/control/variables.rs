@@ -191,6 +191,17 @@ pub extern "C" fn bigip_view_variable_default(
     status(out, error, || read(view, key, variable::default_value))
 }
 
+/// The range of a database variable, also of a secret, without a value. No I/O.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_variable_range(
+    view: Option<&ViewHandle>,
+    key: Option<&KeyHandle>,
+    out: Out<'_, Option<Box<VariableHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || read(view, key, |_| Ok(VariableValue::Unset)))
+}
+
 /// The value that the handle lends.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_variable_get(variable: Option<&VariableHandle>) -> Option<&CVariableValue> {

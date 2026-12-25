@@ -20,8 +20,8 @@ import { viewOf } from "../adaptor/view.mjs";
 import type { View } from "../adaptor/view.mjs";
 import { BaselineDrafts, baselineReads, reports } from "../baseline/baseline.mjs";
 import type {
-  FirstContact, LicenseStatus, NetworkService, NetworkSettingsOf, OnboardingExtension, OnboardingPreview, OnboardingTask,
-  Readiness, SoftwareInventory,
+  FirstContact, LicenseStatus, NetworkService, NetworkSettingsOf, OnboardingDocument, OnboardingExtension,
+  OnboardingChanges, OnboardingPreview, OnboardingTask, Readiness, SoftwareInventory,
 } from "../baseline/baseline.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
@@ -70,11 +70,20 @@ export class Baseline extends BaselineDrafts<Draft> {
   }
 
   /**
-   * Shows what a deployment of this JSON text would change. It changes nothing. Read `sideEffects`: Declarative
+   * Shows what a deployment of this document would change. It changes nothing. Read `sideEffects`: Declarative
    * Onboarding also removes objects that the document does not name.
    */
-  onboardingPreview(document: string, options?: SyncOptions): OnboardingPreview {
+  onboardingPreview(document: OnboardingDocument, options?: SyncOptions): OnboardingPreview {
     return block(options, this.#reads.onboardingPreview(document), reports.onboardingPreview);
+  }
+
+  /**
+   * Reads the objects that this document names, and gives the values of now and after for each native field that the
+   * document sets. It changes nothing. The engine also changes objects that the document does not name, so read
+   * `onboardingPreview` too.
+   */
+  onboardingChanges(document: OnboardingDocument, options?: SyncOptions): OnboardingChanges {
+    return block(options, this.#reads.onboardingChanges(document), reports.onboardingChanges);
   }
 
   /** Reads the result of one Declarative Onboarding task, from the ID that the extension gave. */
@@ -99,7 +108,7 @@ export class Workloads extends WorkloadDrafts<Draft> {
 
   /** Reads the state that the device gives for each object of a native document. It changes no run. */
   status<Role extends string>(
-    document: WorkloadDocument<Role> | string, options: { placement: Placement<NoInfer<Role>> } & SyncOptions,
+    document: WorkloadDocument<Role, object> | string, options: { placement: Placement<NoInfer<Role>> } & SyncOptions,
   ): readonly ObjectStatus[] {
     return block(options, statusRead(this.#device, document, options, "timeout"), statusesOf, ["placement"]);
   }

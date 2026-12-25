@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -115,8 +117,8 @@ public final class ResourceWebtopSection extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> initialState() {
-        return readText("initial-state");
+    public Optional<ValueOrText<InitialState>> initialState() {
+        return readOpenWord("initial-state", InitialState.values());
     }
 
     /**
@@ -148,7 +150,47 @@ public final class ResourceWebtopSection extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sortResources() {
-        return readText("sort-resources");
+    public Optional<ValueOrText<SortResources>> sortResources() {
+        return readOpenWord("sort-resources", SortResources.values());
+    }
+
+    /** The words of <code>initial-state</code>. */
+    public enum InitialState implements Word {
+        /** <code>expanded</code>. */
+        EXPANDED("expanded"),
+        /** <code>collapsed</code>. */
+        COLLAPSED("collapsed"),
+        ;
+
+        private final String text;
+
+        InitialState(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>sort-resources</code>. */
+    public enum SortResources implements Word {
+        /** <code>by-priority</code>. */
+        BY_PRIORITY("by-priority"),
+        /** <code>alphabetically</code>. */
+        ALPHABETICALLY("alphabetically"),
+        ;
+
+        private final String text;
+
+        SortResources(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

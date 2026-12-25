@@ -174,8 +174,13 @@ extension Vcmp {
         }
 
         /// virtual-disk.
-        public var virtualDisk: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-disk") }
+        public var virtualDisk: BigipModel.Vcmp.VirtualDisk? {
+            get throws(BigipErrors.BigipError) { try virtualDiskLink?.target }
+        }
+
+        /// The link of `virtualDisk`, with the name of its target. It does not follow the link.
+        public var virtualDiskLink: BigipModel.Link<BigipModel.Vcmp.VirtualDisk>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual-disk") }
         }
 
         /// vlans.

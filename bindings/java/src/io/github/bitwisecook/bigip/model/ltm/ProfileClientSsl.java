@@ -404,8 +404,8 @@ public final class ProfileClientSsl extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> inheritCaCertkeychain() {
-        return readText("inherit-ca-certkeychain");
+    public Optional<Boolean> inheritCaCertkeychain() {
+        return readFlag("inherit-ca-certkeychain");
     }
 
     /**
@@ -415,8 +415,8 @@ public final class ProfileClientSsl extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> inheritCertkeychain() {
-        return readText("inherit-certkeychain");
+    public Optional<Boolean> inheritCertkeychain() {
+        return readFlag("inherit-certkeychain");
     }
 
     /**
@@ -1179,7 +1179,7 @@ public final class ProfileClientSsl extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp> c3dOcsp() {
+    public Optional<BigipObject> c3dOcsp() {
         return c3dOcspLink().map(Link::get);
     }
 
@@ -1190,10 +1190,8 @@ public final class ProfileClientSsl extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<Link<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp>>
-            c3dOcspLink() {
-        return readLink(
-                "c3d-ocsp", io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp.class);
+    public Optional<Link<BigipObject>> c3dOcspLink() {
+        return readLink("c3d-ocsp", BigipObject.class);
     }
 
     /**

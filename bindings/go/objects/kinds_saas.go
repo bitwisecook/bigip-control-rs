@@ -151,7 +151,7 @@ func (o SaasApAiProfile) DomainPool() (LTMPool, error) { return o.DomainPoolLink
 func (o SaasApAiProfile) EncryptionKey() (string, error) { return text(o.node, "encryption-key") }
 
 // GUIAdvanced returns gui-advanced. gui-advanced.
-func (o SaasApAiProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
+func (o SaasApAiProfile) GUIAdvanced() (bool, error) { return flag(o.node, "gui-advanced") }
 
 // Hostname returns hostname. hostname.
 func (o SaasApAiProfile) Hostname() (string, error) { return text(o.node, "hostname") }
@@ -502,7 +502,7 @@ func (o SaasAtiProfile) DefaultsFrom() (SaasAtiProfile, error) { return o.Defaul
 func (o SaasAtiProfile) Description() (string, error) { return text(o.node, "description") }
 
 // GUIAdvanced returns gui-advanced. gui-advanced.
-func (o SaasAtiProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
+func (o SaasAtiProfile) GUIAdvanced() (bool, error) { return flag(o.node, "gui-advanced") }
 
 // Irules follows the links irules. irules.
 func (o SaasAtiProfile) Irules() Links[LTMRule] { return linksOf[LTMRule](o.node, "irules", "") }
@@ -1143,6 +1143,41 @@ func (word SaasBdProfileMobileProtectedEndpointCheckMobileRequestIdentifier) Kno
 	return false
 }
 
+// SaasBdProfileMobileProtectedEndpointFlowLabel is a word of the method FlowLabel of [SaasBdProfileMobileProtectedEndpoint]. A device of a later version
+// can give another word.
+type SaasBdProfileMobileProtectedEndpointFlowLabel string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileMobileProtectedEndpointFlowLabelAccountCreation    SaasBdProfileMobileProtectedEndpointFlowLabel = "account-creation"
+	SaasBdProfileMobileProtectedEndpointFlowLabelAddToCart          SaasBdProfileMobileProtectedEndpointFlowLabel = "add-to-cart"
+	SaasBdProfileMobileProtectedEndpointFlowLabelCheckout           SaasBdProfileMobileProtectedEndpointFlowLabel = "checkout"
+	SaasBdProfileMobileProtectedEndpointFlowLabelFlightSearch       SaasBdProfileMobileProtectedEndpointFlowLabel = "flight-search"
+	SaasBdProfileMobileProtectedEndpointFlowLabelGiftCardValidation SaasBdProfileMobileProtectedEndpointFlowLabel = "gift-card-validation"
+	SaasBdProfileMobileProtectedEndpointFlowLabelLogin              SaasBdProfileMobileProtectedEndpointFlowLabel = "login"
+	SaasBdProfileMobileProtectedEndpointFlowLabelLoginMfa           SaasBdProfileMobileProtectedEndpointFlowLabel = "login-MFA"
+	SaasBdProfileMobileProtectedEndpointFlowLabelLogout             SaasBdProfileMobileProtectedEndpointFlowLabel = "logout"
+	SaasBdProfileMobileProtectedEndpointFlowLabelMoneyTransfer      SaasBdProfileMobileProtectedEndpointFlowLabel = "money-transfer"
+	SaasBdProfileMobileProtectedEndpointFlowLabelOrderSubmit        SaasBdProfileMobileProtectedEndpointFlowLabel = "order-submit"
+	SaasBdProfileMobileProtectedEndpointFlowLabelPasswordReset      SaasBdProfileMobileProtectedEndpointFlowLabel = "password-reset"
+	SaasBdProfileMobileProtectedEndpointFlowLabelPaymentBilling     SaasBdProfileMobileProtectedEndpointFlowLabel = "payment-billing"
+	SaasBdProfileMobileProtectedEndpointFlowLabelProductSearch      SaasBdProfileMobileProtectedEndpointFlowLabel = "product-search"
+	SaasBdProfileMobileProtectedEndpointFlowLabelProfileUpdate      SaasBdProfileMobileProtectedEndpointFlowLabel = "profile-update"
+	SaasBdProfileMobileProtectedEndpointFlowLabelProfileView        SaasBdProfileMobileProtectedEndpointFlowLabel = "profile-view"
+	SaasBdProfileMobileProtectedEndpointFlowLabelRoomSearch         SaasBdProfileMobileProtectedEndpointFlowLabel = "room-search"
+	SaasBdProfileMobileProtectedEndpointFlowLabelTokenRefresh       SaasBdProfileMobileProtectedEndpointFlowLabel = "token-refresh"
+	SaasBdProfileMobileProtectedEndpointFlowLabelUndefined          SaasBdProfileMobileProtectedEndpointFlowLabel = "undefined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileMobileProtectedEndpointFlowLabel) Known() bool {
+	switch word {
+	case SaasBdProfileMobileProtectedEndpointFlowLabelAccountCreation, SaasBdProfileMobileProtectedEndpointFlowLabelAddToCart, SaasBdProfileMobileProtectedEndpointFlowLabelCheckout, SaasBdProfileMobileProtectedEndpointFlowLabelFlightSearch, SaasBdProfileMobileProtectedEndpointFlowLabelGiftCardValidation, SaasBdProfileMobileProtectedEndpointFlowLabelLogin, SaasBdProfileMobileProtectedEndpointFlowLabelLoginMfa, SaasBdProfileMobileProtectedEndpointFlowLabelLogout, SaasBdProfileMobileProtectedEndpointFlowLabelMoneyTransfer, SaasBdProfileMobileProtectedEndpointFlowLabelOrderSubmit, SaasBdProfileMobileProtectedEndpointFlowLabelPasswordReset, SaasBdProfileMobileProtectedEndpointFlowLabelPaymentBilling, SaasBdProfileMobileProtectedEndpointFlowLabelProductSearch, SaasBdProfileMobileProtectedEndpointFlowLabelProfileUpdate, SaasBdProfileMobileProtectedEndpointFlowLabelProfileView, SaasBdProfileMobileProtectedEndpointFlowLabelRoomSearch, SaasBdProfileMobileProtectedEndpointFlowLabelTokenRefresh, SaasBdProfileMobileProtectedEndpointFlowLabelUndefined:
+		return true
+	}
+	return false
+}
+
 // SaasBdProfileMobileProtectedEndpointMitigationAction is a word of the method MitigationAction of [SaasBdProfileMobileProtectedEndpoint]. A device of a later version
 // can give another word.
 type SaasBdProfileMobileProtectedEndpointMitigationAction string
@@ -1212,6 +1247,11 @@ func (o SaasBdProfileMobileProtectedEndpoint) Endpoint() (string, error) {
 	return text(o.node, "endpoint")
 }
 
+// FlowLabel returns flow-label. flow-label.
+func (o SaasBdProfileMobileProtectedEndpoint) FlowLabel() (SaasBdProfileMobileProtectedEndpointFlowLabel, error) {
+	return word[SaasBdProfileMobileProtectedEndpointFlowLabel](o.node, "flow-label")
+}
+
 // Get returns get. get.
 func (o SaasBdProfileMobileProtectedEndpoint) Get() (bool, error) { return flag(o.node, "get") }
 
@@ -1225,6 +1265,44 @@ func (o SaasBdProfileMobileProtectedEndpoint) MitigationAction() (SaasBdProfileM
 
 // Post returns post. post.
 func (o SaasBdProfileMobileProtectedEndpoint) Post() (bool, error) { return flag(o.node, "post") }
+
+// Put returns put. put.
+func (o SaasBdProfileMobileProtectedEndpoint) Put() (bool, error) { return flag(o.node, "put") }
+
+// SaasBdProfileProtectedEndpointFlowLabel is a word of the method FlowLabel of [SaasBdProfileProtectedEndpoint]. A device of a later version
+// can give another word.
+type SaasBdProfileProtectedEndpointFlowLabel string
+
+// The words that the catalogue has.
+const (
+	SaasBdProfileProtectedEndpointFlowLabelAccountCreation    SaasBdProfileProtectedEndpointFlowLabel = "account-creation"
+	SaasBdProfileProtectedEndpointFlowLabelAddToCart          SaasBdProfileProtectedEndpointFlowLabel = "add-to-cart"
+	SaasBdProfileProtectedEndpointFlowLabelCheckout           SaasBdProfileProtectedEndpointFlowLabel = "checkout"
+	SaasBdProfileProtectedEndpointFlowLabelFlightSearch       SaasBdProfileProtectedEndpointFlowLabel = "flight-search"
+	SaasBdProfileProtectedEndpointFlowLabelGiftCardValidation SaasBdProfileProtectedEndpointFlowLabel = "gift-card-validation"
+	SaasBdProfileProtectedEndpointFlowLabelLogin              SaasBdProfileProtectedEndpointFlowLabel = "login"
+	SaasBdProfileProtectedEndpointFlowLabelLoginMfa           SaasBdProfileProtectedEndpointFlowLabel = "login-MFA"
+	SaasBdProfileProtectedEndpointFlowLabelLogout             SaasBdProfileProtectedEndpointFlowLabel = "logout"
+	SaasBdProfileProtectedEndpointFlowLabelMoneyTransfer      SaasBdProfileProtectedEndpointFlowLabel = "money-transfer"
+	SaasBdProfileProtectedEndpointFlowLabelOrderSubmit        SaasBdProfileProtectedEndpointFlowLabel = "order-submit"
+	SaasBdProfileProtectedEndpointFlowLabelPasswordReset      SaasBdProfileProtectedEndpointFlowLabel = "password-reset"
+	SaasBdProfileProtectedEndpointFlowLabelPaymentBilling     SaasBdProfileProtectedEndpointFlowLabel = "payment-billing"
+	SaasBdProfileProtectedEndpointFlowLabelProductSearch      SaasBdProfileProtectedEndpointFlowLabel = "product-search"
+	SaasBdProfileProtectedEndpointFlowLabelProfileUpdate      SaasBdProfileProtectedEndpointFlowLabel = "profile-update"
+	SaasBdProfileProtectedEndpointFlowLabelProfileView        SaasBdProfileProtectedEndpointFlowLabel = "profile-view"
+	SaasBdProfileProtectedEndpointFlowLabelRoomSearch         SaasBdProfileProtectedEndpointFlowLabel = "room-search"
+	SaasBdProfileProtectedEndpointFlowLabelTokenRefresh       SaasBdProfileProtectedEndpointFlowLabel = "token-refresh"
+	SaasBdProfileProtectedEndpointFlowLabelUndefined          SaasBdProfileProtectedEndpointFlowLabel = "undefined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SaasBdProfileProtectedEndpointFlowLabel) Known() bool {
+	switch word {
+	case SaasBdProfileProtectedEndpointFlowLabelAccountCreation, SaasBdProfileProtectedEndpointFlowLabelAddToCart, SaasBdProfileProtectedEndpointFlowLabelCheckout, SaasBdProfileProtectedEndpointFlowLabelFlightSearch, SaasBdProfileProtectedEndpointFlowLabelGiftCardValidation, SaasBdProfileProtectedEndpointFlowLabelLogin, SaasBdProfileProtectedEndpointFlowLabelLoginMfa, SaasBdProfileProtectedEndpointFlowLabelLogout, SaasBdProfileProtectedEndpointFlowLabelMoneyTransfer, SaasBdProfileProtectedEndpointFlowLabelOrderSubmit, SaasBdProfileProtectedEndpointFlowLabelPasswordReset, SaasBdProfileProtectedEndpointFlowLabelPaymentBilling, SaasBdProfileProtectedEndpointFlowLabelProductSearch, SaasBdProfileProtectedEndpointFlowLabelProfileUpdate, SaasBdProfileProtectedEndpointFlowLabelProfileView, SaasBdProfileProtectedEndpointFlowLabelRoomSearch, SaasBdProfileProtectedEndpointFlowLabelTokenRefresh, SaasBdProfileProtectedEndpointFlowLabelUndefined:
+		return true
+	}
+	return false
+}
 
 // SaasBdProfileProtectedEndpointMitigationAction is a word of the method MitigationAction of [SaasBdProfileProtectedEndpoint]. A device of a later version
 // can give another word.
@@ -1285,6 +1363,11 @@ func (o SaasBdProfileProtectedEndpoint) BlockResponseName() (string, error) {
 
 // Endpoint returns endpoint. endpoint.
 func (o SaasBdProfileProtectedEndpoint) Endpoint() (string, error) { return text(o.node, "endpoint") }
+
+// FlowLabel returns flow-label. flow-label.
+func (o SaasBdProfileProtectedEndpoint) FlowLabel() (SaasBdProfileProtectedEndpointFlowLabel, error) {
+	return word[SaasBdProfileProtectedEndpointFlowLabel](o.node, "flow-label")
+}
 
 // GetDocument returns get-document. get-document.
 func (o SaasBdProfileProtectedEndpoint) GetDocument() (bool, error) {
@@ -1467,7 +1550,7 @@ func (o SaasCsdProfile) DefaultsFrom() (SaasCsdProfile, error) { return o.Defaul
 func (o SaasCsdProfile) Description() (string, error) { return text(o.node, "description") }
 
 // GUIAdvanced returns gui-advanced. gui-advanced.
-func (o SaasCsdProfile) GUIAdvanced() (string, error) { return text(o.node, "gui-advanced") }
+func (o SaasCsdProfile) GUIAdvanced() (bool, error) { return flag(o.node, "gui-advanced") }
 
 // Irules follows the links irules. irules.
 func (o SaasCsdProfile) Irules() Links[LTMRule] { return linksOf[LTMRule](o.node, "irules", "") }

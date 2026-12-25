@@ -127,6 +127,14 @@ impl Transaction {
         self.with(call, blocking::Transaction::load).await
     }
 
+    /// Compares each AS3 tenant with the device, then reads the baseline.
+    ///
+    /// # Errors
+    /// As [`blocking::Transaction::compare`].
+    pub async fn compare(&self, call: &Call) -> Result<(), Error> {
+        self.with(call, blocking::Transaction::compare).await
+    }
+
     /// Qualifies.
     ///
     /// # Errors

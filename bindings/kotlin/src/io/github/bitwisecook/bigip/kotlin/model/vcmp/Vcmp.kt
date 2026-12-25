@@ -101,8 +101,12 @@ val Guest.trafficProfileLink: Link<TrafficProfile>?
     get() = trafficProfileLink().orElse(null)
 
 /** virtual-disk. */
-val Guest.virtualDisk: String?
+val Guest.virtualDisk: VirtualDisk?
     get() = virtualDisk().orElse(null)
+
+/** The link of [virtualDisk], with the name of its target. It does not follow the link. */
+val Guest.virtualDiskLink: Link<VirtualDisk>?
+    get() = virtualDiskLink().orElse(null)
 
 /** vlans. */
 val Guest.vlans: Links<io.github.bitwisecook.bigip.model.net.Vlan>

@@ -345,6 +345,10 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
         BOOL("bool"),
         /** <code>long</code>. */
         LONG("long"),
+        /** <code>int</code>. */
+        INT("int"),
+        /** <code>string</code>. */
+        STRING("string"),
         ;
 
         private final String text;
@@ -392,6 +396,12 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
         LONG("long"),
         /** <code>short</code>. */
         SHORT("short"),
+        /** <code>float</code>. */
+        FLOAT("float"),
+        /** <code>int</code>. */
+        INT("int"),
+        /** <code>string</code>. */
+        STRING("string"),
         ;
 
         private final String text;

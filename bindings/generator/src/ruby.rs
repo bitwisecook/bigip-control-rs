@@ -340,8 +340,13 @@ fn read_signature(out: &mut String, interface: &Interface, module: &Module, kind
         "      class {} < ::BigIP::Model::KindObject\n{IN}KIND: String\n{IN}ACCESS: String",
         kind.class(RB)
     );
-    if &*kind.id == "sys/file/ssl-cert" {
-        let _ = writeln!(out, "\n{IN}include ::BigIP::Model::Certificate");
+    let module = match &*kind.id {
+        "sys/file/ssl-cert" => Some("Certificate"),
+        "sys/db" => Some("Variable"),
+        _ => None,
+    };
+    if let Some(module) = module {
+        let _ = writeln!(out, "\n{IN}include ::BigIP::Model::{module}");
     }
     if let Some(links) = &links {
         let _ = writeln!(

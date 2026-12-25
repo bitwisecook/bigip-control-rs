@@ -87,14 +87,14 @@ public final class Vlan extends TypedObject implements Named<Vlan> {
     }
 
     /**
-     * customer-tag.
+     * customer-tag. Default: <code>none</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> customerTag() {
-        return readText("customer-tag");
+    public Optional<NumberOrWord> customerTag() {
+        return readNumberOrWord("customer-tag");
     }
 
     /**

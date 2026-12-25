@@ -29,7 +29,7 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Shape};
 
 use crate::hosts::{self, Scope};
 
@@ -267,6 +267,8 @@ fn attribute(
     unfit: &mut Vec<(Box<str>, Box<str>, Box<str>)>,
 ) -> Attribute {
     let ty = match field.form {
+        // Terraform and the library both read a number in a text.
+        Form::Integer if field.shape() == Shape::IntegerOrWord => Type::String,
         Form::Integer => Type::Int64,
         Form::Flag => Type::Bool,
         Form::Links | Form::List => Type::StringList,

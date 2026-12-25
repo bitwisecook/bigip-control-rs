@@ -32,13 +32,13 @@ module BigIP
         def message: () -> String?
 
         # severity. Default: <tt>low</tt>.
-        def severity: () -> String?
+        def severity: () -> (:high | :low | String)?
 
         # severity-enums.
         def severity_enums: () -> Array[String]?
 
         # type. Default: <tt>policy-summary</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:missing_sync_group | :policy_summary | String)?
 
         # type-enums.
         def type_enums: () -> Array[String]?
@@ -52,7 +52,7 @@ module BigIP
         ACCESS: String
 
         # format. Default: <tt>string</tt>.
-        def format: () -> String?
+        def format: () -> (:integer | :string | String)?
 
         # format-enums.
         def format_enums: () -> Array[String]?
@@ -75,6 +75,9 @@ module BigIP
 
         # units.
         def units: () -> String?
+
+        # value.
+        def value: () -> String?
       end
 
       # asm/attack-types.
@@ -999,58 +1002,188 @@ module BigIP
 
       # asm/policies/action-items.
       #
-      # Kind <tt>asm/policies/action-items</tt>. Access: refer.
+      # Kind <tt>asm/policies/action-items</tt>. Access: read.
       class PoliciesActionItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # created-date-time.
+        def created_date_time: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # message.
+        def message: () -> String?
+
+        # severity.
+        def severity: () -> String?
+
+        # type.
+        def `type`: () -> String?
       end
 
       # asm/policies/audit-logs.
       #
-      # Kind <tt>asm/policies/audit-logs</tt>. Access: refer.
+      # Kind <tt>asm/policies/audit-logs</tt>. Access: read.
       class PoliciesAuditLog < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # component.
+        def component: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # device-name.
+        def device_name: () -> String?
+
+        # entity-id.
+        def entity_id: () -> String?
+
+        # entity-kind.
+        def entity_kind: () -> String?
+
+        # entity-name.
+        def entity_name: () -> String?
+
+        # entity-type-display-name.
+        def entity_type_display_name: () -> String?
+
+        # event-type.
+        def event_type: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # username.
+        def username: () -> String?
+
+        # version-event.
+        def version_event: () -> bool?
+        def version_event?: () -> bool
       end
 
       # asm/policies/blocking-settings/evasions.
       #
-      # Kind <tt>asm/policies/blocking-settings/evasions</tt>. Access: refer.
+      # Kind <tt>asm/policies/blocking-settings/evasions</tt>. Access: read.
       class PoliciesBlockingSettingsEvasion < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
+
+        # max-decoding-passes.
+        def max_decoding_passes: () -> Integer?
       end
 
       # asm/policies/blocking-settings/http-protocols.
       #
-      # Kind <tt>asm/policies/blocking-settings/http-protocols</tt>. Access: refer.
+      # Kind <tt>asm/policies/blocking-settings/http-protocols</tt>. Access: read.
       class PoliciesBlockingSettingsHttpProtocol < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
+
+        # max-cookies.
+        def max_cookies: () -> Integer?
+
+        # max-headers.
+        def max_headers: () -> Integer?
+
+        # max-params.
+        def max_params: () -> Integer?
       end
 
       # asm/policies/blocking-settings/violations.
       #
-      # Kind <tt>asm/policies/blocking-settings/violations</tt>. Access: refer.
+      # Kind <tt>asm/policies/blocking-settings/violations</tt>. Access: read.
       class PoliciesBlockingSettingsViolation < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # alarm.
+        def alarm: () -> bool?
+        def alarm?: () -> bool
+
+        # block.
+        def block: () -> bool?
+        def block?: () -> bool
+
+        # description.
+        def description: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
       end
 
       # asm/policies/blocking-settings/web-services-securities.
       #
-      # Kind <tt>asm/policies/blocking-settings/web-services-securities</tt>. Access: refer.
+      # Kind <tt>asm/policies/blocking-settings/web-services-securities</tt>. Access: read.
       class PoliciesBlockingSettingsWebServicesSecurity < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
       end
 
       # asm/policies/character-sets.
       #
-      # Kind <tt>asm/policies/character-sets</tt>. Access: refer.
+      # Kind <tt>asm/policies/character-sets</tt>. Access: read.
       class PoliciesCharacterSet < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # character-set.
+        def character_set: () -> Array[String]?
+
+        # character-set-type.
+        def character_set_type: () -> String?
+
+        # id.
+        def id: () -> String?
       end
 
       # asm/policies/content-profiles.
@@ -1071,58 +1204,244 @@ module BigIP
 
       # asm/policies/extractions.
       #
-      # Kind <tt>asm/policies/extractions</tt>. Access: refer.
+      # Kind <tt>asm/policies/extractions</tt>. Access: read.
       class PoliciesExtraction < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # extract-from-all-items.
+        def extract_from_all_items: () -> bool?
+        def extract_from_all_items?: () -> bool
+
+        # extract-level.
+        def extract_level: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # search-entire-form.
+        def search_entire_form: () -> bool?
+        def search_entire_form?: () -> bool
+
+        # search-in-links.
+        def search_in_links: () -> bool?
+        def search_in_links?: () -> bool
+
+        # search-in-response-body.
+        def search_in_response_body: () -> bool?
+        def search_in_response_body?: () -> bool
+
+        # search-in-xml.
+        def search_in_xml: () -> bool?
+        def search_in_xml?: () -> bool
+
+        # search-within-form.
+        def search_within_form: () -> bool?
+        def search_within_form?: () -> bool
       end
 
       # asm/policies/graphql-profiles.
       #
-      # Kind <tt>asm/policies/graphql-profiles</tt>. Access: refer.
+      # Kind <tt>asm/policies/graphql-profiles</tt>. Access: read.
       class PoliciesGraphqlProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # attack-signatures-check.
+        def attack_signatures_check: () -> bool?
+        def attack_signatures_check?: () -> bool
+
+        # description.
+        def description: () -> String?
+
+        # has-idl-files.
+        def has_idl_files: () -> bool?
+        def has_idl_files?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # idl-files.
+        def idl_files: () -> Array[String]?
+
+        # is-default.
+        def is_default: () -> bool?
+        def is_default?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # metachar-element-check.
+        def metachar_element_check: () -> bool?
+        def metachar_element_check?: () -> bool
+
+        # metachar-overrides.
+        def metachar_overrides: () -> Array[String]?
+
+        # sensitive-data.
+        def sensitive_data: () -> Array[String]?
+
+        # signature-overrides.
+        def signature_overrides: () -> Array[String]?
       end
 
       # asm/policies/gwt-profiles.
       #
-      # Kind <tt>asm/policies/gwt-profiles</tt>. Access: refer.
+      # Kind <tt>asm/policies/gwt-profiles</tt>. Access: read.
       class PoliciesGwtProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # attack-signatures-check.
+        def attack_signatures_check: () -> bool?
+        def attack_signatures_check?: () -> bool
+
+        # description.
+        def description: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-default.
+        def is_default: () -> bool?
+        def is_default?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # metachar-element-check.
+        def metachar_element_check: () -> bool?
+        def metachar_element_check?: () -> bool
+
+        # metachar-overrides.
+        def metachar_overrides: () -> Array[String]?
+
+        # signature-overrides.
+        def signature_overrides: () -> Array[String]?
       end
 
       # asm/policies/history-revisions.
       #
-      # Kind <tt>asm/policies/history-revisions</tt>. Access: refer.
+      # Kind <tt>asm/policies/history-revisions</tt>. Access: read.
       class PoliciesHistoryRevision < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # activated-at-datetime.
+        def activated_at_datetime: () -> String?
+
+        # active-until-datetime.
+        def active_until_datetime: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-available-to-be-restored.
+        def is_available_to_be_restored: () -> bool?
+        def is_available_to_be_restored?: () -> bool
+
+        # revision.
+        def revision: () -> Integer?
+
+        # source-host-name.
+        def source_host_name: () -> String?
+
+        # source-policy-name.
+        def source_policy_name: () -> String?
+
+        # username.
+        def username: () -> String?
+
+        # validation-errors.
+        def validation_errors: () -> String?
+
+        # version-datetime.
+        def version_datetime: () -> String?
       end
 
       # asm/policies/idl-files.
       #
-      # Kind <tt>asm/policies/idl-files</tt>. Access: refer.
+      # Kind <tt>asm/policies/idl-files</tt>. Access: read.
       class PoliciesIdlFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # contents.
+        def contents: () -> String?
+
+        # file-name.
+        def file_name: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-inherited.
+        def is_inherited: () -> bool?
+        def is_inherited?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
       end
 
       # asm/policies/json-profiles.
       #
-      # Kind <tt>asm/policies/json-profiles</tt>. Access: refer.
+      # Kind <tt>asm/policies/json-profiles</tt>. Access: read.
       class PoliciesJsonProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # handle-json-values-as-parameters.
+        def handle_json_values_as_parameters: () -> bool?
+        def handle_json_values_as_parameters?: () -> bool
+
+        # has-validation-files.
+        def has_validation_files: () -> bool?
+        def has_validation_files?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # is-default.
+        def is_default: () -> bool?
+        def is_default?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # validation-files.
+        def validation_files: () -> Array[String]?
       end
 
       # asm/policies/json-validation-files.
       #
-      # Kind <tt>asm/policies/json-validation-files</tt>. Access: refer.
+      # Kind <tt>asm/policies/json-validation-files</tt>. Access: read.
       class PoliciesJsonValidationFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # contents.
+        def contents: () -> String?
+
+        # file-name.
+        def file_name: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-inherited.
+        def is_inherited: () -> bool?
+        def is_inherited?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
       end
 
       # asm/policies/open-api-files.
@@ -1135,18 +1454,46 @@ module BigIP
 
       # asm/policies/plain-text-profiles.
       #
-      # Kind <tt>asm/policies/plain-text-profiles</tt>. Access: refer.
+      # Kind <tt>asm/policies/plain-text-profiles</tt>. Access: read.
       class PoliciesPlainTextProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # attack-signatures-check.
+        def attack_signatures_check: () -> bool?
+        def attack_signatures_check?: () -> bool
+
+        # description.
+        def description: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-default.
+        def is_default: () -> bool?
+        def is_default?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
+
+        # metachar-element-check.
+        def metachar_element_check: () -> bool?
+        def metachar_element_check?: () -> bool
+
+        # signature-overrides.
+        def signature_overrides: () -> Array[String]?
       end
 
       # asm/policies/sensitive-parameters.
       #
-      # Kind <tt>asm/policies/sensitive-parameters</tt>. Access: refer.
+      # Kind <tt>asm/policies/sensitive-parameters</tt>. Access: read.
       class PoliciesSensitiveParameter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
       end
 
       # asm/policies/session-tracking-statuses.
@@ -1167,10 +1514,37 @@ module BigIP
 
       # asm/policies/signatures.
       #
-      # Kind <tt>asm/policies/signatures</tt>. Access: refer.
+      # Kind <tt>asm/policies/signatures</tt>. Access: read.
       class PoliciesSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # alarm.
+        def alarm: () -> bool?
+        def alarm?: () -> bool
+
+        # block.
+        def block: () -> bool?
+        def block?: () -> bool
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # id.
+        def id: () -> String?
+
+        # is-prior-rule-enforced.
+        def is_prior_rule_enforced: () -> bool?
+        def is_prior_rule_enforced?: () -> bool
+
+        # learn.
+        def learn: () -> bool?
+        def learn?: () -> bool
+
+        # perform-staging.
+        def perform_staging: () -> bool?
+        def perform_staging?: () -> bool
       end
 
       # asm/policies/suggestions.
@@ -1215,10 +1589,27 @@ module BigIP
 
       # asm/policies/xml-validation-files.
       #
-      # Kind <tt>asm/policies/xml-validation-files</tt>. Access: refer.
+      # Kind <tt>asm/policies/xml-validation-files</tt>. Access: read.
       class PoliciesXmlValidationFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # contents.
+        def contents: () -> String?
+
+        # file-name.
+        def file_name: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-inherited.
+        def is_inherited: () -> bool?
+        def is_inherited?: () -> bool
+
+        # is-referenced.
+        def is_referenced: () -> bool?
+        def is_referenced?: () -> bool
       end
 
       # WAF policy.
@@ -2068,7 +2459,7 @@ module BigIP
         def policy_type_enums: () -> Array[String]?
 
         # template-type. Default: <tt>user-defined</tt>.
-        def template_type: () -> String?
+        def template_type: () -> (:application_ready | :generic | :user_defined | String)?
 
         # template-type-enums.
         def template_type_enums: () -> Array[String]?
@@ -4929,7 +5320,7 @@ module BigIP
         def is_inheritable?: () -> bool
 
         # section-type. Default: <tt>server-technologies</tt>.
-        def section_type: () -> String?
+        def section_type: () -> (:antivirus | :attack_signatures | :content_profiles | :cookies | :csrf_protection | :data_guard | :database_protection | :evasion_techniques | :filetypes | :general_settings | :headers | :http_protocol_compliance | :ip_addresses | :parameters | :policy_building | :redirection_protection | :server_technologies | :sessions_and_logins | :threat_campaigns | :urls | :violations | :vulnerability_assessment | :websocket_protocol | String)?
 
         # section-type-enums.
         def section_type_enums: () -> Array[String]?
@@ -5412,7 +5803,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5438,7 +5829,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5478,7 +5869,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5507,7 +5898,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5543,7 +5934,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5576,7 +5967,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5614,7 +6005,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5650,7 +6041,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5679,7 +6070,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5715,7 +6106,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5773,7 +6164,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5813,7 +6204,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5859,7 +6250,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5908,7 +6299,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5947,7 +6338,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -5999,7 +6390,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6028,7 +6419,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6076,7 +6467,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6123,7 +6514,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6186,7 +6577,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6248,7 +6639,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6290,7 +6681,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6346,7 +6737,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6378,7 +6769,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6410,7 +6801,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6456,7 +6847,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6493,7 +6884,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6525,7 +6916,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6554,7 +6945,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6601,7 +6992,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6644,7 +7035,7 @@ module BigIP
         def start_time: () -> String?
 
         # status. Default: <tt>NEW</tt>.
-        def status: () -> String?
+        def status: () -> (:new | :completed | :failure | String)?
 
         # status-enums.
         def status_enums: () -> Array[String]?
@@ -6810,7 +7201,7 @@ module BigIP
         def risk: () -> String?
 
         # severity. Default: <tt>emergency</tt>.
-        def severity: () -> String?
+        def severity: () -> (:critical | :emergency | :error | :informational | :notice | :warning | String)?
 
         # severity-enums.
         def severity_enums: () -> Array[String]?
@@ -6819,7 +7210,7 @@ module BigIP
         def title: () -> String?
 
         # type. Default: <tt>none</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:access_violation | :cookie_violation | :input_violation | :length_violation | :negative_security_violation | :none | :rfc_violation | String)?
 
         # type-enums.
         def type_enums: () -> Array[String]?
@@ -6839,7 +7230,7 @@ module BigIP
         def profile_name: () -> String?
 
         # profile-type. Default: <tt>ipip</tt>.
-        def profile_type: () -> String?
+        def profile_type: () -> (:access | :botdefenseasm | :http | :ipip | :tcp | :websecurity | String)?
 
         # profile-type-enums.
         def profile_type_enums: () -> Array[String]?

@@ -8,13 +8,20 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/resource/portal-access/items.
  *
- * <p>Kind <code>apm/resource/portal-access/items</code>. Access: refer.
+ * <p>Kind <code>apm/resource/portal-access/items</code>. Access: read.
  */
 public final class ResourcePortalAccessItem extends TypedObject
         implements Named<ResourcePortalAccessItem> {
@@ -22,7 +29,7 @@ public final class ResourcePortalAccessItem extends TypedObject
     public static final String KIND = "apm/resource/portal-access/items";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +40,280 @@ public final class ResourcePortalAccessItem extends TypedObject
      */
     public ResourcePortalAccessItem(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * client-caching-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ClientCachingType>> clientCachingType() {
+        return readOpenWord("client-caching-type", ClientCachingType.values());
+    }
+
+    /**
+     * compression-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<CompressionType>> compressionType() {
+        return readOpenWord("compression-type", CompressionType.values());
+    }
+
+    /**
+     * home-tab.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> homeTab() {
+        return readFlag("home-tab");
+    }
+
+    /**
+     * host.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> host() {
+        return readText("host");
+    }
+
+    /**
+     * link-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<LinkType>> linkType() {
+        return readOpenWord("link-type", LinkType.values());
+    }
+
+    /**
+     * log.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Log>> log() {
+        return readOpenWord("log", Log.values());
+    }
+
+    /**
+     * order.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong order() {
+        return readInteger("order");
+    }
+
+    /**
+     * paths.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> paths() {
+        return readText("paths");
+    }
+
+    /**
+     * port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong port() {
+        return readInteger("port");
+    }
+
+    /**
+     * scheme.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Scheme>> scheme() {
+        return readOpenWord("scheme", Scheme.values());
+    }
+
+    /**
+     * session-timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> sessionTimeout() {
+        return readFlag("session-timeout");
+    }
+
+    /**
+     * session-update.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> sessionUpdate() {
+        return readFlag("session-update");
+    }
+
+    /**
+     * sso.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> sso() {
+        return ssoLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sso}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> ssoLink() {
+        return readLink("sso", BigipObject.class);
+    }
+
+    /**
+     * subnet.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> subnet() {
+        return readText("subnet");
+    }
+
+    /** The words of <code>client-caching-type</code>. */
+    public enum ClientCachingType implements Word {
+        /** <code>cache-all</code>. */
+        CACHE_ALL("cache-all"),
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>no-cache</code>. */
+        NO_CACHE("no-cache"),
+        ;
+
+        private final String text;
+
+        ClientCachingType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>compression-type</code>. */
+    public enum CompressionType implements Word {
+        /** <code>gzip</code>. */
+        GZIP("gzip"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        CompressionType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>link-type</code>. */
+    public enum LinkType implements Word {
+        /** <code>hosted-content</code>. */
+        HOSTED_CONTENT("hosted-content"),
+        /** <code>uri</code>. */
+        URI("uri"),
+        ;
+
+        private final String text;
+
+        LinkType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log</code>. */
+    public enum Log implements Word {
+        /** <code>config</code>. */
+        CONFIG("config"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>packet</code>. */
+        PACKET("packet"),
+        /** <code>summary</code>. */
+        SUMMARY("summary"),
+        /** <code>verbose</code>. */
+        VERBOSE("verbose"),
+        ;
+
+        private final String text;
+
+        Log(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>scheme</code>. */
+    public enum Scheme implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>https</code>. */
+        HTTPS("https"),
+        ;
+
+        private final String text;
+
+        Scheme(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

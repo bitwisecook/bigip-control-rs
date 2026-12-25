@@ -65,12 +65,23 @@ public final class PolicyAgentUrlFilterLookup extends TypedObject
     /**
      * filter-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> filterName() {
-        return readText("filter-name");
+    public Optional<UrlFilter> filterName() {
+        return filterNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #filterName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<UrlFilter>> filterNameLink() {
+        return readLink("filter-name", UrlFilter.class);
     }
 
     /**
