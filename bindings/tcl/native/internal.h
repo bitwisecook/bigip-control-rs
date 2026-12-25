@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../../c/bigip/cache.h"
 #include "../../c/bigip/control.h"
 #include "../../c/bigip/model.h"
 
@@ -91,8 +92,13 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_NAMES
 } Operation;
+
+typedef struct {
+    bigip_load_options options;
+    uint64_t max_age;
+} Load;
 
 typedef struct {
     const bigip_view *view;
@@ -115,7 +121,7 @@ typedef struct {
 typedef struct {
     Operation op;
     void *subject;        /* the handle of the call: the drivers of an open */
-    const void *argument; /* the providers of an open, the options of a load, or an ID */
+    const void *argument; /* the providers of an open, the Load of a load, or an ID */
     const bigip_call *call;
     Queue *queue;
     bool done;            /* with jobLock */
@@ -207,6 +213,16 @@ int cmd_driver_tmui(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_asm(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int add_drivers(Tcl_Interp *interp, State *state, bigip_drivers *drivers, const char *authority, Tcl_Obj *value);
+
+/* Caches and lists of drivers, in cache.c. */
+int age_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *age);
+int cmd_driver_name(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_cached(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_list(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_names(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_clear_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_read_at(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Devices, in device.c. */
 int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

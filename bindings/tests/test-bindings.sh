@@ -265,6 +265,8 @@ for language in "$@"; do
                 "$shell" bindings/tcl/tests/errors/test-errors.tcl >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" python3 bindings/tests/test_error_matrix.py tcl -- \
                 "$shell" bindings/tcl/tests/driver/test-error-matrix.tcl >&2
+            BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" python3 bindings/tests/test_cached_drivers.py -- \
+                "$shell" bindings/tcl/examples/adaptor/cached_drivers.tcl >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/layers.tcl "${requests[@]}"
             ;;
         ruby)

@@ -36,7 +36,8 @@
 #
 # This file has the parts that each class of the layer uses: errors, options, and the handle of
 # the native extension. adaptor.tcl, device.tcl, transaction.tcl, run.tcl and fixture.tcl have
-# the classes, transport/connection.tcl the connections and driver/driver.tcl the drivers.
+# the classes, transport/connection.tcl the connections, driver/driver.tcl the drivers, and
+# driver/cache.tcl the caches and the lists of drivers.
 
 namespace eval ::bigip::adaptor {}
 
