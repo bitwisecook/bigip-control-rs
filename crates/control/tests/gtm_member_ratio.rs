@@ -226,8 +226,8 @@ fn stale_existing_gtm_member_ratio_sends_nothing() {
     stale.load(&call).unwrap();
     assert_eq!(stale.preview().units.len(), 1);
     {
-        let mut state = fixture.state();
-        let pool = state
+        let mut device_state = fixture.state();
+        let pool = device_state
             .gtm
             .get_mut("gtm/pool/a")
             .unwrap()
@@ -237,7 +237,7 @@ fn stale_existing_gtm_member_ratio_sends_nothing() {
         pool["generation"] = 102.into();
     }
     let before = sends(&fixture);
-    assert!(before.is_empty());
+    assert_eq!(before.len(), 0, "unexpected native sends: {before:?}");
     let refusal = stale.commit(&call).unwrap_err();
     assert_eq!(refusal.problem().code, "bigip.preview.changed");
     assert_eq!(sends(&fixture), before);

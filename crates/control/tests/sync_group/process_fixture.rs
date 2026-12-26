@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 //! The synthetic device lives in the test parent. Each coordinator runs in
-//! a child process with its own journal, as in execution/tests/new_process.rs.
+//! a child process with its own journal, as in `execution/tests/new_process.rs`.
 
 use super::*;
+use bigip_call::clock::{Instant, sleep};
 use bigip_execution::{FileStore, Store};
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, BufReader, Write};
@@ -12,7 +13,7 @@ use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const MODE: &str = "BIGIP_TEST_GROUP_REVERT_PROCESS";
 const ADDRESS: &str = "BIGIP_TEST_GROUP_REVERT_DEVICE";
@@ -35,7 +36,7 @@ enum Reply {
 }
 
 impl Reply {
-    fn fault(problem: Problem) -> Self {
+    fn fault(problem: &Problem) -> Self {
         let reply = Self::Fault(
             problem.class.as_str().into(),
             problem.code.clone(),
@@ -44,7 +45,7 @@ impl Reply {
         );
         // These carriers use only plain transport failures. Fail the
         // fixture if it would otherwise discard information from one.
-        assert_eq!(reply.problem(), problem);
+        assert_eq!(&reply.problem(), problem);
         reply
     }
 
@@ -68,11 +69,11 @@ struct Remote {
 }
 
 impl Remote {
-    fn send(&self, request: Request) -> Reply {
+    fn send(&self, request: &Request) -> Reply {
         let mut stream = TcpStream::connect_timeout(&self.address, LIMIT).unwrap();
         stream.set_read_timeout(Some(LIMIT)).unwrap();
         stream.set_write_timeout(Some(LIMIT)).unwrap();
-        writeln!(stream, "{}", serde_json::to_string(&request).unwrap()).unwrap();
+        writeln!(stream, "{}", serde_json::to_string(request).unwrap()).unwrap();
         let mut line = String::new();
         BufReader::new(stream).read_line(&mut line).unwrap();
         serde_json::from_str(&line).expect("a reply from the synthetic device")
@@ -82,7 +83,7 @@ impl Remote {
 impl HttpExchange for Remote {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         call.check()?;
-        match self.send(Request::Rest(
+        match self.send(&Request::Rest(
             self.authority.into(),
             request.method.clone(),
             request.path.clone(),
@@ -108,7 +109,7 @@ impl TmshCarrier for Remote {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         call.check()?;
         assert!(!request.secret, "this fixture has no secret inputs");
-        match self.send(Request::Tmsh(
+        match self.send(&Request::Tmsh(
             self.authority.into(),
             request.command.clone(),
             request.input.clone(),
@@ -147,7 +148,7 @@ fn answer(request: Request, ha: &Arc<Ha>, peer: &Device, dns: &Device) -> Reply 
             };
             match result {
                 Ok(reply) => Reply::Rest(reply.status, reply.headers, reply.body),
-                Err(problem) => Reply::fault(problem),
+                Err(problem) => Reply::fault(&problem),
             }
         }
         Request::Tmsh(authority, command, input, secret) => {
@@ -169,7 +170,7 @@ fn answer(request: Request, ha: &Arc<Ha>, peer: &Device, dns: &Device) -> Reply 
                 },
             ) {
                 Ok(reply) => Reply::Tmsh(reply.stdout, reply.stderr, reply.exit),
-                Err(problem) => Reply::fault(problem),
+                Err(problem) => Reply::fault(&problem),
             }
         }
     }
@@ -194,7 +195,7 @@ impl Host {
                 let (mut stream, _) = match listener.accept() {
                     Ok(connection) => connection,
                     Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
-                        thread::sleep(Duration::from_millis(5));
+                        sleep(Duration::from_millis(5)).unwrap();
                         continue;
                     }
                     Err(error) => panic!("fixture accept: {error}"),
@@ -255,7 +256,7 @@ impl Process {
                 return;
             }
             assert!(Instant::now() < deadline, "{mode} did not finish");
-            thread::sleep(Duration::from_millis(10));
+            sleep(Duration::from_millis(10)).unwrap();
         }
     }
 
@@ -267,7 +268,7 @@ impl Process {
                 "contender exited before prepare"
             );
             assert!(Instant::now() < deadline, "contender did not prepare");
-            thread::sleep(Duration::from_millis(10));
+            sleep(Duration::from_millis(10)).unwrap();
         }
     }
 }
@@ -328,7 +329,7 @@ fn child(mode: &str) -> Result<(), Error> {
             let deadline = Instant::now() + LIMIT;
             while !ready_to_commit.exists() {
                 assert!(Instant::now() < deadline, "{mode} was not released");
-                thread::sleep(Duration::from_millis(10));
+                sleep(Duration::from_millis(10)).unwrap();
             }
             if mode == "owner" {
                 assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));

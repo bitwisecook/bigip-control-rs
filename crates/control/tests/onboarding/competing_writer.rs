@@ -162,7 +162,7 @@ fn open(providers: Providers) -> Adaptor {
 }
 
 fn prepare(directory: &Path) {
-    let adaptor = open(Providers::journal(&directory.join("journal")).unwrap());
+    let adaptor = open(Providers::journal(directory.join("journal")).unwrap());
     let device = adaptor.device("edge").unwrap();
     let token = bigip_control::secret::SecretToken::new("do-original-document")
         .unwrap()
@@ -184,7 +184,7 @@ fn prepare(directory: &Path) {
 fn settle_later(directory: &Path) {
     let later = document("Etc/UTC");
     let adaptor = open(
-        Providers::journal(&directory.join("journal"))
+        Providers::journal(directory.join("journal"))
             .unwrap()
             .secrets(document_resolver(later.clone())),
     );
@@ -204,7 +204,7 @@ fn settle_later(directory: &Path) {
     drop((run, tx, device, adaptor));
 
     // Reopen without the protected document. The recorded task must settle.
-    let adaptor = open(Providers::journal(&directory.join("journal")).unwrap());
+    let adaptor = open(Providers::journal(directory.join("journal")).unwrap());
     let store = FileStore::open(&directory.join("journal")).unwrap();
     let pending = store.get(&later_id).unwrap().unwrap();
     assert!(pending.owner.is_none());
@@ -252,7 +252,7 @@ fn refuse_original(directory: &Path) {
         panic!("a stale preview must not resolve its document")
     });
     let adaptor = open(
-        Providers::journal(&directory.join("journal"))
+        Providers::journal(directory.join("journal"))
             .unwrap()
             .secrets(resolver),
     );
@@ -295,7 +295,7 @@ fn a_later_do_writer_settles_and_the_reopened_original_preview_is_stale() {
 
     run_writer("prepare", &directory.0, &exchange);
     let store = FileStore::open(&directory.0.join("journal")).unwrap();
-    assert!(store.all().unwrap().is_empty());
+    assert_eq!(store.all().unwrap(), vec![]);
     assert_eq!(exchange.posts.load(SeqCst), 0);
     run_writer(LATER, &directory.0, &exchange);
     let settled = store.get(&run_id(LATER)).unwrap().unwrap();
