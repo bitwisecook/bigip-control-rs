@@ -1,0 +1,18 @@
+digraph python_onboarding_document {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    parse [label="onboarding.parse"];
+    device [label="Device document root"];
+    self_ip [label="SelfIp declaration"];
+    vlan [label="Vlan declaration"];
+    external [label="DeviceLink to an external object"];
+    finding [label="Finding at a JSON pointer"];
+    projection [label="Projected net.Self"];
+    parse -> device [label="Read root"];
+    parse -> finding [label="Check input"];
+    device -> self_ip [label="Find SelfIp"];
+    self_ip -> vlan [label="Follow VLAN link"];
+    self_ip -> external [label="Keep external reference"];
+    self_ip -> projection [label="Read intended native object"];
+}

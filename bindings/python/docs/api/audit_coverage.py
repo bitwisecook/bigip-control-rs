@@ -111,8 +111,17 @@ def family_for(declaration, review):
     return "facade" if module == "bigip_control" else module.removeprefix("bigip_control.")
 
 
-def report():
+def report(include_runtime=False):
     pages = indexed()
+    projections = {}
+    edits = {}
+    if include_runtime:
+        observation_generator = runpy.run_path(str(HERE / "native_observations.py"))
+        projections = observation_generator["observations"](pages)
+        pages.update(projections)
+        edit_generator = runpy.run_path(str(HERE / "native_edits.py"))
+        edits = edit_generator["edits"](pages)
+        pages.update(edits)
     word_generator = runpy.run_path(str(HERE / "native_words.py"))
     generated_words = word_generator["words"](PACKAGE, pages)
     pages.update(generated_words)
@@ -123,6 +132,8 @@ def report():
             "generated": False, "members": {},
         }
     manifest = tomllib.loads((HERE / "coverage.toml").read_text(encoding="utf-8"))
+    references = tomllib.loads((HERE / "reference-links.toml").read_text(encoding="utf-8"))
+    diagrams = references.get("diagram_sources", {})
     curated = manifest["entities"]
     unknown = curated.keys() - inventory.keys()
     if unknown:
@@ -140,9 +151,10 @@ def report():
             required = ("context", "effect", "usage", "diagram", "example", "terms")
             family_record = manifest["families"].get(family, {})
             entry = family_record.get("source", "")
+            diagram = diagrams.get(review.get("diagram"), review.get("diagram"))
             if (entity not in pages or any(not review.get(key) for key in required)
                     or not entry or not (ROOT / entry).is_file()
-                    or not (ROOT / "bindings/diagrams" / f"{review['diagram']}.dot").is_file()):
+                    or not (ROOT / "bindings/diagrams" / f"{diagram}.dot").is_file()):
                 raise ValueError(f"Incomplete candidate record for {entity}")
             item["coverage"] = "candidate"
             item["review"] = {**review, "source": entry, "expected": family_record["expected"]}
@@ -150,11 +162,17 @@ def report():
         if word:
             item["coverage"] = "candidate"
             item["word"] = word
+        if projection := projections.get(entity):
+            item["projection"] = projection
+        if edit := edits.get(entity):
+            item["draft"] = edit
 
         subtotal = counts.setdefault(family, Counter())
         subtotal["public"] += 1
         subtotal["generated"] += item["generated"]
         subtotal["indexed"] += item["indexed"]
+        subtotal["projections"] += "projection" in item
+        subtotal["drafts"] += "draft" in item
         subtotal[item["coverage"]] += 1
 
     return {"families": counts, "entities": dict(sorted(inventory.items()))}
@@ -220,6 +238,24 @@ def verify_examples(inventory):
                 failures.append(f"{symbol}: example unknown value does not match the installed binding")
             if {member.name: member.value for member in kind} != word["values"]:
                 failures.append(f"{symbol}: the installed enum differs from the checked-in definition")
+    projections = [item["projection"] for item in inventory.values() if "projection" in item]
+    if projections:
+        source = ROOT / "bindings/python/examples/adaptor/catalogue_observation.py"
+        read_field = runpy.run_path(str(source))["read_field"]
+        for entry in projections:
+            kind = getattr(import_module(entry["module"]), entry["name"])
+            value = read_field(kind, entry["property"], entry["field"], entry["value"], entry["path"])
+            if f"{kind.KIND} {entry['property']}: {value}" != entry["expected"]:
+                failures.append(f"{entry['kind']}: recorded property does not match the example")
+    drafts = [item["draft"] for item in inventory.values() if "draft" in item]
+    if drafts:
+        source = ROOT / "bindings/python/examples/adaptor/catalogue_edit.py"
+        edit_field = runpy.run_path(str(source))["edit_field"]
+        for entry in drafts:
+            kind = getattr(import_module(entry["module"]), entry["owner"])
+            value = edit_field(kind, entry["property"], entry["clear"], entry["value"], entry["path"])
+            if f"{kind.KIND} {entry['property']}: {value}; zero device requests" != entry["expected"]:
+                failures.append(f"{entry['kind']}: typed draft does not match the example")
     return failures
 
 
@@ -229,6 +265,10 @@ def validate_rendered(site, inventory):
     for entity, item in inventory.items():
         if word := item.get("word"):
             failures.extend(validate_word(site, entity, word))
+        if projection := item.get("projection"):
+            failures.extend(validate_generated_model(site, entity, projection))
+        if draft := item.get("draft"):
+            failures.extend(validate_generated_model(site, entity, draft))
         review = item.get("review")
         if not review:
             continue
@@ -295,6 +335,15 @@ def validate_rendered(site, inventory):
     return failures
 
 
+def check_example_syntax(example, issues):
+    if example is None:
+        return
+    try:
+        ast.parse("".join(Rendered(example[1]).text))
+    except SyntaxError as error:
+        issues.append(f"invalid Python example at line {error.lineno}: {error.msg}")
+
+
 def validate_word(site, entity, word):
     page = site / "api" / f"{entity}.html"
     if not page.is_file():
@@ -311,6 +360,7 @@ def validate_word(site, entity, word):
     if not any(link["href"] == owner and has_local_target(page, owner) for link in document.links):
         issues.append("missing exact owning field link")
     example = re.search(rf'id="{re.escape(example_id)}".*?<pre>(.*?)</pre>', html, re.S)
+    check_example_syntax(example, issues)
     local_links = Rendered(example[1]).links if example else []
     destination_ids = {urlsplit(link["href"]).fragment for link in local_links
                        if has_local_target(page, link["href"])}
@@ -339,6 +389,51 @@ def validate_word(site, entity, word):
     return [f"{entity}: {issue}" for issue in issues]
 
 
+def validate_generated_model(site, entity, entry):
+    page = site / "api" / f"{entity}.html"
+    if not page.is_file():
+        return [f"{entity}: generated model page is missing"]
+    html = page.read_text(encoding="utf-8")
+    document = Rendered(html)
+    example_id = f"{entry['diagram']}-python-example"
+    diagram_id = f"{entry['diagram']}-diagram"
+    field = f"{entity}.{entry['property']}"
+    expected_ids = {entity, field, example_id, diagram_id}
+    expected_code = {entity, field, "bigip_control.View.get"}
+    expected_diagram = expected_code | {"bigip_control.Device.load"}
+    if clear := entry.get("clear"):
+        method = f"{entity}.{clear}"
+        expected_ids.add(method)
+        expected_code = {entity, field, method, "bigip_control.Device.key", "bigip_control.Transaction.edit"}
+        expected_diagram = {entity, field, method, "bigip_control.Transaction.edit",
+                            "bigip_control.Transaction.commit"}
+    issues = [f"missing {fragment}" for fragment in sorted(expected_ids - document.ids)]
+    example = re.search(rf'id="{re.escape(example_id)}".*?<pre>(.*?)</pre>', html, re.S)
+    check_example_syntax(example, issues)
+    local_links = Rendered(example[1]).links if example else []
+    destination_ids = {urlsplit(link["href"]).fragment for link in local_links
+                       if has_local_target(page, link["href"])}
+    if not expected_code <= destination_ids:
+        issues.append("missing exact model API links in example")
+
+    diagram = re.search(rf'id="{re.escape(diagram_id)}".*?<object data="([^"]+)"', html, re.S)
+    svg = (page.parent / diagram[1]).resolve() if diagram else None
+    if svg and svg.is_file():
+        links = {
+            anchor.get("{http://www.w3.org/1999/xlink}href")
+            for anchor in ElementTree.parse(svg).iter("{http://www.w3.org/2000/svg}a")
+        }
+        actual = {urlsplit(href).fragment for href in links if href and has_local_target(svg, href)}
+        if actual != expected_diagram:
+            issues.append("missing exact type, property or data path links in diagram")
+    else:
+        issues.append("missing linked diagram")
+
+    if " ".join(entry["expected"].split()) not in " ".join("".join(document.text).split()):
+        issues.append("missing expected example result")
+    return [f"{entity}: {issue}" for issue in issues]
+
+
 @lru_cache(maxsize=256)
 def rendered_ids(path):
     return Rendered(path.read_text(encoding="utf-8")).ids if path.is_file() else set()
@@ -359,19 +454,19 @@ def main():
     parser.add_argument("--run-examples", action="store_true", help="run the curated fixture examples once per family")
     parser.add_argument("--require-complete", action="store_true", help="fail if any entity is open")
     args = parser.parse_args()
-    result = report()
+    result = report(include_runtime=bool(args.html or args.run_examples))
     if args.json:
         print(json.dumps(result, indent=2))
     else:
-        print(f"{'family':40} {'public':>7} {'generated':>9} {'indexed':>7} {'candidates':>10} {'open':>7}")
+        print(f"{'family':40} {'public':>7} {'generated':>9} {'indexed':>7} {'candidates':>10} {'projections':>11} {'drafts':>7} {'open':>7}")
         total = Counter()
-        columns = ("public", "generated", "indexed", "candidate", "open")
+        columns = ("public", "generated", "indexed", "candidate", "projections", "drafts", "open")
         for family, counts in sorted(result["families"].items()):
             print(f"{family:40}" + "".join(f"{counts[key]:>{width}} "
-                                          for key, width in zip(columns, (8, 9, 7, 10, 7))))
+                                          for key, width in zip(columns, (8, 9, 7, 10, 11, 7, 7))))
             total.update(counts)
         print(f"{'TOTAL':40}" + "".join(f"{total[key]:>{width}} "
-                                      for key, width in zip(columns, (8, 9, 7, 10, 7))))
+                                      for key, width in zip(columns, (8, 9, 7, 10, 11, 7, 7))))
     failures = validate_rendered(args.html, result["entities"]) if args.html else []
     if args.run_examples:
         failures.extend(verify_examples(result["entities"]))

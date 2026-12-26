@@ -1,0 +1,16 @@
+digraph python_iapps_lx_document {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    parse [label="iapps_lx.parse"];
+    block [label="Block"];
+    property [label="Property"];
+    number [label="PropertyNumber"];
+    reference [label="PropertyReference"];
+    link [label="DeviceLink"];
+    parse -> block;
+    block -> property [label="Read input_properties"];
+    property -> number [label="NUMBER"];
+    property -> reference [label="REFERENCE"];
+    reference -> link [label="Keep the target path"];
+}

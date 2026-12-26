@@ -452,6 +452,10 @@ def build_python_manual(out):
             elif source.suffix == ".svg":
                 shutil.copyfile(out / entry, examples / source.name)
         import runpy
+        observation_generator = runpy.run_path(str(PYTHON_SOURCE / "native_observations.py"))
+        observation_generator["stage"](ROOT, sources)
+        edit_generator = runpy.run_path(str(PYTHON_SOURCE / "native_edits.py"))
+        edit_generator["stage"](ROOT, sources)
         word_generator = runpy.run_path(str(PYTHON_SOURCE / "native_words.py"))
         word_generator["stage"](ROOT, sources)
         subprocess.run(

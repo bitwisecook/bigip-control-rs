@@ -31,7 +31,7 @@ System context
 
 .. graphviz:: /diagrams/{{ entry.diagram }}.dot
    :name: {{ entry.diagram }}-diagram
-   :caption: Classify a recorded value from {{ entry.owner_name }}.{{ entry.field }}.
+   :caption: Classify a recorded value from ``{{ entry.owner_name }}.{{ entry.field }}``.
    :alt: The observed field supplies a string. The generated enum retains it and reports whether the catalogue knows it.
 
 Reading a value

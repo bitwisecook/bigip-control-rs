@@ -43,14 +43,23 @@ def configure_catalogue_links(app, config):
     )
 
 
-# These names are imported for type checks only. Sphinx reads the annotations at run time, and
-# without the names it takes "Object" and "Observation" as text that fits more than one class.
+# Sphinx inspects annotations at run time, so provide exact public types
+# where the implementation imports them only for type checking.
 def add_type_names():
     import bigip_control
+    from bigip_control.document import _documents
     from bigip_control.model import _kinds
 
     for name in ("FieldState", "Key", "Observation", "Transaction"):
         setattr(_kinds, name, getattr(bigip_control, name))
+    _documents.View = bigip_control.View
+
+
+def format_generated_defaults(_app, _what, name, _obj, _options, lines):
+    if name.startswith(("bigip_control.model.", "bigip_control.document.")):
+        # Empty catalogue strings otherwise become an empty reST literal.
+        for index, line in enumerate(lines):
+            lines[index] = line.replace("Default: ````.", "Default: an empty string.")
 
 
 def glossary_definitions(app):
@@ -88,9 +97,20 @@ def export_glossary_definitions(app, exception):
 
 REFERENCE_LINKS = tomllib.loads(Path(__file__).with_name("reference-links.toml").read_text())
 NATIVE_COVERAGE = tomllib.loads(Path(__file__).with_name("coverage.toml").read_text())
-word_inventory = Path(__file__).with_name("generated_words.json")
-GENERATED_WORDS = json.loads(word_inventory.read_text()) if word_inventory.exists() else {}
-autosummary_context = {"native_coverage": NATIVE_COVERAGE, "generated_words": GENERATED_WORDS}
+def staged_inventory(family):
+    path = Path(__file__).with_name(f"generated_{family}.json")
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+GENERATED_WORDS = staged_inventory("words")
+GENERATED_OBSERVATIONS = staged_inventory("observations")
+GENERATED_EDITS = staged_inventory("edits")
+autosummary_context = {
+    "native_coverage": NATIVE_COVERAGE,
+    "generated_words": GENERATED_WORDS,
+    "generated_observations": GENERATED_OBSERVATIONS,
+    "generated_edits": GENERATED_EDITS,
+}
 IDENTIFIER = re.compile(
     r'(?P<dot><span class="o">\.</span>)?'
     r'(?P<token><span class="n[cfnab]?">(?P<name>[A-Za-z_]\w*)</span>)'
@@ -101,12 +121,30 @@ def link_reference_examples(app, page, _template, context, _doctree):
     examples = REFERENCE_LINKS["examples"].get(page, {})
     entity = NATIVE_COVERAGE["entities"].get(page.removeprefix("api/"))
     if entity and entity.get("effect"):
-        family_links = REFERENCE_LINKS["family_examples"][entity["family"]]
+        family_links = REFERENCE_LINKS["family_examples"][entity.get("link_map", entity["family"])]
         fragment = f"{page.removeprefix('api/').replace('.', '-').replace('_', '-').lower()}-{entity['example']}"
         examples = {**examples, fragment: family_links}
+    symbol = page.removeprefix("api/bigip_control.")
+    observation = GENERATED_OBSERVATIONS.get(page.removeprefix("api/"))
+    if observation:
+        field = observation["property"]
+        examples = {**examples, f"{observation['diagram']}-python-example": {
+            observation["name"]: symbol,
+            ".get": "View#get",
+            f"observed.{field}": f"{symbol}#{field}",
+        }}
+    edit = GENERATED_EDITS.get(page.removeprefix("api/"))
+    if edit:
+        field, clear = edit["property"], edit["clear"]
+        examples = {**examples, f"{edit['diagram']}-python-example": {
+            edit["name"]: symbol,
+            ".edit": "Transaction#edit",
+            ".key": "Device#key",
+            f"draft.{field}": f"{symbol}#{field}",
+            f"draft.{clear}": f"{symbol}#{clear}",
+        }}
     word = GENERATED_WORDS.get(page.removeprefix("api/"))
     if word:
-        symbol = page.removeprefix("api/bigip_control.")
         examples = {**examples, f"{word['diagram']}-python-example": {
             word["name"]: symbol,
             ".is_known": f"{symbol}#is_known",
@@ -149,6 +187,7 @@ def setup(app):
     app.add_css_file("linked-api-examples.css")
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
     app.connect("config-inited", configure_catalogue_links)
+    app.connect("autodoc-process-docstring", format_generated_defaults)
     app.connect("doctree-resolved", add_glossary_hover)
     app.connect("html-page-context", link_reference_examples)
     app.connect("build-finished", export_glossary_definitions)

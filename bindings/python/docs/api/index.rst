@@ -79,12 +79,10 @@ Adaptor and drivers
    bigip_control.Estate
    bigip_control.EstateTransaction
    bigip_control.Stage
-   bigip_control.CommitOutcome
    bigip_control.transport.fixture.FixtureDevice
    bigip_control.AsyncAdaptor
    bigip_control.AsyncDevice
    bigip_control.RunStatus
-   bigip_control.AsyncOutcome
    bigip_control.View
    bigip_control.Observation
    bigip_control.FieldState
@@ -109,6 +107,53 @@ Adaptor and drivers
    :nosignatures:
 
    bigip_control.AsyncTransaction
+
+Prepare a transaction and choose when to switch
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: api
+   :template: autosummary/prepared-handle.rst
+   :nosignatures:
+
+   bigip_control.Prepared
+   bigip_control.AsyncPrepared
+
+Read an outcome and revert a change
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: api
+   :template: autosummary/commit-outcome.rst
+   :nosignatures:
+
+   bigip_control.CommitOutcome
+   bigip_control.AsyncOutcome
+
+Read errors from a view
+~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.errors.NotLoadedError
+   bigip_control.errors.InvalidError
+   bigip_control.errors.UnsupportedError
+
+Network observations
+~~~~~~~~~~~~~~~~~~~~
+
+Read network configuration into a view before comparing values or preparing
+a separate change.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.Vlan
+   bigip_control.model.net.Self
+   bigip_control.model.net.Trunk
 
 Read a topology snapshot
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -435,6 +480,63 @@ operation.
    bigip_control.document.as3.Application
    bigip_control.document.as3.ServiceHttp
    bigip_control.document.as3.Pool
+
+Read an onboarding declaration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use :func:`bigip_control.document.onboarding.parse` to check a local
+Declarative Onboarding document and inspect the native objects it describes.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.parse
+   bigip_control.document.onboarding.Device
+   bigip_control.document.onboarding.SelfIp
+   bigip_control.document.onboarding.Vlan
+   bigip_control.document.DeviceLink
+   bigip_control.document.Finding
+
+Read FAST template parameters
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:func:`bigip_control.document.fast.parse` can select typed parameters for a
+recognised FAST template. Inspect how it represents a custom template before
+using the parameter values.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.fast.parse
+   bigip_control.document.fast.FastApplicationDefinition
+   bigip_control.document.fast.FastApplicationDefinitionBigipFastTemplatesHttp
+   bigip_control.document.fast.HttpParameters
+   bigip_control.document.fast.HttpParametersPoolMembers
+
+Read iApps and Declarative API input
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect typed local input for an iApps service, an iApps LX block or a
+Declarative API application. Use a separate operation to apply it.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.iapps.parse
+   bigip_control.document.iapps.Service
+   bigip_control.document.iapps.Table
+   bigip_control.document.iapps.Row
+   bigip_control.document.iapps_lx.parse
+   bigip_control.document.iapps_lx.Block
+   bigip_control.document.iapps_lx.Property
+   bigip_control.document.iapps_lx.PropertyNumber
+   bigip_control.document.iapps_lx.PropertyReference
+   bigip_control.document.declarative_api.parse
+   bigip_control.document.declarative_api.Application
+   bigip_control.document.declarative_api.Resource
 
 Plan a declared application
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

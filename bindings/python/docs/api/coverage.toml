@@ -285,3 +285,532 @@ diagram = "python-as3-document"
 example = "as3-document-python-example"
 snippet = "follow_pool"
 terms = ["Fixture", "Backend pool"]
+
+[families.network-observation]
+title = "Network observations"
+source = "bindings/python/examples/adaptor/network_observation.py"
+expected = "VLAN 230, self IP 192.0.2.7/24, trunk bandwidth 10000"
+example_caption = "Read typed network fields from a local observation source"
+diagram_caption = "Project network observations into a typed view"
+diagram_alt = "A source supplies facts to Device.load. View.get selects a typed VLAN, self IP or trunk observation."
+design_title = "See the model views and query boundary"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Load and inspect objects in Python"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Supply an observation source", target = "bigip_control.Adaptor.add_source" }, { action = "Read a new view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.net.Vlan"]
+family = "network-observation"
+context = "Use Vlan to inspect the observed settings of a net/vlan object. Read tag to compare the configured VLAN identifier with the expected value."
+effect_title = "Read the recorded VLAN tag"
+effect = "The property reads the tag from the current view and makes no device request. A property that the source did not read can raise NotLoadedError. This SDK exposes this kind as an observation."
+usage = "The local source supplies one tag for the frontend VLAN. The example verifies that the view exposes it as the integer 230."
+diagram = "python-network-observation"
+example = "network-observation-python-example"
+snippet = "inspect_network"
+terms = ["Observation"]
+
+[entities."bigip_control.model.net.Self"]
+family = "network-observation"
+context = "Use Self to inspect a net/self object. Its address property gives the self IP and its prefix together. Use the vlan property to identify the associated VLAN if the view loaded the link."
+effect_title = "Read the self IP and prefix"
+effect = "The address comes from the current view. Reading it does not refresh the configuration. The SDK exposes this kind as an observation."
+usage = "The local source supplies 192.0.2.7/24 as an address. The example checks the typed address and its prefix."
+diagram = "python-network-observation"
+example = "network-observation-python-example"
+snippet = "inspect_network"
+terms = ["Observation"]
+
+[entities."bigip_control.model.net.Trunk"]
+family = "network-observation"
+context = "Use Trunk to inspect a net/trunk object. It groups network interfaces. Its properties distinguish recorded trunk settings from a request to change them."
+effect_title = "Read the reported bandwidth"
+effect = "The bandwidth property reads the value in the current view. It makes no device request and does not measure current traffic. The SDK exposes this kind as an observation."
+usage = "The sample source supplies a bandwidth value of 10000 for the uplink trunk. The example checks that the view keeps it as an integer."
+diagram = "python-network-observation"
+example = "network-observation-python-example"
+snippet = "inspect_network"
+terms = ["Observation"]
+
+[families.observation-evidence]
+title = "Evidence from one load"
+source = "bindings/python/examples/adaptor/observation_evidence.py"
+expected = "Description known, monitor unread, retired pool absent"
+example_caption = "Distinguish a known value, an unread field and a confirmed absence"
+diagram_caption = "Follow a key into a view and inspect the evidence behind a typed read"
+diagram_alt = "Device.load uses a key and returns a view. An observation records presence and field states. Typed access to omitted and explicitly unread fields gives different errors."
+design_title = "See how the model records state and origin"
+design = "docs/design/layers.md#state-and-origin"
+manual_title = "Inspect observations in the Python adaptor guide"
+manual = "bindings/python/docs/adaptor.html#observations"
+related = [{ action = "Read a new view", target = "bigip_control.Device.load" }, { action = "Read the evidence for one key", target = "bigip_control.View.observation" }]
+
+[entities."bigip_control.Key"]
+family = "observation-evidence"
+context = "Use Key to select one object in a device or view. Its kind and name follow the catalogue. A key for a nested part also records the parent key."
+effect_title = "Select the object without a device request"
+effect = "Device.key constructs a local key for an identified type and name. Pass it to View.get to read data already in the view, or to Device.load to request new evidence."
+usage = "The example passes the retired pool's Key to the view. The typed result is None, and the observation records absence."
+diagram = "python-observation-evidence"
+example = "observation-evidence-python-example"
+snippet = "inspect_absence"
+terms = ["Observation"]
+
+[entities."bigip_control.View"]
+family = "observation-evidence"
+context = "Use View to inspect the typed objects and :term:`observations <Observation>` from one load. Its data does not refresh when a device changes."
+effect_title = "Choose a typed read or an evidence read"
+effect = "get() returns a typed object, None for confirmed absence, or an error when the view lacks the evidence it needs. observation() returns the recorded evidence for the key or None when the view has no such record. Neither method reads the device."
+usage = "The example compares the typed result and the evidence for the retired pool. Those two results have different meanings."
+diagram = "python-observation-evidence"
+example = "observation-evidence-python-example"
+snippet = "inspect_absence"
+terms = ["Observation"]
+
+[entities."bigip_control.Observation"]
+family = "observation-evidence"
+context = "An Observation records whether a source found an object and what it established about the fields. Its revision identifies the recorded version when the source provides one."
+effect_title = "Check presence, revision and field evidence"
+effect = "Presence can be present, absent or unknown. Unknown does not prove absence. View.observation returns a copy of the record. Setting a field on this copy does not change the view or the device."
+usage = "The example's synthetic source supplies a known description and explicitly marks monitor unread. The full script also supplies confirmed absence for the retired pool."
+diagram = "python-observation-evidence"
+example = "observation-evidence-python-example"
+snippet = "Evidence"
+terms = ["Observation", "Revision"]
+
+[entities."bigip_control.FieldState"]
+family = "observation-evidence"
+context = "Use FieldState when a typed property alone cannot tell you what the source established. It represents the evidence for one catalogue field."
+effect_title = "Distinguish a known value from missing evidence"
+effect = "state is known, null, unset, unread or opaque. Only known exposes value and origin. null records an explicit null, unset records no configured value, unread records missing evidence and opaque records data that the source cannot decode."
+usage = "The synthetic source uses explicit() for the description and unread() for monitor. The full script checks both states before reading the typed properties."
+diagram = "python-observation-evidence"
+example = "observation-evidence-python-example"
+snippet = "Evidence"
+terms = ["Observation"]
+
+[entities."bigip_control.errors.NotLoadedError"]
+family = "observation-evidence"
+context = "This error tells the caller that the view lacks the requested evidence. It does not prove that the object or field is absent on BIG-IP."
+effect_title = "Request the missing evidence"
+effect = "Inspect the view or make a new Device.load request for the relevant key. Reading another property from the old view does not refresh its evidence."
+usage = "The example omits load_balancing_mode from the partial observation. A typed read raises NotLoadedError."
+diagram = "python-observation-evidence"
+example = "observation-evidence-python-example"
+snippet = "inspect_fields"
+terms = ["Observation"]
+
+[entities."bigip_control.errors.UnsupportedError"]
+family = "observation-evidence"
+context = "This error reports an unsupported operation or value. Check its code before deciding whether different input, a different source or a new load can resolve it."
+effect_title = "Identify an explicitly unread field"
+effect = "On a typed property, bigip.view.not-readable says the view recorded an unread field. Inspect the Observation before deciding what evidence to request next."
+usage = "The example explicitly marks monitor unread. Its typed read raises UnsupportedError with code bigip.view.not-readable."
+diagram = "python-observation-evidence"
+example = "observation-evidence-python-example"
+snippet = "inspect_fields"
+terms = ["Observation"]
+
+[families.onboarding-document]
+title = "Onboarding declarations"
+source = "bindings/python/examples/document/read_onboarding.py"
+expected = "/Common/internal-self uses VLAN 230\nerror: /Common/internal/tag (type)"
+example_caption = "Read a self IP and locate an invalid VLAN tag in local data"
+diagram_caption = "Follow an onboarding declaration to local and external references"
+diagram_alt = "The parser reads the Device root and any findings. A SelfIp links to a VLAN in the declaration, can retain an external device link, and projects a native object."
+design_title = "See how deployment consumes declarative engine input"
+design = "docs/design/layers.md#layers"
+manual_title = "Read the Python estate deployment guide"
+manual = "bindings/python/docs/estate-deployment.html"
+related = [{ action = "Inspect the parsed document", target = "bigip_control.document.Document" }, { action = "Read the projected native self IP", target = "bigip_control.model.net.Self" }]
+
+[entities."bigip_control.document.onboarding.parse"]
+family = "onboarding-document"
+context = "Use onboarding.parse to check a local Declarative Onboarding document and inspect the configuration it describes."
+effect_title = "Check a whole document"
+effect = "The parser returns a Document and records findings. Omit the optional kind when the inputs describe a whole Device and you need named native projections. Parsing makes no device request."
+usage = "The example parses a small Device declaration and checks that its findings contain no error before it follows the object links."
+diagram = "python-onboarding-document"
+example = "onboarding-document-python-example"
+snippet = "read_declaration"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.onboarding.Device"]
+family = "onboarding-document"
+context = "Device is the typed Declarative Onboarding root. It describes intended configuration for an appliance and supplies the objects that the input declares."
+effect_title = "Read the intended device configuration"
+effect = "Read Document.root to inspect this block. A view projected from this root contains native objects derived from the input. It does not show the current appliance configuration."
+usage = "The example checks the Device root before looking up the self IP and its VLAN."
+diagram = "python-onboarding-document"
+example = "onboarding-document-python-example"
+snippet = "read_declaration"
+terms = ["Observation"]
+
+[entities."bigip_control.document.onboarding.SelfIp"]
+family = "onboarding-document"
+context = "SelfIp represents a self IP declared by Declarative Onboarding. Its properties describe the requested address and related objects."
+effect_title = "Resolve the VLAN or project the native object"
+effect = "The vlan property can resolve a block named in the input. The object property projects a native net.Self from a whole declaration. These operations do not read an appliance."
+usage = "The example follows the local VLAN link, retains the external traffic group reference and checks the projected self IP's qualified name."
+diagram = "python-onboarding-document"
+example = "onboarding-document-python-example"
+snippet = "follow_network"
+terms = ["Observation"]
+
+[entities."bigip_control.document.onboarding.Vlan"]
+family = "onboarding-document"
+context = "Vlan represents a VLAN block in a Declarative Onboarding document. Its tag records the setting requested in the input."
+effect_title = "Inspect the requested tag"
+effect = "The tag property reads the parsed input. The object property derives the corresponding native configuration when the whole document supplies its name."
+usage = "The example checks the tag as the integer 230. The full script also checks that a malformed tag produces a typed finding."
+diagram = "python-onboarding-document"
+example = "onboarding-document-python-example"
+snippet = "follow_network"
+terms = ["Observation"]
+
+[entities."bigip_control.document.DeviceLink"]
+family = "onboarding-document"
+context = "A DeviceLink names an object outside the current document. It records the path and the possible kinds. It does not load the object."
+effect_title = "Resolve an external reference from a view"
+effect = "Call find with a view that contains evidence for the referenced kind and path. This lookup is local. If the view did not load the required kind or object, the call can raise NotLoadedError."
+usage = "The example finds the external traffic group path. The projected document view does not contain that external object, so find raises NotLoadedError."
+diagram = "python-onboarding-document"
+example = "onboarding-document-python-example"
+snippet = "follow_network"
+terms = ["Observation"]
+
+[entities."bigip_control.document.Finding"]
+family = "onboarding-document"
+context = "A Finding reports a typed check result from a document parser. Its path identifies the input location. Its rule and level describe what the parser found."
+effect_title = "Locate an invalid input value"
+effect = "Read Document.findings before using the projected objects. An error can identify a missing required field or a wrong type. A warning can record input that another version of the engine accepts."
+usage = "The example supplies a deliberately invalid VLAN tag and checks that the finding points to /Common/internal/tag with rule type."
+diagram = "python-onboarding-document"
+example = "onboarding-document-python-example"
+snippet = "check_bad_tag"
+terms = ["Fixture"]
+
+[families.fast-document]
+title = "FAST template parameters"
+source = "bindings/python/examples/document/read_fast.py"
+expected = "Built-in HTTP member 198.51.100.1\nCustom parameter size 5"
+example_caption = "Read parameters for a recognised or a custom FAST template"
+diagram_caption = "Select the FAST application definition and parameter shape"
+diagram_alt = "The FAST parser returns a typed HTTP definition for the recognised HTTP template. Another template name uses the general FAST definition."
+design_title = "See the driver and document boundary"
+design = "docs/design/layers.md#layers"
+manual_title = "Read the Python estate deployment guide"
+manual = "bindings/python/docs/estate-deployment.html"
+related = [{ action = "Inspect the parser's result", target = "bigip_control.document.Document" }, { action = "Read the general FAST definition", target = "bigip_control.document.fast.FastApplicationDefinition" }]
+
+[entities."bigip_control.document.fast.parse"]
+family = "fast-document"
+context = "Use fast.parse to inspect FAST input. The name of a recognised template selects its typed parameter definition."
+effect_title = "Select the template parameter shape"
+effect = "The parser reads local data and returns a Document. Inspect its root and findings. An unrecognised template name can give a general definition with a mapping instead of typed parameters. Parsing does not deploy the application."
+usage = "The example parses the built-in HTTP template and checks the concrete definition and member address. The full script also parses a custom template."
+diagram = "python-fast-document"
+example = "fast-document-python-example"
+snippet = "read_http"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.fast.FastApplicationDefinition"]
+family = "fast-document"
+context = "FastApplicationDefinition is the general parsed input for a FAST application. It carries the template name and supplied parameters."
+effect_title = "Read general parameters by key"
+effect = "When FAST has no known parameter shape for the name, inspect parameters as a mapping. This reads the initial input and does not check the state of a running application."
+usage = "The example uses a custom template and finds the integer size in its parameter mapping."
+diagram = "python-fast-document"
+example = "fast-document-python-example"
+snippet = "read_custom"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.fast.FastApplicationDefinitionBigipFastTemplatesHttp"]
+family = "fast-document"
+context = "This class is the FAST application definition for the recognised bigip-fast-templates/http template. Use its parameters to read the HTTP-specific fields."
+effect_title = "Get the typed HTTP parameters"
+effect = "The parameters property reads the parsed document. It does not get values from a running appliance."
+usage = "The example checks for the concrete HTTP definition before it reads the pool members."
+diagram = "python-fast-document"
+example = "fast-document-python-example"
+snippet = "read_http"
+terms = ["Fixture", "Backend pool"]
+
+[entities."bigip_control.document.fast.HttpParameters"]
+family = "fast-document"
+context = "HttpParameters holds the supplied settings for the recognised HTTP template. It includes the intended virtual address and pool member settings."
+effect_title = "Read the supplied pool members"
+effect = "The pool_members property reads the local input and can return None when the parameter is not supplied. It does not report the pool currently running on BIG-IP."
+usage = "The example checks that the parameter supplies members before it selects the first entry."
+diagram = "python-fast-document"
+example = "fast-document-python-example"
+snippet = "read_http"
+terms = ["Fixture", "Backend pool"]
+
+[entities."bigip_control.document.fast.HttpParametersPoolMembers"]
+family = "fast-document"
+context = "HttpParametersPoolMembers represents an entry in the HTTP template's pool_members parameter. It describes the intended backend server addresses and related settings."
+effect_title = "Inspect the member's server addresses"
+effect = "The server_addresses property reads typed address values from the local input. Use the values to inspect the requested configuration."
+usage = "The example reads the first entry and checks that its first configured address is 198.51.100.1."
+diagram = "python-fast-document"
+example = "fast-document-python-example"
+snippet = "read_http"
+terms = ["Fixture", "Backend pool"]
+
+[families.iapps-document]
+title = "iApps service input"
+source = "bindings/python/examples/document/read_iapps.py"
+expected = "Template /Common/example-http, first member 192.0.2.1"
+example_caption = "Read a template reference and table row"
+diagram_caption = "Follow the service to its template reference and table data"
+diagram_alt = "The parser reads a service. Its template remains a reference, and its tables contain named columns and rows."
+design_title = "See the driver and document boundary"
+design = "docs/design/layers.md#layers"
+manual_title = "Read the Python estate deployment guide"
+manual = "bindings/python/docs/estate-deployment.html"
+related = [{ action = "Inspect the resulting object", target = "bigip_control.document.DeviceLink" }]
+
+[entities."bigip_control.document.iapps.parse"]
+family = "iapps-document"
+context = "Parse local service input into typed data for inspection."
+effect_title = "Check an iApps service input"
+effect = "The parser returns a Document. Inspect its root and findings. This call does not configure an appliance."
+usage = "The example supplies a service with one named template and one input table."
+diagram = "python-iapps-document"
+example = "iapps-document-python-example"
+snippet = "read_service"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.iapps.Service"]
+family = "iapps-document"
+context = "Service holds parameters for an iApps service, including its template and tables."
+effect_title = "Inspect an iApps service"
+effect = "The template property can return a DeviceLink. It identifies a template without loading it. tables gives the supplied table data."
+usage = "The example reads the template path and selects the first table."
+diagram = "python-iapps-document"
+example = "iapps-document-python-example"
+snippet = "read_service"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.iapps.Table"]
+family = "iapps-document"
+context = "Table holds a named iApps service parameter table. Its column names define the order of cells in a row."
+effect_title = "Read columns and rows"
+effect = "column_names and rows read the local parsed data. They can be absent if the input did not supply them."
+usage = "The example checks the addr column and reads the first row."
+diagram = "python-iapps-document"
+example = "iapps-document-python-example"
+snippet = "read_service"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.iapps.Row"]
+family = "iapps-document"
+context = "Row represents one row of cells in an iApps service table."
+effect_title = "Interpret the cells"
+effect = "Read row in the order defined by the containing table's column_names. The row does not carry its own column names."
+usage = "The example checks that the first addr cell contains 192.0.2.1."
+diagram = "python-iapps-document"
+example = "iapps-document-python-example"
+snippet = "read_service"
+terms = ["Fixture"]
+
+[families.iapps-lx-document]
+title = "iApps LX block input"
+source = "bindings/python/examples/document/read_iapps_lx.py"
+expected = "Port 80, pool /Common/web"
+example_caption = "Read numeric and reference inputs from an iApps LX block"
+diagram_caption = "The property type selects the numeric or reference representation"
+diagram_alt = "The parser reads a block and each input property. NUMBER gives a local number and REFERENCE gives a typed device reference."
+design_title = "See the driver and document boundary"
+design = "docs/design/layers.md#layers"
+manual_title = "Read the Python estate deployment guide"
+manual = "bindings/python/docs/estate-deployment.html"
+related = [{ action = "Inspect the resulting object", target = "bigip_control.document.DeviceLink" }]
+
+[entities."bigip_control.document.iapps_lx.parse"]
+family = "iapps-lx-document"
+context = "Use iapps_lx.parse to inspect a supplied block document and its typed input properties."
+effect_title = "Read a local iApps LX block"
+effect = "The parser reads local data. It does not resolve references by opening a connection."
+usage = "The example supplies one NUMBER property and one REFERENCE property."
+diagram = "python-iapps-lx-document"
+example = "iapps-lx-document-python-example"
+snippet = "read_block"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.iapps_lx.Block"]
+family = "iapps-lx-document"
+context = "Block holds local iApps LX input and references. Use input_properties to see the properties the caller supplied."
+effect_title = "Read the block's input properties"
+effect = "The collection members are classified by their type discriminator. Inspect the type before using a value."
+usage = "The example reads two properties and checks the concrete classes selected by the parser."
+diagram = "python-iapps-lx-document"
+example = "iapps-lx-document-python-example"
+snippet = "read_block"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.iapps_lx.Property"]
+family = "iapps-lx-document"
+context = "Property is the base type for an iApps LX input property. Subclasses describe the representation selected by type."
+effect_title = "Choose an interpretation by property type"
+effect = "Read value according to the particular subclass. A number and a device reference carry different data."
+usage = "The example treats the first property as a Property, then verifies that its concrete type is PropertyNumber."
+diagram = "python-iapps-lx-document"
+example = "iapps-lx-document-python-example"
+snippet = "read_block"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.iapps_lx.PropertyNumber"]
+family = "iapps-lx-document"
+context = "PropertyNumber represents a property whose type is NUMBER."
+effect_title = "Read the numeric input"
+effect = "The value comes from the local block data and can be used as a number when it was supplied."
+usage = "The example checks that a NUMBER property gives the integer 80."
+diagram = "python-iapps-lx-document"
+example = "iapps-lx-document-python-example"
+snippet = "read_block"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.iapps_lx.PropertyReference"]
+family = "iapps-lx-document"
+context = "PropertyReference represents an input property whose type is REFERENCE."
+effect_title = "Read the referenced path"
+effect = "Its value can be a DeviceLink. This retains the target path and leaves resolution to a view that contains the referenced object."
+usage = "The example checks the path /Common/web without contacting the HTTP origin in the fixture."
+diagram = "python-iapps-lx-document"
+example = "iapps-lx-document-python-example"
+snippet = "read_block"
+terms = ["Fixture"]
+
+[families.declarative-document]
+title = "Declarative API input"
+source = "bindings/python/examples/document/read_declarative_api.py"
+expected = "/Store/shop/https uses /Store/shop/web"
+example_caption = "Project a virtual server and pool from local Declarative API input"
+diagram_caption = "Read an application and the objects its resource definitions set"
+diagram_alt = "The parser reads an application and its resources. Supported resources project typed objects into a local view."
+design_title = "See the driver and document boundary"
+design = "docs/design/layers.md#layers"
+manual_title = "Read the Python estate deployment guide"
+manual = "bindings/python/docs/estate-deployment.html"
+related = [{ action = "Inspect the resulting object", target = "bigip_control.View" }]
+
+[entities."bigip_control.document.declarative_api.parse"]
+family = "declarative-document"
+context = "Use declarative_api.parse to inspect the intended native configuration in Declarative API input."
+effect_title = "Read a local application declaration"
+effect = "Parsing returns a local Document. It does not send a declaration, apply an effect or check appliance state."
+usage = "The example parses an application with a virtual server, a pool and an unsupported resource kind."
+diagram = "python-declarative-document"
+example = "declarative-document-python-example"
+snippet = "inspect_application"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.declarative_api.Application"]
+family = "declarative-document"
+context = "Application contains named Declarative API resources and a view of the native objects they describe."
+effect_title = "Inspect resources in their application scope"
+effect = "The view is projected from the local input. Its objects keep the names assigned by the application's scope."
+usage = "The example finds the virtual server at /Store/shop/https in that projected view."
+diagram = "python-declarative-document"
+example = "declarative-document-python-example"
+snippet = "inspect_application"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.declarative_api.Resource"]
+family = "declarative-document"
+context = "Resource holds a native kind identifier and the properties that the declaration supplies."
+effect_title = "Project a supported native kind"
+effect = "object returns a typed native object for a supported kind. An unsupported kind raises UnsupportedError with code bigip.declared.kind."
+usage = "The example follows a virtual server's default pool and checks the exact error for an unsupported resource."
+diagram = "python-declarative-document"
+example = "declarative-document-python-example"
+snippet = "inspect_application"
+terms = ["Fixture"]
+
+[families.prepared-switch]
+title = "Prepared transactions"
+source = "bindings/python/examples/adaptor/prepared_switch.py"
+expected = "Sync: prepared, committed, stopped; ratio 7\nAsync: prepared, committed, stopped; ratio 7"
+example_caption = "Inspect the prepared state, then switch or stop on a simulated device"
+diagram_caption = "Keep the prepared handle to choose between commit and stop"
+diagram_alt = "Prepare qualifies and stages work. The handle can report the journal status, commit the switch or stop the preparation."
+design_title = "See run admission and preparation in the design"
+design = "docs/design/async-calls.md#run-admission-and-caller-waits"
+manual_title = "Use an adaptor transaction"
+manual = "bindings/python/docs/adaptor.html#admit-the-change-and-wait-for-its-outcome"
+related = [{ action = "Inspect the durable run", target = "bigip_control.Run" }, { action = "Resume an async outcome wait", target = "bigip_control.AsyncRun.outcome" }]
+
+[entities."bigip_control.Prepared"]
+family = "prepared-switch"
+context = "Use Prepared after Transaction.prepare returns a handle. It represents a single device transaction that finished preparation and is waiting before its switch."
+effect_title = "Choose whether to switch"
+effect = "Preparation can contact the device and hold locks. Call commit or stop once to consume the prepared handle. Use the durable run to inspect its state after the call or a wait timeout."
+usage = "The fixture checks the prepared state and the original pool ratio. It commits one prepared change and stops a second before it switches."
+diagram = "python-prepared-sync"
+example = "prepared-python-example"
+snippet = "switch_sync"
+link_map = "prepared-sync"
+terms = ["Run"]
+
+[entities."bigip_control.AsyncPrepared"]
+family = "prepared-switch"
+context = "Use AsyncPrepared after awaiting AsyncTransaction.prepare. It represents a single device transaction that finished preparation and is waiting before its switch."
+effect_title = "Await the switch or the safe stop"
+effect = "Await commit or stop once to consume the prepared handle. Cancelling an await does not reverse work that the core has started. Inspect the same run to see its recorded state."
+usage = "The fixture awaits the status, commits the first preparation and stops the second. It confirms the original run ID and the final pool ratio."
+diagram = "python-prepared-async"
+example = "prepared-python-example"
+snippet = "switch_async"
+link_map = "prepared-async"
+terms = ["Run"]
+
+[entities."bigip_control.RunStatus"]
+family = "prepared-switch"
+context = "RunStatus is a point-in-time record of an admitted operation. It identifies the run, its recorded state, how many attempts it has made and an available cause."
+effect_title = "Interpret the journal record"
+effect = "Reading this object does not refresh the journal or inspect network configuration. Use the run's status method for a new record. The cause can describe a refusal or uncertain effect and is absent while a run is prepared."
+usage = "The fixture checks that the first status is prepared and that the committed result carries the same run ID. It checks stopped on the second preparation."
+diagram = "python-prepared-sync"
+example = "prepared-python-example"
+snippet = "switch_sync"
+link_map = "prepared-sync"
+terms = ["Run", "Journal"]
+
+[families.run-outcome]
+title = "Run outcomes"
+source = "bindings/python/examples/adaptor/outcome_and_revert.py"
+expected = "Sync: satisfied, committed, reverted; ratio 2\nAsync: satisfied, committed, reverted; ratio 2"
+example_caption = "Distinguish a satisfied request and revert an owned fixture change"
+diagram_caption = "Choose the next operation from the original run's outcome"
+diagram_alt = "A satisfied outcome has no owned effect. A committed effect can qualify for an inverse in a separate run."
+design_title = "See run admission and wait limits"
+design = "docs/design/async-calls.md#run-admission-and-caller-waits"
+manual_title = "Review a Python transaction"
+manual = "bindings/python/docs/adaptor.html#admit-the-change-and-wait-for-its-outcome"
+related = [{ action = "Read the recorded run status", target = "bigip_control.RunStatus" }]
+
+[entities."bigip_control.CommitOutcome"]
+family = "run-outcome"
+context = "Use CommitOutcome to interpret a successful return from a commit or an outcome wait. It distinguishes a committed effect from a requested state that was already satisfied."
+effect_title = "Check the outcome before reverting"
+effect = "The outcome records the original run and whether it committed. An inverse is a separate transaction. It can restore values this run changed when the current device state and ownership permit it."
+usage = "The fixture first requests the existing ratio and checks satisfied. It then changes the ratio, reverts that owned change in a separate run and checks the restored ratio."
+diagram = "python-outcome-sync"
+example = "outcome-python-example"
+snippet = "revert_sync"
+link_map = "outcome-sync"
+terms = ["Run", "Rollback"]
+
+[entities."bigip_control.AsyncOutcome"]
+family = "run-outcome"
+context = "Use AsyncOutcome to interpret a successful return from a commit or an outcome wait. It distinguishes a committed effect from a requested state that was already satisfied."
+effect_title = "Check the outcome before reverting"
+effect = "The outcome records the original run and whether it committed. An inverse is a separate transaction. It can restore values this run changed when the current device state and ownership permit it."
+usage = "The fixture first requests the existing ratio and checks satisfied. It then changes the ratio, reverts that owned change in a separate run and checks the restored ratio."
+diagram = "python-outcome-async"
+example = "outcome-python-example"
+snippet = "revert_async"
+link_map = "outcome-async"
+terms = ["Run", "Rollback"]
