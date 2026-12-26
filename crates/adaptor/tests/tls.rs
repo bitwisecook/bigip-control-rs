@@ -371,6 +371,37 @@ fn a_client_ssl_cipher_string_is_text_and_a_cipher_group_is_a_link() {
     }
 }
 
+#[test]
+fn a_client_ssl_server_name_is_text_in_each_source() {
+    let read = Read::kind("ltm/profile/client-ssl");
+    for (source, loaded) in [
+        ("REST", view(rest(|_| ()), &read)),
+        ("tmsh", view(TmshCodec::new(Shell(LISTED_PROFILES)), &read)),
+        ("archive", view(archive(&FILES), &read)),
+    ] {
+        // SNI uses a domain name or wildcard pattern, not an object name.
+        for (path, expected) in [
+            ("/Shop/legacy", "legacy.example.test"),
+            ("/Shop/pqc", "*.example.test"),
+            ("/Shop/pqc-without-tls13", "none"),
+        ] {
+            let reference = ObjectRef::new("ltm/profile/client-ssl", path);
+            let found = loaded.observation(&reference).unwrap();
+            assert_eq!(
+                found.field("server-name").value(),
+                Some(&Value::from(expected)),
+                "{source} {path}"
+            );
+            // A view exposes the field as text and does not make it a link.
+            assert_eq!(
+                loaded.get(&reference).unwrap().value("server-name"),
+                Some(&Value::from(expected)),
+                "{source} {path}"
+            );
+        }
+    }
+}
+
 /// One source for more than one load.
 #[derive(Clone)]
 struct Shared(Arc<dyn Source>);

@@ -1964,3 +1964,11 @@ reason = "The value is a cipher string with operators. The cipher-group field na
 
 [exception.paths]
 "ltm/profile/client-ssl" = ["ciphers"]
+
+# BIG-IP 21.1.0 SSL Administration, Additional SSL Profile Configuration Options, Server name.
+# https://techdocs.f5.com/en-us/bigip-21-1-0/big-ip-system-ssl-administration/additional-ssl-profile-configuration-options.html
+[[exception]]
+reason = "The value is an SNI domain name or wildcard pattern. It does not name a BIG-IP object."
+
+[exception.paths]
+"ltm/profile/client-ssl" = ["server-name"]
