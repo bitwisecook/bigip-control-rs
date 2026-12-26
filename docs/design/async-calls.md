@@ -26,6 +26,26 @@ This page is part of the [design](workspace.md). Its rules are decided, and the 
 9. **Concurrency.** A view is safe in more than one task and thread. A transaction has one owner, and a second concurrent user gets an error. Calls in parallel to one device wait at the limit of the core for each device. They are not refused.
 10. **Streams.** A scan in pages, a watch and the progress of a commit use the async iteration of the language. A stream reads only as fast as the program consumes it. When the program stops, the stream closes its cursor. The end of a progress stream stops only that stream, not the run.
 
+## Run admission and caller waits
+
+The admission record separates two timelines. Before admission, the caller
+has a request ID and the device may have been read for qualification. After
+admission, the core owns a durable run and records its effects in the journal.
+The first wait and any later wait observe that same run.
+
+![A draft is checked and admitted. The durable run and its caller's wait then proceed independently.](../../bindings/diagrams/async-commit.svg)
+
+| Event | Caller | Core |
+|---|---|---|
+| Cancellation ends the request before admission | Returns cancellation | Records no admitted run and sends no native write |
+| Cancellation ends the wait after admission | Returns cancellation and can look up the run | Continues the admitted run under its own deadline |
+| A run deadline passes after possible delivery | Reports an in-doubt outcome | Records the uncertainty for recovery |
+
+Use a request ID to resolve uncertain admission, and a run handle or its ID
+to inspect an admitted change. The [native Python reference](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit)
+shows how to cancel and rejoin the wait. The [diagram source](../../bindings/diagrams/async-commit.dot)
+is shared with that page.
+
 ## Python
 
 ```python
