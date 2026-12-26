@@ -1122,9 +1122,28 @@ mod sync_group {
         let directory = Directory(
             std::env::temp_dir().join(format!("bigip-grouped-revert-{}", std::process::id())),
         );
+        let other_directory = Directory(
+            std::env::temp_dir().join(format!("bigip-grouped-revert-other-{}", std::process::id())),
+        );
         let (estate, ha, peer, dns) = lab(&directory.0)?;
         ha.forward_ack.store(true, SeqCst);
         let call = Call::new();
+
+        // The second host has its own journal and no DNS switch. Prepare
+        // both hosts against the same group revision.
+        let other = connect(&other_directory.0, &ha, &peer, &dns)?;
+        let other = Estate::new(other.adaptor().clone(), vec![]);
+        let mut competing = other.transaction("group-revert-contender", &stage());
+        competing.policy(ReleasePolicy::Retry).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        set_ratio(&mut competing, 22)?;
+        let contender = competing.prepare(&call)?;
+        let contender_id = contender.id().to_owned();
+
         let mut tx = estate.transaction("group-revert", &stage());
         tx.policy(ReleasePolicy::Revert).sync_group(
             "east-a",
@@ -1135,6 +1154,7 @@ mod sync_group {
         set_ratio(&mut tx, 6)?;
         let prepared = tx.prepare(&call)?;
         let id = prepared.id().to_owned();
+        assert_ne!(id, contender_id);
         assert_eq!(ratio(&ha.writer), 2);
         assert_eq!(locks(&ha.writer), 0);
         dns.fault("PATCH", "/mgmt/tm/transaction/", false);
@@ -1154,7 +1174,32 @@ mod sync_group {
         let reverse = group.revert_sync.as_ref().unwrap();
         assert_eq!(reverse.before.expected, revision(11));
         assert_eq!(reverse.expected, Some(revision(12)));
+        // One inverse dispatch, one forward push and one reverse push.
+        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
         assert_eq!(ha.pushes.load(SeqCst), 2);
+        assert_eq!((ratio(&ha.writer), ratio(&peer)), (2, 2));
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+
+        let other_store = FileStore::open(&other_directory.0)?;
+        assert!(other_store.get_estate(&contender_id)?.is_some());
+        assert!(other_store.get_estate(&id)?.is_none());
+        assert!(store.get_estate(&contender_id)?.is_none());
+
+        // The reverse push has no known result. The second host cannot
+        // use its old preview, or recover the first host's operation.
+        let devices = [&ha.writer, &peer, &dns];
+        let before = devices.map(|device| device.state().log.len());
+        let error = contender.commit(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.preview.changed");
+        assert_eq!(other.recover(&call)?, []);
+        for (device, start) in devices.into_iter().zip(before) {
+            let log = device.state().log[start..].to_vec();
+            assert!(log.iter().all(|(method, _)| method == "GET"), "{log:?}");
+        }
+        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
+        assert_eq!(ha.pushes.load(SeqCst), 2);
+        assert_eq!((ratio(&ha.writer), ratio(&peer)), (2, 2));
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
 
         drop(tx);
         drop(estate);
@@ -1167,8 +1212,19 @@ mod sync_group {
         assert_eq!(settled.participants[0].phase, Phase::Reverted);
         let reverse = settled.participants[0].revert_sync.as_ref().unwrap();
         assert_eq!(reverse.serving.as_deref(), Some("east-b"));
-        assert_eq!(reverse.evidence.as_ref().unwrap().expected, revision(12));
+        let evidence = reverse.evidence.as_ref().unwrap();
+        assert!(evidence.converged);
+        assert_eq!(evidence.expected, revision(12));
+        for (authority, local) in [("east-a", A), ("east-b", B)] {
+            let status = &evidence.peers[authority];
+            assert_eq!(status.local, local);
+            assert_eq!(status.members[local], Some(revision(12)));
+        }
+        assert_eq!(reopened.recover(&call)?, []);
+        assert_eq!(other.recover(&call)?, []);
+        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
         assert_eq!(ha.pushes.load(SeqCst), 2);
+        assert_eq!((ratio(&ha.writer), ratio(&peer)), (2, 2));
         assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
         Ok(())
     }
