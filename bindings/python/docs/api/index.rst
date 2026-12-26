@@ -65,6 +65,7 @@ Values and offline operations
 
    bigip_control.Endpoint
    bigip_control.pool
+   bigip_control.Pending
    bigip_control.invoke
 
 Adaptor and drivers
@@ -76,6 +77,16 @@ Adaptor and drivers
 
    bigip_control.Adaptor
    bigip_control.Device
+   bigip_control.DeviceIdentity
+   bigip_control.Claim
+   bigip_control.Access
+   bigip_control.LicenseStatus
+   bigip_control.BaselineReadiness
+   bigip_control.Statistics
+   bigip_control.StatisticSample
+   bigip_control.UnjoinedStatisticRow
+   bigip_control.RefusedStatistic
+   bigip_control.ObjectStatus
    bigip_control.Transaction
    bigip_control.Preview
    bigip_control.Estate
@@ -91,13 +102,17 @@ Adaptor and drivers
    bigip_control.AsyncDevice
    bigip_control.RunStatus
    bigip_control.View
+   bigip_control.SourceDifference
    bigip_control.Observation
    bigip_control.FieldState
    bigip_control.Key
    bigip_control.Providers
+   bigip_control.Place
    bigip_control.Connection
    bigip_control.RestDriver
    bigip_control.TmshDriver
+   bigip_control.TmctlDriver
+   bigip_control.TmuiDriver
    bigip_control.ArchiveDriver
 
 .. autosummary::
@@ -158,11 +173,49 @@ Handle checked-operation errors
    :nosignatures:
 
    bigip_control.errors.BigipError
+   bigip_control.errors.ConflictError
+   bigip_control.errors.UnauthenticatedError
+   bigip_control.errors.DeniedError
+   bigip_control.errors.Native
+   bigip_control.errors.NotFoundError
+   bigip_control.errors.MissingInputError
+   bigip_control.errors.UnavailableError
+   bigip_control.errors.Try
+   bigip_control.errors.ExhaustedError
+   bigip_control.errors.CancelledError
+   bigip_control.errors.RefusedError
+   bigip_control.errors.DeadlineError
+   bigip_control.errors.LostRaceError
+   bigip_control.errors.IntegrityError
+   bigip_control.errors.InternalError
    bigip_control.errors.StaleError
    bigip_control.errors.InDoubtError
    bigip_control.errors.LastAttempt
    bigip_control.errors.RunRef
    bigip_control.errors.PartialError
+
+
+Error imports from ``bigip_control``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+These imports provide the same error classes as ``bigip_control.errors``.
+
+.. autosummary::
+   :toctree: api
+   :template: autosummary/error-alias.rst
+   :nosignatures:
+
+   bigip_control.BigipError
+   bigip_control.ConflictError
+   bigip_control.InDoubtError
+   bigip_control.LostRaceError
+   bigip_control.InvalidError
+   bigip_control.NotFoundError
+   bigip_control.PartialError
+   bigip_control.RefusedError
+   bigip_control.StaleError
+   bigip_control.UnavailableError
+   bigip_control.UnsupportedError
 
 Network observations
 ~~~~~~~~~~~~~~~~~~~~
@@ -249,6 +302,7 @@ A :class:`~bigip_control.driver.rest.Route` is a route template of the catalogue
 
    bigip_control.driver.rest.request_target
    bigip_control.driver.rest.Route
+   bigip_control.driver.rest.QueryValue
    bigip_control.driver.rest.Response
 
 Custom REST transports
@@ -297,8 +351,11 @@ Estate preview and deployment
    bigip_control.estate.DNSConfiguration
    bigip_control.estate.RuleConfiguration
    bigip_control.estate.Manifest
+   bigip_control.estate.ManifestInput
+   bigip_control.estate.Configuration
    bigip_control.estate.ServingPath
    bigip_control.estate.preview
+   bigip_control.estate.ConnectedDriver
    bigip_control.estate.ConnectedPreview
    bigip_control.estate.FixtureWrite
    bigip_control.estate.Observation
@@ -349,8 +406,10 @@ estate. The example uses a simulated device, so it needs no BIG-IP system.
    bigip_control.extension.Allocator
    bigip_control.extension.NamingPolicy
    bigip_control.extension.ExtensionError
+   bigip_control.extension.Delivery
    bigip_control.extension.adopted
    bigip_control.extension.Query
+   bigip_control.extension.Family
    bigip_control.extension.Candidates
    bigip_control.extension.Candidate
    bigip_control.extension.Proposal
@@ -363,6 +422,9 @@ estate. The example uses a simulated device, so it needs no BIG-IP system.
    bigip_control.extension.NameRequest
    bigip_control.extension.ProposedName
    bigip_control.extension.NameBinding
+   bigip_control.extension.Authorities
+   bigip_control.extension.Facts
+   bigip_control.extension.PolicySource
 
 Application rollouts
 ~~~~~~~~~~~~~~~~~~~~
@@ -644,6 +706,7 @@ pool and a description to this example. To use iControl REST, set
    bigip_control.driver.tmsh.read
    bigip_control.driver.tmsh.Writer
    bigip_control.driver.tmsh.Command
+   bigip_control.driver.tmsh.Argument
    bigip_control.driver.tmsh.Verb
    bigip_control.driver.tmsh.Mode
    bigip_control.driver.tmsh.Delivery
@@ -672,9 +735,17 @@ source. Pass the path of a map and the path of a manifest to this example.
    bigip_control.secret.SecretLookup
    bigip_control.secret.SecretAgent
    bigip_control.secret.SecretSource
+   bigip_control.secret.SecretResolver
+   bigip_control.secret.Found
+   bigip_control.secret.resolve
    bigip_control.secret.SecretValue
    bigip_control.secret.SecretError
    bigip_control.secret.SecretReason
+   bigip_control.secret.EnvSecretResolver
+   bigip_control.secret.DotEnvSecretResolver
+   bigip_control.secret.KeyValueSecretResolver
+   bigip_control.secret.ArgumentSecretResolver
+   bigip_control.secret.ChainSecretResolver
    bigip_control.estate.secrets
 
 Read a pool's configured members
@@ -739,14 +810,53 @@ configuration as text.
 
    bigip_control.model.objects.View
    bigip_control.model.objects.Draft
+   bigip_control.model.objects.Value
+   bigip_control.model.objects.NotRecognisedError
+   bigip_control.model.objects.Record
+   bigip_control.model.objects.ObjectT
+   bigip_control.model.objects.T
+   bigip_control.model.objects.text
+   bigip_control.model.objects.number
+   bigip_control.model.objects.flag
+   bigip_control.model.objects.address
+   bigip_control.model.objects.destination
    bigip_control.model.objects.BigipObject
    bigip_control.model.objects.ObjectRef
    bigip_control.model.objects.LinkError
    bigip_control.model.objects.LinkState
    bigip_control.model.objects.Uses
+   bigip_control.model.objects.Ltm
+   bigip_control.model.objects.Objects
+   bigip_control.model.objects.Virtual
+   bigip_control.model.objects.Pool
+   bigip_control.model.objects.PoolMembers
+   bigip_control.model.objects.Parts
+   bigip_control.model.objects.PoolMember
+   bigip_control.model.objects.Node
+   bigip_control.model.objects.Rule
+   bigip_control.model.objects.VirtualLinks
+   bigip_control.model.objects.PoolMemberLinks
+   bigip_control.model.objects.PoolLinks
+   bigip_control.model.objects.Links
+   bigip_control.model.objects.Link
+   bigip_control.model.objects.LinkList
+   bigip_control.model.objects.Reason
+   bigip_control.model.objects.ObjectNotFoundError
+   bigip_control.model.objects.Use
    bigip_control.model.objects.Refusal
    bigip_control.model.objects.Plan
+   bigip_control.model.objects.PlanBlockedError
+   bigip_control.model.objects.Review
+   bigip_control.model.objects.Step
+   bigip_control.model.objects.Move
+   bigip_control.model.objects.Create
+   bigip_control.model.objects.Delete
+   bigip_control.model.objects.Change
+   bigip_control.model.objects.Setting
+   bigip_control.model.objects.User
+   bigip_control.model.objects.EditError
    bigip_control.model.ltm.Virtual
+   bigip_control.model.ltm.VirtualLinks
    bigip_control.model.ltm.VirtualEdit
    bigip_control.model.ltm.Pool
    bigip_control.model.ltm.PoolEdit
@@ -755,8 +865,6 @@ configuration as text.
    bigip_control.model.ltm.Node
    bigip_control.model.ltm.NodeEdit
    bigip_control.model.ltm.Rule
-   bigip_control.model._kinds.Object
-   bigip_control.model._kinds.Edit
    bigip_control.model.addresses.IPv4Destination
    bigip_control.model.addresses.IPv6Destination
 
@@ -777,3 +885,16 @@ Inspect IP addresses and route domains
    bigip_control.model.addresses.Address
    bigip_control.model.addresses.Destination
    bigip_control.model.addresses.PlainAddress
+
+Generated model implementation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The generated observation and draft classes share these implementation bases.
+For program code, use the public types that a view or transaction returns.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model._kinds.Object
+   bigip_control.model._kinds.Edit

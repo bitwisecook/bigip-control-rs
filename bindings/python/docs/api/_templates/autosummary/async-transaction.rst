@@ -63,11 +63,12 @@ instead of a BIG-IP. The fixture pauses the first write after admission. The
 program cancels the waiter, lets the write proceed, and reads the outcome
 from the same run. The pool member changes once.
 
-Run this example with Python 3.11 or later and the installed Python binding.
+Download the :download:`full example </examples/async_commit.py>`. Run it
+with Python 3.11 or later and the installed Python binding.
 
 .. code-block:: shell
 
-   python3 bindings/python/examples/adaptor/async_commit.py
+   python3 async_commit.py
 
 .. literalinclude:: /examples/async_commit.py
    :name: async-commit-python-example

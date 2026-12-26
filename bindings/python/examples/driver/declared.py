@@ -6,14 +6,27 @@ The program reads the device. It changes nothing, also if the plan is ready. Set
 BIGIP_USERNAME and BIGIP_PASSWORD, then run:
 
     python declared.py /Common/shop
+
+For local planning, saved comparison and rehearsal without a connection, run:
+
+    python declared.py --fixture
+
+For the inventory and diagnostic reads with an in-memory REST exchange, run:
+
+    python declared.py --inventory-fixture
 """
 
 from os import environ
+import json
 import sys
 
 from bigip_control import BigipError, Connection, Providers, RestDriver
 from bigip_control.driver import declared
-from bigip_control.driver.declared import Declaration, Resource
+from bigip_control.driver.declared import (
+    Action, ApplicationRead, Applications, ApplyError, BlockerReason, Check, Comparison, Declaration,
+    DeclarationError, DeclarationReason, Doubt, Fault, Member, ObservedApplication, Outcome, Resource, ResourceAction,
+)
+from bigip_control.transport import Exchange, Response
 
 
 # Make a declaration with one pool. The two declarations differ only in the description.
@@ -25,8 +38,135 @@ def shop(application, description):
     ])
 
 
+def plan_fixture():
+    previous, desired = shop("/Common/shop", "before"), shop("/Common/shop", "after")
+    change = declared.plan(previous, desired)
+    step, = change.changes
+    assert change.action is Action.REPLACE and step.action is ResourceAction.UPDATE
+    assert step.resource == Member("tm:ltm:pool", "web")
+    assert step.properties == ("description",) and change.inverse().desired == previous
+    print(f"Plan: {change.action.value} {step.resource.name}.{step.properties[0]}")
+
+    invalid = Declaration("/Common/shop", [Resource("tm:ltm:pool:poolstate", {"name": "web"})])
+    try:
+        declared.plan(None, invalid)
+    except DeclarationError as error:
+        assert error.reason is DeclarationReason.RESPONSE_KIND
+        print(f"Declaration refused: use {error.fields['declared']}")
+    else:
+        raise AssertionError("Expected a declaration error")
+    return change
+
+
+def compare_fixture(desired):
+    response = {
+        "name": "/Common/shop", "partition": "Common",
+        "resources": [{"kind": "tm:ltm:pool", "properties": {
+            "fullPath": "/Common/shop/web", "description": "other",
+            "members": [{"name": "192.0.2.10:80"}],
+        }}],
+    }
+    compared = declared.compare(desired, response)
+    observed: ObservedApplication = compared.application
+    comparison: Comparison = compared.comparison
+    resource, = observed.resources
+    unconfirmed, = comparison.unconfirmed
+    assert unconfirmed.doubt is Doubt.DIFFERENT
+    assert resource.properties["description"] == "other"
+    print(f"Saved read: {resource.path} {unconfirmed.property} {unconfirmed.doubt.value}")
+
+
+def rehearse_fixture(change):
+    applied = declared.rehearse(change)
+    assert applied.comparison is not None and applied.comparison.is_confirmed
+    print(f"Rehearsed: {applied.action.value} confirmed")
+
+    try:
+        declared.rehearse(change, current=shop("/Common/other", "other"))
+    except ApplyError as error:
+        blocker, = error.blockers
+        assert error.outcome is Outcome.BLOCKED and blocker.reason is BlockerReason.ABSENT
+        print(f"Blocked: {blocker.reason.value} {error.delivery}")
+    else:
+        raise AssertionError("Expected an absent application blocker")
+
+    try:
+        declared.rehearse(change, fault=Fault.LOSE_RESPONSE)
+    except ApplyError as error:
+        assert error.outcome is Outcome.UNCERTAIN and error.observed is not None
+        resource = next(item for item in error.observed.resources if item.kind == "tm:ltm:pool")
+        assert resource.properties["description"] == "after"
+        print(f"Uncertain: {error.delivery}; simulated read returned {resource.properties['description']}")
+    else:
+        raise AssertionError("Expected an uncertain outcome")
+
+
+class FixtureInventory(Exchange):
+    def __init__(self):
+        self.requests = []
+
+    def send(self, request):
+        assert request.method == "GET"
+        self.requests.append(request.target)
+        collection = "/mgmt/shared/declarative/app-service"
+        replies = {
+            "/mgmt/tm/sys/version": {"entries": {"version": {"nestedStats": {"entries": {
+                "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"},
+            }}}}},
+            "/mgmt/tm/cm/device": {"items": [{"selfDevice": True, "machineId": "fixture"}]},
+            collection: [{"name": "/Common/shop", "partition": "Common"}],
+            f"{collection}/~Common~shop": {"name": "/Common/shop", "partition": "Common", "resources": [{
+                "kind": "tm:ltm:pool", "properties": {
+                    "fullPath": "/Common/shop/web", "description": "before", "members": [{"name": "192.0.2.10:80"}],
+                },
+            }]},
+        }
+        if request.target == f"{collection}/~Common~missing":
+            return Response(404, (), json.dumps({"code": 404, "message": "not found"}).encode())
+        return Response(200, (), json.dumps(replies[request.target]).encode())
+
+
+def inventory_fixture():
+    exchange = FixtureInventory()
+    driver = RestDriver(Connection.exchange(exchange))
+    inventory: Applications = declared.applications(driver)
+    observed: ApplicationRead = declared.application(driver, "/Common/shop")
+    missing: ApplicationRead = declared.application(driver, "/Common/missing")
+    assert inventory.applications == ("/Common/shop",)
+    assert observed.device == inventory.device == missing.device
+    assert observed.application is not None and missing.application is None
+    assert observed.application.resources[0].path == "/Common/shop/web"
+    print(f"Inventory: {inventory.device.member} {inventory.applications[0]}")
+    print("Read: /Common/shop/web; /Common/missing absent")
+
+    previous = shop("/Common/shop", "before")
+    unchanged = declared.plan(previous, previous)
+    diagnostic: Check = declared.check(driver, unchanged)
+    assert diagnostic.ready and diagnostic.comparison is not None and diagnostic.comparison.is_confirmed
+    print("Check unchanged: ready with confirmed read")
+
+    replace_missing = declared.plan(shop("/Common/missing", "before"), shop("/Common/missing", "after"))
+    diagnostic = declared.check(driver, replace_missing)
+    assert not diagnostic.ready and diagnostic.comparison is None
+    blocker, = diagnostic.blockers
+    assert blocker.reason is BlockerReason.ABSENT
+    print(f"Check replacement: blocked {blocker.reason.value}")
+    print(f"Exchange: {len(exchange.requests)} GET requests, no writes")
+
+
+if sys.argv[1:] == ["--inventory-fixture"]:
+    inventory_fixture()
+    sys.exit(0)
+
+if sys.argv[1:] == ["--fixture"]:
+    change = plan_fixture()
+    compare_fixture(change.desired)
+    rehearse_fixture(change)
+    sys.exit(0)
+
+
 if len(sys.argv) != 2:
-    sys.exit("usage: declared.py APPLICATION")
+    sys.exit("usage: declared.py APPLICATION | --fixture | --inventory-fixture")
 application = sys.argv[1]
 # Connect through HTTPS to iControl REST. The environment has the address and the account.
 host = environ["BIGIP_HOST"]

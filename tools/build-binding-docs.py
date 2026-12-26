@@ -450,6 +450,10 @@ def build_python_manual(out):
         examples.mkdir()
         family_sources = tomllib.loads((sources / "coverage.toml").read_text())["families"]
         python_examples = (*EXAMPLE_FILES["python"], *(family["source"] for family in family_sources.values()))
+        example_inputs = {entry for family in family_sources.values() for entry in family.get("inputs", [])}
+        for entry in sorted(example_inputs):
+            source = ROOT / entry
+            shutil.copyfile(source, examples / source.name)
         for entry in python_examples:
             source = ROOT / entry
             if source.suffix == ".py":

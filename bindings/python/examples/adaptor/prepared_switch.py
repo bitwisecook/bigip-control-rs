@@ -5,6 +5,7 @@
 import asyncio
 
 from bigip_control import Adaptor, AsyncAdaptor, AsyncPrepared, Connection, Prepared, RestDriver, RunStatus, pool
+from bigip_control.errors import CancelledError
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -43,6 +44,7 @@ def switch_sync():
             prepared = tx.prepare()
             stopped = prepared.stop()
             assert stopped.state == "stopped"
+            assert isinstance(stopped.cause, CancelledError) and not stopped.cause.retryable()
     assert fixture.ratio(POOL, MEMBER) == 7 and fixture.locks == 0
     print("Sync: prepared, committed, stopped; ratio 7")
 
@@ -67,6 +69,7 @@ async def switch_async():
             prepared = await tx.prepare()
             stopped = await prepared.stop()
             assert stopped.state == "stopped"
+            assert isinstance(stopped.cause, CancelledError) and not stopped.cause.retryable()
     assert fixture.ratio(POOL, MEMBER) == 7 and fixture.locks == 0
     print("Async: prepared, committed, stopped; ratio 7")
 

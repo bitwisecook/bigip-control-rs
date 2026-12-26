@@ -1,0 +1,14 @@
+digraph python_source_difference {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    first [label="RestDriver\nFirst configured source"];
+    second [label="TmshDriver\nSupplies a missing field"];
+    view [label="View\nKeeps both reports"];
+    observation [label="Observation\nUses the first reported value"];
+    difference [label="SourceDifference\nReports a different value"];
+    alternatives [label="others\nKeeps alternate field values"];
+    first -> view;
+    second -> view;
+    view -> observation;
+    view -> difference -> alternatives;
+}

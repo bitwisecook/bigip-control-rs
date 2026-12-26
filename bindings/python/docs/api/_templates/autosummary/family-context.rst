@@ -40,12 +40,20 @@ Worked example
 
 {{ entity.usage }}
 
+{% if family.get("inputs") %}
+Download the :download:`full example </examples/{{ filename }}>` and its inputs.
+Save them in one directory and run the example with the installed Python binding.
+
+{% for input in family.inputs %}* :download:`{{ input.split("/")[-1] }} </examples/{{ input.split("/")[-1] }}>`
+{% endfor %}
+{% else %}
 Run the :download:`full example </examples/{{ filename }}>` with the installed
 Python binding.
+{% endif %}
 
 .. code-block:: shell
 
-   python3 {{ family.source }}
+   {{ family.command }}
 
 .. literalinclude:: /examples/{{ filename }}
 {% if entity.snippet %}   :pyobject: {{ entity.snippet }}
@@ -54,11 +62,13 @@ Python binding.
    :caption: {{ entity.get("example_caption", family.example_caption) }}
    :language: python
 
-Expected output
+{% if family.get("output_excerpt") %}First lines of output
+{% else %}Expected output
+{% endif %}
 
 .. code-block:: text
 
-{% for line in family.expected.splitlines() %}
+{% for line in family.get("output_excerpt", family.expected).splitlines() %}
    {{ line }}
 {% endfor %}
 

@@ -6,13 +6,78 @@ The program reads the connection table one time. It changes nothing. Set BIGIP_H
 BIGIP_USERNAME and BIGIP_PASSWORD, then run:
 
     python sample_connections.py 443
+
+For the same read with synthetic connections, run:
+
+    python sample_connections.py --fixture
 """
 
 from os import environ
+import json
 import sys
 
 from bigip_control import BigipError, Connection, Providers, RestDriver
-from bigip_control.profile.connections import sample_connections
+from bigip_control.profile.connections import (
+    Connection as ObservedConnection, ConnectionEndpoint, ConnectionSample, ConnectionTable, LegCounters,
+    sample_connections,
+)
+from bigip_control.transport import Exchange, Response
+
+class FixtureConnections(Exchange):
+    def __init__(self):
+        self.sample_reads = 0
+
+    def send(self, request):
+        assert request.method == "GET"
+        headers = ()
+        if request.target == "/mgmt/tm/sys/version":
+            body = {"entries": {"version": {"nestedStats": {"entries": {
+                "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"},
+            }}}}}
+        elif request.target == "/mgmt/tm/cm/device":
+            body = {"items": [{"selfDevice": True, "machineId": "fixture"}]}
+        else:
+            assert request.target == "/mgmt/tm/sys/connection?options=cs-server-port,443,all-properties"
+            self.sample_reads += 1
+            listener = {"csServerAddr": {"description": "192.0.2.10"}, "csServerPort": {"value": 443}}
+            body = {"kind": "tm:sys:connection:connectionstats", "entries": {
+                "selected": {"nestedStats": {"entries": {**listener,
+                    "csClientAddr": {"description": "192.0.2.80%7"}, "csClientPort": {"value": 52001},
+                    "csBytesIn": {"value": 2512}, "ssServerAddr": {"description": "198.51.100.10"},
+                    "ssServerPort": {"value": 8443}, "ssBytesOut": {"value": 804}, "ssPacketsIn": {"value": 0},
+                }}},
+                "unselected": {"nestedStats": {"entries": {**listener,
+                    "csClientAddr": {"description": "2001:db8::1"}, "csClientPort": {"value": 52002},
+                }}},
+            }}
+            headers = (("X-F5-Api-Status", "Fixture returned a partial sample"),)
+        return Response(200, headers, json.dumps(body).encode())
+
+
+def run_fixture():
+    exchange = FixtureConnections()
+    driver = RestDriver(Connection.exchange(exchange))
+    sample: ConnectionSample = sample_connections(driver, 443)
+    table: ConnectionTable = sample.table
+    selected, unselected = table.connections
+    row: ObservedConnection = selected
+    endpoint: ConnectionEndpoint = row.client
+    assert row.origin is not None and unselected.origin is None
+    assert endpoint.route_domain == 7 and str(endpoint.ip) == "192.0.2.80"
+    print(f"Sample: {sample.device.member} port {table.listener_port}")
+    print(f"Client: {endpoint.ip}%{endpoint.route_domain}; origin: {row.origin.ip}:{row.origin.port}")
+    origin_leg: LegCounters = row.origin_leg
+    assert origin_leg.packets_received == 0 and unselected.origin_leg.packets_received is None
+    print(f"Origin leg: {origin_leg.bytes_sent} bytes sent, {origin_leg.packets_received} packets received")
+    print("Second connection: no origin or origin counter")
+    assert table.warning == "Fixture returned a partial sample"
+    print(table.warning)
+    assert exchange.sample_reads == 1
+
+
+if sys.argv[1:] == ["--fixture"]:
+    run_fixture()
+    sys.exit(0)
 
 listener_port, = sys.argv[1:]
 # Connect through HTTPS to iControl REST. The environment has the address and the account.

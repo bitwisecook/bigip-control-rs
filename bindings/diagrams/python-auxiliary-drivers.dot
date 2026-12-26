@@ -1,0 +1,16 @@
+digraph python_auxiliary_drivers {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    device [label="Device\nOne configuration authority"];
+    rest [label="RestDriver\nConfiguration and statistics"];
+    tmsh [label="TmshDriver\nConfiguration and statistics"];
+    tmctl [label="TmctlDriver\nStatistics through a shell"];
+    tmui [label="TmuiDriver\nConfiguration utility"];
+    statistics [label="statistics()\nUses a permitted source"];
+    device -> rest;
+    device -> tmsh;
+    rest -> tmui [label="optional"];
+    tmsh -> tmui [label="optional"];
+    device -> statistics;
+    statistics -> tmctl [label="optional"];
+}

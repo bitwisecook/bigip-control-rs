@@ -1,0 +1,13 @@
+digraph python_monitor_policy {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    parse [label="parse_monitor_policy\nParses tmsh text locally"];
+    policy [label="MonitorPolicy\nReports the parsed policy"];
+    mode [label="mode\nSelects the policy behaviour"];
+    monitor [label="monitors\nGives the full object paths"];
+    quorum [label="minimum\nGives the numeric quorum"];
+    error [label="InvalidError\nReports invalid text or quorum"];
+    parse -> policy;
+    parse -> error;
+    policy -> {mode monitor quorum};
+}

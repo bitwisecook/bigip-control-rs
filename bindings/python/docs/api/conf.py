@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import runpy
+import shlex
 import tomllib
 
 from docutils import nodes
@@ -57,6 +58,10 @@ def add_type_names():
 
 
 def format_generated_defaults(_app, _what, name, _obj, _options, lines):
+    if name == "bigip_control.model.objects.Record":
+        # The generic alias otherwise inherits the built-in dict constructor help.
+        lines[:] = ["String keys and their values in a stored configuration record."]
+        return
     if name.startswith(("bigip_control.model.", "bigip_control.document.")):
         # Empty catalogue strings otherwise become an empty reST literal.
         for index, line in enumerate(lines):
@@ -97,6 +102,13 @@ def export_glossary_definitions(app, exception):
 
 
 NATIVE_COVERAGE = tomllib.loads(Path(__file__).with_name("coverage.toml").read_text())
+for family in NATIVE_COVERAGE["families"].values():
+    local = {entry: Path(entry).name for entry in family.get("inputs", [])}
+    command = Path(family["source"]).name if local else family["source"]
+    args = (local.get(arg, arg) for arg in family.get("arguments", []))
+    family["command"] = shlex.join(("python3", command, *args))
+
+
 def staged_inventory(family):
     path = Path(__file__).with_name(f"generated_{family}.json")
     return json.loads(path.read_text()) if path.exists() else {}
@@ -125,7 +137,7 @@ def link_reference_examples(app, page, _template, context, _doctree):
     filename = page.removeprefix("api/")
     qualified = SYMBOL_BY_FILENAME.get(filename, filename)
     entity = NATIVE_COVERAGE["entities"].get(qualified)
-    if entity and entity.get("effect"):
+    if entity and entity.get("effect") and not entity.get("example_id"):
         family_links = REFERENCE_LINKS["family_examples"][entity.get("link_map", entity["family"])]
         fragment = f"{filename.replace('.', '-').replace('_', '-').lower()}-{entity['example']}"
         examples = {**examples, fragment: family_links}
@@ -201,10 +213,15 @@ class NativeMethodDocumenter(MethodDocumenter):
             self.add_line("   :async:", self.get_sourcename())
 
 
-def omit_exception_constructor(_app, what, name, _object, _options, _signature, _return):
-    """Callers handle these exceptions. Their record constructor is internal."""
-    if what == "exception" and name.startswith("bigip_control.errors."):
+def omit_internal_constructor(_app, what, name, _object, _options, signature, _return):
+    """Hide constructors that need a private record or a native graph node."""
+    declared_errors = {"bigip_control.driver.declared.DeclarationError", "bigip_control.driver.declared.ApplyError"}
+    if what == "exception" and (name.startswith("bigip_control.errors.") or name in declared_errors):
         return "", None
+    if what == "class" and name.startswith("bigip_control.model.") and signature:
+        constructor = signature.replace("'", "").replace('"', "")
+        if constructor in {"(node: Node)", "(node: bigip_control._native.Node)"}:
+            return "", None
     return None
 
 
@@ -229,7 +246,7 @@ def keep_examples_in_page(app, doctree):
 def setup(app):
     add_type_names()
     app.add_autodocumenter(NativeMethodDocumenter, override=True)
-    app.connect("autodoc-process-signature", omit_exception_constructor)
+    app.connect("autodoc-process-signature", omit_internal_constructor)
     app.add_css_file("manual-theme.css")
     app.add_css_file("linked-api-examples.css")
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")

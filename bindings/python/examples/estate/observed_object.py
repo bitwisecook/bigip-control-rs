@@ -1,15 +1,46 @@
 # SPDX-License-Identifier: MIT
 
-"""Compare starting pool states and rehearse success and rollback."""
+"""Compare starting pool states and rehearse success and rollback.
+
+Use --states to compare all observation states without deploying the fixture.
+"""
 
 import json
+from argparse import ArgumentParser
 from dataclasses import asdict
 from pathlib import Path
 
 from bigip_control import estate
 from bigip_control.model import ObjectId
 
-fixture = json.loads(Path("fixtures/estate/checkout-rehearsal.json").read_text())
+def inspect_states(manifest, baseline, pool):
+    own = next(item["desired"] for item in manifest["objects"] if item["id"] == asdict(pool))
+    previous_value = {**own, "description": "previous"}
+    present = {"owner": manifest["application"], "revision": "fixture-read"}
+    cases = (
+        ("unknown", estate.Observation(estate.ObservationState.UNKNOWN), "blocked"),
+        ("absent", estate.Observation(estate.ObservationState.ABSENT), "blocked"),
+        ("versioned_absent", estate.Observation(estate.ObservationState.VERSIONED_ABSENT, revision="fixture-baseline"), "create"),
+        ("present matching", estate.Observation(estate.ObservationState.PRESENT, value=own, restorable=True, **present), "already_satisfied"),
+        ("present restorable difference", estate.Observation(estate.ObservationState.PRESENT, value=previous_value, restorable=True, **present), "update"),
+        ("present unrestorable difference", estate.Observation(estate.ObservationState.PRESENT, value=previous_value, **present), "blocked"),
+    )
+    other = [item for item in baseline if item.id != pool]
+    for label, observation, action in cases:
+        evidence = estate.ObservedObject(pool, observation)
+        plan = estate.preview(manifest, observed=[*other, evidence])
+        step = next(item for item in plan if item["id"] == asdict(pool))
+        assert step["action"] == action
+        if observation.state is estate.ObservationState.ABSENT:
+            assert "no revision" in step["reason"]
+        print(f"{label} -> {action}")
+
+
+parser = ArgumentParser(description=__doc__)
+parser.add_argument("fixture", nargs="?", type=Path, default=Path("fixtures/estate/checkout-rehearsal.json"))
+parser.add_argument("--states", action="store_true", help="Compare all observation states in the preview")
+args = parser.parse_args()
+fixture = json.loads(args.fixture.read_text(encoding="utf-8"))
 manifest = fixture["manifest"]
 baseline = [
     estate.ObservedObject(
@@ -23,6 +54,11 @@ baseline = [
 ]
 
 pool = ObjectId("east", "ltm/pool", "/Common/checkout-backend")
+if args.states:
+    inspect_states(manifest, baseline, pool)
+    raise SystemExit(0)
+
+
 other_objects = [item for item in baseline if item.id != pool]
 
 for observation in (

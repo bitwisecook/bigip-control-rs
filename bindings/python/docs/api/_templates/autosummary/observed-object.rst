@@ -117,13 +117,15 @@ publication fails, :term:`rollback` restores the pool to absent. Read
 Run the example
 ~~~~~~~~~~~~~~~
 
-The example runs entirely in memory. Install the Python package and run the
-script from the repository root.
+The example runs entirely in memory. Install the Python binding. Save the
+:download:`full example </examples/observed_object.py>` and the
+:download:`rehearsal fixture </examples/checkout-rehearsal.json>` in one
+directory.
 Select an underlined API name in the code to open its definition.
 
 .. code-block:: shell
 
-   python3 bindings/python/examples/estate/observed_object.py
+   python3 observed_object.py checkout-rehearsal.json
 
 .. literalinclude:: /examples/observed_object.py
    :name: observed-object-python-example

@@ -178,7 +178,9 @@ def report(include_runtime=False):
     references = tomllib.loads((HERE / "reference-links.toml").read_text(encoding="utf-8"))
     diagrams = references.get("diagram_sources", {})
     curated = manifest["entities"]
-    unknown = curated.keys() - inventory.keys()
+    aliases = manifest.get("aliases", {})
+    implementation = manifest.get("implementation", {})
+    unknown = (curated.keys() | aliases.keys() | implementation.keys()) - inventory.keys()
     if unknown:
         raise ValueError(f"Unknown public entities in coverage.toml: {sorted(unknown)}")
 
@@ -192,6 +194,20 @@ def report(include_runtime=False):
         item["family"] = family
         item["indexed"] = entity in pages
         item["coverage"] = "open"
+        if target := aliases.get(entity):
+            if review or entity not in pages or target not in curated or target not in pages:
+                raise ValueError(f"Incomplete canonical alias record for {entity}: {target}")
+            item["coverage"] = "alias"
+            item["alias"] = target
+            family = item["family"] = "public-error-aliases"
+        if base := implementation.get(entity):
+            target = base["public"]
+            private = any(segment.startswith("_") for segment in entity.split("."))
+            if review or entity in aliases or not private or entity not in pages or target not in curated:
+                raise ValueError(f"Incomplete generated implementation reference for {entity}: {target}")
+            item["coverage"] = "implementation"
+            item["implementation"] = target
+            family = item["family"] = "generated-model-implementation"
         if review:
             required = ("context", "effect", "usage", "diagram", "example", "terms")
             family_record = manifest["families"].get(family, {})
@@ -205,6 +221,8 @@ def report(include_runtime=False):
             filename = references["api_filenames"].get(entity, entity)
             item["review"] = {
                 **review, "source": entry, "page": f"{filename}.html", "expected": family_record["expected"],
+                "arguments": family_record.get("arguments", []), "inputs": family_record.get("inputs", []),
+                "output_excerpt": family_record.get("output_excerpt", family_record["expected"]),
             }
 
         if word:
@@ -216,7 +234,7 @@ def report(include_runtime=False):
             item["draft"] = edit
 
         subtotal = counts.setdefault(family, Counter())
-        subtotal["public"] += 1
+        subtotal["public"] += item["coverage"] != "implementation"
         subtotal["generated"] += item["generated"]
         subtotal["indexed"] += item["indexed"]
         subtotal["projections"] += "projection" in item
@@ -263,17 +281,17 @@ def example_source(review):
 
 def verify_examples(inventory):
     examples = {
-        record["review"]["source"]: record["review"]["expected"]
+        (record["review"]["source"], *record["review"]["arguments"]): record["review"]["expected"]
         for record in inventory.values() if "review" in record
     }
     failures = []
-    for source, expected in sorted(examples.items()):
+    for (source, *arguments), expected in sorted(examples.items()):
         process = subprocess.run(
-            [sys.executable, str(ROOT / source)], cwd=ROOT, timeout=30,
+            [sys.executable, str(ROOT / source), *arguments], cwd=ROOT, timeout=30,
             capture_output=True, text=True, check=False,
         )
         if process.returncode or process.stdout.strip() != expected.strip():
-            failures.append(f"{source}: expected {expected!r}; got {process.stdout!r} {process.stderr!r}")
+            failures.append(f"{source} {arguments!r}: expected {expected!r}; got {process.stdout!r} {process.stderr!r}")
     words = {symbol: item["word"] for symbol, item in inventory.items() if "word" in item}
     if words:
         source = ROOT / "bindings/python/examples/adaptor/catalogue_word.py"
@@ -313,10 +331,39 @@ def verify_examples(inventory):
     return failures
 
 
+def class_at(symbol):
+    module, _, name = symbol.rpartition(".")
+    return getattr(import_module(module), name)
+
+
+def validate_reference_page(site, entity, target):
+    page = site / "api" / f"{entity}.html"
+    if entity not in rendered_ids(page):
+        return [f"{entity}: the reference page or class anchor is missing"]
+    problems = []
+    document = Rendered(page.read_text(encoding="utf-8"))
+    if not any(urlsplit(link["href"]).fragment == target and has_local_target(page, link["href"])
+               for link in document.links):
+        problems.append(f"{entity}: missing link to the public class {target}")
+    index = site / "index.html"
+    navigation = Rendered(index.read_text(encoding="utf-8"))
+    if not any(urlsplit(link["href"]).path == f"api/{entity}.html" for link in navigation.links):
+        problems.append(f"{entity}: missing link from the API index")
+    return problems
+
+
 def validate_rendered(site, inventory):
     site = site.resolve()
     failures = []
     for entity, item in inventory.items():
+        if alias := item.get("alias"):
+            if class_at(entity) is not class_at(alias):
+                failures.append(f"{entity}: the import is not the same object as {alias}")
+            failures.extend(validate_reference_page(site, entity, alias))
+        if public := item.get("implementation"):
+            if not issubclass(class_at(public), class_at(entity)):
+                failures.append(f"{entity}: the public class {public} does not extend the base")
+            failures.extend(validate_reference_page(site, entity, public))
         if word := item.get("word"):
             failures.extend(validate_word(site, entity, word))
         if projection := item.get("projection"):
@@ -334,9 +381,12 @@ def validate_rendered(site, inventory):
         document = Rendered(html)
         body = " ".join("".join(document.text).split()).replace("’", "'")
         namespace = page.stem.replace(".", "-").replace("_", "-").lower()
-        example_id = f"{namespace}-{review['example']}"
-        diagram_id = f"{namespace}-{review['diagram']}-diagram"
-        required_ids = {entity, "system-context", example_id, diagram_id}
+        example_id = review.get("example_id", f"{namespace}-{review['example']}")
+        diagram_id = review.get("diagram_id", f"{namespace}-{review['diagram']}-diagram")
+        diagram_ids = (diagram_id, *review.get("extra_diagrams", ()))
+        required_ids = {entity, example_id, *diagram_ids, *review.get("section_ids", ("system-context",))}
+        required_ids.update(f"{entity}.{member}" for member in review.get("required_members", ()))
+        required_ids.update(f"{entity}.{field['name']}" for field in review.get("public_fields", ()))
         for fragment in sorted(required_ids - document.ids):
             failures.append(f"{entity}: missing #{fragment}")
         for key in ("context", "effect", "usage"):
@@ -348,8 +398,18 @@ def validate_rendered(site, inventory):
             links = [link["href"] for link in document.links if urlsplit(link["href"]).fragment == method]
             if visible_rst(call["effect"]) not in body or not any(has_local_target(page, href) for href in links):
                 failures.append(f"{entity}: missing method effect or link for {method}")
-        if " ".join(review["expected"].split()) not in body:
+        if " ".join(review["output_excerpt"].split()) not in body:
             failures.append(f"{entity}: missing expected example output")
+        if not review["expected"].startswith(review["output_excerpt"]):
+            failures.append(f"{entity}: the output excerpt differs from the verified output")
+        for entry in (review["source"], *review["inputs"]):
+            source = ROOT / entry
+            downloads = [
+                page.parent / unquote(urlsplit(link["href"]).path) for link in document.links
+                if "_downloads/" in link["href"] and unquote(urlsplit(link["href"]).path).endswith(f"/{source.name}")
+            ]
+            if not any(path.is_file() and path.read_bytes() == source.read_bytes() for path in downloads):
+                failures.append(f"{entity}: the downloaded {source.name} is missing or differs from source")
 
         example = re.search(rf'id="{re.escape(example_id)}".*?<pre>(.*?)</pre>', html, re.S)
         if example is None or 'highlight-python' not in example[0]:
@@ -360,7 +420,8 @@ def validate_rendered(site, inventory):
             if "".join(copied.text).strip() != source.strip():
                 failures.append(f"{entity}: copied Python differs from the executable source")
             links = copied.links
-            if not any(urlsplit(link["href"]).fragment.startswith(entity) for link in links):
+            fragments = {urlsplit(link["href"]).fragment for link in links}
+            if entity not in fragments and not any(fragment.startswith(f"{entity}.") for fragment in fragments):
                 failures.append(f"{entity}: the example does not link to this entity")
             for link in links:
                 if not has_local_target(page, link["href"]):
@@ -372,27 +433,30 @@ def validate_rendered(site, inventory):
             if not any(link.get("title") and has_local_target(page, link["href"]) for link in links):
                 failures.append(f"{entity}: unresolved glossary term or missing hover {term}")
 
-        diagram = re.search(
-            rf'id="{re.escape(diagram_id)}".*?<object data="([^"]+)"', html, re.S,
-        )
-        if diagram is None:
-            failures.append(f"{entity}: missing linked context diagram")
-            continue
-        svg = (page.parent / diagram[1]).resolve()
-        if not svg.is_file():
-            failures.append(f"{entity}: missing diagram asset {diagram[1]}")
-            continue
-        nodes = [
-            anchor.get("{http://www.w3.org/1999/xlink}href")
-            for anchor in ElementTree.parse(svg).iter("{http://www.w3.org/2000/svg}a")
-        ]
-        fragments = {urlsplit(href).fragment for href in nodes if href}
-        own_targets = {entity, *(f"{entity}.{member}" for member in item["members"])}
-        if fragments.isdisjoint(own_targets):
-            failures.append(f"{entity}: the diagram does not link to this entity or a declared member")
-        for href in nodes:
-            if not href or not has_local_target(svg, href):
-                failures.append(f"{entity}: unresolved diagram link {href}")
+        for current_diagram in diagram_ids:
+            diagram = re.search(
+                rf'id="{re.escape(current_diagram)}".*?<object data="([^"]+)"', html, re.S,
+            )
+            if diagram is None:
+                failures.append(f"{entity}: missing linked context diagram {current_diagram}")
+                continue
+            svg = (page.parent / diagram[1]).resolve()
+            if not svg.is_file():
+                failures.append(f"{entity}: missing diagram asset {diagram[1]}")
+                continue
+            nodes = [
+                anchor.get("{http://www.w3.org/1999/xlink}href")
+                for anchor in ElementTree.parse(svg).iter("{http://www.w3.org/2000/svg}a")
+            ]
+            if not nodes:
+                failures.append(f"{entity}: the diagram {current_diagram} has no links")
+            fragments = {urlsplit(href).fragment for href in nodes if href}
+            own_targets = {entity, *(f"{entity}.{member}" for member in item["members"])}
+            if current_diagram == diagram_id and fragments.isdisjoint(own_targets):
+                failures.append(f"{entity}: the diagram does not link to this entity or a declared member")
+            for href in nodes:
+                if not href or not has_local_target(svg, href):
+                    failures.append(f"{entity}: unresolved diagram link {href}")
     return failures
 
 
@@ -549,15 +613,15 @@ def main():
     if args.json:
         print(json.dumps(result, indent=2))
     else:
-        print(f"{'family':40} {'public':>7} {'generated':>9} {'indexed':>7} {'candidates':>10} {'projections':>11} {'drafts':>7} {'open':>7}")
+        print(f"{'family':40} {'public':>7} {'generated':>9} {'indexed':>7} {'candidates':>10} {'aliases':>7} {'implementation':>14} {'projections':>11} {'drafts':>7} {'open':>7}")
         total = Counter()
-        columns = ("public", "generated", "indexed", "candidate", "projections", "drafts", "open")
+        columns = ("public", "generated", "indexed", "candidate", "alias", "implementation", "projections", "drafts", "open")
         for family, counts in sorted(result["families"].items()):
             print(f"{family:40}" + "".join(f"{counts[key]:>{width}} "
-                                          for key, width in zip(columns, (8, 9, 7, 10, 11, 7, 7))))
+                                          for key, width in zip(columns, (8, 9, 7, 10, 8, 15, 11, 7, 7))))
             total.update(counts)
         print(f"{'TOTAL':40}" + "".join(f"{total[key]:>{width}} "
-                                      for key, width in zip(columns, (8, 9, 7, 10, 11, 7, 7))))
+                                      for key, width in zip(columns, (8, 9, 7, 10, 8, 15, 11, 7, 7))))
     failures = validate_rendered(args.html, result["entities"]) if args.html else []
     if args.html:
         failures.extend(validate_async_signatures(args.html, result["entities"]))
