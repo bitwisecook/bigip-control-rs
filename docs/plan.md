@@ -21,6 +21,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Device onboarding and baseline
 
+- [ ] **Device onboarding guides.** Complete [the shared native and DO setup guide](design/device-onboarding.md) with runnable binding examples. Cover first contact and trust, licence and readiness, software, module provisioning, network and management settings, and HA where supported. Show how to verify the ready device before adding it to an estate. For DO, show extension and schema checks, declaration scope and omissions, task tracking and recovery.
+- [ ] **Ansible and Terraform guides.** After the shared onboarding examples are reviewed, add guides in their respective repositories for native onboarding and DO, then native workloads, classic iApps, iApps LX, BIG-IP Declarative API and AS3. Use each tool's normal entry point. Show preview or check mode, apply, verification and recovery where supported. Identify operations the current host can only preview. Verify examples against the pinned SDK and each tool's local workflow.
 - [ ] **Native onboarding**
   - [x] Verify first contact and password replacement with pinned HTTPS and lost-reply recovery. Expose both through the hosts.
   - [x] Read readiness and running licence evidence. Verify Admin and Operator readiness on both lab guests.
