@@ -6,6 +6,14 @@
 has the typed classes of the objects, and `bigip_control.driver` has the raw calls of
 each driver.
 
+<a id="adaptor-observations-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![A load supplies starting observations. A draft and the observations feed a preview. Checked execution starts after admission.](../../../docs/guides/observation-flow.svg)
+
+[Architecture and layer contracts](../../../docs/design/layers.md#the-adaptor) · [Native `Device`](../../../python-api/api/bigip_control.Device.html#bigip_control.Device) · [Native `Transaction`](../../../python-api/api/bigip_control.Transaction.html#bigip_control.Transaction)
+
 ## Open an adaptor and change a pool
 
 `Adaptor.open` is the front door. Give it a driver, or a list of drivers in
@@ -218,6 +226,8 @@ outcomes = tx.commit(timeout=60)
 that it links to. Without a name, it reads all the objects of the kind. You can give a
 connection in place of a driver, and the library selects the driver for it. The read calls
 are the same for all drivers.
+
+<a id="follow-device-links-example"></a>
 
 <!-- example: source bindings/python/examples/adaptor/observe.py -->
 

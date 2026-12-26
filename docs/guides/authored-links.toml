@@ -42,3 +42,47 @@ Connection = "python-api/api/bigip_control.Connection.html#bigip_control.Connect
 "ltm.Virtual" = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual"
 "view.get" = "python-api/api/bigip_control.View.html#bigip_control.View.get"
 "listener.default_pool" = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual.default_pool"
+
+[diagram.python-interpret-input]
+source = "docs/guides/python-interpret-input.dot"
+
+[diagram.python-interpret-input.nodes]
+input = "docs/design/object-model.md#what-an-object-is"
+binding = "bindings/python/docs/index.md#api-reference"
+value = "docs/design/native-types.md"
+
+[diagram.profiling-flow]
+source = "docs/guides/profiling-flow.dot"
+
+[diagram.profiling-flow.nodes]
+source = "docs/guides/profiling.md"
+profiler = "bindings/python/docs/profiling.md"
+report = "bindings/python/docs/profiling.md#decode-a-saved-timing-response"
+
+[example.endpoint]
+Endpoint = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint"
+"Endpoint.parse" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.parse"
+"endpoint.address" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.address"
+"endpoint.route_domain" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.route_domain"
+"endpoint.port" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.port"
+"endpoint.folder" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.folder"
+
+[example.invoke]
+invoke = "python-api/api/bigip_control.invoke.html#bigip_control.invoke"
+
+[example.python-guide-quick-start]
+Adaptor = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor"
+Connection = "python-api/api/bigip_control.Connection.html#bigip_control.Connection"
+invoke = "python-api/api/bigip_control.invoke.html#bigip_control.invoke"
+"Adaptor.open" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.open"
+"Connection.file" = "python-api/api/bigip_control.Connection.html#bigip_control.Connection.file"
+"device.load" = "python-api/api/bigip_control.Device.html#bigip_control.Device.load"
+"ltm.Virtual" = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual"
+
+[example.exchange]
+"transport.Exchange" = "python-api/api/bigip_control.transport.Exchange.html#bigip_control.transport.Exchange"
+send = "python-api/api/bigip_control.transport.Exchange.html#bigip_control.transport.Exchange.send"
+Response = "python-api/api/bigip_control.transport.Response.html#bigip_control.transport.Response"
+"Connection.exchange" = "python-api/api/bigip_control.Connection.html#bigip_control.Connection.exchange"
+RestDriver = "python-api/api/bigip_control.RestDriver.html#bigip_control.RestDriver"
+"Adaptor.open" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.open"

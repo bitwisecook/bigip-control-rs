@@ -2,6 +2,8 @@
 
 [Python manual](index.md) · [Estate deployment guide](../../../docs/guides/estate-deployment.md)
 
+<a id="checkout-topology-diagram"></a>
+
 ![The DNS authority publishes the address of the LTM listener, which serves the backend pool.](../../../docs/guides/estate-topology.svg)
 
 [Download the complete Python estate script](../examples/estate/estate.py). Use the
@@ -9,11 +11,15 @@
 or your own fixture. Install the Python package, then run the script from the
 repository root.
 
+## Run the checkout examples
+
+<a id="checkout-deployment-example"></a>
+
 <!-- example: source bindings/python/examples/estate/estate.py -->
 
 ## Preview with real observations
 
-The script reads the east authority from the SCF file. The DNS authority has no
+The script reads a saved observation of the east authority from the SCF file. The DNS authority has no
 connected driver. As a result, the preview blocks the publication step.
 
 ```sh
@@ -43,6 +49,8 @@ Define the desired topology with `Manifest`, `Authority`, `ServingPath` and
 `DesiredObject`. A configuration value can be a native `Endpoint`. An `ObjectId`
 names each object.
 
+<a id="typed-topology-example"></a>
+
 <!-- example: source bindings/python/examples/estate/typed_deploy.py -->
 
 ## Rehearse apply and rollback
@@ -55,6 +63,8 @@ python3 bindings/python/examples/estate/estate.py rollback fixtures/estate/check
 ```
 
 ## Plan a blue/green or canary release
+
+<a id="checkout-release-diagram"></a>
 
 ![The east canary advances to green at both sites or returns to the earlier allocation after a refusal.](../../../docs/guides/blue-green.svg)
 
