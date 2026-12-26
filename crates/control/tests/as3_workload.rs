@@ -1,8 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The preview and the undo of one AS3 tenant, and of one application of FAST. No public lab record permits a
-//! deployment yet, so each transaction stops before its request.
+//! The preview and the undo of one AS3 tenant, and of one application of FAST.
+//! The public catalogue stops each deployment before its request. Two separate
+//! tests use a private fixture catalogue to send and undo a first deployment.
 
 #[path = "unproven/mod.rs"]
 mod unproven;
@@ -35,6 +36,8 @@ struct State {
     /// The status and the text of a refusal in place of the tenant.
     refusal: Option<(u16, &'static str)>,
     folder_reads: u32,
+    writes: Vec<Json>,
+    tasks: Vec<Json>,
 }
 
 impl State {
@@ -62,6 +65,37 @@ impl State {
             "results": [{"code": 200, "message": message, "dryRun": true, "tenant": "Shop"}],
             "traces": {"ShopDiff": difference},
         })
+    }
+
+    /// Executes one task and records the exact body. A first deployment and
+    /// its named removal must take the same path through the adaptor.
+    fn submit(&mut self, body: Json) -> Json {
+        assert_eq!(body["action"], "deploy", "never remove all tenants");
+        assert_eq!(body["persist"], false);
+        let declaration = &body["declaration"];
+        assert_eq!(declaration["updateMode"], "selective");
+        let tenants: Vec<_> = declaration
+            .as_object()
+            .unwrap()
+            .iter()
+            .filter(|(_, block)| block["class"] == "Tenant")
+            .map(|(name, _)| name.as_str())
+            .collect();
+        assert_eq!(tenants, ["Shop"]);
+        let mut tenant = declaration["Shop"].clone();
+        let lock = tenant.as_object_mut().unwrap().remove("optimisticLockKey");
+        if self.tenant.is_some() {
+            assert_eq!(lock, Some(json!(format!("key-{}", self.key))));
+        } else {
+            assert_eq!(lock, None);
+        }
+        self.tenant = (!tenant["A1"].is_null()).then_some(tenant);
+        self.key += 1;
+        let id = format!("task-{}", self.writes.len() + 1);
+        let result = json!({"code": 200, "message": "success", "tenant": "Shop", "declarationId": declaration["id"]});
+        self.tasks.push(json!({"id": id, "results": [result]}));
+        self.writes.push(body);
+        json!({"id": id, "results": [{"code": 0, "message": "Declaration successfully submitted"}]})
     }
 }
 
@@ -101,6 +135,13 @@ impl HttpExchange for Exchange {
                 200,
                 json!({"version": "3.56.0", "release": "10", "schemaCurrent": "3.56.0", "schemaMinimum": "3.0.0"}),
             ),
+            ("GET", "/mgmt/tm/auth/partition?$select=name") => {
+                let mut items = vec![json!({"name": "Common"}), json!({"name": "Other"})];
+                if state.tenant.is_some() {
+                    items.push(json!({"name": "Shop"}));
+                }
+                (200, json!({"items": items}))
+            }
             ("GET", "/mgmt/tm/auth/partition/Shop") => match &state.tenant {
                 Some(_) => (200, json!({"name": "Shop"})),
                 None => missing("01020036:3: The requested folder (/Shop) was not found."),
@@ -154,6 +195,16 @@ impl HttpExchange for Exchange {
                             "lastModified": "2026-12-24T00:00:00.000Z", "ipamAddrs": {}},
                     }]}),
                 )
+            }
+            ("GET", "/mgmt/shared/appsvcs/task") => (200, json!({"items": state.tasks})),
+            ("GET", path) if path.starts_with("/mgmt/shared/appsvcs/task/") => {
+                let id = path.rsplit('/').next().unwrap();
+                let task = state.tasks.iter().find(|task| task["id"] == id).unwrap();
+                (200, task.clone())
+            }
+            ("POST", path) if path == format!("{OWN}?async=true") => {
+                let body: Json = serde_json::from_slice(&request.body).unwrap();
+                (202, state.submit(body))
             }
             ("POST", OWN) => {
                 let body = serde_json::from_slice(&request.body).unwrap();
@@ -297,6 +348,74 @@ fn an_undo_compares_the_tenant_again_and_stops_at_a_later_change() {
     exchange.deploy(82);
     let refused = outcome.revert(&call).unwrap_err();
     assert_eq!(refused.problem().code, "bigip.preview.changed");
+}
+
+/// Needs the private AS3 fixture catalogue; the public catalogue must refuse these writes.
+#[test]
+#[ignore = "requires BIGIP_PRIVATE_CATALOGUE=fixtures/overlays/as3"]
+fn the_first_deployment_can_be_reverted() {
+    let exchange = Exchange::default();
+    let store = Arc::new(MemoryStore::default());
+    let adaptor = open(&exchange, &store);
+    let call = Call::new();
+    let device = adaptor.device("edge").unwrap();
+    let mut tx = deploy(&device, 80);
+    tx.compare(&call).unwrap();
+    let committed = tx.commit(&call).unwrap();
+    assert!(committed.is_committed());
+    let record = store.get(committed.run().id()).unwrap().unwrap();
+    let key = ObjectRef::new("sys/as3-tenant", "/Shop");
+    let view = device.load(&call, Read::key(key.clone())).unwrap();
+    let readback = baseline_digest(view.observation(&key).unwrap());
+    assert_eq!(record.readback.as_deref(), Some(readback.as_str()));
+    let outcome = committed.revert(&call).unwrap();
+    assert!(outcome.is_committed());
+    exchange.edit(|state| {
+        assert_eq!(state.writes.len(), 2);
+        assert!(state.tenant.is_none());
+        assert_eq!(state.writes[1]["declaration"]["Shop"]["class"], "Tenant");
+        assert!(state.writes[1]["declaration"]["Shop"]["A1"].is_null());
+    });
+}
+
+/// A confirmed task is not a licence to delete a later declaration, or to
+/// guess the declaration that a run left when its readback was unavailable.
+#[test]
+#[ignore = "requires BIGIP_PRIVATE_CATALOGUE=fixtures/overlays/as3"]
+fn the_first_deployment_needs_its_readback_to_revert() {
+    let exchange = Exchange::default();
+    let store = Arc::new(MemoryStore::default());
+    let adaptor = open(&exchange, &store);
+    let call = Call::new();
+    let device = adaptor.device("edge").unwrap();
+    let mut tx = deploy(&device, 80);
+    tx.compare(&call).unwrap();
+    let committed = tx.commit(&call).unwrap();
+    assert!(committed.is_committed());
+    let mut record = store.get(committed.run().id()).unwrap().unwrap();
+    let original = record.readback.take().unwrap();
+    store.put(&record).unwrap();
+    let dry_runs = exchange.0.lock().unwrap().dry_runs;
+    let refused = committed.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.preview.changed");
+    assert!(refused.problem().message.contains("no readback digest"));
+    exchange.edit(|state| {
+        assert_eq!(state.writes.len(), 1);
+        assert_eq!(state.dry_runs, dry_runs, "no comparison without proof");
+    });
+
+    record.readback = Some(original);
+    store.put(&record).unwrap();
+    exchange.deploy(81);
+    let refused = committed.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.preview.changed");
+    assert!(
+        refused
+            .problem()
+            .message
+            .contains("differs from the run's readback")
+    );
+    exchange.edit(|state| assert_eq!(state.writes.len(), 1));
 }
 
 #[test]
