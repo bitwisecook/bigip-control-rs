@@ -85,15 +85,13 @@ INSPECTION_PROGRAMS = {
     "Tcl": ("bindings/tcl/examples/driver/inspect_rest.tcl", ["tclsh", "bindings/tcl/examples/driver/inspect_rest.tcl"]),
 }
 
-PYTHON_SETUP = "make setup\npython -m pip install ./bindings/python\n"
+PYTHON_MANUAL_SETUP = "Install the Python wheel for this SDK release, then run from the root of the Python manual or source checkout."
 TCL_SETUP = 'make tcl\nexport BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"\n'
 
 
 def native_example_setup(language, source, executable):
     if language == "Tcl":
         return TCL_SETUP
-    if language == "Python":
-        return PYTHON_SETUP
     library = '"${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"'
     if language in {"C", "C++"}:
         compiler = "cc -std=c11" if language == "C" else "c++ -std=c++17"
@@ -137,7 +135,9 @@ def inspection_example(root, path, method, language):
     command = runner + inspect_arguments(path, method)
     shell = native_example_setup(language, source, runner[0]) + join(command)
     return (
-        f"<h2>Call this route</h2><p>{REST_ENV} Run the program from the repository root. "
+        f"<h2>Call this route</h2><p>{REST_ENV} "
+        + (PYTHON_MANUAL_SETUP if language == "Python" else "Run the program from the repository root.")
+        + " "
         "Replace the example resource keys with the full keys of your objects. "
         "The program prints the native HTTP status, the headers and the body. Examine the status "
         "and the response before you use the result.</p>"

@@ -70,7 +70,7 @@ OBJECTS = {
 
 
 SETUP = {
-    "Python": "Run it from bindings/python/examples.",
+    "Python": usage.PYTHON_MANUAL_SETUP + " Change to bindings/python/examples.",
     "Go": "Run it from bindings/go/examples. The package connect in that folder opens the connection.",
     "Tcl": "Run it from bindings/tcl/examples. The script connect.tcl in that folder opens the connection.",
 }
@@ -114,13 +114,24 @@ OBJECT_PROGRAMS = {
 }
 
 
-def object_example(root, language, kind, sources, *, anchor=None):
+PYTHON_FIXTURE_OBJECTS = {
+    "monitor": "/Tenant/App/check",
+    "pool": "/Tenant/App/backend",
+    "rule": "/Tenant/App/policy",
+    "virtual": "/Tenant/App/checkout",
+    "dns_pool": "/Tenant/App/dns",
+    "wide_ip": "/Tenant/App/checkout.example.test",
+}
+
+
+def object_example(root, language, kind, sources, *, name="/Common/example", anchor=None):
     component, _ = COMPONENTS[kind]
     program, folder, runner = OBJECT_PROGRAMS[language]
     setup = usage.native_example_setup(language, "", "") + f"cd {folder}\n"
-    commands = "\n".join(f"{runner} {source} {component} /Common/example" for source in sources)
+    commands = "\n".join(f"{runner} {source} {component} {name}" for source in sources)
+    location = usage.PYTHON_MANUAL_SETUP if language == "Python" else "Run it from the repository root."
     return (
-        "<p>Run it from the repository root. The arguments are the component and the full path of the object. "
+        f"<p>{location} The arguments are the component and the full path of the object. "
         "The program prints the fields that the source has.</p>"
         f"<pre><code>{escape(setup + commands)}</code></pre>"
         + example_block(language, example_source(root, language, program), anchor=anchor)
@@ -401,11 +412,21 @@ def render_objects(root, page, language):
                 + "</p>"
             )
         else:
+            fixture_name = PYTHON_FIXTURE_OBJECTS.get(kind) if language == "Python" else None
+            if fixture_name:
+                example = object_example(root, language, kind, ("../../../fixtures/archive-objects.scf",),
+                                         name=fixture_name)
+            else:
+                example = object_example(root, language, kind, ("/path/to/snapshot.scf",))
             body = (
                 f"<p>{escape(description)}</p><p>Authority type: {authority}. Component: <code>{component}</code>.</p>"
-                "<h2>Read the object from a snapshot</h2>"
-                + object_example(root, language, kind, ("/path/to/snapshot.scf",))
+                "<h2>Read the object from a snapshot</h2>" + example
             )
+
+        if language == "Python" and kind == "pool":
+            body += "<h2>Read the bundled pool snapshot</h2>"
+            body += object_example(root, language, kind, ("../../../fixtures/archive-objects.scf",),
+                                   name=PYTHON_FIXTURE_OBJECTS[kind])
 
         if language == "Python" and kind in reference_only:
             body += ("<h2>Binding availability</h2><p>This topic identifies a catalogue kind or component. "

@@ -7,7 +7,7 @@ from pathlib import Path
 import tomllib
 
 from manual_examples import example_block, highlighted_code
-from render_rest_usage import native_example_setup, reference_slug
+from render_rest_usage import PYTHON_MANUAL_SETUP, native_example_setup, reference_slug
 
 FORMATS = {
     "scf": ("SCF", "A single configuration file that contains text."),
