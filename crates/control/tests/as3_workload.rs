@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: MIT
 
 //! The preview and the undo of one AS3 tenant, and of one application of FAST.
-//! The public catalogue stops each deployment before its request. Two separate
-//! tests use a private fixture catalogue to send and undo a first deployment.
+//! The public catalogue stops each deployment before its request. The private
+//! fixture catalogue permits synthetic deployments and their inverses.
 
 #[path = "unproven/mod.rs"]
 mod unproven;
 
 use std::sync::{Arc, Mutex};
 
-use bigip_adaptor::port::baseline_digest;
+use bigip_adaptor::port::{as3_readback_digest, as3_readback_matches, baseline_digest};
 use bigip_control::application::as3::{Declaration, Effect};
 use bigip_control::application::fast::deployment::{RenderRequest, Rendered};
 use bigip_control::blocking::{Adaptor, Device, Providers, Transaction};
@@ -28,6 +28,10 @@ const OWN: &str = "/mgmt/shared/appsvcs/declare/Shop";
 struct State {
     /// The tenant that AS3 has, on the device and in its stored declaration.
     tenant: Option<Json>,
+    // An independent AS3 writer can change the ADC envelope without changing Shop.
+    other: Option<Json>,
+    archive_timestamp: u32,
+    schema_version: Option<&'static str>,
     key: u32,
     by_hand: bool,
     dry_runs: u32,
@@ -41,6 +45,30 @@ struct State {
 }
 
 impl State {
+    /// Both named GETs carry the same envelope, but only their own tenant.
+    fn tenant_reply(&self, name: &str) -> (u16, Json) {
+        let (tenant, lock) = match name {
+            "Shop" => (&self.tenant, format!("key-{}", self.key)),
+            "Other" => (&self.other, "other-key".into()),
+            _ => panic!("unknown fixture tenant {name}"),
+        };
+        let Some(mut tenant) = tenant.clone() else {
+            return (
+                404,
+                json!({"code": 404, "message": "declaration in specified path not found"}),
+            );
+        };
+        tenant["optimisticLockKey"] = lock.into();
+        // Each comparison writes its ID to the stored declaration.
+        let id = format!("run-{}-{}", self.dry_runs, self.archive_timestamp);
+        (
+            200,
+            json!({"class": "ADC", "id": id,
+            "controls": {"class": "Controls", "archiveTimestamp": self.archive_timestamp},
+            "schemaVersion": self.schema_version.unwrap_or("3.50.0"), (name): tenant}),
+        )
+    }
+
     fn dry_run(&mut self, body: &Json) -> Json {
         assert_eq!(body["action"], "dry-run");
         self.dry_runs += 1;
@@ -107,6 +135,22 @@ impl Exchange {
         change(&mut self.0.lock().unwrap());
     }
 
+    /// Another program deploys and removes a different tenant, as in trace 61.
+    fn deploy_other(&self) {
+        self.edit(|state| {
+            state.other = Some(json!({"class": "Tenant", "A2": {"class": "Application"}}));
+            state.archive_timestamp += 1;
+        });
+    }
+
+    fn remove_other(&self) {
+        self.edit(|state| {
+            assert!(state.other.take().is_some());
+            state.archive_timestamp += 1;
+            state.schema_version = Some("3.56.0");
+        });
+    }
+
     /// Another program deploys the tenant with this port.
     fn deploy(&self, port: u16) {
         self.edit(|state| {
@@ -136,12 +180,19 @@ impl HttpExchange for Exchange {
                 json!({"version": "3.56.0", "release": "10", "schemaCurrent": "3.56.0", "schemaMinimum": "3.0.0"}),
             ),
             ("GET", "/mgmt/tm/auth/partition?$select=name") => {
-                let mut items = vec![json!({"name": "Common"}), json!({"name": "Other"})];
+                let mut items = vec![json!({"name": "Common"})];
+                if state.other.is_some() {
+                    items.push(json!({"name": "Other"}));
+                }
                 if state.tenant.is_some() {
                     items.push(json!({"name": "Shop"}));
                 }
                 (200, json!({"items": items}))
             }
+            ("GET", "/mgmt/tm/auth/partition/Other") => match &state.other {
+                Some(_) => (200, json!({"name": "Other"})),
+                None => missing("01020036:3: The requested folder (/Other) was not found."),
+            },
             ("GET", "/mgmt/tm/auth/partition/Shop") => match &state.tenant {
                 Some(_) => (200, json!({"name": "Shop"})),
                 None => missing("01020036:3: The requested folder (/Shop) was not found."),
@@ -167,16 +218,10 @@ impl HttpExchange for Exchange {
                 let (code, message) = state.refusal.unwrap();
                 (code, json!({"code": code, "message": message}))
             }
-            ("GET", path) if path == format!("{OWN}?showHash=true") => match &state.tenant {
-                Some(tenant) => {
-                    let mut tenant = tenant.clone();
-                    tenant["optimisticLockKey"] = format!("key-{}", state.key).into();
-                    // Each comparison writes its ID to the stored declaration.
-                    let id = format!("run-{}", state.dry_runs);
-                    (200, json!({"class": "ADC", "id": id, "Shop": tenant}))
-                }
-                None => missing("declaration in specified path not found"),
-            },
+            ("GET", path) if path == format!("{OWN}?showHash=true") => state.tenant_reply("Shop"),
+            ("GET", "/mgmt/shared/appsvcs/declare/Other?showHash=true") => {
+                state.tenant_reply("Other")
+            }
             ("GET", "/mgmt/shared/fast/templates/own/pool") => (
                 200,
                 json!({"title": "pool", "_parametersSchema": {"properties": {}}}),
@@ -366,8 +411,9 @@ fn the_first_deployment_can_be_reverted() {
     let record = store.get(committed.run().id()).unwrap().unwrap();
     let key = ObjectRef::new("sys/as3-tenant", "/Shop");
     let view = device.load(&call, Read::key(key.clone())).unwrap();
-    let readback = baseline_digest(view.observation(&key).unwrap());
-    assert_eq!(record.readback.as_deref(), Some(readback.as_str()));
+    let readback = as3_readback_digest(view.observation(&key).unwrap());
+    assert_eq!(record.readback, readback);
+    assert!(readback.is_some());
     let outcome = committed.revert(&call).unwrap();
     assert!(outcome.is_committed());
     exchange.edit(|state| {
@@ -376,6 +422,75 @@ fn the_first_deployment_can_be_reverted() {
         assert_eq!(state.writes[1]["declaration"]["Shop"]["class"], "Tenant");
         assert!(state.writes[1]["declaration"]["Shop"]["A1"].is_null());
     });
+}
+
+/// WB-134, trace 61: another tenant changes only the ADC envelope of Shop.
+/// The first deployment still owns Shop and its inverse must name Shop alone.
+#[test]
+#[ignore = "requires BIGIP_PRIVATE_CATALOGUE=fixtures/overlays/as3"]
+fn unrelated_deploy_and_removal_do_not_block_the_first_inverse() {
+    for remove_other in [false, true] {
+        let exchange = Exchange::default();
+        let store = Arc::new(MemoryStore::default());
+        let adaptor = open(&exchange, &store);
+        let call = Call::new();
+        let device = adaptor.device("edge").unwrap();
+        let key = ObjectRef::new("sys/as3-tenant", "/Shop");
+        let mut tx = deploy(&device, 80);
+        tx.compare(&call).unwrap();
+        let committed = tx.commit(&call).unwrap();
+        assert!(committed.is_committed());
+        let before = device.load(&call, Read::key(key.clone())).unwrap();
+        exchange.deploy_other();
+        if remove_other {
+            exchange.remove_other();
+        }
+        let after = device.load(&call, Read::key(key.clone())).unwrap();
+        let before = before.observation(&key).unwrap();
+        let after = after.observation(&key).unwrap();
+        assert_ne!(baseline_digest(before), baseline_digest(after));
+        let proof = as3_readback_digest(before).unwrap();
+        assert_eq!(as3_readback_digest(after).as_deref(), Some(proof.as_str()));
+        assert!(!as3_readback_matches(after, &baseline_digest(before)));
+        let before = bigip_planner::as3::stored(before).unwrap();
+        let after = bigip_planner::as3::stored(after).unwrap();
+        assert_eq!(before.lock_key, after.lock_key);
+        assert_eq!(before.partition, after.partition);
+        let mut expected = before.declaration.unwrap();
+        let actual = after.declaration.unwrap();
+        assert_eq!(expected["Shop"], actual["Shop"]);
+        assert_ne!(
+            expected["controls"]["archiveTimestamp"],
+            actual["controls"]["archiveTimestamp"]
+        );
+        assert_eq!(
+            expected["schemaVersion"] != actual["schemaVersion"],
+            remove_other
+        );
+        // The reader already removes the root request ID. Nothing else differs.
+        expected["controls"]["archiveTimestamp"] = actual["controls"]["archiveTimestamp"].clone();
+        expected["schemaVersion"] = actual["schemaVersion"].clone();
+        assert_eq!(expected, actual);
+        let other = exchange.0.lock().unwrap().other.clone();
+        assert_eq!(other.is_none(), remove_other);
+        let other_key = ObjectRef::new("sys/as3-tenant", "/Other");
+        let other_before = device.load(&call, Read::key(other_key.clone())).unwrap();
+        let other_before =
+            as3_readback_digest(other_before.observation(&other_key).unwrap()).unwrap();
+        assert!(committed.revert(&call).unwrap().is_committed());
+        let other_after = device.load(&call, Read::key(other_key.clone())).unwrap();
+        assert!(as3_readback_matches(
+            other_after.observation(&other_key).unwrap(),
+            &other_before
+        ));
+        exchange.edit(|state| {
+            assert_eq!(state.writes.len(), 2);
+            assert!(state.tenant.is_none());
+            assert_eq!(state.other, other);
+            assert_eq!(state.writes[1]["declaration"]["Shop"]["class"], "Tenant");
+            assert!(state.writes[1]["declaration"]["Shop"]["A1"].is_null());
+        });
+    }
 }
 
 /// A confirmed task is not a licence to delete a later declaration, or to
@@ -404,6 +519,14 @@ fn the_first_deployment_needs_its_readback_to_revert() {
         assert_eq!(state.dry_runs, dry_runs, "no comparison without proof");
     });
 
+    record.readback = Some("as3-tenant-v9:unknown".into());
+    store.put(&record).unwrap();
+    assert_eq!(
+        committed.revert(&call).unwrap_err().problem().code,
+        "bigip.preview.changed"
+    );
+    exchange.edit(|state| assert_eq!(state.writes.len(), 1));
+
     record.readback = Some(original);
     store.put(&record).unwrap();
     exchange.deploy(81);
@@ -416,6 +539,137 @@ fn the_first_deployment_needs_its_readback_to_revert() {
             .contains("differs from the run's readback")
     );
     exchange.edit(|state| assert_eq!(state.writes.len(), 1));
+}
+
+/// A legacy receipt can prove the exact old observation, but cannot prove a
+/// projected observation when the ADC envelope has changed in the meantime.
+#[test]
+#[ignore = "requires BIGIP_PRIVATE_CATALOGUE=fixtures/overlays/as3"]
+fn old_readback_can_prove_only_the_same_complete_state() {
+    for change_envelope in [false, true] {
+        let exchange = Exchange::default();
+        let store = Arc::new(MemoryStore::default());
+        let adaptor = open(&exchange, &store);
+        let call = Call::new();
+        let device = adaptor.device("edge").unwrap();
+        let mut tx = deploy(&device, 80);
+        tx.compare(&call).unwrap();
+        let committed = tx.commit(&call).unwrap();
+        let mut record = store.get(committed.run().id()).unwrap().unwrap();
+        let key = ObjectRef::new("sys/as3-tenant", "/Shop");
+        let view = device.load(&call, Read::key(key.clone())).unwrap();
+        record.readback = Some(baseline_digest(view.observation(&key).unwrap()));
+        store.put(&record).unwrap();
+        if change_envelope {
+            exchange.deploy_other();
+            assert_eq!(
+                committed.revert(&call).unwrap_err().problem().code,
+                "bigip.preview.changed"
+            );
+        } else {
+            assert!(committed.revert(&call).unwrap().is_committed());
+        }
+        exchange.edit(|state| {
+            assert_eq!(state.writes.len(), if change_envelope { 1 } else { 2 });
+            assert_eq!(state.tenant.is_some(), change_envelope);
+        });
+    }
+}
+
+/// Even if the lock key stays the same, content of the target is evidence.
+/// The envelope exceptions do not apply to the same names within the tenant.
+#[test]
+#[ignore = "requires BIGIP_PRIVATE_CATALOGUE=fixtures/overlays/as3"]
+fn unrelated_deployment_does_not_hide_target_drift() {
+    for (field, value) in [
+        ("id", json!("target-id")),
+        ("schemaVersion", json!("target-version")),
+        ("controls", json!({"archiveTimestamp": "target-timestamp"})),
+        ("label", json!("different target label")),
+    ] {
+        let exchange = Exchange::default();
+        let store = Arc::new(MemoryStore::default());
+        let adaptor = open(&exchange, &store);
+        let call = Call::new();
+        let device = adaptor.device("edge").unwrap();
+        let mut tx = deploy(&device, 80);
+        tx.compare(&call).unwrap();
+        let committed = tx.commit(&call).unwrap();
+        exchange.deploy_other();
+        exchange.edit(|state| state.tenant.as_mut().unwrap()[field] = value);
+        assert_eq!(
+            committed.revert(&call).unwrap_err().problem().code,
+            "bigip.preview.changed",
+            "{field}"
+        );
+        exchange.edit(|state| {
+            assert_eq!(state.writes.len(), 1);
+            assert!(state.tenant.is_some());
+            assert!(state.other.is_some());
+        });
+    }
+}
+
+/// A matching declaration does not override the native dry-run evidence.
+#[test]
+#[ignore = "requires BIGIP_PRIVATE_CATALOGUE=fixtures/overlays/as3"]
+fn unrelated_deployment_does_not_hide_native_drift() {
+    let exchange = Exchange::default();
+    let store = Arc::new(MemoryStore::default());
+    let adaptor = open(&exchange, &store);
+    let call = Call::new();
+    let device = adaptor.device("edge").unwrap();
+    let mut tx = deploy(&device, 80);
+    tx.compare(&call).unwrap();
+    let committed = tx.commit(&call).unwrap();
+    exchange.deploy_other();
+    exchange.edit(|state| state.by_hand = true);
+    let refused = committed.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.qualify.irreversible");
+    exchange.edit(|state| {
+        assert_eq!(state.writes.len(), 1);
+        assert!(state.tenant.is_some());
+        assert!(state.other.is_some());
+    });
+}
+
+/// A missing or unread declaration cannot acquire proof by hashing what the
+/// reader does have. Neither old nor new receipts make such a read complete.
+#[test]
+fn incomplete_as3_readback_cannot_prove_an_inverse() {
+    use bigip_object::{FieldState, Presence, UnreadReason, Value};
+    let exchange = Exchange::default();
+    exchange.deploy(80);
+    let device = device(&exchange);
+    let key = ObjectRef::new("sys/as3-tenant", "/Shop");
+    let view = device.load(&Call::new(), Read::key(key.clone())).unwrap();
+    let complete = view.observation(&key).unwrap();
+    let proof = as3_readback_digest(complete).unwrap();
+    let legacy = baseline_digest(complete);
+    let mut unread = complete.clone();
+    unread.presence = Presence::Unknown(UnreadReason::NotRequested);
+    let mut redacted = complete.clone();
+    let mut stored = bigip_planner::as3::stored(complete).unwrap();
+    stored.declaration = None;
+    redacted.fields.insert(
+        bigip_planner::as3::STATE.into(),
+        FieldState::explicit(Value::Text(serde_json::to_string(&stored).unwrap().into())),
+    );
+    let mut partition_only = redacted.clone();
+    stored.lock_key = None;
+    partition_only.fields.insert(
+        bigip_planner::as3::STATE.into(),
+        FieldState::explicit(Value::Text(serde_json::to_string(&stored).unwrap().into())),
+    );
+    for incomplete in [unread, redacted, partition_only] {
+        assert_eq!(as3_readback_digest(&incomplete), None);
+        assert!(!as3_readback_matches(&incomplete, &proof));
+        assert!(!as3_readback_matches(&incomplete, &legacy));
+        assert!(!as3_readback_matches(
+            &incomplete,
+            &baseline_digest(&incomplete)
+        ));
+    }
 }
 
 #[test]
