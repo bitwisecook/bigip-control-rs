@@ -30,17 +30,44 @@ with device.transaction(request_id="change-42") as tx:
     outcome = tx.commit(timeout=30)
 ```
 
-- `AsyncAdaptor` has the same methods with `async def`, for asyncio. Use
-  `asyncio.timeout` or a cancellation to end a wait. Async functions of the
-  program run on the loop of the call.
-- The sync `Adaptor` refuses async functions, and refuses to wait inside a
-  running loop. Each sync wait takes `timeout=`, in seconds.
-- A limit or a cancellation ends the wait, never the run. The sync form raises
-  `TimeoutError`, and its field `run` has the run once it was admitted. Before
-  the admission, the request ends and nothing was sent. After it, the run
-  continues, `tx.run` gives it, and `run.outcome()` waits again.
-- A source of the place `Place.CALLER` runs on the thread of the call, so a
-  sync wait with a limit refuses it with the code `bigip.wait.caller-place`.
+### Load and preview the edits
+
+`tx.edit()` gives you a draft to change in memory. `tx.load()` reads the
+baseline for the edited objects. `tx.preview()` builds a plan from the draft
+and the current baseline. `tx.qualify()` reads the footprint again and checks
+the plan against current conditions. These calls send no changes to BIG-IP.
+
+With `AsyncAdaptor`, `tx.edit()` and `tx.preview()` are still ordinary calls.
+Use `await tx.load()` for the baseline read and `await tx.qualify()` for the
+fresh qualification. The synchronous adaptor blocks the calling thread.
+For I/O from an asyncio loop, use the async adaptor.
+
+### Admit the change and wait for its outcome
+
+`tx.commit(timeout=30)` qualifies the edits, admits a run, and waits for its
+outcome. The timeout is in seconds. If it raises `TimeoutError`, check
+`error.run` or `tx.run`. If you have a handle, use its `outcome()` to wait
+again on the same run. If timeout ends the request before admission, the
+request sends no mutation. A provider with `Place.CALLER` runs on the calling
+thread, so a synchronous wait with a time limit refuses that provider with
+`bigip.wait.caller-place`.
+
+In asyncio, [`await tx.commit()`](../../../python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit)
+also admits a run and waits for its outcome. You can wrap the await in
+`asyncio.timeout()`. If the wait is cancelled before admission, this request
+ends without sending a mutation. If the run has already been admitted, it
+continues. Retrieve the handle from `tx.run` and use
+[`await run.outcome()`](../../../python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.outcome)
+to wait for that run again. When you need the handle before waiting for
+completion, use
+[`await tx.submit()`](../../../python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.submit).
+
+The [cancellation and recovery example](../../../python-api/api/bigip_control.AsyncTransaction.html#async-transaction-commit-example)
+shows how to cancel the waiter on a simulated device and recover the outcome
+from the original run.
+
+### Supply credentials and choose drivers
+
 - A secret field takes a `SecretToken`. `Providers.secrets` has the resolver,
   and only a driver that verifies the device gets the value.
 - A connection holds no password. `Connection.https` and `Connection.ssh` ask
