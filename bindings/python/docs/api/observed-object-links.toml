@@ -1,0 +1,27 @@
+[code]
+ObjectId = "model.ObjectId"
+ObservedObject = "estate.ObservedObject"
+Observation = "estate.Observation"
+ObservationState = "estate.ObservationState"
+VERSIONED_ABSENT = "estate.ObservationState#VERSIONED_ABSENT"
+UNKNOWN = "estate.ObservationState#UNKNOWN"
+preview = "estate.preview"
+rehearse = "estate.rehearse"
+".id" = "estate.ObservedObject#id"
+".observation" = "estate.ObservedObject#observation"
+".state" = "estate.Observation#state"
+".mode" = "estate.RehearsalResult#mode"
+".observed" = "estate.RehearsalResult#observed"
+
+[diagram.estate-observation]
+identity = "model.ObjectId"
+evidence = "estate.Observation"
+baseline = "estate.ObservedObject"
+desired = "estate.Manifest"
+preview = "estate.preview"
+step = "estate.PreviewStep"
+
+[diagram.estate-pool-rehearsal]
+before = "estate.ObservationState#VERSIONED_ABSENT"
+created = "estate.ObservationState#PRESENT"
+restored = "estate.RehearsalResult#observed"

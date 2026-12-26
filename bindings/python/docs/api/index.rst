@@ -172,6 +172,13 @@ Estate preview and deployment
 
 .. autosummary::
    :toctree: api
+   :template: autosummary/observed-object.rst
+   :nosignatures:
+
+   bigip_control.estate.ObservedObject
+
+.. autosummary::
+   :toctree: api
    :nosignatures:
 
    bigip_control.estate.Estate
@@ -195,7 +202,6 @@ Estate preview and deployment
    bigip_control.estate.preview
    bigip_control.estate.ConnectedPreview
    bigip_control.estate.FixtureWrite
-   bigip_control.estate.ObservedObject
    bigip_control.estate.Observation
    bigip_control.estate.ObservationState
    bigip_control.estate.PreviewStep

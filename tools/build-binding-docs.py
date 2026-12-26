@@ -373,6 +373,19 @@ def build_python_manual(out):
         sources = staging / "sources"
         shutil.copytree(PYTHON_SOURCE, sources)
         shutil.copytree(ROOT / "bindings/diagrams", sources / "diagrams")
+        links = tomllib.loads((sources / "observed-object-links.toml").read_text())
+        for diagram_name, nodes in links["diagram"].items():
+            diagram = sources / "diagrams" / f"{diagram_name}.dot"
+            graph = diagram.read_text().rstrip()
+            attributes = []
+            for node, reference in nodes.items():
+                symbol, _, member = reference.partition("#")
+                qualified = f"bigip_control.{symbol}"
+                anchor = f"{qualified}.{member}" if member else qualified
+                url = json.dumps(f"../api/{qualified}.html#{anchor}")
+                attributes.append(f'    {node} [URL={url}, target="_top"];')
+            diagram.write_text(graph.removesuffix("}") + "\n".join(attributes) + "\n}\n")
+
         shutil.copyfile(ROOT / "docs/glossary.rst", sources / "glossary.rst")
         examples = sources / "examples"
         examples.mkdir()
