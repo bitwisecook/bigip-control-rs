@@ -32,6 +32,8 @@ Run the fixture with the Python binding installed. Inspect the east canary and t
 python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
 ```
 
+Follow [checkout from application input to deployed objects](checkout-workload.md#application-input). The worked example gives the exact native component fields, their placement and keys, the deployment sequence, and the ownership boundary of each supported workload form.
+
 ## Application document
 
 This example uses five modules at more than one site. Its LTM pack has a registered [customer split mechanism](#how-a-split-becomes-device-changes).

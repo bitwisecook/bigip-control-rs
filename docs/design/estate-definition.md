@@ -46,6 +46,8 @@ Run the fixture with the Python binding installed. It reports `create` for a ver
 python bindings/python/examples/estate/observed_object.py
 ```
 
+Use the [checkout estate walkthrough](checkout-workload.md#estate-placement) to map the edge and DNS authorities to their writers and native objects. Its [timeline](checkout-workload.md#checkout-timeline) follows prepare, publication and recovery.
+
 ## Small and large estates
 
 An HA pair is three items. A site, a role, a link or a network is not necessary.

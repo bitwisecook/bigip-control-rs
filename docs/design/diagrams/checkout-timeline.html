@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout deployment timeline</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <script defer src="checkout-timeline.js"></script>
+  <style>
+    body { margin-block: 0.75rem; }
+    nav ol { display: flex; flex-wrap: wrap; column-gap: 1.6rem; padding-left: 1.5rem; }
+    nav a[aria-current="step"] { font-weight: bold; }
+    button { font: inherit; margin: 0.2rem; }
+    section { border-inline-start: 0.2rem solid GrayText; padding-inline-start: 1rem; }
+    @media (prefers-reduced-motion: no-preference) {
+      section[data-current] { animation: appear 180ms ease-out; }
+      @keyframes appear { from { opacity: 0.6; } to { opacity: 1; } }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Checkout deployment timeline</h1>
+    <p>Follow the fixture from its application input to DNS publication and rollback. Play advances the explanation. The timeline performs no deployment.</p>
+    <nav aria-label="Deployment phases">
+      <ol>
+        <li><a href="#definition">Define</a></li>
+        <li><a href="#placement">Place</a></li>
+        <li><a href="#preview">Preview</a></li>
+        <li><a href="#prepare">Prepare</a></li>
+        <li><a href="#switch">Switch</a></li>
+        <li><a href="#recovery">Recover</a></li>
+      </ol>
+    </nav>
+    <div id="timeline-controls" hidden>
+      <button type="button" id="previous">Previous</button>
+      <button type="button" id="next">Next</button>
+      <button type="button" id="play">Play</button>
+      <button type="button" id="pause">Pause</button>
+      <p id="phase-status" role="status"></p>
+    </div>
+    <section id="definition" class="phase">
+      <h2>1. Define the application</h2>
+      <p><code>payments</code> defines the <code>checkout</code> monitor, pool and listener.
+        The monitor is needed by the pool. The pool is needed by the listener.</p>
+      <p><a href="../checkout-workload.html#application-input" target="_top">Read the application input</a></p>
+    </section>
+    <section id="placement" class="phase">
+      <h2>2. Select the authorities</h2>
+      <p>The edge role selects <code>east-a</code> under authority <code>east</code>.
+        <code>dns-a</code> writes for authority <code>dns</code>. Each fixture authority has one member.</p>
+      <p><a href="../checkout-workload.html#estate-placement" target="_top">Inspect the placement and device map</a></p>
+    </section>
+    <section id="preview" class="phase">
+      <h2>3. Compare the graph with the baseline</h2>
+      <p>The fixture supplies confirmed absences or known object revisions. The preview
+        identifies the proposed creates and updates without making the changes.</p>
+      <p><a href="../checkout-workload.html#preview-and-prepare" target="_top">Read the evidence requirements</a></p>
+    </section>
+    <section id="prepare" class="phase">
+      <h2>4. Prepare the checked work</h2>
+      <p>Connected execution checks capability, the writer and the evidence for each participant.
+        For an HA stage, it also checks the configured sync and serving prerequisites.
+        The rehearsal exercises graph readiness with simulated targets.</p>
+      <p><a href="../execution-contracts.html" target="_top">Read the connected execution contract</a></p>
+    </section>
+    <section id="switch" class="phase">
+      <h2>5. Change LTM before DNS publication</h2>
+      <p><code>east-a</code> receives the monitor, pool and listener. <code>dns-a</code>
+        receives the DNS server virtual entry and A pool. The Wide IP is the last change.</p>
+      <p><a href="../checkout-workload.html#object-mapping" target="_top">Inspect each object and dependency</a></p>
+    </section>
+    <section id="recovery" class="phase">
+      <h2>6. Reconcile a refusal or a lost result</h2>
+      <p>A refused Wide IP write makes the fixture restore the five earlier writes in reverse order.
+        For a lost reply on a connected estate, recover the original run from its journal.</p>
+      <p><a href="../checkout-workload.html#rehearse-and-interpret-results" target="_top">Replay the refusal and check the result</a></p>
+    </section>
+  </main>
+</body>
+</html>
