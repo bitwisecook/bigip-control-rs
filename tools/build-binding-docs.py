@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -184,17 +185,18 @@ ESTATE_FIXTURES = tuple(f"fixtures/estate/{name}" for name in (
     "checkout.scf", "checkout-estate.json", "checkout-rehearsal.json", "checkout-two-site-release.json",
 ))
 PAGE = """<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>{title}</title><link rel="stylesheet" href="{css}">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark">
+<title>{title}</title><link rel="stylesheet" href="{css}"></head>
 <body><nav><a href="{home}">BIG-IP control manuals</a></nav><main>{body}</main></body></html>
 """
-CSS = """html {{ color-scheme: light dark; }} body {{ font: 1rem/1.6 system-ui, sans-serif;
+CSS = """body {{ font: 1rem/1.6 system-ui, sans-serif;
 margin: 2rem auto; padding: 0 1.25rem; max-width: 76rem; }}
-nav {{ border-bottom: 1px solid GrayText; padding-bottom: .6rem; }}
-pre {{ overflow: auto; tab-size: 4; padding: .8rem; background: color-mix(in srgb, CanvasText 9%, Canvas); }}
+nav {{ border-bottom: 1px solid var(--manual-border); padding-bottom: .6rem; }}
+pre {{ overflow: auto; tab-size: 4; padding: .8rem; }}
 img {{ max-width: 100%; height: auto; }}
 code {{ font-size: .9em; }} table {{ border-collapse: collapse; display: block; overflow: auto; }}
-td, th {{ border: 1px solid GrayText; padding: .35rem .65rem; text-align: left; }}
+td, th {{ border: 1px solid var(--manual-border); padding: .35rem .65rem; text-align: left; }}
 """.replace("{{", "{").replace("}}", "}")
 EXAMPLE = re.compile(r"^<!-- example: source (\S+) -->$", re.MULTILINE)
 SOURCE_LANGUAGES = {
@@ -463,7 +465,6 @@ def build_python_manual(out):
             for method in cls.body if isinstance(method, ast.AsyncFunctionDef)
         ]
         (sources / "declared_async_methods.json").write_text(json.dumps(sorted(async_methods)))
-        import runpy
         observation_generator = runpy.run_path(str(PYTHON_SOURCE / "native_observations.py"))
         observation_generator["stage"](ROOT, sources)
         edit_generator = runpy.run_path(str(PYTHON_SOURCE / "native_edits.py"))
@@ -487,17 +488,16 @@ def build_tcl_manual(out):
     )
     html = target.read_text(encoding="utf-8")
     html = html_rewrite.replace(html, "pre", "doctools_example", lambda code: highlighted_code("Tcl", code))
-    html = html.replace("</head>", "<style>" + example_styles() + "</style></head>", 1)
     html = html.replace('<body><div class="doctools">', '<body><div class="doctools">'
                         '<p><a href="../index.html">All manuals</a> · '
                         '<a href="../bindings/tcl/docs/index.html">Tcl guide and catalogues</a></p>', 1)
-    target.write_text(html, encoding="utf-8")
+    theme = '<meta name="color-scheme" content="light dark"><link rel="stylesheet" href="../style.css">'
     for page in target.parent.glob("*.html"):
         if page == target:
-            continue
-        text = page.read_text(encoding="utf-8")
-        text = html_rewrite.add_id(text, "dt", method_id)
-        page.write_text(text, encoding="utf-8")
+            text = html
+        else:
+            text = html_rewrite.add_id(page.read_text(encoding="utf-8"), "dt", method_id)
+        page.write_text(text.replace("</head>", theme + "</head>", 1), encoding="utf-8")
 
 
 def build_go_manual(out):
@@ -572,7 +572,12 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     for path, dest in assets.items():
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
-    resources = pages | assets | binding_scenarios.render(out)
+    scenarios = binding_scenarios.render(out)
+    diagrams = runpy.run_path(str(PYTHON_SOURCE / "diagram_theme.py"))
+    for target in set((assets | scenarios).values()):
+        if target.suffix == ".svg":
+            diagrams["apply_theme"](target)
+    resources = pages | assets | scenarios
     if python_docs:
         build_python_manual(out)
         resources[PYTHON_SOURCE / "index.rst"] = out / PYTHON_MANUAL / "index.html"
@@ -590,7 +595,8 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     else:
         resources[GO_SOURCE] = pages[ROOT / "bindings/go/docs/index.md"]
     reference_targets = build_extra_native_manuals(out, resources, ref) if extra_docs else ()
-    (out / "style.css").write_text(CSS + pandoc_example_styles() + example_styles())
+    theme = (PYTHON_SOURCE / "_static/manual-theme.css").read_text(encoding="utf-8")
+    (out / "style.css").write_text(theme + diagrams["DIAGRAM_CSS"] + CSS + pandoc_example_styles() + example_styles(), encoding="utf-8")
     (out / ".nojekyll").touch()
     for path, dest in pages.items():
         dest.parent.mkdir(parents=True, exist_ok=True)

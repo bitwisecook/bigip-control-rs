@@ -6,6 +6,7 @@ from inspect import isasyncgenfunction, iscoroutinefunction
 import json
 from pathlib import Path
 import re
+import runpy
 import tomllib
 
 from docutils import nodes
@@ -24,6 +25,8 @@ SYMBOL_BY_FILENAME = {filename: symbol for symbol, filename in autosummary_filen
 exclude_patterns = ["_templates"]
 templates_path = ["_templates"]
 html_static_path = ["_static"]
+html_theme = "bigip"
+html_theme_path = ["_themes"]
 
 # The published site sets bigip_manual_root to a relative path. A separate build links to the web.
 def configure_catalogue_links(app, config):
@@ -227,6 +230,7 @@ def setup(app):
     add_type_names()
     app.add_autodocumenter(NativeMethodDocumenter, override=True)
     app.connect("autodoc-process-signature", omit_exception_constructor)
+    app.add_css_file("manual-theme.css")
     app.add_css_file("linked-api-examples.css")
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
     app.connect("config-inited", configure_catalogue_links)
@@ -236,3 +240,5 @@ def setup(app):
     app.connect("doctree-resolved", add_glossary_hover)
     app.connect("html-page-context", link_reference_examples)
     app.connect("build-finished", export_glossary_definitions)
+    diagrams = runpy.run_path(str(Path(__file__).with_name("diagram_theme.py")))
+    app.connect("build-finished", diagrams["theme_sphinx_diagrams"])

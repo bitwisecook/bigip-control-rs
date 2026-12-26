@@ -55,7 +55,8 @@ def render(html: str, root: Path, links: dict, location: Callable[[str], str]) -
         for element in svg.iter():
             if old := element.get("id"):
                 element.set("id", f"{label}-{old}")
-        svg.attrib.update({"aria-labelledby": label, "role": "group", "style": "max-width: 100%; height: auto;"})
+        svg.attrib.update({"aria-labelledby": label, "role": "group", "data-manual-diagram": "",
+                           "style": "max-width: 100%; height: auto;"})
         title = ET.Element(f"{{{SVG}}}title", {"id": label})
         title.text = unescape(match["alt"])
         svg.insert(0, title)
