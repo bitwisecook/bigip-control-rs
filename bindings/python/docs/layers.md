@@ -2,6 +2,22 @@
 
 [Python manual](index.md) · [Rust and binding coverage](../../coverage.md)
 
+## From a Python call to a source
+
+Start here when choosing the highest-level API that owns the operation. Read
+specific configuration through the [adaptor](../../../docs/glossary.rst#term-Adaptor),
+use an [estate](../../../docs/glossary.rst#term-Estate) for placement and
+dependency ordering, and use the application layer to plan a staged release.
+
+<a id="python-control-layer-diagram"></a>
+
+![Python callers read through the adaptor or submit a checked estate plan through execution. The adaptor projects observations and calls a native driver.](../../../docs/guides/control-layers.svg)
+
+[Architecture and layer contracts](../../../docs/design/layers.md#system-boundaries-and-a-first-read) ·
+[Python `Adaptor`](../../../python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor) ·
+[Python `Estate`](../../../python-api/api/bigip_control.Estate.html#bigip_control.Estate) ·
+[Python `Run`](../../../python-api/api/bigip_control.Run.html#bigip_control.Run)
+
 | Layer | Input | Result |
 | --- | --- | --- |
 | Driver | A connection or a snapshot path | The reads and writes of one interface. It has no journal and no policy. |
@@ -66,6 +82,8 @@ between driver reads, adaptor transactions and estate policy.
 
 The script below can read the desired LTM values from an SCF. Its observations belong
 to the isolated fixture.
+
+<a id="python-estate-deploy-example"></a>
 
 <!-- example: source bindings/python/examples/estate/typed_deploy.py -->
 

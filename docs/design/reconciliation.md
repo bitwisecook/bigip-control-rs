@@ -11,6 +11,41 @@ Each part has one responsibility:
 - The **workers** own bounded operations on one configuration authority.
 - The **store** records the decisions that must survive the failure of a process.
 
+## Ownership of the rollout
+
+The [adaptor](../glossary.rst#term-Adaptor) speaks for one
+[authority](../glossary.rst#term-Authority). The orchestrator coordinates
+placement, readiness, exposure and recovery across authorities. The host can
+inspect a plan before submission and use the persisted [run](../glossary.rst#term-Run)
+to resume after interruption. Which work may continue depends on the durable
+record and the latest verified observations.
+
+<a id="reconciliation-diagram"></a>
+
+![The host sends intent to the application and estate layer, execution records the checked plan, and the adaptor returns observations from the authority.](../guides/control-layers.svg)
+
+[Host operations](#public-operations) · [Transition rules](#state-transitions) ·
+[Execution contracts](execution-contracts.md) · [Diagram source](../guides/control-layers.dot)
+
+<a id="rehearse-a-failed-publication-example"></a>
+
+For a runnable offline example, use the [Python pool observation and rehearsal
+script](../../bindings/python/examples/estate/observed_object.py) from the
+repository root:
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
+It prints a proposed create for versioned absence and a blocker for unknown
+evidence. It then runs the estate procedure against two fixture backends. On the
+second, the publication step refuses, so the rehearsal undoes the simulated pool
+creation and reports the pool absent. The
+[Python rehearsal guide](../../bindings/python/docs/reference/estate/rehearse.md)
+explains the inputs and result. The host operation signatures below describe
+the controller contract. The fixture exercises the estate procedure through the
+Python helper.
+
 ## Public operations
 
 These are the operations of a host controller, such as an orchestrator or an operator. A program uses the [estate transaction](layers.md#estate-transactions) for more than one device, and the [device transaction](layers.md#virtual-transactions) for one. These signatures do not depend on a language. Rust uses typed equivalents. A host can run one transition, run until a wait condition, or inspect a plan fully offline.

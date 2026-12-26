@@ -89,3 +89,67 @@ Glossary
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later
       step fails, rollback removes the pool and it becomes absent again.
+
+   Adaptor
+      The layer that binds one authority's drivers to the object model. It
+      loads observations, qualifies proposed changes and translates execution
+      units into native operations.
+
+   Admission
+      The point at which execution records and accepts a checked request. An
+      admitted run can outlive the caller's wait.
+
+   Catalogue
+      The definitions of BIG-IP object kinds, fields, links and supported
+      operations used to project a native reply or prepare a native change.
+      Support can depend on the BIG-IP build and driver.
+
+   Draft
+      A mutable description of intended changes. A draft can use a view as
+      starting evidence and add, edit or remove desired objects in memory.
+
+   Driver
+      An implementation of one native protocol or format, such as iControl
+      REST, tmsh or an archive. An adaptor gives its observations and
+      operations a common semantic representation.
+
+   Fence
+      An execution check that protects a change against a competing or stale
+      claim. A fence is scoped to the operation and its protected resource.
+
+   Folder
+      A namespace at or below a partition that can contain objects and other
+      folders. The full object path records the folder hierarchy.
+
+   Object ID
+      The identity used for an object across an estate. The authority,
+      catalogue kind and native name identify the object. Use the qualified
+      path when the object is named within a partition.
+
+   Object path
+      The qualified path of a named object within one authority. For example,
+      /Common/checkout starts in the Common partition.
+
+   Partition
+      An administrative namespace on BIG-IP. The first segment of a qualified
+      object path names its partition.
+
+   Qualification
+      A check of whether a proposed operation can proceed with the selected
+      authority, account, driver, supported operations and evidence. A failed
+      check identifies a blocker before the corresponding operation runs.
+
+   Recovery
+      Work to find or resolve the outcome of an existing run. Recovery uses
+      its saved identity and the available evidence, including any unresolved
+      attempt, before considering another submission.
+
+   Transport
+      The component that carries a driver's request or provides a source of
+      bytes. It owns transport concerns such as peer trust, deadlines and
+      bounds.
+
+   View
+      The observations returned by a load, exposed as values, typed objects
+      and links. Reading properties on an existing view does not refresh it.
+      Load again for newer evidence.

@@ -136,7 +136,7 @@ Run `python agent_secrets.py agent.toml manifest.json`.
 A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns a
 `str`, and Python cannot clear that copy.
 
-[Python API reference](../../../python-api/api/bigip_control.secret.html) · [Rules and limits](../../protocol/docs/secrets.md)
+[Python secret resolver](../../../python-api/api/bigip_control.secret.SecretSource.html#bigip_control.secret.SecretSource) · [Rules and limits](../../protocol/docs/secrets.md)
 
 ## Use any tmsh component
 
@@ -178,7 +178,7 @@ request, because it can contain a secret.
 The exchange runs in the binding. The REST driver of the library sends its requests
 through it.
 
-[Python API reference](../../../python-api/api/bigip_control.transport.Exchange.html)
+[Python exchange connection](../../../python-api/api/bigip_control.Connection.html#bigip_control.Connection.exchange)
 
 ## Read a pool's configured members
 

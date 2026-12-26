@@ -8,6 +8,44 @@ The other design pages tell what the library does. This page tells where each pa
 
 **Status: draft.** The [decisions](#decisions-that-are-open) at the end are not made.
 
+## System boundaries and a first read
+
+The same [adaptor](../glossary.rst#term-Adaptor) can read a connected authority
+or a saved archive. Both return evidence in a [view](../glossary.rst#term-View).
+When a caller requests a change, execution admits a checked plan and records
+the [run](../glossary.rst#term-Run). An application adds release policy and an
+estate adds placement across authorities. The transport carries a native
+request chosen by a driver. It does not own application policy.
+
+<a id="control-layer-diagram"></a>
+
+![Hosts read through an adaptor. Applications and estates send checked plans through execution. The adaptor projects observations and calls a driver and transport.](../guides/control-layers.svg)
+
+[Diagram source](../guides/control-layers.dot) · [Devices and observations](#the-adaptor) ·
+[Admission and execution](#virtual-transactions) · [Estate coordination](#estate-transactions)
+
+<a id="archive-read-example"></a>
+
+Run this read-only Python example from the repository root with the Python
+binding installed. The fixture contains one virtual server. The adaptor selects
+an archive driver for the file, and the view exposes the virtual's typed fields.
+
+```python
+from bigip_control import Adaptor, Connection
+from bigip_control.model import ltm
+
+adaptor = Adaptor.open({"site": Connection.file("fixtures/checkout.scf")})
+device = adaptor.device("site")
+view = device.load(ltm.Virtual, "/Common/checkout")
+listener = view.get(ltm.Virtual, "/Common/checkout")
+assert listener is not None
+print(listener.destination)
+```
+
+[Python layer guide](../../bindings/python/docs/layers.md) ·
+[Python `Adaptor`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor) ·
+[Python `Device.load`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.Device.html#bigip_control.Device.load)
+
 ## Why the code must change
 
 The designs give one adaptor, one object model and one catalogue. The code does not do this yet.
