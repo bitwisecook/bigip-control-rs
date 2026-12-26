@@ -584,7 +584,23 @@ fn encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save(
 #[test]
 fn a_save_names_its_partitions_and_goes_once() {
     let call = Call::new();
+    let warm = |device: &Device| {
+        device.load(&Call::new(), Read::kind("ltm/pool")).unwrap();
+        let [cache] = device.caches().unwrap()[..] else {
+            panic!("one cache")
+        };
+        assert_eq!((cache.entries, cache.writes), (1, 0));
+        cache
+    };
+    let empty = |device: &Device| {
+        let [cache] = device.caches().unwrap()[..] else {
+            panic!("one cache")
+        };
+        assert_eq!((cache.entries, cache.writes), (0, 0));
+        cache
+    };
     let (device, exchange) = fixture("admin");
+    let before = warm(&device);
     device
         .save_partitions(&call, &["tenant-b", "tenant-a"])
         .unwrap();
@@ -597,7 +613,17 @@ fn a_save_names_its_partitions_and_goes_once() {
         );
     }
 
-    // A manager of one partition, and calls that name no partition to save.
+    // The admitted save empties the cache, without a second send. The next
+    // load asks the device, and a later load can use the new answer.
+    assert_eq!(empty(&device).hits, before.hits);
+    let filled = warm(&device);
+    assert!(filled.misses > before.misses);
+    assert!(warm(&device).hits > filled.hits);
+    assert_eq!(exchange.0.lock().unwrap().saves, 1);
+
+    // A refusal before admission leaves the kept answer and sends no save.
+    let cancelled = Call::new();
+    cancelled.cancel();
     for (role, call, partitions, code) in [
         ("admin", Call::new(), &[][..], "bigip.save.partitions"),
         (
@@ -618,19 +644,28 @@ fn a_save_names_its_partitions_and_goes_once() {
             &["tenant-a"],
             "bigip.preview.irreversible",
         ),
+        ("admin", cancelled, &["tenant-a"], "bigip.call.cancelled"),
     ] {
         let (device, exchange) = fixture(role);
+        let before = warm(&device);
         let error = device.save_partitions(&call, partitions).unwrap_err();
         assert_eq!(error.problem().code, code);
+        assert_eq!(error.problem().delivery, Delivery::NotSent);
         assert_eq!(exchange.0.lock().unwrap().saves, 0);
+        assert_eq!(device.caches().unwrap()[0], before);
     }
     let (device, exchange) = fixture("manager");
+    warm(&device);
     device.save_partitions(&call, &["tenant-a"]).unwrap();
     assert_eq!(exchange.0.lock().unwrap().saves, 1);
+    empty(&device);
 
-    // A slow save goes on after this reply.
+    // A slow save goes on after this reply. Discard the kept answer even if
+    // the device does not confirm the save.
     let (device, exchange) = fixture_with("admin", true, UcsReply::Refused, Providers::in_memory());
+    warm(&device);
     let error = device.save_partitions(&call, &["tenant-a"]).unwrap_err();
     assert_eq!(error.problem().delivery, Delivery::MaybeDelivered);
     assert_eq!(exchange.0.lock().unwrap().saves, 1);
+    empty(&device);
 }

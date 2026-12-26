@@ -425,7 +425,7 @@ impl Appliance {
         partitions: &BTreeSet<Box<str>>,
     ) -> Result<(), Problem> {
         let (session, access) = self.file_session(call)?;
-        session.save(call, access, partitions)
+        session.save(call, access, partitions, &self.changes)
     }
 
     /// The authority.
