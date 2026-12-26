@@ -61,3 +61,6 @@ Keep the public write capability gated. Qualification needs a separate exact
 build replay with the named tenant, unrelated tenant, independent readback,
 actual drift refusal, and cleanup. The fixtures do not qualify a live device,
 installed package or hosted release.
+
+The [proposed live replay and held-journal procedure](live-replay.md) is a
+separate offline acceptance plan for steward review. It grants no lab access.
