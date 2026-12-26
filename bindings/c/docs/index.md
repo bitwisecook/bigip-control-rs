@@ -1,5 +1,7 @@
 # BIG-IP C binding
 
+[Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 [Read-only archive drivers](../../../reference/c/archive/index.html)
 
 [Browse tmsh commands and topics](../../../reference/c/tmsh/index.html).

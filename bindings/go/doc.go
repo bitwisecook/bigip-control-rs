@@ -11,7 +11,8 @@
 //
 // This package has the [Client], the [APIError], [Client.Invoke], and the
 // error taxonomy: [Error], [InDoubtError], [RefusedError], [PartialError], a
-// sentinel for each class, such as [ErrNotFound], and [Retryable]. Each layer
+// sentinel for each class, such as [ErrNotFound], and [Retryable]. For checked
+// changes, see [Errors and recovery]. Each layer
 // has a package of its own, below this folder:
 //
 //   - transport: Exchange, your own sender of iControl REST requests, for a
@@ -39,4 +40,6 @@
 //
 // Use [Client.Invoke] for an operation of the binding protocol that has no
 // typed function.
+//
+// [Errors and recovery]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/errors-and-recovery.html
 package bigip

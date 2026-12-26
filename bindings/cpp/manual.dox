@@ -22,6 +22,9 @@
  *
  * Run doxygen c/Doxyfile from the binding folder to make this manual.
  *
+ * For checked changes, see <a href="../bindings/cpp/docs/errors-and-recovery.html">
+ * errors and recovery</a> and @ref cpp_estate_example.
+ *
  * The typed API does not use the bridge program. See @ref cpp_endpoint_example,
  * @ref cpp_archive_example and @ref cpp_tmsh_example. For iControl REST, see
  * @ref cpp_rest_example and @ref cpp_rest_target_example.

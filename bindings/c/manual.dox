@@ -23,6 +23,9 @@
  * Use a JSON library to read the result or the error. For C++17, see the
  * @ref cpp_binding.
  *
+ * For checked changes, see <a href="../bindings/c/docs/errors-and-recovery.html">
+ * errors and recovery</a> and @ref c_estate_example.
+ *
  * The typed API does not use the bridge program. See @ref c_endpoint_example,
  * @ref c_archive_example and @ref c_tmsh_example. For iControl REST, see
  * @ref c_rest_example and @ref c_rest_target_example.

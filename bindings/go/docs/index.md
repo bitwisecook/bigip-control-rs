@@ -1,5 +1,7 @@
 # BIG-IP Go binding
 
+[Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 [Read-only archive drivers](../../../reference/go/archive/index.html)
 
 [Go package reference](../doc.go)
