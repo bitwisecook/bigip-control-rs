@@ -124,6 +124,9 @@ def report(include_runtime=False):
         pages.update(edits)
     word_generator = runpy.run_path(str(HERE / "native_words.py"))
     generated_words = word_generator["words"](PACKAGE, pages)
+    declaration_words, owner_definitions = word_generator["declaration_words"](PACKAGE, pages)
+    generated_words.update(declaration_words)
+    pages.update(owner_definitions)
     pages.update(generated_words)
     inventory = discover()
     for page in pages - inventory.keys():
@@ -143,7 +146,9 @@ def report(include_runtime=False):
     for entity, item in sorted(inventory.items()):
         review = curated.get(entity)
         word = generated_words.get(entity)
-        family = "generated-model-words" if word else family_for(item, review)
+        family = family_for(item, review)
+        if word:
+            family = "generated-document-words" if word.get("engine") else "generated-model-words"
         item["family"] = family
         item["indexed"] = entity in pages
         item["coverage"] = "open"
@@ -238,6 +243,12 @@ def verify_examples(inventory):
                 failures.append(f"{symbol}: example unknown value does not match the installed binding")
             if {member.name: member.value for member in kind} != word["values"]:
                 failures.append(f"{symbol}: the installed enum differs from the checked-in definition")
+            if word.get("engine"):
+                module = import_module(word["module"])
+                for entry in (word, *word["alternate_owners"]):
+                    owner = getattr(module, entry["owner"].rpartition(".")[2])
+                    if getattr(getattr(owner, entry["field"]), "_word", None) is not kind:
+                        failures.append(f"{symbol}: installed {owner.__name__}.{entry['field']} uses a different type")
     projections = [item["projection"] for item in inventory.values() if "projection" in item]
     if projections:
         source = ROOT / "bindings/python/examples/adaptor/catalogue_observation.py"
@@ -327,8 +338,10 @@ def validate_rendered(site, inventory):
             anchor.get("{http://www.w3.org/1999/xlink}href")
             for anchor in ElementTree.parse(svg).iter("{http://www.w3.org/2000/svg}a")
         ]
-        if not any(href and urlsplit(href).fragment == entity for href in nodes):
-            failures.append(f"{entity}: the diagram does not link to this entity")
+        fragments = {urlsplit(href).fragment for href in nodes if href}
+        own_targets = {entity, *(f"{entity}.{member}" for member in item["members"])}
+        if fragments.isdisjoint(own_targets):
+            failures.append(f"{entity}: the diagram does not link to this entity or a declared member")
         for href in nodes:
             if not href or not has_local_target(svg, href):
                 failures.append(f"{entity}: unresolved diagram link {href}")
@@ -366,9 +379,20 @@ def validate_word(site, entity, word):
                        if has_local_target(page, link["href"])}
     if not {entity, f"{entity}.is_known"} <= destination_ids:
         issues.append("missing linked type and is_known in the code")
-    if not any(link["href"].endswith("glossary.html#term-Observation") and link.get("title")
+    term = "Fixture" if word.get("engine") else "Observation"
+    if not any(link["href"].endswith(f"glossary.html#term-{term}") and link.get("title")
                and has_local_target(page, link["href"]) for link in document.links):
-        issues.append("missing observation glossary link or hover")
+        issues.append(f"missing glossary link or hover for {term}")
+    if word.get("engine"):
+        parse = f"{word['module']}.parse"
+        href = f"{parse}.html#{parse}"
+        if not any(link["href"] == href and has_local_target(page, href) for link in document.links):
+            issues.append("missing exact engine parse link")
+    for alternate in word.get("alternate_owners", ()):
+        owner, field = alternate["owner"], alternate["field"]
+        href = f"{owner}.html#{owner}.{field}"
+        if not any(link["href"] == href and has_local_target(page, href) for link in document.links):
+            issues.append(f"missing alternate owning field link {owner}.{field}")
 
     diagram = re.search(rf'id="{re.escape(diagram_id)}".*?<object data="([^"]+)"', html, re.S)
     if diagram:
@@ -434,6 +458,25 @@ def validate_generated_model(site, entity, entry):
     return [f"{entity}: {issue}" for issue in issues]
 
 
+def validate_async_signatures(site, inventory):
+    failures = []
+    for entity, item in inventory.items():
+        awaitable = {name for name, kind in item["members"].items() if kind == "awaitable"}
+        if not item["indexed"] or not awaitable:
+            continue
+        path = site / "api" / f"{entity}.html"
+        if not path.is_file():
+            failures.append(f"{entity}: async class reference is missing")
+            continue
+        text = path.read_text(encoding="utf-8")
+        for method in awaitable:
+            fragment = f"{entity}.{method}"
+            match = re.search(rf'id="{re.escape(fragment)}">(.*?)</dt>', text, re.S)
+            if not match or '<span class="pre">async</span>' not in match[1]:
+                failures.append(f"{fragment}: missing async signature marker")
+    return failures
+
+
 @lru_cache(maxsize=256)
 def rendered_ids(path):
     return Rendered(path.read_text(encoding="utf-8")).ids if path.is_file() else set()
@@ -468,6 +511,8 @@ def main():
         print(f"{'TOTAL':40}" + "".join(f"{total[key]:>{width}} "
                                       for key, width in zip(columns, (8, 9, 7, 10, 11, 7, 7))))
     failures = validate_rendered(args.html, result["entities"]) if args.html else []
+    if args.html:
+        failures.extend(validate_async_signatures(args.html, result["entities"]))
     if args.run_examples:
         failures.extend(verify_examples(result["entities"]))
     if failures:

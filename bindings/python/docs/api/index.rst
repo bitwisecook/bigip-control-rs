@@ -64,6 +64,7 @@ Values and offline operations
    :nosignatures:
 
    bigip_control.Endpoint
+   bigip_control.pool
    bigip_control.invoke
 
 Adaptor and drivers
@@ -78,6 +79,10 @@ Adaptor and drivers
    bigip_control.Transaction
    bigip_control.Estate
    bigip_control.EstateTransaction
+   bigip_control.Cohort
+   bigip_control.ServingPath
+   bigip_control.PreparedEstate
+   bigip_control.EstateStatus
    bigip_control.Stage
    bigip_control.transport.fixture.FixtureDevice
    bigip_control.AsyncAdaptor
@@ -140,6 +145,16 @@ Read errors from a view
    bigip_control.errors.NotLoadedError
    bigip_control.errors.InvalidError
    bigip_control.errors.UnsupportedError
+
+Read uncertain and partial execution errors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.errors.InDoubtError
+   bigip_control.errors.PartialError
 
 Network observations
 ~~~~~~~~~~~~~~~~~~~~

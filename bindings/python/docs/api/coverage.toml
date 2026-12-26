@@ -814,3 +814,137 @@ example = "outcome-python-example"
 snippet = "revert_async"
 link_map = "outcome-async"
 terms = ["Run", "Rollback"]
+
+[families.qualify-pool]
+title = "Read and qualify a device change"
+source = "bindings/python/examples/adaptor/qualify_pool.py"
+expected = "Sync: qualified; zero commits\nAsync: qualified; zero commits"
+example_caption = "Read a pool and qualify a draft without committing it"
+diagram_caption = "Choose a device, then load a view or qualify a draft"
+diagram_alt = "An adaptor selects one device. The device reads a view or opens a local draft. Qualification reads the footprint and checks the proposal."
+design_title = "See the adaptor and its device boundary"
+design = "docs/design/layers.md#the-adaptor"
+manual_title = "Prepare a checked change with the Python adaptor"
+manual = "bindings/python/docs/adaptor.html"
+related = [{ action = "Inspect the returned view", target = "bigip_control.View" }, { action = "Understand the async commit wait", target = "bigip_control.AsyncTransaction.commit" }]
+
+[entities."bigip_control.Adaptor"]
+family = "qualify-pool"
+context = "Use Adaptor when a blocking Python application needs to read or change BIG-IP. Configure a driver for each authority and supply providers for their credentials and journal."
+effect_title = "Open an adaptor and find a device"
+effect = "open() constructs the adaptor from the supplied configuration. device() looks up the device for an authority without reading it. Call operations on the returned device to read or change the device."
+usage = "The example supplies a REST driver with a local exchange, then finds the east device and qualifies a pool edit."
+diagram = "python-adaptor-sync"
+example = "qualify-python-example"
+snippet = "read_sync"
+link_map = "qualify-sync"
+terms = ["Authority", "Baseline", "Preview"]
+
+[entities."bigip_control.Device"]
+family = "qualify-pool"
+context = "Use Device to work with one authority through its configured driver. load() reads objects into a typed view. transaction() starts a separate draft for a checked change."
+effect_title = "Read a view or create a draft"
+effect = "load() is a blocking device read when the driver uses a connected source. key() and transaction() work locally. The returned transaction can load, preview and qualify the draft before a commit can change the device."
+usage = "The example reads the existing member ratio, qualifies a draft ratio and verifies that the fixture has not committed a change."
+diagram = "python-adaptor-sync"
+example = "qualify-python-example"
+snippet = "read_sync"
+link_map = "qualify-sync"
+terms = ["Authority", "Baseline", "Preview"]
+
+[entities."bigip_control.AsyncAdaptor"]
+family = "qualify-pool"
+context = "Use AsyncAdaptor when your program uses asyncio. Give it drivers and providers for named authorities."
+effect_title = "Open a device adaptor for asyncio"
+effect = "open() and device() are synchronous calls. Use async with to manage the adaptor in the event loop. Await run() or recover() when loading or settling journalled work."
+usage = "The example looks up the east device synchronously, then awaits its read and the draft qualification."
+diagram = "python-adaptor-async"
+example = "qualify-python-example"
+snippet = "read_async"
+link_map = "qualify-async"
+terms = ["Authority", "Baseline", "Preview"]
+
+[entities."bigip_control.AsyncDevice"]
+family = "qualify-pool"
+context = "Use AsyncDevice for one authority in an asyncio application. Use load() to obtain a view of existing objects or transaction() to start a draft."
+effect_title = "Await the device read and keep draft edits local"
+effect = "Await load() for the device read. key() and transaction() are synchronous. Edit and preview the local draft synchronously. Await its qualification to read the footprint again. The checked commit is a separate operation."
+usage = "The example awaits a pool read and a draft qualification. It checks that the fixture only received reads and the member ratio stayed at its initial value."
+diagram = "python-adaptor-async"
+example = "qualify-python-example"
+snippet = "read_async"
+link_map = "qualify-async"
+terms = ["Authority", "Baseline", "Preview"]
+
+[families.estate-stage]
+title = "Prepare and recover an estate stage"
+source = "bindings/python/examples/orchestrator/recover_stage.py"
+expected = "Journal: decided, west switch in doubt\nRecovered: committed\nStopped: aborted, original ratios"
+example_caption = "Resolve an uncertain switch or stop before the decision"
+diagram_caption = "The journal decision separates stop from recovery"
+diagram_alt = "A stage gives the order of the participants. A prepared estate can stop or record a decision and switch. Estate recovery resolves an uncertain switch."
+design_title = "See the estate transaction phases and release policies"
+design = "docs/design/layers.md#estate-transactions"
+manual_title = "Change many devices with the Python adaptor"
+manual = "bindings/python/docs/adaptor.html#change-many-devices-in-one-transaction"
+related = [{ action = "Inspect the stage state", target = "bigip_control.EstateStatus.state" }, { action = "Prepare the stage", target = "bigip_control.EstateTransaction.prepare" }, { action = "Recover estate transactions", target = "bigip_control.Estate.recover" }]
+
+[entities."bigip_control.Estate"]
+family = "estate-stage"
+context = "Use Estate to coordinate a stage across devices from one blocking adaptor. The adaptor selects the drivers and owns the journal."
+effect_title = "Inspect and recover a stage"
+effect = "transaction() starts a local stage draft. status(id) reads a recorded stage without polling devices. recover() can contact devices: it aborts unfinished work without a recorded decision and resolves or continues stages with a decision. It returns stage statuses."
+usage = "The example reopens the same journal and drivers. It inspects the stage before recovery, then verifies that its recorded state is committed."
+diagram = "python-estate-stage"
+example = "estate-stage-python-example"
+snippet = "recover_stage"
+link_map = "estate-stage"
+terms = ["Estate", "Journal", "In doubt"]
+
+[entities."bigip_control.Stage"]
+family = "estate-stage"
+context = "Use Stage to name one step of an estate release and give its ordered device authorities."
+effect_title = "Set the switch order"
+effect = "The constructor stores the names locally. Supply the stage to Estate.transaction(). Preparation can run in parallel, but the coordinator issues the switches in the stage order."
+usage = "The stage names east-a first and west-a second. The journal confirms that east switched before the result from west became uncertain."
+diagram = "python-estate-stage"
+example = "estate-stage-python-example"
+snippet = "start_stage"
+link_map = "estate-stage"
+terms = ["Authority", "Estate", "Journal"]
+
+[entities."bigip_control.EstateTransaction"]
+family = "estate-stage"
+context = "Use Estate.transaction() to edit one release stage. edit_each() runs your callback with the authority and its device transaction."
+effect_title = "Plan, prepare and switch"
+effect = "edit_each() adds local edits. prepare() is a blocking call that can contact and stage the participants. It returns a PreparedEstate before the commit decision. commit() combines preparation and the switch and returns a mapping of participant IDs to CommitOutcome records. A refusal after the decision raises PartialError after the release policy acts."
+usage = "The example adds the same pool member edit on two participants. It calls prepare() separately to save the journal ID and verify both original ratios before the switch."
+diagram = "python-estate-stage"
+example = "estate-stage-python-example"
+snippet = "start_stage"
+link_map = "estate-stage"
+terms = ["Estate", "Journal", "State transition"]
+
+[entities."bigip_control.PreparedEstate"]
+family = "estate-stage"
+context = "Use the handle from EstateTransaction.prepare() when every participant is prepared and no commit decision exists."
+effect_title = "Choose commit or stop"
+effect = "Both methods are blocking and consume the handle. commit() records a decision, then switches the participants. It returns a mapping of participant IDs to CommitOutcome records. stop() aborts the preparation and returns EstateStatus. Save id before either call. After a wait timeout or InDoubtError, inspect Estate.status(id) and use Estate.recover() for pending work."
+usage = "The first part of the full example commits and checks an uncertain west switch. This excerpt shows the alternative: stop before a decision and check that both fixtures keep their original ratios."
+diagram = "python-estate-stage"
+example = "estate-stage-python-example"
+snippet = "stop_stage"
+link_map = "estate-stage"
+terms = ["Journal", "In doubt", "State transition"]
+
+[entities."bigip_control.EstateStatus"]
+family = "estate-stage"
+context = "Read EstateStatus to see the last recorded state of an estate transaction. It contains a stage ID, coordinator epoch, decision flag and ordered participant phases."
+effect_title = "Interpret the recorded decision"
+effect = "preparing and prepared precede the commit decision. decided means a commit decision exists and a participant can still be unresolved. committed, aborted and partial are final records. Read status(id) again for a new record before deciding what to do. Read the device independently when you need its current configuration."
+usage = "The example checks decided and the two participant phases after the reply is lost. After recovery, it checks that the same ID is committed in the next coordinator epoch."
+diagram = "python-estate-stage"
+example = "estate-stage-python-example"
+snippet = "start_stage"
+link_map = "estate-stage"
+terms = ["Estate", "In doubt", "Journal", "State transition"]

@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: MIT
 
 from html import escape
+from inspect import isasyncgenfunction, iscoroutinefunction
 import json
 from pathlib import Path
 import re
 import tomllib
 
 from docutils import nodes
+from sphinx.ext.autodoc import MethodDocumenter
 
 project = "BIG-IP Python bindings"
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary", "sphinx.ext.graphviz"]
@@ -105,6 +107,8 @@ def staged_inventory(family):
 GENERATED_WORDS = staged_inventory("words")
 GENERATED_OBSERVATIONS = staged_inventory("observations")
 GENERATED_EDITS = staged_inventory("edits")
+async_source = Path(__file__).with_name("declared_async_methods.json")
+DECLARED_ASYNC = frozenset(json.loads(async_source.read_text())) if async_source.exists() else frozenset()
 autosummary_context = {
     "native_coverage": NATIVE_COVERAGE,
     "generated_words": GENERATED_WORDS,
@@ -182,8 +186,22 @@ def link_reference_examples(app, page, _template, context, _doctree):
             raise ValueError(f"{page}: expected one Python example with anchor {fragment}")
 
 
+class NativeMethodDocumenter(MethodDocumenter):
+    """Use the declared Python call form for extension methods."""
+
+    def add_directive_header(self, sig):
+        super().add_directive_header(sig)
+        if self.modname not in {"bigip_control", "bigip_control._native"}:
+            return
+        name = ".".join(("bigip_control", *self.objpath))
+        obj = self.parent.__dict__.get(self.object_name, self.object)
+        if name in DECLARED_ASYNC and not (iscoroutinefunction(obj) or isasyncgenfunction(obj)):
+            self.add_line("   :async:", self.get_sourcename())
+
+
 def setup(app):
     add_type_names()
+    app.add_autodocumenter(NativeMethodDocumenter, override=True)
     app.add_css_file("linked-api-examples.css")
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
     app.connect("config-inited", configure_catalogue_links)

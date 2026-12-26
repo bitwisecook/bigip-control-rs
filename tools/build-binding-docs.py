@@ -451,6 +451,15 @@ def build_python_manual(out):
                 shutil.copyfile(source, examples / source.name)
             elif source.suffix == ".svg":
                 shutil.copyfile(out / entry, examples / source.name)
+        import ast
+        stub = ROOT / "bindings/python/python/bigip_control/__init__.pyi"
+        api = ast.parse(stub.read_text(encoding="utf-8"), filename=str(stub))
+        async_methods = [
+            f"bigip_control.{cls.name}.{method.name}"
+            for cls in api.body if isinstance(cls, ast.ClassDef)
+            for method in cls.body if isinstance(method, ast.AsyncFunctionDef)
+        ]
+        (sources / "declared_async_methods.json").write_text(json.dumps(sorted(async_methods)))
         import runpy
         observation_generator = runpy.run_path(str(PYTHON_SOURCE / "native_observations.py"))
         observation_generator["stage"](ROOT, sources)
