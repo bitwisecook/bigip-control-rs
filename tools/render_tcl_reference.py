@@ -269,7 +269,8 @@ def render_rest(root, page, language):
         page(f"rest/{group}.html", f"iControl REST {group}", listing(routes), "index.html")
     body = (
         "<p>Open a route to see the examples for each method, the properties and the vendor documentation. "
-        "The library does not send writes to a device.</p>"
+        + ("The Python route interface sends read-only requests.</p>" if language == "Python" else
+           "The library does not send writes to a device.</p>")
         + listing(link(f"{group}.html", f"{group} ({len(routes)} routes)") for group, routes in sorted(groups.items()))
     )
     page("rest/index.html", "iControl REST endpoint reference", body, "../catalogue.html")
@@ -352,7 +353,11 @@ def render_tmsh(root, page, language):
                     body += "<h2>Read through tmsh over HTTPS</h2>" + virtual_example(root, language, tmsh=True)
                 api = LOAD_API[language]
         else:
-            body += "<p>Binding availability: reference only.</p>"
+            if language == "Python":
+                body += ("<h2>Binding availability</h2><p>This topic describes vendor syntax. "
+                         "The Python managed adaptor does not expose a dedicated operation for it.</p>")
+            else:
+                body += "<p>Binding availability: reference only.</p>"
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
@@ -394,6 +399,10 @@ def render_objects(root, page, language):
                 "<h2>Read the object from a snapshot</h2>"
                 + object_example(root, language, kind, ("/path/to/snapshot.scf",))
             )
+
+        if language == "Python" and kind in reference_only:
+            body += ("<h2>Binding availability</h2><p>This topic identifies a catalogue kind or component. "
+                     "The snapshot example uses the generic object read and prints only the fields it can establish.</p>")
 
         if kind == "virtual":
             body += "<h2>Read the configuration over iControl REST</h2>" + virtual_example(root, language)

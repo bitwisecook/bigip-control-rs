@@ -137,6 +137,8 @@ def render(root: Path, language, page):
          "".join(f'<li><a href="{name}/index.html">{title}</a></li>' for name, (title, _) in FORMATS.items()) +
          "</ul>", parent)
     for name, (format_title, introduction) in FORMATS.items():
+        if language == "Python" and name == "ucs":
+            introduction = "An archive containing configuration files. Open it with ArchiveDriver using the UCS format."
         example = archive_example(root, language, name)
         api = API[language]
         fields = ""

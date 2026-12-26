@@ -23,6 +23,7 @@ from urllib.parse import quote, unquote, urlsplit
 from manual_examples import example_styles, highlighted_code
 import html_rewrite
 import native_binding_docs
+import python_catalogue_docs
 import render_rest_usage
 import binding_coverage
 import binding_scenarios
@@ -39,6 +40,7 @@ TCL_MANUAL = "tcl-api"
 GO_SOURCE = ROOT / "bindings/go/doc.go"
 GO_MANUAL = "go-api"
 MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides")
+DESIGN_FOLDER = "docs/design"
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
@@ -306,9 +308,25 @@ def convert(path, destination, resources, ref, out):
 
     def link(attr, raw):
         url = urlsplit(raw)
-        if url.scheme or url.netloc or not url.path:
+        if raw.startswith(SITE + PYTHON_MANUAL + "/"):
+            native_page = out / unquote(url.path.removeprefix(urlsplit(SITE).path))
+            if not native_page.resolve().is_relative_to(out) or not native_page.is_file():
+                return None
+            target = relative(native_page, destination.parent)
+        elif url.scheme or url.netloc or not url.path:
             return None
-        resource = (path.parent / unquote(url.path)).resolve()
+        else:
+            resource = (path.parent / unquote(url.path)).resolve()
+            target = resource_link(resource)
+            if target is None:
+                return None
+        if url.query:
+            target += "?" + url.query
+        if url.fragment:
+            target += "#" + url.fragment
+        return target
+
+    def resource_link(resource):
         if resource in resources:
             target = relative(resources[resource], destination.parent)
         elif resource.is_relative_to(ROOT) and resource.exists():
@@ -318,10 +336,6 @@ def convert(path, destination, resources, ref, out):
             target = relative(out / resource.relative_to(ROOT), destination.parent)
         else:
             return None
-        if url.query:
-            target += "?" + url.query
-        if url.fragment:
-            target += "#" + url.fragment
         return target
 
     title = next((line[2:].strip() for line in source.splitlines() if line.startswith("# ")), path.stem)
@@ -479,12 +493,21 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the binding manuals (make docs)")
     out.mkdir(parents=True, exist_ok=True)
-    sources = sorted(path for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.md"))
+    folders = (*MANUAL_FOLDERS, DESIGN_FOLDER) if python_docs else MANUAL_FOLDERS
+    sources = sorted(path for folder in folders for path in (ROOT / folder).rglob("*.md"))
     sources += [ROOT / "docs/build-bindings.md", ROOT / "docs/native-tools.md"]
     pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
     pages[ROOT / "bindings/README.md"] = out / "index.html"
     assets = {path: out / path.relative_to(ROOT)
-              for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.svg")}
+              for folder in folders for path in (ROOT / folder).rglob("*.svg")}
+    if python_docs:
+        for path in (ROOT / "bindings/python/examples").rglob("*.py"):
+            assets[path] = out / path.relative_to(ROOT)
+        for path in (ROOT / "bindings/diagrams").glob("*.dot"):
+            assets[path] = out / path.relative_to(ROOT)
+        for path in (ROOT / DESIGN_FOLDER / "diagrams").rglob("*"):
+            if path.is_file():
+                assets[path] = out / path.relative_to(ROOT)
     for entry in (*ESTATE_FIXTURES, *(entry for paths in EXAMPLE_FILES.values() for entry in paths)):
         if (ROOT / entry).is_file():
             assets[ROOT / entry] = out / entry
@@ -495,6 +518,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if python_docs:
         build_python_manual(out)
         resources[PYTHON_SOURCE / "index.rst"] = out / PYTHON_MANUAL / "index.html"
+        resources[ROOT / "docs/glossary.rst"] = out / PYTHON_MANUAL / "glossary.html"
     else:
         resources[PYTHON_SOURCE / "index.rst"] = pages[ROOT / "bindings/python/docs/index.md"]
     if tcl_docs:
@@ -579,6 +603,17 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                 verify_native_target(target, anchor)
                 fragment = f"#{anchor}" if anchor else ""
                 body += f'<p><a href="{relative(target, dest.parent)}{fragment}">{escape(label)}</a></p>'
+            if language == "Python":
+                def site_link(path):
+                    return relative(out / path, dest.parent)
+
+                def native_link(symbol):
+                    qualified = f"bigip_control.{symbol}"
+                    page = out / PYTHON_MANUAL / "api" / f"{qualified}.html"
+                    verify_native_target(page, qualified)
+                    return f"{relative(page, dest.parent)}#{qualified}"
+
+                body = python_catalogue_docs.decorate(path, body, site_link, native_link if enabled else None)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(PAGE.format(title=escape(title), body=body,
                                         css=relative(out / "style.css", dest.parent),
@@ -688,7 +723,10 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
         paths = {site / "style.css"}
         examples = EXAMPLE_FILES.get(language, ())
         fixtures = ESTATE_FIXTURES if examples else ()
-        for entry in (*entries, *examples, *fixtures, "docs/guides", "bindings/coverage.html", "coverage"):
+        shared_docs = ("docs/guides", "bindings/coverage.html", "coverage")
+        if language == "python" and python_docs:
+            shared_docs += (DESIGN_FOLDER, "bindings/diagrams", "bindings/python/examples")
+        for entry in (*entries, *examples, *fixtures, *shared_docs):
             path = site / entry
             if path.is_dir():
                 paths.update(p for p in path.rglob("*") if p.is_file())

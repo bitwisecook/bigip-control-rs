@@ -148,5 +148,9 @@ def inspection_example(root, path, method, language):
 
 def examples(path, method, language, *, root):
     if method not in READ_METHODS:
+        if language == "Python":
+            return ('<h2>Binding availability</h2><p>The Python route interface exposes GET, HEAD and OPTIONS. '
+                    'This method describes a native device operation. Use the checked adaptor '
+                    'transaction workflow for supported managed writes.</p>')
         return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an operation of the device, and the page is for reference only.</p>'
     return inspection_example(root, path, method, language)
