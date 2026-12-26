@@ -30,7 +30,7 @@ use super::AS3_ROUTE as ROUTE;
 use super::rest::RestCodec;
 use crate::port::{
     ChangeSet, Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit,
-    baseline_digest, next_check,
+    as3_readback_digest, baseline_digest, next_check,
 };
 use crate::{Batch, Native, Read};
 
@@ -462,7 +462,7 @@ impl<E: HttpExchange> RestCodec<E> {
         })
     }
 
-    /// The digest of what AS3 has for a tenant now.
+    /// The strict digest for the pre-send fence, including the ADC envelope.
     fn as3_digest(&self, call: &Call, key: &ObjectRef) -> Result<Option<String>, Problem> {
         let view = crate::read_codec(call, "as3", self, &Read::key(key.clone()))?;
         Ok(view.observation(key).map(baseline_digest))
@@ -927,7 +927,10 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         // The undo needs this to see a later change. Without it, there is no undo.
         let key = model::key(request.tenant);
-        let digest = key.and_then(|key| self.as3_digest(call, &key).ok().flatten());
+        let digest = key.and_then(|key| {
+            let view = crate::read_codec(call, "as3", self, &Read::key(key.clone())).ok()?;
+            as3_readback_digest(view.observation(&key)?)
+        });
         Outcome::Committed {
             attempt: attempt.into(),
             readback: Evidence {

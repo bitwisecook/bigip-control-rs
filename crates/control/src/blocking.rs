@@ -3079,19 +3079,27 @@ impl Transaction {
             .into());
         };
         self.compare(call)?;
-        let now = self.baseline.iter().flat_map(View::observations);
-        let mut tenants = now.filter(|(key, _)| bigip_planner::as3::tenant(key).is_some());
-        let digest = bigip_adaptor::port::baseline_digest;
-        let changed = tenants.find(|(_, now)| readback != digest(now));
-        changed.map_or(Ok(()), |(key, _)| {
-            Err(Problem::new(
-                Class::Stale,
-                "bigip.preview.changed",
-                "the AS3 tenant differs from the run's readback, so an undo can remove a later change",
-            )
-            .target(key.to_string())
-            .into())
-        })
+        let keys = self
+            .edits
+            .iter()
+            .map(Edit::key)
+            .filter(|key| bigip_planner::as3::tenant(key).is_some());
+        for key in keys {
+            let now = self
+                .baseline
+                .as_ref()
+                .and_then(|view| view.observation(key));
+            if !now.is_some_and(|now| bigip_adaptor::port::as3_readback_matches(now, readback)) {
+                return Err(Problem::new(
+                    Class::Stale,
+                    "bigip.preview.changed",
+                    "the AS3 tenant differs from the run's readback, so an undo can remove a later change",
+                )
+                .target(key.to_string())
+                .into());
+            }
+        }
+        Ok(())
     }
 
     /// What the last [`Self::compare`] found for each AS3 tenant, by its name.

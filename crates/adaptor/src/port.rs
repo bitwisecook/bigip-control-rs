@@ -918,6 +918,65 @@ pub fn baseline_digest(object: &Observation) -> String {
     hex::encode(hash.finalize())
 }
 
+/// A versioned proof of what an attributed AS3 task left for its named tenant.
+/// WB-134: another tenant can change the ADC archive timestamp and schema
+/// version (as well as the request ID). Only those envelope fields are outside
+/// this comparison. The stored document and the pre-send fence stay intact.
+/// A redacted declaration or a partition without its declaration cannot prove
+/// the tenant's complete content.
+#[must_use]
+pub fn as3_readback_digest(object: &Observation) -> Option<String> {
+    use bigip_planner::as3::{STATE, stored, tenant};
+
+    let tenant = tenant(&object.key)?;
+    if !object.differences.is_empty() {
+        return None;
+    }
+    let mut scoped = object.clone();
+    match object.presence {
+        Presence::Absent => {}
+        Presence::Present => {
+            let known = stored(object)?;
+            if !known.partition || known.lock_key.as_deref().is_none_or(str::is_empty) {
+                return None;
+            }
+            // Work on the JSON itself to retain even fields that a later
+            // version of the read might add to the stored state.
+            let FieldState::Known {
+                value: Value::Text(text),
+                ..
+            } = scoped.fields.get_mut(STATE)?
+            else {
+                return None;
+            };
+            let mut state: Json = serde_json::from_str(text).ok()?;
+            let adc = state.get_mut("declaration")?.as_object_mut()?;
+            if adc.get("class")?.as_str()? != "ADC"
+                || adc.get(tenant)?.get("class")?.as_str()? != "Tenant"
+            {
+                return None;
+            }
+            adc.remove("id");
+            adc.remove("schemaVersion");
+            if let Some(controls) = adc.get_mut("controls").and_then(Json::as_object_mut) {
+                controls.remove("archiveTimestamp");
+            }
+            *text = state.to_string().into();
+        }
+        Presence::Unknown(_) => return None,
+    }
+    Some(format!("as3-tenant-v1:{}", baseline_digest(&scoped)))
+}
+
+/// Compares an attributed AS3 readback, including the old unversioned digest.
+/// An old digest can prove the same complete state; it cannot be projected
+/// after the fact. Unknown or incomplete evidence never permits an undo.
+#[must_use]
+pub fn as3_readback_matches(object: &Observation, readback: &str) -> bool {
+    as3_readback_digest(object)
+        .is_some_and(|digest| readback == digest || readback == baseline_digest(object))
+}
+
 /// The digest of the content of an object and its parts, without the
 /// revision: a write elsewhere on the device does not change it. It names a
 /// staged copy.
