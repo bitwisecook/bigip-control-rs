@@ -473,6 +473,11 @@ fn metadata_issues_do_not_copy_source_material_or_promote_an_unknown_rule() {
         Field::Known(VariableValue::Unset)
     );
     assert!(!format!("{report:?}").contains(sentinel));
+    let malformed = variable::definitions(b"[Lab.Mode]\ntype=enum\nenum=|on||off|\ndefault=on\n");
+    let mode = &malformed.entries["lab.mode"];
+    assert_eq!(mode.range, Field::Invalid);
+    assert_eq!(mode.default, Field::Invalid);
+
     let invalid = variable::definitions(b"[Lab.Invalid]\ndefault=\xff");
     assert!(invalid.entries.is_empty());
     assert_eq!(invalid.issues[0].kind, Issue::Encoding);

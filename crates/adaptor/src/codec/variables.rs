@@ -385,12 +385,17 @@ impl DefinitionEntry<'_> {
         match kind {
             T::Enum => match self.field("enum") {
                 Field::Known(words) => {
-                    let words: Vec<_> = words.split('|').filter(|word| !word.is_empty()).collect();
+                    // The surrounding pipes delimit the native enum. An empty
+                    // member within them leaves the constraint ambiguous.
+                    let words = words.strip_prefix('|').unwrap_or(words);
+                    let words = words.strip_suffix('|').unwrap_or(words);
+                    let words: Vec<_> = words.split('|').collect();
                     let unique: BTreeSet<_> =
                         words.iter().map(|word| word.to_ascii_lowercase()).collect();
-                    if words.is_empty()
-                        || unique.len() != words.len()
-                        || words.iter().any(|word| word.contains(char::is_whitespace))
+                    if unique.len() != words.len()
+                        || words
+                            .iter()
+                            .any(|word| word.is_empty() || word.contains(char::is_whitespace))
                     {
                         Field::Invalid
                     } else {
