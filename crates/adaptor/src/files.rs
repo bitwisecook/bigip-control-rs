@@ -168,6 +168,7 @@ impl FileSession {
         call: &Call,
         access: &Access,
         partitions: &BTreeSet<Box<str>>,
+        changes: &Changes,
     ) -> Result<(), Problem> {
         if partitions.is_empty() || partitions.contains("Common") {
             return Err(Problem::new(
@@ -193,6 +194,10 @@ impl FileSession {
             )));
         };
         let call = &call.or_within(artefact::LIMIT);
+        call.check()?;
+        // Local admission is complete. Empty the caches while the save runs,
+        // also if the device receives it and its reply is lost.
+        let _writes = changes.during("partition save");
         if let Some(exchange) = &self.rest {
             let request = HttpRequest::new("POST", "/mgmt/tm/sys/config").json(&body.to_string());
             return RestDriver::new(Arc::clone(exchange))
