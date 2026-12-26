@@ -10,7 +10,7 @@ import json
 import html_rewrite
 from shlex import join
 
-from manual_examples import REST_ENV, example_block
+from manual_examples import REST_ENV, example_block, python_example
 
 VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -133,12 +133,36 @@ def inspect_arguments(path, method):
 
 def inspection_example(root, path, method, language):
     source, runner = INSPECTION_PROGRAMS[language]
-    command = runner + inspect_arguments(path, method)
+    arguments = inspect_arguments(path, method)
+    command = runner + arguments
     shell = native_example_setup(language, source, runner[0]) + join(command)
+    if language == "Python":
+        parameters = arguments[2:]
+        query = {}
+        if "--" in parameters:
+            separator = parameters.index("--")
+            query = dict(item.split("=", 1) for item in parameters[separator + 1:])
+            parameters = parameters[:separator]
+        call = [repr(parameter) for parameter in parameters]
+        if query:
+            call.append(f"query={query!r}")
+        snippet = (
+            "from bigip_control.driver.rest import Route\n\n"
+            f"route = Route(driver, {path!r}, providers=providers)\n"
+            f"reply = route.{method.lower()}({', '.join(call)})\n"
+            "print(reply.status)\n"
+        )
+        return (
+            f"<h2>Call this route</h2><p>{REST_ENV} {PYTHON_MANUAL_SETUP}</p>"
+            "<p>The excerpt uses a configured <code>RestDriver</code> and credential providers. "
+            "Replace the example resource keys with the keys of your objects.</p>"
+            f"<pre><code>{escape(shell)}</code></pre>"
+            "<p>The complete program prints the returned HTTP status, headers and body. "
+            "Check the status before you use the body.</p>"
+            + python_example("driver/inspect_rest.py", snippet)
+        )
     return (
-        f"<h2>Call this route</h2><p>{REST_ENV} "
-        + (PYTHON_MANUAL_SETUP if language == "Python" else "Run the program from the repository root.")
-        + " "
+        f"<h2>Call this route</h2><p>{REST_ENV} Run the program from the repository root. "
         "Replace the example resource keys with the full keys of your objects. "
         "The program prints the native HTTP status, the headers and the body. Examine the status "
         "and the response before you use the result.</p>"

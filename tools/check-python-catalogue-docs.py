@@ -46,6 +46,9 @@ def check(site):
         require('<h2 id="system-context">' in source, path, "system context is missing")
         require('<figure id="system-diagram">' in source, path, "system diagram is missing")
         require(source.count('aria-label=') == 3, path, "system diagram must link its three components")
+        require('href="python-example:' not in source, path, "unresolved complete-program link")
+        if 'class="catalogue-code"' in source:
+            require("Complete Python program" in source, path, "code excerpt must link the complete program")
         if family == "rest" and len(path.parts) == 4:
             method = page.stem
             if method in {"get", "head", "options"}:

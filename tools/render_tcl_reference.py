@@ -15,7 +15,7 @@ from urllib.parse import urldefrag, urljoin
 
 import render_archive_reference as archive
 import render_rest_usage as usage
-from manual_examples import REST_ENV, example_block, example_source
+from manual_examples import REST_ENV, example_block, example_source, python_example
 
 from binding_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
@@ -129,9 +129,21 @@ def object_example(root, language, kind, sources, *, name="/Common/example", anc
     program, folder, runner = OBJECT_PROGRAMS[language]
     setup = usage.native_example_setup(language, "", "") + f"cd {folder}\n"
     commands = "\n".join(f"{runner} {source} {component} {name}" for source in sources)
-    location = usage.PYTHON_MANUAL_SETUP if language == "Python" else "Run it from the repository root."
+    if language == "Python":
+        snippet = (
+            f"key = device.key({component!r}, {name!r})\n"
+            "found = device.load(keys=[key]).get(key)\n"
+            "if found is not None and found.observation is not None:\n"
+            "    print(found.observation.fields)\n"
+        )
+        return (
+            f"<p>{usage.PYTHON_MANUAL_SETUP} The excerpt uses a configured <code>Device</code>.</p>"
+            f"<pre><code>{escape(setup + commands)}</code></pre>"
+            "<p>The full program prints the object's name and the fields supplied by the source.</p>"
+            + python_example(program, snippet, anchor=anchor)
+        )
     return (
-        f"<p>{location} The arguments are the component and the full path of the object. "
+        "<p>Run it from the repository root. The arguments are the component and the full path of the object. "
         "The program prints the fields that the source has.</p>"
         f"<pre><code>{escape(setup + commands)}</code></pre>"
         + example_block(language, example_source(root, language, program), anchor=anchor)
@@ -155,6 +167,19 @@ def pool_example(root, language, *, configuration):
         if configuration else
         "The adaptor reads all the member pages, and keeps the names of members that are not resolved."
     )
+    if language == "Python":
+        output = "print(pool.monitor.mode if pool.monitor else 'default')" if configuration else "print(list(pool.members))"
+        snippet = (
+            "from bigip_control.model import ltm\n\n"
+            "pool = device.load(ltm.Pool, '/Common/backend').get(ltm.Pool, '/Common/backend')\n"
+            "if pool is not None and pool.field_state('members').state == 'known':\n"
+            f"    {output}\n"
+        )
+        return (
+            f"<p>{REST_ENV} {setup} {details}</p><p>The excerpt uses a configured <code>Device</code>.</p>"
+            f"<p><code>{escape(command + arguments)}</code></p>"
+            + python_example(source, snippet, anchor="managed-python")
+        )
     return (
         f"<p>{REST_ENV} {setup} {details}</p>"
         f"<p><code>{escape(command + arguments)}</code></p>"
@@ -166,6 +191,20 @@ def pool_example(root, language, *, configuration):
 def monitor_example(root, language):
     source, command = MONITOR_EXAMPLES[language]
     setup = SETUP[language]
+    if language == "Python":
+        snippet = (
+            "from bigip_control.model import ltm\n\n"
+            "path = '/Common/tcp-check'\n"
+            "monitor = device.load(ltm.MonitorTcp, path).get(ltm.MonitorTcp, path)\n"
+            "if monitor is not None:\n"
+            "    print(monitor.interval, monitor.timeout)\n"
+        )
+        return (
+            f"<p>{REST_ENV} {setup} The excerpt uses a configured <code>Device</code>.</p>"
+            "<p>The full program prints the interval and timeout in seconds. It gives the revision for both values.</p>"
+            f"<p><code>{escape(command)} /Common/tcp-check</code></p>"
+            + python_example(source, snippet, anchor="managed-python")
+        )
     return (
         f"<p>{REST_ENV} {setup} The program reads the interval and the timeout together, in seconds, with one revision.</p>"
         f"<p><code>{escape(command)} /Common/tcp-check</code></p>"
@@ -183,6 +222,20 @@ def virtual_example(root, language, *, tmsh=False):
     else:
         command += " /Common/frontend"
         detail = "If the response does not contain a requested field, the result is unavailable."
+    if language == "Python":
+        snippet = (
+            "from bigip_control.model import ltm\n\n"
+            "path = '/Common/frontend'\n"
+            "listener = device.load(ltm.Virtual, path).get(ltm.Virtual, path)\n"
+            "if listener is not None:\n"
+            "    print(listener.destination, listener.links.default_pool.name, listener.rules.names)\n"
+        )
+        return (
+            f"<p>{REST_ENV} {setup} {detail}</p><p>The excerpt uses a configured <code>Device</code>.</p>"
+            "<p>The full program prints the destination, the default pool and the iRules in order.</p>"
+            f"<p><code>{escape(command)}</code></p>"
+            + python_example(source, snippet, anchor="managed-python")
+        )
     return (
         f"<p>{REST_ENV} {setup} The program reads the listener, the default pool and the ordered iRules with one revision. {detail}</p>"
         f"<p><code>{escape(command)}</code></p>"

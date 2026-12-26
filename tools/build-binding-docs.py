@@ -622,11 +622,12 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                 def site_link(path):
                     return relative(out / path, dest.parent)
 
-                def native_link(symbol):
+                def native_link(symbol, member=None):
                     qualified = f"bigip_control.{symbol}"
                     page = out / PYTHON_MANUAL / "api" / f"{qualified}.html"
-                    verify_native_target(page, qualified)
-                    return f"{relative(page, dest.parent)}#{qualified}"
+                    anchor = f"{qualified}.{member}" if member else qualified
+                    verify_native_target(page, anchor)
+                    return f"{relative(page, dest.parent)}#{anchor}"
 
                 body = python_catalogue_docs.decorate(path, body, site_link, native_link if enabled else None)
             dest.parent.mkdir(parents=True, exist_ok=True)

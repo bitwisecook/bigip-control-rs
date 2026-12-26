@@ -33,6 +33,7 @@ FAMILIES = {
     ),
 }
 
+SCRIPT = re.compile(r'href="python-example:(bindings/python/examples/[a-z_0-9/]+\.py)"')
 HEADING = re.compile(r"<h2>([^<]+)</h2>")
 # Pygments puts Python names in these spans. Strings, comments and plain text stay intact.
 FIELD = re.compile(r'<tr>(<th scope="row"><code>([^<]+)</code></th>)')
@@ -68,12 +69,18 @@ def decorate(path, body, site_link, native_link):
         return body + f'<p>{link(site_link(f"{MANUAL}/index.html"), "Python management guide")}</p>'
     purpose, manual, symbol, entry, carrier, output, examples = FAMILIES[family]
     reference = site_link(manual)
+    body = SCRIPT.sub(lambda match: f'href="{escape(site_link(match[1]), quote=True)}"', body)
     if native_link is not None:
         interface = native_link(symbol)
         architecture = site_link(f"{ARCHITECTURE}/layers.html#layers")
         evidence = site_link(f"{GLOSSARY}#term-Observation") if output == "Observation" else reference
         terminology = f' · {link(site_link(GLOSSARY), "Glossary")}'
         destinations = {definition.rsplit(".", 1)[-1]: native_link(definition) for definition in examples}
+        method = path.rsplit("/", 1)[-1].removesuffix(".html")
+        if family == "rest" and method in {"get", "head", "options"}:
+            entry = f"Route.{method}"
+            interface = native_link(symbol, method)
+            destinations[method] = interface
 
         def code_link(match):
             before, name, after = match.groups()
