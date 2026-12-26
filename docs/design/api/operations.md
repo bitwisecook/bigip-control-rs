@@ -8,6 +8,18 @@ A host installs providers on an instance of a client, planner, collector or work
 
 The portable model contains only data contracts. Implementations and the dependencies of exporters are outside the model.
 
+## Scope providers to one host instance
+
+Install credential and secret providers at the [adaptor](../../glossary.rst#term-Adaptor) boundary. Give execution and audit their own reporting providers. Keep token resolution in the driver operation that needs the protected value.
+
+<a id="operations-flow-diagram"></a>
+
+<!-- diagram: linked secret-flow -->
+
+![A token passes to an admitted operation. The resolver supplies the value when the driver prepares the native request.](../../guides/secret-flow.svg)
+
+[Resolve a secret in Python](../../../bindings/python/docs/index.md#use-secrets) · [Record redacted evidence](operations.md#artefacts-and-evidence) · [Diagram source](../../guides/secret-flow.dot)
+
 ## Defaults and replacements
 
 | Concern | Small single-process host | Enterprise integration |

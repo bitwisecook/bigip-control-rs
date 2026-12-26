@@ -4,6 +4,11 @@ BIG-IP Python bindings
 The Python package gives typed views of BIG-IP objects, estate transactions and
 application rollout plans in stages.
 
+.. toctree::
+   :maxdepth: 1
+
+   glossary
+
 - :class:`bigip_control.Adaptor` gives the devices. A :class:`bigip_control.Device`
   loads objects and changes them through REST, tmsh and archive drivers.
 - :class:`bigip_control.estate.Estate` previews a manifest, compares it with the
@@ -78,7 +83,8 @@ Adaptor and drivers
    bigip_control.transport.fixture.FixtureDevice
    bigip_control.AsyncAdaptor
    bigip_control.AsyncDevice
-   bigip_control.AsyncTransaction
+   bigip_control.RunStatus
+   bigip_control.AsyncOutcome
    bigip_control.View
    bigip_control.Observation
    bigip_control.FieldState
@@ -88,6 +94,21 @@ Adaptor and drivers
    bigip_control.RestDriver
    bigip_control.TmshDriver
    bigip_control.ArchiveDriver
+
+.. autosummary::
+   :toctree: api
+   :template: autosummary/durable-run.rst
+   :nosignatures:
+
+   bigip_control.Run
+   bigip_control.AsyncRun
+
+.. autosummary::
+   :toctree: api
+   :template: autosummary/async-transaction.rst
+   :nosignatures:
+
+   bigip_control.AsyncTransaction
 
 Read a topology snapshot
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -162,8 +183,30 @@ A :class:`~bigip_control.driver.rest.Route` is a route template of the catalogue
    bigip_control.driver.rest.Route
    bigip_control.driver.rest.Response
 
+Custom REST transports
+~~~~~~~~~~~~~~~~~~~~~~
+
+Implement :meth:`bigip_control.transport.Exchange.send` to supply the HTTP
+carrier for a REST connection. The callback takes a request and returns one
+response for the driver to interpret.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.Exchange
+   bigip_control.transport.Request
+   bigip_control.transport.Response
+
 Estate preview and deployment
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: api
+   :template: autosummary/observed-object.rst
+   :nosignatures:
+
+   bigip_control.estate.ObservedObject
 
 .. autosummary::
    :toctree: api
@@ -190,7 +233,6 @@ Estate preview and deployment
    bigip_control.estate.preview
    bigip_control.estate.ConnectedPreview
    bigip_control.estate.FixtureWrite
-   bigip_control.estate.ObservedObject
    bigip_control.estate.Observation
    bigip_control.estate.ObservationState
    bigip_control.estate.PreviewStep
@@ -198,6 +240,8 @@ Estate preview and deployment
    bigip_control.estate.RehearsalResult
    bigip_control.estate.preview_with_drivers
    bigip_control.estate.rehearse
+
+.. _estate-rehearse-failed-dns:
 
 Rehearse a failed DNS publication
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -372,6 +416,25 @@ counter is relative to the appliance.
    bigip_control.profile.connections.ConnectionTable
    bigip_control.profile.connections.ConnectionSample
    bigip_control.profile.connections.sample_connections
+
+Read an AS3 document
+~~~~~~~~~~~~~~~~~~~~
+
+Use :func:`bigip_control.document.as3.parse` to check a local declaration and
+follow its typed objects. To apply a configuration, use a separate deployment
+operation.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.Document
+   bigip_control.document.as3.parse
+   bigip_control.document.as3.Adc
+   bigip_control.document.as3.Tenant
+   bigip_control.document.as3.Application
+   bigip_control.document.as3.ServiceHttp
+   bigip_control.document.as3.Pool
 
 Plan a declared application
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

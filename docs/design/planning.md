@@ -21,6 +21,26 @@ There are two planners:
 
 Both planners compile to the same checked execution plan.
 
+## Select scope before choosing the release stages
+
+The host supplies inventory, desired resources and policy. The estate planner selects the scope and dependencies. The release planner turns the selected topology into [stages](../glossary.rst#term-Stage). The checked executor owns applying a stage.
+
+<a id="planning-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Desired resources enter the estate planner. Qualify the preview before admitting checked execution.](../guides/plan-flow.svg)
+
+[Plan a two-site release](../../bindings/python/docs/reference/application/plan.md) · [Qualify and execute a stage](execution-contracts.md) · [Diagram source](../guides/plan-flow.dot)
+
+<a id="planning-worked-example"></a>
+
+Run the fixture with the Python binding installed. Inspect the east canary and the allocations for both sites in the promotion stage.
+
+```bash
+python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
+```
+
 ## Inputs and ownership
 
 | Versioned input | Source | Contract |

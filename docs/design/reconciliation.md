@@ -11,6 +11,38 @@ Each part has one responsibility:
 - The **workers** own bounded operations on one configuration authority.
 - The **store** records the decisions that must survive the failure of a process.
 
+## Ownership of the rollout
+
+The orchestrator uses an [adaptor](../glossary.rst#term-Adaptor) to execute each
+unit on its [authority](../glossary.rst#term-Authority). Inspect the plan before
+submission. Use the saved [run](../glossary.rst#term-Run) to resume after an
+interruption. The journal and verified observations control which work can
+continue.
+
+<a id="reconciliation-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The host sends intent to the application and estate layer, execution records the checked plan, and the adaptor returns observations from the authority.](../guides/control-layers.svg)
+
+[Host operations](#public-operations) · [Transition rules](#state-transitions) ·
+[Execution contracts](execution-contracts.md) · [Diagram source](../guides/control-layers.dot)
+
+<a id="rehearse-a-failed-publication-example"></a>
+
+For a runnable offline example, use the [Python pool observation and rehearsal
+script](../../bindings/python/examples/estate/observed_object.py) from the
+repository root:
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
+The script prints `create` for versioned absence and `blocked` for unknown
+evidence. The second fixture refuses DNS publication. The rehearsal then
+reverses pool creation and reports the pool absent. See the [Python rehearsal
+guide](../../bindings/python/docs/reference/estate/rehearse.md) for all inputs.
+
 ## Public operations
 
 These are the operations of a host controller, such as an orchestrator or an operator. A program uses the [estate transaction](layers.md#estate-transactions) for more than one device, and the [device transaction](layers.md#virtual-transactions) for one. These signatures do not depend on a language. Rust uses typed equivalents. A host can run one transition, run until a wait condition, or inspect a plan fully offline.

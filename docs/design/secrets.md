@@ -1,8 +1,20 @@
 # Secrets on BIG-IP
 
-This page is part of the [design](workspace.md). Native bindings use tokens, resolvers and agent maps. A secret is a field of a [checked transaction](layers.md#edit-through-the-transaction). See the [binding workflow](../../bindings/protocol/docs/secrets.md), the [implementation status](#order-of-the-work) and the [device behavior observed on BIG-IP 21.1](#what-a-device-does).
+This page is part of the [design](workspace.md). Native bindings use tokens, resolvers and agent maps. A secret is a field of a [checked transaction](layers.md#edit-through-the-transaction). See the [binding workflow](../../bindings/protocol/docs/secrets.md), the [implementation status](#order-of-the-work) and the [device behaviour observed on BIG-IP 21.1](#what-a-device-does).
 
 [Host providers](api/operations.md#secrets-and-sessions) · [Appliance adaptor](api/adapter.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Execution contracts](execution-contracts.md)
+
+## Keep secret tokens at planning boundaries
+
+Put the token in intent. Supply the resolver through the adaptor providers. The driver asks the resolver when it prepares an [admitted](../glossary.rst#term-Admission) operation that needs the secret. The plan and journal identify the token and operation.
+
+<a id="secrets-flow-diagram"></a>
+
+<!-- diagram: linked secret-flow -->
+
+![A token passes to an admitted operation. The resolver supplies the value when the driver prepares the native request.](../guides/secret-flow.svg)
+
+[Resolve a secret in Python](../../bindings/python/docs/index.md#use-secrets) · [Separation between providers and operations](api/operations.md#secrets-and-sessions) · [Diagram source](../guides/secret-flow.dot)
 
 ## Decisions
 

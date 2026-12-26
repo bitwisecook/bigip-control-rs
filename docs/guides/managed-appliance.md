@@ -7,6 +7,26 @@ layer translates native names and result shapes into a common observation,
 connection table or typed snapshot. Estate uses these results to compare the
 planned state with the observed state.
 
+## Select the source for one authority
+
+Use a connected driver for a fresh [read](../glossary.rst#term-Observation). Use an archive for saved evidence. Load the object and the links you need. Inspect the resulting view before preparing any change.
+
+<a id="guide-managed-appliance-flow-diagram"></a>
+
+<!-- diagram: linked projection-flow -->
+
+![Catalogue fields and native evidence enter the object model. The binding returns a typed view.](projection-flow.svg)
+
+[Adaptor design](../design/api/adapter.md) · [Python adaptor operations](../../bindings/python/docs/reference/adaptor/index.md) · [Diagram source](projection-flow.dot)
+
+<a id="guide-managed-appliance-flow-example"></a>
+
+Run the Python example with the binding installed. Check the printed listener address and default pool name.
+
+```bash
+python bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
+```
+
 ## Driver capabilities
 
 | Driver | Usage | Coverage |

@@ -153,3 +153,114 @@ Glossary
       The observations returned by a load, exposed as values, typed objects
       and links. Reading properties on an existing view does not refresh it.
       Load again for newer evidence.
+
+   Activation
+      A step that changes which objects serve traffic. A verified activation
+      depends on readiness and readback for the serving path.
+
+   Archive
+      A saved BIG-IP configuration or diagnostic package. SCF contains
+      configuration text. UCS and QKView carry files and can include
+      different scope and detail.
+
+   Attempt
+      One execution of an admitted unit. The journal stores its identity,
+      unit and receipt so recovery can find its result.
+
+   Capability
+      Evidence that an authority and driver support a particular operation
+      under the required conditions. A qualified route can depend on the BIG-
+      IP build and account.
+
+   Carrier
+      The concrete way a driver request reaches its source. For example, tmsh
+      can use SSH or shell over REST.
+
+   Claim
+      A recorded right to manage or modify a resource scope under the
+      applicable owner or execution rule. Read the claim with its scope.
+
+   Commit point
+      The step where an operation can make its intended effect visible. A
+      prepared operation can hold committed prerequisites before its switch.
+
+   Compensation
+      A checked action that restores an earlier verified state after a later
+      step fails.
+
+   Declaration
+      Structured input for a particular configuration engine, such as AS3. A
+      parse reads the declaration. Applying it uses a separate operation.
+
+   Delivery
+      What the transport knows about a request reaching its target. The
+      recorded values are not-sent, maybe-delivered and answered.
+
+   Dependency
+      An object, placement or verified operation that another step requires
+      before it can continue.
+
+   Drift
+      A difference between current observations and the previously recorded
+      configuration or expected state.
+
+   Finding
+      A typed check result attached to a location in a declarative document.
+      A finding can report a missing or invalid field.
+
+   Inverse
+      The checked operation that reverses a particular forward change. It
+      uses evidence about what the change did and the earlier state.
+
+   Kind
+      The catalogue's identifier for an object type, such as ltm/pool. A key
+      combines kind with its name and any required parent.
+
+   Observation coverage
+      The objects, fields and relationships for which a read supplies
+      evidence. An omitted item outside that scope can remain unknown.
+
+   Ownership
+      The recorded responsibility for a resource or selected fields. An
+      object can exist without belonging to the current deployment.
+
+   Outbox
+      The part of the execution store that records authorised work for later
+      delivery. A relay reads and delivers its committed records.
+
+   Placement
+      The association between an application resource and the authority or
+      site where it belongs. Inventory and policy constrain the selection.
+
+   Prepared run
+      An admitted run whose prerequisite units at a preparation boundary have
+      completed. The run can hold locks while it waits for the switch
+      decision.
+
+   Provenance
+      Evidence of a value's source, scope and read. Use it to decide which
+      configuration assertions the value supports.
+
+   Receipt
+      The record that associates a native operation or its readback with an
+      attempt. A receipt can contain a native task or transaction identity.
+
+   Release
+      The desired move from one application revision to another. Its plan
+      orders the affected sites and their traffic allocations.
+
+   Serving path
+      The devices and objects that let a client reach an application. Check
+      the dependencies from publication and ingress to the backend.
+
+   Stage
+      An ordered portion of a release with its own prerequisites, desired
+      allocation and verification criteria.
+
+   Switch
+      The unit at a preparation boundary that makes the intended activation
+      or configuration change. Execute it only after the required decision.
+
+   Unit
+      One native operation or bounded group of steps the executor can admit,
+      track and verify.

@@ -26,35 +26,113 @@ This page is part of the [design](workspace.md). Its rules are decided, and the 
 9. **Concurrency.** A view is safe in more than one task and thread. A transaction has one owner, and a second concurrent user gets an error. Calls in parallel to one device wait at the limit of the core for each device. They are not refused.
 10. **Streams.** A scan in pages, a watch and the progress of a commit use the async iteration of the language. A stream reads only as fast as the program consumes it. When the program stops, the stream closes its cursor. The end of a progress stream stops only that stream, not the run.
 
-## Python
+## Run admission and caller waits
 
-```python
-async with AsyncAdaptor.open(drivers) as adaptor:
-    async with asyncio.TaskGroup() as group:                 # all devices in parallel
-        loads = [group.create_task(adaptor.device(a).load("ltm/virtual")) for a in authorities]
-    device = adaptor.device("east-a")                        # sync: no I/O
-    async with device.transaction() as tx:                   # an exception discards the draft
-        vs = tx.edit(view.ltm.virtuals["/Common/dns"])       # sync: no I/O
-        vs.destination = ltm.Destination(ip_address("1.1.1.1"), port=53)
-        try:
-            async with asyncio.timeout(30):
-                outcome = await tx.commit()        # submit, then wait
-        except TimeoutError:
-            if tx.run is None:                     # before admission: nothing was sent
-                raise
-            outcome = await tx.run.outcome()       # the run continued
-    async for page in device.scan("ltm/pool"):
-        ...
+The admission record separates two timelines. Before admission, the caller
+has a request ID and the device may have been read for qualification. After
+admission, the core owns a durable run and records its effects in the journal.
+The first wait and any later wait observe that same run.
+
+<a id="async-commit-diagram"></a>
+
+<!-- diagram: linked async-commit -->
+
+![A draft is checked and admitted. The durable run and its caller's wait then proceed independently.](../../bindings/diagrams/async-commit.svg)
+
+| Event | Caller | Core |
+|---|---|---|
+| Cancellation ends the request before admission | Returns cancellation | Records no admitted run and sends no native write |
+| Cancellation ends the wait after admission | Returns cancellation and can look up the run | Continues the admitted run under its own deadline |
+| A run deadline passes after possible delivery | Reports an in-doubt outcome | Records the uncertainty for recovery |
+
+Use a request ID to resolve uncertain admission, and a run handle or its ID
+to inspect an admitted change. The [native Python reference](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit)
+shows how to cancel and rejoin the wait. The [diagram source](../../bindings/diagrams/async-commit.dot)
+is shared with that page.
+
+## Recovering an admitted run
+
+The journal records the operation, its attempts, and evidence from native
+interfaces. Save the run ID at admission. A new process can open the same
+durable journal with the same authority configuration and use that ID to
+find the run. The caller's timeout and the core's run deadline are
+independent.
+
+<a id="durable-run-diagram"></a>
+
+<!-- diagram: linked durable-run -->
+
+![A saved ID finds the journalled run. Status reads the record, outcome can continue the run, and stop asks for a safe end.](../../bindings/diagrams/durable-run.svg)
+
+| Operation | Effect |
+|---|---|
+| Look up a run or read its status | Reads journal evidence. Status is a point-in-time record of the run and makes no live device read. |
+| Get its outcome | Reads a settled result or continues an unfinished run. This may contact the device to verify or complete work. An effect that is still uncertain remains in doubt. |
+| Request a safe stop | Can stop before an effect and release preparation resources. If a submission could already have reached the device, a stop cannot undo it. Inspect the returned state. |
+
+`admitted`, `prepared` and `in-doubt` can still change. In `committed`,
+a run attempt made the change. In `satisfied`, the intended state was
+present without a committed attempt of this run. `not-committed`,
+`refused`, `lost-race` and `stopped` are final states. See the cause before
+deciding how to proceed.
+
+<a id="durable-run-python-example"></a>
+
+The fixture exercise opens and closes adaptors while retaining the same
+journal and simulated device. Both Python APIs can read the original
+result. The fixture verifies that the device received one commit.
+
+```sh
+python3 bindings/python/examples/adaptor/durable_run.py
 ```
 
-- **Names.** `AsyncAdaptor` and `AsyncTransaction` are in the same package as `Adaptor` and `Transaction`, as in httpx and psycopg. A module can import both, and the name tells which form it is.
-- **The loop of the call.** Each call gets the running loop when it starts, makes an asyncio future, and releases the GIL. The core completes the future with `call_soon_threadsafe`. Thus any loop works, such as uvloop, or a new loop for each test.
-- **Trio.** The binding does not support trio directly. Trio code uses the sync API with `trio.to_thread.run_sync`.
-- **The sync API in a running loop.** The sync API refuses to run in a thread that has a running loop, as `asyncio.run` does. It would stop the loop, and it would deadlock with an async driver of the program that needs the loop.
-- **Callbacks.** A driver is a `Protocol` with `async def` or `def` methods. The core runs each coroutine of a callback on the loop of the call that needs it, which that call got when it started. A late answer to a closed loop is dropped. The async API runs a sync callback with `asyncio.to_thread`, so it does not stop the loop. The sync API cannot use an async callback, and refuses one when the adaptor opens.
-- **Cancellation.** The library never catches `asyncio.CancelledError` without raising it again, because `TaskGroup` and `asyncio.timeout` need it. The run is in the core, not in a task of the loop, so it continues without `asyncio.shield`.
-- **Types.** The stubs give `async def`, `AsyncIterator` and `Self`, so a type checker tells the two forms apart.
-- **Version.** The minimum is Python 3.11, for `TaskGroup`, `asyncio.timeout` and `except*`. The [errors](errors.md#python) use `except*` for `PartialError`.
+[Fixture source](../../bindings/python/examples/adaptor/durable_run.py) ·
+[Diagram source](../../bindings/diagrams/durable-run.dot) ·
+[Python `Run`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.Run.html#run-recovery-example) ·
+[Python `AsyncRun`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.AsyncRun.html#async-run-recovery-example)
+
+## Python
+
+Use `AsyncAdaptor` in asyncio. Await a device read or a transaction
+operation that can wait for I/O. Obtaining the device and editing the draft
+are local steps. A blocking caller uses `Adaptor` outside the event loop.
+
+<a id="python-load-preview-example"></a>
+
+This fragment takes a configured `AsyncDevice` and shows which steps wait.
+The fixture below supplies the connection, starting pool and journal.
+
+<!-- example-links: python-load-preview -->
+
+```python
+from bigip_control import pool
+
+async def inspect_ratio_change(device):
+    async with device.transaction("checkout-ratio") as tx:
+        tx.edit(pool("/P/checkout")).members["web1:8443"].ratio = 6
+        await tx.load()
+        return tx.preview()
+```
+
+[Check the native transaction methods](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction) ·
+[Use a blocking adaptor](../../bindings/python/docs/adaptor.md) ·
+[Recover after cancelling a wait](#recovering-an-admitted-run)
+
+<a id="python-async-commit-fixture"></a>
+
+Run the [complete fixture](../../bindings/python/examples/adaptor/async_commit.py)
+from the repository root with the Python binding installed. It cancels the caller's
+wait after admission. The same run returns `committed` and the fixture verifies
+one device write.
+
+```bash
+python bindings/python/examples/adaptor/async_commit.py
+```
+
+Use Python's asyncio APIs for cancellation and time limits. With Trio, call
+the blocking API in `trio.to_thread.run_sync`. A blocking API call in a thread
+with a running asyncio loop refuses. The async stubs identify awaitable calls
+with `async def`. The current Python estate transaction interface is blocking.
 
 ## Java
 

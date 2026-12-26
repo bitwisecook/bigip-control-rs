@@ -1,0 +1,153 @@
+# Repository-relative targets. The portable builder resolves them from each page.
+
+[diagram.control-layers]
+source = "docs/guides/control-layers.dot"
+
+[diagram.control-layers.nodes]
+host = "docs/design/layers.md#host-integrations"
+estate = "docs/design/layers.md#estate-transactions"
+executor = "docs/design/execution-contracts.md"
+adaptor = "docs/design/layers.md#the-adaptor"
+model = "docs/design/object-model.md#read-evidence-and-draft-changes"
+driver = "docs/design/layers.md#transports-under-each-driver"
+transport = "docs/guides/transport.md"
+
+[diagram.observation-flow]
+source = "docs/guides/observation-flow.dot"
+
+[diagram.observation-flow.nodes]
+device = "docs/design/api/adapter.md"
+view = "docs/design/object-model.md#read-evidence-and-draft-changes"
+draft = "docs/design/object-model.md#changes-to-objects"
+preview = "docs/design/layers.md#see-the-preview"
+execution = "docs/design/execution-contracts.md"
+
+[example.archive-read]
+Adaptor = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor"
+Connection = "python-api/api/bigip_control.Connection.html#bigip_control.Connection"
+"Adaptor.open" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.open"
+"Connection.file" = "python-api/api/bigip_control.Connection.html#bigip_control.Connection.file"
+"adaptor.device" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.device"
+"device.load" = "python-api/api/bigip_control.Device.html#bigip_control.Device.load"
+"view.get" = "python-api/api/bigip_control.View.html#bigip_control.View.get"
+"ltm.Virtual" = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual"
+"listener.destination" = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual.destination"
+
+[example.follow-a-pool]
+Adaptor = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor"
+Connection = "python-api/api/bigip_control.Connection.html#bigip_control.Connection"
+"Adaptor.open" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.open"
+"Connection.file" = "python-api/api/bigip_control.Connection.html#bigip_control.Connection.file"
+"adaptor.device" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.device"
+"ltm.Virtual" = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual"
+"view.get" = "python-api/api/bigip_control.View.html#bigip_control.View.get"
+"listener.default_pool" = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual.default_pool"
+
+[diagram.python-interpret-input]
+source = "docs/guides/python-interpret-input.dot"
+
+[diagram.python-interpret-input.nodes]
+input = "docs/design/object-model.md#what-an-object-is"
+binding = "bindings/python/docs/index.md#api-reference"
+value = "docs/design/native-types.md"
+
+[diagram.profiling-flow]
+source = "docs/guides/profiling-flow.dot"
+
+[diagram.profiling-flow.nodes]
+source = "docs/guides/profiling.md"
+profiler = "bindings/python/docs/profiling.md"
+report = "bindings/python/docs/profiling.md#decode-a-saved-timing-response"
+
+[example.endpoint]
+Endpoint = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint"
+"Endpoint.parse" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.parse"
+"endpoint.address" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.address"
+"endpoint.route_domain" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.route_domain"
+"endpoint.port" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.port"
+"endpoint.folder" = "python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint.folder"
+
+[example.invoke]
+invoke = "python-api/api/bigip_control.invoke.html#bigip_control.invoke"
+
+[example.python-guide-quick-start]
+Adaptor = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor"
+Connection = "python-api/api/bigip_control.Connection.html#bigip_control.Connection"
+invoke = "python-api/api/bigip_control.invoke.html#bigip_control.invoke"
+"Adaptor.open" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.open"
+"Connection.file" = "python-api/api/bigip_control.Connection.html#bigip_control.Connection.file"
+"device.load" = "python-api/api/bigip_control.Device.html#bigip_control.Device.load"
+"ltm.Virtual" = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual"
+
+[example.exchange]
+"transport.Exchange" = "python-api/api/bigip_control.transport.Exchange.html#bigip_control.transport.Exchange"
+send = "python-api/api/bigip_control.transport.Exchange.html#bigip_control.transport.Exchange.send"
+Response = "python-api/api/bigip_control.transport.Response.html#bigip_control.transport.Response"
+"Connection.exchange" = "python-api/api/bigip_control.Connection.html#bigip_control.Connection.exchange"
+RestDriver = "python-api/api/bigip_control.RestDriver.html#bigip_control.RestDriver"
+"Adaptor.open" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.open"
+
+[diagram.plan-flow]
+source = "docs/guides/plan-flow.dot"
+
+[diagram.plan-flow.nodes]
+intent = "docs/design/api/intent.md#inputs-from-any-source-of-truth"
+planning = "docs/design/planning.md#how-the-planner-compiles-a-plan"
+qualification = "docs/design/reconciliation.md#public-operations"
+execution = "docs/design/execution-contracts.md"
+
+[diagram.execution-flow]
+source = "docs/guides/execution-flow.dot"
+
+[diagram.execution-flow.nodes]
+host = "docs/design/reconciliation.md#public-operations"
+journal = "docs/design/layers.md#virtual-transactions"
+worker = "docs/design/execution-contracts.md#public-ports"
+result = "docs/design/errors.md#what-starts-a-second-try"
+recovery = "docs/design/async-calls.md#recovering-an-admitted-run"
+
+[diagram.secret-flow]
+source = "docs/guides/secret-flow.dot"
+
+[diagram.secret-flow.nodes]
+caller = "docs/design/secrets.md#tokens"
+protected = "docs/design/secrets.md#the-path-of-a-value"
+resolver = "docs/design/secrets.md#the-resolver"
+device = "docs/design/secrets.md#what-the-device-protects"
+
+[diagram.projection-flow]
+source = "docs/guides/projection-flow.dot"
+
+[diagram.projection-flow.nodes]
+source = "docs/design/api/adapter.md#one-meaning-for-each-field"
+catalogue = "docs/design/shared-catalogue.md#sources"
+model = "docs/design/object-model.md#what-an-object-is"
+binding = "bindings/python/docs/adaptor.md#observations"
+
+[diagram.async-commit]
+source = "bindings/diagrams/async-commit.dot"
+
+[diagram.async-commit.nodes]
+draft = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction"
+admission = "docs/design/async-calls.md#run-admission-and-caller-waits"
+run = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun"
+wait = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit"
+outcome = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.outcome"
+
+[diagram.durable-run]
+source = "bindings/diagrams/durable-run.dot"
+
+[diagram.durable-run.nodes]
+identity = "docs/design/async-calls.md#recovering-an-admitted-run"
+lookup = "python-api/api/bigip_control.AsyncAdaptor.html#bigip_control.AsyncAdaptor.run"
+handle = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun"
+journal = "docs/design/execution-contracts.md"
+status = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.status"
+outcome = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.outcome"
+stop = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.stop"
+
+[example.python-load-preview]
+"device.transaction" = "python-api/api/bigip_control.AsyncDevice.html#bigip_control.AsyncDevice.transaction"
+"tx.edit" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.edit"
+"tx.load" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.load"
+"tx.preview" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.preview"

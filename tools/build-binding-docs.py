@@ -23,6 +23,7 @@ from urllib.parse import quote, unquote, urlsplit
 from manual_examples import example_styles, highlighted_code
 import html_rewrite
 import native_binding_docs
+import python_catalogue_docs
 import render_rest_usage
 import binding_coverage
 import binding_scenarios
@@ -39,6 +40,7 @@ TCL_MANUAL = "tcl-api"
 GO_SOURCE = ROOT / "bindings/go/doc.go"
 GO_MANUAL = "go-api"
 MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides")
+DESIGN_FOLDER = "docs/design"
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
@@ -165,6 +167,9 @@ EXAMPLE_FILES = {
         "bindings/python/examples/adaptor/virtual_configuration.py",
         "bindings/python/examples/model/objects.py",
         "bindings/python/examples/estate/estate.py", "bindings/python/examples/layers.py",
+        "bindings/python/examples/estate/observed_object.py",
+        "bindings/python/examples/adaptor/async_commit.py",
+        "bindings/python/examples/adaptor/durable_run.py",
         "bindings/python/examples/adaptor/observe.py", "bindings/python/examples/adaptor/object.py", "bindings/python/examples/driver/inspect_rest.py", "bindings/python/examples/orchestrator/rollout.py",
         "bindings/python/examples/orchestrator/traffic.py",
         "bindings/python/examples/estate/typed_deploy.py", "bindings/python/examples/estate/extension.py",
@@ -294,6 +299,28 @@ def build_extra_native_manuals(out, resources, ref):
     return reference_targets
 
 
+@cache
+def glossary_definitions(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def glossary_hovers(html, out):
+    if "glossary.html#term-" not in html:
+        return html
+    asset = out / PYTHON_MANUAL / "_static/glossary-definitions.json"
+    if not asset.is_file():
+        return html
+    definitions = glossary_definitions(asset)
+
+    def title(href):
+        url = urlsplit(href)
+        if url.path.endswith("glossary.html"):
+            return definitions.get(unquote(url.fragment))
+        return None
+
+    return html_rewrite.link_titles(html, title)
+
+
 def convert(path, destination, resources, ref, out):
     source = path.read_text(encoding="utf-8")
     html = subprocess.run(
@@ -303,9 +330,25 @@ def convert(path, destination, resources, ref, out):
 
     def link(attr, raw):
         url = urlsplit(raw)
-        if url.scheme or url.netloc or not url.path:
+        if raw.startswith(SITE + PYTHON_MANUAL + "/"):
+            native_page = out / unquote(url.path.removeprefix(urlsplit(SITE).path))
+            if not native_page.resolve().is_relative_to(out) or not native_page.is_file():
+                return None
+            target = relative(native_page, destination.parent)
+        elif url.scheme or url.netloc or not url.path:
             return None
-        resource = (path.parent / unquote(url.path)).resolve()
+        else:
+            resource = (path.parent / unquote(url.path)).resolve()
+            target = resource_link(resource)
+            if target is None:
+                return None
+        if url.query:
+            target += "?" + url.query
+        if url.fragment:
+            target += "#" + url.fragment
+        return target
+
+    def resource_link(resource):
         if resource in resources:
             target = relative(resources[resource], destination.parent)
         elif resource.is_relative_to(ROOT) and resource.exists():
@@ -315,14 +358,24 @@ def convert(path, destination, resources, ref, out):
             target = relative(out / resource.relative_to(ROOT), destination.parent)
         else:
             return None
-        if url.query:
-            target += "?" + url.query
-        if url.fragment:
-            target += "#" + url.fragment
         return target
 
+    html = html_rewrite.links(html, link)
+    authored_metadata = ROOT / "docs/guides/authored-links.toml"
+    has_authored_links = "<!-- diagram: linked " in html or "<!-- example-links: " in html
+    if has_authored_links and authored_metadata.is_file() and (out / PYTHON_MANUAL / "index.html").is_file():
+        import authored_links
+
+        def authored_target(raw):
+            url = urlsplit(raw)
+            target = resource_link((ROOT / unquote(url.path)).resolve())
+            if target is None:
+                raise ValueError(f"{path}: unknown authored link target {raw!r}")
+            return f"{target}#{url.fragment}" if url.fragment else target
+
+        html = authored_links.render(html, ROOT, tomllib.loads(authored_metadata.read_text()), authored_target)
     title = next((line[2:].strip() for line in source.splitlines() if line.startswith("# ")), path.stem)
-    return escape(title), html_rewrite.links(html, link)
+    return escape(title), glossary_hovers(html, out)
 
 
 def check_coverage():
@@ -371,14 +424,36 @@ def build_python_manual(out):
         staging = Path(directory)
         sources = staging / "sources"
         shutil.copytree(PYTHON_SOURCE, sources)
+        shutil.copytree(ROOT / "bindings/diagrams", sources / "diagrams")
+        links = tomllib.loads((sources / "reference-links.toml").read_text())
+        for diagram_name, nodes in links["diagram"].items():
+            diagram = sources / "diagrams" / f"{diagram_name}.dot"
+            source_name = links.get("diagram_sources", {}).get(diagram_name, diagram_name)
+            source_diagram = ROOT / "bindings/diagrams" / f"{source_name}.dot"
+            graph = source_diagram.read_text().rstrip()
+            attributes = []
+            for node, reference in nodes.items():
+                symbol, _, member = reference.partition("#")
+                qualified = f"bigip_control.{symbol}"
+                anchor = f"{qualified}.{member}" if member else qualified
+                url = json.dumps(f"../api/{qualified}.html#{anchor}")
+                attributes.append(f'    {node} [URL={url}, target="_top"];')
+            diagram.write_text(graph.removesuffix("}") + "\n".join(attributes) + "\n}\n")
+
+        shutil.copyfile(ROOT / "docs/glossary.rst", sources / "glossary.rst")
         examples = sources / "examples"
         examples.mkdir()
-        for entry in EXAMPLE_FILES["python"]:
+        family_sources = tomllib.loads((sources / "coverage.toml").read_text())["families"]
+        python_examples = (*EXAMPLE_FILES["python"], *(family["source"] for family in family_sources.values()))
+        for entry in python_examples:
             source = ROOT / entry
             if source.suffix == ".py":
                 shutil.copyfile(source, examples / source.name)
             elif source.suffix == ".svg":
                 shutil.copyfile(out / entry, examples / source.name)
+        import runpy
+        word_generator = runpy.run_path(str(PYTHON_SOURCE / "native_words.py"))
+        word_generator["stage"](ROOT, sources)
         subprocess.run(
             [sys.executable, "-m", "sphinx", "-W", "-b", "html", "-d", str(staging / "doctrees"),
              "-D", "bigip_manual_root=../", str(sources), str(out / PYTHON_MANUAL)],
@@ -459,12 +534,22 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the binding manuals (make docs)")
     out.mkdir(parents=True, exist_ok=True)
-    sources = sorted(path for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.md"))
+    folders = (*MANUAL_FOLDERS, DESIGN_FOLDER) if python_docs else MANUAL_FOLDERS
+    sources = sorted(path for folder in folders for path in (ROOT / folder).rglob("*.md"))
     sources += [ROOT / "docs/build-bindings.md", ROOT / "docs/native-tools.md"]
     pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
     pages[ROOT / "bindings/README.md"] = out / "index.html"
     assets = {path: out / path.relative_to(ROOT)
-              for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.svg")}
+              for folder in folders for path in (ROOT / folder).rglob("*.svg")}
+    if python_docs:
+        for path in (ROOT / "bindings/python/examples").rglob("*.py"):
+            assets[path] = out / path.relative_to(ROOT)
+        for directory in ("bindings/diagrams", "docs/guides"):
+            for path in (ROOT / directory).rglob("*.dot"):
+                assets[path] = out / path.relative_to(ROOT)
+        for path in (ROOT / DESIGN_FOLDER / "diagrams").rglob("*"):
+            if path.is_file():
+                assets[path] = out / path.relative_to(ROOT)
     for entry in (*ESTATE_FIXTURES, *(entry for paths in EXAMPLE_FILES.values() for entry in paths)):
         if (ROOT / entry).is_file():
             assets[ROOT / entry] = out / entry
@@ -475,6 +560,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if python_docs:
         build_python_manual(out)
         resources[PYTHON_SOURCE / "index.rst"] = out / PYTHON_MANUAL / "index.html"
+        resources[ROOT / "docs/glossary.rst"] = out / PYTHON_MANUAL / "glossary.html"
     else:
         resources[PYTHON_SOURCE / "index.rst"] = pages[ROOT / "bindings/python/docs/index.md"]
     if tcl_docs:
@@ -559,13 +645,38 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                 verify_native_target(target, anchor)
                 fragment = f"#{anchor}" if anchor else ""
                 body += f'<p><a href="{relative(target, dest.parent)}{fragment}">{escape(label)}</a></p>'
+            if language == "Python":
+                def site_link(path):
+                    return relative(out / path, dest.parent)
+
+                def native_link(symbol, member=None):
+                    qualified = f"bigip_control.{symbol}"
+                    page = out / PYTHON_MANUAL / "api" / f"{qualified}.html"
+                    anchor = f"{qualified}.{member}" if member else qualified
+                    verify_native_target(page, anchor)
+                    return f"{relative(page, dest.parent)}#{anchor}"
+
+                body = python_catalogue_docs.decorate(path, body, site_link, native_link if enabled else None)
+                body = glossary_hovers(body, out)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(PAGE.format(title=escape(title), body=body,
                                         css=relative(out / "style.css", dest.parent),
                                         home=relative(out / "index.html", dest.parent)))
 
         if language != render_archive_reference.BROWSER:
-            return render_tcl_reference.render(ROOT, language, reference_page)
+            count = render_tcl_reference.render(ROOT, language, reference_page)
+            if language == "Python":
+                for old, current in render_tcl_reference.python_tmsh_aliases(ROOT).items():
+                    legacy = location / old
+                    # A case-insensitive tree already uses this spelling for another topic.
+                    if not legacy.exists():
+                        href = escape(relative(location / current, legacy.parent), quote=True)
+                        legacy.write_text(
+                            '<!doctype html><meta charset="utf-8">'
+                            f'<meta http-equiv="refresh" content="0; url={href}">'
+                            f'<link rel="canonical" href="{href}"><p><a href="{href}">Open the tmsh topic</a></p>'
+                        )
+            return count
 
         def browser_page(path, title, body, parent, api=None):
             reference_page(path, title,
@@ -668,12 +779,19 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
         paths = {site / "style.css"}
         examples = EXAMPLE_FILES.get(language, ())
         fixtures = ESTATE_FIXTURES if examples else ()
-        for entry in (*entries, *examples, *fixtures, "docs/guides", "bindings/coverage.html", "coverage"):
+        shared_docs = ("docs/guides", "bindings/coverage.html", "coverage")
+        if language == "python" and python_docs:
+            shared_docs += (DESIGN_FOLDER, "bindings/diagrams", "bindings/python/examples",
+                            "bindings/protocol/docs", "docs/build-bindings.html", "docs/native-tools.html")
+        for entry in (*entries, *examples, *fixtures, *shared_docs):
             path = site / entry
             if path.is_dir():
                 paths.update(p for p in path.rglob("*") if p.is_file())
             elif path.is_file():
                 paths.add(path)
+        if language == "python":
+            reference = site / "reference/python"
+            paths.difference_update(reference / alias for alias in render_tcl_reference.python_tmsh_aliases(ROOT))
         filename = f"bigip-control-manuals-{language}-{VERSION}.zip"
         with zipfile.ZipFile(out / filename, "w", zipfile.ZIP_DEFLATED) as archive:
             document = PAGE.format(title=f"BIG-IP {language} manual",

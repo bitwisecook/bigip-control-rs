@@ -26,6 +26,26 @@ flowchart LR
   snapshot --> report[bigip-report]
 ```
 
+## Use one estate definition across planning and reporting
+
+The author supplies authorities, topology and [placement](../glossary.rst#term-Placement) rules. The planner uses their relationships to select a deployment scope. A connected adaptor supplies observations only when an operation asks it to read.
+
+<a id="estate-definition-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Desired resources enter the estate planner. Qualify the preview before admitting checked execution.](../guides/plan-flow.svg)
+
+[Try the checkout estate](../../bindings/python/docs/estate-deployment.md) · [Build a topology in Python](../../bindings/python/docs/estate-deployment.md#build-a-topology-in-python) · [Diagram source](../guides/plan-flow.dot)
+
+<a id="estate-definition-worked-example"></a>
+
+Run the fixture with the Python binding installed. It reports `create` for a versioned absence and `blocked` for unknown evidence.
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
 ## Small and large estates
 
 An HA pair is three items. A site, a role, a link or a network is not necessary.

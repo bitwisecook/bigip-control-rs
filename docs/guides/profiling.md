@@ -14,6 +14,26 @@ each input visible.
 | Captured bytecode that matches | The instruction list, operands, branch targets and half-open source byte ranges. A path that replays in only one way supplies instruction counts and branch percentages. |
 | Request or packet observations with independent times | Request, response and leg latency, when the correlation and the clock uncertainty are known. Timing must have event or packet timestamps, or instrumented clocks. |
 
+## Match the source to the diagnostic
+
+Use a timing response for counters. Use a capture for replay. Use a bytecode export for disassembly. Start with a saved response when you need to test the parser.
+
+<a id="guide-profiling-flow-diagram"></a>
+
+<!-- diagram: linked profiling-flow -->
+
+![A native timing reply or capture enters the profiler. The binding exposes the report values.](profiling-flow.svg)
+
+[Python profiling examples](../../bindings/python/docs/profiling.md) · [Diagram source](profiling-flow.dot)
+
+<a id="guide-profiling-flow-example"></a>
+
+Run the Python decoder with the binding installed. It prints the HTTP_REQUEST event and its counter. A dash marks an omitted value.
+
+```bash
+python bindings/python/examples/profile/timing.py /Common/checkout fixtures/profiler/rule-timing.json
+```
+
 ## Read and replay
 
 All language bindings decode a saved body of rule statistics. Supply its

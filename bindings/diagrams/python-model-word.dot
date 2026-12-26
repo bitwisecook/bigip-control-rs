@@ -1,0 +1,10 @@
+digraph python_model_word {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    owner [label="Observed field"];
+    model_word [label="Typed string value"];
+    known [label="Check is_known"];
+    owner -> model_word [label="Read a recorded value"];
+    model_word -> known [label="Check catalogue membership"];
+}

@@ -1,8 +1,17 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
+from html import escape
+import json
+from pathlib import Path
+import re
+import tomllib
+
+from docutils import nodes
+
 project = "BIG-IP Python bindings"
-extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary"]
+extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary", "sphinx.ext.graphviz"]
+graphviz_output_format = "svg"
 autosummary_generate = True
 
 # Give classes distinct filenames on case-insensitive filesystems. Keep the
@@ -16,6 +25,7 @@ autosummary_filename_map = {
 
 exclude_patterns = ["_templates"]
 templates_path = ["_templates"]
+html_static_path = ["_static"]
 
 # The published site sets bigip_manual_root to a relative path. A separate build links to the web.
 def configure_catalogue_links(app, config):
@@ -43,7 +53,102 @@ def add_type_names():
         setattr(_kinds, name, getattr(bigip_control, name))
 
 
+def glossary_definitions(app):
+    definitions = {}
+    glossary = app.env.get_doctree("glossary")
+    for item in glossary.findall(nodes.definition_list_item):
+        definition = item.next_node(nodes.definition)
+        if definition is not None:
+            for term in item.findall(nodes.term):
+                definitions.update(
+                    (anchor, " ".join(definition.astext().split())) for anchor in term["ids"]
+                )
+    return definitions
+
+
+def add_glossary_hover(app, document, _page):
+    links = []
+    for link in document.findall(nodes.reference):
+        path, _, anchor = link.get("refuri", "").partition("#")
+        if path.endswith("glossary.html") and anchor.startswith("term-"):
+            links.append((link, anchor))
+    if links:
+        definitions = glossary_definitions(app)
+        for link, anchor in links:
+            if anchor in definitions:
+                link["reftitle"] = definitions[anchor]
+
+
+def export_glossary_definitions(app, exception):
+    if exception is None and app.builder.format == "html":
+        path = Path(app.outdir) / "_static" / "glossary-definitions.json"
+        path.write_text(json.dumps(glossary_definitions(app), ensure_ascii=False, sort_keys=True),
+                        encoding="utf-8")
+
+
+REFERENCE_LINKS = tomllib.loads(Path(__file__).with_name("reference-links.toml").read_text())
+NATIVE_COVERAGE = tomllib.loads(Path(__file__).with_name("coverage.toml").read_text())
+word_inventory = Path(__file__).with_name("generated_words.json")
+GENERATED_WORDS = json.loads(word_inventory.read_text()) if word_inventory.exists() else {}
+autosummary_context = {"native_coverage": NATIVE_COVERAGE, "generated_words": GENERATED_WORDS}
+IDENTIFIER = re.compile(
+    r'(?P<dot><span class="o">\.</span>)?'
+    r'(?P<token><span class="n[cfnab]?">(?P<name>[A-Za-z_]\w*)</span>)'
+)
+
+
+def link_reference_examples(app, page, _template, context, _doctree):
+    examples = REFERENCE_LINKS["examples"].get(page, {})
+    entity = NATIVE_COVERAGE["entities"].get(page.removeprefix("api/"))
+    if entity and entity.get("effect"):
+        family_links = REFERENCE_LINKS["family_examples"][entity["family"]]
+        fragment = f"{page.removeprefix('api/').replace('.', '-').replace('_', '-').lower()}-{entity['example']}"
+        examples = {**examples, fragment: family_links}
+    word = GENERATED_WORDS.get(page.removeprefix("api/"))
+    if word:
+        symbol = page.removeprefix("api/bigip_control.")
+        examples = {**examples, f"{word['diagram']}-python-example": {
+            word["name"]: symbol,
+            ".is_known": f"{symbol}#is_known",
+        }}
+    for fragment, links in examples.items():
+        example = re.compile(
+            rf'(<div\b(?=[^>]*\bid="{re.escape(fragment)}")[^>]*>.*?<pre>)(.*?)(</pre>)',
+            re.DOTALL,
+        )
+
+        def link_block(block):
+            previous_end = -1
+            previous_name = ""
+
+            def link_token(match):
+                nonlocal previous_end, previous_name
+                dot, token, name = match.groups()
+                receiver = previous_name if previous_end == match.start() else ""
+                previous_end, previous_name = match.end(), name
+                scoped = links.get(f"{receiver}.{name}") if dot and receiver else None
+                reference = scoped or (links.get(f".{name}") if dot else None) or links.get(name)
+                if reference is None:
+                    return match[0]
+                symbol, _, member = reference.partition("#")
+                symbol = f"bigip_control.{symbol}"
+                target = app.builder.get_relative_uri(page, f"api/{symbol}")
+                anchor = f"{symbol}.{member}" if member else symbol
+                href = escape(f"{target}#{anchor}", quote=True)
+                return (dot or "") + f'<a class="reference internal" href="{href}">{token}</a>'
+
+            return block[1] + IDENTIFIER.sub(link_token, block[2]) + block[3]
+
+        context["body"], count = example.subn(link_block, context["body"])
+        if count != 1:
+            raise ValueError(f"{page}: expected one Python example with anchor {fragment}")
+
+
 def setup(app):
     add_type_names()
+    app.add_css_file("linked-api-examples.css")
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
     app.connect("config-inited", configure_catalogue_links)
+    app.connect("doctree-resolved", add_glossary_hover)
+    app.connect("html-page-context", link_reference_examples)
+    app.connect("build-finished", export_glossary_definitions)

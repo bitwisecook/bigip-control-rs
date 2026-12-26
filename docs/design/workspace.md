@@ -16,6 +16,18 @@ The managed drivers read BIG-IP configuration. Checked changes and releases run 
 
 The [public API design](api/README.md) gives the shared records, signatures and examples. For direct access to one device, start with the [appliance adaptor](api/adapter.md).
 
+## Choose a boundary for your host
+
+Use the object model or planner for local inspection. Use the adaptor for a device read. Put a checked operation through execution when the caller must track device effects. Add estate orchestration for dependencies across authorities.
+
+<a id="workspace-flow-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The host can read through the adaptor or send a checked estate plan through execution.](../guides/control-layers.svg)
+
+[Read a checkout listener](../../bindings/python/docs/layers.md) · [Use a distributed worker](api/runtime.md) · [Locate the Rust packages](workspace.md#directories-and-dependency-direction) · [Diagram source](../guides/control-layers.dot)
+
 ## Integration points
 
 Select the smallest extension that does the work.
@@ -87,7 +99,7 @@ A host can change one column at a time if the coordination guarantees of the sto
 
 ## Directories and dependency direction
 
-**This section gives the code now.** The [layers](layers.md#this-repository) page gives the target, and where the two differ about the target, the layers page is correct.
+The directory map shows the implemented workspace. The package table also records design boundaries, including the intended pack and audit separation. Check the [workspace manifest](../../Cargo.toml) for packages that are available in this checkout.
 
 ```text
 crates/
@@ -95,12 +107,14 @@ crates/
   adaptor/              appliance access, observation and codecs
   drivers/              native REST, tmsh, archive and statistics drivers
   transports/           HTTPS, SSH, shell and file carriers
-  bigip-profiler/       timing and connection samples
-  bigip-estate/         devices, traffic, placement and rules
-  bigip-orchestrator/   estate and application planning
-  bigip-journal/        encrypted local store
-  bigip-secrets/        resolvers that get the values of secrets
-  bigip-control/        the one package that Rust users import
+  profiler/            timing and connection samples
+  estate/              devices, traffic, placement and rules
+  application/         application documents, packs and expansion
+  orchestrator/        estates, releases and retirement
+  execution/           checked execution, claims and store contracts
+  journal/             encrypted local store
+  secrets/             resolvers for protected values
+  control/             public Rust facade
 bindings/
   protocol/             requests and replies shared by the bindings
   bridge/               the helper program
@@ -111,7 +125,7 @@ docs/                   guides and design
 tools/                  packaging and manual builders
 ```
 
-Each package in `crates/` has the name of its folder. Rust users import `bigip_control`, which exports the other packages again. Each language folder holds the source, tests, examples and manual of one binding. Files that more than one language uses are in `fixtures/` or `bindings/tests/`.
+Each library package uses its layer's name with a `bigip-` prefix. Driver and transport packages also carry their implementation name. Rust users import `bigip_control`, which exports the other packages again. Each language folder holds the source, tests, examples and manual of one binding. Files that more than one language uses are in `fixtures/` or `bindings/tests/`.
 
 The object model and the configuration parser are packages in `bigip-conf-tree-rs`: [`bigip-object`](object-model.md#where-it-lives) and `bigip-conf-tree`. The archive reader, `bigip-archive`, is in `bigip-archive-rs`.
 
@@ -121,10 +135,11 @@ A package exists only for one of these reasons: it isolates a large dependency, 
 |---|---|---|
 | `bigip-planner` | Managed lifecycle records, checked changes, and the [order of steps](object-model.md#the-order-of-steps) in one authority. | `bigip-object`, `bigip-call` |
 | `bigip-adaptor` | Device operation codecs, driver binding, views and projections. | object, planner, drivers, transports |
-| `bigip-packs` | The LTM, GTM, APM, AFM, Advanced WAF and PEM packs, and the generic catalogue pack. Each pack is a feature. The `worker` feature adds the device adaptors. The `irule-analysis` feature adds the analyser for Tcl code. | object, optional adaptor and device |
-| `bigip-audit` | Read-only interfaces to schedule, partition, compare and aggregate, and for drift policy and compliance. It uses the shared records for observations and projections. | object |
+| Pack separation (design) | The LTM, GTM, APM, AFM, Advanced WAF and PEM packs, and the generic catalogue pack. Each pack is a feature. The `worker` feature adds the device adaptors. The `irule-analysis` feature adds the analyser for Tcl code. | object, optional adaptor and device |
+| Independent audit (design) | Read-only interfaces to schedule, partition, compare and aggregate, and for drift policy and compliance. It uses the shared records for observations and projections. | object |
 | `bigip-estate` | The [estate definition](estate-definition.md): its items, the snapshot, placement, publication, trace, rules and the Tcl text. It starts no connection and has no other package of the project below it, so a report can use it alone. | none |
-| `bigip-orchestrator` | Schema expansion, naming, ownership, the planners for estates, releases and remediation, the bounded decision function and the runner | adaptor, object, planner, estate |
+| `bigip-application` | Application documents, packs, expansion, naming and ownership | object, estate |
+| `bigip-orchestrator` | Planners for estates, releases and retirement, and coordination across authorities | adaptor, object, planner, estate |
 | `bigip-execution` | The checked executor for one authority. The interfaces for the store, dispatcher, worker and deployer. The wire protocol, the entry point for workers, the in-memory store, the direct dispatcher, the fixture backend and the conformance suite. | adaptor, call, object, planner |
 | `bigip-driver-*` | Native operations and decoding, including the REST route catalogue and archive opening. | Call, transport, configuration and archive readers as needed |
 | `bigip-transport-*` | Exchange and carrier implementations. | Transport interfaces and call context |

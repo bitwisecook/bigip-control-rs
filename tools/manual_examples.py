@@ -37,6 +37,13 @@ def example_block(language, program, *, anchor=None):
     return f'<h3 id="{escape(anchor, quote=True)}">{language}</h3>' + highlighted_code(language, program)
 
 
+def python_example(program, snippet, *, anchor=None):
+    """Show an operation excerpt and link it to the complete bundled program."""
+    source = f"bindings/python/examples/{program}"
+    return (example_block("Python", snippet, anchor=anchor)
+            + f'<p><a href="python-example:{escape(source, quote=True)}">Complete Python program</a></p>')
+
+
 EXAMPLE_FOLDERS = {"JavaScript": "js", "TypeScript": "js", "C++": "cpp"}
 
 

@@ -3,13 +3,14 @@
 
 """Call examples for each language, and the property metadata of the REST manuals."""
 
+import ast
 from functools import lru_cache
 from html import escape
 import json
 import html_rewrite
 from shlex import join
 
-from manual_examples import REST_ENV, example_block
+from manual_examples import REST_ENV, example_block, python_example
 
 VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -85,15 +86,13 @@ INSPECTION_PROGRAMS = {
     "Tcl": ("bindings/tcl/examples/driver/inspect_rest.tcl", ["tclsh", "bindings/tcl/examples/driver/inspect_rest.tcl"]),
 }
 
-PYTHON_SETUP = "make setup\npython -m pip install ./bindings/python\n"
+PYTHON_MANUAL_SETUP = "Install the Python wheel for this SDK release, then run from the root of the Python manual or source checkout."
 TCL_SETUP = 'make tcl\nexport BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"\n'
 
 
 def native_example_setup(language, source, executable):
     if language == "Tcl":
         return TCL_SETUP
-    if language == "Python":
-        return PYTHON_SETUP
     library = '"${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"'
     if language in {"C", "C++"}:
         compiler = "cc -std=c11" if language == "C" else "c++ -std=c++17"
@@ -134,8 +133,34 @@ def inspect_arguments(path, method):
 
 def inspection_example(root, path, method, language):
     source, runner = INSPECTION_PROGRAMS[language]
-    command = runner + inspect_arguments(path, method)
+    arguments = inspect_arguments(path, method)
+    command = runner + arguments
     shell = native_example_setup(language, source, runner[0]) + join(command)
+    if language == "Python":
+        parameters = arguments[2:]
+        query = {}
+        if "--" in parameters:
+            separator = parameters.index("--")
+            query = dict(item.split("=", 1) for item in parameters[separator + 1:])
+            parameters = parameters[:separator]
+        call = [repr(parameter) for parameter in parameters]
+        if query:
+            call.append(f"query={query!r}")
+        snippet = (
+            "from bigip_control.driver.rest import Route\n\n"
+            f"route = Route(driver, {path!r}, providers=providers)\n"
+            f"reply = route.{method.lower()}({', '.join(call)})\n"
+            "print(reply.status)\n"
+        )
+        return (
+            f"<h2>Call this route</h2><p>{REST_ENV} {PYTHON_MANUAL_SETUP}</p>"
+            "<p>The excerpt uses a configured <code>RestDriver</code> and credential providers. "
+            "Replace the example resource keys with the keys of your objects.</p>"
+            f"<pre><code>{escape(shell)}</code></pre>"
+            "<p>The complete program prints the returned HTTP status, headers and body. "
+            "Check the status before you use the body.</p>"
+            + python_example("driver/inspect_rest.py", snippet)
+        )
     return (
         f"<h2>Call this route</h2><p>{REST_ENV} Run the program from the repository root. "
         "Replace the example resource keys with the full keys of your objects. "
@@ -146,7 +171,29 @@ def inspection_example(root, path, method, language):
     )
 
 
+@lru_cache(maxsize=3)
+def python_route_definition(root, method):
+    source = root / "bindings/python/python/bigip_control/driver/rest.py"
+    tree = ast.parse(source.read_text())
+    route = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Route")
+    function = next(node for node in route.body if isinstance(node, ast.FunctionDef) and node.name == method.lower())
+    arguments = function.args
+    arguments.args = arguments.args[1:]
+    signature = f"route.{function.name}({ast.unparse(arguments)}) -> {ast.unparse(function.returns)}"
+    return (
+        '<h2 id="python-definition">Python definition</h2>'
+        '<p><code>from bigip_control.driver.rest import Route</code></p>'
+        f'<pre><code>{escape(signature)}</code></pre>'
+        '<p>Supply each path parameter in template order. The call waits for a response. '
+        'It returns the status even if the device refuses the request.</p>'
+    )
+
+
 def examples(path, method, language, *, root):
     if method not in READ_METHODS:
+        if language == "Python":
+            return ('<h2>Binding availability</h2><p>The Python route interface exposes GET, HEAD and OPTIONS. '
+                    'This method describes a native device operation. Use the checked adaptor '
+                    'transaction workflow for supported managed writes.</p>')
         return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an operation of the device, and the page is for reference only.</p>'
     return inspection_example(root, path, method, language)

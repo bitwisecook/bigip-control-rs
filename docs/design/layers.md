@@ -4,15 +4,60 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 [Workspace](workspace.md) · [Appliance adaptor](api/adapter.md) · [Object model](object-model.md) · [Shared catalogue](shared-catalogue.md) · [Application schema](application-schema.md) · [Native types](native-types.md)
 
-The other design pages tell what the library does. This page tells where each part lives, which types carry the data between the parts, and the order in which the code gets there. It also changes the layout of this repository, so that each layer has one place.
+The other design pages tell what the library does. Use this page to find the layer and types that own an operation. It also records the decisions that drove the repository layout.
 
 **Status: draft.** The [decisions](#decisions-that-are-open) at the end are not made.
 
+## System boundaries and a first read
+
+The same [adaptor](../glossary.rst#term-Adaptor) can read a connected authority
+or a saved archive. Both return evidence in a [view](../glossary.rst#term-View).
+When a caller requests a change, execution admits a checked plan and records
+the [run](../glossary.rst#term-Run). An application adds release policy and an
+estate adds placement across authorities. The transport carries a native
+request chosen by a driver. It does not own application policy.
+
+<a id="control-layer-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![Hosts read through an adaptor. Applications and estates send checked plans through execution. The adaptor projects observations and calls a driver and transport.](../guides/control-layers.svg)
+
+[Diagram source](../guides/control-layers.dot) · [Devices and observations](#the-adaptor) ·
+[Admission and execution](#virtual-transactions) · [Estate coordination](#estate-transactions)
+
+<a id="archive-read-example"></a>
+
+Run this read-only Python example from the repository root with the Python
+binding installed. The fixture contains one virtual server. The adaptor selects
+an archive driver for the file, and the view exposes the virtual's typed fields.
+
+<!-- example-links: archive-read -->
+
+```python
+from bigip_control import Adaptor, Connection
+from bigip_control.model import ltm
+
+adaptor = Adaptor.open({"site": Connection.file("fixtures/checkout.scf")})
+device = adaptor.device("site")
+view = device.load(ltm.Virtual, "/Common/checkout")
+listener = view.get(ltm.Virtual, "/Common/checkout")
+assert listener is not None
+print(listener.destination)
+```
+
+[Python layer guide](../../bindings/python/docs/layers.md) ·
+[Python `Adaptor`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor) ·
+[Python `Device.load`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.Device.html#bigip_control.Device.load)
+
 ## Why the code must change
 
-The designs give one adaptor, one object model and one catalogue. The code does not do this yet.
+This table records the problems that prompted the workspace redesign. Read the
+[workspace package map](workspace.md#directories-and-dependency-direction) for
+the current code. Use the [release evidence](acceptance-evidence.md) to check
+which native operations have qualified.
 
-| Design | Code now |
+| Design goal | Problem in the earlier code |
 |---|---|
 | One model for every object, every driver and every binding | Five models. A view, a second graph of text nodes, typed configuration records with their own projections, observations keyed by a closed list of ten kinds, and a set of handles in each language. Seven different words for a kind. |
 | Kinds, fields and links come from the [catalogue](shared-catalogue.md#sources) | A schema written by hand for five LTM kinds. `load` refuses every other kind. |

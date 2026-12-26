@@ -17,6 +17,18 @@ The states are:
 - **Partial**: some of the case has a test. The text says which part is open.
 - **Gap**: there is no test, or no code.
 
+## Read the evidence for the scope you need
+
+Start with the release milestone and find the test or lab row for the requested operation. Read its build, carrier and role before using it as release evidence. Synthetic tests cover fixture behaviour. Use the named lab evidence for device qualification.
+
+<a id="acceptance-evidence-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The acceptance matrix follows the checked request from admission through native delivery, verification and recovery.](../guides/execution-flow.svg)
+
+[Check the project plan](../plan.md#acceptance-and-release) · [Inspect estate recovery evidence](estate-recovery-matrix.md) · [Diagram source](../guides/execution-flow.dot)
+
 ## Summary
 
 | Milestone | State | What holds it open |
@@ -230,7 +242,7 @@ Ruby and Tcl 8.6 pass. Kotlin, Swift and Tcl 9 did not run there.
 | Gate | Current evidence and next action |
 | --- | --- |
 | Published revisions and workspace | The steward confirmed both dependency tags and a clean, locked all-feature and all-target workspace check on `5aab2345`. On the integrated control SHA, confirm both sibling commits and run the [Rust workflow](../../.github/workflows/ci.yml), including workspace lint and tests, documentation and WebAssembly target checks. Retain the failing command, first failing test or job, and rerun result for any recovery. |
-| Management bindings, manuals and packages | The steward confirmed the earlier manuals-coverage and GCC failures passed on `5aab2345`. Manuals run `50802112246` exposed a separate JSDoc 4.0.4 imported `Drivers` type failure. The published correction rendered the reference and resolved the Drivers link locally with JSDoc 4.0.4. The [hosted manuals job](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802/job/156785986134) advanced to the Wasm reference and failed there. TypeDoc 0.28.15 with TypeScript 5.9.3 exited 4 for four public types referenced by `BrowserArchive`: `Device`, `RunStatus`, `Run` and `WaitOptions`. The published correction on `d7da7e86` maps all four browser types to their generated TypeScript pages. The steward rendered both TypeDoc references and checked all four links locally. See the hosted results below for each tested revision. Verify the [management workflow](../../.github/workflows/bindings.yml) and [package and manuals workflow](../../.github/workflows/packages.yml) on that same control SHA. Reproduce package checks in clean consumers with the built artifact and record package digest, public entry points, platform, runtime, commands and scope. Attach additional installed checks to milestone 6. |
+| Management bindings, manuals and packages | The steward confirmed the earlier manuals-coverage and GCC failures passed on `5aab2345`. Manuals run `50802112246` exposed a separate JSDoc 4.0.4 imported `Drivers` type failure. The published correction rendered the reference and resolved the Drivers link locally with JSDoc 4.0.4. The [hosted manuals job](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802/job/156785986134) advanced to the Wasm reference and failed there. TypeDoc 0.28.15 with TypeScript 5.9.3 exited 4 for four public types referenced by `BrowserArchive`: `Device`, `RunStatus`, `Run` and `WaitOptions`. The published correction on `d7da7e86` maps all four browser types to their generated TypeScript pages. The steward rendered both TypeDoc references and checked all four links locally. See the hosted results below for each tested revision. Verify the [management workflow](../../.github/workflows/bindings.yml) and [package and manuals workflow](../../.github/workflows/packages.yml) on that same control SHA. Reproduce package checks in clean consumers with the built artefact and record package digest, public entry points, platform, runtime, commands and scope. Attach additional installed checks to milestone 6. |
 | Terraform and Ansible | The steward independently verified local Terraform `3e431b22` and Ansible `fd4bf42c` against SDK candidate `98f83ffd`. Both repositories still need canonical remotes and current-SDK replay before these results can count toward published acceptance. Pin each published host separately and confirm its generated catalogue digest against the selected SDK. Repeat host fixtures and installed-provider or collection checks for import, preview, apply and journal recovery before booking live parity. Keep replacement, nested entries, generated writes and outstanding onboarding and engine cases open until they have matching evidence. |
 | Live | Use the [lab inventory and reservations](../../WHITEBOARD.md#reservations) to align each run with its approved guest, objects and starting state. Capture exact build, role, carrier, operations, receipt and observations, including native effects, refusal, recovery and verified cleanup. Link preserved evidence and report pending journals and other retained resources to the steward. |
 | Publication | Record the resulting remote revision of every accepted repository and rerun affected gates on those published revisions. Release remains open while any milestone or required acceptance check lacks evidence. The separate f5q-rs migration and then TypeScript work follow the rearchitecture gates. |
@@ -322,9 +334,9 @@ has no arm64 Linux host.
 | `0d3f99b6` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741557) | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741391) | [Manuals passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741545). The package jobs were skipped |
 | `7d65b683` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991172) | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991100) | [Manuals failed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991142): the API coverage table has no `allocation` and `status`. The package jobs were skipped |
 
-The packages of `e2c92f66` are the artifacts of its run:
+The packages of `e2c92f66` are the artefacts of its run:
 
-| Artifact | SHA-256 |
+| Artefact | SHA-256 |
 | --- | --- |
 | `bigip-control-packages-x86_64-unknown-linux-musl` | `b061cb45c728427c3355b25ceeba880da202187c2f1590f2e1a2b1910dee6e2c` |
 | `bigip-control-packages-aarch64-unknown-linux-musl` | `5d54a9db25b5097c5f43f035ba0d31fd6b1f8a06d3c0951e55cee4110ee85079` |

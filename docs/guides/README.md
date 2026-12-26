@@ -25,6 +25,18 @@ Start at the highest layer that gives the output for your task:
 | [Profiling and diagnostics](profiling.md) | Timing, replay, line and branch attribution, disassembly, connection and packet data |
 | [Hosts and execution](hosts-and-execution.md) | CLI, language coverage, editor workflows, worker and persistence boundaries |
 
+## Follow a request through the stack
+
+An adaptor gives an observation for one authority. An estate orders checks and changes across authorities. An application selects the release stages. The execution layer owns checked changes and their journal.
+
+<a id="guide-readme-flow-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The host chooses a direct read or a checked plan. Both paths use the adaptor and its driver.](control-layers.svg)
+
+[Read a device](managed-appliance.md) · [Plan a rollout](application.md) · [Select a Python API](../../bindings/python/docs/layers.md) · [Diagram source](control-layers.dot)
+
 ## Which execution paths are available?
 
 | Task | Path |

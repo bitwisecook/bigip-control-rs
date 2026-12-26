@@ -4,7 +4,7 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 
 [Appliance adaptor](adapter.md) · [Intent and planning](intent.md) · [Audit and repair](audit.md) · [Hosts and workers](runtime.md) · [Host providers](operations.md) · [Conformance](conformance.md)
 
-These pages specify the behaviour at the boundary of each package. The examples are sketches of the interfaces, and they are not a complete SDK. The managed layers do not write to a device. A live change must have a backend that is qualified for that operation and for its inverse. The offline protocol is version 1.
+These pages specify each package boundary. The interface sketches describe the design. Follow the Python links for executable examples and the available API. A live checked change needs a qualified backend and the inverse evidence required by its plan. The offline protocol is version 1.
 
 These items have independent versions:
 
@@ -13,6 +13,18 @@ These items have independent versions:
 - work messages
 - checkpoints
 - schemas of domain records.
+
+## Select the smallest interface
+
+Use the object model or planner for local work. Open [an adaptor](../../glossary.rst#term-Adaptor) for observations. A checked change runs through execution. Use an estate transaction when the change depends on more than one authority.
+
+<a id="README-flow-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![A caller selects reading through the adaptor or applying a checked estate plan through execution.](../../guides/control-layers.svg)
+
+[Read a checkout listener](../../../bindings/python/docs/layers.md) · [Use one appliance](adapter.md) · [Choose a host execution model](runtime.md) · [Diagram source](../../guides/control-layers.dot)
 
 ## Start with the smallest interface
 

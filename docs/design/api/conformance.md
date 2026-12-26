@@ -6,6 +6,26 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 
 You can replace the parts of the design with your own providers. This page gives examples of programs that use the public API. It also gives the behaviour that stays the same when you replace a part.
 
+## Test a replacement at its public boundary
+
+Use the same inputs and expected observations against the original provider and its replacement. Check refusal and [uncertain delivery](../../glossary.rst#term-Delivery) separately. Start with a fixture to exercise the contract without appliance access.
+
+<a id="conformance-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../../guides/execution-flow.svg)
+
+[Check source equivalence](adapter.md#equivalence-cases) · [Check execution conformance](../execution-contracts.md#conformance-suite) · [Diagram source](../../guides/execution-flow.dot)
+
+<a id="conformance-worked-example"></a>
+
+In a checkout with the Python binding installed, run the fixture below. It opens the same admitted run through the blocking and asynchronous facades. Both report `committed`.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Reference consumers
 
 Each consumer in this table is a separate program that uses only public imports. It depends only on the parts that it uses. It does not contain a concrete transport, a vendor SDK or an application planner that it does not use.
