@@ -304,6 +304,8 @@ deletes one.
 
 ## API reference
 
+[Handle errors and recover an admitted run](errors.md).
+
 - [Typed endpoints and runnable example](../../../java-api/io/github/bitwisecook/bigip/model/Endpoint.html#parse(java.lang.String))
 - [Client](client.md)
 - [Client constructor](client.md#client)

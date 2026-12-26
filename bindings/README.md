@@ -22,6 +22,8 @@ Start with the [SDK examples by layer and language](examples.md), which you can
 run. Each manual links to its public reference. The
 [native documentation builds](../docs/native-tools.md) page gives the tools for
 each language.
+Use the [shared workflow guide](../docs/guides/binding-workflows.md) to find the
+design, diagram and example inputs behind each language manual.
 
 | Language | Manual | Documentation source | Example |
 | --- | --- | --- | --- |

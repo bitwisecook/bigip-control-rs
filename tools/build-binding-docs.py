@@ -53,15 +53,27 @@ MANUALS = {
     "go": ("bindings/go/docs/index.html", "bindings/go/docs", "reference/go", GO_MANUAL),
     "c": ("bindings/c/docs/index.html", "bindings/c/docs", "reference/c"),
     "cpp": ("bindings/cpp/docs/index.html", "bindings/cpp/docs", "reference/cpp"),
-    "tcl": ("bindings/tcl/docs/index.html", "reference/tcl", TCL_MANUAL),
+    "tcl": ("bindings/tcl/docs/index.html", "bindings/tcl/docs", "reference/tcl", TCL_MANUAL),
     "ruby": ("bindings/ruby/docs/index.html", "bindings/ruby/docs", "reference/ruby"),
     "java": ("bindings/java/docs/index.html", "bindings/java/docs", "reference/java"),
     "javascript": ("bindings/js/README.html", "bindings/js/docs/javascript", "reference/javascript"),
     "typescript": ("bindings/js/typescript.html", "bindings/js/docs/typescript", "reference/typescript"),
     "wasm": ("bindings/wasm/README.html", "bindings/wasm/docs", "reference/wasm"),
+    "swift": ("bindings/swift/README.html", "bindings/swift/docs"),
+    "kotlin": ("bindings/kotlin/README.html", "bindings/kotlin/docs"),
 }
+ERROR_EXAMPLES = (
+    "bindings/tests/test_error_matrix.py", "fixtures/errors/matrix.json",
+    "bindings/tests/test_errors.py", "bindings/tests/errors.json",
+)
 EXAMPLE_FILES = {
-    "java": ("bindings/java/examples/BigipConnect.java", "bindings/java/examples/estate/BigipEstateReaders.java", "bindings/java/examples/estate-readers.svg",
+    "swift": ("bindings/swift/Examples/Consumer/Package.swift",
+              "bindings/swift/Examples/Consumer/Sources/Consumer/main.swift",
+              "bindings/swift/Tests/ErrorMatrix/Package.swift",
+              "bindings/swift/Tests/ErrorMatrix/Sources/ErrorMatrix/main.swift", *ERROR_EXAMPLES),
+    "kotlin": ("bindings/kotlin/test/adaptor/AdaptorTest.kt", "bindings/kotlin/test/errors/ErrorsTest.kt",
+               "bindings/kotlin/test/driver/ErrorMatrix.kt", *ERROR_EXAMPLES),
+    "java": ("bindings/java/examples/adaptor/BigipRecoverReply.java", "bindings/java/examples/BigipConnect.java", "bindings/java/examples/estate/BigipEstateReaders.java", "bindings/java/examples/estate-readers.svg",
              "bindings/java/examples/estate/BigipEstate.java", "bindings/java/examples/estate.svg", "bindings/java/examples/orchestrator/BigipRollout.java", "bindings/java/examples/canary.svg", "bindings/java/examples/adaptor/BigipArchive.java", "bindings/java/examples/adaptor/BigipCertificatePath.java", "bindings/java/examples/driver/BigipTmsh.java", "bindings/java/examples/driver/BigipRest.java", "bindings/java/examples/driver/BigipInspectRest.java", "bindings/java/examples/driver/BigipRestTarget.java",
              "bindings/java/examples/profile/BigipRuleTiming.java", "bindings/java/examples/profile/BigipSampleTiming.java", "bindings/java/examples/profile/BigipSampleConnections.java", "bindings/java/examples/driver/BigipDeclared.java", "bindings/java/examples/secret/BigipSecrets.java", "bindings/java/examples/secret/BigipWriteSecret.java", "bindings/java/examples/driver/BigipTmshChange.java", "bindings/java/examples/transport/BigipDriver.java", "bindings/java/examples/adaptor/BigipPoolMembers.java", "bindings/java/examples/adaptor/BigipMonitorTiming.java", "bindings/java/examples/adaptor/BigipVirtualConfiguration.java", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
@@ -86,7 +98,7 @@ EXAMPLE_FILES = {
              "crates/control/examples/certificate_path.rs",
              "crates/control/examples/objects.rs",
              "fixtures/archive-objects.scf"),
-    "ruby": ("bindings/ruby/examples/model/endpoint.rb", "bindings/ruby/examples/model/monitor_policy.rb",
+    "ruby": ("bindings/ruby/test/driver/error_matrix.rb", "bindings/ruby/test/adaptor/errors_fixture.rb", *ERROR_EXAMPLES, "bindings/ruby/examples/model/endpoint.rb", "bindings/ruby/examples/model/monitor_policy.rb",
              "bindings/ruby/examples/estate/estate.rb", "bindings/ruby/examples/estate.svg",
              "bindings/ruby/examples/orchestrator/rollout.rb", "bindings/ruby/examples/canary.svg", "bindings/ruby/examples/driver/rest.rb", "bindings/ruby/examples/driver/inspect_rest.rb", "bindings/ruby/examples/driver/rest_target.rb",
              "bindings/ruby/examples/adaptor/certificate_path.rb", "bindings/ruby/examples/adaptor/archive.rb", "bindings/ruby/examples/driver/tmsh.rb",
@@ -98,13 +110,13 @@ EXAMPLE_FILES = {
              "bindings/ruby/examples/adaptor/monitor_timing.rb",
              "bindings/ruby/examples/adaptor/virtual_configuration.rb",
              "fixtures/archive-objects.scf"),
-    "wasm": ("bindings/wasm/examples/estate/estate.mjs", "bindings/wasm/examples/estate/estate.html",
+    "wasm": ("bindings/wasm/test/adaptor/commit.mjs", "bindings/wasm/examples/estate/estate.mjs", "bindings/wasm/examples/estate/estate.html",
              "bindings/wasm/examples/estate.svg", "bindings/wasm/examples/canary.svg",
              "bindings/wasm/examples/model/endpoint.mjs", "bindings/wasm/examples/adaptor/archive.mjs", "bindings/wasm/examples/adaptor/archive.html",
              "bindings/wasm/examples/driver/declared.mjs", "bindings/wasm/examples/secret/secrets.mjs", "bindings/wasm/examples/transport/drivers.mjs", "bindings/wasm/examples/driver/rest-target.mjs",
              "bindings/wasm/examples/profile/timing.mjs", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
-    "javascript": ("bindings/js/examples/model/endpoint.mjs", "bindings/js/examples/document/as3.mjs", "bindings/js/examples/document/onboarding.mjs",
+    "javascript": ("bindings/js/test/adaptor/error-matrix.fixture.mjs", "bindings/js/test/adaptor/errors.fixture.mjs", *ERROR_EXAMPLES, "bindings/js/examples/model/endpoint.mjs", "bindings/js/examples/document/as3.mjs", "bindings/js/examples/document/onboarding.mjs",
                    "bindings/js/examples/adaptor/monitor_policy.mjs",
                    "bindings/js/examples/estate/estate.mjs", "bindings/js/examples/javascript-estate.svg",
                    "bindings/js/examples/driver/rest.mjs", "bindings/js/examples/driver/inspect_rest.mjs", "bindings/js/examples/driver/rest_target.mjs", "bindings/js/examples/adaptor/archive.mjs",
@@ -117,7 +129,7 @@ EXAMPLE_FILES = {
                    "bindings/js/examples/adaptor/monitor_timing.mjs",
                    "bindings/js/examples/adaptor/virtual_configuration.mjs",
                    "fixtures/archive-objects.scf"),
-    "typescript": ("bindings/js/examples/model/endpoint.mts", "bindings/js/examples/document/as3.mts", "bindings/js/examples/document/onboarding.mts",
+    "typescript": ("bindings/js/test/adaptor/error-matrix.fixture.mjs", "bindings/js/test/adaptor/errors.fixture.mjs", *ERROR_EXAMPLES, "bindings/js/examples/model/endpoint.mts", "bindings/js/examples/document/as3.mts", "bindings/js/examples/document/onboarding.mts",
                    "bindings/js/examples/adaptor/monitor_policy.mts",
                    "bindings/js/examples/estate/estate.mts", "bindings/js/examples/typescript-estate.svg",
                    "bindings/js/examples/driver/rest.mts", "bindings/js/examples/driver/inspect_rest.mts", "bindings/js/examples/driver/rest_target.mts", "bindings/js/examples/adaptor/archive.mts",
@@ -130,7 +142,7 @@ EXAMPLE_FILES = {
                    "bindings/js/examples/adaptor/monitor_timing.mts",
                    "bindings/js/examples/adaptor/virtual_configuration.mts",
                    "fixtures/archive-objects.scf"),
-    "tcl": ("bindings/tcl/examples/connect.tcl", "bindings/tcl/examples/adaptor/object.tcl", "bindings/tcl/examples/driver/inspect_rest.tcl",
+    "tcl": ("bindings/tcl/examples/adaptor/recover_reply.tcl", "bindings/tcl/examples/connect.tcl", "bindings/tcl/examples/adaptor/object.tcl", "bindings/tcl/examples/driver/inspect_rest.tcl",
             "bindings/tcl/examples/adaptor/archive.tcl", "bindings/tcl/examples/driver/rest_target.tcl", "fixtures/archive-objects.scf",
             "bindings/tcl/examples/profile/timing.tcl", "fixtures/profiler/rule-timing.json",
             "bindings/tcl/examples/profile/sample_timing.tcl",
@@ -181,6 +193,7 @@ EXAMPLE_FILES = {
         "fixtures/checkout.scf",
     ),
 }
+WORKFLOW_INPUTS = ("fixtures/objects/checkout.conf", "fixtures/errors/matrix.json")
 ESTATE_FIXTURES = tuple(f"fixtures/estate/{name}" for name in (
     "checkout.scf", "checkout-estate.json", "checkout-rehearsal.json", "checkout-two-site-release.json",
 ))
@@ -201,7 +214,8 @@ td, th {{ border: 1px solid var(--manual-border); padding: .35rem .65rem; text-a
 EXAMPLE = re.compile(r"^<!-- example: source (\S+) -->$", re.MULTILINE)
 SOURCE_LANGUAGES = {
     ".c": "c", ".cpp": "cpp", ".go": "go", ".java": "java", ".mjs": "javascript",
-    ".html": "html", ".mts": "typescript", ".py": "python", ".rb": "ruby", ".rs": "rust", ".tcl": "tcl",
+    ".html": "html", ".kt": "kotlin", ".mts": "typescript", ".py": "python", ".rb": "ruby", ".rs": "rust",
+    ".swift": "swift", ".tcl": "tcl",
 }
 
 
@@ -570,7 +584,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         for path in (ROOT / DESIGN_FOLDER / "diagrams").rglob("*"):
             if path.is_file():
                 assets[path] = out / path.relative_to(ROOT)
-    for entry in (*ESTATE_FIXTURES, *(entry for paths in EXAMPLE_FILES.values() for entry in paths)):
+    for entry in (*WORKFLOW_INPUTS, *ESTATE_FIXTURES, *(entry for paths in EXAMPLE_FILES.values() for entry in paths)):
         if (ROOT / entry).is_file():
             assets[ROOT / entry] = out / entry
     for path, dest in assets.items():
@@ -806,11 +820,15 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
         paths = {site / "style.css"}
         examples = EXAMPLE_FILES.get(language, ())
         fixtures = ESTATE_FIXTURES if examples else ()
-        shared_docs = ("docs/guides", "bindings/coverage.html", "coverage")
-        if language == "python" and python_docs:
-            shared_docs += (DESIGN_FOLDER, "bindings/diagrams", "bindings/python/examples",
-                            "bindings/protocol/docs", "docs/build-bindings.html", "docs/native-tools.html")
-        for entry in (*entries, *examples, *fixtures, *shared_docs):
+        shared_docs = (
+            "docs/guides", DESIGN_FOLDER, "bindings/diagrams", "bindings/protocol/docs",
+            "bindings/coverage.html", "coverage", "docs/build-bindings.html", "docs/native-tools.html",
+        )
+        if python_docs:
+            shared_docs += (f"{PYTHON_MANUAL}/glossary.html", f"{PYTHON_MANUAL}/_static")
+            if language == "python":
+                shared_docs += ("bindings/python/examples",)
+        for entry in (*entries, *examples, *WORKFLOW_INPUTS, *fixtures, *shared_docs):
             path = site / entry
             if path.is_dir():
                 paths.update(p for p in path.rglob("*") if p.is_file())

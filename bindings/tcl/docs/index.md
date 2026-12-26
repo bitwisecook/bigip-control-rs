@@ -137,6 +137,8 @@ your own policy, pass a quoted tmsh monitor expression as the argument.
 
 ## Reference manuals
 
+[Handle errors and recover an admitted run](errors.md).
+
 - [iControl REST routes and methods](../../../reference/tcl/rest/index.html)
 - [tmsh commands and topics](../../../reference/tcl/tmsh/index.html)
 - [Kinds of objects](../../../reference/tcl/objects/index.html)

@@ -326,6 +326,20 @@ again. Do not edit them.
 - `activation(key, "in-place")` changes a WAF policy or an access profile that traffic uses before the switch, with no copy, and `preview().inPlace` lists it as a `BigipError`. `"copy"` stages a copy and switches to it.
 - `preview().warnings` gives what the plan cannot check and the program should, as a list of `BigipError`. A warning blocks nothing.
 
+### Recover after a lost commit reply
+
+Catch `BigipError.inDoubt(let detail)` and keep `detail.run` when it is present.
+Use `try await adaptor.recover()`. Then open the same run with
+`try await adaptor.run(id)` and read `try await run.outcome()`. A
+`CancellationError` ends the waiting task. If the run was admitted, get its
+handle from `tx.run` and recover it from a new task.
+
+The [Swift exchange fixture](Tests/ErrorMatrix/Sources/ErrorMatrix/main.swift)
+uses the [shared error case runner](../tests/test_error_matrix.py). The
+`rest-transaction/lost-after-apply` case checks that a lost reply leads to
+recovery after one native commit. See the
+[shared scenario and diagram](../../docs/guides/binding-workflows.md#recover-after-a-lost-reply).
+
 ## Limits
 
 - The C ABI has no scan, watch or progress stream. Thus the binding has no

@@ -238,6 +238,25 @@ creates an object, and `delete(pool)` deletes one.
 - **Streams.** The native library has no scan and no progress stream yet, so the module
   has no `Flow` yet.
 
+## Handle errors and recover an admitted run
+
+The Kotlin wrapper uses the Java `BigipException` subtypes. Use the
+[Java error reference](../java/docs/errors.md) to identify the class. In your
+Kotlin code, catch that subtype inside the coroutine. Read `delivery()` and
+`retryable()` before you repeat an operation.
+
+To recover an `InDoubtException`, save `error.run().orElseThrow()`, call
+`adaptor.recover()` and open the same run with `adaptor.run(id)`. Await
+`run.outcome()`. Keep recovery outside the cancelled coroutine if the wait
+stopped first. Get the admitted run from `tx.run` if the call stopped before
+it returned an ID. See [the Kotlin wait rules](../../docs/design/async-calls.md#kotlin).
+
+Run the [Kotlin exchange fixture](test/driver/ErrorMatrix.kt) with the shared
+[error case runner](../tests/test_error_matrix.py). The case
+`rest-transaction/lost-after-apply` simulates a lost reply. It checks recovery
+and the native commit count. The [shared scenario and diagram](../../docs/guides/binding-workflows.md#recover-after-a-lost-reply)
+show what happens between the Kotlin call and the device.
+
 ## Build and test
 
 The module needs the Java classes and JNI library of the binding, Java 21 and

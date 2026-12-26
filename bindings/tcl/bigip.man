@@ -9,6 +9,9 @@ auto_path. Tcl 9.0 is the default. The package also supports Tcl 8.6 and 9.1.
 [para]
 Create a client with [method new] and release it with [method destroy].
 A client creates its own bridge unless you pass one to its constructor.
+[para]
+See the [uri ../bindings/tcl/docs/errors.html {worked Tcl recovery example}] for
+the error fields, an uncertain commit and a wait that stops.
 [section {Front door}]
 Open an adaptor, get the device of an authority, load objects into a view, and change
 them through a transaction. The transaction gives a durable run and its outcome. Each
