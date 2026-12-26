@@ -6,10 +6,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_driver_archive::{ConfigSet, Scope};
-use bigip_object::Input;
+use bigip_object::{Input, VariableValue};
 use bigip_planner::variables::{KIND, VALUE};
 
-use crate::variable::Description;
+use crate::variable::{
+    DefinitionIssue, DefinitionIssueKind as Issue, DefinitionRange, DefinitionRealm,
+    DefinitionType, Description, FileValue, MetadataField as Field, VariableDefinition,
+    VariableDefinitions,
+};
 
 /// The fields that only a file gives.
 pub(crate) const FROM_FILE: [&str; 2] = ["description", "realm"];
@@ -157,4 +161,363 @@ mod tests {
         assert_eq!(range(&found[1].settings).as_deref(), Some("a b"));
         assert_eq!(range(&found[2].settings), None);
     }
+}
+
+// The metadata parser has separate, strict admission rules. Keep the legacy
+// description and archive projections above unchanged until migration is proved.
+const METADATA_LIMIT: usize = 8 * 1024 * 1024;
+const ENTRY_LIMIT: usize = 16_384;
+const LINE_LIMIT: usize = 64 * 1024;
+const FIELD_LIMIT: usize = 64;
+const ISSUE_LIMIT: usize = 4096;
+
+struct DefinitionEntry<'a> {
+    line: usize,
+    name: &'a str,
+    settings: BTreeMap<&'a str, &'a str>,
+    duplicates: BTreeSet<&'a str>,
+    comment: bool,
+    field_count: usize,
+    unsupported: bool,
+}
+
+fn issue(report: &mut VariableDefinitions, line: usize, kind: Issue) {
+    if report.issues.len() < ISSUE_LIMIT {
+        report.issues.push(DefinitionIssue { line, kind });
+    } else if report.issues.len() == ISSUE_LIMIT {
+        report.issues.push(DefinitionIssue {
+            line: 0,
+            kind: Issue::Limit,
+        });
+    }
+}
+
+/// Read the definition facts without looking up a device or retaining its
+/// input text. A malformed entry cannot supply an unambiguous lookup.
+pub(crate) fn definitions(bytes: &[u8]) -> VariableDefinitions {
+    let mut report = VariableDefinitions::default();
+    if bytes.len() > METADATA_LIMIT {
+        issue(&mut report, 0, Issue::Limit);
+        return report;
+    }
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        issue(&mut report, 0, Issue::Encoding);
+        return report;
+    };
+    let mut current: Option<DefinitionEntry<'_>> = None;
+    let mut comment = false;
+    let mut ended = false;
+    let mut count = 0;
+    let mut seen = BTreeSet::new();
+    for (index, line) in text.lines().enumerate() {
+        let number = index + 1;
+        if line.len() > LINE_LIMIT {
+            issue(&mut report, number, Issue::Limit);
+            current = None;
+            continue;
+        }
+        if let Some(content) = line.strip_prefix('#') {
+            let content = content.trim();
+            if ended || content.starts_with("---") {
+                comment = false;
+            }
+            ended = false;
+            comment |= !content.is_empty() && !content.starts_with("---");
+            continue;
+        }
+        let trimmed = line.trim_end();
+        if trimmed.starts_with('[') {
+            if let Some(entry) = current.take() {
+                finish(entry, &mut report);
+            }
+            count += 1;
+            if count > ENTRY_LIMIT {
+                issue(&mut report, number, Issue::Limit);
+                break;
+            }
+            let name = trimmed
+                .strip_prefix('[')
+                .and_then(|line| line.strip_suffix(']'));
+            if let Some(name) = name.filter(|name| valid_definition_name(name)) {
+                let key = name.to_ascii_lowercase();
+                // Count every valid heading, even when its body is malformed.
+                if !seen.insert(key.clone()) {
+                    report.entries.remove(&key);
+                    report.ambiguous.insert(key);
+                    issue(&mut report, number, Issue::DuplicateName);
+                }
+                current = Some(DefinitionEntry {
+                    line: number,
+                    name,
+                    settings: BTreeMap::new(),
+                    duplicates: BTreeSet::new(),
+                    comment,
+                    field_count: 0,
+                    unsupported: false,
+                });
+            } else {
+                issue(&mut report, number, Issue::Syntax);
+            }
+            comment = false;
+        } else if line.trim().is_empty() {
+            ended = true;
+        } else if let Some((key, value)) = line.split_once('=') {
+            let key = key.trim();
+            let Some(entry) = &mut current else {
+                issue(&mut report, number, Issue::Syntax);
+                continue;
+            };
+            entry.field_count += 1;
+            if entry.field_count > FIELD_LIMIT {
+                issue(&mut report, number, Issue::Limit);
+                current = None;
+                continue;
+            }
+            if !matches!(
+                key,
+                "type" | "enum" | "min" | "max" | "default" | "value" | "scf_config" | "realm"
+            ) {
+                entry.unsupported = true;
+                issue(&mut report, number, Issue::Unsupported);
+                continue;
+            }
+            if entry.settings.contains_key(key) {
+                entry.duplicates.insert(key);
+                issue(&mut report, number, Issue::DuplicateField);
+            } else {
+                entry.settings.insert(key, value);
+            }
+        } else {
+            issue(&mut report, number, Issue::Syntax);
+            current = None;
+        }
+    }
+    if let Some(entry) = current {
+        finish(entry, &mut report);
+    }
+    report
+}
+
+fn valid_definition_name(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
+}
+
+impl DefinitionEntry<'_> {
+    fn field(&self, name: &str) -> Field<&str> {
+        if self.duplicates.contains(name) {
+            Field::Invalid
+        } else {
+            self.settings
+                .get(name)
+                .map_or(Field::Missing, |value| Field::Known(*value))
+        }
+    }
+
+    fn kind(&self) -> Field<DefinitionType> {
+        use DefinitionType as T;
+        match self.field("type") {
+            Field::Known("enum") => Field::Known(T::Enum),
+            Field::Known("integer") => Field::Known(T::Integer),
+            Field::Known("Integer") => Field::Known(T::CapitalInteger),
+            Field::Known("unsigned_integer") => Field::Known(T::UnsignedInteger),
+            Field::Known("string") => Field::Known(T::String),
+            Field::Known("ipaddress") => Field::Known(T::IpAddress),
+            Field::Known("ipaddress_mgmt") => Field::Known(T::ManagementAddress),
+            Field::Known("port_list") => Field::Known(T::PortList),
+            Field::Known(_) => Field::Unsupported,
+            Field::Invalid => Field::Invalid,
+            _ => Field::Missing,
+        }
+    }
+
+    fn bound<T: std::str::FromStr>(&self, name: &str) -> Result<Option<T>, ()> {
+        match self.field(name) {
+            Field::Missing => Ok(None),
+            Field::Known(value) => value.parse().map(Some).map_err(|_| ()),
+            _ => Err(()),
+        }
+    }
+
+    fn constraints(&self, kind: &Field<DefinitionType>) -> Field<DefinitionRange> {
+        use DefinitionRange as R;
+        use DefinitionType as T;
+        let Field::Known(kind) = kind else {
+            return match kind {
+                Field::Missing => Field::Missing,
+                Field::Invalid => Field::Invalid,
+                _ => Field::Unsupported,
+            };
+        };
+        // An unknown attribute or an inapplicable constraint is not proof
+        // that the remaining recognised constraints describe the whole rule.
+        let permits_bounds = matches!(
+            kind,
+            T::Integer | T::CapitalInteger | T::UnsignedInteger | T::String
+        );
+        if self.unsupported
+            || (!permits_bounds
+                && (self.settings.contains_key("min") || self.settings.contains_key("max")))
+            || (*kind != T::Enum && self.settings.contains_key("enum"))
+        {
+            return Field::Unsupported;
+        }
+        let integer = |signed| {
+            let (Ok(min), Ok(max)) = (self.bound::<i128>("min"), self.bound::<i128>("max")) else {
+                return Field::Invalid;
+            };
+            let low = if signed { i128::from(i64::MIN) } else { 0 };
+            let high = if signed {
+                i128::from(i64::MAX)
+            } else {
+                i128::from(u64::MAX)
+            };
+            if min.is_some_and(|n| n < low || n > high)
+                || max.is_some_and(|n| n < low || n > high)
+                || matches!((min, max), (Some(a), Some(b)) if a > b)
+            {
+                return Field::Invalid;
+            }
+            Field::Known(R::Integer { signed, min, max })
+        };
+        match kind {
+            T::Enum => match self.field("enum") {
+                Field::Known(words) => {
+                    let words: Vec<_> = words.split('|').filter(|word| !word.is_empty()).collect();
+                    let unique: BTreeSet<_> =
+                        words.iter().map(|word| word.to_ascii_lowercase()).collect();
+                    if words.is_empty()
+                        || unique.len() != words.len()
+                        || words.iter().any(|word| word.contains(char::is_whitespace))
+                    {
+                        Field::Invalid
+                    } else {
+                        Field::Known(R::Words(words.into_iter().map(Into::into).collect()))
+                    }
+                }
+                Field::Missing => Field::Missing,
+                _ => Field::Invalid,
+            },
+            T::Integer | T::CapitalInteger => integer(true),
+            T::UnsignedInteger => integer(false),
+            T::String => {
+                let (Ok(min), Ok(max)) = (self.bound::<u64>("min"), self.bound::<u64>("max"))
+                else {
+                    return Field::Invalid;
+                };
+                if matches!((min, max), (Some(a), Some(b)) if a > b) {
+                    Field::Invalid
+                } else {
+                    Field::Known(R::Text { min, max })
+                }
+            }
+            T::IpAddress => Field::Known(R::Address { management: false }),
+            T::ManagementAddress => Field::Known(R::Address { management: true }),
+            T::PortList => Field::Known(R::Ports),
+        }
+    }
+}
+
+fn finish(entry: DefinitionEntry<'_>, report: &mut VariableDefinitions) {
+    let key = entry.name.to_ascii_lowercase();
+    if report.ambiguous.contains(&key) {
+        return;
+    }
+    let kind = entry.kind();
+    let range = entry.constraints(&kind);
+    let text = match kind {
+        // An unverified enum can contain arbitrary strings too. Be more
+        // conservative here than the legacy typed observation.
+        Field::Known(DefinitionType::String | DefinitionType::Enum) => Some(true),
+        Field::Known(_) => Some(false),
+        _ => None,
+    };
+    let protected = bigip_call::secret::is_secret_variable(&key, text);
+    // Never return arbitrary default text, even when a name is not recognised
+    // as a secret. The first report has no proved acquisition or classification.
+    let default = match entry.field("default") {
+        Field::Missing => Field::Missing,
+        Field::Invalid => Field::Invalid,
+        Field::Known(_) if protected => Field::Protected,
+        Field::Known("<null>") => Field::Known(VariableValue::Unset),
+        Field::Known(value) => match &range {
+            Field::Known(range) => {
+                let typed = range.value_range().value(value);
+                match typed {
+                    VariableValue::Outside(_) => Field::Invalid,
+                    VariableValue::Text(_) if !value.is_empty() => Field::Protected,
+                    VariableValue::Ports(_) => Field::Protected,
+                    _ => Field::Known(typed),
+                }
+            }
+            Field::Invalid => Field::Invalid,
+            _ => Field::Unsupported,
+        },
+        _ => Field::Unsupported,
+    };
+    let file_value = match entry.field("value") {
+        Field::Missing => FileValue::Omitted,
+        Field::Invalid => FileValue::Invalid,
+        Field::Known(_) if protected => FileValue::Protected,
+        Field::Known("") => FileValue::Empty,
+        Field::Known("<null>") => FileValue::Unset,
+        Field::Known(_) => FileValue::Present,
+        _ => FileValue::Invalid,
+    };
+    let scf_config = match entry.field("scf_config") {
+        Field::Known("true") => Field::Known(true),
+        Field::Known("false") => Field::Known(false),
+        Field::Missing => Field::Missing,
+        _ => Field::Invalid,
+    };
+    let realm = match entry.field("realm") {
+        Field::Known(text) => match text.to_ascii_lowercase().as_str() {
+            "common" => Field::Known(DefinitionRealm::Common),
+            "local" => Field::Known(DefinitionRealm::Local),
+            "private_internal" => Field::Known(DefinitionRealm::PrivateInternal),
+            "private_local" => Field::Known(DefinitionRealm::PrivateLocal),
+            _ => Field::Unsupported,
+        },
+        Field::Missing => Field::Missing,
+        _ => Field::Invalid,
+    };
+    if matches!(kind, Field::Unsupported)
+        || matches!(range, Field::Unsupported)
+        || matches!(realm, Field::Unsupported)
+    {
+        issue(report, entry.line, Issue::Unsupported);
+    }
+    if matches!(kind, Field::Invalid)
+        || matches!(range, Field::Invalid)
+        || matches!(default, Field::Invalid)
+        || matches!(scf_config, Field::Invalid)
+        || matches!(realm, Field::Invalid)
+    {
+        issue(report, entry.line, Issue::InvalidField);
+    }
+    let range = if protected && matches!(range, Field::Known(DefinitionRange::Words(_))) {
+        Field::Protected
+    } else {
+        range
+    };
+    report.entries.insert(
+        key.clone(),
+        VariableDefinition {
+            key,
+            file_name: entry.name.to_owned(),
+            kind,
+            range,
+            default,
+            file_value,
+            scf_config,
+            realm,
+            description: if entry.comment {
+                Field::Protected
+            } else {
+                Field::Missing
+            },
+        },
+    );
 }

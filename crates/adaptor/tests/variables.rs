@@ -344,3 +344,239 @@ fn a_value_and_a_default_have_the_type_of_the_range() {
     let no_range = variable::value(find(&saved, "lab.count")).unwrap_err();
     assert_eq!(no_range.code, bigip_adaptor::field::NOT_PROVIDED);
 }
+
+#[test]
+fn a_metadata_file_has_keys_but_no_wire_names_or_live_values() {
+    use variable::{
+        DefinitionIssueKind as Issue, DefinitionRange as Range, DefinitionRealm, DefinitionType,
+        FileValue, MetadataField as Field, VariableDefinitions,
+    };
+
+    let text = b"# About the synthetic number.\n[Lab.Max]\ntype=integer\nmax=16\ndefault=7\nrealm=Common\nscf_config=true\n\n[Lab.Large]\ntype=unsigned_integer\nmax=18446744073709551615\ndefault=18446744073709551615\nvalue=\n\n[Lab.Words]\ntype=enum\nenum=|Slow|FAST|none|\ndefault=FAST\nvalue=<null>\n\n[Lab.Capital]\ntype=Integer\ndefault=4\nvalue=1\n\n[Lab.Collision]\ntype=integer\ndefault=1\n[lab.collision]\ntype=integer\ndefault=2\n[Lab.Mixed]\ntype=string\ndefault=\n";
+    let report = variable::definitions(text);
+    assert_eq!(VariableDefinitions::FORMAT_REVISION, 1);
+    assert!(!report.provenance_verified());
+    let number = &report.entries["lab.max"];
+    assert_eq!(number.key, "lab.max");
+    assert_eq!(number.file_name, "Lab.Max");
+    assert_eq!(number.native_name(), None);
+    assert!(!report.entries.contains_key("Lab.Max"));
+    assert_eq!(number.kind, Field::Known(DefinitionType::Integer));
+    assert_eq!(
+        number.range,
+        Field::Known(Range::Integer {
+            signed: true,
+            min: None,
+            max: Some(16)
+        })
+    );
+    assert_eq!(number.default, Field::Known(VariableValue::Number(7)));
+    assert_eq!(number.file_value, FileValue::Omitted);
+    assert_eq!(number.realm, Field::Known(DefinitionRealm::Common));
+    assert_eq!(number.scf_config, Field::Known(true));
+    assert_eq!(number.description, Field::Protected);
+    let large = &report.entries["lab.large"];
+    assert_eq!(
+        large.range,
+        Field::Known(Range::Integer {
+            signed: false,
+            min: None,
+            max: Some(i128::from(u64::MAX))
+        })
+    );
+    assert_eq!(
+        large.default,
+        Field::Known(VariableValue::Number(i128::from(u64::MAX)))
+    );
+    assert_eq!(large.file_value, FileValue::Empty);
+    let words = &report.entries["lab.words"];
+    assert_eq!(
+        words.range,
+        Field::Known(Range::Words(vec![
+            "Slow".into(),
+            "FAST".into(),
+            "none".into()
+        ]))
+    );
+    assert_eq!(
+        words.default,
+        Field::Known(VariableValue::Word("FAST".into()))
+    );
+    assert_eq!(words.file_value, FileValue::Unset);
+    assert_eq!(
+        report.entries["lab.capital"].kind,
+        Field::Known(DefinitionType::CapitalInteger)
+    );
+    assert_eq!(report.entries["lab.capital"].file_value, FileValue::Present);
+    assert_eq!(
+        report.entries["lab.mixed"].default,
+        Field::Known(VariableValue::Text("".into()))
+    );
+    assert!(report.ambiguous.contains("lab.collision"));
+    assert!(!report.entries.contains_key("lab.collision"));
+    assert!(
+        report
+            .issues
+            .iter()
+            .any(|issue| issue.kind == Issue::DuplicateName)
+    );
+}
+
+#[test]
+fn metadata_issues_do_not_copy_source_material_or_promote_an_unknown_rule() {
+    use variable::{
+        DefinitionIssueKind as Issue, DefinitionRange as Range, FileValue, MetadataField as Field,
+    };
+
+    let sentinel = "synthetic-B17-protected-value";
+    let text = format!(
+        "# {sentinel}\n[Lab.Password]\ntype=string\ndefault={sentinel}\nvalue={sentinel}\n\n[Lab.Unknown]\ntype={sentinel}\ndefault={sentinel}\n\n[Lab.Malformed]\ntype=integer\nmalformed {sentinel}\n[lab.malformed]\ntype=integer\ndefault=0\n\n[Lab.Min]\ntype=integer\nmin=-5\ndefault=0\n\n[Lab.Constraint]\ntype=integer\nmax=16\nnew_constraint={sentinel}\ndefault=7\n\n[Lab.Duplicate]\ntype=integer\nmax=8\nmax=16\ndefault=2\n\n[Lab.FreeText]\ntype=string\ndefault=a=b\n\n[Lab.NoDefault]\ntype=ipaddress\n\n[Lab.Unset]\ntype=ipaddress\ndefault=<null>\n\n[Lab.UnknownRealm]\ntype=integer\ndefault=0\nrealm={sentinel}\n\n[Lab.PasswordEnum]\ntype=enum\nenum=|{sentinel}|off|\ndefault={sentinel}\nvalue={sentinel}\n\n[Lab.MaxText]\ntype=string\nmax=12\ndefault=<null>\n\n[Lab.UnsetNoType]\ndefault=<null>\n"
+    );
+    let report = variable::definitions(text.as_bytes());
+    let password = &report.entries["lab.password"];
+    assert_eq!(password.default, Field::Protected);
+    assert_eq!(password.file_value, FileValue::Protected);
+    assert_eq!(password.description, Field::Protected);
+    assert_eq!(report.entries["lab.unknown"].kind, Field::Unsupported);
+    assert_eq!(report.entries["lab.unknown"].default, Field::Unsupported);
+    assert!(report.ambiguous.contains("lab.malformed"));
+    assert!(!report.entries.contains_key("lab.malformed"));
+    assert_eq!(
+        report.entries["lab.min"].range,
+        Field::Known(Range::Integer {
+            signed: true,
+            min: Some(-5),
+            max: None
+        })
+    );
+    assert_eq!(report.entries["lab.constraint"].range, Field::Unsupported);
+    assert_eq!(report.entries["lab.duplicate"].range, Field::Invalid);
+    assert_eq!(report.entries["lab.freetext"].default, Field::Protected);
+    assert_eq!(report.entries["lab.nodefault"].default, Field::Missing);
+    assert_eq!(
+        report.entries["lab.unset"].default,
+        Field::Known(VariableValue::Unset)
+    );
+    assert_eq!(report.entries["lab.unknownrealm"].realm, Field::Unsupported);
+    assert_eq!(report.entries["lab.passwordenum"].range, Field::Protected);
+    assert_eq!(report.entries["lab.passwordenum"].default, Field::Protected);
+    assert_eq!(
+        report.entries["lab.maxtext"].range,
+        Field::Known(Range::Text {
+            min: None,
+            max: Some(12)
+        })
+    );
+    assert_eq!(report.entries["lab.unsetnotype"].range, Field::Missing);
+    assert_eq!(
+        report.entries["lab.unsetnotype"].default,
+        Field::Known(VariableValue::Unset)
+    );
+    assert!(!format!("{report:?}").contains(sentinel));
+    let invalid = variable::definitions(b"[Lab.Invalid]\ndefault=\xff");
+    assert!(invalid.entries.is_empty());
+    assert_eq!(invalid.issues[0].kind, Issue::Encoding);
+}
+
+#[test]
+fn the_synthetic_inventory_replays_the_reported_aggregate_shapes() {
+    use std::fmt::Write as _;
+    use variable::{
+        DefinitionRange as Range, DefinitionType as Type, FileValue, MetadataField as Field,
+    };
+
+    // These are invented names and values. Only the aggregate type and missing
+    // field counts come from the sanitised B17-D1a handoff.
+    for (active, explicit) in [(true, 148), (false, 21)] {
+        let groups = [
+            ("enum", Type::Enum, 1092, "enum=|on|off|\ndefault=on\n"),
+            (
+                "unsigned_integer",
+                Type::UnsignedInteger,
+                834,
+                "default=0\n",
+            ),
+            (
+                "integer",
+                Type::Integer,
+                if active { 383 } else { 385 },
+                "default=0\n",
+            ),
+            (
+                "Integer",
+                Type::CapitalInteger,
+                if active { 2 } else { 0 },
+                "default=0\n",
+            ),
+            ("string", Type::String, 189, "default=<null>\n"),
+            ("ipaddress", Type::IpAddress, 8, "default=<null>\n"),
+            (
+                "ipaddress_mgmt",
+                Type::ManagementAddress,
+                1,
+                "default=<null>\n",
+            ),
+            ("port_list", Type::PortList, 1, "default=<null>\n"),
+        ];
+        let mut text = String::new();
+        let mut index = 0;
+        for (name, _, count, default) in groups {
+            for i in 0..count {
+                writeln!(text, "[Synthetic.Entry{index}]\ntype={name}").unwrap();
+                text.push_str(default);
+                if name == "unsigned_integer" && i < 9 {
+                    text.push_str("max=9\n");
+                }
+                if index < explicit {
+                    text.push_str("value=on\n");
+                }
+                index += 1;
+            }
+        }
+        let report = variable::definitions(text.as_bytes());
+        assert_eq!(report.entries.len(), 2510);
+        assert!(report.ambiguous.is_empty());
+        assert!(report.issues.is_empty());
+        assert_eq!(
+            report
+                .entries
+                .values()
+                .filter(|entry| entry.file_value == FileValue::Omitted)
+                .count(),
+            2510 - explicit
+        );
+        assert_eq!(
+            report
+                .entries
+                .values()
+                .filter(|entry| matches!(
+                    entry.range,
+                    Field::Known(Range::Integer {
+                        min: None,
+                        max: Some(_),
+                        ..
+                    })
+                ))
+                .count(),
+            9
+        );
+        assert!(
+            report
+                .entries
+                .values()
+                .all(|entry| !matches!(entry.default, Field::Missing)
+                    && entry.native_name().is_none())
+        );
+        for (_, kind, count, _) in groups {
+            assert_eq!(
+                report
+                    .entries
+                    .values()
+                    .filter(|entry| entry.kind == Field::Known(kind))
+                    .count(),
+                count
+            );
+        }
+        assert!(!report.provenance_verified());
+    }
+}
