@@ -31,6 +31,8 @@ An explicitly unread field raises :exc:`~bigip_control.errors.UnsupportedError`
 with ``bigip.view.not-readable`` on typed access. Use another
 :meth:`Device.load <bigip_control.Device.load>` call for a fresh observation.
 
+.. rst-class:: inline-example
+
 Worked example
 --------------
 

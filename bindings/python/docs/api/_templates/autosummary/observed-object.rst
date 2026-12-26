@@ -81,6 +81,8 @@ their own checks.
 
 .. _observed-object-pool-example:
 
+.. rst-class:: inline-example
+
 Checkout pool example
 ---------------------
 

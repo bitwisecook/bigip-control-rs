@@ -52,6 +52,8 @@ flag before interpreting a value. Constructing the enum does not read or
 change a device.
 {% endif %}
 
+.. rst-class:: inline-example
+
 Worked example
 --------------
 

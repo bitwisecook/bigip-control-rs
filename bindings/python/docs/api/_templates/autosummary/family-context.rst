@@ -33,6 +33,8 @@ Method effects
 {% endif %}
 Glossary terms include {% for term in entity.terms %}:term:`{{ term }}`{% if not loop.last %}, {% endif %}{% endfor %}.
 
+.. rst-class:: inline-example
+
 Worked example
 --------------
 

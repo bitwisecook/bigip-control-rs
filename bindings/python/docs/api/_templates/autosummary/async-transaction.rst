@@ -53,6 +53,8 @@ run.
 
 .. _async-transaction-commit-example:
 
+.. rst-class:: inline-example
+
 Cancellation after admission
 ----------------------------
 

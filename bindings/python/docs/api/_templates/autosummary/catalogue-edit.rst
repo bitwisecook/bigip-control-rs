@@ -33,6 +33,8 @@ send changes only after qualification. A stale baseline or missing
 capability can refuse the transaction. An admitted :term:`Run` can
 continue after the caller stops waiting.
 
+.. rst-class:: inline-example
+
 Worked example
 --------------
 

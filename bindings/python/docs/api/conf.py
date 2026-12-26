@@ -205,6 +205,24 @@ def omit_exception_constructor(_app, what, name, _object, _options, _signature, 
     return None
 
 
+def keep_examples_in_page(app, doctree):
+    """Keep marked example sections out of navigation while preserving their links."""
+    example_anchors = {
+        f"#{anchor}"
+        for section in doctree.findall(nodes.section)
+        if "inline-example" in section["classes"]
+        for anchor in section["ids"]
+    }
+    if not example_anchors:
+        return
+
+    toc = app.env.tocs[app.env.docname]
+    for reference in list(toc.findall(nodes.reference)):
+        if reference.get("anchorname") in example_anchors:
+            entry = reference.parent.parent
+            entry.parent.remove(entry)
+
+
 def setup(app):
     add_type_names()
     app.add_autodocumenter(NativeMethodDocumenter, override=True)
@@ -213,6 +231,8 @@ def setup(app):
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
     app.connect("config-inited", configure_catalogue_links)
     app.connect("autodoc-process-docstring", format_generated_defaults)
+    # Filter after Sphinx collects the navigation tree from the document.
+    app.connect("doctree-read", keep_examples_in_page, priority=800)
     app.connect("doctree-resolved", add_glossary_hover)
     app.connect("html-page-context", link_reference_examples)
     app.connect("build-finished", export_glossary_definitions)

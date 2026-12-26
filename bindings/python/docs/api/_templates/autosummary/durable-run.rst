@@ -119,6 +119,8 @@ whether a separate revert is appropriate.
 
 .. _{{ page }}-recovery-example:
 
+.. rst-class:: inline-example
+
 Reopen a run by ID
 ------------------
 
