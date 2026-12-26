@@ -7,6 +7,7 @@ established about it. The estate planner uses that record to decide which
 changes the :term:`manifest` requires and which changes it must block.
 
 :ref:`Fields <observed-object-fields>` ·
+:ref:`Call style and I/O <observed-object-call-style>` ·
 :ref:`Observation sources and freshness <observed-object-sources>` ·
 :ref:`Estate planning and rehearsal <observed-object-context>` ·
 :ref:`Checkout pool example <observed-object-pool-example>` ·
@@ -20,6 +21,34 @@ Fields
 .. autoclass:: {{ objname }}
    :members: id, observation
    :member-order: bysource
+
+.. _observed-object-call-style:
+
+Call style and I/O
+------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Operation
+     - Call style
+     - What it does
+   * - ``ObservedObject(id, observation)``
+     - Ordinary Python value
+     - Pairs the ID and observation. No I/O.
+   * - :func:`preview` and :func:`rehearse`
+     - :term:`Synchronous call`
+     - Use the supplied observations in memory. The rehearsal changes only the
+       simulated configuration.
+   * - :meth:`Estate.preview` with connected drivers
+     - :term:`Synchronous call`
+     - Reads from the configured devices and returns a plan.
+   * - :meth:`bigip_control.AsyncDevice.load`
+     - :term:`Asynchronous call`
+     - Use ``await`` to load a device view with :class:`bigip_control.AsyncAdaptor`.
+
+The async device API handles individual device reads in asyncio applications.
+This page's estate preview and rehearsal helpers return directly.
 
 .. _observed-object-sources:
 
@@ -93,7 +122,8 @@ the one in :attr:`RehearsalResult.observed`.
 Run the example
 ~~~~~~~~~~~~~~~
 
-Install the Python package and run the script from the repository root.
+This **synchronous** example runs entirely in memory. Install the Python
+package and run the script from the repository root.
 Select an underlined API name in the code to open its definition.
 
 .. code-block:: shell
@@ -122,5 +152,7 @@ Related documentation
 * :doc:`Glossary </glossary>`
 * `Architecture and layer boundaries <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#layers>`_
 * `Estate transaction design <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#estate-transactions>`_
+* `Python async and sync design <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/async-calls.md#python>`_
+* `Python manual for adaptors and cancellation <../../bindings/python/docs/adaptor.html>`_
 * `Python manual for estate preview and deployment <../../bindings/python/docs/estate-deployment.html>`_
 * :ref:`estate-rehearse-failed-dns` in the native Python reference.
