@@ -343,6 +343,11 @@ def validate_rendered(site, inventory):
             if visible_rst(review[key]) not in body:
                 failures.append(f"{entity}: missing entity-specific {key}")
 
+        for call in review.get("calls", ()):
+            method = f"{entity}.{call['method']}"
+            links = [link["href"] for link in document.links if urlsplit(link["href"]).fragment == method]
+            if visible_rst(call["effect"]) not in body or not any(has_local_target(page, href) for href in links):
+                failures.append(f"{entity}: missing method effect or link for {method}")
         if " ".join(review["expected"].split()) not in body:
             failures.append(f"{entity}: missing expected example output")
 

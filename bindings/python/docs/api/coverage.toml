@@ -879,11 +879,12 @@ expected = "Sync: qualified; zero commits\nAsync: qualified; zero commits"
 example_caption = "Read a pool and qualify a draft without committing it"
 diagram_caption = "Choose a device, then load a view or qualify a draft"
 diagram_alt = "An adaptor selects one device. The device reads a view or opens a local draft. Qualification reads the footprint and checks the proposal."
+diagrams = { python-synchronous-transaction = { caption = "The draft and read phases lead to preparation or an admitted run", alt = "A transaction previews local evidence, reads its baseline and qualifies the footprint. Preparation gives a handle. Admission starts a run whose outcome the caller can wait for." } }
 design_title = "See the adaptor and its device boundary"
 design = "docs/design/layers.md#the-adaptor"
 manual_title = "Prepare a checked change with the Python adaptor"
 manual = "bindings/python/docs/adaptor.html"
-related = [{ action = "Inspect the returned view", target = "bigip_control.View" }, { action = "Understand the async commit wait", target = "bigip_control.AsyncTransaction.commit" }]
+related = [{ action = "Inspect the returned view", target = "bigip_control.View" }, { action = "Understand the async commit wait", target = "bigip_control.AsyncTransaction.commit" }, { action = "Wait for the admitted run", target = "bigip_control.Run.outcome" }]
 
 [entities."bigip_control.Adaptor"]
 family = "qualify-pool"
@@ -908,6 +909,39 @@ example = "qualify-python-example"
 snippet = "read_sync"
 link_map = "qualify-sync"
 terms = ["Authority", "Baseline", "Preview"]
+
+[entities."bigip_control.Transaction"]
+family = "qualify-pool"
+context = "Call Device.transaction() for a blocking draft on one authority. Add typed edits locally, validate the baseline and choose whether to admit the change."
+effect_title = "Review the draft and control when effects can start"
+effect = "The calls are synchronous. For a wait timeout after admission, keep tx.run and wait on that same run. The change can continue under the run's deadline."
+calls = [
+    { method = "edit", effect = "Returns a local draft object for typed changes." },
+    { method = "preview", effect = "Returns a Preview from evidence already held by the draft." },
+    { method = "load", effect = "Reads the baseline required by the edits." },
+    { method = "qualify", effect = "Reads the footprint again and returns a checked Preview without applying the edits." },
+    { method = "prepare", effect = "Can lock resources and stage work. Returns a Prepared handle before its switch." },
+    { method = "submit", effect = "Qualifies and admits the change. Returns a Run before waiting for its outcome." },
+    { method = "commit", effect = "Submits the change and waits for a CommitOutcome or an error." },
+]
+usage = "The example compares its local draft before and after the baseline read. Qualification reads again, leaves tx.run empty and sends no mutation."
+diagram = "python-synchronous-transaction"
+example = "qualify-python-example"
+snippet = "read_sync"
+link_map = "qualify-sync"
+terms = ["Admission", "Baseline", "Draft", "Qualification", "Run"]
+
+[entities."bigip_control.Preview"]
+family = "qualify-pool"
+context = "Read Preview to see the proposed changes, required evidence and blockers of a transaction. The result belongs to that planning or qualification call."
+effect_title = "Use the preview to decide what to read or review"
+effect = "requirements lists missing evidence. blockers lists reasons the plan cannot proceed. is_ready() checks the result it already holds. Read a fresh qualified preview before an execution decision. The Preview does not admit a run."
+usage = "The example finds a missing baseline in the local preview. After loading, the preview is ready. Qualification starts a further read and produces one checked unit."
+diagram = "python-synchronous-transaction"
+example = "qualify-python-example"
+snippet = "read_sync"
+link_map = "qualify-sync"
+terms = ["Admission", "Baseline", "Preview", "Qualification"]
 
 [entities."bigip_control.AsyncAdaptor"]
 family = "qualify-pool"

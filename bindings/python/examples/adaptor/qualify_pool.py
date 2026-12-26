@@ -4,7 +4,9 @@
 
 import asyncio
 
-from bigip_control import Adaptor, AsyncAdaptor, AsyncDevice, Connection, Device, RestDriver, pool
+from bigip_control import (
+    Adaptor, AsyncAdaptor, AsyncDevice, Connection, Device, Preview, RestDriver, Transaction, pool,
+)
 from bigip_control.model.ltm import Pool
 from bigip_control.transport.fixture import FixtureDevice
 
@@ -21,12 +23,24 @@ def read_sync(fixture):
         observed = view.get(key)
         assert observed is not None and observed.members[MEMBER].ratio == 2
 
-        with device.transaction("sync-qualification") as tx:
+        tx: Transaction = device.transaction("sync-qualification")
+        with tx:
+            reads = len(fixture.log)
             tx.edit(pool(POOL)).members["web1:8443"].ratio = 6
+            draft: Preview = tx.preview()
+            assert draft.requirements and not draft.is_ready()
+            assert len(fixture.log) == reads
+
             tx.load()
+            reads = len(fixture.log)
             preview = tx.preview()
+            assert preview.is_ready() and not preview.requirements
+            assert len(fixture.log) == reads
+
             qualified = tx.qualify()
-            assert preview.is_ready() and qualified.is_ready()
+            assert qualified.is_ready() and len(qualified.units) == 1
+            assert len(fixture.log) > reads
+            assert tx.run is None
     assert fixture.ratio(POOL, MEMBER) == 2 and fixture.commits == 0
     assert {method for method, _ in fixture.log} == {"GET"}
     print("Sync: qualified; zero commits")

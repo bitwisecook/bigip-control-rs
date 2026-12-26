@@ -473,7 +473,23 @@ read = "AsyncDevice#load"
 draft = "AsyncDevice#transaction"
 qualify = "AsyncTransaction#qualify"
 
+[diagram.python-synchronous-transaction]
+transaction = "Transaction"
+preview = "Preview"
+load = "Transaction#load"
+qualify = "Transaction#qualify"
+prepare = "Transaction#prepare"
+submit = "Transaction#submit"
+outcome = "Run#outcome"
+
 [family_examples.qualify-sync]
+Transaction = "Transaction"
+Preview = "Preview"
+"draft.requirements" = "Preview#requirements"
+"preview.requirements" = "Preview#requirements"
+".is_ready" = "Preview#is_ready"
+"qualified.units" = "Preview#units"
+"tx.run" = "Transaction#run"
 Adaptor = "Adaptor"
 Device = "Device"
 Connection = "Connection"

@@ -77,6 +77,7 @@ Adaptor and drivers
    bigip_control.Adaptor
    bigip_control.Device
    bigip_control.Transaction
+   bigip_control.Preview
    bigip_control.Estate
    bigip_control.EstateTransaction
    bigip_control.Cohort

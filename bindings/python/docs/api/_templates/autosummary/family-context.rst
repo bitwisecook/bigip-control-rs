@@ -16,6 +16,21 @@ System context
 
 {{ entity.effect }}
 
+{% if entity.get("calls") %}
+Method effects
+--------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Method
+     - Effect and result
+{% for call in entity.calls %}
+   * - :meth:`{{ call.method }} <{{ fullname }}.{{ call.method }}>`
+     - {{ call.effect }}
+{% endfor %}
+
+{% endif %}
 Glossary terms include {% for term in entity.terms %}:term:`{{ term }}`{% if not loop.last %}, {% endif %}{% endfor %}.
 
 Worked example
