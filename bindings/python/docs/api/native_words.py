@@ -8,6 +8,7 @@ import ast
 import json
 from pathlib import Path
 import re
+import runpy
 import shlex
 
 
@@ -57,9 +58,13 @@ def words(package: Path, indexed: set[str]):
 
 
 def stage(root: Path, sources: Path):
-    index = sources / "index.rst"
-    indexed = set(re.findall(r"^   (bigip_control\.[\w.]+)\s*$", index.read_text(), re.M))
-    inventory = words(root / "bindings/python/python/bigip_control", indexed)
+    model_generator = runpy.run_path(str(Path(__file__).with_name("native_observations.py")))
+    inventory = words(root / "bindings/python/python/bigip_control", model_generator["source_index"](sources))
+    reference = {
+        "filename": "words", "title": "Generated model vocabulary", "group": "vocabulary",
+        "intro": "Inspect the string values of an observed field.", "template": "catalogue-word",
+    }
+    model_generator["stage_index"](sources, inventory, reference)
     (sources / "generated_words.json").write_text(json.dumps(inventory), encoding="utf-8")
     graph = (root / GRAPH).read_text(encoding="utf-8").rstrip().removesuffix("}")
     for symbol, entry in inventory.items():
@@ -77,14 +82,3 @@ def stage(root: Path, sources: Path):
         diagram.write_text(graph + "\n".join(attributes) + "\n}\n", encoding="utf-8")
     source = root / EXAMPLE
     (sources / "examples" / source.name).write_bytes(source.read_bytes())
-    if not inventory:
-        return
-    title = "Generated model vocabulary"
-    with index.open("a", encoding="utf-8") as handle:
-        handle.write(
-            f"\n{title}\n{'~' * len(title)}\n\n"
-            "Inspect the string values of an observed field.\n\n"
-            ".. autosummary::\n   :toctree: api\n   :template: autosummary/catalogue-word.rst\n"
-            "   :nosignatures:\n\n"
-        )
-        handle.write("".join(f"   {symbol}\n" for symbol in sorted(inventory)))

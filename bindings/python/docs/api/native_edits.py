@@ -60,7 +60,7 @@ def stage(root: Path, sources: Path):
         }
 
     reference = {
-        "filename": "edits", "title": "Generated model drafts",
+        "filename": "edits", "title": "Generated model drafts", "group": "drafts",
         "intro": "Create a typed draft, set a proposed value and choose when to submit a checked change.",
         "template": "catalogue-edit", "example": EXAMPLE, "graph": GRAPH,
     }

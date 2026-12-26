@@ -3,7 +3,7 @@
 .. currentmodule:: {{ module }}
 
 {% set entry = generated_edits[fullname] %}
-:doc:`Python API reference </index>` / Generated model drafts / ``{{ objname }}``
+:doc:`Python API reference </index>` / :doc:`{{ entry.module }} <{{ entry.index }}>` / ``{{ objname }}``
 
 Use ``{{ entry.name }}`` to hold proposed settings for ``{{ entry.kind }}``.
 Pass the object key to

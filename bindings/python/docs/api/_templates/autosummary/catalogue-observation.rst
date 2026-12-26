@@ -3,7 +3,7 @@
 .. currentmodule:: {{ module }}
 
 {% set entry = generated_observations[fullname] %}
-:doc:`Python API reference </index>` / Generated object observations / ``{{ objname }}``
+:doc:`Python API reference </index>` / :doc:`{{ entry.module }} <{{ entry.index }}>` / ``{{ objname }}``
 
 Use ``{{ entry.name }}`` to inspect a ``{{ entry.kind }}`` :term:`observation`.
 This type holds data from a view. Catalogue access for this kind is

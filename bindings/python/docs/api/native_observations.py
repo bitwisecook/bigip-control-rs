@@ -96,12 +96,50 @@ def observations(indexed: set[str]):
 
 
 def source_index(sources):
-    return set(re.findall(r"^   (bigip_control\.[\w.]+)\s*$",
-                          (sources / "index.rst").read_text(), re.M))
+    pages = [sources / "index.rst", *sorted((sources / "catalogue").glob("*.rst"))]
+    return {
+        symbol for page in pages
+        for symbol in re.findall(r"^   (bigip_control\.[\w.]+)\s*$", page.read_text(), re.M)
+    }
+
+
+def stage_index(sources, inventory, reference):
+    if not inventory:
+        return
+    directory = sources / "catalogue"
+    directory.mkdir(exist_ok=True)
+    family = reference["filename"]
+    title = reference["title"]
+    intro = reference["intro"]
+    template = reference["template"]
+    by_module = {}
+    for symbol, entry in sorted(inventory.items()):
+        module = entry["module"]
+        slug = f"{family}-{module.rpartition('.')[2]}"
+        entry["index"] = f"/catalogue/{slug}"
+        by_module.setdefault((module, slug), []).append(symbol)
+
+    for (module, slug), symbols in sorted(by_module.items()):
+        module_title = f"{module} {reference['group']}"
+        body = (
+            f"{module_title}\n{'=' * len(module_title)}\n\n"
+            f":doc:`{title} <{family}>`\n\n"
+            f".. autosummary::\n   :toctree: ../api\n   :template: autosummary/{template}.rst\n"
+            "   :nosignatures:\n\n"
+        )
+        body += "".join(f"   {symbol}\n" for symbol in symbols)
+        (directory / f"{slug}.rst").write_text(body, encoding="utf-8")
+
+    overview = f"{title}\n{'=' * len(title)}\n\n{intro}\n\n.. toctree::\n   :maxdepth: 1\n\n"
+    overview += "".join(f"   {slug}\n" for _module, slug in sorted(by_module))
+    (directory / f"{family}.rst").write_text(overview, encoding="utf-8")
+    with (sources / "index.rst").open("a", encoding="utf-8") as handle:
+        handle.write(f"\n.. toctree::\n   :maxdepth: 1\n\n   catalogue/{family}\n")
 
 
 def stage_reference(root, sources, inventory, reference, nodes_for):
     filename = reference["filename"]
+    stage_index(sources, inventory, reference)
     (sources / f"generated_{filename}.json").write_text(json.dumps(inventory), encoding="utf-8")
     graph = (root / reference["graph"]).read_text(encoding="utf-8").rstrip().removesuffix("}")
     for symbol, entry in inventory.items():
@@ -114,18 +152,6 @@ def stage_reference(root, sources, inventory, reference, nodes_for):
 
     source = root / reference["example"]
     (sources / "examples" / source.name).write_bytes(source.read_bytes())
-    if not inventory:
-        return
-    title = reference["title"]
-    intro = reference["intro"]
-    template = reference["template"]
-    with (sources / "index.rst").open("a", encoding="utf-8") as handle:
-        handle.write(
-            f"\n{title}\n{'~' * len(title)}\n\n{intro}\n\n"
-            f".. autosummary::\n   :toctree: api\n   :template: autosummary/{template}.rst\n"
-            "   :nosignatures:\n\n"
-        )
-        handle.write("".join(f"   {symbol}\n" for symbol in sorted(inventory)))
 
 
 def stage(root: Path, sources: Path):
@@ -139,7 +165,7 @@ def stage(root: Path, sources: Path):
         }
 
     reference = {
-        "filename": "observations", "title": "Generated object observations",
+        "filename": "observations", "title": "Generated object observations", "group": "observations",
         "intro": "Inspect fields from typed objects supplied by one view.",
         "template": "catalogue-observation", "example": EXAMPLE, "graph": GRAPH,
     }

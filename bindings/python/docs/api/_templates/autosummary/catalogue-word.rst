@@ -3,7 +3,7 @@
 .. currentmodule:: {{ module }}
 
 {% set entry = generated_words[fullname] %}
-:doc:`Python API reference </index>` / Generated model vocabulary / ``{{ objname }}``
+:doc:`Python API reference </index>` / :doc:`{{ entry.module }} <{{ entry.index }}>` / ``{{ objname }}``
 
 Use this string enum to interpret
 :attr:`{{ entry.owner_name }}.{{ entry.field }} <{{ entry.owner }}.{{ entry.field }}>`
