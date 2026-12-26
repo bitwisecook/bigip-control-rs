@@ -3059,16 +3059,35 @@ impl Transaction {
     /// Compares the undo of an AS3 request, and refuses it if someone changed the
     /// tenant after the run with this readback.
     fn compare_undo(&mut self, call: &Call, readback: Option<&str>) -> Result<(), Error> {
+        // A comparison can write its ID to AS3. Without a recorded digest,
+        // it cannot prove that the run owns the current state.
+        let Some(readback) = readback else {
+            let problem = Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the AS3 run has no readback digest, so an undo cannot prove the state that this run left",
+            );
+            let key = self
+                .edits
+                .iter()
+                .map(Edit::key)
+                .find(|key| bigip_planner::as3::tenant(key).is_some());
+            return Err((match key {
+                Some(key) => problem.target(key.to_string()),
+                None => problem,
+            })
+            .into());
+        };
         self.compare(call)?;
         let now = self.baseline.iter().flat_map(View::observations);
         let mut tenants = now.filter(|(key, _)| bigip_planner::as3::tenant(key).is_some());
         let digest = bigip_adaptor::port::baseline_digest;
-        let changed = tenants.find(|(_, now)| readback != Some(&*digest(now)));
+        let changed = tenants.find(|(_, now)| readback != digest(now));
         changed.map_or(Ok(()), |(key, _)| {
             Err(Problem::new(
                 Class::Stale,
                 "bigip.preview.changed",
-                "nothing proves that AS3 has the tenant as the run left it, so an undo can remove a later change",
+                "the AS3 tenant differs from the run's readback, so an undo can remove a later change",
             )
             .target(key.to_string())
             .into())

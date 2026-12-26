@@ -1,0 +1,33 @@
+# Fixture only: no device has qualified these writes.
+[source]
+name = "acceptance-fixture-as3"
+origin = "Fixture only: no device has qualified these writes"
+scope = "private"
+layer = "reviewed"
+
+[[capability]]
+id = "sys/as3-tenant#deploy@3.56.0-10@rest-as3-tenant"
+operation = "deploy@3.56.0-10"
+kind = "sys/as3-tenant"
+driver = "rest"
+route = "route:rest-as3-tenant:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/as3-tenant#restore@3.56.0-10@rest-as3-tenant"
+operation = "restore@3.56.0-10"
+kind = "sys/as3-tenant"
+driver = "rest"
+route = "route:rest-as3-tenant:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/as3-tenant#remove@3.56.0-10@rest-as3-tenant"
+operation = "remove@3.56.0-10"
+kind = "sys/as3-tenant"
+driver = "rest"
+route = "route:rest-as3-tenant:1"
+version = "21.1.0.4"
+build = "0.0.3"
