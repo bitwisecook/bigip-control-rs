@@ -199,6 +199,8 @@ Estate preview and deployment
    bigip_control.estate.preview_with_drivers
    bigip_control.estate.rehearse
 
+.. _estate-rehearse-failed-dns:
+
 Rehearse a failed DNS publication
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

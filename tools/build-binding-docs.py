@@ -165,6 +165,7 @@ EXAMPLE_FILES = {
         "bindings/python/examples/adaptor/virtual_configuration.py",
         "bindings/python/examples/model/objects.py",
         "bindings/python/examples/estate/estate.py", "bindings/python/examples/layers.py",
+        "bindings/python/examples/estate/observed_object.py",
         "bindings/python/examples/adaptor/observe.py", "bindings/python/examples/adaptor/object.py", "bindings/python/examples/driver/inspect_rest.py", "bindings/python/examples/orchestrator/rollout.py",
         "bindings/python/examples/orchestrator/traffic.py",
         "bindings/python/examples/estate/typed_deploy.py", "bindings/python/examples/estate/extension.py",
@@ -371,6 +372,7 @@ def build_python_manual(out):
         staging = Path(directory)
         sources = staging / "sources"
         shutil.copytree(PYTHON_SOURCE, sources)
+        shutil.copytree(ROOT / "bindings/diagrams", sources / "diagrams")
         examples = sources / "examples"
         examples.mkdir()
         for entry in EXAMPLE_FILES["python"]:

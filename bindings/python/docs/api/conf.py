@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 project = "BIG-IP Python bindings"
-extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary"]
+extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary", "sphinx.ext.graphviz"]
+graphviz_output_format = "svg"
 autosummary_generate = True
 
 # Give classes distinct filenames on case-insensitive filesystems. Keep the

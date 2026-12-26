@@ -202,9 +202,57 @@ class Observation:
 
 @dataclass(frozen=True)
 class ObservedObject:
-    """An object and its observation before or after a fixture transaction."""
+    """The recorded state of one object in an estate baseline or rehearsal.
 
+    An estate manifest says what should exist. An ``ObservedObject`` gives
+    the planner the corresponding evidence about what exists now. It pairs
+    an :class:`~bigip_control.model.ObjectId` with an :class:`Observation`,
+    so two authorities with identically named pools can have different baselines.
+
+    .. rubric:: Where it fits
+
+    Pass records to the offline :func:`preview` or to :class:`FixtureBackend`.
+    After a rehearsal, read :attr:`RehearsalResult.observed` for the final
+    fixture state. Constructing a record neither reads nor changes a device.
+
+    .. graphviz:: /diagrams/estate-observation.dot
+       :alt: Object identity and a read observation form a baseline record. The
+             estate preview compares that record with desired configuration and
+             reports the plan for the object.
+
+    .. rubric:: Preview a backend pool
+
+    You are rehearsing a checkout deployment. The other objects have baseline
+    observations from the fixture. The backend pool is known to be absent in
+    the first preview, so the planner proposes creating it. In the second
+    preview its state is unknown, so the planner blocks the create.
+
+    Install the Python package and run the complete example from the
+    repository root.
+
+    .. code-block:: shell
+
+       python3 bindings/python/examples/estate/observed_object.py
+
+    .. literalinclude:: /examples/observed_object.py
+       :language: python
+
+    .. code-block:: text
+
+       versioned_absent -> create
+       unknown -> blocked
+
+    .. rubric:: Related design and guides
+
+    * `Architecture and layer boundaries <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#layers>`_
+    * `Estate transaction design <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#estate-transactions>`_
+    * `Python manual for estate preview and deployment <../../bindings/python/docs/estate-deployment.html>`_
+    * :ref:`estate-rehearse-failed-dns` in the native Python reference.
+    """
+
+    #: Match the observation to the authority, kind, and name in the manifest.
     id: ObjectId
+    #: The evidence available about the object, such as a known state and revision.
     observation: Observation
 
 

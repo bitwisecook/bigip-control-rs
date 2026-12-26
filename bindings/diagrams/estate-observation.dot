@@ -1,0 +1,16 @@
+digraph estate_observation {
+    graph [rankdir=LR, bgcolor="transparent", fontname="sans-serif"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [color="#3c5986", fontname="sans-serif"];
+    identity [label="Object identity\nAuthority, kind, name"];
+    evidence [label="Observation\nRead state and revision"];
+    baseline [label="Observed object\nEstate baseline", fillcolor="#c5e1fc", penwidth=2];
+    desired [label="Manifest\nDesired configuration"];
+    preview [label="Estate preview"];
+    step [label="Planned object step"];
+    identity -> baseline;
+    evidence -> baseline;
+    baseline -> preview;
+    desired -> preview;
+    preview -> step;
+}
