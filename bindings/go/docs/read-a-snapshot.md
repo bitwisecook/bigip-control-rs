@@ -1,0 +1,73 @@
+# Read a BIG-IP snapshot in Go
+
+Use `adaptor/native` through cgo. Its typed load blocks the caller and
+takes a context. The returned view owns its snapshot.
+
+[Adaptor architecture](../../../docs/design/api/adapter.md) ·
+[Object model](../../../docs/design/object-model.md#read-evidence-and-draft-changes) ·
+[Observation](../../../docs/glossary.rst#term-Observation) ·
+[View](../../../docs/glossary.rst#term-View)
+
+<a id="observation-flow"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![An adaptor loads evidence into a view. A separate draft and preview lead to checked execution.](../../../docs/guides/observation-flow.svg)
+
+[Read evidence](../../../docs/design/object-model.md#read-evidence-and-draft-changes) ·
+[Draft a change](../../../docs/design/object-model.md#changes-to-objects) ·
+[Inspect a preview](../../../docs/design/layers.md#see-the-preview)
+
+## Read a listener and its pool
+
+The sample uses a saved SCF as its source. Open an archive driver through
+the adaptor. Load the virtual server and follow its default-pool link.
+The load reads the source. Access to the returned view reads the saved
+evidence in memory.
+
+Use the observation to decide what to inspect next. To change
+configuration, create a transaction against a writable authority. Use a
+fresh load or checked preview when that change depends on current device
+state. See [Errors and recovery](errors-and-recovery.md) for admission
+and stale evidence.
+
+<a id="load-the-linked-objects"></a>
+
+```go
+view, err := device.Load(ctx, native.LoadOptions{
+    Kinds:  []string{objects.KindLTMVirtual},
+    Follow: []string{"default-pool.monitor", "rules"},
+})
+```
+
+Check `err` before using the view. On success, keep the view until the
+last read, then call `Close`. The source closes independently of the view.
+An absent link and an unread link have different errors.
+
+[Native load](../../../go-api/adaptor/native/Device.html#Load) ·
+[View close](../../../go-api/adaptor/native/View.html#Close)
+
+## Run the archive example
+
+Build the native library as described in the
+[build guide](../../../docs/build-bindings.md). Run from the source root.
+
+```sh
+(cd bindings/go/examples &&
+  go run ./adaptor/archive scf ../../../fixtures/archive-objects.scf)
+```
+
+Look for the default pool `/Tenant/App/backend` and the member address
+`192.0.2.21` on port 8443. The sample reads the archive without a device.
+
+[Download the example](../examples/adaptor/archive/main.go) ·
+[Download the SCF](../../../fixtures/archive-objects.scf)
+
+<a id="complete-archive-example"></a>
+
+<details>
+<summary>Complete Go example</summary>
+
+<!-- example: source bindings/go/examples/adaptor/archive/main.go -->
+
+</details>

@@ -1,0 +1,74 @@
+# Read a BIG-IP snapshot in C++
+
+Use `bigip::Device` for the synchronous typed load. The view and its
+objects keep their native handles through scope-based ownership.
+
+[Adaptor architecture](../../../docs/design/api/adapter.md) ·
+[Object model](../../../docs/design/object-model.md#read-evidence-and-draft-changes) ·
+[Observation](../../../docs/glossary.rst#term-Observation) ·
+[View](../../../docs/glossary.rst#term-View)
+
+<a id="observation-flow"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![An adaptor loads evidence into a view. A separate draft and preview lead to checked execution.](../../../docs/guides/observation-flow.svg)
+
+[Read evidence](../../../docs/design/object-model.md#read-evidence-and-draft-changes) ·
+[Draft a change](../../../docs/design/object-model.md#changes-to-objects) ·
+[Inspect a preview](../../../docs/design/layers.md#see-the-preview)
+
+## Read a listener and its pool
+
+The sample uses a saved SCF as its source. Open an archive driver through
+the adaptor. Load the virtual server and follow its default-pool link.
+The load reads the source. Access to the returned view reads the saved
+evidence in memory.
+
+Use the observation to decide what to inspect next. To change
+configuration, create a transaction against a writable authority. Use a
+fresh load or checked preview when that change depends on current device
+state. See [Errors and recovery](errors-and-recovery.md) for admission
+and stale evidence.
+
+<a id="load-the-linked-objects"></a>
+
+```cpp
+const auto view = device.load<ltm::Virtual>({"default-pool.monitor", "rules"});
+const auto server = view.at<ltm::Virtual>("/Tenant/App/checkout");
+const auto pool = server.default_pool();
+```
+
+Test the optional pool before use. The sample fixture has a known
+pool. An unread link is a structured error. The view remains bound to
+the saved evidence after the device handle closes.
+
+[Native device](../../../c-family-api/classbigip_1_1Device.html) ·
+[Archive example in Doxygen](../../../c-family-api/cpp_archive_example.html)
+
+## Run the archive example
+
+From the source root, set `BIGIP_SDK` to the SDK root. This is the Linux
+compile command. See the [build guide](../../../docs/build-bindings.md)
+for native dependencies.
+
+```sh
+c++ -std=c++17 -I"$BIGIP_SDK/include" bindings/cpp/examples/adaptor/archive.cpp \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o archive-cpp
+./archive-cpp scf fixtures/archive-objects.scf
+```
+
+Look for the default pool `/Tenant/App/backend` and the member address
+`192.0.2.21` on port 8443. The sample reads the archive without a device.
+
+[Download the example](../examples/adaptor/archive.cpp) ·
+[Download the SCF](../../../fixtures/archive-objects.scf)
+
+<a id="complete-archive-example"></a>
+
+<details>
+<summary>Complete C++ example</summary>
+
+<!-- example: source bindings/cpp/examples/adaptor/archive.cpp -->
+
+</details>

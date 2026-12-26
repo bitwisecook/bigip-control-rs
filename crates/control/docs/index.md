@@ -1,6 +1,6 @@
 # BIG-IP Rust bindings
 
-[Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+[Read a snapshot](read-a-snapshot.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
 
 Use the Rust packages to read BIG-IP configuration and to plan changes to it.
 
