@@ -1,0 +1,20 @@
+ltm pool /P/checkout {
+    members {
+        /P/web1:8443 { ratio 2 }
+    }
+}
+gtm pool a /P/shop_blue {
+    enabled
+    load-balancing-mode round-robin
+}
+gtm pool a /P/shop_green {
+    disabled
+    load-balancing-mode round-robin
+}
+gtm wideip a /P/shop.example {
+    pool-lb-mode global-availability
+    pools {
+        /P/shop_blue { order 0 }
+        /P/shop_green { order 1 }
+    }
+}

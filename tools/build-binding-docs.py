@@ -157,7 +157,11 @@ EXAMPLE_FILES = {
           if not path.name.endswith("_test.go")
           and not {"examples", "internal"} & set(path.relative_to(ROOT / "bindings/go").parts)),
     ),
-    "python": ("bindings/python/examples/adaptor/archive.py", "bindings/python/examples/driver/rest_target.py", "fixtures/archive-objects.scf",
+    "python": ("bindings/python/examples/getting_started/https_virtual.py",
+        "bindings/python/examples/getting_started/estate_release.py",
+        "fixtures/getting-started/python-https-virtual.scf",
+        "fixtures/getting-started/python-estate-release.scf",
+        "bindings/python/examples/adaptor/archive.py", "bindings/python/examples/driver/rest_target.py", "fixtures/archive-objects.scf",
         "bindings/python/examples/profile/timing.py", "fixtures/profiler/rule-timing.json",
         "bindings/python/examples/profile/sample_timing.py",
         "bindings/python/examples/profile/sample_connections.py",

@@ -1,0 +1,16 @@
+digraph getting_started_estate {
+  graph [rankdir=LR, bgcolor="transparent"];
+  node [shape=box, style="rounded,filled", fillcolor="#edf5fb", color="#37546b"];
+  estate [label="Estate stage"];
+  writer [label="LTM writer"];
+  peer [label="LTM peer"];
+  readiness [label="Verify readiness"];
+  dns [label="GTM wide IP"];
+
+  estate -> writer [label="prepare and commit"];
+  estate -> peer [style=dashed, label="independent fixture"];
+  writer -> peer [style=dotted, label="ConfigSync on HA devices"];
+  peer -> readiness;
+  writer -> readiness;
+  readiness -> dns [label="publish green"];
+}

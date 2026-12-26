@@ -151,3 +151,40 @@ stop = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.stop"
 "tx.edit" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.edit"
 "tx.load" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.load"
 "tx.preview" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.preview"
+
+[diagram.getting-started-https]
+source = "docs/guides/getting-started-https.dot"
+
+[diagram.getting-started-https.nodes]
+client = "bindings/python/docs/getting-started/https-virtual.md#https-client-capture"
+virtual = "python-api/api/bigip_control.model.ltm.Virtual.html#bigip_control.model.ltm.Virtual"
+pool = "python-api/api/bigip_control.model.ltm.Pool.html#bigip_control.model.ltm.Pool"
+profile = "docs/design/layers.md#certificates-and-keys"
+assets = "bindings/python/docs/getting-started/https-virtual.md#check-the-tls-assets-and-capture-a-serving-listener"
+
+[diagram.getting-started-estate]
+source = "docs/guides/getting-started-estate.dot"
+
+[diagram.getting-started-estate.nodes]
+estate = "python-api/api/bigip_control.EstateTransaction.html#bigip_control.EstateTransaction"
+writer = "bindings/python/docs/getting-started/estate-release.md#check-an-ha-pair-before-connecting-it"
+peer = "python-api/api/bigip_control.Device.html#bigip_control.Device.config_sync_group"
+readiness = "docs/design/layers.md#sync-groups"
+dns = "docs/design/layers.md#the-traffic-commit-point"
+
+[example.getting-started-https]
+"device.transaction" = "python-api/api/bigip_control.Device.html#bigip_control.Device.transaction"
+"create.add" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.add"
+"create.load" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.load"
+"create.preview" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.preview"
+"create.commit" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.commit"
+
+[example.getting-started-estate]
+Estate = "python-api/api/bigip_control.Estate.html#bigip_control.Estate"
+Stage = "python-api/api/bigip_control.Stage.html#bigip_control.Stage"
+"estate.transaction" = "python-api/api/bigip_control.Estate.html#bigip_control.Estate.transaction"
+"stage.edit_each" = "python-api/api/bigip_control.EstateTransaction.html#bigip_control.EstateTransaction.edit_each"
+"stage.cohorts" = "python-api/api/bigip_control.EstateTransaction.html#bigip_control.EstateTransaction.cohorts"
+"stage.preview" = "python-api/api/bigip_control.EstateTransaction.html#bigip_control.EstateTransaction.preview"
+"stage.prepare" = "python-api/api/bigip_control.EstateTransaction.html#bigip_control.EstateTransaction.prepare"
+"prepared.commit" = "docs/design/layers.md#two-phases-with-a-durable-decision"

@@ -1,5 +1,8 @@
 # BIG-IP Python management guide
 
+- [Create an HTTPS virtual server](getting-started/https-virtual.md)
+- [Deploy a stage with LTM and GTM](getting-started/estate-release.md)
+
 [Read-only archive drivers](../../../reference/python/archive/index.html)
 
 [Managed adaptor](adaptor.md) · [API and driver coverage](../../coverage.md) · [Preview and rehearse an estate](estate-deployment.md)

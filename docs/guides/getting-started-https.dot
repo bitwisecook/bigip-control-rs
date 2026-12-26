@@ -1,0 +1,14 @@
+digraph getting_started_https {
+  graph [rankdir=LR, bgcolor="transparent"];
+  node [shape=box, style="rounded,filled", fillcolor="#edf5fb", color="#37546b"];
+  client [label="HTTPS client"];
+  virtual [label="Virtual server\n192.0.2.10:443"];
+  pool [label="Checkout pool"];
+  profile [label="Client SSL profile"];
+  assets [label="Inherited certificate and key"];
+
+  client -> virtual [label="request"];
+  virtual -> pool [label="select backend"];
+  virtual -> profile [label="use TLS settings"];
+  profile -> assets [label="inherit"];
+}

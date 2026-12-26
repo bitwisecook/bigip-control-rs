@@ -1,0 +1,15 @@
+ltm pool /Common/start-pool {
+    description checkout
+}
+ltm profile client-ssl /Common/start-tls {
+    defaults-from /Common/clientssl
+}
+ltm virtual /Common/start-https {
+    destination /Common/192.0.2.10:443
+    ip-protocol tcp
+    pool /Common/start-pool
+    profiles {
+        /Common/start-tls { }
+        /Common/tcp { }
+    }
+}
