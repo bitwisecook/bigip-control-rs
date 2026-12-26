@@ -378,6 +378,10 @@ The vast majority of design, guide, and reference pages should show what the sub
 
 Define each shared structure or workflow once. Keep its components, relationships, and boundaries independent of the language. Render the same source with the public type, method, and package names from the corresponding binding. Give a binding its own diagram when a real difference changes the architecture or flow, such as a browser using an offline archive. Verify the labels against the binding and the relationships against the current design or fixture.
 
+Use descriptive headings and show the public signature and fields near the top of a reference page. Link the subject to its architecture, design and usage guides. Give each entity a scenario and a syntax-highlighted example in the native language. Use the same glossary across the suite and link terms at their point of use. Where the renderer supports it, provide definition hovers and links from diagram nodes and code identifiers. Give headings, diagrams and examples stable fragments.
+
+Document async and sync behaviour on the operation that has it. Explain what it reads or changes, what state it requires and what transition it can cause. If a method admits a run, distinguish stopping the wait from stopping the run and show how to recover its outcome. Verify the diagrams and runnable examples in the native manual and its offline package.
+
 The [binding scenarios](../../bindings/scenarios.toml) and their [renderer](../../tools/binding_scenarios.py) already share estate topology across language examples. Reuse that approach in the manuals and generated reference, deriving names from the binding catalogue where available.
 
 ### How the layers stay separate
