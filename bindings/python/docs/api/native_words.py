@@ -35,25 +35,37 @@ def enum_values(node):
     }
 
 
-def words(package: Path, indexed: set[str]):
+def field_types(node):
+    return {
+        field.name: {part.id for part in ast.walk(field.returns) if isinstance(part, ast.Name)}
+        for field in node.body if isinstance(field, ast.FunctionDef) and field.returns is not None
+    }
+
+
+def model_words(package: Path, indexed: set[str]):
     result = {}
+    definitions = {}
     for stub in sorted((package / "model").glob("*.pyi")):
         module = f"bigip_control.model.{stub.stem}"
         tree = ast.parse(stub.read_text(encoding="utf-8"), filename=str(stub))
-        for node in tree.body:
-            if not isinstance(node, ast.ClassDef) or (values := enum_values(node)) is None:
-                continue
-            owner = OWNER.search(ast.get_docstring(node) or "")
-            if owner is None:
-                raise ValueError(f"{module}.{node.name}: generated enum has no owning field")
-            owner_class = f"{module}.{owner['class_name']}"
-            if owner_class not in indexed:
+        classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+        for node in classes.values():
+            if (values := enum_values(node)) is None:
                 continue
             symbol = f"{module}.{node.name}"
+            owner = OWNER.search(ast.get_docstring(node) or "")
+            if owner is None:
+                raise ValueError(f"{symbol}: generated enum has no owning field")
+            owner_class = f"{module}.{owner['class_name']}"
+            fields = field_types(classes[owner["class_name"]])
+            if node.name not in fields.get(owner["field"], ()):
+                raise ValueError(f"{symbol}: {owner_class}.{owner['field']} uses a different type")
+            if owner_class not in indexed:
+                definitions[owner_class] = {"module": module}
             result[symbol] = example(
                 symbol, module, node.name, owner_class, owner["field"], values,
             )
-    return result
+    return result, definitions
 
 
 def example(symbol, module, name, owner, field, values):
@@ -88,12 +100,9 @@ def declaration_words(package: Path, indexed: set[str]):
         owners = {name: set() for name in vocabulary}
         for node in classes:
             owner = f"{module}.{node.name}"
-            for field in node.body:
-                if not isinstance(field, ast.FunctionDef) or field.returns is None:
-                    continue
-                names = {part.id for part in ast.walk(field.returns) if isinstance(part, ast.Name)}
+            for field, names in field_types(node).items():
                 for name in names & vocabulary.keys():
-                    owners[name].add((owner, field.name))
+                    owners[name].add((owner, field))
                     if owner not in indexed:
                         definitions[owner] = {"module": module}
         for name, fields in owners.items():
@@ -116,8 +125,13 @@ def stage(root: Path, sources: Path):
     model_generator = runpy.run_path(str(Path(__file__).with_name("native_observations.py")))
     indexed = model_generator["source_index"](sources)
     package = root / "bindings/python/python/bigip_control"
-    inventory = words(package, indexed)
+    inventory, model_definitions = model_words(package, indexed)
     declarations, definitions = declaration_words(package, indexed)
+    model_generator["stage_index"](sources, model_definitions, {
+        "filename": "model-owners", "title": "Typed management fields", "group": "management fields",
+        "intro": "Find the Python model objects that own the documented management vocabulary.",
+        "template": "class",
+    })
     model_generator["stage_index"](sources, definitions, {
         "filename": "document-owners", "title": "Typed document fields", "group": "document fields",
         "intro": "Find the Python declarations that own the documented engine vocabulary.",

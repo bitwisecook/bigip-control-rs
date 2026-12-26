@@ -2,14 +2,15 @@
 {% if entity and entity.effect %}
 {% set family = native_coverage.families[entity.family] %}
 {% set filename = family.source.split("/")[-1] %}
-{% set namespace = fullname | replace(".", "-") | replace("_", "-") | lower %}
+{% set diagram = family.get("diagrams", {}).get(entity.diagram, {}) %}
+{% set namespace = api_filenames.get(fullname, fullname) | replace(".", "-") | replace("_", "-") | lower %}
 System context
 --------------
 
 .. graphviz:: /diagrams/{{ entity.diagram }}.dot
    :name: {{ namespace }}-{{ entity.diagram }}-diagram
-   :caption: {{ family.diagram_caption }}
-   :alt: {{ family.diagram_alt }}
+   :caption: {{ diagram.get("caption", family.diagram_caption) }}
+   :alt: {{ diagram.get("alt", family.diagram_alt) }}
 
 {{ entity.effect_title | escape | underline }}
 
@@ -33,7 +34,7 @@ Python binding.
 {% if entity.snippet %}   :pyobject: {{ entity.snippet }}
 {% endif %}   :name: {{ namespace }}-{{ entity.example }}
    :class: linked-api-example
-   :caption: {{ family.example_caption }}
+   :caption: {{ entity.get("example_caption", family.example_caption) }}
    :language: python
 
 Expected output

@@ -199,10 +199,11 @@ terms = ["Baseline", "Run"]
 [families.as3-document]
 title = "AS3 documents"
 source = "bindings/python/examples/document/read_as3.py"
-expected = "AS3 service front uses backend on port 8080"
+expected = "AS3 service front uses backend on port 8080\nReference: /shop/web/front/pool -> /shop/web/backend\nFinding: unknown_class at /shop/web/future"
 example_caption = "Check a local AS3 document and find the HTTP service's pool"
 diagram_caption = "Parse and follow the AS3 document from its root to a referenced pool"
 diagram_alt = "The parser reads a local AS3 document and reports findings. Its root contains tenants and applications, and an application contains an HTTP service that names a pool."
+diagrams = { python-document-provenance = { caption = "Trace a parsed block to its source and users", alt = "A parsed document contains named typed or unknown blocks. A block's node gives its source location and referring objects." } }
 design_title = "See the document and deployment boundary"
 design = "docs/design/layers.md#layers"
 manual_title = "Read the Python deployment guide"
@@ -229,6 +230,62 @@ usage = "The example checks findings before traversing the typed document."
 diagram = "python-as3-document"
 example = "as3-document-python-example"
 snippet = "read_document"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.DocumentObject"]
+family = "as3-document"
+context = "DocumentObject is the base of a typed block returned by an engine parser. Read its node when you need its location, raw input or references from other blocks."
+effect_title = "Trace a parsed block to its source"
+effect = "The parser supplies this object. Its typed fields and node access refer to the parsed input. Read node.json for a copy of the input block. Its raw values can include secrets."
+usage = "The example takes a parsed pool as a DocumentObject and uses its node to locate the pool and its user in the same declaration."
+diagram = "python-document-provenance"
+example = "as3-document-python-example"
+snippet = "trace_pool"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.DocumentNode"]
+family = "as3-document"
+context = "DocumentNode locates a parsed block in its document. Use path for its JSON pointer and parent for the enclosing block."
+effect_title = "Read input evidence"
+effect = "has() takes the original property name as it appears in JSON. It reports whether the input supplies it, even if the typed value has a default. used_by lists references to this block. These operations only inspect the parsed document."
+usage = "The example distinguishes the explicitly supplied members from the omitted minimumMembersActive value and checks the pool's parent and location."
+diagram = "python-document-provenance"
+example = "as3-document-python-example"
+snippet = "trace_pool"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.DocumentUser"]
+family = "as3-document"
+context = "DocumentUser identifies one reference to a parsed block. Read it from DocumentNode.used_by."
+effect_title = "Find the referring block"
+effect = "object is the nearest parsed block that contains the reference. path is the JSON pointer of the reference itself."
+usage = "The pool's only user in the fixture is the HTTP service. Its reference is at /shop/web/front/pool."
+diagram = "python-document-provenance"
+example = "as3-document-python-example"
+snippet = "trace_pool"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.Objects"]
+family = "as3-document"
+context = "Objects is the read-only mapping of named blocks at one level of a parsed document."
+effect_title = "Filter the named blocks by type"
+effect = "of() returns a mapping with entries of the selected type, including subclasses. Index it with the original name. A missing name raises KeyError. To search at all levels, call Document.all()."
+usage = "The example selects the shop tenant, the web application and the front HTTP service by filtering each mapping and indexing it by name."
+diagram = "python-document-provenance"
+example = "as3-document-python-example"
+snippet = "follow_pool"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.UnknownObject"]
+family = "as3-document"
+context = "UnknownObject keeps a parsed block whose class is missing from this version of the types."
+effect_title = "Inspect an unrecognised block"
+effect = "Read node.json to get a copy of the raw input block. It can contain secrets. Check the document findings to locate the unsupported class before acting on the input."
+usage = "The example adds an invented class, checks the unknown_class finding and reads one property from the preserved JSON."
+example_caption = "Locate an unknown class and inspect its retained input"
+diagram = "python-document-provenance"
+example = "as3-document-python-example"
+snippet = "inspect_unknown"
 terms = ["Fixture"]
 
 [entities."bigip_control.document.as3.Adc"]
@@ -917,7 +974,7 @@ terms = ["Authority", "Estate", "Journal"]
 family = "estate-stage"
 context = "Use Estate.transaction() to edit one release stage. edit_each() runs your callback with the authority and its device transaction."
 effect_title = "Plan, prepare and switch"
-effect = "edit_each() adds local edits. prepare() is a blocking call that can contact and stage the participants. It returns a PreparedEstate before the commit decision. commit() combines preparation and the switch and returns a mapping of participant IDs to CommitOutcome records. A refusal after the decision raises PartialError after the release policy acts."
+effect = "edit_each() adds local edits. cohorts() reads the live and idle groups when the estate has serving paths. prepare() can contact and stage the participants. These operations are synchronous. It returns a PreparedEstate before the commit decision. commit() combines preparation and the switch and returns a mapping of participant IDs to CommitOutcome records. A refusal after the decision raises PartialError after the release policy acts."
 usage = "The example adds the same pool member edit on two participants. It calls prepare() separately to save the journal ID and verify both original ratios before the switch."
 diagram = "python-estate-stage"
 example = "estate-stage-python-example"
@@ -948,3 +1005,516 @@ example = "estate-stage-python-example"
 snippet = "start_stage"
 link_map = "estate-stage"
 terms = ["Estate", "In doubt", "Journal", "State transition"]
+
+[families.driver-reads]
+title = "Read through a driver"
+source = "bindings/python/examples/adaptor/read_carriers.py"
+expected = "REST and tmsh: ratio 2\nSCF: ratio 2"
+example_caption = "Read one typed pool through different drivers"
+diagram_caption = "The connection supplies the transport. The driver supplies the operations."
+diagram_alt = "A connection supplies HTTP to REST, a shell to tmsh, or bytes to an archive. Device load uses the selected driver and returns a typed view."
+design_title = "See connections, drivers and authority binding"
+design = "docs/design/layers.md#connections-and-drivers"
+manual_title = "Choose drivers and supply credentials"
+manual = "bindings/python/docs/adaptor.html#supply-credentials-and-choose-drivers"
+related = [{ action = "Read through the adaptor's device", target = "bigip_control.Device.load" }, { action = "Inspect the returned view", target = "bigip_control.View" }]
+
+[entities."bigip_control.Connection"]
+family = "driver-reads"
+context = "Connection specifies a transport. Pass it to a driver that supports the transport. For example, give HTTPS to RestDriver, or give a file to ArchiveDriver."
+effect_title = "Choose how the driver reaches its source"
+effect = "https() uses TLS verification by default. ssh() takes an OpenSSH known-hosts file. These connections ask the configured credentials provider when they log in. exchange() uses your HTTP exchange, which provides its own credentials if needed. file() stores a path and the driver reads it on request."
+usage = "The example attaches an in-memory HTTP exchange and a fixture shell transport to two drivers. The full script also opens an SCF from bytes."
+diagram = "python-driver-reads"
+example = "driver-python-example"
+snippet = "read_management"
+link_map = "driver-reads"
+terms = ["Authority", "Fixture"]
+
+[entities."bigip_control.RestDriver"]
+family = "driver-reads"
+context = "Use RestDriver for iControl REST operations. Supply a compatible connection, such as a verified HTTPS connection or an HTTP exchange."
+effect_title = "Bind iControl REST before reading or editing"
+effect = "The constructor binds the connection. Read objects through Device.load() to obtain a typed view. To inspect a native response, use Route. Checked changes use a separate transaction."
+usage = "The fixture uses a program exchange and checks that the REST read sends only GET requests."
+diagram = "python-driver-reads"
+example = "driver-python-example"
+snippet = "read_management"
+link_map = "driver-reads"
+terms = ["Authority", "Fixture"]
+
+[entities."bigip_control.TmshDriver"]
+family = "driver-reads"
+context = "Use TmshDriver for tmsh operations on a shell source. Give it an SSH connection, a shell over REST, or a fixture that supports tmsh."
+effect_title = "Read through the tmsh carrier"
+effect = "The constructor binds the shell. Device.load() runs appropriate reads over that shell. Use a separate transaction for checked changes. If you need native command output, the tmsh driver module provides a direct read."
+usage = "The example selects tmsh for the same pool. It checks the returned member ratio and confirms that the fixture ran only list commands over tmsh."
+diagram = "python-driver-reads"
+example = "driver-python-example"
+snippet = "read_management"
+link_map = "driver-reads"
+terms = ["Authority", "Fixture"]
+
+[entities."bigip_control.ArchiveDriver"]
+family = "driver-reads"
+context = "Use ArchiveDriver to inspect saved BIG-IP configuration. Connect a local file or in-memory bytes. Set format if you know the input is SCF, UCS or QKView."
+effect_title = "Inspect recorded configuration"
+effect = "The driver can read a saved configuration without contacting the device. It is read-only. For an encrypted UCS, supply a passphrase token and a resolver in Providers."
+usage = "The complete script embeds a small SCF. The example uses its bytes to retrieve the same member ratio as the two simulated management drivers."
+diagram = "python-driver-reads"
+example = "driver-python-example"
+snippet = "read_archive"
+link_map = "driver-reads"
+terms = ["Fixture", "Observation"]
+
+[families.providers-journal]
+title = "Supply a journal"
+source = "bindings/python/examples/adaptor/durable_run.py"
+expected = "Sync: committed\nAsync: committed"
+example_caption = "Open an adaptor with a journal and save an admitted run ID"
+diagram_caption = "A later caller opens the same journal to recover an admitted run"
+diagram_alt = "Use the saved ID to find the run handle. Status, outcome and stop use the same journal."
+design_title = "See the journal and the recovery boundary"
+design = "docs/design/async-calls.md#recovering-an-admitted-run"
+manual_title = "Configure Python adaptor providers"
+manual = "bindings/python/docs/adaptor.html#supply-credentials-and-choose-drivers"
+related = [{ action = "Find a recorded blocking run", target = "bigip_control.Adaptor.run" }, { action = "Find a recorded async run", target = "bigip_control.AsyncAdaptor.run" }]
+
+[entities."bigip_control.Providers"]
+family = "providers-journal"
+context = "Give Providers to Adaptor.open() or AsyncAdaptor.open() to supply a journal, credential callbacks, a secret resolver or an allocator."
+effect_title = "Choose how to store and recover runs"
+effect = "in_memory() supplies a temporary journal for previews and fixtures. Use journal(directory) for work that must outlast the process. Use the same journal and authority configuration when you reopen it. The credentials(), secrets() and allocator() methods return provider configurations with the supplied callback or object."
+usage = "The fixture commits a change using a temporary on-disk journal. The rest of the script reopens it through each Python interface and checks the same run ID and committed outcome."
+diagram = "durable-run-sync"
+example = "providers-python-example"
+snippet = "change_pool"
+link_map = "providers-journal"
+terms = ["Fixture", "Journal", "Run"]
+
+[families.address-values]
+title = "BIG-IP address values"
+source = "bindings/python/examples/model/address_values.py"
+expected = "Endpoint: /Common/App/[2001:db8::10%0]:0\nScoped addresses: 192.0.2.10%5, 2001:db8::10%7\nDestinations: 192.0.2.10%5:443, 2001:db8::10%7.443\nNetwork: 192.0.2.10%5/24, prefix 192.0.2.0/24"
+example_caption = "Inspect route domains, port values and network prefixes"
+diagram_caption = "Separate BIG-IP endpoint text from typed IP, port and network values"
+diagram_alt = "BIG-IP text can give an endpoint, a scoped address or a network. An IP address and port give a typed IP destination."
+design_title = "See the address and port representation"
+design = "docs/design/native-types.md#addresses"
+manual_title = "Use native typed objects in Python"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Parse an endpoint", target = "bigip_control.Endpoint.parse" }, { action = "Calculate a network prefix", target = "bigip_control.model.addresses.Network.network" }]
+
+[entities."bigip_control.Endpoint"]
+family = "address-values"
+context = "Use Endpoint.parse() to interpret a BIG-IP endpoint string that can include a folder, a :term:`route domain`, a hostname or a port."
+effect_title = "Keep the endpoint's spelling and identity"
+effect = "The parser works locally. An IP endpoint exposes ip. A hostname endpoint exposes hostname and gives None for ip. The port property holds a number and port_spelling keeps the original text. to_wire() emits the wire form. An omitted route domain and explicit %0 compare as different endpoints."
+usage = "The fixture parses a folder-qualified IPv6 endpoint with port any and verifies that the wire form uses port 0. It also checks a hostname endpoint without a DNS lookup."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_endpoint"
+terms = ["Destination", "Route domain"]
+
+[entities."bigip_control.model.addresses.ScopedIPv4Address"]
+family = "address-values"
+context = "Use ScopedIPv4Address to keep the :term:`route domain` with an IPv4 address from BIG-IP."
+effect_title = "Separate the IP and the route domain"
+effect = "ip gives a standard IPv4Address. The BIG-IP value includes route_domain in equality and hashing. An absent domain and explicit 0 remain distinct."
+usage = "The example parses an IPv4 address from domain 5 and compares the plain IP and domain separately."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_scoped_addresses"
+terms = ["Route domain"]
+
+[entities."bigip_control.model.addresses.ScopedIPv6Address"]
+family = "address-values"
+context = "Use ScopedIPv6Address to keep the :term:`route domain` with an IPv6 address from BIG-IP."
+effect_title = "Separate the IP and the route domain"
+effect = "ip gives a standard IPv6Address. The BIG-IP value includes route_domain in equality and hashing."
+usage = "The example constructs an IPv6 address from domain 7 and checks the standard IPv6Address and separate numeric domain."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_scoped_addresses"
+terms = ["Route domain"]
+
+[entities."bigip_control.model.addresses.Port"]
+family = "address-values"
+context = "Port is the validated integer port of an IP destination in the Python model."
+effect_title = "Check the port number"
+effect = "Valid values run from 0 to 65535. Boolean or out-of-range values raise ValueError. is_any is true for 0."
+usage = "The fixture checks the distinction between port 443 and the all-ports value 0 before it builds the destinations."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_destinations"
+terms = ["Destination"]
+
+[entities."bigip_control.model.addresses.IPv4Destination"]
+family = "address-values"
+context = "IPv4Destination keeps an IPv4 address, port and optional BIG-IP :term:`route domain` together."
+effect_title = "Read the parts or format the value"
+effect = "ip returns a standard IPv4Address and port returns Port. The text uses a colon before the port."
+usage = "The fixture constructs an IPv4 destination with port 443 in domain 5 and prints its BIG-IP text."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_destinations"
+terms = ["Destination", "Route domain"]
+
+[entities."bigip_control.model.addresses.IPv6Destination"]
+family = "address-values"
+context = "IPv6Destination keeps an IPv6 address, port and optional BIG-IP :term:`route domain` together."
+effect_title = "Read the parts or format the value"
+effect = "ip returns a standard IPv6Address and port returns Port. The BIG-IP destination text uses a full stop before the port."
+usage = "The fixture constructs an IPv6 destination with port 443 in domain 7 and checks its plain IPv6Address."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_destinations"
+terms = ["Destination", "Route domain"]
+
+[entities."bigip_control.model.addresses.parse_address"]
+family = "address-values"
+context = "Use parse_address() for an IP address in BIG-IP text. It accepts a suffix such as %5 and the address keywords any and any6."
+effect_title = "Read an IP address without a port"
+effect = "It returns the scoped IPv4 or IPv6 value and keeps the separate route domain. It parses local text."
+usage = "The example reads the IPv4 value with %5 and confirms that any6 becomes the unspecified IPv6 address."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_scoped_addresses"
+terms = ["Route domain"]
+
+[entities."bigip_control.model.addresses.scoped_address"]
+family = "address-values"
+context = "Use scoped_address() when the IP and the :term:`route domain` arrive as separate values."
+effect_title = "Add a route domain to an IP address"
+effect = "The function accepts a standard IP address or plain IP text. It returns the scoped class for that IP version."
+usage = "The fixture passes IPv6 text and the numeric route domain separately, then checks the two values on the result."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_scoped_addresses"
+terms = ["Route domain"]
+
+[entities."bigip_control.model.addresses.destination"]
+family = "address-values"
+context = "Use destination() to build a typed IP endpoint when your program already has its IP, port and optional :term:`route domain`."
+effect_title = "Select the IP destination class"
+effect = "It returns IPv4Destination for IPv4 and IPv6Destination for IPv6. It applies the Port range check and performs no device request."
+usage = "The example builds both forms using the same port and checks their Python classes."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_destinations"
+terms = ["Destination", "Route domain"]
+
+[entities."bigip_control.model.addresses.Network"]
+family = "address-values"
+context = "Network represents a BIG-IP address and :term:`network prefix`. It preserves any host bits and the :term:`route domain`."
+effect_title = "Test membership or convert to a standard network"
+effect = "network returns the standard ipaddress network. Membership compares address bits without the route domain. The bare flag distinguishes a value without an explicit length from the same IP with a length."
+usage = "The example checks membership across route domains, gets the canonical prefix and distinguishes a bare IPv4 address from its explicit /32 form."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_network"
+terms = ["Network prefix", "Route domain"]
+
+[entities."bigip_control.model.addresses.Address"]
+family = "address-values"
+context = "Address is the type annotation for a scoped IPv4 or IPv6 address."
+effect_title = "Accept either scoped IP version"
+effect = "The two concrete classes both expose ip and route_domain. Use parse_address() or scoped_address() to construct the value."
+usage = "The example annotates the parsed local address as Address and then checks which concrete IP version it has."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_scoped_addresses"
+terms = ["Route domain"]
+
+[entities."bigip_control.model.addresses.Destination"]
+family = "address-values"
+context = "Destination is the type annotation for either Python IP destination class."
+effect_title = "Accept either port-bearing IP version"
+effect = "Both classes expose an IP address, port and route domain. Use destination() to construct the corresponding class for your IP value."
+usage = "The example annotates the IPv6 result as Destination, then checks the specific class and port."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_destinations"
+terms = ["Destination", "Route domain"]
+
+[entities."bigip_control.model.addresses.PlainAddress"]
+family = "address-values"
+context = "PlainAddress is the type annotation for either standard ipaddress class."
+effect_title = "Work with an IP address alone"
+effect = "Use it when the operation only needs the IP bits. A scoped address's ip property gives a value of this type."
+usage = "The example passes a standard address to the network membership test. It also checks the test ignores the route domain of a scoped address."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_network"
+terms = ["Network prefix"]
+
+[families.checked-errors]
+title = "Inspect checked-operation failures"
+source = "bindings/python/examples/adaptor/inspect_errors.py"
+expected = "Stale: bigip.preview.changed, refresh\nUncertain: maybe-delivered, one verified commit\nPartial: east 6, west 2"
+example_caption = "Inspect the error record and choose the next action"
+diagram_caption = "Different error records require different follow-up"
+diagram_alt = "A stale baseline needs a new plan. An effect in doubt needs inspection of the same run. A partial estate reports the individual participants."
+design_title = "See structured error fields and retry advice"
+design = "docs/design/errors.md#structured-fields"
+manual_title = "Handle a Python adaptor error"
+manual = "bindings/python/docs/adaptor.html#errors"
+related = [{ action = "Read the existing run outcome", target = "bigip_control.Run.outcome" }, { action = "Read the estate stage status", target = "bigip_control.Estate.status" }]
+
+[entities."bigip_control.errors.BigipError"]
+family = "checked-errors"
+context = "BigipError is the base exception for BIG-IP operations. Catch a specific subclass where your program knows how to handle it."
+effect_title = "Read structured error information"
+effect = "Use code for a stable identifier and ``class_`` for its category. delivery reports what happened to the exchange. retry gives the recommended action. The message and native text describe the error for a person and can change."
+usage = "The fixture detects a changed baseline, checks its stable code and follows refresh advice. The complete script also shows an uncertain run and a partial estate."
+diagram = "python-checked-errors"
+example = "checked-error-python-example"
+snippet = "inspect_stale"
+terms = ["Baseline", "Fixture"]
+
+[entities."bigip_control.errors.StaleError"]
+family = "checked-errors"
+context = "StaleError reports that a checked operation lacks the current baseline it needs for the draft."
+effect_title = "Refresh before planning again"
+effect = "Read current observations and plan again. In the example the code is bigip.preview.changed, retry is refresh and retryable() is false for the same request."
+usage = "The fixture changes a different member of the same pool after the draft loads. Qualification rejects the old baseline, and its log contains only GET requests."
+diagram = "python-checked-errors"
+example = "checked-error-python-example"
+snippet = "inspect_stale"
+terms = ["Baseline", "Fixture", "Preview"]
+
+[entities."bigip_control.errors.InDoubtError"]
+family = "checked-errors"
+context = "InDoubtError reports that an effect might have applied and the library lacks verification. Preserve the existing journal and its run ID."
+effect_title = "Resolve an uncertain effect"
+effect = "retryable() is false. Use the same run through Adaptor.run(error.run.id) and inspect its outcome. For an estate stage, save the stage ID and inspect its status and recovery through Estate."
+usage = "The fixture drops the commit reply after the action applies. The example reopens the same journal, verifies a committed outcome and checks that the fixture committed once."
+diagram = "python-checked-errors"
+example = "checked-error-python-example"
+snippet = "inspect_uncertainty"
+terms = ["In doubt", "Journal", "Run"]
+
+[entities."bigip_control.errors.LastAttempt"]
+family = "checked-errors"
+context = "LastAttempt describes the final exchange attempt that contributed to an effect in doubt."
+effect_title = "Inspect the last exchange"
+effect = "Read ``class_``, delivery and code to understand that exchange. The effect still needs the recorded run and its evidence."
+usage = "The fixture checks the last attempt's maybe-delivered value before it reopens the run."
+diagram = "python-checked-errors"
+example = "checked-error-python-example"
+snippet = "inspect_uncertainty"
+terms = ["In doubt", "Run"]
+
+[entities."bigip_control.errors.RunRef"]
+family = "checked-errors"
+context = "RunRef carries a recorded run ID in an error. Use id with the adaptor that uses the same journal and authority configuration."
+effect_title = "Reopen the run that produced the error"
+effect = "Reading id takes no device action. Adaptor.run(id) gives the blocking run handle. Await AsyncAdaptor.run(id) in an asyncio application."
+usage = "The example retains the ID after a possibly delivered update and uses it to read the outcome from the same journal."
+diagram = "python-checked-errors"
+example = "checked-error-python-example"
+snippet = "inspect_uncertainty"
+terms = ["In doubt", "Journal", "Run"]
+
+[entities."bigip_control.errors.PartialError"]
+family = "checked-errors"
+context = "PartialError groups the results of a checked operation with multiple items or participants. Use outcomes to see each item's result."
+effect_title = "Inspect the results before taking another action"
+effect = "outcomes contains an ID with None for a reported success, or its BigipError for a failure. The exception also supports Python except* for matching failed items. For an estate, inspect its journal state after the release policy acts."
+usage = "The fixture holds the east change after the west refuses. The example checks the two outcome entries and the partial state before verifying both device ratios."
+diagram = "python-checked-errors"
+example = "checked-error-python-example"
+snippet = "inspect_partial"
+terms = ["Estate", "Fixture", "Journal"]
+
+[families.serving-cohorts]
+title = "Read the serving cohorts of an estate"
+source = "bindings/python/examples/orchestrator/read_cohorts.py"
+expected = "shop: live /P/blue, idle /P/green\nRefused: bigip.estate.cohorts"
+example_caption = "Identify the idle cohort before planning a change"
+diagram_caption = "The DNS read identifies which group of listeners can receive the change"
+diagram_alt = "A serving path defines two cohorts. The stage reads their DNS pools. Exactly one enabled pool gives the live and idle cohorts."
+design_title = "See the estate traffic commit point"
+design = "docs/design/layers.md#the-traffic-commit-point"
+manual_title = "Stage changes across devices"
+manual = "bindings/python/docs/adaptor.html#change-many-devices-in-one-transaction"
+related = [{ action = "Read the current cohorts", target = "bigip_control.EstateTransaction.cohorts" }, { action = "Prepare the selected stage", target = "bigip_control.EstateTransaction.prepare" }]
+
+[entities."bigip_control.ServingPath"]
+family = "serving-cohorts"
+context = "Pass ServingPath to ``Estate(..., serving=[...])`` to define a DNS traffic selector for an estate stage. Give its name, the DNS authority, the full path of a wide IP of type A and two cohorts."
+effect_title = "Define where a DNS switch sends traffic"
+effect = "The constructor stores the intended topology locally. The estate reads the configured pools during cohorts() and preparation. The role of each pool comes from that read."
+usage = "The example supplies a shop serving path on its DNS fixture and two listener sets. The rest of the script reads their current roles and checks the refusal when both pools are enabled."
+diagram = "python-serving-cohorts"
+example = "serving-cohorts-python-example"
+snippet = "serving_path"
+terms = ["Authority", "Estate", "Observation"]
+
+[entities."bigip_control.Cohort"]
+family = "serving-cohorts"
+context = "Use Cohort for one DNS pool of type A and the virtual servers that it represents. Give each listener as an authority and full virtual server path."
+effect_title = "Describe one set of listeners"
+effect = "The constructor stores these values locally. Put two cohorts in one ServingPath. Use the stage's traffic plan to see which cohort gets traffic."
+usage = "The example describes a blue pool and a green pool, each with its own listener on both device authorities."
+diagram = "python-serving-cohorts"
+example = "serving-cohorts-python-example"
+snippet = "serving_path"
+terms = ["Authority", "Estate"]
+
+[entities."bigip_control.TrafficPlan"]
+family = "serving-cohorts"
+context = "TrafficPlan records which cohort a serving path selected when you called EstateTransaction.cohorts(). Read path, dns, live and idle to identify the group that serves traffic."
+effect_title = "Choose the idle cohort for changes"
+effect = "Reading this object uses the returned record. Call cohorts() again to get a new DNS observation. The call refuses a path with a missing wide IP, missing pools or the wrong number of enabled pools."
+usage = "The example checks the recorded blue and green roles and selects the green listeners. Its second fixture checks the exact refusal for two enabled pools."
+diagram = "python-serving-cohorts"
+example = "serving-cohorts-python-example"
+snippet = "plan_idle_change"
+terms = ["Estate", "Fixture", "Observation"]
+
+
+[families.release-strategy]
+title = "Plan and apply release shares"
+source = "bindings/python/examples/orchestrator/traffic.py"
+expected = "canary lb-a /P/blue:8443 90 user-enabled /P/green:8443 10 user-enabled\ncanary lb-b /P/blue:8443 90 user-enabled /P/green:8443 10 user-enabled\nback lb-a /P/blue:8443 100 user-enabled /P/green:8443 10 user-disabled\nback lb-b /P/blue:8443 100 user-enabled /P/green:8443 10 user-disabled\nall lb-a /P/blue:8443 100 user-disabled /P/green:8443 100 user-enabled\nall lb-b /P/blue:8443 100 user-disabled /P/green:8443 100 user-enabled"
+example_caption = "Plan a canary, compare it with the original allocation and promote"
+diagram_caption = "A strategy proposes shares, a control applies them and the journal keeps the result"
+diagram_alt = "Scope information enters a release strategy. Its stage intents yield checked before and after shares. A device control uses them, and the estate records the stage."
+design_title = "See applications and blue/green in the design"
+design = "docs/design/layers.md#applications-and-bluegreen-in-one-partition"
+manual_title = "Read the Python traffic allocation walkthrough"
+manual = "bindings/python/docs/stack-examples.html#traffic-allocation-and-application-releases"
+related = [{ action = "Attach a checked traffic stage", target = "bigip_control.EstateTransaction.use_traffic_stage" }, { action = "Read the exact journalled stage", target = "bigip_control.EstateStatus.release_stage" }]
+
+
+[entities."bigip_control.release.Scope"]
+family = "release-strategy"
+context = "Use Scope to describe one place where a traffic control can move traffic."
+effect_title = "Describe the control point"
+effect = "green gives the verified current share, granularity gives the smallest possible change and excluded gives the reason when a scope cannot move traffic."
+usage = "The example sets the edge granularity to 100 basis points. It identifies the DNS scope as excluded because both revisions have one address."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "release_view"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.ReleaseView"]
+family = "release-strategy"
+context = "Give ReleaseView to a strategy to identify the application, the blue and green revisions and the available control scopes."
+effect_title = "Supply the strategy inputs"
+effect = "The view is supplied by the program. Its scopes can contain the shares already verified by the control, so a later plan can start from the recorded state."
+usage = "The example creates a view for checkout, from v1 to v2, with an edge scope and an excluded DNS scope."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "release_view"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.StageIntent"]
+family = "release-strategy"
+context = "Use StageIntent to name a proposed stage and give its target green shares."
+effect_title = "Propose the target shares"
+effect = "green maps scope names to targets in basis points. A scope omitted from a stage keeps its share. traffic_stages() checks the targets."
+usage = "The example proposes the canary, the step back for comparison and then promotion."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "canary_and_back"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.Strategy"]
+family = "release-strategy"
+context = "Strategy is the Python type for inputs to traffic_stages(). It accepts BlueGreen, Canary, a sequence of stage intents or a function that returns those intents."
+effect_title = "Select how to plan the stages"
+effect = "A callable receives ReleaseView synchronously. Its proposed stages go through the same checks as a supplied sequence."
+usage = "The example passes canary_and_back as a callable strategy and checks its first and final stages."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "plan_release"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.traffic_stages"]
+family = "release-strategy"
+context = "Call traffic_stages() to validate a proposed traffic allocation before starting estate transactions."
+effect_title = "Return checked stages"
+effect = "The synchronous call calculates before and after shares. It refuses unavailable scopes, changes outside the supplied granularity and stages with no change. It does not read a device."
+usage = "The example checks the first planned move from zero to 1,000 basis points and checks that the final stage promotes green."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "plan_release"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.TrafficStage"]
+family = "release-strategy"
+context = "TrafficStage is one checked release stage from traffic_stages(). It contains the stage number, name, promotion flag and shares."
+effect_title = "Apply a checked stage to its control points"
+effect = "Pass the checked stage with its scope-to-authority mapping and control to EstateTransaction.use_traffic_stage(). A promotion leaves green with all traffic in the included scopes."
+usage = "The example applies the canary, comparison and promotion as separate estate transactions in planned order."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "apply_stage"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.Share"]
+family = "release-strategy"
+context = "Share records the green traffic allocation immediately before and after one planned stage."
+effect_title = "Compare the proposed allocation"
+effect = "The dictionary contains integer before and after values in basis points. The stage record retains these values after execution."
+usage = "The example checks that the edge canary moves from 0 to 1,000 basis points."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "plan_release"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.TrafficScopes"]
+family = "release-strategy"
+context = "TrafficScopes maps the names in a checked traffic stage to collections of device authorities."
+effect_title = "Name the devices that control each scope"
+effect = "The mapping tells use_traffic_stage() which participating devices to prepare for each scope. It does not specify the share or the edits."
+usage = "The example supplies both simulated peers for the edge scope and leaves the excluded DNS scope out of the mapping."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "apply_stage"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.TrafficControl"]
+family = "release-strategy"
+context = "Implement TrafficControl to translate a green share into device-specific draft edits."
+effect_title = "Declare, edit and read the control footprint"
+effect = "resources() identifies the objects the estate reads and allows your edit() to change. share() interprets the observations, or returns None when the share is unknown. The estate owns device I/O."
+usage = "The fixture control uses pool-member ratios and session state. It disables a member with no share and calculates the current share from observations."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "Ratios"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.ReleaseRecord"]
+family = "release-strategy"
+context = "Read ReleaseRecord from EstateStatus.release_stage for a stage that used a traffic control."
+effect_title = "Identify the executed stage"
+effect = "The record contains its stage number, the control version and the before and after shares per scope. Use the record when a later caller needs the prior stage's allocation."
+usage = "The example checks the journal fields against the exact stage and control that it applied."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "apply_stage"
+terms = ["Release", "Stage"]
+
+
+[entities."bigip_control.release.FULL"]
+family = "release-strategy"
+context = "FULL represents all traffic for green in one scope."
+effect_title = "Use the maximum basis-point share"
+effect = "FULL is 10,000. A share of 100 basis points is one per cent."
+usage = "The example uses FULL for the promotion target and 1,000 basis points for the initial canary."
+diagram = "python-release-strategy"
+example = "release-python-example"
+snippet = "canary_and_back"
+terms = ["Release", "Stage"]

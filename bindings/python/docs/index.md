@@ -2,7 +2,7 @@
 
 [Read-only archive drivers](../../../reference/python/archive/index.html)
 
-[Managed adaptor](adaptor.md) · [API and driver coverage](../../coverage.md) · [Preview and rehearse an estate](estate-deployment.md)
+[Managed adaptor](adaptor.md) · [Errors and recovery](errors.md) · [API and driver coverage](../../coverage.md) · [Preview and rehearse an estate](estate-deployment.md)
 
 [Manual index](../../README.md) · [Source](api/index.rst)
 

@@ -1,0 +1,18 @@
+digraph python_checked_errors {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    base [label="Checked call reports an error"];
+    stale [label="Plan no longer matches"];
+    doubt [label="An effect might have applied"];
+    partial [label="Participants have different results"];
+    attempt [label="Inspect delivery of the last attempt"];
+    ref [label="Keep the admitted run ID"];
+    recovery [label="Read the existing outcome"];
+    base -> stale [label="Refresh the baseline"];
+    base -> doubt [label="Inspect the attempt"];
+    base -> partial [label="Inspect participant outcomes"];
+    doubt -> attempt;
+    doubt -> ref;
+    ref -> recovery;
+}

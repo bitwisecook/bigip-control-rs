@@ -16,14 +16,10 @@ extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary", "sphinx.ext.graphv
 graphviz_output_format = "svg"
 autosummary_generate = True
 
-# Give classes distinct filenames on case-insensitive filesystems. Keep the
-# function URLs used by the published guides.
-autosummary_filename_map = {
-    "bigip_control.profile.Replay": "bigip_control.profile.Replay-class",
-    "bigip_control.driver.declared.Applications": "bigip_control.driver.declared.Applications-class",
-    "bigip_control.driver.declared.Check": "bigip_control.driver.declared.Check-class",
-    "bigip_control.driver.declared.Plan": "bigip_control.driver.declared.Plan-class",
-}
+# Give case-insensitive collisions distinct filenames without changing function URLs.
+REFERENCE_LINKS = tomllib.loads(Path(__file__).with_name("reference-links.toml").read_text())
+autosummary_filename_map = REFERENCE_LINKS["api_filenames"]
+SYMBOL_BY_FILENAME = {filename: symbol for symbol, filename in autosummary_filename_map.items()}
 
 exclude_patterns = ["_templates"]
 templates_path = ["_templates"]
@@ -97,7 +93,6 @@ def export_glossary_definitions(app, exception):
                         encoding="utf-8")
 
 
-REFERENCE_LINKS = tomllib.loads(Path(__file__).with_name("reference-links.toml").read_text())
 NATIVE_COVERAGE = tomllib.loads(Path(__file__).with_name("coverage.toml").read_text())
 def staged_inventory(family):
     path = Path(__file__).with_name(f"generated_{family}.json")
@@ -110,6 +105,7 @@ GENERATED_EDITS = staged_inventory("edits")
 async_source = Path(__file__).with_name("declared_async_methods.json")
 DECLARED_ASYNC = frozenset(json.loads(async_source.read_text())) if async_source.exists() else frozenset()
 autosummary_context = {
+    "api_filenames": autosummary_filename_map,
     "native_coverage": NATIVE_COVERAGE,
     "generated_words": GENERATED_WORDS,
     "generated_observations": GENERATED_OBSERVATIONS,
@@ -123,10 +119,12 @@ IDENTIFIER = re.compile(
 
 def link_reference_examples(app, page, _template, context, _doctree):
     examples = REFERENCE_LINKS["examples"].get(page, {})
-    entity = NATIVE_COVERAGE["entities"].get(page.removeprefix("api/"))
+    filename = page.removeprefix("api/")
+    qualified = SYMBOL_BY_FILENAME.get(filename, filename)
+    entity = NATIVE_COVERAGE["entities"].get(qualified)
     if entity and entity.get("effect"):
         family_links = REFERENCE_LINKS["family_examples"][entity.get("link_map", entity["family"])]
-        fragment = f"{page.removeprefix('api/').replace('.', '-').replace('_', '-').lower()}-{entity['example']}"
+        fragment = f"{filename.replace('.', '-').replace('_', '-').lower()}-{entity['example']}"
         examples = {**examples, fragment: family_links}
     symbol = page.removeprefix("api/bigip_control.")
     observation = GENERATED_OBSERVATIONS.get(page.removeprefix("api/"))
@@ -174,7 +172,8 @@ def link_reference_examples(app, page, _template, context, _doctree):
                     return match[0]
                 symbol, _, member = reference.partition("#")
                 symbol = f"bigip_control.{symbol}"
-                target = app.builder.get_relative_uri(page, f"api/{symbol}")
+                filename = autosummary_filename_map.get(symbol, symbol)
+                target = app.builder.get_relative_uri(page, f"api/{filename}")
                 anchor = f"{symbol}.{member}" if member else symbol
                 href = escape(f"{target}#{anchor}", quote=True)
                 return (dot or "") + f'<a class="reference internal" href="{href}">{token}</a>'
@@ -199,9 +198,17 @@ class NativeMethodDocumenter(MethodDocumenter):
             self.add_line("   :async:", self.get_sourcename())
 
 
+def omit_exception_constructor(_app, what, name, _object, _options, _signature, _return):
+    """Callers handle these exceptions. Their record constructor is internal."""
+    if what == "exception" and name.startswith("bigip_control.errors."):
+        return "", None
+    return None
+
+
 def setup(app):
     add_type_names()
     app.add_autodocumenter(NativeMethodDocumenter, override=True)
+    app.connect("autodoc-process-signature", omit_exception_constructor)
     app.add_css_file("linked-api-examples.css")
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
     app.connect("config-inited", configure_catalogue_links)

@@ -10,6 +10,7 @@ from collections import Counter
 from functools import lru_cache
 from html.parser import HTMLParser
 from importlib import import_module
+from importlib.util import resolve_name
 import json
 from pathlib import Path
 import re
@@ -30,8 +31,6 @@ def module_name(path):
     parts = path.relative_to(PACKAGE).with_suffix("").parts
     if parts[-1] == "__init__":
         parts = parts[:-1]
-    if any(part.startswith("_") for part in parts):
-        return None
     return ".".join(("bigip_control", *parts))
 
 
@@ -55,16 +54,57 @@ def read_public(tree):
     }
 
 
+def declarations(tree):
+    return {node.name: node for node in tree.body if isinstance(node, DECLARATION)}
+
+
+def imports(module, path, tree):
+    package = module if path.stem == "__init__" else module.rpartition(".")[0]
+    references = {}
+    for node in tree.body:
+        if not isinstance(node, ast.ImportFrom):
+            continue
+        target = resolve_name("." * node.level + (node.module or ""), package)
+        if target != "bigip_control" and not target.startswith("bigip_control."):
+            continue
+        for item in node.names:
+            references[item.asname or item.name] = (target, item.name)
+    return references
+
+
+def declaration_source(module, name, lookups):
+    visited = set()
+    while (module, name) not in visited and module in lookups:
+        visited.add((module, name))
+        path, nodes, references = lookups[module]
+        if node := nodes.get(name):
+            return path, node
+        if name not in references:
+            return None
+        module, name = references[name]
+    return None
+
+
 def discover():
     entries = {}
     for path in sorted(PACKAGE.rglob("*.py*")):
-        if path.suffix not in {".py", ".pyi"} or (module := module_name(path)) is None:
+        if path.suffix not in {".py", ".pyi"}:
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        entries.setdefault(module, {})[path.suffix] = (path, tree)
+        entries.setdefault(module_name(path), {})[path.suffix] = (path, tree)
+
+    lookups = {}
+    for module, sources in entries.items():
+        path, tree = sources.get(".pyi", sources.get(".py"))
+        references = {}
+        for source_path, source_tree in sources.values():
+            references.update(imports(module, source_path, source_tree))
+        lookups[module] = path, declarations(tree), references
 
     inventory = {}
     for module, sources in entries.items():
+        if any(part.startswith("_") for part in module.split(".")):
+            continue
         path, tree = sources.get(".pyi", sources.get(".py"))
         if ".py" in sources:
             runtime_path, runtime = sources[".py"]
@@ -73,10 +113,9 @@ def discover():
         else:
             runtime_path, exported = path, read_public(tree)
         generated = "Do not edit." in "\n".join(runtime_path.read_text(encoding="utf-8").splitlines()[:8])
-        declarations = {node.name: node for node in tree.body if isinstance(node, DECLARATION)}
         for name in sorted(exported):
             ident = f"{module}.{name}"
-            node = declarations.get(name)
+            source, node = declaration_source(module, name, lookups) or (path, None)
             members = {}
             if isinstance(node, ast.ClassDef):
                 for member in node.body:
@@ -88,7 +127,7 @@ def discover():
                             members[field] = "field"
             inventory[ident] = {
                 "module": module,
-                "source": str(path.relative_to(PACKAGE.parent)),
+                "source": str(source.relative_to(PACKAGE.parent)),
                 "generated": generated,
                 "members": members,
             }
@@ -123,10 +162,11 @@ def report(include_runtime=False):
         edits = edit_generator["edits"](pages)
         pages.update(edits)
     word_generator = runpy.run_path(str(HERE / "native_words.py"))
-    generated_words = word_generator["words"](PACKAGE, pages)
-    declaration_words, owner_definitions = word_generator["declaration_words"](PACKAGE, pages)
+    generated_words, model_definitions = word_generator["model_words"](PACKAGE, pages)
+    declaration_words, document_definitions = word_generator["declaration_words"](PACKAGE, pages)
     generated_words.update(declaration_words)
-    pages.update(owner_definitions)
+    pages.update(model_definitions)
+    pages.update(document_definitions)
     pages.update(generated_words)
     inventory = discover()
     for page in pages - inventory.keys():
@@ -162,7 +202,10 @@ def report(include_runtime=False):
                     or not (ROOT / "bindings/diagrams" / f"{diagram}.dot").is_file()):
                 raise ValueError(f"Incomplete candidate record for {entity}")
             item["coverage"] = "candidate"
-            item["review"] = {**review, "source": entry, "expected": family_record["expected"]}
+            filename = references["api_filenames"].get(entity, entity)
+            item["review"] = {
+                **review, "source": entry, "page": f"{filename}.html", "expected": family_record["expected"],
+            }
 
         if word:
             item["coverage"] = "candidate"
@@ -290,7 +333,7 @@ def validate_rendered(site, inventory):
         html = page.read_text(encoding="utf-8")
         document = Rendered(html)
         body = " ".join("".join(document.text).split()).replace("’", "'")
-        namespace = entity.replace(".", "-").replace("_", "-").lower()
+        namespace = page.stem.replace(".", "-").replace("_", "-").lower()
         example_id = f"{namespace}-{review['example']}"
         diagram_id = f"{namespace}-{review['diagram']}-diagram"
         required_ids = {entity, "system-context", example_id, diagram_id}

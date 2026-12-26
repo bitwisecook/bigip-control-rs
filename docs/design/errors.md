@@ -6,6 +6,8 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 A program sees a network failure only when the library cannot hide it safely. The library tries again where a second try cannot do harm, and it stops where a second try could apply a change two times. When it stops, the program gets one error, in the native form of its language, with the same structured facts in every language.
 
+[Checked execution boundaries](execution-timelines.md) · [Handle Python errors](../../bindings/python/docs/errors.md)
+
 ## Use delivery evidence to choose the next action
 
 The driver records the native reply or transport [delivery](../glossary.rst#term-Delivery) evidence. The executor records an attempt when it admits work. If the driver might have sent a change, reopen the same run and use its recorded evidence to find the outcome.

@@ -81,6 +81,7 @@ Adaptor and drivers
    bigip_control.EstateTransaction
    bigip_control.Cohort
    bigip_control.ServingPath
+   bigip_control.TrafficPlan
    bigip_control.PreparedEstate
    bigip_control.EstateStatus
    bigip_control.Stage
@@ -146,14 +147,20 @@ Read errors from a view
    bigip_control.errors.InvalidError
    bigip_control.errors.UnsupportedError
 
-Read uncertain and partial execution errors
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _read-uncertain-and-partial-execution-errors:
+
+Handle checked-operation errors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autosummary::
    :toctree: api
    :nosignatures:
 
+   bigip_control.errors.BigipError
+   bigip_control.errors.StaleError
    bigip_control.errors.InDoubtError
+   bigip_control.errors.LastAttempt
+   bigip_control.errors.RunRef
    bigip_control.errors.PartialError
 
 Network observations
@@ -408,6 +415,10 @@ on a device. The example uses two simulated peers.
    bigip_control.release.TrafficStage
    bigip_control.release.Share
    bigip_control.release.ReleaseRecord
+   bigip_control.release.Strategy
+   bigip_control.release.TrafficScopes
+   bigip_control.release.FULL
+   bigip_control.release.ReleaseRecord
 
 iRule profiling
 ~~~~~~~~~~~~~~~
@@ -489,6 +500,11 @@ operation.
    :nosignatures:
 
    bigip_control.document.Document
+   bigip_control.document.DocumentObject
+   bigip_control.document.DocumentNode
+   bigip_control.document.DocumentUser
+   bigip_control.document.Objects
+   bigip_control.document.UnknownObject
    bigip_control.document.as3.parse
    bigip_control.document.as3.Adc
    bigip_control.document.as3.Tenant
@@ -742,3 +758,21 @@ configuration as text.
    bigip_control.model._kinds.Edit
    bigip_control.model.addresses.IPv4Destination
    bigip_control.model.addresses.IPv6Destination
+
+Inspect IP addresses and route domains
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.addresses.ScopedIPv4Address
+   bigip_control.model.addresses.ScopedIPv6Address
+   bigip_control.model.addresses.Port
+   bigip_control.model.addresses.Network
+   bigip_control.model.addresses.parse_address
+   bigip_control.model.addresses.scoped_address
+   bigip_control.model.addresses.destination
+   bigip_control.model.addresses.Address
+   bigip_control.model.addresses.Destination
+   bigip_control.model.addresses.PlainAddress

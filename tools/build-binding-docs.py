@@ -438,7 +438,8 @@ def build_python_manual(out):
                 symbol, _, member = reference.partition("#")
                 qualified = f"bigip_control.{symbol}"
                 anchor = f"{qualified}.{member}" if member else qualified
-                url = json.dumps(f"../api/{qualified}.html#{anchor}")
+                filename = links["api_filenames"].get(qualified, qualified)
+                url = json.dumps(f"../api/{filename}.html#{anchor}")
                 attributes.append(f'    {node} [URL={url}, target="_top"];')
             diagram.write_text(graph.removesuffix("}") + "\n".join(attributes) + "\n}\n")
 
