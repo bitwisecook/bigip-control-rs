@@ -371,6 +371,21 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         }
     }
     crate::codec::dns::drop_copies(&mut input);
+    // SNMP entries belong to Common. Some replies give only the short name.
+    if kind.path() == "sys/snmp" {
+        let mut names = std::collections::BTreeSet::new();
+        for part in &mut input.parts {
+            let Some(name) = part.name.as_mut().filter(|name| !name.is_empty()) else {
+                return Err(unreadable("an SNMP entry has no name".into()));
+            };
+            if !name.contains('/') {
+                *name = format!("/Common/{name}").into();
+            }
+            if !names.insert((part.kind.clone(), name.clone())) {
+                return Err(unreadable("the SNMP list gives an entry twice".into()));
+            }
+        }
+    }
     crate::codec::ssl::settle(&mut input, "/");
     crate::codec::device_file(&mut input);
     let parts = reply.as_object().into_iter().flatten();
@@ -839,7 +854,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 self.activation(call, key, &reply, batch);
                 let one = key.name.as_deref().unwrap_or_default().is_empty();
                 batch.inputs.push(if one {
-                    single(&key.kind, &reply)?
+                    self.read_single(call, &key.kind, reply)?
                 } else {
                     native(&key.kind, &reply)?
                 });
@@ -914,7 +929,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 Contents::Single(reply) => {
                     // A key of the same read gave it.
                     if !named.contains(&ObjectRef::new(kind.clone(), "")) {
-                        batch.inputs.push(single(&kind, &reply)?);
+                        batch.inputs.push(self.read_single(call, &kind, reply)?);
                     }
                     continue;
                 }
@@ -928,6 +943,29 @@ impl<E: HttpExchange> RestCodec<E> {
             }
         }
         Ok(())
+    }
+
+    /// BIG-IP can return only references to the entries of the SNMP singleton,
+    /// also with expandSubcollections. Read each unexpanded list by its fixed
+    /// kind, not by an address from the reply. A failed list read is not empty.
+    fn read_single(&self, call: &Call, kind: &Kind, mut reply: Json) -> Result<Native, Problem> {
+        if is_single(kind, &reply) && kind.path() == "sys/snmp" {
+            for field in ["communities", "traps", "users"] {
+                let reference = format!("{field}Reference");
+                let list = &reply[&reference];
+                if list["items"].as_array().is_some_and(|items| {
+                    list["totalItems"]
+                        .as_u64()
+                        .is_none_or(|total| total == items.len() as u64)
+                        && list["nextLink"].is_null()
+                }) {
+                    continue;
+                }
+                let entries = self.collection(call, &Kind::new(&format!("sys/snmp/{field}")))?;
+                reply[reference] = json!({"items": entries});
+            }
+        }
+        single(kind, &reply)
     }
 
     /// Adds the activation of an owner of an apply cycle to the batch. A

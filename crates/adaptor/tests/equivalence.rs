@@ -595,3 +595,138 @@ fn a_list_of_words_is_the_same_from_each_source() {
     }
     assert!(fields > 120, "{fields}");
 }
+
+/// A singleton with references, and the complete lists to which they refer.
+fn snmp_replies(base: &str) -> BTreeMap<String, Json> {
+    BTreeMap::from([
+        (
+            base.into(),
+            json!({
+                "kind": "tm:sys:snmp:snmpstate",
+                "communitiesReference": {"link": "https://localhost/unused"},
+                "trapsReference": {"link": "https://localhost/unused"},
+                "usersReference": {"link": "https://localhost/unused"}
+            }),
+        ),
+        (
+            format!("{base}/communities"),
+            json!({"items": [
+                {"name": "one", "access": "rw", "generation": 12, "communityName": "synthetic-snmp-secret"},
+                {"fullPath": "/Common/two", "access": "ro"}
+            ]}),
+        ),
+        (
+            format!("{base}/traps"),
+            json!({"items": [
+                {"name": "out", "port": 162},
+                {"name": "old", "port": 162}
+            ]}),
+        ),
+        (
+            format!("{base}/users"),
+            json!({"items": [
+                {"name": "reader", "access": "rw"},
+                {"name": "old", "access": "ro"}
+            ]}),
+        ),
+    ])
+}
+
+/// The singleton may give links without the entries of its three lists.
+/// Reads must recover the same entry keys that tmsh gives before planning an edit.
+#[test]
+fn snmp_entries_are_read_before_an_edit_or_delete() {
+    use bigip_adaptor::{Source, port::ChangeSet};
+    use bigip_planner::{Edit, FieldPath, plan_with};
+
+    let key = ObjectRef::new("sys/snmp", "");
+    let read = ReadPlan {
+        names: vec![key.clone()],
+        ..ReadPlan::default()
+    };
+    let base = "/mgmt/tm/sys/snmp";
+    let replies = snmp_replies(base);
+    let tmsh = "sys snmp {\n communities {\n one {\n access rw\n community-name synthetic-snmp-secret\n }\n two {\n access ro\n }\n }\n traps {\n out {\n port 162\n }\n old {\n port 162\n }\n }\n users {\n reader {\n access rw\n }\n old {\n access ro\n }\n }\n}\n";
+    let rest = RestCodec::new(Replies(replies.clone()));
+    let batch = rest.read(&Call::new(), &read).unwrap();
+    assert_eq!(batch.inputs[0].revision, Some(12));
+    let by_kind = ReadPlan {
+        kinds: [key.kind.clone()].into(),
+        ..ReadPlan::default()
+    };
+    let whole_kind = rest.read(&Call::new(), &by_kind).unwrap();
+    assert_eq!(batch.inputs, whole_kind.inputs);
+    // The full expanded response does not need another read.
+    let mut expanded = replies.clone();
+    for list in ["communities", "traps", "users"] {
+        let collection = expanded.remove(&format!("{base}/{list}")).unwrap();
+        expanded.get_mut(base).unwrap()[format!("{list}Reference")] = collection;
+    }
+    let expanded = RestCodec::new(Replies(expanded))
+        .read(&Call::new(), &read)
+        .unwrap();
+    assert_eq!(batch.inputs, expanded.inputs);
+    let observations = [
+        normalise("east", &batch),
+        normalise("east", &read_text(tmsh, "/", &read, "tmsh")),
+    ];
+    let entry = |list: &str, name: &str| key.clone().part(&*format!("sys/snmp/{list}"), name);
+    let community = entry("communities", "/Common/one");
+    let trap = entry("traps", "/Common/out");
+    let user = entry("users", "/Common/reader");
+    let edits = [
+        Edit::Set {
+            key: community.clone(),
+            path: FieldPath::new(["access"]),
+            value: "ro".into(),
+        },
+        Edit::Set {
+            key: trap.clone(),
+            path: FieldPath::new(["port"]),
+            value: Value::Integer(1162),
+        },
+        Edit::Set {
+            key: user.clone(),
+            path: FieldPath::new(["access"]),
+            value: "ro".into(),
+        },
+        Edit::Delete {
+            key: entry("communities", "/Common/two"),
+        },
+        Edit::Delete {
+            key: entry("traps", "/Common/old"),
+        },
+        Edit::Delete {
+            key: entry("users", "/Common/old"),
+        },
+    ];
+    let mut plans = vec![];
+    for seen in observations {
+        let owner = &seen[0];
+        assert_eq!(owner.parts.len(), 6);
+        assert!(!format!("{owner:?}").contains("synthetic-snmp-secret"));
+        assert!(owner.parts.values().any(|part| part.key == community));
+        assert!(owner.parts.values().any(|part| part.key == trap));
+        assert!(owner.parts.values().any(|part| part.key == user));
+        let baselines = BTreeMap::from([(key.clone(), owner.clone())]);
+        let plan = plan_with(&baselines, &edits, Some(bigip_adaptor::schema()));
+        assert_eq!(plan.blockers, []);
+        assert_eq!(plan.operations.len(), 6);
+        plans.push(plan.operations.clone());
+        let change = ChangeSet {
+            baselines: vec![owner.clone()],
+            operations: plan.operations,
+        };
+        let rest = bigip_adaptor::codec::rest::units(&change).unwrap();
+        let tmsh = bigip_adaptor::codec::tmsh::units(&change).unwrap();
+        assert_eq!(rest.iter().map(|unit| unit.steps.len()).sum::<usize>(), 6);
+        assert_eq!(tmsh.iter().map(|unit| unit.steps.len()).sum::<usize>(), 6);
+    }
+    assert_eq!(plans[0], plans[1]);
+
+    // A list that was not read is not proof that its entries are absent.
+    let mut incomplete = replies;
+    incomplete.remove(&format!("{base}/users"));
+    let rest = RestCodec::new(Replies(incomplete));
+    assert!(rest.read(&Call::new(), &read).is_err());
+}
