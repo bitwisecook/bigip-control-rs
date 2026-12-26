@@ -11,6 +11,8 @@ dependency ordering, and use the application layer to plan a staged release.
 
 <a id="python-control-layer-diagram"></a>
 
+<!-- diagram: linked control-layers -->
+
 ![Python callers read through the adaptor or submit a checked estate plan through execution. The adaptor projects observations and calls a native driver.](../../../docs/guides/control-layers.svg)
 
 [Architecture and layer contracts](../../../docs/design/layers.md#system-boundaries-and-a-first-read) ·

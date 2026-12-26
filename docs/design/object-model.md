@@ -16,6 +16,8 @@ view does not establish that it is absent on the appliance.
 
 <a id="observation-flow-diagram"></a>
 
+<!-- diagram: linked observation-flow -->
+
 ![An explicit load returns a view. A draft and the starting evidence feed a preview. Checked execution requires separate admission.](../guides/observation-flow.svg)
 
 [Diagram source](../guides/observation-flow.dot) · [References and identities](#identifiers) ·
@@ -25,6 +27,8 @@ view does not establish that it is absent on the appliance.
 
 Inspect a listener and its default pool without opening a network connection.
 Run from the repository root with the Python binding installed.
+
+<!-- example-links: follow-a-pool -->
 
 ```python
 from bigip_control import Adaptor, Connection

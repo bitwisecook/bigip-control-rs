@@ -1,6 +1,17 @@
 # Python managed adaptor
 
 [Python manual](../../index.md) · [Adaptor quick start](../../adaptor.md)
+[`Adaptor`](../../../../../python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor) · [`Device`](../../../../../python-api/api/bigip_control.Device.html#bigip_control.Device) · [Adaptor in the architecture](../../../../../docs/design/layers.md#the-adaptor)
+
+## Choose the authority and its sources
+
+The [adaptor](../../../../../docs/glossary.rst#term-Adaptor) provides the typed management interface above one or more [driver](../../../../../docs/glossary.rst#term-Driver) implementations. Connection and driver selection determine which observations and changes are available.
+
+<a id="adaptor-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The host calls an estate or application layer, which sends the checked plan through execution and the adaptor.](../../../../../docs/guides/control-layers.svg)
 
 - [Observations](../../adaptor.md#observations)
 - [REST driver](rest.md)

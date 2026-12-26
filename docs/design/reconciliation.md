@@ -13,14 +13,15 @@ Each part has one responsibility:
 
 ## Ownership of the rollout
 
-The [adaptor](../glossary.rst#term-Adaptor) speaks for one
-[authority](../glossary.rst#term-Authority). The orchestrator coordinates
-placement, readiness, exposure and recovery across authorities. The host can
-inspect a plan before submission and use the persisted [run](../glossary.rst#term-Run)
-to resume after interruption. Which work may continue depends on the durable
-record and the latest verified observations.
+The orchestrator uses an [adaptor](../glossary.rst#term-Adaptor) to execute each
+unit on its [authority](../glossary.rst#term-Authority). Inspect the plan before
+submission. Use the saved [run](../glossary.rst#term-Run) to resume after an
+interruption. The journal and verified observations control which work can
+continue.
 
 <a id="reconciliation-diagram"></a>
+
+<!-- diagram: linked control-layers -->
 
 ![The host sends intent to the application and estate layer, execution records the checked plan, and the adaptor returns observations from the authority.](../guides/control-layers.svg)
 
@@ -37,14 +38,10 @@ repository root:
 python bindings/python/examples/estate/observed_object.py
 ```
 
-It prints a proposed create for versioned absence and a blocker for unknown
-evidence. It then runs the estate procedure against two fixture backends. On the
-second, the publication step refuses, so the rehearsal undoes the simulated pool
-creation and reports the pool absent. The
-[Python rehearsal guide](../../bindings/python/docs/reference/estate/rehearse.md)
-explains the inputs and result. The host operation signatures below describe
-the controller contract. The fixture exercises the estate procedure through the
-Python helper.
+The script prints `create` for versioned absence and `blocked` for unknown
+evidence. The second fixture refuses DNS publication. The rehearsal then
+reverses pool creation and reports the pool absent. See the [Python rehearsal
+guide](../../bindings/python/docs/reference/estate/rehearse.md) for all inputs.
 
 ## Public operations
 

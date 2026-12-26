@@ -1,9 +1,17 @@
 # Extend an estate
 
 [Python estate](index.md) · [Naming and ownership](../../../../../docs/design/naming.md) · [Estate definition](../../../../../docs/design/estate-definition.md)
+[`Allocator`](../../../../../python-api/api/bigip_control.extension.Allocator.html#bigip_control.extension.Allocator) · [`EstateTransaction`](../../../../../python-api/api/bigip_control.EstateTransaction.html#bigip_control.EstateTransaction) · [Estate definition](../../../../../docs/design/estate-definition.md)
 
-A program can add its own parts to an estate. The library calls them, and keeps the
-journal and the checks.
+## Place extension hooks in a checked estate run
+
+An extension supplies a decision or an external resource the estate planner cannot derive, such as an address from an IPAM system. The estate still owns [admission](../../../../../docs/glossary.rst#term-Admission), verification and [recovery](../../../../../docs/glossary.rst#term-Recovery) for the operation.
+
+<a id="extension-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The host calls an estate or application layer, which sends the checked plan through execution and the adaptor.](../../../../../docs/guides/control-layers.svg)
 
 | Part | How to add it |
 | --- | --- |
@@ -12,8 +20,10 @@ journal and the checks.
 | An allocator, such as an IPAM | `Providers.allocator(object)`. `Adaptor.allocations(name)` gives its reservations. |
 | The names of new objects | `names_for_placement(document, placement, authorities, policy)` |
 
-Run `python extension.py` to see the preview on a simulated device. Add `--commit` to
-commit the stage.
+## Preview a custom allocator and placement
+
+Run `python bindings/python/examples/estate/extension.py` from the repository
+root to preview a simulated stage. Add `--commit` to update the fixture.
 
 <!-- example: source bindings/python/examples/estate/extension.py -->
 

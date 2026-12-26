@@ -19,6 +19,8 @@ request chosen by a driver. It does not own application policy.
 
 <a id="control-layer-diagram"></a>
 
+<!-- diagram: linked control-layers -->
+
 ![Hosts read through an adaptor. Applications and estates send checked plans through execution. The adaptor projects observations and calls a driver and transport.](../guides/control-layers.svg)
 
 [Diagram source](../guides/control-layers.dot) · [Devices and observations](#the-adaptor) ·
@@ -29,6 +31,8 @@ request chosen by a driver. It does not own application policy.
 Run this read-only Python example from the repository root with the Python
 binding installed. The fixture contains one virtual server. The adaptor selects
 an archive driver for the file, and the view exposes the virtual's typed fields.
+
+<!-- example-links: archive-read -->
 
 ```python
 from bigip_control import Adaptor, Connection

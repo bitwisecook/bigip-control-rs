@@ -1,6 +1,17 @@
 # Python REST driver
 
 [Python adaptor](index.md) · [REST method reference](../../../../../reference/python/rest/index.html)
+[`RestDriver`](../../../../../python-api/api/bigip_control.RestDriver.html#bigip_control.RestDriver) · [`Route`](../../../../../python-api/api/bigip_control.driver.rest.Route.html#bigip_control.driver.rest.Route) · [Adaptor in the architecture](../../../../../docs/design/layers.md#the-adaptor)
+
+## Choose typed or native REST reads
+
+The iControl REST [driver](../../../../../docs/glossary.rst#term-Driver) fetches native responses over an HTTPS [transport](../../../../../docs/glossary.rst#term-Transport). Use an adaptor to project ordinary object reads into the common model. Use a route directly to inspect the native response.
+
+<a id="rest-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The host calls an estate or application layer, which sends the checked plan through execution and the adaptor.](../../../../../docs/guides/control-layers.svg)
 
 ```python
 # The connection has no password. The function "credentials" gives it at each login.
