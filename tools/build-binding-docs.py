@@ -634,6 +634,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
+        native_binding_docs.declare_colour_schemes(out / "rustdoc")
         # A re-exported package has no all.html. Its sidebar must link to the page of the package that exports it.
         for page in (out / "rustdoc").glob("bigip_*/*/index.html"):
             if not (page.parent / "all.html").exists():

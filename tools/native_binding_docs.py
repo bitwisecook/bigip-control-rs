@@ -4,6 +4,7 @@
 
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -37,6 +38,29 @@ def node_docs(out, kind, readme):
     run(command, BINDING / "js")
 
 
+def declare_colour_schemes(directory, palette=None):
+    """Advertise native palettes and attach any generator-specific stylesheet."""
+    overlay = directory / "manual-native-dark.css"
+    if palette:
+        shutil.copyfile(ROOT / "tools/doc-styles" / palette, overlay)
+    for page in directory.rglob("*.html"):
+        source = page.read_text(encoding="utf-8")
+        themed = source
+        if 'name="color-scheme"' not in themed:
+            themed = re.sub(
+                r"<head(?:\s[^>]*)?>", r'\g<0>\n<meta name="color-scheme" content="light dark">',
+                themed, count=1, flags=re.IGNORECASE,
+            )
+        if palette and overlay.name not in themed:
+            href = Path(os.path.relpath(overlay, page.parent)).as_posix()
+            themed = re.sub(
+                r"(?=</head>|<body(?:\s|>))", f'<link rel="stylesheet" href="{href}">\n',
+                themed, count=1, flags=re.IGNORECASE,
+            )
+        if themed != source:
+            page.write_text(themed, encoding="utf-8")
+
+
 def build(out, node_readmes):
     def target(kind):
         return out / NATIVE[kind][0]
@@ -64,3 +88,7 @@ def build(out, node_readmes):
     for directory, index in NATIVE.values():
         if not (out / directory / index).is_file():
             raise SystemExit(f"missing native reference: {directory}/{index}")
+
+    palettes = {"java-api": "javadoc-dark.css", "ruby-api": "rdoc-dark.css"}
+    for directory in sorted({directory for directory, _ in NATIVE.values()}):
+        declare_colour_schemes(out / directory, palettes.get(directory))

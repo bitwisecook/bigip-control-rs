@@ -165,6 +165,11 @@ jobs:
             dist/pages/python-api/api/bigip_control.Stage.html
           grep -Fq 'data-manual-diagram' dist/pages/docs/design/execution-timelines.html
           grep -Fq 'prefers-color-scheme: dark' dist/pages/docs/guides/control-layers.svg
+          for reference in java-api ruby-api; do
+            grep -Fq '<meta name="color-scheme" content="light dark">' "dist/pages/$reference/index.html"
+            grep -Fq 'href="manual-native-dark.css"' "dist/pages/$reference/index.html"
+            grep -Fq 'prefers-color-scheme: dark' "dist/pages/$reference/manual-native-dark.css"
+          done
           printf '%s\n' "$GITHUB_SHA" > dist/pages/source-revision.txt
           tar -czf "dist/bigip-control-manuals-$(python3 tools/package-bindings.py --version).tar.gz" -C dist/pages .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
