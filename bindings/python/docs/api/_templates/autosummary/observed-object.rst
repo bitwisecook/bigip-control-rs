@@ -18,8 +18,16 @@ Fields
 ------
 
 .. autoclass:: {{ objname }}
-   :members: id, observation
-   :member-order: bysource
+
+.. py:attribute:: ObservedObject.id
+   :type: bigip_control.model.ObjectId
+
+   The authority, kind and name of the object in the manifest.
+
+.. py:attribute:: ObservedObject.observation
+   :type: Observation
+
+   The evidence available about the object, such as a known state and revision.
 
 Creating an ``ObservedObject`` and reading its fields are local Python operations.
 
