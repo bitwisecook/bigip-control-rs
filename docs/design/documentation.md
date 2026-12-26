@@ -80,6 +80,27 @@ family when it demonstrates the documented role. Show where the entity enters
 that example. Explain when a catalogue entry describes a native operation
 without a Python method for that operation.
 
+## Getting Started
+
+Each language manual needs two guides. Use the same scenarios across languages.
+Keep the code and public names native to the language.
+
+1. **Configure an HTTPS listener with the adaptor.** Show how the virtual server
+   refers to a pool and a client SSL profile. Show how the profile uses the
+   certificate and key. Create the objects, read them back, change the
+   configuration and verify the change. Delete only the objects and assets
+   that the example owns. Show the dependency order.
+2. **Deploy an application to an estate.** Show the HA LTM writer and peer and
+   the GTM participant. Identify where the application runs and where DNS
+   publication occurs. Show the preview, checked deployment and verification.
+   Explain the readiness and convergence conditions that permit publication.
+   Show how to retire the application.
+
+Start with a linked topology diagram. Give a complete script with starting
+data, a run command and expected results. Use short excerpts beside the
+decisions they explain. State what runs in a fixture and what a connected
+run requires. Keep credentials and live private TLS keys out of examples.
+
 ## Links and terms
 
 Give headings, examples and diagrams stable fragment links. Keep existing API
