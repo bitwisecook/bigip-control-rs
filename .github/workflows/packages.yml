@@ -161,6 +161,10 @@ jobs:
             docs/design/device-onboarding.html docs/plan.html python-api/glossary.html; do
             test -s "dist/pages/$page"
           done
+          grep -Fq '<meta name="color-scheme" content="light dark">' \
+            dist/pages/python-api/api/bigip_control.Stage.html
+          grep -Fq 'data-manual-diagram' dist/pages/docs/design/execution-timelines.html
+          grep -Fq 'prefers-color-scheme: dark' dist/pages/docs/guides/control-layers.svg
           printf '%s\n' "$GITHUB_SHA" > dist/pages/source-revision.txt
           tar -czf "dist/bigip-control-manuals-$(python3 tools/package-bindings.py --version).tar.gz" -C dist/pages .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -189,7 +193,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Check this build still represents main
+        id: current
+        run: |
+          remote=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main)
+          read -r head _ <<< "$remote"
+          test -n "$head"
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping superseded Pages build."
+          fi
       - name: Check Pages is enabled
+        if: steps.current.outputs.current == 'true'
         id: pages
         env:
           GH_TOKEN: ${{ github.token }}
