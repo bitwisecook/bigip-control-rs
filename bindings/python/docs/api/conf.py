@@ -5,6 +5,15 @@ project = "BIG-IP Python bindings"
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary"]
 autosummary_generate = True
 
+# Give classes distinct filenames on case-insensitive filesystems. Keep the
+# function URLs used by the published guides.
+autosummary_filename_map = {
+    "bigip_control.profile.Replay": "bigip_control.profile.Replay-class",
+    "bigip_control.driver.declared.Applications": "bigip_control.driver.declared.Applications-class",
+    "bigip_control.driver.declared.Check": "bigip_control.driver.declared.Check-class",
+    "bigip_control.driver.declared.Plan": "bigip_control.driver.declared.Plan-class",
+}
+
 exclude_patterns = ["_templates"]
 templates_path = ["_templates"]
 
