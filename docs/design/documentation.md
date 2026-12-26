@@ -99,6 +99,29 @@ the driver, the transport and the device. Mark journal admission, the first
 point where a device change can occur, and the readback. Divide a long
 sequence into linked views so that each view has a clear task.
 
+## Application and estate definitions
+
+Give the application and the estate their own detailed pages. Start each
+page with its purpose and the input the programmer must supply. Link to the
+other page where its definition affects a decision.
+
+Follow one complete example through component references, placement and
+planning. Show the resulting object names, kinds, partitions or folders, and
+the BIG-IP device that owns or reads each object. In a pair, identify the
+writer and the receiving peer. Identify DNS objects and their authority
+where the example publishes a name.
+
+Cover native workloads, classic iApps, iApps LX, the BIG-IP Declarative API
+and AS3. Show each workload's input, prerequisites, placement, ownership,
+change and readback. Explain which native objects the engine can identify
+and how the application can be retired or recovered. Label facts that the
+available evidence cannot establish.
+
+Combine a linked topology and object-to-device table with an animated
+timeline. Let the reader step through phases at their own pace. Give each
+phase a fragment link and a short text explanation. Provide the full
+sequence as a static view for offline reading and reduced-motion use.
+
 ## Getting Started
 
 Each language manual needs two guides. Use the same scenarios across languages.
