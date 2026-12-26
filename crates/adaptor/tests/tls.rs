@@ -4,7 +4,11 @@
 //! The TLS findings read views. REST, tmsh and an archive give the same
 //! certificate fields, and the same SSL profiles.
 
-use std::{collections::BTreeMap, sync::Arc, time::UNIX_EPOCH};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+    time::UNIX_EPOCH,
+};
 
 use bigip_adaptor::{
     Bound, Read, Source, View,
@@ -399,6 +403,60 @@ fn a_client_ssl_server_name_is_text_in_each_source() {
                 "{source} {path}"
             );
         }
+    }
+}
+
+#[test]
+fn client_ssl_options_retain_the_reported_flags_and_saved_omissions() {
+    let read = Read::kind("ltm/profile/client-ssl");
+    let profile = |path| ObjectRef::new("ltm/profile/client-ssl", path);
+    let legacy = profile("/Shop/legacy");
+    for (source, loaded) in [
+        ("REST", view(rest(|_| ()), &read)),
+        ("tmsh", view(TmshCodec::new(Shell(LISTED_PROFILES)), &read)),
+        ("archive", view(archive(&FILES), &read)),
+    ] {
+        for (reference, expected) in [
+            (
+                profile("/Shop/pqc"),
+                &[
+                    "dont-insert-empty-fragments",
+                    "no-tlsv1.1",
+                    "no-tlsv1",
+                    "no-ssl",
+                ][..],
+            ),
+            (
+                profile("/Shop/pqc-without-tls13"),
+                &["dont-insert-empty-fragments", "no-tlsv1.3"][..],
+            ),
+        ] {
+            let observation = loaded.observation(&reference).unwrap();
+            let options = observation.field("options");
+            // The current model keeps the flag set in one text value. Compare
+            // the members because the carriers need not write the same order.
+            let Some(Value::Text(text)) = options.value() else {
+                panic!("{source} {reference}: expected the reported option text");
+            };
+            let flags = text.trim().trim_start_matches('{').trim_end_matches('}');
+            assert_eq!(
+                flags.split_whitespace().collect::<BTreeSet<_>>(),
+                expected.iter().copied().collect(),
+                "{source} {reference}"
+            );
+        }
+        // The saved legacy stanza leaves options to its parent, whereas the
+        // connected sources report a value in their full-property replies.
+        assert_eq!(
+            loaded
+                .observation(&legacy)
+                .unwrap()
+                .field("options")
+                .value()
+                .is_some(),
+            source != "archive",
+            "{source}"
+        );
     }
 }
 
