@@ -46,3 +46,65 @@ usage = "The example starts with TenantA and uses its root folder to qualify the
 diagram = "python-object-identity"
 example = "object-identity-python-example"
 terms = ["Authority"]
+
+[families.http-exchange]
+source = "bindings/python/examples/adaptor/http_exchange.py"
+example_caption = "Read a pool through an in-memory HTTP exchange"
+diagram_caption = "Bind a REST route, send one HTTP request and receive a response"
+diagram_alt = "A REST route and its parameters form a request. The transport sends it and gives the response to the driver."
+design = "docs/design/layers.md#transports-under-each-driver"
+manual = "bindings/python/docs/reference/adaptor/rest.html"
+
+[entities."bigip_control.transport.Exchange"]
+family = "http-exchange"
+context = "Implement Exchange to supply the HTTP carrier for a RestDriver. The driver prepares and checks each request and response. The exchange performs the HTTP request."
+effect = "A blocking Adaptor requires a synchronous send method. AsyncAdaptor also accepts an async send method, which runs on the caller's event loop. Set verifies_tls only when the implementation verifies the appliance certificate."
+usage = "The example supplies a FixtureExchange to Connection.exchange, then reads a pool using Route.get. The fixture accepts the request and returns a response without a network connection."
+diagram = "python-http-exchange"
+example = "http-exchange-python-example"
+terms = ["Fixture"]
+
+[entities."bigip_control.transport.Request"]
+family = "http-exchange"
+context = "Request is the value passed to Exchange.send. Its target contains the path and query without the host. The exchange supplies the server address."
+effect = "Reading this value is local. Header pairs retain their order and can repeat. Headers and content can contain secrets. Keep them out of logs."
+usage = "The example binds the pool path to a REST route, builds a GET request with no headers or body, and sends it to the fixture."
+diagram = "python-http-exchange"
+example = "http-exchange-python-example"
+terms = ["Fixture"]
+
+[entities."bigip_control.transport.Response"]
+family = "http-exchange"
+context = "An Exchange returns a Response with the native HTTP status, ordered header pairs and body bytes. The driver can then interpret the response."
+effect = "Inspect status before decoding the body. json() parses the bytes locally and can raise a JSON decoding error. text decodes the bytes locally as UTF-8. Both imports refer to the same Response class."
+usage = "The example checks for HTTP 200 and reads the returned pool name from the JSON body."
+diagram = "python-http-exchange"
+example = "http-exchange-python-example"
+terms = ["Fixture"]
+
+[entities."bigip_control.driver.rest.Response"]
+family = "http-exchange"
+context = "A native REST route returns this Response for any HTTP status. Check the status to distinguish a successful read from a refusal."
+effect = "Request delivery and response decoding are separate. A returned Response is evidence of an HTTP reply. Its json() method decodes the local body and can fail if the body is not JSON."
+usage = "The fixture checks the concrete REST Response type and compares the body returned by two reads of the same pool."
+diagram = "python-http-exchange"
+example = "http-exchange-python-example"
+terms = ["Fixture"]
+
+[entities."bigip_control.driver.rest.Route"]
+family = "http-exchange"
+context = "Route binds a catalogue route template to a RestDriver. Use it when you need the native HTTP response from a read without projecting it into a typed view."
+effect = "get(), head() and options() make blocking HTTP requests and return a Response for any HTTP status. request_target() only encodes the target. An expired wait can raise TimeoutError."
+usage = "The example calls get with the pool path and compares its result with a GET sent through the same exchange."
+diagram = "python-http-exchange"
+example = "http-exchange-python-example"
+terms = ["Fixture"]
+
+[entities."bigip_control.driver.rest.request_target"]
+family = "http-exchange"
+context = "Build the path and query for a version 21 catalogue route. Pass path parameters in template order and optional query values by name."
+effect = "This function returns a string without opening a connection or reading the device. Invalid route templates or parameters can raise a binding error."
+usage = "The example binds the pool path before constructing a Request. The returned target contains the native encoding of the qualified pool name."
+diagram = "python-http-exchange"
+example = "http-exchange-python-example"
+terms = ["Fixture"]

@@ -183,6 +183,21 @@ A :class:`~bigip_control.driver.rest.Route` is a route template of the catalogue
    bigip_control.driver.rest.Route
    bigip_control.driver.rest.Response
 
+Custom REST transports
+~~~~~~~~~~~~~~~~~~~~~~
+
+Implement :meth:`bigip_control.transport.Exchange.send` to supply the HTTP
+carrier for a REST connection. The callback takes a request and returns one
+response for the driver to interpret.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.Exchange
+   bigip_control.transport.Request
+   bigip_control.transport.Response
+
 Estate preview and deployment
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
