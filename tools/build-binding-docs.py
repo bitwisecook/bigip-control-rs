@@ -338,8 +338,22 @@ def convert(path, destination, resources, ref, out):
             return None
         return target
 
+    html = html_rewrite.links(html, link)
+    authored_metadata = ROOT / "docs/guides/authored-links.toml"
+    has_authored_links = "<!-- diagram: linked " in html or "<!-- example-links: " in html
+    if has_authored_links and authored_metadata.is_file() and (out / PYTHON_MANUAL / "index.html").is_file():
+        import authored_links
+
+        def authored_target(raw):
+            url = urlsplit(raw)
+            target = resource_link((ROOT / unquote(url.path)).resolve())
+            if target is None:
+                raise ValueError(f"{path}: unknown authored link target {raw!r}")
+            return f"{target}#{url.fragment}" if url.fragment else target
+
+        html = authored_links.render(html, ROOT, tomllib.loads(authored_metadata.read_text()), authored_target)
     title = next((line[2:].strip() for line in source.splitlines() if line.startswith("# ")), path.stem)
-    return escape(title), html_rewrite.links(html, link)
+    return escape(title), html
 
 
 def check_coverage():
@@ -503,8 +517,9 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if python_docs:
         for path in (ROOT / "bindings/python/examples").rglob("*.py"):
             assets[path] = out / path.relative_to(ROOT)
-        for path in (ROOT / "bindings/diagrams").glob("*.dot"):
-            assets[path] = out / path.relative_to(ROOT)
+        for directory in ("bindings/diagrams", "docs/guides"):
+            for path in (ROOT / directory).rglob("*.dot"):
+                assets[path] = out / path.relative_to(ROOT)
         for path in (ROOT / DESIGN_FOLDER / "diagrams").rglob("*"):
             if path.is_file():
                 assets[path] = out / path.relative_to(ROOT)
