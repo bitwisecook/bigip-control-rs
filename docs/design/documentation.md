@@ -14,12 +14,16 @@ Use this order. Use headings that name the type, action or result.
 | Definition | The import, signature, fields and return type. Put default values and constraints beside the inputs they affect. Link types and fields to their definitions. |
 | System context | What supplies the input. What receives the result. Where the operation sits in the execution flow. Show the relevant links in a small diagram. |
 | Operation and result | What the operation reads, records or changes. When the result is ready. How to recognise refusal or an uncertain result. Put these details beside each method. |
-| Worked example | A task with a starting state, runnable code and a result the reader can check. Link the code symbols to their definitions. |
+| Examples | Short snippets that show the item in use. A link to the relevant part of a complete runnable script. Link code symbols to their definitions. |
 | Next use | Links to the relevant manual, design and adjacent operations. Name the task each link helps the reader complete. |
 
-Use shared sections for common information. Keep the definition and the
-effect of each operation on its own page or fragment. Omit a section when it
-has no information for the reader.
+Keep the page short. Retain the definition and the facts that affect the
+reader's choice. Link to the shared contract for details. Omit a section when
+it has no information for the reader.
+
+Show the parent topic and the current page in the navigation. Link to the
+adjacent steps in the flow where they apply. A diagram should show where the
+reader is, which part supplies the input and which part receives the result.
 
 ## Execution and state
 
@@ -45,6 +49,18 @@ The pool example shows why confirmed absence permits a proposed create and an
 unknown value blocks it. A reader who needs new evidence can follow the link
 to the connected preview. A reader who wants to exercise the effect can follow
 the fixture rehearsal. These are separate operations.
+
+## Snippets and complete examples
+
+Use a short snippet beside the field or method it explains. Show a second
+snippet when a different use has a different result, effect or prerequisite.
+Link to the complete example for setup and surrounding steps.
+
+Provide complete runnable scripts for the workflows that the reference and
+manual describe. Give the run command, starting data and expected result.
+Keep each script in one source file. When several pages use the same script,
+render it from that file or link to its page. Each reference page identifies
+the relevant call or lines and explains what that item does there.
 
 ## Guides and design
 
