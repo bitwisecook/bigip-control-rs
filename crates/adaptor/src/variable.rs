@@ -208,7 +208,7 @@ impl VariableDefinition {
 }
 
 /// The realms seen in the reviewed inventory. This enum does not qualify
-/// ConfigSync or prove what an unverified file will do on a device.
+/// `ConfigSync` or prove what an unverified file will do on a device.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum DefinitionRealm {

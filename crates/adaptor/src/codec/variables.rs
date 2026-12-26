@@ -228,7 +228,7 @@ pub(crate) fn definitions(bytes: &[u8]) -> VariableDefinitions {
         let trimmed = line.trim_end();
         if trimmed.starts_with('[') {
             if let Some(entry) = current.take() {
-                finish(entry, &mut report);
+                finish(&entry, &mut report);
             }
             count += 1;
             if count > ENTRY_LIMIT {
@@ -293,7 +293,7 @@ pub(crate) fn definitions(bytes: &[u8]) -> VariableDefinitions {
         }
     }
     if let Some(entry) = current {
-        finish(entry, &mut report);
+        finish(&entry, &mut report);
     }
     report
 }
@@ -420,7 +420,7 @@ impl DefinitionEntry<'_> {
     }
 }
 
-fn finish(entry: DefinitionEntry<'_>, report: &mut VariableDefinitions) {
+fn finish(entry: &DefinitionEntry<'_>, report: &mut VariableDefinitions) {
     let key = entry.name.to_ascii_lowercase();
     if report.ambiguous.contains(&key) {
         return;
@@ -459,7 +459,6 @@ fn finish(entry: DefinitionEntry<'_>, report: &mut VariableDefinitions) {
     };
     let file_value = match entry.field("value") {
         Field::Missing => FileValue::Omitted,
-        Field::Invalid => FileValue::Invalid,
         Field::Known(_) if protected => FileValue::Protected,
         Field::Known("") => FileValue::Empty,
         Field::Known("<null>") => FileValue::Unset,
