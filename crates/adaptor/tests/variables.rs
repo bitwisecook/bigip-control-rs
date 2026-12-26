@@ -536,7 +536,7 @@ fn the_synthetic_inventory_replays_the_reported_aggregate_shapes() {
         let report = variable::definitions(text.as_bytes());
         assert_eq!(report.entries.len(), 2510);
         assert!(report.ambiguous.is_empty());
-        assert!(report.issues.is_empty());
+        assert_eq!(report.issues, []);
         assert_eq!(
             report
                 .entries
