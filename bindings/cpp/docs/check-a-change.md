@@ -28,10 +28,12 @@ preview. This preview has no admitted run. It leaves both ratios alone.
 
 <a id="inspect-the-preview"></a>
 
+<!-- example-links: checked-change-cpp -->
+
 ```cpp
 tx.load();
-const auto preview = tx.preview();
-check(preview.ready() && preview.changes().size() == 1, "one ready change");
+const auto proposal = tx.preview();
+check(proposal.ready() && proposal.changes().size() == 1, "one ready change");
 ```
 
 ## Verify the run and its inverse

@@ -27,6 +27,8 @@ preview. This preview has no admitted run. It leaves both ratios alone.
 
 <a id="inspect-the-preview"></a>
 
+<!-- example-links: checked-change-c -->
+
 ```c
 check(bigip_transaction_load(tx, NULL, &error), "load baseline", &error);
 check(bigip_transaction_preview(tx, &preview, &error), "preview", &error);

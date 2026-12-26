@@ -212,3 +212,21 @@ SecretToken = "python-api/api/bigip_control.secret.SecretToken.html#bigip_contro
 
 [example.checkout-declared-draft]
 "device.declared_workload" = "python-api/api/bigip_control.Device.html#bigip_control.Device.declared_workload"
+
+[example.checked-change-rust]
+load = "rustdoc/bigip_control/blocking/struct.Transaction.html#method.load"
+preview = "rustdoc/bigip_control/blocking/struct.Transaction.html#method.preview"
+run = "rustdoc/bigip_control/blocking/struct.Transaction.html#method.run"
+is_ready = "rustdoc/bigip_control/struct.Preview.html#method.is_ready"
+
+[example.checked-change-c]
+bigip_transaction_load = "c-family-api/control_8h.html#a9589e3bfa63c4a17b233db386b66da7a"
+bigip_transaction_preview = "c-family-api/control_8h.html#af1acb2d4fe201165ffc98e1661d78bed"
+
+[example.checked-change-cpp]
+load = "c-family-api/classbigip_1_1Transaction.html#ac676caf8fbc87155c31abf47e42fd12e"
+preview = "c-family-api/classbigip_1_1Transaction.html#a50829d9867292ad1e172c86f688e0273"
+
+[example.checked-change-go]
+Load = "go-api/adaptor/native/Transaction.html#Load"
+Preview = "go-api/adaptor/native/Transaction.html#Preview"

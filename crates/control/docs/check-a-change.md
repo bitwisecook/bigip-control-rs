@@ -28,10 +28,12 @@ preview. This preview has no admitted run. It leaves both ratios alone.
 
 <a id="inspect-the-preview"></a>
 
+<!-- example-links: checked-change-rust -->
+
 ```rust
 tx.load(&call)?;
-let preview = tx.preview();
-assert!(preview.is_ready());
+let proposal = tx.preview();
+assert!(proposal.is_ready());
 assert!(tx.run().is_none());
 ```
 

@@ -28,6 +28,8 @@ preview. This preview has no admitted run. It leaves both ratios alone.
 
 <a id="inspect-the-preview"></a>
 
+<!-- example-links: checked-change-go -->
+
 ```go
 if err := tx.Load(ctx); err != nil {
     return err

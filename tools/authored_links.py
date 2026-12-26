@@ -18,7 +18,8 @@ DIAGRAM = re.compile(
 )
 EXAMPLE = re.compile(
     r"<!-- example-links: (?P<name>[\w-]+) -->\s*"
-    r'(?P<before><div class="sourceCode"[^>]*><pre\s+class="sourceCode python"><code class="sourceCode python">)'
+    r'(?P<before><div class="sourceCode"[^>]*><pre\s+class="sourceCode (?P<lang>[a-zA-Z0-9_+-]+)">'
+    r'<code class="sourceCode (?P=lang)">)'
     r"(?P<code>.*?)"
     r"(?P<after></code></pre></div>)",
     re.S,
