@@ -4,11 +4,18 @@
 """Check Python catalogue templates in a rendered site or unpacked manual."""
 
 import argparse
+import ast
 from collections import Counter
+from html import unescape
 from pathlib import Path
 import re
+from urllib.parse import unquote, urlsplit
 
 import render_tcl_reference
+
+
+CODE = re.compile(r'<div class="catalogue-code">\s*<pre>(.*?)</pre>', re.DOTALL)
+PROGRAM = re.compile(r'<a href="([^"]+)">Complete Python program</a>')
 
 
 def require(condition, page, problem):
@@ -34,6 +41,7 @@ def check(site):
     require(not actual - expected - allowed.keys(), root, "unexpected Python catalogue page")
     require(len({path.casefold() for path in expected}) == len(expected), root,
             "canonical Python catalogue paths collide on a case-insensitive filesystem")
+    examples = site.resolve() / "bindings/python/examples"
     counts = Counter()
     for name in sorted(expected):
         path = Path(name)
@@ -47,8 +55,18 @@ def check(site):
         require('<figure id="system-diagram">' in source, path, "system diagram is missing")
         require(source.count('aria-label=') == 3, path, "system diagram must link its three components")
         require('href="python-example:' not in source, path, "unresolved complete-program link")
-        if 'class="catalogue-code"' in source:
-            require("Complete Python program" in source, path, "code excerpt must link the complete program")
+        excerpts = CODE.findall(source)
+        programs = PROGRAM.findall(source)
+        require(len(excerpts) == len(programs), path, "each code excerpt must link one complete program")
+        for excerpt, href in zip(excerpts, programs):
+            try:
+                ast.parse(unescape(re.sub(r"<[^>]+>", "", excerpt)))
+            except SyntaxError as error:
+                raise SystemExit(f"{path}: invalid Python excerpt: {error}") from error
+            target = (page.parent / unquote(urlsplit(href).path)).resolve()
+            require(target.is_relative_to(examples) and target.is_file(), path,
+                    "complete program must exist in the Python examples directory")
+            counts["checked Python excerpts"] += 1
         if family == "rest" and len(path.parts) == 4:
             method = page.stem
             if method in {"get", "head", "options"}:
