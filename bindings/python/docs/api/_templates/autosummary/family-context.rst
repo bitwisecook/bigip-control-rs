@@ -11,8 +11,7 @@ System context
    :caption: {{ family.diagram_caption }}
    :alt: {{ family.diagram_alt }}
 
-Operation and result
---------------------
+{{ entity.effect_title | escape | underline }}
 
 {{ entity.effect }}
 
@@ -31,7 +30,8 @@ Python binding.
    python3 {{ family.source }}
 
 .. literalinclude:: /examples/{{ filename }}
-   :name: {{ namespace }}-{{ entity.example }}
+{% if entity.snippet %}   :pyobject: {{ entity.snippet }}
+{% endif %}   :name: {{ namespace }}-{{ entity.example }}
    :class: linked-api-example
    :caption: {{ family.example_caption }}
    :language: python
@@ -49,5 +49,8 @@ Related design and guides
 
 * `{{ family.design_title }} <https://github.com/bitwisecook/bigip-control-rs/blob/main/{{ family.design }}>`_
 * `{{ family.manual_title }} <../../{{ family.manual }}>`_
+{% for link in family.related %}
+* :obj:`{{ link.action }} <{{ link.target }}>`
+{% endfor %}
 * :doc:`Glossary </glossary>`
 {% endif %}

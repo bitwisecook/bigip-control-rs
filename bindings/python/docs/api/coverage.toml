@@ -4,6 +4,8 @@
 [entities]
 
 [families.object-identity]
+title = "Object identity"
+related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
 source = "bindings/python/examples/adaptor/object_identity.py"
 expected = "east ltm/pool /TenantA/checkout/backend"
 example_caption = "Resolve a pool path and distinguish the same name on two authorities"
@@ -17,40 +19,50 @@ manual = "bindings/python/docs/layers.html"
 [entities."bigip_control.model.ObjectId"]
 family = "object-identity"
 context = "An object identity combines the authority, catalogue kind and native name. Use it as an estate reference when two devices could each have a pool at the same path."
+effect_title = "Build an identity"
 effect = "The value records identity only. Constructing it and projecting its path or partition are local operations. The path is absent when the native name is not a qualified object path."
 usage = "The example compares two identities for the same pool path. They differ because they belong to different authorities."
 diagram = "python-object-identity"
 example = "object-identity-python-example"
+snippet = "main"
 terms = ["Authority"]
 
 [entities."bigip_control.model.ObjectPath"]
 family = "object-identity"
 context = "An object path identifies the name of a configuration object within one authority. Its first segment names the partition and any intermediate segments name folders."
+effect_title = "Resolve a name in a folder"
 effect = "Construction validates the path syntax locally. The resolve method keeps a qualified reference as-is or resolves a local reference within the current object's folder."
 usage = "The example resolves the listener's relative backend reference before constructing an ObjectId."
 diagram = "python-object-identity"
 example = "object-identity-python-example"
+snippet = "main"
 terms = ["Authority"]
 
 [entities."bigip_control.model.Folder"]
 family = "object-identity"
 context = "A folder locates objects and nested folders inside one administrative partition. It carries the partition name as part of the qualified path."
+effect_title = "Find the parent and partition"
 effect = "Construction and traversal are local. A root folder has no parent. Parent and partition are derived from the path string."
 usage = "The example puts the listener and pool in a checkout folder and checks its parent against the partition root."
 diagram = "python-object-identity"
 example = "object-identity-python-example"
+snippet = "main"
 terms = ["Authority"]
 
 [entities."bigip_control.model.Partition"]
 family = "object-identity"
 context = "A partition is the first namespace in a qualified object path. This value stores the partition name by itself and can supply its root Folder."
+effect_title = "Get the partition root"
 effect = "Construction validates the name locally. Reading root adds the leading slash and builds a Folder. Neither operation reads device permissions or configuration."
 usage = "The example starts with TenantA and uses its root folder to qualify the checkout objects."
 diagram = "python-object-identity"
 example = "object-identity-python-example"
+snippet = "main"
 terms = ["Authority"]
 
 [families.http-exchange]
+title = "REST transport"
+related = [{ action = "Connect a custom HTTP exchange", target = "bigip_control.Connection.exchange" }]
 source = "bindings/python/examples/adaptor/http_exchange.py"
 expected = "GET 200 checkout"
 example_caption = "Read a pool through an in-memory HTTP exchange"
@@ -64,58 +76,72 @@ manual = "bindings/python/docs/reference/adaptor/rest.html"
 [entities."bigip_control.transport.Exchange"]
 family = "http-exchange"
 context = "Implement Exchange to supply the HTTP carrier for a RestDriver. The driver prepares and checks each request and response. The exchange performs the HTTP request."
+effect_title = "Send one request"
 effect = "A blocking Adaptor requires a synchronous send method. AsyncAdaptor also accepts an async send method, which runs on the caller's event loop. Set verifies_tls only when the implementation verifies the appliance certificate."
 usage = "The example supplies a FixtureExchange to Connection.exchange, then reads a pool using Route.get. The fixture accepts the request and returns a response without a network connection."
 diagram = "python-http-exchange"
 example = "http-exchange-python-example"
+snippet = "FixtureExchange"
 terms = ["Fixture"]
 
 [entities."bigip_control.transport.Request"]
 family = "http-exchange"
 context = "Request is the value passed to Exchange.send. Its target contains the path and query without the host. The exchange supplies the server address."
+effect_title = "Read request data"
 effect = "Reading this value is local. Header pairs retain their order and can repeat. Headers and content can contain secrets. Keep them out of logs."
 usage = "The example binds the pool path to a REST route, builds a GET request with no headers or body, and sends it to the fixture."
 diagram = "python-http-exchange"
 example = "http-exchange-python-example"
+snippet = "main"
 terms = ["Fixture"]
 
 [entities."bigip_control.transport.Response"]
 family = "http-exchange"
 context = "An Exchange returns a Response with the native HTTP status, ordered header pairs and body bytes. The driver can then interpret the response."
+effect_title = "Check the status and decode the body"
 effect = "Inspect status before decoding the body. json() parses the bytes locally and can raise a JSON decoding error. text decodes the bytes locally as UTF-8. Both imports refer to the same Response class."
 usage = "The example checks for HTTP 200 and reads the returned pool name from the JSON body."
 diagram = "python-http-exchange"
 example = "http-exchange-python-example"
+snippet = "FixtureExchange"
 terms = ["Fixture"]
 
 [entities."bigip_control.driver.rest.Response"]
 family = "http-exchange"
 context = "A native REST route returns this Response for any HTTP status. Check the status to distinguish a successful read from a refusal."
+effect_title = "Interpret the HTTP reply"
 effect = "Request delivery and response decoding are separate. A returned Response is evidence of an HTTP reply. Its json() method decodes the local body and can fail if the body is not JSON."
 usage = "The fixture checks the concrete REST Response type and compares the body returned by two reads of the same pool."
 diagram = "python-http-exchange"
 example = "http-exchange-python-example"
+snippet = "main"
 terms = ["Fixture"]
 
 [entities."bigip_control.driver.rest.Route"]
 family = "http-exchange"
 context = "Route binds a catalogue route template to a RestDriver. Use it when you need the native HTTP response from a read without projecting it into a typed view."
+effect_title = "Inspect a REST resource"
 effect = "get(), head() and options() make blocking HTTP requests and return a Response for any HTTP status. request_target() only encodes the target. An expired wait can raise TimeoutError."
 usage = "The example calls get with the pool path and compares its result with a GET sent through the same exchange."
 diagram = "python-http-exchange"
 example = "http-exchange-python-example"
+snippet = "main"
 terms = ["Fixture"]
 
 [entities."bigip_control.driver.rest.request_target"]
 family = "http-exchange"
 context = "Build the path and query for a version 21 catalogue route. Pass path parameters in template order and optional query values by name."
+effect_title = "Bind route parameters"
 effect = "This function returns a string without opening a connection or reading the device. Invalid route templates or parameters can raise a binding error."
 usage = "The example binds the pool path before constructing a Request. The returned target contains the native encoding of the qualified pool name."
 diagram = "python-http-exchange"
 example = "http-exchange-python-example"
+snippet = "main"
 terms = ["Fixture"]
 
 [families.pool-member]
+title = "LTM pool members"
+related = [{ action = "Load typed observations", target = "bigip_control.Device.load" }, { action = "Commit a checked draft", target = "bigip_control.Transaction.commit" }]
 source = "bindings/python/examples/adaptor/typed_pool_member.py"
 expected = "Ratio: 2 -> 6"
 example_caption = "Read and change a pool member's ratio in a checked transaction"
@@ -129,35 +155,133 @@ manual = "bindings/python/docs/adaptor.html"
 [entities."bigip_control.model.ltm.Pool"]
 family = "pool-member"
 context = ":class:`Pool` is a typed :term:`observation` of an ``ltm/pool``. A view can include the pool's members and links from the same read. Use the observation to inspect configuration before you draft a change."
+effect_title = "Read the observed members"
 effect = "The members property reads the local observation. It is not a new device request. A property that the device did not supply can raise NotLoadedError. Call :meth:`Device.load <bigip_control.Device.load>` to get a new view."
 usage = "The example loads a pool by key and uses its qualified member path to find the original ratio."
 diagram = "python-model-pool"
 example = "pool-member-python-example"
+snippet = "read_member"
 terms = ["Observation", "Backend pool"]
 
 [entities."bigip_control.model.ltm.PoolMember"]
 family = "pool-member"
 context = ":class:`PoolMember` is one observed endpoint in an LTM pool. Read its ratio to check the member's configured weight. The ratio does not report current traffic."
+effect_title = "Read the configured ratio"
 effect = "Reading ratio uses the member's stored observation. It does not refresh the original view or change the device. Read a new view after a commit to verify the result."
 usage = "The example checks the ratio before and after the commit. It also checks that the original observation still reports the earlier value."
 diagram = "python-model-pool"
 example = "pool-member-python-example"
+snippet = "read_member"
 terms = ["Observation", "Backend pool"]
 
 [entities."bigip_control.model.ltm.PoolEdit"]
 family = "pool-member"
 context = "PoolEdit is the draft for one LTM pool. Use :meth:`Transaction.edit <bigip_control.Transaction.edit>` with the pool key. Its members property provides edits for nested member entries."
+effect_title = "Draft or commit member changes"
 effect = "Changing the draft is local. :meth:`Transaction.commit <bigip_control.Transaction.commit>` can send changes to the device after qualification. If the run's result is uncertain, recover that same run before sending another change."
 usage = "The example selects the draft member by its local name and sets its ratio. The fixture still has ratio 2 until the transaction commits."
 diagram = "python-model-pool"
 example = "pool-member-python-example"
+snippet = "main"
 terms = ["Baseline", "Run"]
 
 [entities."bigip_control.model.ltm.PoolMemberEdit"]
 family = "pool-member"
 context = "PoolMemberEdit is a draft entry inside PoolEdit.members. It holds proposed settings for one member of the parent pool."
+effect_title = "Set or clear the proposed ratio"
 effect = "Assign ratio to set a proposed integer weight. Use clear_ratio to request the default. Both edits change the draft in memory. Qualification can refuse an unsupported or stale change before it sends an effect."
 usage = "The example sets the proposed ratio to 6, commits the transaction and verifies a single device commit with a fresh observation."
 diagram = "python-model-pool"
 example = "pool-member-python-example"
+snippet = "main"
 terms = ["Baseline", "Run"]
+
+[families.as3-document]
+title = "AS3 documents"
+source = "bindings/python/examples/document/read_as3.py"
+expected = "AS3 service front uses backend on port 8080"
+example_caption = "Check a local AS3 document and find the HTTP service's pool"
+diagram_caption = "Parse and follow the AS3 document from its root to a referenced pool"
+diagram_alt = "The parser reads a local AS3 document and reports findings. Its root contains tenants and applications, and an application contains an HTTP service that names a pool."
+design_title = "See the document and deployment boundary"
+design = "docs/design/layers.md#layers"
+manual_title = "Read the Python deployment guide"
+manual = "bindings/python/docs/estate-deployment.html"
+related = [{ action = "Parse a local declaration", target = "bigip_control.document.as3.parse" }, { action = "Inspect the parsed document", target = "bigip_control.document.Document" }]
+
+[entities."bigip_control.document.as3.parse"]
+family = "as3-document"
+context = "Use as3.parse to check AS3 JSON and prepare typed objects for inspection. Pass local data or JSON text. A root class lets the parser check a single block or the expected whole document."
+effect_title = "Check the declaration"
+effect = "The function returns a Document and records typed findings. Malformed JSON or an incompatible explicit root class can raise an error. Parsing makes no device request and does not apply the declaration."
+usage = "The example supplies a small ADC declaration and checks that the Document has no findings."
+diagram = "python-as3-document"
+example = "as3-document-python-example"
+snippet = "read_document"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.Document"]
+family = "as3-document"
+context = "Document contains the typed result of a configuration engine's parser. Use root to start at the outer block or inspect findings before using the objects."
+effect_title = "Find typed blocks"
+effect = "The returned object is read-only. all() selects blocks by type. at() selects a block by JSON pointer. These queries use the parsed input and do not read a device."
+usage = "The example checks findings before traversing the typed document."
+diagram = "python-as3-document"
+example = "as3-document-python-example"
+snippet = "read_document"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.as3.Adc"]
+family = "as3-document"
+context = "Adc represents the AS3 declaration root. Its objects map contains named blocks, including tenants. Use it when the input describes more than one object."
+effect_title = "Read named blocks at the root"
+effect = "The root is a projection of local typed input. It records intended configuration and does not show whether an appliance accepted it."
+usage = "The example reads the root and filters its objects to find the shop Tenant."
+diagram = "python-as3-document"
+example = "as3-document-python-example"
+snippet = "follow_pool"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.as3.Tenant"]
+family = "as3-document"
+context = "Tenant represents an AS3 configuration namespace inside an Adc. Its objects can contain applications. Use the typed collection to find an application by name."
+effect_title = "Find an application in the tenant"
+effect = "Reading this object or selecting one of its applications only traverses the parsed document. An unknown name in the mapping raises KeyError."
+usage = "The example selects the shop tenant and filters its objects for the web application."
+diagram = "python-as3-document"
+example = "as3-document-python-example"
+snippet = "follow_pool"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.as3.Application"]
+family = "as3-document"
+context = "Application groups AS3 services, pools and other objects inside a tenant. Use objects to select its named blocks or filter them by class."
+effect_title = "Find a service or pool"
+effect = "Traversing the mapping is local. It does not check whether the equivalent application is running on an appliance."
+usage = "The example selects the web application and finds its front HTTP service. Its backend pool is in the same application's objects mapping."
+diagram = "python-as3-document"
+example = "as3-document-python-example"
+snippet = "follow_pool"
+terms = ["Fixture"]
+
+[entities."bigip_control.document.as3.ServiceHttp"]
+family = "as3-document"
+context = "ServiceHttp represents the AS3 Service_HTTP block. Its pool property can resolve the referenced backend in the parsed declaration."
+effect_title = "Follow the pool link"
+effect = "Following a link uses the document. An unresolved link can raise NotFoundError. A link to configuration supplied by the device is a separate DeviceLink."
+usage = "The example follows the front service's pool link and checks that it is the named backend object."
+diagram = "python-as3-document"
+example = "as3-document-python-example"
+snippet = "follow_pool"
+terms = ["Fixture", "Backend pool"]
+
+[entities."bigip_control.document.as3.Pool"]
+family = "as3-document"
+context = "Pool represents an AS3 Pool block and its declared members. Use it to inspect the intended backend before deployment."
+effect_title = "Inspect the declared members"
+effect = "This typed value comes from the declaration. Its members and their service ports are input configuration, not observations of a running pool."
+usage = "The example resolves the backend pool from a service and the full script checks port 8080 on the first declared member."
+diagram = "python-as3-document"
+example = "as3-document-python-example"
+snippet = "follow_pool"
+terms = ["Fixture", "Backend pool"]

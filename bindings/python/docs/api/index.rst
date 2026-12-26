@@ -417,6 +417,25 @@ counter is relative to the appliance.
    bigip_control.profile.connections.ConnectionSample
    bigip_control.profile.connections.sample_connections
 
+Read an AS3 document
+~~~~~~~~~~~~~~~~~~~~
+
+Use :func:`bigip_control.document.as3.parse` to check a local declaration and
+follow its typed objects. To apply a configuration, use a separate deployment
+operation.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.Document
+   bigip_control.document.as3.parse
+   bigip_control.document.as3.Adc
+   bigip_control.document.as3.Tenant
+   bigip_control.document.as3.Application
+   bigip_control.document.as3.ServiceHttp
+   bigip_control.document.as3.Pool
+
 Plan a declared application
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

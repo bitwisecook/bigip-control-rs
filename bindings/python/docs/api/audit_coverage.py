@@ -175,6 +175,16 @@ def visible_rst(text):
     return plain.replace("``", "")
 
 
+def example_source(review):
+    source = (ROOT / review["source"]).read_text(encoding="utf-8")
+    if not (snippet := review.get("snippet")):
+        return source
+    for node in ast.parse(source).body:
+        if isinstance(node, DECLARATION) and node.name == snippet:
+            return ast.get_source_segment(source, node)
+    raise ValueError(f"{review['source']}: missing named example {snippet}")
+
+
 def verify_examples(inventory):
     examples = {
         record["review"]["source"]: record["review"]["expected"]
@@ -223,7 +233,7 @@ def validate_rendered(site, inventory):
             failures.append(f"{entity}: missing the highlighted example")
         else:
             copied = Rendered(example[1])
-            source = (ROOT / review["source"]).read_text(encoding="utf-8")
+            source = example_source(review)
             if "".join(copied.text).strip() != source.strip():
                 failures.append(f"{entity}: copied Python differs from the executable source")
             links = copied.links
