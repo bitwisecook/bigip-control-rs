@@ -109,5 +109,8 @@ def decorate(path, body, site_link, native_link):
         f'{diagram(f"{entry} uses {carrier} and returns {output}", [(entry, interface), (carrier, reference), (output, evidence)])}'
         f'<p>{link(reference, "Python manual")} · {link(architecture, "Architecture")}{terminology}</p>'
     )
+    marker = "<!-- catalogue-system-context -->"
+    if marker in body:
+        return body.replace(marker, context, 1)
     heading, separator, content = body.partition("</h1>")
     return heading + separator + context + content

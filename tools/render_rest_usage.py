@@ -3,6 +3,7 @@
 
 """Call examples for each language, and the property metadata of the REST manuals."""
 
+import ast
 from functools import lru_cache
 from html import escape
 import json
@@ -143,6 +144,24 @@ def inspection_example(root, path, method, language):
         "and the response before you use the result.</p>"
         f"<pre><code>{escape(shell)}</code></pre>"
         + inspection_source(root, language)
+    )
+
+
+@lru_cache(maxsize=3)
+def python_route_definition(root, method):
+    source = root / "bindings/python/python/bigip_control/driver/rest.py"
+    tree = ast.parse(source.read_text())
+    route = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Route")
+    function = next(node for node in route.body if isinstance(node, ast.FunctionDef) and node.name == method.lower())
+    arguments = function.args
+    arguments.args = arguments.args[1:]
+    signature = f"route.{function.name}({ast.unparse(arguments)}) -> {ast.unparse(function.returns)}"
+    return (
+        '<h2 id="python-definition">Python definition</h2>'
+        '<p><code>from bigip_control.driver.rest import Route</code></p>'
+        f'<pre><code>{escape(signature)}</code></pre>'
+        '<p>Supply each path parameter in template order. The call waits for a response. '
+        'It returns the status even if the device refuses the request.</p>'
     )
 
 

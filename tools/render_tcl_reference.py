@@ -231,6 +231,10 @@ def render_rest(root, page, language):
         page(f"rest/{route}/index.html", path, content + property_link + example_link + sources, "../../index.html")
         for method in sorted(methods):
             body = f"<p>{METHODS.get(method, 'Native HTTP method.')}</p>"
+            if language == "Python":
+                if method in usage.READ_METHODS:
+                    body += usage.python_route_definition(root, method)
+                body += "<!-- catalogue-system-context -->"
             body += usage.examples(path, method, language, root=root)
             if method not in usage.READ_METHODS:
                 body += example_link
