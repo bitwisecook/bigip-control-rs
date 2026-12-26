@@ -740,7 +740,8 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
         fixtures = ESTATE_FIXTURES if examples else ()
         shared_docs = ("docs/guides", "bindings/coverage.html", "coverage")
         if language == "python" and python_docs:
-            shared_docs += (DESIGN_FOLDER, "bindings/diagrams", "bindings/python/examples")
+            shared_docs += (DESIGN_FOLDER, "bindings/diagrams", "bindings/python/examples",
+                            "bindings/protocol/docs", "docs/build-bindings.html", "docs/native-tools.html")
         for entry in (*entries, *examples, *fixtures, *shared_docs):
             path = site / entry
             if path.is_dir():
