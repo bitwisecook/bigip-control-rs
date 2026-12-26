@@ -34,13 +34,15 @@ for observation in (
     step = next(step for step in steps if step["id"] == asdict(pool))
     print(observation.state.value, "->", step["action"])
 
-# Run the deployment twice against independent copies of the same starting state.
-success = estate.rehearse(manifest, observed=baseline)
-refused = estate.rehearse(
-    manifest,
+# Run the same deployment against two simulated targets.
+normal_target = estate.FixtureBackend(observed=baseline)
+refusing_target = estate.FixtureBackend(
     observed=baseline,
     reject=ObjectId(**manifest["publication"]),
 )
-for result in (success, refused):
+
+for target in (normal_target, refusing_target):
+    deployment = estate.Estate(manifest, target)
+    result = deployment.deploy()
     pool_after = next(item for item in result.observed if item.id == pool)
     print(result.mode, "->", pool_after.observation.state.value)

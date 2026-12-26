@@ -36,10 +36,10 @@ Call style and I/O
    * - ``ObservedObject(id, observation)``
      - Ordinary Python value
      - Pairs the ID and observation. No I/O.
-   * - :func:`preview` and :func:`rehearse`
+   * - :func:`preview` and :meth:`Estate.deploy` with a :class:`FixtureBackend`
      - :term:`Synchronous call`
-     - Use the supplied observations in memory. The rehearsal changes only the
-       simulated configuration.
+     - Read the supplied observations. Deploy changes the simulated
+       configuration in memory.
    * - :meth:`Estate.preview` with connected drivers
      - :term:`Synchronous call`
      - Reads from the configured devices and returns a plan.
@@ -48,7 +48,7 @@ Call style and I/O
      - Use ``await`` to load a device view with :class:`bigip_control.AsyncAdaptor`.
 
 The async device API handles individual device reads in asyncio applications.
-This page's estate preview and rehearsal helpers return directly.
+The estate calls in this example return directly.
 
 .. _observed-object-sources:
 
@@ -77,10 +77,18 @@ collection of starting observations is the :term:`baseline`.
 The standalone :func:`preview` compares that baseline with the manifest
 without connecting to a device.
 
-A :term:`rehearsal` goes further by running the proposed deployment against
-a simulated target. The :class:`FixtureBackend` is the part that holds the
-simulated configuration in memory. It lets the deployment apply changes and
-can refuse a step so you can check what would be undone.
+The JSON :term:`fixture` supplies the manifest and starting observations.
+:class:`FixtureBackend` is the in-memory test double that uses those
+observations as its starting configuration. Pass it as the target of an
+:class:`Estate` and call :meth:`Estate.deploy` to run a :term:`rehearsal`.
+Set ``reject`` on the backend to refuse a specific object change and exercise
+rollback.
+
+Use :func:`preview` with the observations alone when you only need the
+proposed steps. To preview changes against actual devices, supply connected
+drivers to :meth:`Estate.preview` instead. A successful rehearsal proves
+behaviour for the supplied test data. Live capability and device state need
+their own checks.
 
 .. graphviz:: /diagrams/estate-observation.dot
    :name: observed-object-baseline-diagram
@@ -94,7 +102,8 @@ Checkout pool example
 ---------------------
 
 The manifest asks BIG-IP to create a :term:`backend pool` for the checkout
-servers. The fixture backend simulates the system that manages the pool.
+servers. Both simulated targets start with the same observations. One accepts
+the deployment. The other rejects the change that publishes the DNS name.
 
 Preview outcomes
 ~~~~~~~~~~~~~~~~

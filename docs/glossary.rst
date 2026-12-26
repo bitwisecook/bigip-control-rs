@@ -33,9 +33,10 @@ Glossary
       traffic and an authoritative DNS system publishes how to reach it.
 
    Fixture
-      A prepared example with known inputs and expected results, used to
-      test or demonstrate behaviour. The checkout fixture includes a desired
-      configuration and an invented starting state for its objects.
+      Test setup or data, in the usual programming sense. Here the checkout
+      fixture is a JSON file with a manifest and starting observations. The
+      framework's fixture backend is the in-memory test double that runs
+      the deployment against that data.
 
    Manifest
       The description of the desired estate. It says which systems and
