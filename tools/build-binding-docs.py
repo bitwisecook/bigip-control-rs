@@ -373,6 +373,7 @@ def build_python_manual(out):
         sources = staging / "sources"
         shutil.copytree(PYTHON_SOURCE, sources)
         shutil.copytree(ROOT / "bindings/diagrams", sources / "diagrams")
+        shutil.copyfile(ROOT / "docs/glossary.rst", sources / "glossary.rst")
         examples = sources / "examples"
         examples.mkdir()
         for entry in EXAMPLE_FILES["python"]:

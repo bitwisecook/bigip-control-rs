@@ -1,0 +1,10 @@
+digraph estate_pool_rehearsal {
+    graph [rankdir=LR, bgcolor="transparent", fontname="sans-serif"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [color="#3c5986", fontname="sans-serif"];
+    before [label="Starting state\nPool absent"];
+    created [label="After simulated creation\nPool present", fillcolor="#c5e1fc", penwidth=2];
+    restored [label="After simulated rollback\nPool absent"];
+    before -> created [label="Create the pool"];
+    created -> restored [label="If DNS publication fails"];
+}

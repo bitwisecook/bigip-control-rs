@@ -202,30 +202,67 @@ class Observation:
 
 @dataclass(frozen=True)
 class ObservedObject:
-    """The recorded state of one object in an estate baseline or rehearsal.
+    """Records what was known about one BIG-IP object.
 
-    An estate manifest says what should exist. An ``ObservedObject`` gives
-    the planner the corresponding evidence about what exists now. It pairs
-    an :class:`~bigip_control.model.ObjectId` with an :class:`Observation`,
-    so two authorities with identically named pools can have different baselines.
+    A :term:`manifest` says what should exist. An ``ObservedObject`` gives
+    the :term:`preview` something to compare that desired configuration with.
+    Its :class:`~bigip_control.model.ObjectId` names the system responsible
+    for the object, the kind of object, and its name. Its :class:`Observation`
+    says what was established about that object. The planner needs both because
+    two systems can each have a pool named ``/Common/checkout-backend``.
+
+    .. rubric:: Is this live?
+
+    An :term:`observation` is a record of what one read established at the
+    time. In the example below, the records come from a :term:`fixture`, a
+    prepared example with invented starting data. An ``ObservedObject`` does
+    not contact a device, keep itself current, or store a read timestamp. It can
+    carry a :term:`revision` from the source. A revision identifies a version,
+    even when it does not tell you when the read happened.
+
+    If you need a fresh preview from devices, use :meth:`Estate.preview` with
+    a driver for each :term:`authority`. That path reads through the drivers and
+    returns a plan and any read problems. The standalone :func:`preview` used
+    here compares the manifest against the records you pass in, with no network
+    connection.
 
     .. rubric:: Where it fits
 
-    Pass records to the offline :func:`preview` or to :class:`FixtureBackend`.
-    After a rehearsal, read :attr:`RehearsalResult.observed` for the final
-    fixture state. Constructing a record neither reads nor changes a device.
+    The collection of starting observations is the :term:`baseline`.
+    A :class:`FixtureBackend` is a :term:`backend` that keeps the example
+    configuration in memory. It gives the deployment something to read and
+    change without using a real device. It can also refuse a step, so you can
+    see what the deployment would undo. Running that procedure against the
+    simulated target is a :term:`rehearsal`.
 
     .. graphviz:: /diagrams/estate-observation.dot
-       :alt: Object identity and a read observation form a baseline record. The
-             estate preview compares that record with desired configuration and
-             reports the plan for the object.
+       :alt: The object identity and read result form a baseline record. The
+             preview compares it with the requested configuration and produces
+             a proposed step.
 
-    .. rubric:: Preview a backend pool
+    .. rubric:: Preview and rehearse a backend pool
 
-    You are rehearsing a checkout deployment. The other objects have baseline
-    observations from the fixture. The backend pool is known to be absent in
-    the first preview, so the planner proposes creating it. In the second
-    preview its state is unknown, so the planner blocks the create.
+    The manifest asks BIG-IP to create a :term:`backend pool` for the
+    checkout servers. The fixture backend simulates the system that manages
+    the pool. Compare these two starting observations
+    before deciding what can happen:
+
+    * ``VERSIONED_ABSENT``: the starting evidence says the pool is absent at
+      a known revision. The preview can propose creating it.
+    * ``UNKNOWN``: the evidence does not establish whether the pool exists.
+      The preview blocks the step. It does not treat an unanswered read as
+      proof of absence.
+
+    A preview only proposes a step. A :term:`state transition` happens when the
+    rehearsal applies it. On success, the pool becomes present in memory. If
+    the later DNS publication fails, :term:`rollback` removes the newly created
+    pool so its final observation again reports absence. You can compare the
+    starting record with the one in :attr:`RehearsalResult.observed`.
+
+    .. graphviz:: /diagrams/estate-pool-rehearsal.dot
+       :alt: The simulated pool starts absent and becomes present when created.
+             If the later DNS step refuses, rollback removes the pool and
+             returns it to an absent state.
 
     Install the Python package and run the complete example from the
     repository root.
@@ -241,9 +278,12 @@ class ObservedObject:
 
        versioned_absent -> create
        unknown -> blocked
+       complete -> present
+       rolled_back -> versioned_absent
 
     .. rubric:: Related design and guides
 
+    * :doc:`Glossary </glossary>`
     * `Architecture and layer boundaries <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#layers>`_
     * `Estate transaction design <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#estate-transactions>`_
     * `Python manual for estate preview and deployment <../../bindings/python/docs/estate-deployment.html>`_

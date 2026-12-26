@@ -4,6 +4,11 @@ BIG-IP Python bindings
 The Python package gives typed views of BIG-IP objects, estate transactions and
 application rollout plans in stages.
 
+.. toctree::
+   :maxdepth: 1
+
+   glossary
+
 - :class:`bigip_control.Adaptor` gives the devices. A :class:`bigip_control.Device`
   loads objects and changes them through REST, tmsh and archive drivers.
 - :class:`bigip_control.estate.Estate` previews a manifest, compares it with the
