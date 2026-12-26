@@ -166,6 +166,7 @@ EXAMPLE_FILES = {
         "bindings/python/examples/model/objects.py",
         "bindings/python/examples/estate/estate.py", "bindings/python/examples/layers.py",
         "bindings/python/examples/estate/observed_object.py",
+        "bindings/python/examples/adaptor/async_commit.py",
         "bindings/python/examples/adaptor/observe.py", "bindings/python/examples/adaptor/object.py", "bindings/python/examples/driver/inspect_rest.py", "bindings/python/examples/orchestrator/rollout.py",
         "bindings/python/examples/orchestrator/traffic.py",
         "bindings/python/examples/estate/typed_deploy.py", "bindings/python/examples/estate/extension.py",
@@ -373,7 +374,7 @@ def build_python_manual(out):
         sources = staging / "sources"
         shutil.copytree(PYTHON_SOURCE, sources)
         shutil.copytree(ROOT / "bindings/diagrams", sources / "diagrams")
-        links = tomllib.loads((sources / "observed-object-links.toml").read_text())
+        links = tomllib.loads((sources / "reference-links.toml").read_text())
         for diagram_name, nodes in links["diagram"].items():
             diagram = sources / "diagrams" / f"{diagram_name}.dot"
             graph = diagram.read_text().rstrip()

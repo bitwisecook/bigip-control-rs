@@ -117,6 +117,7 @@ Select an underlined API name in the code to open its definition.
 
 .. literalinclude:: /examples/observed_object.py
    :name: observed-object-python-example
+   :class: linked-api-example
    :caption: Compare pool observations and run two rehearsals
    :language: python
 

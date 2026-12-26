@@ -52,8 +52,13 @@ def add_type_names():
         setattr(_kinds, name, getattr(bigip_control, name))
 
 
-def add_glossary_hover(app, document, page):
-    if page != "api/bigip_control.estate.ObservedObject":
+def add_glossary_hover(app, document, _page):
+    links = []
+    for link in document.findall(nodes.reference):
+        path, _, anchor = link.get("refuri", "").partition("#")
+        if path.endswith("glossary.html") and anchor.startswith("term-"):
+            links.append((link, anchor))
+    if not links:
         return
 
     definitions = {}
@@ -66,51 +71,49 @@ def add_glossary_hover(app, document, page):
                     (anchor, " ".join(definition.astext().split())) for anchor in term["ids"]
                 )
 
-    for link in document.findall(nodes.reference):
-        path, _, anchor = link.get("refuri", "").partition("#")
-        if path.endswith("glossary.html") and anchor in definitions:
+    for link, anchor in links:
+        if anchor in definitions:
             link["reftitle"] = definitions[anchor]
 
 
-def link_observed_object_example(app, page, _template, context, _doctree):
-    if page != "api/bigip_control.estate.ObservedObject":
-        return
+REFERENCE_LINKS = tomllib.loads(Path(__file__).with_name("reference-links.toml").read_text())
+IDENTIFIER = re.compile(
+    r'(?P<dot><span class="o">\.</span>)?'
+    r'(?P<token><span class="n[cfnab]?">(?P<name>[A-Za-z_]\w*)</span>)'
+)
 
-    links = tomllib.loads(Path(__file__).with_name("observed-object-links.toml").read_text())["code"]
-    example = re.compile(
-        r'(<div\b(?=[^>]*\bid="observed-object-python-example")[^>]*>.*?<pre>)'
-        r'(.*?)(</pre>)',
-        re.DOTALL,
-    )
-    identifier = re.compile(
-        r'(?P<dot><span class="o">\.</span>)?'
-        r'(?P<token><span class="n[cfnab]?">(?P<name>[A-Za-z_]\w*)</span>)'
-    )
 
-    def link_token(match):
-        dot, token, name = match.groups()
-        reference = (links.get(f".{name}") if dot else None) or links.get(name)
-        if reference is None:
-            return match[0]
-        symbol, _, member = reference.partition("#")
-        symbol = f"bigip_control.{symbol}"
-        target = app.builder.get_relative_uri(page, f"api/{symbol}")
-        anchor = f"{symbol}.{member}" if member else symbol
-        href = escape(f"{target}#{anchor}", quote=True)
-        return (dot or "") + f'<a class="reference internal" href="{href}">{token}</a>'
+def link_reference_examples(app, page, _template, context, _doctree):
+    for fragment, links in REFERENCE_LINKS["examples"].get(page, {}).items():
+        example = re.compile(
+            rf'(<div\b(?=[^>]*\bid="{re.escape(fragment)}")[^>]*>.*?<pre>)(.*?)(</pre>)',
+            re.DOTALL,
+        )
 
-    def link_block(match):
-        return match[1] + identifier.sub(link_token, match[2]) + match[3]
+        def link_token(match):
+            dot, token, name = match.groups()
+            reference = (links.get(f".{name}") if dot else None) or links.get(name)
+            if reference is None:
+                return match[0]
+            symbol, _, member = reference.partition("#")
+            symbol = f"bigip_control.{symbol}"
+            target = app.builder.get_relative_uri(page, f"api/{symbol}")
+            anchor = f"{symbol}.{member}" if member else symbol
+            href = escape(f"{target}#{anchor}", quote=True)
+            return (dot or "") + f'<a class="reference internal" href="{href}">{token}</a>'
 
-    context["body"], count = example.subn(link_block, context["body"])
-    if count != 1:
-        raise ValueError("Expected one ObservedObject Python example in the native reference")
+        def link_block(match):
+            return match[1] + IDENTIFIER.sub(link_token, match[2]) + match[3]
+
+        context["body"], count = example.subn(link_block, context["body"])
+        if count != 1:
+            raise ValueError(f"{page}: expected one Python example with anchor {fragment}")
 
 
 def setup(app):
     add_type_names()
-    app.add_css_file("observed-object.css")
+    app.add_css_file("linked-api-examples.css")
     app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
     app.connect("config-inited", configure_catalogue_links)
     app.connect("doctree-resolved", add_glossary_hover)
-    app.connect("html-page-context", link_observed_object_example)
+    app.connect("html-page-context", link_reference_examples)

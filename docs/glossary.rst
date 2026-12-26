@@ -34,6 +34,11 @@ Glossary
       framework's fixture backend is the in-memory test double that runs
       the deployment against that data.
 
+   In doubt
+      The journal records that a change might have taken effect, but the
+      core cannot verify its outcome. Inspect or recover the same run before
+      submitting a fresh change.
+
    Manifest
       The description of the desired estate. It says which systems and
       objects are involved, what should exist, and which objects depend on
@@ -65,6 +70,11 @@ Glossary
       The work of undoing changes that were applied during an operation so
       that the target returns to its prior configuration. A rehearsal can
       show which changes were restored and which still need attention.
+
+   Run
+      An admitted operation recorded in the journal. Its handle or ID lets a
+      caller inspect its status or wait for an outcome after leaving the
+      original wait.
 
    State transition
       A change from one state to another. In the pool rehearsal, creating the

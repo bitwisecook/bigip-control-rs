@@ -1,4 +1,4 @@
-[code]
+[examples."api/bigip_control.estate.ObservedObject".observed-object-python-example]
 ObjectId = "model.ObjectId"
 ObservedObject = "estate.ObservedObject"
 Observation = "estate.Observation"
@@ -27,3 +27,24 @@ step = "estate.PreviewStep"
 before = "estate.ObservationState#VERSIONED_ABSENT"
 created = "estate.ObservationState#PRESENT"
 restored = "estate.RehearsalResult#observed"
+
+[examples."api/bigip_control.AsyncTransaction".async-commit-python-example]
+AsyncAdaptor = "AsyncAdaptor"
+Connection = "Connection"
+Providers = "Providers"
+RestDriver = "RestDriver"
+FixtureDevice = "transport.fixture.FixtureDevice"
+".transaction" = "AsyncDevice#transaction"
+".edit" = "AsyncTransaction#edit"
+".commit" = "AsyncTransaction#commit"
+".run" = "AsyncTransaction#run"
+".outcome" = "AsyncRun#outcome"
+".status" = "AsyncRun#status"
+".committed" = "AsyncOutcome#committed"
+
+[diagram.async-commit]
+draft = "AsyncTransaction"
+admission = "AsyncTransaction#submit"
+run = "AsyncRun"
+wait = "AsyncTransaction#commit"
+outcome = "AsyncRun#outcome"
