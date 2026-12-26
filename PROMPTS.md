@@ -8,6 +8,8 @@ For documentation in your assigned scope, show what the subject is and where it 
 
 Write all documentation in British English. Follow the [ASD-STE100 guidance](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf). Use short sentences and consistent terms. Give one action in each step. Keep API names, commands and literal output as they appear in the software. Apply these rules to generated text, diagrams, glossary definitions and example comments.
 
+Use the [documentation page design](docs/design/documentation.md) for all manuals, reference pages, guides and designs.
+
 ## Prompt index
 
 - [0. Steward](#0-steward)
