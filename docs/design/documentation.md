@@ -80,6 +80,25 @@ family when it demonstrates the documented role. Show where the entity enters
 that example. Explain when a catalogue entry describes a native operation
 without a Python method for that operation.
 
+## Errors and execution diagrams
+
+Give each language an errors guide. Show the native exception or error value,
+its structured fields and the action the caller can take. Distinguish a
+preview blocker from an admitted run with an uncertain result. Show enough
+delivery evidence to decide whether to retry, inspect or recover. Explain
+what a timeout or cancellation stops. Use examples that a reader can run.
+
+Use a state diagram to show the states, the condition for each transition
+and the evidence that confirms it. Keep proposed edits separate from durable
+runs and device state. Show the paths for a refusal, an uncertain response,
+recovery and revert.
+
+Use a time-sequence diagram to show who calls whom and in what order. Include
+application configuration, planning, orchestration, the estate, the adaptor,
+the driver, the transport and the device. Mark journal admission, the first
+point where a device change can occur, and the readback. Divide a long
+sequence into linked views so that each view has a clear task.
+
 ## Getting Started
 
 Each language manual needs two guides. Use the same scenarios across languages.
