@@ -195,6 +195,10 @@ def render_rest(root, page, language):
         route = f"routes/{identifier(path)}"
         groups[group].append(link(f"{route}/index.html", path))
         methods = route_methods(row)
+        python_read = next((method.lower() for method in ("GET", "HEAD", "OPTIONS") if method in methods), None)
+        example_link = ""
+        if language == "Python" and python_read:
+            example_link = f'<p>{link(f"{python_read}.html#python", f"Python {python_read.upper()} example")}</p>'
         content = listing(link(f"{method.lower()}.html", method) for method in sorted(methods))
         if not methods:
             content = "<p>This route has no method pages.</p>"
@@ -211,11 +215,14 @@ def render_rest(root, page, language):
             if is_virtual:
                 definitions += "<h2>Common identity and readback properties</h2>" + usage.response_table(usage.ITEM_FIELDS)
             definitions += "<h2>Published properties</h2>" + usage.properties(rows, virtual["fields"] if is_virtual else {})
-            page(f"rest/{route}/properties.html", f"Properties of {path}", definitions + property_links, "index.html")
-        page(f"rest/{route}/index.html", path, content + property_link + sources, "../../index.html")
+            page(f"rest/{route}/properties.html", f"Properties of {path}",
+                 definitions + property_links + example_link, "index.html")
+        page(f"rest/{route}/index.html", path, content + property_link + example_link + sources, "../../index.html")
         for method in sorted(methods):
             body = f"<p>{METHODS.get(method, 'Native HTTP method.')}</p>"
             body += usage.examples(path, method, language, root=root)
+            if method not in usage.READ_METHODS:
+                body += example_link
             if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
                 body += "<h2>Collection response</h2><p>If the response has a collection envelope, the envelope has these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
             managed_get = language in MANAGED_REFERENCE_LANGUAGES and method == "GET"

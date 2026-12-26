@@ -35,6 +35,7 @@ FAMILIES = {
 
 HEADING = re.compile(r"<h2>([^<]+)</h2>")
 # Pygments puts Python names in these spans. Strings, comments and plain text stay intact.
+FIELD = re.compile(r'<tr>(<th scope="row"><code>([^<]+)</code></th>)')
 NAME = re.compile(r'(<span class="(?:n|nn|nc|nf|nb)">)([A-Za-z_]\w*)(</span>)')
 
 
@@ -86,7 +87,22 @@ def decorate(path, body, site_link, native_link):
         terminology = ""
     if family == "rest" and path.endswith("/properties.html"):
         purpose = "Use these documented property definitions to interpret a native HTTP response. Confirm field availability against the device and version you read."
-    body = HEADING.sub(lambda match: f'<h2 id="{re.sub(r"[^a-z0-9]+", "-", match[1].lower()).strip("-")}">{match[1]}</h2>', body)
+
+    def anchor(text):
+        return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+    def unique_field(match):
+        name = anchor(match[2])
+        count = fields.get(name, 0) + 1
+        fields[name] = count
+        identity = f"{name}-{count}" if count > 1 else name
+        field_id = f"property-{identity}"
+        return f'<tr id="{field_id}">{match[1]}'
+
+    fields = {}
+    if family == "rest":
+        body = FIELD.sub(unique_field, body)
+    body = HEADING.sub(lambda match: f'<h2 id="{anchor(match[1])}">{match[1]}</h2>', body)
     context = (
         '<h2 id="system-context">System context</h2>'
         f'<p>{purpose}</p>'
