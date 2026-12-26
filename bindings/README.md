@@ -1,7 +1,10 @@
 # BIG-IP language bindings
 
 [Build and install the binding packages](../docs/build-bindings.md) ·
-[API and driver coverage](coverage.md)
+[API and driver coverage](coverage.md) ·
+[Architecture and design](../docs/design/layers.md) ·
+[Device onboarding](../docs/design/device-onboarding.md) ·
+[Project plan](../docs/plan.md)
 
 These clients share version 1 of the offline BIG-IP API.
 

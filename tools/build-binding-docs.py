@@ -39,8 +39,10 @@ TCL_SOURCE = ROOT / "bindings/tcl/bigip.man"
 TCL_MANUAL = "tcl-api"
 GO_SOURCE = ROOT / "bindings/go/doc.go"
 GO_MANUAL = "go-api"
-MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides")
 DESIGN_FOLDER = "docs/design"
+MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides", DESIGN_FOLDER,
+                  "docs/lab-results", "docs/reviews")
+DOC_IMAGES = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
@@ -547,13 +549,13 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the binding manuals (make docs)")
     out.mkdir(parents=True, exist_ok=True)
-    folders = (*MANUAL_FOLDERS, DESIGN_FOLDER) if python_docs else MANUAL_FOLDERS
-    sources = sorted(path for folder in folders for path in (ROOT / folder).rglob("*.md"))
-    sources += [ROOT / "docs/build-bindings.md", ROOT / "docs/native-tools.md"]
+    sources = sorted(path for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.md"))
+    sources += [ROOT / "docs/build-bindings.md", ROOT / "docs/native-tools.md", ROOT / "docs/plan.md"]
     pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
     pages[ROOT / "bindings/README.md"] = out / "index.html"
     assets = {path: out / path.relative_to(ROOT)
-              for folder in folders for path in (ROOT / folder).rglob("*.svg")}
+              for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*")
+              if path.is_file() and path.suffix.lower() in DOC_IMAGES}
     if python_docs:
         for path in (ROOT / "bindings/python/examples").rglob("*.py"):
             assets[path] = out / path.relative_to(ROOT)
