@@ -1,6 +1,6 @@
 # BIG-IP Go binding
 
-[Read a snapshot](read-a-snapshot.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+[Read a snapshot](read-a-snapshot.md) · [Check a change](check-a-change.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
 
 [Read-only archive drivers](../../../reference/go/archive/index.html)
 
