@@ -1952,3 +1952,9 @@ reason = "The value names a session variable of the access policy."
   "sess-var-name5",
 ]
 "apm/policy/agent/otp-verify" = ["otp-source"]
+
+[[exception]]
+reason = "The name identifies an entry of the certificate and key chain. The cert and key fields name the files."
+
+[exception.paths]
+"ltm/profile/client-ssl" = ["cert-key-chain/name"]

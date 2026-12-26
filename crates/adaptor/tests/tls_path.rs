@@ -64,14 +64,19 @@ fn ucs() -> View {
     ])
 }
 
-/// The certificate and the key of the client SSL profile of a virtual server.
-fn pair<'v>(view: &'v View, server: &str) -> (&'v Observation, &'v Observation) {
+/// The certificate and key entry of the client SSL profile of a virtual server.
+fn chain_entry<'v>(view: &'v View, server: &str) -> Object<'v> {
     let server = view.get(&ObjectRef::new("ltm/virtual", server)).unwrap();
     let profiles = server
         .parts()
         .filter_map(|entry| entry.link("profile").ok());
     let mut ssl = profiles.filter(|found| *found.kind() == Kind::new("ltm/profile/client-ssl"));
-    let entry = ssl.next().unwrap().parts().next().unwrap();
+    ssl.next().unwrap().parts().next().unwrap()
+}
+
+/// The certificate and the key of the client SSL profile of a virtual server.
+fn pair<'v>(view: &'v View, server: &str) -> (&'v Observation, &'v Observation) {
+    let entry = chain_entry(view, server);
     let file = |object: Object<'v>| view.observation(object.reference()).unwrap();
     (
         file(entry.link("cert").unwrap()),
@@ -92,6 +97,16 @@ fn a_virtual_server_leads_to_its_certificate_and_its_key() {
         ))
     );
     assert_eq!(tls::is_pair(certificate, key), Ok(true));
+}
+
+#[test]
+fn a_chain_entry_has_its_own_name() {
+    let view = ucs();
+    let entry = chain_entry(&view, "/Shop/checkout");
+    assert_eq!(entry.name(), Some("shop"));
+    assert_eq!(entry.parent().unwrap().name(), Some("/Shop/shop-tls"));
+    assert_eq!(entry.link("cert").unwrap().name(), Some("/Shop/shop.crt"));
+    assert_eq!(entry.link("key").unwrap().name(), Some("/Shop/shop.key"));
 }
 
 #[test]
