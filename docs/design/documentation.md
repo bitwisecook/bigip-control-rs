@@ -101,6 +101,19 @@ data, a run command and expected results. Use short excerpts beside the
 decisions they explain. State what runs in a fixture and what a connected
 run requires. Keep credentials and live private TLS keys out of examples.
 
+Show the relevant object configuration as syntax-highlighted SCF. Put the
+SCF in a downloadable source file and include only the relevant excerpts on
+the page. Use the same names in the script, diagram and SCF. Link each excerpt
+to the step that produces that configuration.
+
+Include actual screenshots of the BIG-IP web interface and the client browser.
+Show the configured objects and, for the estate, the HA and GTM views relevant
+to the deployment. Show the demo page with the HTTPS address that the client
+uses through the deployment. Give each figure a stable link, a caption and
+a text alternative. Reuse a screenshot across languages when the example uses
+the same deployment. Keep credentials, private keys and unrelated details
+out of the published assets.
+
 ## Links and terms
 
 Give headings, examples and diagrams stable fragment links. Keep existing API
