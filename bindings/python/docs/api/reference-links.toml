@@ -48,3 +48,46 @@ admission = "AsyncTransaction#submit"
 run = "AsyncRun"
 wait = "AsyncTransaction#commit"
 outcome = "AsyncRun#outcome"
+
+[examples."api/bigip_control.Run".run-recovery-python-example]
+Adaptor = "Adaptor"
+Providers = "Providers"
+".journal" = "Providers#journal"
+".run" = "Adaptor#run"
+".run_for_request" = "Adaptor#run_for_request"
+".status" = "Run#status"
+".state" = "RunStatus#state"
+".outcome" = "Run#outcome"
+".committed" = "CommitOutcome#committed"
+
+[examples."api/bigip_control.AsyncRun".async-run-recovery-python-example]
+AsyncAdaptor = "AsyncAdaptor"
+Providers = "Providers"
+".journal" = "Providers#journal"
+".run" = "AsyncAdaptor#run"
+".status" = "AsyncRun#status"
+".state" = "RunStatus#state"
+".outcome" = "AsyncRun#outcome"
+".committed" = "AsyncOutcome#committed"
+
+[diagram_sources]
+durable-run-sync = "durable-run"
+durable-run-async = "durable-run"
+
+[diagram.durable-run-sync]
+identity = "Run#id"
+lookup = "Adaptor#run"
+handle = "Run"
+journal = "Providers#journal"
+status = "Run#status"
+outcome = "Run#outcome"
+stop = "Run#stop"
+
+[diagram.durable-run-async]
+identity = "AsyncRun#id"
+lookup = "AsyncAdaptor#run"
+handle = "AsyncRun"
+journal = "Providers#journal"
+status = "AsyncRun#status"
+outcome = "AsyncRun#outcome"
+stop = "AsyncRun#stop"

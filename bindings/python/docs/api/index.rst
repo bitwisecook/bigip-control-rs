@@ -83,7 +83,7 @@ Adaptor and drivers
    bigip_control.transport.fixture.FixtureDevice
    bigip_control.AsyncAdaptor
    bigip_control.AsyncDevice
-   bigip_control.AsyncRun
+   bigip_control.RunStatus
    bigip_control.AsyncOutcome
    bigip_control.View
    bigip_control.Observation
@@ -94,6 +94,14 @@ Adaptor and drivers
    bigip_control.RestDriver
    bigip_control.TmshDriver
    bigip_control.ArchiveDriver
+
+.. autosummary::
+   :toctree: api
+   :template: autosummary/durable-run.rst
+   :nosignatures:
+
+   bigip_control.Run
+   bigip_control.AsyncRun
 
 .. autosummary::
    :toctree: api

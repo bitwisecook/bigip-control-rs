@@ -167,6 +167,7 @@ EXAMPLE_FILES = {
         "bindings/python/examples/estate/estate.py", "bindings/python/examples/layers.py",
         "bindings/python/examples/estate/observed_object.py",
         "bindings/python/examples/adaptor/async_commit.py",
+        "bindings/python/examples/adaptor/durable_run.py",
         "bindings/python/examples/adaptor/observe.py", "bindings/python/examples/adaptor/object.py", "bindings/python/examples/driver/inspect_rest.py", "bindings/python/examples/orchestrator/rollout.py",
         "bindings/python/examples/orchestrator/traffic.py",
         "bindings/python/examples/estate/typed_deploy.py", "bindings/python/examples/estate/extension.py",
@@ -377,7 +378,9 @@ def build_python_manual(out):
         links = tomllib.loads((sources / "reference-links.toml").read_text())
         for diagram_name, nodes in links["diagram"].items():
             diagram = sources / "diagrams" / f"{diagram_name}.dot"
-            graph = diagram.read_text().rstrip()
+            source_name = links.get("diagram_sources", {}).get(diagram_name, diagram_name)
+            source_diagram = ROOT / "bindings/diagrams" / f"{source_name}.dot"
+            graph = source_diagram.read_text().rstrip()
             attributes = []
             for node, reference in nodes.items():
                 symbol, _, member = reference.partition("#")

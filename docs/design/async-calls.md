@@ -46,6 +46,45 @@ to inspect an admitted change. The [native Python reference](https://bitwisecook
 shows how to cancel and rejoin the wait. The [diagram source](../../bindings/diagrams/async-commit.dot)
 is shared with that page.
 
+## Recovering an admitted run
+
+The journal records the operation, its attempts, and evidence from native
+interfaces. Save the run ID at admission. A new process can open the same
+durable journal with the same authority configuration and use that ID to
+find the run. The caller's timeout and the core's run deadline are
+independent.
+
+<a id="durable-run-diagram"></a>
+
+![A saved ID finds the journalled run. Status reads the record, outcome can continue the run, and stop asks for a safe end.](../../bindings/diagrams/durable-run.svg)
+
+| Operation | Effect |
+|---|---|
+| Look up a run or read its status | Reads journal evidence. Status is a point-in-time record of the run and makes no live device read. |
+| Get its outcome | Reads a settled result or continues an unfinished run. This may contact the device to verify or complete work. An effect that is still uncertain remains in doubt. |
+| Request a safe stop | Can stop before an effect and release preparation resources. If a submission could already have reached the device, a stop cannot undo it. Inspect the returned state. |
+
+`admitted`, `prepared` and `in-doubt` can still change. In `committed`,
+a run attempt made the change. In `satisfied`, the intended state was
+present without a committed attempt of this run. `not-committed`,
+`refused`, `lost-race` and `stopped` are final states. See the cause before
+deciding how to proceed.
+
+<a id="durable-run-python-example"></a>
+
+The fixture exercise opens and closes adaptors while retaining the same
+journal and simulated device. Both Python APIs can read the original
+result. The fixture verifies that the device received one commit.
+
+```sh
+python3 bindings/python/examples/adaptor/durable_run.py
+```
+
+[Fixture source](../../bindings/python/examples/adaptor/durable_run.py) ·
+[Diagram source](../../bindings/diagrams/durable-run.dot) ·
+[Python `Run`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.Run.html#run-recovery-example) ·
+[Python `AsyncRun`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.AsyncRun.html#async-run-recovery-example)
+
 ## Python
 
 ```python

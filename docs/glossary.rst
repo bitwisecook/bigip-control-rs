@@ -39,6 +39,11 @@ Glossary
       core cannot verify its outcome. Inspect or recover the same run before
       submitting a fresh change.
 
+   Journal
+      The store that records an admitted operation, its attempts and their
+      outcomes. A durable journal lets another process reopen a run using
+      its saved ID and the same authority configuration.
+
    Manifest
       The description of the desired estate. It says which systems and
       objects are involved, what should exist, and which objects depend on
@@ -61,6 +66,10 @@ Glossary
       A run of the deployment procedure against a fixture backend. This
       exercises applying changes, verifying them, and undoing them when
       necessary. Any simulated changes stay in memory.
+
+   Request ID
+      A caller-supplied identifier for one intended transaction. It ties
+      repeated submission of that request to the same admitted run.
 
    Revision
       An identifier supplied by a source to distinguish versions of the
