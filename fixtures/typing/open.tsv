@@ -733,7 +733,7 @@ ltm/profile/analytics/traffic-capture	5	21
 ltm/profile/certificate-authority	0	9
 ltm/profile/classification	0	12
 ltm/profile/client-ldap	0	5
-ltm/profile/client-ssl	3	89
+ltm/profile/client-ssl	2	89
 ltm/profile/connector	0	5
 ltm/profile/dhcpv4	0	45
 ltm/profile/dhcpv6	0	34

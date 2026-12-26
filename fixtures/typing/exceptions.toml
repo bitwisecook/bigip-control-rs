@@ -1958,3 +1958,9 @@ reason = "The name identifies an entry of the certificate and key chain. The cer
 
 [exception.paths]
 "ltm/profile/client-ssl" = ["cert-key-chain/name"]
+
+[[exception]]
+reason = "The value is a cipher string with operators. The cipher-group field names a group."
+
+[exception.paths]
+"ltm/profile/client-ssl" = ["ciphers"]
