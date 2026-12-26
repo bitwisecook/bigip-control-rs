@@ -264,3 +264,16 @@ Glossary
    Unit
       One native operation or bounded group of steps the executor can admit,
       track and verify.
+
+   Destination
+      The address and port for a connection. A BIG-IP destination can include
+      a route domain.
+
+   Network prefix
+      The initial bits of an IP address that identify a network. The number
+      after the slash gives the count of these bits.
+
+   Route domain
+      A BIG-IP routing namespace. For example, ``%7`` specifies route
+      domain 7. An explicit ``%0`` specifies route domain 0. An address
+      without a route domain can use the default of its partition.
