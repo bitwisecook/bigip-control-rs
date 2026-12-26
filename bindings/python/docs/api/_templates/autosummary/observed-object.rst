@@ -7,7 +7,6 @@ established about it. The estate planner uses that record to decide which
 changes the :term:`manifest` requires and which changes it must block.
 
 :ref:`Fields <observed-object-fields>` ·
-:ref:`Call style and I/O <observed-object-call-style>` ·
 :ref:`Observation sources and freshness <observed-object-sources>` ·
 :ref:`Estate planning and rehearsal <observed-object-context>` ·
 :ref:`Checkout pool example <observed-object-pool-example>` ·
@@ -22,33 +21,7 @@ Fields
    :members: id, observation
    :member-order: bysource
 
-.. _observed-object-call-style:
-
-Call style and I/O
-------------------
-
-.. list-table::
-   :header-rows: 1
-
-   * - Operation
-     - Call style
-     - What it does
-   * - ``ObservedObject(id, observation)``
-     - Ordinary Python value
-     - Pairs the ID and observation. No I/O.
-   * - :func:`preview` and :meth:`Estate.deploy` with a :class:`FixtureBackend`
-     - :term:`Synchronous call`
-     - Read the supplied observations. Deploy changes the simulated
-       configuration in memory.
-   * - :meth:`Estate.preview` with connected drivers
-     - :term:`Synchronous call`
-     - Reads from the configured devices and returns a plan.
-   * - :meth:`bigip_control.AsyncDevice.load`
-     - :term:`Asynchronous call`
-     - Use ``await`` to load a device view with :class:`bigip_control.AsyncAdaptor`.
-
-The async device API handles individual device reads in asyncio applications.
-The estate calls in this example return directly.
+Creating an ``ObservedObject`` and reading its fields are local Python operations.
 
 .. _observed-object-sources:
 
@@ -62,8 +35,9 @@ test or example.
 
 The record has no read timestamp and does not refresh on its own. It may
 carry a :term:`revision`, which identifies the version the source observed.
-For a fresh read from devices, use :meth:`Estate.preview` with a driver for
-each :term:`authority`. It returns proposed steps and any read problems.
+For a fresh read from devices, call :meth:`Estate.preview` with a connected
+driver for each :term:`authority`. The call waits for those reads and returns
+proposed steps and read diagnostics. It leaves device configuration alone.
 
 .. _observed-object-context:
 
@@ -74,8 +48,9 @@ The planner matches each observation to a desired object by
 :class:`~bigip_control.model.ObjectId`. The ID includes the authority, so two
 systems can each have a pool named ``/Common/checkout-backend``. The
 collection of starting observations is the :term:`baseline`.
-The standalone :func:`preview` compares that baseline with the manifest
-without connecting to a device.
+Call the standalone :func:`preview` to compare that baseline with the
+manifest. It returns a plan without connecting to a device or applying
+anything.
 
 The JSON :term:`fixture` supplies the manifest and starting observations.
 :class:`FixtureBackend` is the in-memory test double that uses those
@@ -116,11 +91,12 @@ Preview outcomes
 Rehearsal and rollback
 ~~~~~~~~~~~~~~~~~~~~~~
 
-A :term:`state transition` happens when the rehearsal applies a proposed
-step. On success, the pool becomes present in memory. If the later DNS
-publication fails, :term:`rollback` removes the newly created pool so its
-final observation again reports absence. Compare the starting record with
-the one in :attr:`RehearsalResult.observed`.
+Call :meth:`Estate.deploy` on the fixture target to exercise the proposed
+changes. It returns when the simulation finishes. Applying the pool step
+changes its simulated state from absent to present. If the later DNS
+publication fails, :term:`rollback` restores the pool to absent. Read
+:attr:`RehearsalResult.observed` for the final state and
+:attr:`RehearsalResult.mode` for the outcome of the rehearsal.
 
 .. graphviz:: /diagrams/estate-pool-rehearsal.dot
    :name: observed-object-rehearsal-diagram
@@ -131,8 +107,8 @@ the one in :attr:`RehearsalResult.observed`.
 Run the example
 ~~~~~~~~~~~~~~~
 
-This **synchronous** example runs entirely in memory. Install the Python
-package and run the script from the repository root.
+The example runs entirely in memory. Install the Python package and run the
+script from the repository root.
 Select an underlined API name in the code to open its definition.
 
 .. code-block:: shell
@@ -161,7 +137,8 @@ Related documentation
 * :doc:`Glossary </glossary>`
 * `Architecture and layer boundaries <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#layers>`_
 * `Estate transaction design <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#estate-transactions>`_
-* `Python async and sync design <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/async-calls.md#python>`_
-* `Python manual for adaptors and cancellation <../../bindings/python/docs/adaptor.html>`_
+* :meth:`bigip_control.AsyncTransaction.commit` for an awaited device write.
+  See the `Python transaction guide <../../bindings/python/docs/adaptor.html>`_
+  for admission, cancellation and recovery of a run.
 * `Python manual for estate preview and deployment <../../bindings/python/docs/estate-deployment.html>`_
 * :ref:`estate-rehearse-failed-dns` in the native Python reference.

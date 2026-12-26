@@ -4,10 +4,6 @@ Glossary
 .. glossary::
    :sorted:
 
-   Asynchronous call
-      An operation that an async application can wait for without stopping its
-      event loop. Python uses ``await`` for the async device methods.
-
    Authority
       The named system responsible for a set of objects. An object ID includes
       the authority so that two systems can each have an object with the same
@@ -69,10 +65,6 @@ Glossary
       The work of undoing changes that were applied during an operation so
       that the target returns to its prior configuration. A rehearsal can
       show which changes were restored and which still need attention.
-
-   Synchronous call
-      An operation that returns after it finishes or raises an error. A
-      synchronous call may work only in memory or may wait for a device.
 
    State transition
       A change from one state to another. In the pool rehearsal, creating the
