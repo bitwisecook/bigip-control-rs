@@ -1,0 +1,277 @@
+# SPDX-License-Identifier: MIT
+
+"""Account for public Python APIs and their reviewed native documentation."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+from collections import Counter
+from functools import lru_cache
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import sys
+import tomllib
+from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree
+
+HERE = Path(__file__).resolve().parent
+PACKAGE = HERE.parents[1] / "python" / "bigip_control"
+ROOT = HERE.parents[3]
+DECLARATION = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def module_name(path):
+    parts = path.relative_to(PACKAGE).with_suffix("").parts
+    if parts[-1] == "__init__":
+        parts = parts[:-1]
+    if any(part.startswith("_") for part in parts):
+        return None
+    return ".".join(("bigip_control", *parts))
+
+
+def assigned_names(node):
+    if isinstance(node, ast.Assign):
+        return [target.id for target in node.targets if isinstance(target, ast.Name)]
+    if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+        return [node.target.id]
+    return []
+
+
+def read_public(tree):
+    for node in tree.body:
+        if "__all__" in assigned_names(node):
+            names = ast.literal_eval(node.value)
+            return set(names)
+    return {
+        name for node in tree.body
+        for name in ([node.name] if isinstance(node, DECLARATION) else assigned_names(node))
+        if not name.startswith("_")
+    }
+
+
+def discover():
+    entries = {}
+    for path in sorted(PACKAGE.rglob("*.py*")):
+        if path.suffix not in {".py", ".pyi"} or (module := module_name(path)) is None:
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        entries.setdefault(module, {})[path.suffix] = (path, tree)
+
+    inventory = {}
+    for module, sources in entries.items():
+        path, tree = sources.get(".pyi", sources.get(".py"))
+        if ".py" in sources:
+            runtime_path, runtime = sources[".py"]
+            runtime_exports = {name for node in runtime.body for name in assigned_names(node)}
+            exported = read_public(runtime) if "__all__" in runtime_exports else read_public(tree)
+        else:
+            runtime_path, exported = path, read_public(tree)
+        generated = "Do not edit." in "\n".join(runtime_path.read_text(encoding="utf-8").splitlines()[:8])
+        declarations = {node.name: node for node in tree.body if isinstance(node, DECLARATION)}
+        for name in sorted(exported):
+            ident = f"{module}.{name}"
+            node = declarations.get(name)
+            members = {}
+            if isinstance(node, ast.ClassDef):
+                for member in node.body:
+                    if isinstance(member, DECLARATION) and not member.name.startswith("_"):
+                        member_kind = "awaitable" if isinstance(member, ast.AsyncFunctionDef) else "member"
+                        members[member.name] = member_kind
+                    for field in assigned_names(member):
+                        if not field.startswith("_"):
+                            members[field] = "field"
+            inventory[ident] = {
+                "module": module,
+                "source": str(path.relative_to(PACKAGE.parent)),
+                "generated": generated,
+                "members": members,
+            }
+    return inventory
+
+
+def indexed():
+    return set(re.findall(r"^   (bigip_control\.[\w.]+)\s*$",
+                          (HERE / "index.rst").read_text(encoding="utf-8"), re.M))
+
+
+def family_for(declaration, review):
+    if review:
+        return review["family"]
+    module = declaration["module"]
+    if declaration["generated"] or module.startswith("bigip_control.model.") and module not in {
+        "bigip_control.model.addresses", "bigip_control.model.objects",
+    }:
+        return module
+    return "facade" if module == "bigip_control" else module.removeprefix("bigip_control.")
+
+
+def report():
+    pages = indexed()
+    inventory = discover()
+    for page in pages - inventory.keys():
+        inventory[page] = {
+            "module": page.rpartition(".")[0], "source": "native index",
+            "generated": False, "members": {},
+        }
+    manifest = tomllib.loads((HERE / "coverage.toml").read_text(encoding="utf-8"))
+    curated = manifest["entities"]
+    unknown = curated.keys() - inventory.keys()
+    if unknown:
+        raise ValueError(f"Unknown public entities in coverage.toml: {sorted(unknown)}")
+
+    counts = {}
+    for entity, item in sorted(inventory.items()):
+        review = curated.get(entity)
+        family = family_for(item, review)
+        item["family"] = family
+        item["indexed"] = entity in pages
+        item["coverage"] = "open"
+        if review:
+            required = ("context", "effect", "usage", "diagram", "example", "terms")
+            family_record = manifest["families"].get(family, {})
+            entry = family_record.get("source", "")
+            if (entity not in pages or any(not review.get(key) for key in required)
+                    or not entry or not (ROOT / entry).is_file()
+                    or not (ROOT / "bindings/diagrams" / f"{review['diagram']}.dot").is_file()):
+                raise ValueError(f"Incomplete candidate record for {entity}")
+            item["coverage"] = "candidate"
+            item["review"] = {**review, "source": entry}
+
+        subtotal = counts.setdefault(family, Counter())
+        subtotal["public"] += 1
+        subtotal["generated"] += item["generated"]
+        subtotal["indexed"] += item["indexed"]
+        subtotal[item["coverage"]] += 1
+
+    return {"families": counts, "entities": dict(sorted(inventory.items()))}
+
+
+class Rendered(HTMLParser):
+    def __init__(self, value):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.text = []
+        self.feed(value)
+
+    def handle_starttag(self, tag, attributes):
+        attributes = dict(attributes)
+        if "id" in attributes:
+            self.ids.add(attributes["id"])
+        if tag == "a" and "href" in attributes:
+            self.links.append(attributes)
+
+    def handle_data(self, value):
+        self.text.append(value)
+
+
+def validate_rendered(site, inventory):
+    site = site.resolve()
+    failures = []
+    for entity, item in inventory.items():
+        review = item.get("review")
+        if not review:
+            continue
+        page = site / "api" / review.get("page", f"{entity}.html")
+        if not page.is_file():
+            failures.append(f"{entity}: rendered API page is missing")
+            continue
+        html = page.read_text(encoding="utf-8")
+        document = Rendered(html)
+        body = " ".join("".join(document.text).split()).replace("’", "'")
+        namespace = entity.replace(".", "-").replace("_", "-").lower()
+        example_id = f"{namespace}-{review['example']}"
+        diagram_id = f"{namespace}-{review['diagram']}-diagram"
+        required_ids = {entity, "system-context", example_id, diagram_id}
+        for fragment in sorted(required_ids - document.ids):
+            failures.append(f"{entity}: missing #{fragment}")
+        for key in ("context", "effect", "usage"):
+            if review[key] not in body:
+                failures.append(f"{entity}: missing entity-specific {key}")
+
+        example = re.search(rf'id="{re.escape(example_id)}".*?<pre>(.*?)</pre>', html, re.S)
+        if example is None or 'highlight-python' not in example[0]:
+            failures.append(f"{entity}: missing the highlighted example")
+        else:
+            copied = Rendered(example[1])
+            source = (ROOT / review["source"]).read_text(encoding="utf-8")
+            if "".join(copied.text).strip() != source.strip():
+                failures.append(f"{entity}: copied Python differs from the executable source")
+            links = copied.links
+            if not any(urlsplit(link["href"]).fragment.startswith(entity) for link in links):
+                failures.append(f"{entity}: the example does not link to this entity")
+            for link in links:
+                if not has_local_target(page, link["href"]):
+                    failures.append(f"{entity}: unresolved example link {link['href']}")
+
+        for term in review["terms"]:
+            fragment = f"term-{term.replace(' ', '-')}"
+            links = [link for link in document.links if urlsplit(link["href"]).fragment == fragment]
+            if not any(link.get("title") and has_local_target(page, link["href"]) for link in links):
+                failures.append(f"{entity}: unresolved glossary term or missing hover {term}")
+
+        diagram = re.search(
+            rf'id="{re.escape(diagram_id)}".*?<object data="([^"]+)"', html, re.S,
+        )
+        if diagram is None:
+            failures.append(f"{entity}: missing linked context diagram")
+            continue
+        svg = (page.parent / diagram[1]).resolve()
+        if not svg.is_file():
+            failures.append(f"{entity}: missing diagram asset {diagram[1]}")
+            continue
+        nodes = [
+            anchor.get("{http://www.w3.org/1999/xlink}href")
+            for anchor in ElementTree.parse(svg).iter("{http://www.w3.org/2000/svg}a")
+        ]
+        if not any(href and urlsplit(href).fragment == entity for href in nodes):
+            failures.append(f"{entity}: the diagram does not link to this entity")
+        for href in nodes:
+            if not href or not has_local_target(svg, href):
+                failures.append(f"{entity}: unresolved diagram link {href}")
+    return failures
+
+
+@lru_cache(maxsize=256)
+def rendered_ids(path):
+    return Rendered(path.read_text(encoding="utf-8")).ids if path.is_file() else set()
+
+
+def has_local_target(document, href):
+    url = urlsplit(href)
+    if url.scheme or url.netloc or not url.fragment:
+        return False
+    target = document.parent / unquote(url.path) if url.path else document
+    return unquote(url.fragment) in rendered_ids(target.resolve())
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="emit every entity and declared member")
+    parser.add_argument("--html", type=Path, help="verify the candidate entries in this rendered Sphinx root")
+    parser.add_argument("--require-complete", action="store_true", help="fail if any entity is open")
+    args = parser.parse_args()
+    result = report()
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(f"{'family':40} {'public':>7} {'generated':>9} {'indexed':>7} {'candidates':>10} {'open':>7}")
+        total = Counter()
+        columns = ("public", "generated", "indexed", "candidate", "open")
+        for family, counts in sorted(result["families"].items()):
+            print(f"{family:40}" + "".join(f"{counts[key]:>{width}} "
+                                          for key, width in zip(columns, (8, 9, 7, 10, 7))))
+            total.update(counts)
+        print(f"{'TOTAL':40}" + "".join(f"{total[key]:>{width}} "
+                                      for key, width in zip(columns, (8, 9, 7, 10, 7))))
+    failures = validate_rendered(args.html, result["entities"]) if args.html else []
+    if failures:
+        print("\n".join(failures), file=sys.stderr)
+    return int(bool(failures) or args.require_complete
+               and any(item["coverage"] == "open" for item in result["entities"].values()))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

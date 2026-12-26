@@ -393,7 +393,9 @@ def build_python_manual(out):
         shutil.copyfile(ROOT / "docs/glossary.rst", sources / "glossary.rst")
         examples = sources / "examples"
         examples.mkdir()
-        for entry in EXAMPLE_FILES["python"]:
+        family_sources = tomllib.loads((sources / "coverage.toml").read_text())["families"]
+        python_examples = (*EXAMPLE_FILES["python"], *(family["source"] for family in family_sources.values()))
+        for entry in python_examples:
             source = ROOT / entry
             if source.suffix == ".py":
                 shutil.copyfile(source, examples / source.name)

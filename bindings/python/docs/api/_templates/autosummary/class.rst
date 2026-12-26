@@ -7,3 +7,5 @@
    :show-inheritance:
    :undoc-members:
    :member-order: bysource
+
+{% include "autosummary/family-context.rst" %}

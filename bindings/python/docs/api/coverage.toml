@@ -1,0 +1,48 @@
+# A candidate has entity-specific context, a diagram and executable example
+# fragments, glossary terms, and an indexed definition. Unlisted entities
+# stay open. Candidate reports do not claim independent review.
+[entities]
+
+[families.object-identity]
+source = "bindings/python/examples/adaptor/object_identity.py"
+example_caption = "Resolve a pool path and distinguish the same name on two authorities"
+diagram_caption = "Build an object identity from a qualified path, authority and kind"
+diagram_alt = "A partition contains a folder, the folder qualifies the object path, and the authority and kind complete the object ID."
+design = "docs/design/layers.md#the-model"
+manual = "bindings/python/docs/layers.html"
+
+[entities."bigip_control.model.ObjectId"]
+family = "object-identity"
+context = "An object identity combines the authority, catalogue kind and native name. Use it as an estate reference when two devices could each have a pool at the same path."
+effect = "The value records identity only. Constructing it and projecting its path or partition are local operations. The path is absent when the native name is not a qualified object path."
+usage = "The example compares two identities for the same pool path. They differ because they belong to different authorities."
+diagram = "python-object-identity"
+example = "object-identity-python-example"
+terms = ["Authority"]
+
+[entities."bigip_control.model.ObjectPath"]
+family = "object-identity"
+context = "An object path identifies the name of a configuration object within one authority. Its first segment names the partition and any intermediate segments name folders."
+effect = "Construction validates the path syntax locally. The resolve method keeps a qualified reference as-is or resolves a local reference within the current object's folder."
+usage = "The example resolves the listener's relative backend reference before constructing an ObjectId."
+diagram = "python-object-identity"
+example = "object-identity-python-example"
+terms = ["Authority"]
+
+[entities."bigip_control.model.Folder"]
+family = "object-identity"
+context = "A folder locates objects and nested folders inside one administrative partition. It carries the partition name as part of the qualified path."
+effect = "Construction and traversal are local. A root folder has no parent. Parent and partition are derived from the path string."
+usage = "The example puts the listener and pool in a checkout folder and checks its parent against the partition root."
+diagram = "python-object-identity"
+example = "object-identity-python-example"
+terms = ["Authority"]
+
+[entities."bigip_control.model.Partition"]
+family = "object-identity"
+context = "A partition is the first namespace in a qualified object path. This value stores the partition name by itself and can supply its root Folder."
+effect = "Construction validates the name locally. Reading root adds the leading slash and builds a Folder. Neither operation reads device permissions or configuration."
+usage = "The example starts with TenantA and uses its root folder to qualify the checkout objects."
+diagram = "python-object-identity"
+example = "object-identity-python-example"
+terms = ["Authority"]

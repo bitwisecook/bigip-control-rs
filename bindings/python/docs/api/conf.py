@@ -77,6 +77,8 @@ def add_glossary_hover(app, document, _page):
 
 
 REFERENCE_LINKS = tomllib.loads(Path(__file__).with_name("reference-links.toml").read_text())
+NATIVE_COVERAGE = tomllib.loads(Path(__file__).with_name("coverage.toml").read_text())
+autosummary_context = {"native_coverage": NATIVE_COVERAGE}
 IDENTIFIER = re.compile(
     r'(?P<dot><span class="o">\.</span>)?'
     r'(?P<token><span class="n[cfnab]?">(?P<name>[A-Za-z_]\w*)</span>)'
@@ -84,7 +86,13 @@ IDENTIFIER = re.compile(
 
 
 def link_reference_examples(app, page, _template, context, _doctree):
-    for fragment, links in REFERENCE_LINKS["examples"].get(page, {}).items():
+    examples = REFERENCE_LINKS["examples"].get(page, {})
+    entity = NATIVE_COVERAGE["entities"].get(page.removeprefix("api/"))
+    if entity and entity.get("effect"):
+        family_links = REFERENCE_LINKS["family_examples"][entity["family"]]
+        fragment = f"{page.removeprefix('api/').replace('.', '-').replace('_', '-').lower()}-{entity['example']}"
+        examples = {**examples, fragment: family_links}
+    for fragment, links in examples.items():
         example = re.compile(
             rf'(<div\b(?=[^>]*\bid="{re.escape(fragment)}")[^>]*>.*?<pre>)(.*?)(</pre>)',
             re.DOTALL,
