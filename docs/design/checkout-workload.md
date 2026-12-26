@@ -35,6 +35,8 @@ references. It resolves the workload against [placement](../glossary.rst#term-Pl
 For a connected Python device with access and a durable journal already
 configured, this excerpt creates a draft:
 
+<!-- example-links: checkout-native-draft -->
+
 ```python
 from pathlib import Path
 
@@ -202,6 +204,8 @@ The caller supplies a versioned parameter document, such as a mapping
 containing the selected table values. The template interprets those values.
 Keep the values in a protected resolver.
 
+<!-- example-links: checkout-iapps-draft -->
+
 ```python
 from bigip_control.secret import SecretToken
 
@@ -224,7 +228,8 @@ the reviewed template. Retirement includes its folder and can be
 irreversible. When creation loses its reply, a visible service is not enough
 to attribute the run. Review the recorded evidence before closing it.
 
-[Complete offline service input example](../../bindings/python/examples/document/read_iapps.py)
+[Device.iapp_creation](../../python-api/api/bigip_control.Device.html#bigip_control.Device.iapp_creation)
+· [Complete offline service input example](../../bindings/python/examples/document/read_iapps.py)
 · [Engine identity on recovery](execution-contracts.md#leases-claims-and-fences)
 
 ### iApps LX
@@ -234,6 +239,8 @@ configuration processor. Supply the complete input mapping as a versioned
 secret document. The [creation fixture](../../crates/control/tests/iapps_lx_creation.rs)
 starts a block named `shop` from generation 6. The configuration processor
 defines the meaning of the inputs.
+
+<!-- example-links: checkout-iapps-lx-draft -->
 
 ```python
 from bigip_control.secret import SecretToken
@@ -254,7 +261,8 @@ requires an unbound block before deletion. Absence after a lost reply does
 not prove who deleted it. Claim the block by UUID. This evidence does not
 name any native listener, pool or partition that its processor creates.
 
-[Complete offline block input example](../../bindings/python/examples/document/read_iapps_lx.py)
+[Device.iapps_lx_creation](../../python-api/api/bigip_control.Device.html#bigip_control.Device.iapps_lx_creation)
+· [Complete offline block input example](../../bindings/python/examples/document/read_iapps_lx.py)
 · [Review engine inputs](secrets.md#adaptor)
 
 ### Built-in Declarative API
@@ -264,6 +272,8 @@ name, partition and its native resources. The
 [deployment fixture](../../crates/control/tests/declared_workload.rs)
 uses partition `P`, application `shop` and pool `web`. Resource names in
 this document resolve within the application folder.
+
+<!-- example-links: checkout-declared-draft -->
 
 ```python
 import json
@@ -284,7 +294,8 @@ It proves that the target has the desired values. It cannot prove that
 this run changed them or grant that run an inverse. A different readback
 can keep the earlier attempt in doubt. Retirement is a separate operation.
 
-[Python declared workload and retirement](../../bindings/python/docs/reference/adaptor/index.md)
+[Device.declared_workload](../../python-api/api/bigip_control.Device.html#bigip_control.Device.declared_workload)
+· [Python declared workload and retirement](../../bindings/python/docs/reference/adaptor/index.md)
 · [Read and compare a declaration](../../bindings/python/examples/driver/declared.py)
 
 ### AS3

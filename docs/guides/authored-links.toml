@@ -198,3 +198,17 @@ restored = "docs/design/reconciliation.md#state-transitions"
 InDoubtError = "python-api/api/bigip_control.errors.InDoubtError.html#bigip_control.errors.InDoubtError"
 "error.run.id" = "python-api/api/bigip_control.errors.RunRef.html#bigip_control.errors.RunRef.id"
 "error.last_attempt.delivery" = "python-api/api/bigip_control.errors.LastAttempt.html#bigip_control.errors.LastAttempt.delivery"
+
+[example.checkout-native-draft]
+"device.workload" = "python-api/api/bigip_control.Device.html#bigip_control.Device.workload"
+
+[example.checkout-iapps-draft]
+"device.iapp_creation" = "python-api/api/bigip_control.Device.html#bigip_control.Device.iapp_creation"
+SecretToken = "python-api/api/bigip_control.secret.SecretToken.html#bigip_control.secret.SecretToken"
+
+[example.checkout-iapps-lx-draft]
+"device.iapps_lx_creation" = "python-api/api/bigip_control.Device.html#bigip_control.Device.iapps_lx_creation"
+SecretToken = "python-api/api/bigip_control.secret.SecretToken.html#bigip_control.secret.SecretToken"
+
+[example.checkout-declared-draft]
+"device.declared_workload" = "python-api/api/bigip_control.Device.html#bigip_control.Device.declared_workload"
