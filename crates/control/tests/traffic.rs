@@ -581,7 +581,7 @@ mod sync_group {
         }
     }
 
-    fn lab(journal: &std::path::Path) -> Result<(Estate, Arc<Ha>, Device, Device), Error> {
+    fn lab_devices() -> (Arc<Ha>, Device, Device) {
         let writer = Device::with_pool(POOL, &[(WEB1, 2)]);
         let peer = Device::with_pool(POOL, &[(WEB1, 2)]);
         let dns = Device::default();
@@ -608,6 +608,11 @@ mod sync_group {
             outside: Outside::default(),
         });
         writer.add_virtual("/P/blue", &["/Common/http"]);
+        (ha, peer, dns)
+    }
+
+    fn lab(journal: &std::path::Path) -> Result<(Estate, Arc<Ha>, Device, Device), Error> {
+        let (ha, peer, dns) = lab_devices();
         let estate = connect(journal, &ha, &peer, &dns)?;
         Ok((estate, ha, peer, dns))
     }
@@ -661,6 +666,10 @@ mod sync_group {
             ],
             Providers::journal(journal)?,
         )?;
+        Ok(serving_estate(adaptor))
+    }
+
+    fn serving_estate(adaptor: blocking::Adaptor) -> Estate {
         let cohorts = [
             Cohort {
                 pool: BLUE.into(),
@@ -671,12 +680,12 @@ mod sync_group {
                 listeners: vec![("east-b".into(), "/P/green".into())],
             },
         ];
-        Ok(Estate::new(adaptor, vec![]).serving(vec![ServingPath {
+        Estate::new(adaptor, vec![]).serving(vec![ServingPath {
             name: "shop".into(),
             dns: "dns".into(),
             wide_ip: WIDE_IP.into(),
             cohorts,
-        }]))
+        }])
     }
 
     fn stage() -> Stage {
@@ -1117,7 +1126,7 @@ mod sync_group {
     )]
     fn grouped_revert_records_later_refusal_and_recovers_the_reverse_after_restart()
     -> Result<(), Error> {
-        use bigip_execution::{FileStore, RunState, Store};
+        use bigip_execution::FileStore;
 
         let directory = Directory(
             std::env::temp_dir().join(format!("bigip-grouped-revert-{}", std::process::id())),
@@ -1160,7 +1169,42 @@ mod sync_group {
         dns.fault("PATCH", "/mgmt/tm/transaction/", false);
         assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));
         let store = FileStore::open(&directory.0)?;
-        let record = store.get_estate(&id)?.unwrap();
+        assert_grouped_revert_pending(&store, &id)?;
+        assert_revert_dispatches(&ha, &peer, &dns);
+
+        let other_store = FileStore::open(&other_directory.0)?;
+        assert_separate_journals(&store, &id, &other_store, &contender_id)?;
+
+        // The reverse push has no known result. The second host cannot
+        // use its old preview, or recover the first host's operation.
+        let before = traffic_log_lengths(&ha, &peer, &dns);
+        let error = contender.commit(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.preview.changed");
+        assert_eq!(other.recover(&call)?, []);
+        assert_traffic_reads_only(&ha, &peer, &dns, before);
+        assert_revert_dispatches(&ha, &peer, &dns);
+
+        drop(tx);
+        drop(estate);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        ha.active_b.store(true, SeqCst);
+        ha.reverse_converged.store(true, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Partial);
+        assert_grouped_revert_settled(&store, &id)?;
+        assert_eq!(reopened.recover(&call)?, []);
+        assert_eq!(other.recover(&call)?, []);
+        assert_revert_dispatches(&ha, &peer, &dns);
+        Ok(())
+    }
+
+    fn assert_grouped_revert_pending(
+        store: &bigip_execution::FileStore,
+        id: &str,
+    ) -> Result<(), Error> {
+        use bigip_execution::{RunState, Store};
+
+        let record = store.get_estate(id)?.unwrap();
         assert_eq!(record.compensation.as_ref().unwrap().refused_participant, 1);
         assert_eq!(record.participants[1].phase, Phase::Refused);
         assert!(record.first_failure.is_some());
@@ -1174,41 +1218,50 @@ mod sync_group {
         let reverse = group.revert_sync.as_ref().unwrap();
         assert_eq!(reverse.before.expected, revision(11));
         assert_eq!(reverse.expected, Some(revision(12)));
+        Ok(())
+    }
+
+    fn assert_revert_dispatches(ha: &Ha, peer: &Device, dns: &Device) {
         // One inverse dispatch, one forward push and one reverse push.
         assert_eq!(ha.inverse_sends.load(SeqCst), 1);
         assert_eq!(ha.pushes.load(SeqCst), 2);
-        assert_eq!((ratio(&ha.writer), ratio(&peer)), (2, 2));
+        assert_eq!((ratio(&ha.writer), ratio(peer)), (2, 2));
         assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+    }
 
-        let other_store = FileStore::open(&other_directory.0)?;
-        assert!(other_store.get_estate(&contender_id)?.is_some());
-        assert!(other_store.get_estate(&id)?.is_none());
-        assert!(store.get_estate(&contender_id)?.is_none());
+    fn assert_separate_journals(
+        store: &bigip_execution::FileStore,
+        id: &str,
+        other_store: &bigip_execution::FileStore,
+        contender_id: &str,
+    ) -> Result<(), Error> {
+        use bigip_execution::Store;
 
-        // The reverse push has no known result. The second host cannot
-        // use its old preview, or recover the first host's operation.
-        let devices = [&ha.writer, &peer, &dns];
-        let before = devices.map(|device| device.state().log.len());
-        let error = contender.commit(&call).unwrap_err();
-        assert_eq!(error.problem().code, "bigip.preview.changed");
-        assert_eq!(other.recover(&call)?, []);
-        for (device, start) in devices.into_iter().zip(before) {
+        assert_ne!(id, contender_id);
+        assert!(other_store.get_estate(contender_id)?.is_some());
+        assert!(other_store.get_estate(id)?.is_none());
+        assert!(store.get_estate(contender_id)?.is_none());
+        Ok(())
+    }
+
+    fn traffic_log_lengths(ha: &Ha, peer: &Device, dns: &Device) -> [usize; 3] {
+        [&ha.writer, peer, dns].map(|device| device.state().log.len())
+    }
+
+    fn assert_traffic_reads_only(ha: &Ha, peer: &Device, dns: &Device, before: [usize; 3]) {
+        for (device, start) in [&ha.writer, peer, dns].into_iter().zip(before) {
             let log = device.state().log[start..].to_vec();
             assert!(log.iter().all(|(method, _)| method == "GET"), "{log:?}");
         }
-        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
-        assert_eq!(ha.pushes.load(SeqCst), 2);
-        assert_eq!((ratio(&ha.writer), ratio(&peer)), (2, 2));
-        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+    }
 
-        drop(tx);
-        drop(estate);
-        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
-        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
-        ha.active_b.store(true, SeqCst);
-        ha.reverse_converged.store(true, SeqCst);
-        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Partial);
-        let settled = store.get_estate(&id)?.unwrap();
+    fn assert_grouped_revert_settled(
+        store: &bigip_execution::FileStore,
+        id: &str,
+    ) -> Result<(), Error> {
+        use bigip_execution::Store;
+
+        let settled = store.get_estate(id)?.unwrap();
         assert_eq!(settled.participants[0].phase, Phase::Reverted);
         let reverse = settled.participants[0].revert_sync.as_ref().unwrap();
         assert_eq!(reverse.serving.as_deref(), Some("east-b"));
@@ -1220,14 +1273,10 @@ mod sync_group {
             assert_eq!(status.local, local);
             assert_eq!(status.members[local], Some(revision(12)));
         }
-        assert_eq!(reopened.recover(&call)?, []);
-        assert_eq!(other.recover(&call)?, []);
-        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
-        assert_eq!(ha.pushes.load(SeqCst), 2);
-        assert_eq!((ratio(&ha.writer), ratio(&peer)), (2, 2));
-        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
         Ok(())
     }
+
+    mod process_fixture;
 
     #[test]
     #[cfg_attr(
