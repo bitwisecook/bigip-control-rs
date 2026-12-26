@@ -98,20 +98,27 @@ def link_reference_examples(app, page, _template, context, _doctree):
             re.DOTALL,
         )
 
-        def link_token(match):
-            dot, token, name = match.groups()
-            reference = (links.get(f".{name}") if dot else None) or links.get(name)
-            if reference is None:
-                return match[0]
-            symbol, _, member = reference.partition("#")
-            symbol = f"bigip_control.{symbol}"
-            target = app.builder.get_relative_uri(page, f"api/{symbol}")
-            anchor = f"{symbol}.{member}" if member else symbol
-            href = escape(f"{target}#{anchor}", quote=True)
-            return (dot or "") + f'<a class="reference internal" href="{href}">{token}</a>'
+        def link_block(block):
+            previous_end = -1
+            previous_name = ""
 
-        def link_block(match):
-            return match[1] + IDENTIFIER.sub(link_token, match[2]) + match[3]
+            def link_token(match):
+                nonlocal previous_end, previous_name
+                dot, token, name = match.groups()
+                receiver = previous_name if previous_end == match.start() else ""
+                previous_end, previous_name = match.end(), name
+                scoped = links.get(f"{receiver}.{name}") if dot and receiver else None
+                reference = scoped or (links.get(f".{name}") if dot else None) or links.get(name)
+                if reference is None:
+                    return match[0]
+                symbol, _, member = reference.partition("#")
+                symbol = f"bigip_control.{symbol}"
+                target = app.builder.get_relative_uri(page, f"api/{symbol}")
+                anchor = f"{symbol}.{member}" if member else symbol
+                href = escape(f"{target}#{anchor}", quote=True)
+                return (dot or "") + f'<a class="reference internal" href="{href}">{token}</a>'
+
+            return block[1] + IDENTIFIER.sub(link_token, block[2]) + block[3]
 
         context["body"], count = example.subn(link_block, context["body"])
         if count != 1:

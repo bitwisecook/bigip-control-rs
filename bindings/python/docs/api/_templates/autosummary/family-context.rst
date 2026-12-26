@@ -6,19 +6,20 @@
 System context
 --------------
 
-{{ entity.context }}
-
-{{ entity.effect }}
-
-Glossary terms include {% for term in entity.terms %}:term:`{{ term }}`{% if not loop.last %}, {% endif %}{% endfor %}.
-
 .. graphviz:: /diagrams/{{ entity.diagram }}.dot
    :name: {{ namespace }}-{{ entity.diagram }}-diagram
    :caption: {{ family.diagram_caption }}
    :alt: {{ family.diagram_alt }}
 
-Example
--------
+Operation and result
+--------------------
+
+{{ entity.effect }}
+
+Glossary terms include {% for term in entity.terms %}:term:`{{ term }}`{% if not loop.last %}, {% endif %}{% endfor %}.
+
+Worked example
+--------------
 
 {{ entity.usage }}
 
@@ -35,10 +36,18 @@ Python binding.
    :caption: {{ family.example_caption }}
    :language: python
 
+Expected output
+
+.. code-block:: text
+
+{% for line in family.expected.splitlines() %}
+   {{ line }}
+{% endfor %}
+
 Related design and guides
 -------------------------
 
-* `Design <https://github.com/bitwisecook/bigip-control-rs/blob/main/{{ family.design }}>`_
-* `Python manual <../../{{ family.manual }}>`_
+* `{{ family.design_title }} <https://github.com/bitwisecook/bigip-control-rs/blob/main/{{ family.design }}>`_
+* `{{ family.manual_title }} <../../{{ family.manual }}>`_
 * :doc:`Glossary </glossary>`
 {% endif %}

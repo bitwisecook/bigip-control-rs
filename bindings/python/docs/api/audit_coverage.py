@@ -12,6 +12,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tomllib
 from urllib.parse import unquote, urlsplit
@@ -138,7 +139,7 @@ def report():
                     or not (ROOT / "bindings/diagrams" / f"{review['diagram']}.dot").is_file()):
                 raise ValueError(f"Incomplete candidate record for {entity}")
             item["coverage"] = "candidate"
-            item["review"] = {**review, "source": entry}
+            item["review"] = {**review, "source": entry, "expected": family_record["expected"]}
 
         subtotal = counts.setdefault(family, Counter())
         subtotal["public"] += 1
@@ -168,6 +169,28 @@ class Rendered(HTMLParser):
         self.text.append(value)
 
 
+def visible_rst(text):
+    plain = re.sub(r":[\w:]+:`(?P<label>[^`]+)`",
+                   lambda match: match["label"].split(" <")[0], text)
+    return plain.replace("``", "")
+
+
+def verify_examples(inventory):
+    examples = {
+        record["review"]["source"]: record["review"]["expected"]
+        for record in inventory.values() if "review" in record
+    }
+    failures = []
+    for source, expected in sorted(examples.items()):
+        process = subprocess.run(
+            [sys.executable, str(ROOT / source)], cwd=ROOT, timeout=30,
+            capture_output=True, text=True, check=False,
+        )
+        if process.returncode or process.stdout.strip() != expected.strip():
+            failures.append(f"{source}: expected {expected!r}; got {process.stdout!r} {process.stderr!r}")
+    return failures
+
+
 def validate_rendered(site, inventory):
     site = site.resolve()
     failures = []
@@ -189,8 +212,11 @@ def validate_rendered(site, inventory):
         for fragment in sorted(required_ids - document.ids):
             failures.append(f"{entity}: missing #{fragment}")
         for key in ("context", "effect", "usage"):
-            if review[key] not in body:
+            if visible_rst(review[key]) not in body:
                 failures.append(f"{entity}: missing entity-specific {key}")
+
+        if " ".join(review["expected"].split()) not in body:
+            failures.append(f"{entity}: missing expected example output")
 
         example = re.search(rf'id="{re.escape(example_id)}".*?<pre>(.*?)</pre>', html, re.S)
         if example is None or 'highlight-python' not in example[0]:
@@ -247,10 +273,12 @@ def has_local_target(document, href):
     target = document.parent / unquote(url.path) if url.path else document
     return unquote(url.fragment) in rendered_ids(target.resolve())
 
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="emit every entity and declared member")
     parser.add_argument("--html", type=Path, help="verify the candidate entries in this rendered Sphinx root")
+    parser.add_argument("--run-examples", action="store_true", help="run the curated fixture examples once per family")
     parser.add_argument("--require-complete", action="store_true", help="fail if any entity is open")
     args = parser.parse_args()
     result = report()
@@ -267,6 +295,8 @@ def main():
         print(f"{'TOTAL':40}" + "".join(f"{total[key]:>{width}} "
                                       for key, width in zip(columns, (8, 9, 7, 10, 7))))
     failures = validate_rendered(args.html, result["entities"]) if args.html else []
+    if args.run_examples:
+        failures.extend(verify_examples(result["entities"]))
     if failures:
         print("\n".join(failures), file=sys.stderr)
     return int(bool(failures) or args.require_complete
