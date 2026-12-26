@@ -14,6 +14,26 @@ vs.destination in ipaddress.ip_network("10.2.0.0/16")          # True
 cert.expiration_date - datetime.now(UTC)                       # timedelta
 ```
 
+## Trace one field from catalogue to binding
+
+A catalogue definition identifies a native kind, its fields and its links. The adaptor combines that definition with native reply evidence. The binding presents the result as [Python fields](../glossary.rst#term-View) and object links.
+
+<a id="shared-catalogue-flow-diagram"></a>
+
+<!-- diagram: linked projection-flow -->
+
+![A native reply and catalogue definitions enter the object model. The binding projects a typed view.](../guides/projection-flow.svg)
+
+[Read objects with the Python adaptor](../../bindings/python/docs/adaptor.md#read-an-object-and-follow-its-links) · [Find archive fields in the typed view](../../bindings/python/docs/reference/adaptor/archive.md) · [Diagram source](../guides/projection-flow.dot)
+
+<a id="shared-catalogue-worked-example"></a>
+
+Run the SCF example with the Python binding installed. It prints a listener, the referenced pool and monitor settings, and the DNS objects.
+
+```bash
+python bindings/python/examples/adaptor/archive.py scf fixtures/archive-objects.scf
+```
+
 ## Why share it
 
 If people write the same fact in many files, the copies become different. Then two bindings can give different results for the same field, and a manual can omit a field or an operation. One source prevents this.

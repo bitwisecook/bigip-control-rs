@@ -11,6 +11,26 @@ configuration domain and one designated writer. If two devices have objects
 with the same names, declare the authority of each device before they share a
 plan.
 
+## Identify the writer that owns each step
+
+Match the manifest's object authority to its writer. Acquire evidence for the [dependencies](../glossary.rst#term-Dependency). Check readiness and the final publication step. Use a retained run ID to resume an interrupted write.
+
+<a id="guide-estate-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The journal records the plan's admission. A scoped worker sends and verifies its operation. Recovery reopens the same run.](execution-flow.svg)
+
+[Execution contract](../design/execution-contracts.md) · [Python estate workflows](../../bindings/python/docs/reference/estate/index.md) · [Diagram source](execution-flow.dot)
+
+<a id="guide-estate-flow-example"></a>
+
+Run the Python fixture with the binding installed. The unknown pool observation blocks the preview. The fixture that refuses publication restores the pool to versioned absence.
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
 ## Build and inspect a plan
 
 1. Declare the application, the revision, the authorities and their writers,

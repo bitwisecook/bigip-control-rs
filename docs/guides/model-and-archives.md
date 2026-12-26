@@ -8,6 +8,26 @@ graph. Managed reads give only the fields that a caller must have. Queries,
 reports, the editor and archive readers can use the same configuration model
 and references.
 
+## Use an archive as starting evidence
+
+Select an archive that contains the required folders and parts. Load the objects and track missing fields. Use the resulting [observation coverage](../glossary.rst#term-Observation-coverage) to decide whether you can plan a change.
+
+<a id="guide-model-and-archives-flow-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![The saved archive supplies an explicit load. The view and a draft can feed a preview.](observation-flow.svg)
+
+[Object model](../design/object-model.md) · [Python archive workflow](../../bindings/python/docs/reference/adaptor/archive.md) · [Diagram source](observation-flow.dot)
+
+<a id="guide-model-and-archives-flow-example"></a>
+
+Run the Python example with the binding installed. Check the printed listener address and default pool name.
+
+```bash
+python bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
+```
+
 ## Values and identities
 
 | Concept | Use |

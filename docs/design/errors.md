@@ -6,6 +6,26 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 A program sees a network failure only when the library cannot hide it safely. The library tries again where a second try cannot do harm, and it stops where a second try could apply a change two times. When it stops, the program gets one error, in the native form of its language, with the same structured facts in every language.
 
+## Use delivery evidence to choose the next action
+
+The driver records the native reply or transport [delivery](../glossary.rst#term-Delivery) evidence. The executor records an attempt when it admits work. If the driver might have sent a change, reopen the same run and use its recorded evidence to find the outcome.
+
+<a id="errors-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../guides/execution-flow.svg)
+
+[Inspect Python errors](../../bindings/python/docs/adaptor.md#errors) · [Recover an admitted Python run](async-calls.md#recovering-an-admitted-run) · [Diagram source](../guides/execution-flow.dot)
+
+<a id="errors-worked-example"></a>
+
+In a checkout with the Python binding installed, run the fixture below. It opens the same admitted run through the blocking and asynchronous facades. Both report `committed`.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Retries
 
 ### Which layer tries again

@@ -17,6 +17,18 @@ This page shows how the application schema describes real BIG-IP policies. It us
 | iRule | Code | It is source text with references to other objects. |
 | Data group | Table | It is often shared, large or updated outside releases. |
 
+## Select the policy representation before planning
+
+A module pack identifies fields, parts and references in a policy. The adaptor codec reads or writes the native policy form. Use the application schema to choose whether intent owns structured content, a document, code or a table.
+
+<a id="policy-content-flow-diagram"></a>
+
+<!-- diagram: linked projection-flow -->
+
+![A native reply and catalogue definitions enter the object model. The binding projects a typed view.](../guides/projection-flow.svg)
+
+[Choose a content form](application-schema.md#content-forms) · [Inspect a native REST route](../../bindings/python/docs/reference/adaptor/rest.md#inspect-a-catalogued-route) · [Diagram source](../guides/projection-flow.dot)
+
 ## From the catalogue to the device
 
 Each module keeps its policies in its own way, but every policy has the same five parts: a container, parts inside it, variants of each part, links to other objects, and a cycle from the stored policy to the one in effect. The catalogue describes these parts as data. The bindings and the adaptor are generated from them, so a new policy type is new records, not new code.

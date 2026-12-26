@@ -4,6 +4,18 @@ This page has the rules for the comments of every example: the files in an `exam
 
 The reader is a programmer who knows the language and does not know this library. The comments take that reader through the example, one step at a time.
 
+## Show the starting state, operation and result
+
+The explanation belongs beside the operation that has the effect. Identify the source, the call and the resulting state in the first few lines. Link the public definition for a reader who needs the full contract.
+
+<a id="example-comments-flow-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![A concise example identifies its source, observations, draft and preview. If it executes a change, identify that step explicitly.](../guides/observation-flow.svg)
+
+[Read the Python management guide](../../bindings/python/docs/index.md#read-the-checkout-configuration) · [Review an example with a fixture](../../bindings/python/docs/stack-examples.md#commit-and-revert-a-canary-on-simulated-devices) · [Diagram source](../guides/observation-flow.dot)
+
 ## Rules
 
 1. **Start with the purpose.** The first comment tells what the program does, what it needs, and if it changes the device.

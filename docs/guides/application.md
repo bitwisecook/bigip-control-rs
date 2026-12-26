@@ -18,6 +18,26 @@ You can use the same method for a planned rename or migration:
 
 ![All-blue advances to an east 5% canary. Promotion either moves both sites to green or restores the previous allocation.](blue-green.svg)
 
+## Choose a stage before you change traffic
+
+Supply the current and desired revisions, ingress and strategy. Inspect the [allocations](../glossary.rst#term-Release) in the resulting plan. Use an estate transaction to execute one accepted stage. Check its result before promoting the next stage.
+
+<a id="guide-application-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![A release and its inventory go to the estate planner. Qualify the plan towards execution.](plan-flow.svg)
+
+[Application schema](../design/application-schema.md) · [Python planning reference](../../bindings/python/docs/reference/application/plan.md) · [Diagram source](plan-flow.dot)
+
+<a id="guide-application-flow-example"></a>
+
+Run the Python example with the binding installed. Inspect the east canary allocation and the subsequent promotion allocations.
+
+```bash
+python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
+```
+
 ## Allocation
 
 `Plan::allocate` takes an ingress and the `before` and `after` target weights

@@ -8,6 +8,18 @@ bytes. The iControl REST protocol layer interprets these bytes. Use
 `HttpExchange` to supply a recorded exchange in tests, or to implement a
 different carrier with the same contract.
 
+## Provide a carrier that preserves delivery evidence
+
+Supply a trusted origin or a pinned host identity. Carry the prepared request once. Return the native response or the available [delivery](../glossary.rst#term-Delivery) evidence so the driver and executor can decide how to proceed.
+
+<a id="guide-transport-flow-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![A native driver uses its transport below the adaptor. Execution owns whether an attempt proceeds.](control-layers.svg)
+
+[Delivery and recovery](../design/execution-contracts.md#delivery-and-recovery) · [Python HTTP exchange](../../bindings/python/docs/index.md#write-an-exchange-in-python) · [Diagram source](control-layers.dot)
+
 ## Connection and authentication
 
 | Input | Behaviour |

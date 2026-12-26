@@ -12,6 +12,26 @@ An application is a set of components, the references between them and the place
 | Resource graph | The planner, or a host that supplies the graph directly | One or more typed resources for each instance. Each resource has its native key, desired value, dependencies and control points. |
 | Operations | The module pack and the driver | Checked writes, policy apply, verification and their inverses |
 
+## Translate application intent to resource shapes
+
+The application schema describes resources and the relationships between them. Module packs translate a component into [kinds](../glossary.rst#term-Kind) and values. The estate planner uses that graph with inventory and placement rules. Execution receives only a checked plan.
+
+<a id="application-schema-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Desired resources enter the estate planner. Qualify the preview before admitting checked execution.](../guides/plan-flow.svg)
+
+[Plan a two-site release](../../bindings/python/docs/reference/application/plan.md) · [Define a module pack](application-schema.md#module-packs) · [Diagram source](../guides/plan-flow.dot)
+
+<a id="application-schema-worked-example"></a>
+
+Run the fixture with the Python binding installed. Inspect the east canary and the allocations for both sites in the promotion stage.
+
+```bash
+python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
+```
+
 ## Application document
 
 This example uses five modules at more than one site. Its LTM pack has a registered [customer split mechanism](#how-a-split-becomes-device-changes).

@@ -4,7 +4,7 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 
 [Public API conventions](README.md) · [Device contracts](../workspace.md#driver-and-transport-contracts) · [Packs](../application-schema.md#module-packs)
 
-**One front door.** A program opens one `Adaptor`. It holds the sessions, the providers and the journal of the program. `adaptor.device(authority)` gives the `Appliance` of one device, and every verb for one device is on it: `load`, `extend`, `scan`, `describe`, `key` and `transaction`. There is no second constructor and no device argument on the adaptor.
+**One front door.** A program opens one `Adaptor`. It holds the sessions, the providers and the journal of the program. `adaptor.device(authority)` gives the `Device` of one authority in Python, and every verb for one device is on it: `load`, `extend`, `scan`, `describe`, `key` and `transaction`. There is no second constructor and no device argument on the adaptor.
 
 | Step | The one way |
 |---|---|
@@ -16,6 +16,26 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 | Offline | `view.draft()` of an archive, then `draft.preview()`. It gives the ordered steps and required reviews from the loaded evidence, with no I/O. |
 
 You can use it in a script, an inventory collector, a controller or a worker. It can read, compare and preview a change without a deployment key, role, topology, release or queue. A secret resolver, a session factory and the sources of the customer are providers of the adaptor, as [operations](operations.md#secrets-and-sessions) say. An archive uses an offline authority that the caller assigns, and its provenance is explicit.
+
+## Follow a read from driver to typed view
+
+Open the adaptor with a map of authorities and drivers. Load the objects and required links. Use the resulting view to inspect what the source established. Open a [transaction](../../glossary.rst#term-Draft) and preview a draft when you need to change the device.
+
+<a id="adapter-flow-diagram"></a>
+
+<!-- diagram: linked projection-flow -->
+
+![A native reply and catalogue definitions enter the object model. The binding projects a typed view.](../../guides/projection-flow.svg)
+
+[Read objects with the Python adaptor](../../../bindings/python/docs/adaptor.md#read-an-object-and-follow-its-links) · [Find device methods in the Python reference](../../../bindings/python/docs/reference/adaptor/index.md) · [Diagram source](../../guides/projection-flow.dot)
+
+<a id="adapter-worked-example"></a>
+
+Run the SCF example with the Python binding installed. It prints a listener, the referenced pool and monitor settings, and the DNS objects.
+
+```bash
+python bindings/python/examples/adaptor/archive.py scf fixtures/archive-objects.scf
+```
 
 ## One pool without an estate
 

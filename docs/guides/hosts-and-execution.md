@@ -8,6 +8,26 @@ application and the profiler. The public functions are different for each
 host. If portable clients must have the same request and response shapes, use
 the offline protocol.
 
+## Choose the state store and delivery boundary
+
+The host supplies intent and controls scheduling. The orchestrator records the next authorised operation. A worker claims and executes that operation. Keep the durable state with the component that owns recovery.
+
+<a id="guide-hosts-and-execution-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits to the journal. A worker takes the authorised unit, verifies its effect and records the result.](execution-flow.svg)
+
+[Runtime contract](../design/api/runtime.md) · [Python run recovery](../design/async-calls.md#recovering-an-admitted-run) · [Diagram source](execution-flow.dot)
+
+<a id="guide-hosts-and-execution-flow-example"></a>
+
+Run the Python fixture with the binding installed. It reopens the same journalled run through the blocking and asynchronous facades. Both print committed.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Host capabilities
 
 | Host | Available functions |

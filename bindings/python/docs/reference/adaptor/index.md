@@ -154,7 +154,7 @@ replacement of the protected inputs of an existing block. The versioned
 reference supplies the complete input mapping at qualified submission.
 
 `device.iapps_lx_lifecycle(block_id, action="activate", owner=owner)` drafts
-one transition of an existing iApps LX workload. The recognized actions are
+one transition of an existing iApps LX workload. The recognised actions are
 `activate`, `deactivate` and `delete`.
 
 The sync and async device methods both make drafts without I/O. Their

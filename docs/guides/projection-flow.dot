@@ -1,0 +1,14 @@
+digraph projection_flow {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  source [label="Native reply\nor archive"];
+  catalogue [label="Catalogue field\nshapes and links"];
+  model [label="Common object\nmodel"];
+  binding [label="Typed Python\nview"];
+
+  source -> model [label="decode"];
+  catalogue -> model [label="identify fields"];
+  model -> binding [label="project"];
+}

@@ -4,7 +4,7 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 [Workspace](workspace.md) · [Appliance adaptor](api/adapter.md) · [Object model](object-model.md) · [Shared catalogue](shared-catalogue.md) · [Application schema](application-schema.md) · [Native types](native-types.md)
 
-The other design pages tell what the library does. This page tells where each part lives, which types carry the data between the parts, and the order in which the code gets there. It also changes the layout of this repository, so that each layer has one place.
+The other design pages tell what the library does. Use this page to find the layer and types that own an operation. It also records the decisions that drove the repository layout.
 
 **Status: draft.** The [decisions](#decisions-that-are-open) at the end are not made.
 
@@ -52,9 +52,12 @@ print(listener.destination)
 
 ## Why the code must change
 
-The designs give one adaptor, one object model and one catalogue. The code does not do this yet.
+This table records the problems that prompted the workspace redesign. Read the
+[workspace package map](workspace.md#directories-and-dependency-direction) for
+the current code. Use the [release evidence](acceptance-evidence.md) to check
+which native operations have qualified.
 
-| Design | Code now |
+| Design goal | Problem in the earlier code |
 |---|---|
 | One model for every object, every driver and every binding | Five models. A view, a second graph of text nodes, typed configuration records with their own projections, observations keyed by a closed list of ten kinds, and a set of handles in each language. Seven different words for a kind. |
 | Kinds, fields and links come from the [catalogue](shared-catalogue.md#sources) | A schema written by hand for five LTM kinds. `load` refuses every other kind. |

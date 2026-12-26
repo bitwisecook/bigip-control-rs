@@ -7,6 +7,26 @@ transition of an object. Each transition carries the exact observation that it
 depends on, and a way to reverse it. Lifecycle shows the plan even when writes
 are disabled.
 
+## Check the baseline before you change it
+
+Read the current state and make the draft. Inspect the preview and its [inverse](../glossary.rst#term-Inverse). Submit only the reviewed change through a checked transaction. Keep the run handle if the reply is uncertain.
+
+<a id="guide-object-lifecycle-flow-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![The source returns observations. The desired draft and its baseline feed the preview. Execution requires explicit admission.](observation-flow.svg)
+
+[Layer design](../design/layers.md#virtual-transactions) · [Python transaction workflow](../../bindings/python/docs/adaptor.md#admit-the-change-and-wait-for-its-outcome) · [Diagram source](observation-flow.dot)
+
+<a id="guide-object-lifecycle-flow-example"></a>
+
+Run the Python fixture with the binding installed. The unknown pool observation blocks the preview. The fixture that refuses publication restores the pool to versioned absence.
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
 ## Observe and plan
 
 | Observation | What the planner can conclude |

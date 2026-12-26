@@ -8,6 +8,26 @@ A source of truth records what the customer wants. A renderer translates that in
 
 The host can run each of these parts in a different process. It can save a result for review, or it can supply an equivalent value directly.
 
+## Separate rendering, planning and admission
+
+The host renders its desired resources and policy. The estate planner combines them with inventory. The caller can inspect that plan before execution admits work.
+
+<a id="intent-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Desired resources enter the estate planner. Qualify the preview before admitting checked execution.](../../guides/plan-flow.svg)
+
+[Plan a two-site release](../../../bindings/python/docs/reference/application/plan.md) · [Choose application resource shapes](../application-schema.md) · [Diagram source](../../guides/plan-flow.dot)
+
+<a id="intent-worked-example"></a>
+
+Run the fixture with the Python binding installed. Inspect the east canary and the allocations for both sites in the promotion stage.
+
+```bash
+python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
+```
+
 ## Inputs from any source of truth
 
 ```text

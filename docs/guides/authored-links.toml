@@ -86,3 +86,68 @@ Response = "python-api/api/bigip_control.transport.Response.html#bigip_control.t
 "Connection.exchange" = "python-api/api/bigip_control.Connection.html#bigip_control.Connection.exchange"
 RestDriver = "python-api/api/bigip_control.RestDriver.html#bigip_control.RestDriver"
 "Adaptor.open" = "python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor.open"
+
+[diagram.plan-flow]
+source = "docs/guides/plan-flow.dot"
+
+[diagram.plan-flow.nodes]
+intent = "docs/design/api/intent.md#inputs-from-any-source-of-truth"
+planning = "docs/design/planning.md#how-the-planner-compiles-a-plan"
+qualification = "docs/design/reconciliation.md#public-operations"
+execution = "docs/design/execution-contracts.md"
+
+[diagram.execution-flow]
+source = "docs/guides/execution-flow.dot"
+
+[diagram.execution-flow.nodes]
+host = "docs/design/reconciliation.md#public-operations"
+journal = "docs/design/layers.md#virtual-transactions"
+worker = "docs/design/execution-contracts.md#public-ports"
+result = "docs/design/errors.md#what-starts-a-second-try"
+recovery = "docs/design/async-calls.md#recovering-an-admitted-run"
+
+[diagram.secret-flow]
+source = "docs/guides/secret-flow.dot"
+
+[diagram.secret-flow.nodes]
+caller = "docs/design/secrets.md#tokens"
+protected = "docs/design/secrets.md#the-path-of-a-value"
+resolver = "docs/design/secrets.md#the-resolver"
+device = "docs/design/secrets.md#what-the-device-protects"
+
+[diagram.projection-flow]
+source = "docs/guides/projection-flow.dot"
+
+[diagram.projection-flow.nodes]
+source = "docs/design/api/adapter.md#one-meaning-for-each-field"
+catalogue = "docs/design/shared-catalogue.md#sources"
+model = "docs/design/object-model.md#what-an-object-is"
+binding = "bindings/python/docs/adaptor.md#observations"
+
+[diagram.async-commit]
+source = "bindings/diagrams/async-commit.dot"
+
+[diagram.async-commit.nodes]
+draft = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction"
+admission = "docs/design/async-calls.md#run-admission-and-caller-waits"
+run = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun"
+wait = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit"
+outcome = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.outcome"
+
+[diagram.durable-run]
+source = "bindings/diagrams/durable-run.dot"
+
+[diagram.durable-run.nodes]
+identity = "docs/design/async-calls.md#recovering-an-admitted-run"
+lookup = "python-api/api/bigip_control.AsyncAdaptor.html#bigip_control.AsyncAdaptor.run"
+handle = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun"
+journal = "docs/design/execution-contracts.md"
+status = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.status"
+outcome = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.outcome"
+stop = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.stop"
+
+[example.python-load-preview]
+"device.transaction" = "python-api/api/bigip_control.AsyncDevice.html#bigip_control.AsyncDevice.transaction"
+"tx.edit" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.edit"
+"tx.load" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.load"
+"tx.preview" = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.preview"

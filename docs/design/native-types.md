@@ -18,6 +18,26 @@ vs.destination.port in range(80, 1024)
 
 Plain text and plain numbers are the last alternative. A field has one of those types only after a review confirms that no more precise type fits.
 
+## Read a native value through the model
+
+The catalogue identifies the field and the model preserves its value and observation state. The Python binding gives the caller standard values where they have the required meaning. Keep absent, unset and unread evidence distinct when a decision depends on it.
+
+<a id="native-types-flow-diagram"></a>
+
+<!-- diagram: linked projection-flow -->
+
+![A native reply and catalogue definitions enter the object model. The binding projects a typed view.](../guides/projection-flow.svg)
+
+[Parse a Python endpoint](../../bindings/python/docs/endpoint.md#parse-an-ipv6-listener) · [Read objects with the Python adaptor](../../bindings/python/docs/adaptor.md#read-an-object-and-follow-its-links) · [Diagram source](../guides/projection-flow.dot)
+
+<a id="native-types-worked-example"></a>
+
+Run the SCF example with the Python binding installed. It prints a listener, the referenced pool and monitor settings, and the DNS objects.
+
+```bash
+python bindings/python/examples/adaptor/archive.py scf fixtures/archive-objects.scf
+```
+
 ## How to select a type
 
 Use the first rule that fits.
