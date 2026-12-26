@@ -4,11 +4,16 @@
 
 Status: proposed for steward review. Chunk 17, Release-002, control base
 `04446decb55a0b3de57efdea3a4eb7bb062335a086fe9b6a957d4c9de63ce552`.
+Revision 2, following steward review of
+`cb827fd6f4608c5ee36b795ae161f8364bae6b0359b777cbc5571dfde6c0a31e`.
 This page authorises no implementation, capability record or live test.
 
 ## What the library has
 
-`sys/db` is an object kind with a bare lower-case name, outside all partitions.
+`sys/db` is an object kind with a bare lower-case SDK key, outside all
+partitions. That key is not a promise that every native spelling is lower
+case. The current planner and public key constructor refuse a mixed-case
+key, and the archive parser folds section headings to lower case.
 [The catalogue](../../catalogue/variables.toml) defines its fields, but does not
 list each variable. The device makes and removes the variables. Only their
 `value` field can change. The fence for a variable is in `Common`; this does
@@ -63,9 +68,9 @@ A definition set has these proposed fields:
 | --- | --- |
 | Format revision | Initially 1. Readers accept the fields they understand. Unknown format revisions are unsupported, never silently treated as revision 1. |
 | Source identity | Product, exact version and build, platform/defaults-file variant if relevant, and the source kind (running device or archive). A version without a build or a conflicting identity is insufficient to qualify a write from a definition set. |
-| Provenance | Selected file role, verified identity at acquisition, acquisition time (or archive capture time when known), and digest of the local source file. Each field records which source supplied it. Do not copy the original file into a definition cache, journal, fixture or published pack. An archive without an authenticated capture identity must say which facts it cannot establish. |
+| Provenance | Selected file role, verified identity at acquisition, acquisition time (or archive capture time when known), and a reference to the local source identity/digest record. Each field records which source supplied it. Keep the digest of an unsanitised source in its restricted local evidence store, not in exported metadata. Do not copy the original file into a definition cache, journal, fixture or published pack. An archive without an authenticated capture identity must say which facts it cannot establish. |
 | Completeness | Complete for the particular source, partial, denied, malformed or unsupported. This applies to the definition set and to each field. Completeness of a file is not completeness of the live variable list. |
-| Entry identity | Canonical bare lower-case variable name. Detect a duplicate, case collision or ambiguous definition instead of choosing the last one. Do not alter the case of enum values or arbitrary text. |
+| Entry identity | Canonical bare lower-case SDK name and separately retained exact source spelling. An optional native route name has its own authority, build, carrier and observation provenance. A file heading is not a proved route name. Detect a duplicate, case collision or ambiguous definition instead of choosing the last one. Do not alter the case of enum values or arbitrary text. |
 | Type and limits | Preserve the recognised source type and constraints, projecting to `ValueRange`. Represent an unknown type or constraint explicitly; do not turn it into unrestricted text. Keep each bound independently where the definition gives only one bound, and keep integer bounds exact. |
 | Default | The typed default and its field state. An explicitly unset default differs from an unread default. A secret default is opaque. |
 | Other information | `scf-config`, realm, description and any reviewed persistence or mutability information. Where the source does not establish a fact, use an unread state. An unrecognised realm stays unrecognised; it does not mean `common`. |
@@ -111,12 +116,51 @@ must remain distinguishable. Use a protected opaque state for a secret. Do
 not return the value or default in a generic raw field as an alternative to
 the protected typed accessor.
 
+## Canonical key and native name
+
+Keep three things separate:
+
+| Name | Use | Example (synthetic) |
+| --- | --- | --- |
+| SDK key | Stable bare lower-case `ObjectRef` name for view lookup, model links, planning, cache and journal identity | `lab.mode` |
+| Definition name | Exact spelling of the section in each file, with its source role and identity | `[Lab.Mode]` |
+| Native route name | Exact name proved by a live, authoritative reply on a specific carrier and build; use the validated carrier's name encoding | REST `Lab.Mode`, tmsh `lab.mode` (hypothetical, not an observed device fact) |
+
+A native collection may supply a name, full path or locator. Check these
+against the exact route contract before accepting its name for a named read;
+no arbitrary URL or command from a reply becomes a destination. Preserve the
+native spelling before canonicalising the key. A file definition can join a
+live observation by the SDK key only when the join is unique and the identities
+match. It cannot supply or override a native route name. A named response must
+confirm the requested identity. If two distinct names in one source fold to
+the same key, keep an ambiguity diagnostic, do not overwrite one with the
+other, do not mark the key absent, and do not route a change by it.
+
+For a lower-case native name on an already reviewed route the existing
+named-read behaviour remains. Where a build requires a different exact
+spelling, the later route slice must resolve it from a proved collection or
+other qualified authoritative name mapping for the same authority, build and
+carrier. An unproved mapping stays unsupported; do not guess, case-fold the
+wire spelling, retry variants or rely on another carrier's naming convention.
+The canonical SDK key continues to reject mixed case; callers use the
+canonical key returned by enumeration. No new alias identity is introduced.
+Metadata from a file, an archive or a peer cannot determine a live route.
+
+The first metadata-read slice below records file spelling for provenance only.
+It does not change `ObjectRef`, `check_name`, read routing, cache keys, fence
+keys or saved runs. In the later checked-write slice the exact resolved route
+name and its proof must be bound to the selected leaf and request alongside
+the canonical key, and checked at re-read/recovery. Prior journal entries keep
+their recorded native route and encoding; never rederive a different spelling
+from a file. Ambiguity or a changed mapping blocks an affected write, or holds
+an uncertain run under the existing recovery policy.
+
 ## Reads through the adaptor
 
 | Source | Value and presence | Definition and information |
 | --- | --- | --- |
-| tmsh list, one or collection | Running value and name when the reply proves them; complete only when the list is complete | `default-value`, `value-range`, `scf-config` as supplied. No invented description or realm. |
-| REST object or collection | Same running facts for the same authority and point in time; prove all pages for a complete list | Map `defaultValue`, `valueRange`, `scfConfig` to the same fields. Other information requires a qualified definition source. |
+| tmsh list, one or collection | Running value and name when the reply proves them; complete only when the list is complete and identities are unambiguous | `default-value`, `value-range`, `scf-config` as supplied. No invented description or realm. |
+| REST object or collection | Same canonical running facts for the same authority and point in time; prove all pages for a complete list; keep the exact returned native name separately | Map `defaultValue`, `valueRange`, `scfConfig` to the same fields. Other information requires a qualified definition source. |
 | SCF | Explicit saved values; a missing entry does not prove absence, default or a running value | No inferred range or default. A separate exact-build definition may supply the metadata, but never a running value. |
 | UCS | Active saved file; omitted values remain unread unless another captured fact proves them | Active-file definition fields as supplied. Missing description or other information stays unread. |
 | QKView | Active saved file plus separately identified captured running facts, if available and decoded | Matching defaults file enriches definitions; keep captured running and saved values distinct if they disagree. Do not treat the QKView as a live device. |
@@ -175,8 +219,9 @@ encoder, not for a normal set. Missing or conflicting defaults refuse a reset.
 An already-default observation can be a no-op only when fresh facts prove the
 intended effect and no additional persistence action is required.
 
-A preview validates the exact name, current identity, writable value field,
-mutability, type, permissible values, actual default and necessary scope.
+A preview validates the canonical key and uniquely proved exact native name
+for the selected carrier, current identity, writable value field, mutability,
+type, permissible values, actual default and necessary scope.
 The planner accepts a typed value only if the encoder can express it without
 loss. Use the device's word spelling; preserve exact integers, route domains
 and text. Check the carrier's quoting/escaping in the codec and compare the
@@ -193,9 +238,10 @@ is not authorisation to change. Native refusal remains a structured refusal.
 Use the transaction and recovery contract of [checked execution](execution-contracts.md).
 One leaf driver per transaction takes the same fresh baseline, lock and fence
 as another configuration object. Include value, default, range, the relevant
-versioned definition identity and scope facts in the comparison. Reject a
-changed baseline before send. A planned inverse is the proved previous state,
-not the new default or an assumed state from a saved file. If the old state
+versioned definition identity, selected native route name/proof and scope facts
+in the comparison. Reject a changed baseline before send. A planned inverse
+is the proved previous state, not the new default or an assumed state from a
+saved file. If the old state
 cannot be restored or safely compared, hold or refuse according to the existing
 checked execution policy. The same applies if a version, realm, writable
 status or sealed definition changes between preview and commit. A known no-op
@@ -246,6 +292,97 @@ is implied. Verify the actual installed export inventory; the present
 as incomplete, while the repository has variable-value tests for the native
 bindings. A test source in this tree is not an installed-package result.
 
+## Proposed first implementation slice: B17-M1 (metadata read only)
+
+Request separate approval for one candidate in `bigip-control-rs` on the
+steward-assigned base. The slice prepares the common definition parser and an
+explicit read-only adaptor metadata facet for a single already authorised
+live authority. It is not a new driver, a bulk read of an estate, a native
+binding expansion, a write qualification or a change to the default view.
+
+### Scope and interface
+
+- Keep the work in `crates/adaptor/src/codec/variables.rs`,
+  `crates/adaptor/src/variable.rs`, the existing file-read/identity adaptor
+  boundary (`crates/adaptor/src/files.rs`, `crates/adaptor/src/appliance.rs`)
+  and focused adaptor tests. The names of new Rust-only types and the opt-in
+  call are proposed: `Appliance::variable_metadata(call)` returns a separate
+  `VariableDefinitions` report with read/provenance status. It does not
+  mutate or enrich a `View`. If implementation needs a change outside these
+  files or a new dependency, return to the steward before extending scope.
+- Reuse the already authorised defaults `BigDB.dat` read and its size/access
+  limits, using exactly the same control and file authority. Reuse the
+  appliance identity contract; its current `DeviceIdentity` supplies member,
+  version and build, not a proof of product/platform. Require the same proved
+  identity at the metadata acquisition boundary and record source/role and
+  acquisition time. If identity changes, the file carrier cannot be bound to
+  that authority, or the applicable file variant/product/platform is not
+  established, report unverified/unsupported metadata where affected. Do not
+  invent the missing provenance, probe additional files without approval, or
+  retry with elevated credentials. Only the exact authorised source is read;
+  no file writes, save, reset or other operation.
+- Decode the source into structured definition facts, including the canonical
+  key, exact file spelling, field status, recognised range and metadata, and
+  safe diagnostics for unknown/conflicting entries. Do not retain native
+  route names inferred from the file or retain clear secret values. For this
+  slice no metadata report, even one with complete provenance, is a write
+  admission source. No implicit cache; do not expose original file bytes or
+  a digest of a secret value. Keep the active/archive reader unchanged until
+  the explicit later archive-projection slice; exercise common parser
+  behaviour with synthetic active/default file texts only.
+- Do not change `catalogue/variables.toml`, `bigip-conf-tree-rs`,
+  `bigip-archive-rs`, shared dependencies, drivers, `ObjectRef`, the planner,
+  journal or execution contracts, capability records, control facade API,
+  installed bindings, generators or existing view serialisation. The new
+  explicit facet can be reviewed internally before any public SDK projection.
+  A different exact native route is still a later separately reviewed
+  carrier change. No archive or ordinary read is forced to call the facet.
+
+### Compatibility and migration proof
+
+Current readers include `Device::variable_descriptions` (through
+`Transfer::variable_descriptions`), the `Db` typed accessors and generic view
+loaders used by bindings, archives and downstream readers. Preserve their
+signatures, normalised lower-case keys, typed values, field states, errors,
+source selection and read footprint. Do not change the `Description` struct
+or start requiring exact-build identity for the legacy file-description
+method. It has historically returned a lower-case map of optional text/realm
+and refused a caller lacking the authorised shell. Older callers must not
+need a new connection, product/platform input, a metadata pack or a migration
+of their saved documents. The explicit report is additive and readers can
+choose it at a later point; missing metadata cannot be substituted for
+missing observations.
+
+Use the existing parser behind the legacy projection only if old behaviour is
+proved unchanged on the supported inputs. First isolate the new report path;
+if preserving legacy parse/error/duplicate semantics cannot be demonstrated,
+leave the old path unchanged and submit the discrepancy as a separate review.
+Do not silently migrate a legacy map to the strict collision/error policy. No
+new reader should rely on a legacy ambiguous projection as definition proof.
+
+The first-slice handoff requires baseline-versus-candidate evidence at the
+same dependency pins, not just successful new tests:
+
+| ID | Predicate and intended local test |
+| --- | --- |
+| B17-M1A | Extend `codec::variables::tests` with synthetic mixed-case headings, duplicate/case collisions, unsupported type, missing field, one-sided limit, malformed bytes and a protected sentinel. The metadata report retains exact file spelling and canonical lookup only when unique, never claims a native route, keeps omissions explicit and does not leak the sentinel. Reuse the existing comment/`=` parser regression. |
+| B17-M1B | Extend `only_a_device_shell_gives_the_descriptions_of_the_variables` in `crates/adaptor/src/files/tests.rs` and a focused appliance identity fixture. At baseline and candidate the old method has the same two lower-case map rows, text/realm and missing-shell denial, no extra native calls. Explicit metadata read succeeds only for proved matching source identity, or returns partial/unverified facts; refused access has zero file reads and mismatched before/after identity never claims verified provenance. Count carrier calls, all read-only; no unexpected requests on ordinary load. |
+| B17-M1C | Replay `crates/adaptor/tests/variables.rs` and `crates/control/tests/database_variable.rs` unchanged against baseline and candidate. Compare exact canonical keys, raw non-secret and typed value/default/range, `FieldState`, presence and unsupported/secret errors across REST/tmsh/SCF/UCS/QKView. Old mixed-case keys still refuse, and legacy native request sequences stay unchanged. Compare the existing public serialised view projection where available; otherwise compare a deterministic field-state export from the existing observer API in the same fixture harness. Remove only nondeterministic read timestamps; no added fields or change to the meaning of an existing field. |
+| B17-M1D | Source and consumer boundary: prove no changed generated files, dependency pins, public control/ABI exports, fixtures or journal format. Run locked offline checks/tests only when separately approved and available; report exact commands, revisions, baseline/candidate results and any inability to compare. Installed-binding compatibility remains unqualified until B17-I1; a source check is not an installed test. |
+
+Proposed local replay of existing test targets:
+
+- `cargo test --locked --offline -p bigip-adaptor --lib codec::variables::tests`
+- `cargo test --locked --offline -p bigip-adaptor --lib only_a_device_shell_gives_the_descriptions_of_the_variables`
+- `cargo test --locked --offline -p bigip-adaptor --test variables`
+- `cargo test --locked --offline -p bigip-control --test database_variable`
+
+Run the new focused metadata and identity fixtures in the candidate too.
+Confirm the selected test targets against the approved implementation base.
+If the required fixture or offline dependencies are missing, record the exact
+blocker and preserve the design-only or partial checkpoint. Nothing in B17-M1
+promotes a public operation or substitutes for the later acceptance predicates.
+
 ## Acceptance and evidence gates
 
 These are predicates for a later implementation, not completed tests.
@@ -254,8 +391,8 @@ steward approval. No new capability record is inferred from raw native evidence.
 
 | ID | Boundary | Pass predicate |
 | --- | --- | --- |
-| B17-F1 | Definition fixture | Synthetic exact-version, build and variant fixtures decode to the same metadata on each path. Check ordered and case-sensitive enum words, signed/unsigned endpoints and values above `2^53`, one-sided bounds, string lengths, addresses/ports, unset/empty/outside values, unknown types, duplicate/case collisions, malformed or truncated input, conflicting sources and a mismatched version. Unread fields remain unread; invalid/unknown rules cannot silently qualify a write. |
-| B17-F2 | Read/archives fixture | Extend `crates/adaptor/tests/variables.rs`: normalise named/collection REST and tmsh facts; compare overlapping SCF/UCS/QKView facts including metadata and field states. A partial saved source never invents missing variables/defaults. Distinguish captured and running values, verify distinct read times and denied metadata reads without discarding known value facts. |
+| B17-F1 | Definition fixture | Synthetic exact-version, build and variant fixtures decode to the same metadata on each path. Check ordered and case-sensitive enum words, signed/unsigned endpoints and values above `2^53`, one-sided bounds, string lengths, addresses/ports, unset/empty/outside values, unknown types, duplicate/case collisions, distinct canonical/file/native names, malformed or truncated input, conflicting sources and a mismatched version. Unread fields remain unread; invalid/unknown rules cannot silently qualify a write. |
+| B17-F2 | Read/archives fixture | Extend `crates/adaptor/tests/variables.rs`: normalise named/collection REST and tmsh facts; compare overlapping SCF/UCS/QKView facts including metadata and field states. A partial saved source never invents missing variables/defaults. Distinguish captured and running values, verify distinct read times and denied metadata reads without discarding known value facts. When separately released, prove the exact case-sensitive native name on each carrier, mismatch refusal, and no route guessing. |
 | B17-F3 | Planner/codec fixture | For each supported carrier, verify valid typed sets, reset intent and inverse, exact text encoding, no-op zero sends, and invalid/ambiguous/secret/unauthorised changes refused before send. Fresh checks of version, value, range, default and scope reject drift. A reset acknowledgement without its effect does not pass. Exercise mixed object transaction failure and cache invalidation. |
 | B17-F4 | Recovery fixture | Simulate refusal, loss before send, loss after effect, process restart, duplicate request ID, subsequent external change and restore of older configuration. Assert one effect only, no duplicate send, held uncertainty where required, and correct inverse. Replay prior journal formats and ensure all write-protecting reads bypass the cache. Use a synthetic secret sentinel and assert it is absent from every serialised/public error, preview, log, cache and journal. |
 | B17-I1 | Installed bindings | From clean installed consumers of the exact approved package and dependency revisions, use the common synthetic archive and a canned live device. Assert the native typed values, exact large numbers, metadata states, no-op/refused write/error shape and protected handling in every supported binding, including offline-only surfaces. Preserve coverage counts and generate manuals/examples from the approved sources. |
@@ -272,44 +409,34 @@ uncertain authority. Do not convert an unresolved journal to a success because
 the intended value is present. Fixture, installed, raw lab observation,
 qualified SDK lab and hosted evidence are separate rows.
 
-## Request to the local relay (B17-D1)
+## Requests to the local relay (B17-D1, refined at revision 2)
 
-Through b00 only, request a minimal sanitised evidence summary from btt for
-control `04446decb55a0b3de57efdea3a4eb7bb062335a086fe9b6a957d4c9de63ce552`.
-Use the already recorded 21.1.0.4 build 0.0.3 lab1/lab2 extracts. This is a
-request to inspect existing evidence, not to reserve or access a guest.
+Through b00 only, ask btt to inspect already recorded lab1/lab2 evidence for
+BIG-IP 21.1.0.4 build 0.0.3. The design is at control base
+`04446decb55a0b3de57efdea3a4eb7bb062335a086fe9b6a957d4c9de63ce552`;
+this is not the revision of the historical raw trials. For each answer give
+the exact local evidence path (under `~/src/bigip-extract` on igor3), capture
+date, observed guest role/build/platform where recorded, and a section/record
+locator. Identify the source's local digest/provenance record by pointer, not
+by copying the unsanitised source or its digest into a work repository. If a
+fact has no local provenance, answer "not recorded". Do not make a new
+capture, reservation or guest operation to answer these questions.
 
-- Confirm full product/version/build/platform identity, exact active and
-  applicable defaults file roles/variants, local file digests and evidence
-  pointers; report type/attribute names, counts by type and recognised realm,
-  duplicates, omitted values/defaults, one-sided constraints, enum ordering,
-  unknown constraints and ambiguous platform variants. Do not return any
-  real variable values, secret default, comments containing sensitive text,
-  raw file, device identifiers or account information. Use synthetic examples
-  of the shape where needed. This unblocks the versioned schema and parser
-  coverage decisions.
-- Confirm which archive captures have exact version/build/platform provenance,
-  the count/reconciliation of live versus saved entries, the source of the
-  QKView captured running data, and whether omitted values are ever proved to
-  mean the default. Reference the stored archive observation and distinguish
-  known absence from an unreported fact. This unblocks archive precedence
-  and completeness rules.
-- From the saved command/help and raw trials, return the command/option
-  inventory and support/refusal matrix for `sys db`, including whether `show`
-  exists; the semantic reset/readback and saved-effect outcomes, and any
-  known gaps in role, type, unit or mutability information. Identify the five
-  realm cases by a harmless synthetic label, the recorded peer readback and
-  sync outcome, and the exact local evidence pointer. This unblocks the
-  command mapping, validation policy and later selection of a safe lab case.
-  Do not repeat the trials or change a guest for this request.
+| ID and priority | Specific local evidence to reconcile | Minimum sanitised answer and decision |
+| --- | --- | --- |
+| B17-D1a (M1 prerequisite) | `labq-bigdb-archives-2026-12-24.txt` and recorded active/default `BigDB.dat` extract inventory | Product, exact version/build, platform, applicable active/default file roles/variants, whether acquisition identity is linked to the file, and local provenance pointer. Count source types, attributes, unknown constraints, one-sided bounds, duplicate/case-colliding headings and omitted default/value fields; give synthetic field shapes only. This decides the M1 supported metadata set and what must remain unverified. |
+| B17-D1b (route design, later gate) | From `labq-bigdb-archives-2026-12-24.txt` and `labq-bigdb-writes-2026-12-24.txt`, the preserved file headings, named and collection REST/tmsh observations and case-refusal record | Per carrier, confirm whether the displayed native name, accepted named-route spelling and original file heading agree exactly, differ only by case, or were not compared. Return counts of folded collisions, distinguish name spelling from enum word spelling and identify whether the collection result proves a named route. Use an anonymised case pattern such as `Lab.X`/`lab.x`, outcome and local evidence pointer, not real variable values or raw requests. This unblocks the later native-name mapping and mismatch fixtures; it is not permission for route implementation. |
+| B17-D1c (archive slice, later gate) | From `labq-bigdb-archives-2026-12-24.txt`, the exact SCF/UCS/QKView captures and identity record; from `labq-bigdb-roles-2026-12-24.txt`, the metadata-read role outcome | Confirm which captures prove product/version/build/platform, whether the recorded QKView running facts and saved facts have independent locators, the recorded counts of missing versus present entries, and whether any omission actually proves a default. Confirm the already observed shell metadata denial versus normal list access. This decides source precedence and incomplete/denied field states. |
+| B17-D1d (write and pair slices, later gate) | `labq-bigdb-writes-2026-12-24.txt` and `labq-bigdb-configsync-2026-12-24.txt`, saved help/command inventory, reset effect and realm trials | Confirm recorded supported command/option inventory (including whether `show` is supported), reset versus no-effect acknowledgement and saved-effect status, role/type/mutability gaps, and the five existing realm cases by synthetic label with independent peer readback and sync outcome. This informs later reset/recovery and pair case selection. No new operation requested. |
 
-The recorded evidence names are `labq-bigdb-archives-2026-12-24.txt`,
-`labq-bigdb-roles-2026-12-24.txt`, `labq-bigdb-writes-2026-12-24.txt`, and
-`labq-bigdb-configsync-2026-12-24.txt`. Confirm their actual paths/provenance;
-these names alone are not new evidence. All original material and hashes of
-unsanitised captures stay in `~/src/bigip-extract` on igor3. Relay only the
-minimum sanitised findings and local pointer, or state that a fact is not in
-the existing evidence.
+The historical evidence names above are pointers from the repository lab
+summary; their exact local paths are to be confirmed by the relay. The counts
+and classification outcomes may be relayed, but no real variable values,
+secret defaults, sensitive comments, raw requests/output, device identifiers
+or account details may leave the local restricted evidence store. All source
+material and digests of unsanitised captures remain there. If B17-D1a is not
+proved from the existing record, M1 may cover synthetic parsing only after a
+separate approval; exact-build device attribution stays unqualified.
 
 ## Decisions before implementation
 
@@ -320,10 +447,12 @@ the existing evidence.
    reads and the explicit reset intent, including compatibility with the
    existing clear operation and journal format. Coordinate with chunks 2 and
    16 on checked execution and cache contracts; chunk 5 owns compatibility.
-3. Approve the separately scoped implementation sequence: common definition
-   reader and archive/live projection; planner/codec and protected recovery;
-   then native bindings and coverage. Keep the existing public records
-   unchanged until the exact fixture, installed and lab predicates pass.
+3. Approve B17-M1 only as the first separately released candidate, after
+   reviewing B17-D1a and the compatibility proof. Then independently review
+   native route-name mapping and archive/live projection, planner/codec and
+   protected recovery, and native bindings and coverage in that order. Keep
+   existing public records unchanged until the exact fixture, installed and
+   lab predicates pass. No approval of this design implies a later slice.
 4. Review the local evidence summary and book each live case independently.
    No booking, implementation, publication or hosted dispatch is part of this
    design release.
