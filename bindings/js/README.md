@@ -68,6 +68,17 @@ the [Wasm guide](../wasm/README.md). A tool that speaks the
 [binding protocol](../README.md#requests-and-responses) imports
 [`bigip-control/protocol`](docs/javascript/protocol.md).
 
+## Getting Started
+
+- [Read and change an object](#change-an-object). Use a checked
+  [preview and recovery workflow](docs/javascript/checked-execution.md) for a
+  pool change. The full HTTPS listener lifecycle still needs a single replay
+  with TLS asset staging and reverse-order removal.
+- [Rehearse the checkout estate](#rehearse-an-estate). Follow the
+  [placement and publication timeline](../../docs/design/checkout-workload.md).
+  The fixture demonstrates dependency order and rollback. Use the connected
+  estate guide for HA peer convergence and the GTM publication gate.
+
 ## Typed classes for each kind
 
 Each module of the catalogue, such as `ltm`, `net` or `sys`, has a subpath:

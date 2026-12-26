@@ -31,6 +31,17 @@ The module uses the [shared operation table](../README.md#requests-and-responses
 To build the API documentation, run
 `cargo doc --manifest-path bindings/wasm/Cargo.toml --target wasm32-unknown-unknown --no-deps`.
 
+## Getting Started
+
+- [Inspect an HTTPS topology from an archive](#read-a-topology-snapshot).
+  The archive can show a saved listener, pool and linked objects. Use
+  a native host for TLS asset staging and connected writes.
+- [Rehearse a checkout estate](#preview-and-rehearse-an-estate-or-plan-a-canary).
+  Step through the [shared placement and publication timeline](../../docs/design/checkout-workload.md).
+  The browser runs on input data and memory devices. Use a connected adaptor
+  to verify HA peer convergence and publish to GTM.
+- [Inspect an error and recover a fixture run](docs/checked-execution.md).
+
 ## Driver availability
 
 `driverCapabilities` shows which drivers the package has.

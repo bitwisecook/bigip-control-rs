@@ -1,0 +1,116 @@
+# Check and recover a JavaScript change
+
+Use the Node.js [adaptor](../../../../docs/design/layers.md#the-adaptor) to read
+the baseline, inspect the preview and submit a checked change. Use a
+[durable journal](../../../../docs/glossary.rst#term-Journal) for a connected
+operation that another process must recover.
+
+[Node.js manual](../../README.md) · [TypeScript guide](../typescript/checked-execution.md)
+· [Transaction reference](../../../../typescript-api/classes/Transaction.html)
+· [Execution and recovery sequence](../../../../docs/design/execution-timelines.md)
+
+## Read the preview before admission
+
+The example uses a configured `Device` and an existing pool member.
+`transaction()` creates a draft. `load()` reads its baseline. `preview()`
+uses that evidence to report changes and blockers.
+
+<a id="preview-a-pool-change"></a>
+
+```javascript
+const pool = device.key("ltm/pool", "/P/checkout");
+const tx = device.transaction({ requestId: "review-pool" });
+tx.set(pool, ["members", "/P/web1:8443", "ratio"], 5);
+await tx.load();
+const preview = tx.preview();
+for (const blocker of preview.blockers) console.log(blocker.code);
+```
+
+[Preview](../../../../typescript-api/classes/Transaction.html#preview) returns
+local plan information. Read a blocker before submitting. For a stale
+baseline, read again and review the new preview. A preview or a refused
+admission does not create a deployment result.
+
+<a id="checked-execution-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![An admitted run records the attempt and can be reopened to inspect the result.](../../../../docs/guides/execution-flow.svg)
+
+[Diagram source](../../../../docs/guides/execution-flow.dot)
+
+## Interpret a refused or uncertain result
+
+`await tx.commit()` asks the adaptor to admit the change, then waits for its
+result. The main entry point uses promises. The
+[`bigip-control/sync` entry](../../README.md#open-an-adaptor) blocks the caller.
+It uses the same preview and journal contracts.
+
+| Evidence | Decision |
+| --- | --- |
+| Preview blockers | Inspect `preview.blockers` and update the draft or environment. |
+| Answered refusal | Keep the outcome. Use the error class and retry advice to decide what to change before a new attempt. |
+| `InDoubtError` | Read `error.run.id`. Reopen the same journal and inspect that run. |
+| `PartialError` | Inspect each tuple in `error.outcomes`. Retain the successful effects and resolve failed or uncertain participants before a new operation. |
+
+The run can continue after a caller wait stops. Use the same handle.
+`run.status()` reads its recorded state. `run.outcome()` may resolve an
+uncertain attempt using readback. Keep the run if the evidence is still
+incomplete. In logs,
+prefer `code`, `kind`, `delivery` and the run ID. Treat device replies and
+exception causes as potentially sensitive.
+
+<a id="recover-the-same-run"></a>
+
+```javascript
+import { InDoubtError } from "bigip-control";
+
+try {
+  await tx.commit();
+} catch (error) {
+  if (!(error instanceof InDoubtError)) throw error;
+  const run = await adaptor.run(error.run.id);
+  console.log((await run.status()).state);
+  const settled = await run.outcome();
+  console.log(settled.committed);
+}
+```
+
+[Run](../../../../typescript-api/classes/Run.html) · [Error fields and delivery](../../../../docs/design/errors.md#structured-fields)
+· [Restart with a saved run](../../../../docs/design/async-calls.md#recovering-an-admitted-run)
+
+## Replay the fixture cases
+
+Install the Node.js package. Run these commands from the source tree or the
+unpacked manual. The [complete exchange fixture](../../test/adaptor/error-matrix.fixture.mjs)
+uses a memory device and takes tab-separated cases on standard input.
+
+```sh
+printf '%s\t%s\t%s\t%s\n' \
+  rest-transaction/status-400 skip 400 '{"code":400,"message":"the fixture refused it","errorStack":[]}' \
+  rest-transaction/lost-after-apply apply 0 '' |
+  node bindings/js/test/adaptor/error-matrix.fixture.mjs
+```
+
+The first row reports `state=refused`, `applied=false` and one send. The
+second reports `state=in-doubt` and `recovered_state=committed`. Its send
+count stays at one. Use the same command with `sync` after the script path
+to replay the blocking entry point.
+
+Use the [structured error fixture](../../test/adaptor/errors.fixture.mjs) from a
+built source checkout to check the partial-record shape independently of
+appliance behaviour. Its internal adapter imports the compiled binding in
+`bindings/js/dist`:
+
+```sh
+python3 bindings/tests/test_errors.py js -- node bindings/js/test/adaptor/errors.fixture.mjs
+```
+
+It compares the constituent outcomes and their error fields against the
+[shared error records](../../../tests/errors.json).
+
+## Continue to the deployment examples
+
+- [Read and change a pool](../../README.md#change-an-object)
+- [Rehearse a checkout estate](../../README.md#rehearse-an-estate)
+- [Map application input to devices and objects](../../../../docs/design/checkout-workload.md)

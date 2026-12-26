@@ -15,6 +15,16 @@ bundler. The declarations come from the [TypeScript source](index.mts). Install
 `@types/node` also, because the declarations use the types of Node.js. From version 22.18,
 Node.js runs the `.mts` examples without a build.
 
+## Getting Started
+
+- [Check a typed pool change](#types-of-a-change) and
+  [narrow its checked result](docs/typescript/checked-execution.md).
+  The complete HTTPS listener example needs the TLS file and profile
+  lifecycle as well as a typed object change.
+- [Run the typed checkout rehearsal](#typed-estate-deployment). Use the
+  [estate deployment timeline](../../docs/design/checkout-workload.md)
+  to see where writer, peer and GTM evidence belongs in a connected deployment.
+
 ## Types of the objects
 
 Each kind has a class, and each property has its type: a word, a number, a `Date`, or the

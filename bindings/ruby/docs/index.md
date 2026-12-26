@@ -27,6 +27,17 @@ hashes and arrays with string keys. If the library refuses the operation, the ca
 To render the README and the API reference, run `rdoc -i examples README.rdoc lib` in
 the folder of the Ruby binding.
 
+## Getting Started
+
+- [Open an adaptor and change a pool](#open-an-adaptor-and-change-a-pool).
+  [Review errors and recover the same run](checked-execution.md).
+  The complete HTTPS listener lifecycle needs a separate replay of TLS asset
+  staging, readback and dependency-ordered retirement.
+- [Rehearse the checkout estate](#rehearse-a-failed-dns-publication).
+  Follow the [shared placement and publication timeline](../../../docs/design/checkout-workload.md).
+  The rehearsal proves a simulated result. A connected HA and GTM deployment
+  needs live writer, peer and publication evidence.
+
 ## Open an adaptor and change a pool
 
 `BigIP::Adaptor` is the front door. Give `Adaptor.open` a `Hash` from each authority to a driver, or

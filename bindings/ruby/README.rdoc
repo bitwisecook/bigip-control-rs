@@ -13,6 +13,15 @@ BigIP.invoke runs one operation of the binding protocol that needs no device. It
 result is Ruby hashes and arrays with string keys. If the library refuses the operation,
 the call raises BigIP::BindingError.
 
+== Getting Started
+
+* {Open an adaptor and change a pool}[#label-Open+an+adaptor+and+change+a+pool].
+  Review the {checked execution and recovery guide}[link:../bindings/ruby/docs/checked-execution.html]
+  for a refusal, a lost reply and partial outcomes.
+* {Rehearse a failed DNS publication}[#label-Rehearse+a+failed+DNS+publication].
+  Use the {checkout placement and deployment walkthrough}[link:../docs/design/checkout-workload.html]
+  for the connected HA and GTM prerequisites.
+
 == Open an adaptor and change a pool
 
 BigIP::Adaptor is the front door. Give BigIP::Adaptor.open a Hash from each authority to a
