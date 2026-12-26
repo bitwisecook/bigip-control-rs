@@ -1,8 +1,10 @@
 # Proposed LAB-27 DNS member-ratio acceptance
 
-Status: PROPOSED, OFFLINE ONLY. A separate steward release and lab reservation
-are necessary for every device change in this proposal. No capability is
-promoted. Do not execute this document as a runbook without the release.
+Status: PROPOSED, OFFLINE ONLY. **Provisioning is blocked: no matching
+rollback point is verified for lab2 VM 214.** A separate steward release
+and lab reservation are necessary for every device change in this proposal.
+No capability is promoted. Do not execute this document as a runbook
+without the release.
 
 ## Identity and decision
 
@@ -75,6 +77,67 @@ and approve a rollback point for the complete device state:
 - The native configuration inventory and comparison method, including
   objects that will be outside the scratch scope. Do not infer missing
   objects from a failed, partial or unavailable read.
+
+### Mandatory rollback-point and fresh baseline gate
+
+The btl2 review on 2026-12-26 found no currently verified matching rollback
+point for lab2 VM 214. The historical point called `clean` has a prior
+saved-configuration mismatch. The point called `clean-licensed` is on
+owner-reserved VM 215, not on VM 214. Neither is an acceptable rollback
+point for this case. A name, licence entitlement, same software build or
+prior successful boot alone is not proof of a matching recoverable state.
+
+Before requesting a provisioning reservation, request a separately approved
+**read-only** eligibility comparison through b00 and btl2. No snapshot
+restore, new snapshot, configuration save/load, service change or power
+operation is part of this comparison. All raw configuration, snapshot
+metadata and provenance remain on igor3. If the required evidence from a
+candidate point is unavailable, record UNKNOWN rather than accessing or
+restoring it without separate approval.
+
+Capture a fresh pre-provisioning baseline B0 on VM 214 and compare it to
+each proposed same-VM rollback point R0. Retain the capture UTC, source
+identity and method, tool/SDK revision and completeness for each item.
+Record the actual candidate ID and creation UTC, not just its display name.
+Use this matrix as the acceptance record; fill in the two evidence
+references and PASS, FAIL or UNKNOWN for every row before seeking release.
+
+| Comparison | Fresh VM 214 baseline B0 | Candidate point R0 | Required match |
+| --- | --- | --- | --- |
+| Identity and provenance | VM ID, guest identity, image release/build and current disk identity | Same VM and disk lineage, exact point ID, creation time, recorded image/build and snapshot consistency | Attributable to VM 214 on 21.1.0.4/0.0.3; no point from another VM or unproved disk lineage |
+| Running configuration | Complete native configuration projection, including base, module and partition scopes, with a reproducible manifest/digest | Complete recorded running configuration at the candidate point, captured with the same comparison method | Same canonical configuration, all reviewed fields and collection order; no unexplained omission or change |
+| Saved configuration | Read-only complete path/content manifest with exact SHA-256 for the saved base and object configuration and all applicable partition/module configuration files | Recorded saved path/content manifest and exact SHA-256 from the candidate point | Same file set and each digest; no unexplained mismatch, including the historical saved-config mismatch |
+| Running versus saved relationship | Compare equivalent configuration from both sides; list unsaved or unrepresented changes explicitly | Recorded equivalent comparison at the candidate point | Prove rollback preserves both independently. An unexplained unsaved change or unknown representation blocks this case |
+| Provisioning, licence and services | Active module entitlement, every provision level, GTM `none`, gtmd stopped, management and native readiness | Recorded same-VM entitlement, allocation and relevant service state | Same required configuration and readiness; no newly unproved module or licence behaviour |
+| Management and isolation | Management configuration, group membership/standalone state, routing/isolation and phone-home state | Corresponding recorded configuration and status at R0 | Same agreed configuration and isolation; no trust, route, HA or power change |
+| Recovery boundary | Existing reservations, pending journals/fences and rollback owner; evidence that no conflicting operation is running | Candidate consistency and a documented method that restores the compared state within the approved boundary | No unresolved competing state; steward confirms the rollback method, authority and ownership |
+
+Do not compare a hash of the running configuration text directly against a
+hash of its saved-file representation. Compare like source with like source
+across B0 and R0; reconcile running-to-saved differences by equivalent
+configuration and record them. A raw saved-file digest difference is a
+mismatch for this packet, not something to normalise away. For running
+configuration, record any agreed canonicalisation of non-configuration
+metadata before comparison; never mask a configurable field or a missing
+scope. The actual manifest and configuration values stay local. The
+handoff needs only the evidence pointers, comparison method, completeness,
+verdict and a sanitised description of any difference.
+
+All rows must be proved PASS and the steward must explicitly accept R0
+as the recoverable rollback point. If no candidate is proved, remain
+blocked. Creating a new attributable same-VM rollback point may be
+proposed to the steward under a separate scope; it is not authorised by
+this packet. Do not save an unsaved configuration to manufacture a match,
+reuse the historic `clean` point despite the mismatch, or use VM 215.
+No provisioning slot is requested while this gate is open.
+
+At a later approved reservation, re-read the complete B0 comparison
+before any provisioning request. If the VM, saved or running state,
+allocation, recovery point, reservation or pending journal has changed,
+stop and renew the comparison and steward approval. Record the verified
+B0 and R0 pointers in the journal and acceptance evidence without raw
+configuration values. B0 is the device rollback baseline; the later
+scratch baseline S0 is separate and cannot substitute for B0.
 
 The proposed GTM allocation is `minimum`, starting from and returning to
 `none`. This is a proposed level, not a proof of guest readiness. The
@@ -209,10 +272,16 @@ operation disposition and safe cleanup.
    explicitly `none`, `gtmd` is stopped, and the GTM namespaces are
    unavailable, as at LabRelay-007. The last condition is a runtime
    observation, not proof of scratch absence; that proof belongs to step 2.
-4. Verify the agreed saved and running configuration rollback state,
-   non-target module levels, management readiness, group/standalone state,
-   network isolation and phone-home state. Confirm no unexpected services,
-   test objects, pending journals or reserved resources are left. If
+4. Repeat the B0 comparison after GTM returns to `none`: compare the
+   complete running configuration against the B0 running projection and
+   the complete saved path/content manifest against B0's saved manifest,
+   including the separately recorded running-to-saved relationship.
+   Verify non-target module levels, management readiness, group/standalone
+   state, network isolation and phone-home state against B0. A missing
+   scope, saved digest mismatch or unexplained configuration difference
+   means rollback is not proved; it is not enough that GTM is `none`.
+   Confirm no unexpected services, test objects, pending journals or
+   reserved resources are left. If
    provisioning or cleanup fails or a state cannot be proved, retain the
    reservation and report precisely what is held. Only the steward releases
    the guest. No automatic reboot, snapshot revert, full config load or
@@ -229,7 +298,11 @@ Return only minimal sanitised evidence and its pointer to b00: control and
 dependency SHAs, guest build/role, carrier and route, exact tested record,
 phase results, separately attributable write counts, neighbour comparison,
 stale refusal, inverse comparison, cleanup and post-test provisioning
-confirmation. No raw device output or credentials belong in this repository.
+confirmation. Also return the fresh B0 and attributable R0 evidence
+pointers, complete comparison matrix, steward rollback approval, recheck
+just before provisioning and post-test B0 comparison verdicts.
+The current comparison is blocked, not passed: no matching VM 214 rollback
+point is verified and no fresh B0 has been captured for this packet. No raw device output or credentials belong in this repository.
 
 The steward should consider only the named record after the full packet
 passes and independently reviews it per WB-031. Do not promote the other
