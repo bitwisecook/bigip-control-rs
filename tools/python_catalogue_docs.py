@@ -27,13 +27,14 @@ FAMILIES = {
         ("Adaptor", "ArchiveDriver", "Connection", "model.ltm.Virtual"),
     ),
     "objects": (
-        "The adaptor loads fields and links into a typed view. The view reports which data the source established for the object.",
+        "The adaptor loads fields and links into a typed view. Read its observations to check which data the source established.",
         f"{MANUAL}/adaptor.html", "View", "View", "Managed object", "Observation",
         ("Adaptor", "Connection", "Providers", "model.ltm.Pool", "model.ltm.Virtual"),
     ),
 }
 
 SCRIPT = re.compile(r'href="python-example:(bindings/python/examples/[a-z_0-9/]+\.py)"')
+OBSERVATION = re.compile(r"\b[Oo]bservations?\b")
 HEADING = re.compile(r"<h2>([^<]+)</h2>")
 # Pygments puts Python names in these spans. Strings, comments and plain text stay intact.
 FIELD = re.compile(r'<tr>(<th scope="row"><code>([^<]+)</code></th>)')
@@ -74,6 +75,8 @@ def decorate(path, body, site_link, native_link):
         interface = native_link(symbol)
         architecture = site_link(f"{ARCHITECTURE}/layers.html#layers")
         evidence = site_link(f"{GLOSSARY}#term-Observation") if output == "Observation" else reference
+        if output == "Observation":
+            purpose = OBSERVATION.sub(lambda match: link(evidence, match[0]), purpose, count=1)
         terminology = f' · {link(site_link(GLOSSARY), "Glossary")}'
         destinations = {definition.rsplit(".", 1)[-1]: native_link(definition) for definition in examples}
         method = path.rsplit("/", 1)[-1].removesuffix(".html")

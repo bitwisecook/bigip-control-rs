@@ -299,6 +299,28 @@ def build_extra_native_manuals(out, resources, ref):
     return reference_targets
 
 
+@cache
+def glossary_definitions(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def glossary_hovers(html, out):
+    if "glossary.html#term-" not in html:
+        return html
+    asset = out / PYTHON_MANUAL / "_static/glossary-definitions.json"
+    if not asset.is_file():
+        return html
+    definitions = glossary_definitions(asset)
+
+    def title(href):
+        url = urlsplit(href)
+        if url.path.endswith("glossary.html"):
+            return definitions.get(unquote(url.fragment))
+        return None
+
+    return html_rewrite.link_titles(html, title)
+
+
 def convert(path, destination, resources, ref, out):
     source = path.read_text(encoding="utf-8")
     html = subprocess.run(
@@ -353,7 +375,7 @@ def convert(path, destination, resources, ref, out):
 
         html = authored_links.render(html, ROOT, tomllib.loads(authored_metadata.read_text()), authored_target)
     title = next((line[2:].strip() for line in source.splitlines() if line.startswith("# ")), path.stem)
-    return escape(title), html
+    return escape(title), glossary_hovers(html, out)
 
 
 def check_coverage():
@@ -630,6 +652,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                     return f"{relative(page, dest.parent)}#{anchor}"
 
                 body = python_catalogue_docs.decorate(path, body, site_link, native_link if enabled else None)
+                body = glossary_hovers(body, out)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(PAGE.format(title=escape(title), body=body,
                                         css=relative(out / "style.css", dest.parent),
