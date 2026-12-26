@@ -372,6 +372,14 @@ The protocol names each request with its layer, as in `adaptor.load` or `driver.
 | JavaScript and TypeScript | In the main entry, connected I/O always returns a Promise and takes an `AbortSignal`. The [sync entry](async-calls.md#javascript-and-typescript) is for Node scripts. Navigation of a loaded view is sync. The built-in bridge stays off the event loop: the read types now change with the transport, and the bridge uses `spawnSync`. Discriminated unions, branded keys with a check at run time, and exact `bigint` counters. Tests cover `AsyncLocalStorage`, the shutdown of a Worker and bounded callbacks. |
 | Browser WebAssembly | Offline archives, fixture execution, planning and pure rules, with an API that suits its capabilities. An archive reader in the browser is an observation source. It needs no driver settings and no device transport. Live execution can use an authorised service. It accepts `File` and `Uint8Array`, runs large work in a Worker, and says who owns a reader and its children. The reader declares `free()` in its types, or gives owned decoded results. |
 
+### Documentation diagrams
+
+The vast majority of design, guide, and reference pages should show what the subject is and where it fits. Use a small diagram that highlights the subject in its layer and shows the caller, adjacent components, or BIG-IP boundary that the reader needs to understand. Use the same overview with a highlighted subject across related generated reference pages. A short index or lookup page can link to the relevant overview. Include a text equivalent in the caption or nearby prose.
+
+Define each shared structure or workflow once. Keep its components, relationships, and boundaries independent of the language. Render the same source with the public type, method, and package names from the corresponding binding. Give a binding its own diagram when a real difference changes the architecture or flow, such as a browser using an offline archive. Verify the labels against the binding and the relationships against the current design or fixture.
+
+The [binding scenarios](../../bindings/scenarios.toml) and their [renderer](../../tools/binding_scenarios.py) already share estate topology across language examples. Reuse that approach in the manuals and generated reference, deriving names from the binding catalogue where available.
+
 ### How the layers stay separate
 
 - A CI check compares the dependencies of each package with the figure. It fails on an arrow that points up or sideways.

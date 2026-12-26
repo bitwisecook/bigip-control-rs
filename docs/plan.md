@@ -252,6 +252,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] Find duplicate implementations of the same contract across the rearchitecture. Consolidate them in the layer that owns the behavior when callers can share it safely. Document justified differences and verify affected callers, bindings, and older stored data.
   - [ ] Review changed comments for accuracy. Explain invariants, reasons, and constraints the code cannot express, and remove comments that only restate the code.
   - [ ] Reconcile the design documents, manuals, and reference with the running implementation and verified evidence. Update stale terms, APIs, defaults, examples, limitations, and qualification claims. Edit for clarity and update generator inputs for generated material.
+  - [ ] Review diagram coverage across the design, guides, manuals, and reference. The vast majority of pages should show what the subject is and where it fits in the system. Reuse shared diagram sources across bindings, substituting their public API names. Check generated reference templates as well as handwritten pages, and record any groups that need a separate diagram or can use a linked overview. See [documentation diagrams](design/layers.md#documentation-diagrams).
   - [ ] Rebuild the manuals and reference from clean pinned checkouts, verify links and examples, and rerun affected acceptance checks on the final revisions. Record remaining gaps and the evidence for each reviewed area.
 
 ## Relayering
