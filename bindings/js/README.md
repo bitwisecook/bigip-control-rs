@@ -79,6 +79,8 @@ the [Wasm guide](../wasm/README.md). A tool that speaks the
   The fixture demonstrates dependency order and rollback. Use the connected
   estate guide for HA peer convergence and the GTM publication gate.
 
+- [Inspect a saved listener, its pool and observation states](docs/javascript/archive-observation.md).
+
 ## Typed classes for each kind
 
 Each module of the catalogue, such as `ltm`, `net` or `sys`, has a subpath:

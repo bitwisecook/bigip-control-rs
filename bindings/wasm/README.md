@@ -42,6 +42,8 @@ To build the API documentation, run
   to verify HA peer convergence and publish to GTM.
 - [Inspect an error and recover a fixture run](docs/checked-execution.md).
 
+- [Read a saved listener and its pool in the browser](docs/archive-observation.md).
+
 ## Driver availability
 
 `driverCapabilities` shows which drivers the package has.

@@ -22,6 +22,8 @@ the call raises BigIP::BindingError.
   Use the {checkout placement and deployment walkthrough}[link:../docs/design/checkout-workload.html]
   for the connected HA and GTM prerequisites.
 
+* {Inspect saved topology and observation evidence}[link:../bindings/ruby/docs/archive-observation.html].
+
 == Open an adaptor and change a pool
 
 BigIP::Adaptor is the front door. Give BigIP::Adaptor.open a Hash from each authority to a

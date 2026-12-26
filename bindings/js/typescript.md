@@ -25,6 +25,8 @@ Node.js runs the `.mts` examples without a build.
   [estate deployment timeline](../../docs/design/checkout-workload.md)
   to see where writer, peer and GTM evidence belongs in a connected deployment.
 
+- [Read typed archive observations](docs/typescript/archive-observation.md).
+
 ## Types of the objects
 
 Each kind has a class, and each property has its type: a word, a number, a `Date`, or the

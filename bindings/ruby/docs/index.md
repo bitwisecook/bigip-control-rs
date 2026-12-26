@@ -38,6 +38,8 @@ the folder of the Ruby binding.
   The rehearsal proves a simulated result. A connected HA and GTM deployment
   needs live writer, peer and publication evidence.
 
+- [Inspect a saved listener and its object evidence](archive-observation.md).
+
 ## Open an adaptor and change a pool
 
 `BigIP::Adaptor` is the front door. Give `Adaptor.open` a `Hash` from each authority to a driver, or
