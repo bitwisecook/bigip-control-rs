@@ -8,6 +8,8 @@ from collections import Counter
 from pathlib import Path
 import re
 
+import render_tcl_reference
+
 
 def require(condition, page, problem):
     if not condition:
@@ -17,9 +19,25 @@ def require(condition, page, problem):
 def check(site):
     root = site / "reference/python"
     require(root.is_dir(), root, "Python catalogue directory is missing")
+    repo = Path(__file__).resolve().parents[1]
+    expected = set()
+
+    def record(path, title, body, api=None):
+        require(path not in expected, path, "repeated renderer path")
+        expected.add(path)
+
+    render_tcl_reference.render(repo, "Python", record)
+    actual = {page.relative_to(root).as_posix() for page in root.rglob("*.html")}
+    for path in sorted(expected - actual):
+        raise SystemExit(f"{path}: Python catalogue page is missing")
+    allowed = render_tcl_reference.python_tmsh_aliases(repo)
+    require(not actual - expected - allowed.keys(), root, "unexpected Python catalogue page")
+    require(len({path.casefold() for path in expected}) == len(expected), root,
+            "canonical Python catalogue paths collide on a case-insensitive filesystem")
     counts = Counter()
-    for page in sorted(root.rglob("*.html")):
-        path = page.relative_to(root)
+    for name in sorted(expected):
+        path = Path(name)
+        page = root / path
         if path.as_posix() == "catalogue.html":
             counts["catalogue"] += 1
             continue

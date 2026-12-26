@@ -3,7 +3,7 @@
 
 """Render the reference pages of all languages from the REST route and tmsh topic inventories."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 import gzip
 from hashlib import sha256
 from html import escape
@@ -355,11 +355,32 @@ def tmsh_topology_api(language):
     return ("JavaScript API for Device.load", "classes/Device", "load")
 
 
+def tmsh_topic_path(vendor_path):
+    return "tmsh/topics/" + vendor_path.split("/", 1)[1]
+
+
+def python_tmsh_aliases(root):
+    """Preserve distinct vendor topics on case-insensitive filesystems."""
+    topics = [tmsh_topic_path(path) for path, _ in tmsh_topics(root)]
+    case_count = Counter(path.casefold() for path in topics)
+    aliases = {}
+    for path in topics:
+        folded = path.casefold()
+        if path != folded and case_count[folded] > 1:
+            stem, suffix = folded.rsplit(".", 1)
+            disambiguator = sha256(path.encode()).hexdigest()[:10]
+            aliases[path] = f"{stem}-{disambiguator}.{suffix}"
+    return aliases
+
+
 def render_tmsh(root, page, language):
     modules = defaultdict(list)
+    aliases = python_tmsh_aliases(root) if language == "Python" else {}
     for path, title in tmsh_topics(root):
-        _, module, filename = path.split("/")
-        modules[module].append(link(f"topics/{module}/{filename}", title))
+        _, module, _ = path.split("/")
+        topic = tmsh_topic_path(path)
+        location = aliases.get(topic, topic)
+        modules[module].append(link(location.removeprefix("tmsh/"), title))
         body = "<p>" + link(urljoin(TMSH, path), "F5 syntax, options and examples") + "</p>"
         api = None
         if title in TMSH_READS:
@@ -380,7 +401,7 @@ def render_tmsh(root, page, language):
                          "The Python managed adaptor does not expose a dedicated operation for it.</p>")
             else:
                 body += "<p>Binding availability: reference only.</p>"
-        page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
+        page(location, title, body, f"../../{module}.html", api)
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
     page(

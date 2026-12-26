@@ -635,7 +635,19 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                                         home=relative(out / "index.html", dest.parent)))
 
         if language != render_archive_reference.BROWSER:
-            return render_tcl_reference.render(ROOT, language, reference_page)
+            count = render_tcl_reference.render(ROOT, language, reference_page)
+            if language == "Python":
+                for old, current in render_tcl_reference.python_tmsh_aliases(ROOT).items():
+                    legacy = location / old
+                    # A case-insensitive tree already uses this spelling for another topic.
+                    if not legacy.exists():
+                        href = escape(relative(location / current, legacy.parent), quote=True)
+                        legacy.write_text(
+                            '<!doctype html><meta charset="utf-8">'
+                            f'<meta http-equiv="refresh" content="0; url={href}">'
+                            f'<link rel="canonical" href="{href}"><p><a href="{href}">Open the tmsh topic</a></p>'
+                        )
+            return count
 
         def browser_page(path, title, body, parent, api=None):
             reference_page(path, title,
@@ -748,6 +760,9 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
                 paths.update(p for p in path.rglob("*") if p.is_file())
             elif path.is_file():
                 paths.add(path)
+        if language == "python":
+            reference = site / "reference/python"
+            paths.difference_update(reference / alias for alias in render_tcl_reference.python_tmsh_aliases(ROOT))
         filename = f"bigip-control-manuals-{language}-{VERSION}.zip"
         with zipfile.ZipFile(out / filename, "w", zipfile.ZIP_DEFLATED) as archive:
             document = PAGE.format(title=f"BIG-IP {language} manual",
