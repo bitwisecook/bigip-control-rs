@@ -640,3 +640,68 @@ fn a_revert_names_what_the_run_made_and_what_is_gone() {
         assert!(!cause.message.contains("/P/e:80"), "{cause}");
     }
 }
+
+/// A new delete needs proof that its target is present. The same request ID
+/// can still return the outcome of the delete that it recorded before.
+#[test]
+fn a_new_delete_of_an_absent_object_or_entry_is_refused() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1), ("/P/b:80", 2)]);
+        let device = device(&fixture, driver);
+        let pool = ObjectRef::new("ltm/pool", "/P/shop");
+        let absent = [
+            ObjectRef::new("ltm/pool", "/P/missing"),
+            pool.clone().part("ltm/pool/members", "/P/missing:80"),
+        ];
+        for key in absent {
+            let mut tx = device.transaction(None);
+            tx.delete(&key);
+            tx.load(&call).unwrap();
+            let preview = tx.preview();
+            assert_eq!(preview.blockers.len(), 1, "{driver}: {key}");
+            assert_eq!(preview.blockers[0].code, "bigip.preview.absent");
+            assert_eq!(preview.blockers[0].class, bigip_control::Class::NotFound);
+            assert_eq!(preview.units, []);
+            let mut restored = device.restore(&tx.stored()).unwrap();
+            assert_eq!(
+                restored.commit(&call).unwrap_err().problem().code,
+                "bigip.preview.absent"
+            );
+            assert_eq!(
+                tx.commit(&call).unwrap_err().problem().code,
+                "bigip.preview.absent"
+            );
+            assert_eq!(fixture.state().commits, 0);
+        }
+        let member = pool.clone().part("ltm/pool/members", "/P/b:80");
+        let mut mixed = device.transaction(None);
+        mixed.delete(&member);
+        mixed.delete(&pool.part("ltm/pool/members", "/P/missing:80"));
+        assert_eq!(
+            mixed.commit(&call).unwrap_err().problem().code,
+            "bigip.preview.absent"
+        );
+        assert_eq!(fixture.state().commits, 0);
+        let request = "remove-b";
+        let mut tx = device.transaction(Some(request));
+        tx.delete(&member);
+        let outcome = tx.commit(&call).unwrap();
+        assert!(outcome.is_committed());
+        let commits = fixture.state().commits;
+        let mut again = device.transaction(Some(request));
+        again.delete(&member);
+        again.load(&call).unwrap();
+        assert_eq!(again.preview().blockers, []);
+        let recovered = again.commit(&call).unwrap();
+        assert_eq!(recovered.run().id(), outcome.run().id());
+        assert_eq!(fixture.state().commits, commits);
+        let mut new_request = device.transaction(None);
+        new_request.delete(&member);
+        assert_eq!(
+            new_request.commit(&call).unwrap_err().problem().code,
+            "bigip.preview.absent"
+        );
+        assert_eq!(fixture.state().commits, commits);
+    }
+}

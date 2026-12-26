@@ -865,6 +865,8 @@ impl Device {
             baseline: None,
             approved: Some(units),
             run: None,
+            inverse_delete: false,
+            repeated_delete: None,
             irreversible: Irreversible::Refuse,
             ordered: false,
             hold_limit: HOLD_LIMIT,
@@ -2235,6 +2237,8 @@ impl Device {
             baseline: None,
             approved: None,
             run: None,
+            inverse_delete: false,
+            repeated_delete: None,
             irreversible: Irreversible::Refuse,
             ordered: false,
             hold_limit: HOLD_LIMIT,
@@ -2711,6 +2715,10 @@ pub struct Transaction {
     /// The units of a stored preview, which `qualify` checks again.
     approved: Option<Vec<Unit>>,
     run: Option<Run>,
+    /// An inverse can find an object that another writer already removed.
+    inverse_delete: bool,
+    /// The exact intent of a delete request that the journal already records.
+    repeated_delete: Option<String>,
     /// What the transaction does with a step that has no inverse.
     irreversible: Irreversible,
     /// True when the program accepts an ordered plan.
@@ -2760,6 +2768,8 @@ impl Transaction {
         self.edits.clone_from(&draft.edits);
         self.approved.clone_from(&draft.approved);
         self.baseline = None;
+        self.inverse_delete = draft.inverse_delete;
+        self.repeated_delete = None;
         self.claimed.clear();
         self.partitions = bigip_adaptor::As3Partitions::default();
         self.irreversible = draft.irreversible;
@@ -2827,6 +2837,81 @@ impl Transaction {
             Some(&run),
         )?;
         Ok(())
+    }
+
+    /// Reads only the journal. A new request must not report a delete of an
+    /// absent object as satisfied. An exact recorded request can recover.
+    fn read_delete_request(&mut self) -> Result<(), Error> {
+        self.repeated_delete = None;
+        if self.inverse_delete
+            || !self
+                .edits
+                .iter()
+                .any(|edit| matches!(edit, Edit::Delete { .. }))
+        {
+            return Ok(());
+        }
+        // A coordinated estate owns its own request and recovery route.
+        let store = &self.device.adaptor.0.store;
+        let Some(record) = store.get(&bigip_execution::run_id(&self.request_id))? else {
+            return Ok(());
+        };
+        if record.deferred_estate.is_none()
+            && self
+                .device
+                .adaptor
+                .with_executor(&self.device.authority, |executor| {
+                    Ok(executor.for_owner(self.owner()).find(
+                        &self.request_id,
+                        &self.edits,
+                        self.creation_claims.as_ref(),
+                    )?)
+                })?
+                .is_some()
+        {
+            self.repeated_delete = Some(self.delete_intent());
+        }
+        Ok(())
+    }
+
+    fn delete_intent(&self) -> String {
+        bigip_execution::intent_digest(self.owner(), &self.edits, self.creation_claims.as_ref())
+    }
+
+    fn repeated_delete(&self) -> bool {
+        self.repeated_delete
+            .as_ref()
+            .is_some_and(|intent| *intent == self.delete_intent())
+    }
+
+    /// A proved absence is a blocker only for a new explicit delete. An unread
+    /// entry retains the planner's incomplete-baseline blocker. A typed iApp
+    /// retirement and a run's inverse still report their idempotent result.
+    fn refuse_absent_deletes(&self, preview: &mut Preview) {
+        use bigip_planner::{Classification, Proposed};
+        if self.inverse_delete || self.repeated_delete() {
+            return;
+        }
+        let absent = preview.differences.iter().filter(|difference| {
+            difference.path.0.is_empty()
+                && difference.proposed == Proposed::Absent
+                && difference.classification == Classification::NoChange
+                && !(self.typed_intent.is_some()
+                    && difference.key.kind.path() == bigip_planner::iapps::SERVICE)
+                && self
+                    .edits
+                    .iter()
+                    .any(|edit| matches!(edit, Edit::Delete { key } if *key == difference.key))
+        });
+        preview.blockers.extend(absent.map(|difference| {
+            Problem::new(
+                Class::NotFound,
+                "bigip.preview.absent",
+                format!("{} is not present", difference.key),
+            )
+            .target(difference.key.to_string())
+            .operation("adaptor.preview")
+        }));
     }
 
     /// The request ID. Store it before the submit.
@@ -2972,6 +3057,7 @@ impl Transaction {
         keys.sort();
         keys.dedup();
         self.baseline = Some(self.device.load_live(call, &keys)?);
+        self.read_delete_request()?;
         // The evidence of each secret: the token that the journal says this
         // library last wrote to the field, if the object did not change after
         // that write. The device never gives the value, and the `$M$` text
@@ -3110,6 +3196,7 @@ impl Transaction {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
                     let mut preview = appliance.preview_on(&baseline, &self.edits, &self.facts);
+                    self.refuse_absent_deletes(&mut preview);
                     preview.blockers.extend(
                         self.claimed
                             .iter()
@@ -3153,6 +3240,7 @@ impl Transaction {
         // Ownership is read again at each qualify, so a claim that another
         // owner made after the preview stops the write.
         self.read_claims()?;
+        self.read_delete_request()?;
         if let Some(problem) = self.claimed.first() {
             return Err(problem.clone().into());
         }
@@ -3169,7 +3257,13 @@ impl Transaction {
         // change, `preview()` gives the new preview from that read.
         self.load(call)?;
         match appliance.qualify(call, &stored, &self.edits) {
-            Ok(fresh) => Ok(self.attach_intent(fresh)),
+            Ok(mut fresh) => {
+                self.refuse_absent_deletes(&mut fresh);
+                if let Some(problem) = fresh.blockers.first() {
+                    return Err(problem.clone().into());
+                }
+                Ok(self.attach_intent(fresh))
+            }
             Err(problem) => {
                 if problem.class == Class::Stale {
                     self.approved = None;
@@ -3217,6 +3311,12 @@ impl Transaction {
         let preview = self.qualify(call)?;
         if is_committed {
             self.check_change_is_there(&preview)?;
+        }
+        if self.repeated_delete()
+            && preview.units_for_execution().is_empty()
+            && let Some(run) = self.find_run()?
+        {
+            return Ok(run);
         }
         preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
@@ -3923,6 +4023,7 @@ impl CommitOutcome {
         }
         let device = self.run.adaptor.device(&self.run.authority)?;
         let mut tx = device.transaction(Some(&format!("revert-{}", record.id)));
+        tx.inverse_delete = true;
         tx.irreversible = self.irreversible;
         tx.ordered = self.ordered;
         tx.owner = record.owner;
