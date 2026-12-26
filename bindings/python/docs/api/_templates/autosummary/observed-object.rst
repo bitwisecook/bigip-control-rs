@@ -2,16 +2,15 @@
 
 .. currentmodule:: {{ module }}
 
-An ``ObservedObject`` pairs the identity of one BIG-IP object with what a read
-established about it. An estate :term:`manifest` says what should exist. An
-``ObservedObject`` gives the :term:`preview` evidence to compare with that
-desired configuration.
+An ``ObservedObject`` pairs a BIG-IP object's identity with what a read
+established about it. The estate planner uses that record to decide which
+changes the :term:`manifest` requires and which changes it must block.
 
 :ref:`Fields <observed-object-fields>` ·
-:ref:`Where it fits <observed-object-context>` ·
-:ref:`Is this live? <observed-object-live>` ·
-:ref:`Pool example <observed-object-pool-example>` ·
-:ref:`Design and guides <observed-object-guides>`
+:ref:`Observation sources and freshness <observed-object-sources>` ·
+:ref:`Estate planning and rehearsal <observed-object-context>` ·
+:ref:`Checkout pool example <observed-object-pool-example>` ·
+:ref:`Related documentation <observed-object-guides>`
 
 .. _observed-object-fields:
 
@@ -22,21 +21,37 @@ Fields
    :members: id, observation
    :member-order: bysource
 
+.. _observed-object-sources:
+
+Observation sources and freshness
+---------------------------------
+
+An :term:`observation` records what one read established at the time. A live
+read describes the device at that read. A read from an archive describes the
+saved configuration. A :term:`fixture` supplies known starting data for a
+test or example.
+
+The record has no read timestamp and does not refresh on its own. It may
+carry a :term:`revision`, which identifies the version the source observed.
+For a fresh read from devices, use :meth:`Estate.preview` with a driver for
+each :term:`authority`. It returns proposed steps and any read problems.
+
 .. _observed-object-context:
 
-Where it fits
--------------
+Estate planning and rehearsal
+-----------------------------
 
-An :class:`~bigip_control.model.ObjectId` names the :term:`authority`, kind and
-name. That distinction matters because two systems can each have a pool named
-``/Common/checkout-backend``. An :class:`Observation` describes what was known
-about the specific pool.
+The planner matches each observation to a desired object by
+:class:`~bigip_control.model.ObjectId`. The ID includes the authority, so two
+systems can each have a pool named ``/Common/checkout-backend``. The
+collection of starting observations is the :term:`baseline`.
+The standalone :func:`preview` compares that baseline with the manifest
+without connecting to a device.
 
-The collection of starting observations is the :term:`baseline`.
-A :class:`FixtureBackend` is a :term:`backend` that keeps the example
-configuration in memory. It gives the deployment something to read and change.
-It can also refuse a step, so you can see what the deployment would undo.
-Running that procedure against the simulated target is a :term:`rehearsal`.
+A :term:`rehearsal` goes further by running the proposed deployment against
+a simulated target. The :class:`FixtureBackend` is the part that holds the
+simulated configuration in memory. It lets the deployment apply changes and
+can refuse a step so you can check what would be undone.
 
 .. graphviz:: /diagrams/estate-observation.dot
    :name: observed-object-baseline-diagram
@@ -44,42 +59,30 @@ Running that procedure against the simulated target is a :term:`rehearsal`.
    :alt: The object identity and read result form a baseline record. The
          preview compares it with the requested configuration and proposes a step.
 
-.. _observed-object-live:
-
-Is this live?
--------------
-
-An :term:`observation` is a record of what one read established at the time.
-In the example below, the records come from a :term:`fixture`, a prepared
-example with invented starting data. An ``ObservedObject`` does not contact a
-device, keep itself current, or store a read timestamp. It can carry a
-:term:`revision` from the source. A revision identifies a version even when
-it does not tell you when the read happened.
-
-If you need a fresh preview from devices, use :meth:`Estate.preview` with a
-driver for each authority. It reads through those drivers and returns a plan
-and any read problems. The standalone :func:`preview` used here compares the
-manifest against the records you pass in, with no network connection.
-
 .. _observed-object-pool-example:
 
-Preview and rehearse a backend pool
------------------------------------
+Checkout pool example
+---------------------
 
 The manifest asks BIG-IP to create a :term:`backend pool` for the checkout
 servers. The fixture backend simulates the system that manages the pool.
-Compare these two starting observations:
+
+Preview outcomes
+~~~~~~~~~~~~~~~~
 
 * :attr:`~ObservationState.VERSIONED_ABSENT` means the pool is known to be
   absent at a particular revision. The preview can propose creating it.
 * :attr:`~ObservationState.UNKNOWN` means the evidence does not establish
   whether the pool exists. The preview blocks the step.
 
-A preview only proposes a step. A :term:`state transition` happens when the
-rehearsal applies it. On success, the pool becomes present in memory. If the
-later DNS publication fails, :term:`rollback` removes the newly created pool
-so its final observation again reports absence. Compare the starting record
-with the one in :attr:`RehearsalResult.observed`.
+Rehearsal and rollback
+~~~~~~~~~~~~~~~~~~~~~~
+
+A :term:`state transition` happens when the rehearsal applies a proposed
+step. On success, the pool becomes present in memory. If the later DNS
+publication fails, :term:`rollback` removes the newly created pool so its
+final observation again reports absence. Compare the starting record with
+the one in :attr:`RehearsalResult.observed`.
 
 .. graphviz:: /diagrams/estate-pool-rehearsal.dot
    :name: observed-object-rehearsal-diagram
@@ -87,9 +90,11 @@ with the one in :attr:`RehearsalResult.observed`.
    :alt: The simulated pool starts absent and becomes present when created.
          If the later DNS step refuses, rollback removes the pool.
 
-Install the Python package and run the complete example from the
-repository root. Select an underlined API name in the code to open its
-definition.
+Run the example
+~~~~~~~~~~~~~~~
+
+Install the Python package and run the script from the repository root.
+Select an underlined API name in the code to open its definition.
 
 .. code-block:: shell
 
@@ -111,8 +116,8 @@ definition.
 
 .. _observed-object-guides:
 
-Related design and guides
--------------------------
+Related documentation
+---------------------
 
 * :doc:`Glossary </glossary>`
 * `Architecture and layer boundaries <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/layers.md#layers>`_
