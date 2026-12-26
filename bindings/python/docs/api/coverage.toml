@@ -888,48 +888,98 @@ related = [{ action = "Inspect the returned view", target = "bigip_control.View"
 
 [entities."bigip_control.Adaptor"]
 family = "qualify-pool"
-context = "Use Adaptor when a blocking Python application needs to read or change BIG-IP. Configure a driver for each authority and supply providers for their credentials and journal."
-effect_title = "Open an adaptor and find a device"
-effect = "open() constructs the adaptor from the supplied configuration. device() looks up the device for an authority without reading it. Call operations on the returned device to read or change the device."
-usage = "The example supplies a REST driver with a local exchange, then finds the east device and qualifies a pool edit."
+context = "Adaptor is the blocking Python entry point to configured BIG-IP authorities. It selects a driver for each authority and shares the supplied providers and journal."
+effect_title = "Open the adaptor or resume an admitted run"
+effect = "The calls on this page are synchronous. Open the adaptor once for the authorities your program uses. Add an observation source before a load needs it. Open the same persistent journal to find a prior run from another process."
+usage = "The example opens an adaptor with a local REST exchange and selects the east authority. The selected device supplies a typed pool read and a checked preview."
 diagram = "python-adaptor-sync"
 example = "qualify-python-example"
 snippet = "read_sync"
 link_map = "qualify-sync"
-terms = ["Authority", "Baseline", "Preview"]
+terms = ["Adaptor", "Authority", "Journal", "Run"]
+architecture = true
+manual = "bindings/python/docs/adaptor.html#open-an-adaptor-and-change-a-pool"
+manual_title = "Open the adaptor in the Python manual"
+calls = [
+    { method = "open", effect = "Builds the blocking adaptor from configured drivers and providers. The call does not read an appliance." },
+    { method = "device", effect = "Looks up a configured authority and returns Device without a device request." },
+    { method = "add_source", effect = "Registers a synchronous observation callback for the named authority. A later read can call it." },
+    { method = "allocations", effect = "Returns the local reservation interface for the named allocator." },
+    { method = "run", effect = "Finds the Run for a recorded run ID in the journal." },
+    { method = "run_for_request", effect = "Finds the Run for the request ID originally supplied to a transaction." },
+    { method = "recover", effect = "Resolves unfinished runs and cleans up old fences when safe. It can contact devices and returns RunStatus values." },
+]
+related = [
+    { action = "Use the asyncio adaptor", target = "bigip_control.AsyncAdaptor" },
+    { action = "Configure providers", target = "bigip_control.Providers" },
+    { action = "Access one configured device", target = "bigip_control.Device" },
+]
+
 
 [entities."bigip_control.Device"]
 family = "qualify-pool"
-context = "Use Device to work with one authority through its configured driver. load() reads objects into a typed view. transaction() starts a separate draft for a checked change."
-effect_title = "Read a view or create a draft"
-effect = "load() is a blocking device read when the driver uses a connected source. key() and transaction() work locally. The returned transaction can load, preview and qualify the draft before a commit can change the device."
+context = "Device is the blocking handle for one authority. Its configured driver supplies reads and participates in checked transactions."
+effect_title = "Choose a read or a local draft"
+effect = "Read authority for the configured logical name. Give a kind and a path to key() when you need an object reference before a read. A View describes one read. Load again if you need newer evidence. Use transaction() to propose an edit to this authority."
 usage = "The example reads the existing member ratio, qualifies a draft ratio and verifies that the fixture has not committed a change."
 diagram = "python-adaptor-sync"
 example = "qualify-python-example"
 snippet = "read_sync"
 link_map = "qualify-sync"
-terms = ["Authority", "Baseline", "Preview"]
+terms = ["Authority", "Baseline", "Observation", "Draft"]
+architecture = true
+primary_properties = ["authority"]
+manual = "bindings/python/docs/adaptor.html#load-and-preview-the-edits"
+manual_title = "Read a baseline and preview edits in the Python manual"
+calls = [
+    { method = "key", effect = "Creates a typed reference for a kind and path. It makes no device request." },
+    { method = "identity", effect = "Reads software version and build from the configured source." },
+    { method = "access", effect = "Reads the account scope, or returns None for a source without an account, such as an archive." },
+    { method = "load", effect = "Reads the selected kinds or keys through the configured source. It returns a View that holds the observations." },
+    { method = "statistics", effect = "Reads statistics for the selected kind against the given View." },
+    { method = "transaction", effect = "Creates a local Transaction. Its later preparation or admission can send work through the driver." },
+    { method = "restore", effect = "Builds a draft from a stored preview. Qualify again before submitting the restored draft." },
+]
+related = [
+    { action = "Use the asyncio device", target = "bigip_control.AsyncDevice" },
+    { action = "Read one captured value", target = "bigip_control.View.get" },
+    { action = "Prepare a checked change", target = "bigip_control.Transaction" },
+]
+
 
 [entities."bigip_control.Transaction"]
 family = "qualify-pool"
-context = "Call Device.transaction() for a blocking draft on one authority. Add typed edits locally, validate the baseline and choose whether to admit the change."
+context = "Transaction is the blocking draft for one Device. Use it to propose typed edits, check the device evidence and decide when to admit the change."
 effect_title = "Review the draft and control when effects can start"
-effect = "The calls are synchronous. For a wait timeout after admission, keep tx.run and wait on that same run. The change can continue under the run's deadline."
+effect = "The draft has a request_id. Its run is None before admission. If your wait ends after admission, keep tx.run and wait on the same Run. The device operation can continue under the run deadline."
+usage = "The example compares its local draft before and after the baseline read. Qualification reads again, leaves tx.run empty and sends no mutation."
+diagram = "python-synchronous-transaction"
+example = "qualify-python-example"
+snippet = "read_sync"
+link_map = "qualify-sync"
+terms = ["Baseline", "Draft", "Preview", "Qualification", "Admission", "Run"]
+architecture = true
+primary_properties = ["request_id", "run"]
+manual = "bindings/python/docs/adaptor.html#admit-the-change-and-wait-for-its-outcome"
+manual_title = "Admit a change and wait for its outcome in the Python manual"
 calls = [
     { method = "edit", effect = "Returns a local draft object for typed changes." },
+    { method = "check", effect = "Returns the detected draft blockers using evidence already loaded. It sends no device request." },
     { method = "preview", effect = "Returns a Preview from evidence already held by the draft." },
     { method = "load", effect = "Reads the baseline required by the edits." },
     { method = "qualify", effect = "Reads the footprint again and returns a checked Preview without applying the edits." },
     { method = "prepare", effect = "Can lock resources and stage work. Returns a Prepared handle before its switch." },
     { method = "submit", effect = "Qualifies and admits the change. Returns a Run before waiting for its outcome." },
     { method = "commit", effect = "Submits the change and waits for a CommitOutcome or an error." },
+    { method = "stored", effect = "Returns a serialisable preview with edits, units and digest. Use Device.restore() to rebuild it in another process." },
 ]
-usage = "The example compares its local draft before and after the baseline read. Qualification reads again, leaves tx.run empty and sends no mutation."
-diagram = "python-synchronous-transaction"
-example = "qualify-python-example"
-snippet = "read_sync"
-link_map = "qualify-sync"
-terms = ["Admission", "Baseline", "Draft", "Qualification", "Run"]
+related = [
+    { action = "Use the asyncio transaction", target = "bigip_control.AsyncTransaction" },
+    { action = "Stop waiting or recover a recorded run", target = "bigip_control.Run" },
+    { action = "Work across devices in one stage", target = "bigip_control.EstateTransaction" },
+]
+secondary_design = { title = "See run admission and caller waits", path = "docs/design/async-calls.md#run-admission-and-caller-waits" }
+
 
 [entities."bigip_control.Preview"]
 family = "qualify-pool"
@@ -982,15 +1032,37 @@ related = [{ action = "Inspect the stage state", target = "bigip_control.EstateS
 
 [entities."bigip_control.Estate"]
 family = "estate-stage"
-context = "Use Estate to coordinate a stage across devices from one blocking adaptor. The adaptor selects the drivers and owns the journal."
-effect_title = "Inspect and recover a stage"
-effect = "transaction() starts a local stage draft. status(id) reads a recorded stage without polling devices. recover() can contact devices: it aborts unfinished work without a recorded decision and resolves or continues stages with a decision. It returns stage statuses."
+context = "The root bigip_control.Estate coordinates checked stages across the devices of one blocking Adaptor. The adaptor selects the drivers and owns the journal."
+effect_title = "Open, inspect or recover a stage"
+effect = "The calls on this page are synchronous. Create a Stage with the participating authorities and give it to transaction(). The returned EstateTransaction can prepare and commit. Use the separate :class:`bigip_control.estate.Estate` helper to plan a manifest against connected drivers or rehearse against a fixture."
 usage = "The example reopens the same journal and drivers. It inspects the stage before recovery, then verifies that its recorded state is committed."
 diagram = "python-estate-stage"
 example = "estate-stage-python-example"
 snippet = "recover_stage"
 link_map = "estate-stage"
-terms = ["Estate", "Journal", "In doubt"]
+terms = ["Estate", "Stage", "Journal", "Recovery", "In doubt"]
+architecture = true
+manual = "bindings/python/docs/adaptor.html#change-many-devices-in-one-transaction"
+manual_title = "Change many devices with the Python adaptor"
+calls = [
+    { method = "load", effect = "Reads selected objects across the estate. Each returned authority has a View or the error for that read." },
+    { method = "transaction", effect = "Creates a local stage draft. Participants use request IDs in the form release/stage/authority." },
+    { method = "parallel", effect = "Returns an Estate with a limit on simultaneous device preparation in a stage." },
+    { method = "status", effect = "Reads a recorded stage from the journal without polling devices." },
+    { method = "recover", effect = "Can contact devices. It aborts unfinished work without a recorded decision and resolves or continues stages with a decision." },
+    { method = "close", effect = "Records a final partial stage after review and changes no device value. It refuses to close a push with unknown result or an active decided run." },
+    { method = "audit_config_sync", effect = "Reads named peers to verify one expected ConfigSync commit." },
+    { method = "preview_config_sync", effect = "Checks a manual push from the indicated writer and returns whether it is ready." },
+    { method = "apply_config_sync", effect = "Can send or resume a reviewed manual push. Use the same request ID to resume that push." },
+    { method = "config_sync_status", effect = "Reads the durable record of the ConfigSync request." },
+]
+related = [
+    { action = "Plan a manifest or rehearse with a fixture", target = "bigip_control.estate.Estate" },
+    { action = "Open the stage transaction", target = "bigip_control.EstateTransaction" },
+    { action = "Inspect its durable status", target = "bigip_control.EstateStatus" },
+]
+section_ids = ["system-context", "method-effects", "worked-example", "related-design-and-guides"]
+
 
 [entities."bigip_control.Stage"]
 family = "estate-stage"
@@ -1141,14 +1213,27 @@ related = [{ action = "Parse an endpoint", target = "bigip_control.Endpoint.pars
 
 [entities."bigip_control.Endpoint"]
 family = "address-values"
-context = "Use Endpoint.parse() to interpret a BIG-IP endpoint string that can include a folder, a :term:`route domain`, a hostname or a port."
-effect_title = "Keep the endpoint's spelling and identity"
-effect = "The parser works locally. An IP endpoint exposes ip. A hostname endpoint exposes hostname and gives None for ip. The port property holds a number and port_spelling keeps the original text. to_wire() emits the wire form. An omitted route domain and explicit %0 compare as different endpoints."
+context = "Endpoint represents a BIG-IP listener or another configured destination. Use it when code needs the address, folder, route domain or port as separate values."
+effect_title = "Read and write the endpoint representation"
+effect = "These operations work on values in memory. An IP endpoint exposes ip. A hostname endpoint exposes hostname and gives None for ip. Port and port_spelling give the numeric value and the original token. Endpoint equality distinguishes an omitted route domain from explicit %0."
 usage = "The fixture parses a folder-qualified IPv6 endpoint with port any and verifies that the wire form uses port 0. It also checks a hostname endpoint without a DNS lookup."
 diagram = "python-address-values"
 example = "address-python-example"
 snippet = "read_endpoint"
-terms = ["Destination", "Route domain"]
+terms = ["Destination", "Route domain", "Folder"]
+architecture = true
+primary_properties = ["ip", "hostname", "route_domain", "port"]
+manual = "bindings/python/docs/layers.html#adaptor-to-estate"
+manual_title = "Use endpoint values in the Python layer guide"
+calls = [
+    { method = "parse", effect = "Parses a BIG-IP endpoint string and returns an Endpoint. Invalid text raises ValueError. Parsing a hostname does not resolve it." },
+    { method = "to_wire", effect = "Returns the BIG-IP wire text. The result uses 0 for port any and keeps an explicit route domain zero." },
+]
+related = [
+    { action = "Read the endpoint of a virtual server", target = "bigip_control.model.ltm.Virtual.destination" },
+    { action = "Work with a typed IP destination", target = "bigip_control.model.addresses.IPv4Destination" },
+]
+
 
 [entities."bigip_control.model.addresses.ScopedIPv4Address"]
 family = "address-values"

@@ -63,9 +63,15 @@ Expected output
 Related design and guides
 -------------------------
 
+{% if entity.get("architecture") %}
+* `See the package architecture <https://github.com/bitwisecook/bigip-control-rs/blob/main/docs/design/workspace.md#directories-and-dependency-direction>`_
+{% endif %}
 * `{{ family.design_title }} <https://github.com/bitwisecook/bigip-control-rs/blob/main/{{ family.design }}>`_
-* `{{ family.manual_title }} <../../{{ family.manual }}>`_
-{% for link in family.related %}
+{% if entity.get("secondary_design") %}
+* `{{ entity.secondary_design.title }} <https://github.com/bitwisecook/bigip-control-rs/blob/main/{{ entity.secondary_design.path }}>`_
+{% endif %}
+* `{{ entity.get("manual_title", family.manual_title) }} <../../{{ entity.get("manual", family.manual) }}>`_
+{% for link in entity.get("related", family.related) %}
 * :obj:`{{ link.action }} <{{ link.target }}>`
 {% endfor %}
 * :doc:`Glossary </glossary>`
