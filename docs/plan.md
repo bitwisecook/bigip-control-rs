@@ -220,9 +220,10 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [ ] **16. Drivers that nest, with an optional cache.** James asked for this on 2026-12-24, for a program such as F5Q or an agent that can use data that is not current. James widened it the same day: the list of drivers comes out of the adaptor. The changed design comes to the steward before the core changes, and the core of chunk 15 lands first.
   - [x] A list of drivers is itself a driver, with a rule that says how to use the list. A list and a cache nest in any order, such as a cache in front of a list, a cache on one of its drivers, or a list in a list.
   - [x] One transaction uses one driver at the end of the tree, and the journal names that driver. Recovery works after a restart, also with a journal of an earlier version.
-  - [x] Each way to write empties the cache, also the ways that are not a transaction: onboarding, ConfigSync, workloads, files and a reboot.
+  - [ ] Each way to write empties the cache, including onboarding, ConfigSync, workloads, files and a reboot. A partition save currently leaves a warm cache in place. Qualify its invalidation separately.
   - [x] A small wrapper takes a driver and gives the interface of a driver. It reads the names of objects in bulk, keeps the properties of objects, and removes kept data through the driver.
-  - [x] The program chooses the cache and the age of its data in its code. Without that choice nothing is kept, and a view says when its data was read.
+  - [x] The program chooses the cache and the age of its data in its code. Without that choice nothing is kept. The Rust view says when its data was read.
+  - [ ] Preserve the optional observation time across the typed-view protocol and native bindings, including older messages which omit it.
   - [x] The reads that protect a write never come from the cache: the check before the write, the readback, the recovery, the leases and the fences. A test shows it for each one.
 - [ ] **17. Full support for the BigDB variables, `sys db`.** James asked for this on 2026-12-24. The design comes to the steward before the build.
   - [ ] Each command of tmsh for `sys db` has a call, and the REST driver gives the same.
