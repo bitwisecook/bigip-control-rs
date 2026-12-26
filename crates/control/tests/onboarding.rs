@@ -555,6 +555,7 @@ struct DeploymentExchange {
     reads: Exchange,
     document: Json,
     posts: std::sync::atomic::AtomicUsize,
+    task_reads: std::sync::atomic::AtomicUsize,
     lose_post_reply: bool,
     /// Cancels the call when the task still runs.
     interrupt: std::sync::atomic::AtomicBool,
@@ -564,6 +565,9 @@ struct DeploymentExchange {
 impl HttpExchange for DeploymentExchange {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         if request.method == "GET" {
+            if request.path == TASK {
+                self.task_reads.fetch_add(1, SeqCst);
+            }
             let body = match request.path.as_str() {
                 "/mgmt/tm/cm/device" => json!({
                     "items":[{"selfDevice":true,"machineId": *self.member.lock().unwrap()}]
@@ -694,6 +698,7 @@ fn deployment_exchange(
         reads: Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect()))),
         document,
         posts: std::sync::atomic::AtomicUsize::new(0),
+        task_reads: std::sync::atomic::AtomicUsize::new(0),
         lose_post_reply,
         interrupt: true.into(),
         member: Mutex::new("local"),
@@ -823,6 +828,174 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     assert!(observed.contains_key(&entry("hidden-2", "SnmpCommunity")));
     assert_eq!(exchange.posts.load(SeqCst), 1);
     assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
+}
+
+/// A complete baseline after the later writer has settled its task.
+fn settled_baseline(document: &Json, observed: &Json) -> Vec<ScriptedReply> {
+    let mut replies = vec![
+        (
+            INFO,
+            200,
+            json!({"version": "1.49.0", "schemaMinimum": "1.0.0", "schemaCurrent": "1.49.0"}),
+        ),
+        (
+            LATEST,
+            200,
+            json!({"id": ID, "result": {"status": "OK", "code": 200}, "declaration": document}),
+        ),
+        (INSPECT, 200, observed.clone()),
+        (CONFIG, 200, json!([])),
+    ];
+    replies.extend(empty_device());
+    replies
+}
+
+#[test]
+#[cfg_attr(not(fixture_do), ignore = "needs the DO deployment")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "show both writers and the reopened journal in one trace"
+)]
+fn a_later_do_writer_settles_and_the_reopened_original_preview_is_stale() {
+    use bigip_execution::{FileStore, RunState, Store, run_id};
+
+    const ORIGINAL: &str = "do-original-writer";
+    const LATER: &str = "do-later-writer";
+    let directory = FixtureDirectory(
+        std::env::temp_dir().join(format!("bigip-do-competing-{}", std::process::id())),
+    );
+    let document = |timezone: &str| {
+        let mut document = declaration(json!({
+            "chunk3_ntp": {"class": "NTP", "timezone": timezone}
+        }));
+        document["async"] = json!(true);
+        document
+    };
+    let original = document("Europe/London");
+    let later = document("Etc/UTC");
+    let observed = inspection(json!({"currentNTP": {"class": "NTP", "timezone": "Etc/UTC"}}));
+    let mut replies = empty_baseline();
+    replies.extend(public_run_replies(&later, &observed));
+    // Each restored submit loads and requalifies the saved preview.
+    replies.extend((0..4).flat_map(|_| settled_baseline(&later, &observed)));
+    let exchange = deployment_exchange(replies, false, later.clone());
+    let open = |providers| {
+        let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+        Adaptor::open([("edge", Driver::from(driver))], providers).unwrap()
+    };
+    let call = Call::new();
+    // Writer A saves its preview before writer B changes the device. Close its
+    // adaptor to exercise the stored form across independent program owners.
+    let stored = {
+        let adaptor = open(Providers::journal(&directory.0).unwrap());
+        let device = adaptor.device("edge").unwrap();
+        let token = bigip_control::secret::SecretToken::new("do-original-document")
+            .unwrap()
+            .with_version("v1")
+            .unwrap();
+        let mut tx = device
+            .onboarding_deployment(&original, token, Some(ORIGINAL))
+            .unwrap();
+        tx.load(&call).unwrap();
+        tx.stored()
+    };
+    let stored: Json = serde_json::from_str(&stored.to_string()).unwrap();
+    // The DO entry point binds an ownerless typed intent. The two writers
+    // have distinct request IDs and immutable document references.
+    assert!(stored["owner"].is_null());
+    assert_eq!(stored["request_id"], ORIGINAL);
+    assert!(!stored.to_string().contains("Europe/London"));
+    assert_eq!(exchange.posts.load(SeqCst), 0);
+
+    // Writer B opens the same durable journal and submits exactly once.
+    let adaptor = open(
+        Providers::journal(&directory.0)
+            .unwrap()
+            .secrets(document_resolver(later.clone())),
+    );
+    let device = adaptor.device("edge").unwrap();
+    let mut tx = device
+        .onboarding_deployment(&later, document_token(), Some(LATER))
+        .unwrap();
+    tx.accept_irreversible();
+    let run = tx.submit(&call).unwrap();
+    assert_eq!(exchange.posts.load(SeqCst), 0);
+    assert_eq!(
+        run.outcome(&call).unwrap_err().problem().code,
+        "bigip.commit.unknown"
+    );
+    let later_id = run.id().to_owned();
+    assert_eq!(later_id, run_id(LATER));
+    assert_eq!(exchange.posts.load(SeqCst), 1);
+    assert_eq!(exchange.task_reads.load(SeqCst), 1);
+    drop((run, tx, device, adaptor));
+
+    // Reopen without a document resolver: only the attributed task can settle.
+    let adaptor = open(Providers::journal(&directory.0).unwrap());
+    let store = FileStore::open(&directory.0).unwrap();
+    let pending = store.get(&later_id).unwrap().unwrap();
+    assert!(pending.owner.is_none());
+    assert!(pending.typed_intent.is_some());
+    assert_eq!(pending.request_id, LATER);
+    assert_eq!(pending.authority, "edge");
+    assert_eq!(pending.state, RunState::InDoubt);
+    assert_eq!(pending.attempts.len(), 1);
+    let receipt = &pending.attempts[0].receipt.as_ref().unwrap()["onboarding"];
+    assert_eq!(receipt["task"], ID);
+    assert_eq!(receipt["sent"], true);
+    assert!(receipt["device"].is_object());
+    assert!(receipt["before"].is_string());
+    let run = adaptor.run_for_request(LATER).unwrap();
+    assert_eq!(run.id(), later_id);
+    let call = Call::new();
+    assert!(run.outcome(&call).unwrap().is_committed());
+    let settled = store.get(&later_id).unwrap().unwrap();
+    assert_eq!(settled.state, RunState::Committed);
+    assert_eq!(settled.owner, pending.owner);
+    assert_eq!(settled.typed_intent, pending.typed_intent);
+    assert_eq!(settled.attempts.len(), 1);
+    assert_eq!(settled.attempts[0].id, pending.attempts[0].id);
+    assert_eq!(settled.attempts[0].receipt, pending.attempts[0].receipt);
+    assert!(!serde_json::to_string(&settled).unwrap().contains("Etc/UTC"));
+    let preview = adaptor
+        .device("edge")
+        .unwrap()
+        .onboarding_preview(&call, &original)
+        .unwrap();
+    let History::Applied(owned) = preview.previous else {
+        panic!("expected the later writer's stored declaration");
+    };
+    assert_eq!(
+        owned[&entry("chunk3_ntp", "NTP")],
+        ["timezone".into()].into()
+    );
+    assert_eq!(exchange.task_reads.load(SeqCst), 2);
+    drop((run, adaptor));
+
+    // The old preview is refused on each reopen, before admission or a send.
+    // Do not approve the fresh preview implicitly on a retry.
+    for _ in 0..2 {
+        // Qualification requires a protected-document resolver even when the
+        // stale baseline will prevent its use.
+        let resolver = Arc::new(|_: &bigip_control::secret::SecretLookup| {
+            panic!("a stale preview must not resolve its document")
+        });
+        let adaptor = open(Providers::journal(&directory.0).unwrap().secrets(resolver));
+        let device = adaptor.device("edge").unwrap();
+        let mut tx = device.restore(&stored).unwrap();
+        assert!(tx.owner().is_none());
+        assert_eq!(tx.request_id(), ORIGINAL);
+        tx.accept_irreversible();
+        let error = tx.submit(&call).unwrap_err();
+        assert_eq!(error.problem().class, Class::Stale, "{error:?}");
+        assert_eq!(error.problem().code, "bigip.preview.changed");
+        assert!(tx.run().is_none());
+        assert!(store.get(&run_id(ORIGINAL)).unwrap().is_none());
+        assert_eq!(exchange.posts.load(SeqCst), 1);
+        assert_eq!(exchange.task_reads.load(SeqCst), 2);
+    }
+    assert_eq!(store.all().unwrap(), vec![settled]);
+    assert!(exchange.reads.0.lock().unwrap().is_empty());
 }
 
 struct FixtureDirectory(std::path::PathBuf);
