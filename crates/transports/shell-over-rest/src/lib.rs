@@ -26,7 +26,7 @@ pub mod steps {
 }
 use bigip_transport::{
     HttpExchange, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReadCarrier, TmshReply,
-    TmshRequest,
+    TmshRequest, tmsh_over_shell::TmshOverShell,
 };
 
 const TRAILER: &str = "__bigip_shell_status=";
@@ -133,6 +133,10 @@ impl<E: HttpExchange> ShellCarrier for ShellOverRest<E> {
             exit: Some(exit),
         })
     }
+
+    fn protects_shell_replies(&self) -> bool {
+        self.driver.exchange().protects_secrets()
+    }
 }
 /// tmsh in the shell: the exec form as `tmsh -q -c`, and the input form as
 /// the input of `tmsh -q`. The shell joins the error output, so a warning line
@@ -143,27 +147,12 @@ impl<E: HttpExchange> TmshCarrier for ShellOverRest<E> {
     }
 
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        let shell = match (&request.command, &request.input) {
-            (Some(command), _) => ShellRequest::new(format!("tmsh -q -c {}", shell_quote(command))),
-            (None, Some(input)) => ShellRequest::new("tmsh -q").input(input.as_bytes()),
-            (None, None) => {
-                return Err(Problem::new(
-                    Class::Invalid,
-                    "bigip.transport.shell-over-rest",
-                    "the request has no command and no input",
-                ));
-            }
-        };
-        let shell = ShellRequest {
-            secret: request.secret,
-            ..shell
-        };
-        let reply = ShellCarrier::run(self, call, &shell)?;
-        Ok(TmshReply {
-            stdout: String::from_utf8_lossy(&reply.stdout).into_owned(),
-            stderr: String::new(),
-            exit: reply.exit,
-        })
+        if request.secret {
+            return Err(refused(
+                "the input has a secret, which the process list of the device would show; use SSH",
+            ));
+        }
+        TmshOverShell::new(BorrowedShell(self)).run(call, request)
     }
 }
 
@@ -178,8 +167,12 @@ impl<E: HttpExchange> TmshReadCarrier for ShellOverRest<E> {
     }
 }
 
-fn shell_quote(word: &str) -> String {
-    format!("'{}'", word.replace('\'', r"'\''"))
+struct BorrowedShell<'a, E>(&'a ShellOverRest<E>);
+
+impl<E: HttpExchange> ShellCarrier for BorrowedShell<'_, E> {
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        ShellCarrier::run(self.0, call, request)
+    }
 }
 
 #[cfg(test)]

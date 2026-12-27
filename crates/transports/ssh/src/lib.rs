@@ -346,6 +346,9 @@ pub enum SshError {
         status: u32,
         output: String,
     },
+    /// This route needs an authenticated Bash login.
+    #[error("the account did not prove a Bash login; no device command was sent")]
+    BashLogin,
     /// An incomplete output can look like a configuration without an object.
     #[error("{command}: {fault}")]
     Output {
@@ -801,7 +804,7 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::KnownHosts { .. } | SshError::Authority(_) | SshError::Passphrase => {
             Class::Invalid
         }
-        SshError::ScfPassphrase => Class::Unsupported,
+        SshError::ScfPassphrase | SshError::BashLogin => Class::Unsupported,
         SshError::Exists { .. } => Class::Conflict,
         SshError::Password { .. } => Class::Unauthenticated,
         SshError::ExportForbidden | SshError::ExportRefused(_) | SshError::Unencrypted(_) => {
@@ -812,6 +815,7 @@ fn problem(error: &SshError, sent: bool) -> Problem {
     };
     let code = match error {
         SshError::Connect { .. } => "bigip.transport.not-sent",
+        SshError::BashLogin => "bigip.transport.bash-login",
         _ => "bigip.transport.ssh",
     };
     // A problem has no source, so its message has the reason.
@@ -844,6 +848,36 @@ fn only_reads(command: &str) -> bool {
         .split(';')
         .map(|part| part.split_whitespace().next());
     words.all(|word| matches!(word, Some("cd" | "list" | "show")))
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LoginRequirement {
+    Any,
+    Bash,
+}
+
+const BASH_PROBE: &str = r#"[[ -n ${BASH_VERSINFO[0]-} ]] && ! shopt -oq posix && printf '%s\n' '__bigip_confirmed_bash'"#;
+
+fn bash_proved(reply: &Finished) -> bool {
+    reply.status == Some(0)
+        && reply.stderr.is_empty()
+        && reply.stdout == b"__bigip_confirmed_bash\n"
+}
+
+fn require_bash(open: &Open, deadline: Deadline) -> Result<(), Problem> {
+    if open.tmsh {
+        return Err(problem(&SshError::BashLogin, false));
+    }
+    let reply = open
+        .block_on(deadline, async |session| {
+            exchange(session, "the Bash login probe", Some(BASH_PROBE), None).await
+        })
+        .map_err(|error| problem(&error, false))?;
+    if bash_proved(&reply) {
+        Ok(())
+    } else {
+        Err(problem(&SshError::BashLogin, false))
+    }
 }
 
 /// Where the requests of one account go: to the kept connection, or to a new
@@ -964,6 +998,7 @@ impl Requests<'_> {
         &self,
         call: &Call,
         reads: bool,
+        login: LoginRequirement,
         admit: &dyn Fn() -> Result<(), Problem>,
         form: impl FnOnce(bool) -> Result<Form, SshError>,
     ) -> Result<Finished, Problem> {
@@ -980,6 +1015,10 @@ impl Requests<'_> {
                 .map_err(|error| problem(&error, false))?;
             (open, channel, deadline)
         };
+        if login == LoginRequirement::Bash {
+            call.check()?;
+            require_bash(&open, deadline)?;
+        }
         let (command, input) = form(open.tmsh).map_err(|error| problem(&error, false))?;
         admit()?;
         if let Some((kept, _)) = kept.filter(|_| !reads) {
@@ -1010,7 +1049,7 @@ impl Requests<'_> {
         admit: &dyn Fn() -> Result<(), Problem>,
     ) -> Result<(bool, Finished), Problem> {
         let mut tmsh_login = false;
-        let finished = self.exchange(call, false, admit, |tmsh| {
+        let finished = self.exchange(call, false, LoginRequirement::Any, admit, |tmsh| {
             tmsh_login = tmsh;
             let (command, input) = if !tmsh {
                 (Some(forms.shell_command), forms.shell_input)
@@ -1038,24 +1077,30 @@ impl Requests<'_> {
     /// and the input to `tmsh -q`.
     fn tmsh(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let reads = request.input.is_none() && request.command.as_deref().is_some_and(only_reads);
-        let finished = self.exchange(call, reads, &|| call.check(), |is_tmsh| {
-            Ok(match (is_tmsh, &request.command, &request.input) {
-                (true, Some(command), _) => (Some(command.clone()), None),
-                (true, None, Some(input)) => (None, Some(input.clone().into_bytes())),
-                (false, Some(command), _) => {
-                    (Some(format!("tmsh -q -c {}", shell_quote(command))), None)
-                }
-                (false, None, Some(input)) => {
-                    (Some("tmsh -q".into()), Some(input.clone().into_bytes()))
-                }
-                (_, None, None) => {
-                    return Err(SshError::Output {
-                        command: "tmsh".into(),
-                        fault: "the request has no command and no input",
-                    });
-                }
-            })
-        })?;
+        let finished = self.exchange(
+            call,
+            reads,
+            LoginRequirement::Any,
+            &|| call.check(),
+            |is_tmsh| {
+                Ok(match (is_tmsh, &request.command, &request.input) {
+                    (true, Some(command), _) => (Some(command.clone()), None),
+                    (true, None, Some(input)) => (None, Some(input.clone().into_bytes())),
+                    (false, Some(command), _) => {
+                        (Some(format!("tmsh -q -c {}", shell_quote(command))), None)
+                    }
+                    (false, None, Some(input)) => {
+                        (Some("tmsh -q".into()), Some(input.clone().into_bytes()))
+                    }
+                    (_, None, None) => {
+                        return Err(SshError::Output {
+                            command: "tmsh".into(),
+                            fault: "the request has no command and no input",
+                        });
+                    }
+                })
+            },
+        )?;
         Ok(TmshReply {
             stdout: String::from_utf8_lossy(&finished.stdout).into_owned(),
             stderr: String::from_utf8_lossy(&finished.stderr).into_owned(),
@@ -1072,6 +1117,7 @@ impl Requests<'_> {
         let finished = self.exchange(
             call,
             only_reads(tmsh_command),
+            LoginRequirement::Any,
             &|| call.check(),
             |is_tmsh| {
                 let command = if is_tmsh { tmsh_command } else { shell_command };
@@ -1102,9 +1148,10 @@ impl Requests<'_> {
         call: &Call,
         request: &ShellRequest,
         reads: bool,
+        login: LoginRequirement,
     ) -> Result<ShellReply, Problem> {
         let mut wrapped = false;
-        let finished = self.exchange(call, reads, &|| call.check(), |is_tmsh| {
+        let finished = self.exchange(call, reads, login, &|| call.check(), |is_tmsh| {
             wrapped = is_tmsh;
             Ok((
                 Some(shell::command(is_tmsh, &request.command)),
@@ -1163,11 +1210,15 @@ impl TmshReadCarrier for SshConnection {
 
 impl ShellCarrier for SshConnection {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request, false))
+        self.requests(call, |to| {
+            to.shell(call, request, false, LoginRequirement::Any)
+        })
     }
 
     fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request, true))
+        self.requests(call, |to| {
+            to.shell(call, request, true, LoginRequirement::Any)
+        })
     }
 
     fn part_size(&self) -> usize {
@@ -1217,11 +1268,53 @@ impl TmshReadCarrier for Ssh {
 
 impl ShellCarrier for Ssh {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request, false))
+        self.requests(call, |to| {
+            to.shell(call, request, false, LoginRequirement::Any)
+        })
     }
 
     fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request, true))
+        self.requests(call, |to| {
+            to.shell(call, request, true, LoginRequirement::Any)
+        })
+    }
+
+    fn part_size(&self) -> usize {
+        shell::PART
+    }
+}
+
+/// A shell on an SSH account whose authenticated login must prove Bash.
+#[derive(Clone, Debug)]
+pub struct BashSsh(Ssh);
+
+impl BashSsh {
+    /// Uses the exact SSH authority, account, host key policy and credentials.
+    #[must_use]
+    pub const fn new(ssh: Ssh) -> Self {
+        Self(ssh)
+    }
+}
+
+impl ShellCarrier for BashSsh {
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.0.requests(call, |to| {
+            to.shell(call, request, false, LoginRequirement::Bash)
+        })
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.0.requests(call, |to| {
+            to.shell(call, request, true, LoginRequirement::Bash)
+        })
+    }
+
+    fn protects_stdin(&self) -> bool {
+        true
+    }
+
+    fn protects_shell_replies(&self) -> bool {
+        true
     }
 
     fn part_size(&self) -> usize {

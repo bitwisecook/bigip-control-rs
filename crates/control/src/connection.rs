@@ -77,8 +77,17 @@ enum Base {
     #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
     Ssh {
         known_hosts: PathBuf,
+        route: SshRoute,
     },
     Other,
+}
+
+#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SshRoute {
+    LoginShell,
+    Bash,
+    TmshOverBash,
 }
 
 impl Inner {
@@ -142,7 +151,7 @@ impl Inner {
                 self.plain = Some(Arc::clone(https) as Arc<dyn HttpExchange>);
             }
             #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
-            Base::Ssh { known_hosts } => {
+            Base::Ssh { known_hosts, route } => {
                 let (Some(authority), Some(account)) = (&self.authority, &self.account) else {
                     return Ok(());
                 };
@@ -155,14 +164,35 @@ impl Inner {
                     )
                     .map_err(|error| invalid_authority(authority, &error.to_string()))?,
                 );
-                self.tmsh = Some(ssh.clone());
-                self.shell = Some(ssh.clone());
-                self.files = Some(ssh.clone());
-                self.ssh = Some(ssh);
+                self.set_ssh(ssh, *route);
             }
             Base::Other => {}
         }
         Ok(())
+    }
+
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    fn set_ssh(&mut self, ssh: Arc<bigip_transport_ssh::Ssh>, route: SshRoute) {
+        if route == SshRoute::LoginShell {
+            self.tmsh = Some(ssh.clone());
+            self.shell = Some(ssh.clone());
+            self.files = Some(ssh.clone());
+            self.ssh = Some(ssh);
+        } else {
+            let bash = Arc::new(bigip_transport_ssh::BashSsh::new(Arc::unwrap_or_clone(ssh)));
+            self.set_bash(bash, route);
+        }
+    }
+
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    fn set_bash(&mut self, bash: Arc<dyn ShellCarrier>, route: SshRoute) {
+        self.tmsh = (route == SshRoute::TmshOverBash).then(|| {
+            let carrier = bigip_transport::tmsh_over_shell::TmshOverShell::new(bash.clone());
+            Arc::new(carrier) as Arc<dyn TmshCarrier>
+        });
+        self.shell = Some(bash);
+        self.files = None;
+        self.ssh = None;
     }
 }
 
@@ -279,12 +309,62 @@ impl Connection {
         let mut inner = Inner {
             base: Base::Ssh {
                 known_hosts: known_hosts.into(),
+                route: SshRoute::LoginShell,
             },
             authority: Some(authority.into()),
             account: Some(account.into()),
             ..Inner::of("ssh")
         };
         inner.rebuild()?;
+        Ok(Self::new(inner))
+    }
+
+    /// Uses an SSH connection only as Bash. Each authenticated SSH session
+    /// must prove a Bash login before any requested operation or protected
+    /// input is sent. The connection keeps the same host key policy and
+    /// credential slot.
+    ///
+    /// # Errors
+    ///
+    /// Refuses a connection that is not native SSH.
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    pub fn bash(ssh: &Self) -> Result<Self, Error> {
+        Self::bash_route(ssh, SshRoute::Bash, "Bash over SSH")
+    }
+
+    /// Sends tmsh through the explicit Bash route of an SSH connection. A
+    /// tmsh-only account is refused before the requested exchange. A driver
+    /// uses the usual tmsh catalogue and access checks with this connection.
+    ///
+    /// # Errors
+    ///
+    /// Refuses a connection that is not native SSH.
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    pub fn tmsh_over_bash(ssh: &Self) -> Result<Self, Error> {
+        Self::bash_route(ssh, SshRoute::TmshOverBash, "tmsh over Bash")
+    }
+
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    fn bash_route(ssh: &Self, route: SshRoute, kind: &'static str) -> Result<Self, Error> {
+        let Base::Ssh {
+            known_hosts,
+            route: parent_route,
+        } = &ssh.0.base
+        else {
+            return Err(ssh.refuse("a native SSH login for Bash").into());
+        };
+        let mut inner = (*ssh.0).clone();
+        inner.kind = kind;
+        inner.base = Base::Ssh {
+            known_hosts: known_hosts.clone(),
+            route,
+        };
+        if *parent_route == SshRoute::LoginShell {
+            let parent = ssh.0.ssh.as_ref().ok_or_else(|| ssh.refuse("native SSH"))?;
+            inner.set_ssh(parent.clone(), route);
+        } else {
+            inner.set_bash(ssh.shell_carrier("an explicit Bash login")?, route);
+        }
         Ok(Self::new(inner))
     }
 
@@ -606,6 +686,10 @@ impl TmshCarrier for Connection {
         self.tmsh_carrier("tmsh")?.run(call, request)
     }
 
+    fn run_read(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        self.tmsh_carrier("tmsh")?.run_read(call, request)
+    }
+
     fn protects_replies(&self) -> bool {
         self.0
             .tmsh
@@ -634,6 +718,20 @@ impl ShellCarrier for Connection {
 
     fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         self.shell_carrier("a device shell")?.read(call, request)
+    }
+
+    fn protects_stdin(&self) -> bool {
+        self.0
+            .shell
+            .as_deref()
+            .is_some_and(ShellCarrier::protects_stdin)
+    }
+
+    fn protects_shell_replies(&self) -> bool {
+        self.0
+            .shell
+            .as_deref()
+            .is_some_and(ShellCarrier::protects_shell_replies)
     }
 
     fn part_size(&self) -> usize {

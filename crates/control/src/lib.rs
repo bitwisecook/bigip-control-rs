@@ -32,6 +32,8 @@
 //! `journal` is available on Unix.
 
 mod adaptor;
+#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+mod bash;
 pub mod blocking;
 mod connection;
 pub mod model;
@@ -172,6 +174,12 @@ pub mod driver {
     pub mod rest {
         #[doc(inline)]
         pub use bigip_driver_rest::*;
+    }
+
+    /// Typed operations for an explicitly selected Bash SSH login.
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    pub mod bash {
+        pub use crate::bash::{BashCapabilities, BashDriver};
     }
 
     /// tmsh: `list`, transactions and merges, over a tmsh carrier.

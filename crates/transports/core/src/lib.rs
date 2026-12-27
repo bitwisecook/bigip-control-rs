@@ -11,6 +11,8 @@ use std::fmt;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 
+pub mod tmsh_over_shell;
+
 /// One HTTP request that a driver prepared.
 #[derive(Clone, PartialEq, Eq)]
 pub struct HttpRequest {
@@ -257,6 +259,16 @@ pub trait TmshCarrier: Send + Sync {
     /// A problem with the delivery of the request.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem>;
 
+    /// Carries a prepared read. The default uses the same path as a possible
+    /// effect. Carriers may retain a login only for a recognised read.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::run`].
+    fn run_read(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        self.run(call, request)
+    }
+
     /// Names the only writer that reboots the device, for the exact reviewed
     /// boot instance and native command. It must exclude outside software
     /// changes and other reboots until the boot has settled. The name must be
@@ -284,6 +296,10 @@ pub trait TmshCarrier: Send + Sync {
 impl<T: TmshCarrier + ?Sized> TmshCarrier for std::sync::Arc<T> {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         (**self).run(call, request)
+    }
+
+    fn run_read(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        (**self).run_read(call, request)
     }
 
     fn protects_replies(&self) -> bool {
@@ -410,6 +426,16 @@ pub trait ShellCarrier: Send + Sync {
         self.run(call, request)
     }
 
+    /// Whether a protected input reaches the verified device only as stdin.
+    fn protects_stdin(&self) -> bool {
+        false
+    }
+
+    /// Whether replies that carry protected data can travel over this shell.
+    fn protects_shell_replies(&self) -> bool {
+        false
+    }
+
     /// The most bytes of a file that one command should carry, as its input or
     /// its output.
     fn part_size(&self) -> usize {
@@ -424,6 +450,14 @@ impl<T: ShellCarrier + ?Sized> ShellCarrier for std::sync::Arc<T> {
 
     fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         (**self).read(call, request)
+    }
+
+    fn protects_stdin(&self) -> bool {
+        (**self).protects_stdin()
+    }
+
+    fn protects_shell_replies(&self) -> bool {
+        (**self).protects_shell_replies()
     }
 
     fn part_size(&self) -> usize {
