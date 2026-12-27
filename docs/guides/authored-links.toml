@@ -311,3 +311,22 @@ EstateFixture = "ruby-api/BigIP/EstateFixture.html"
 EstateFixture = "wasm-api/classes/EstateFixture.html"
 check = "wasm-api/classes/EstateFixture.html#check"
 rehearse = "wasm-api/classes/EstateFixture.html#rehearse"
+[example.dynamic-wire-plan-step]
+PlanStep = "bindings/js/docs/typescript/estate/plan-step.md"
+requires = "bindings/js/docs/typescript/estate/plan-step.md#requires"
+
+[example.dynamic-wire-preview-step]
+invoke = "bindings/js/docs/typescript/protocol.md#estate_preview"
+action = "bindings/js/docs/typescript/estate/preview-step.md#action"
+reason = "bindings/js/docs/typescript/estate/preview-step.md#reason"
+
+[example.dynamic-wire-object-id]
+ObjectId = "typescript-api/interfaces/ObjectId.html"
+authority = "typescript-api/interfaces/ObjectId.html#authority"
+kind = "typescript-api/interfaces/ObjectId.html#kind"
+name = "typescript-api/interfaces/ObjectId.html#name"
+
+[example.dynamic-wire-monitor-policy]
+invoke = "bindings/js/docs/typescript/protocol.md#monitor_policy"
+minimum = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"
+monitors = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"

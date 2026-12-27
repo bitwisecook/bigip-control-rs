@@ -131,7 +131,7 @@ EXAMPLE_FILES = {
                    "bindings/js/examples/adaptor/monitor_timing.mjs",
                    "bindings/js/examples/adaptor/virtual_configuration.mjs",
                    "fixtures/archive-objects.scf"),
-    "typescript": ("bindings/js/test/adaptor/error-matrix.fixture.mjs", "bindings/js/test/adaptor/errors.fixture.mjs", *ERROR_EXAMPLES, "bindings/js/examples/model/endpoint.mts", "bindings/js/examples/document/as3.mts", "bindings/js/examples/document/onboarding.mts",
+    "typescript": ("bindings/js/test/adaptor/error-matrix.fixture.mjs", "bindings/js/test/adaptor/errors.fixture.mjs", *ERROR_EXAMPLES, "fixtures/profiler/branch-trace.txt", "fixtures/profiler/branch-rule.jsonl", "bindings/js/examples/model/endpoint.mts", "bindings/js/examples/document/as3.mts", "bindings/js/examples/document/onboarding.mts",
                    "bindings/js/examples/adaptor/monitor_policy.mts",
                    "bindings/js/examples/estate/estate.mts", "bindings/js/examples/typescript-estate.svg",
                    "bindings/js/examples/driver/rest.mts", "bindings/js/examples/driver/inspect_rest.mts", "bindings/js/examples/driver/rest_target.mts", "bindings/js/examples/adaptor/archive.mts",
