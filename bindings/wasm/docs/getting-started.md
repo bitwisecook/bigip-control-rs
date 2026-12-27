@@ -3,8 +3,8 @@
 [Browser manual](../README.md) · [Browser API](../../../wasm-api/index.html) ·
 [Architecture](../../../docs/design/layers.md#the-adaptor)
 
-Use the browser package to inspect a saved listener and rehearse a checkout
-rollout. The page reads files that you select. The examples need no BIG-IP
+Use the browser package to inspect a saved listener, recover a fixture run
+and rehearse a checkout rollout. The page reads files that you select. The examples need no BIG-IP
 address or credentials. All fixture writes stay in memory.
 
 ## Serve the examples locally
@@ -51,6 +51,14 @@ the native view.
 
 [loadedView](../../../wasm-api/functions/loadedView.html) ·
 [Read saved evidence](archive-observation.md)
+
+## Check and recover a fixture change
+
+Use the [native browser fixture setup](checked-execution.md#initialise-the-native-browser-fixture)
+to start one adaptor. Inspect a [blocked preview](checked-execution.md#inspect-a-blocked-browser-draft)
+before committing. Then use the original run to
+[recover after a lost reply](checked-execution.md#read-the-error-record).
+The fixture records one commit after recovery.
 
 ## Rehearse checkout publication and rollback
 

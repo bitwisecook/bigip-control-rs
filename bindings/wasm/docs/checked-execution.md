@@ -13,7 +13,61 @@ and its journal.
 Initialise the Wasm module and its browser clock once before you call the
 native fixture classes. Keep the original adaptor and Wasm instance while
 inspection or recovery is pending. A new adaptor starts a new in-memory
-journal even when it uses the same fixture.
+journal even when it uses the same fixture. Follow the [local browser setup](getting-started.md#serve-the-examples-locally)
+and copy the [archive example page](../examples/adaptor/archive.html) to
+`fixture-recovery.html`. Keep its import map and replace the contents of its
+`<script type="module">` with the three excerpts below, in order. Open the
+copy from your local server and read the browser console.
+
+<a id="initialise-the-native-browser-fixture"></a>
+
+```javascript
+import init, { NativeAdaptor, NativeDrivers, NativeFixture, useBrowserClock }
+  from "bigip-control-wasm";
+
+await init();
+useBrowserClock();
+
+const pool = "/Tenant/App/web";
+const member = "/Tenant/App/web1:80";
+const fixture = NativeFixture.withPool(pool, JSON.stringify([[member, 2]]));
+const drivers = new NativeDrivers();
+drivers.addFixture("site", fixture);
+const adaptor = NativeAdaptor.open(drivers);
+const device = adaptor.device("site");
+
+function draft(memberName) {
+  const transaction = device.transaction();
+  transaction.set(device.key("ltm/pool", pool), JSON.stringify(["members", memberName, "ratio"]), "5");
+  return transaction;
+}
+```
+
+## Check the preview before admission
+
+`preview()` returns JSON. `ready: false` with an empty `blockers` array can
+mean the draft still needs its baseline. Call `load()` and inspect the
+preview again. Use `check()` to read the structured records for blockers.
+
+<a id="inspect-a-blocked-browser-draft"></a>
+
+```javascript
+const transaction = draft(member);
+const unread = JSON.parse(transaction.preview());
+console.log(unread.ready, unread.blockers);
+transaction.load();
+console.log(JSON.parse(transaction.preview()).ready);
+
+const blocked = draft("/Tenant/App/missing:80");
+blocked.load();
+console.log(JSON.parse(blocked.check()).map(error => error.code));
+```
+
+The first draft reports `false []` before loading and `true` after. The
+second draft reports `bigip.preview.absent` for the missing member. Both
+previews leave the fixture commit count at zero.
+
+## Continue the run after a lost reply
 
 <a id="read-the-error-record"></a>
 
@@ -34,6 +88,7 @@ continue other unsettled fixture runs and returns their statuses as JSON.
 <!-- example-links: dynamic-browser-recover -->
 
 ```javascript
+fixture.fault("PATCH", "/mgmt/tm/transaction", true);
 try {
   transaction.commit();
 } catch (error) {
@@ -47,9 +102,13 @@ try {
 }
 ```
 
+The injected fault drops the reply after the fixture applies the write. The
+excerpt prints the admitted run ID and `in-doubt`, then `true`. The fixture
+records one commit. Keep the same adaptor in the same page while you recover.
+
 | Evidence | Decision |
 | --- | --- |
-| Preview blocker or `not-sent` read error | Check the missing evidence and retry advice. A browser caller can schedule a later read when the advice permits it. |
+| Preview blocker or `not-sent` read error | Read `check()` for the blocker, or follow the read error's retry advice. A browser caller can schedule a later read when the advice permits it. |
 | `in-doubt` after a fixture commit | Inspect the same run in the original adaptor. Continue it with `run.outcome()`. |
 | `rolled_back` with an empty pending list | The estate fixture reversed its earlier simulated changes. |
 | Partial or pending result | Inspect each reported operation. Keep the fixture instance for evidence. A native host is required for connected execution and persistence. |
