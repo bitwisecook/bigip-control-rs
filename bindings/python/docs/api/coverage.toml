@@ -8661,6 +8661,73 @@ snippet = "preview_timeout"
 primary_properties = ["idle_timeout", "clear_idle_timeout"]
 legacy_generated_effect = "set-or-clear-description"
 
+[families.native-transport-profiles]
+title = "Read saved IP and SCTP settings and inspect their parent profiles"
+source = "bindings/python/examples/adaptor/inspect_native_transport_profiles.py"
+expected = "Generic IP: idle timeout 120, TTL mode set, IPv4 42, IPv6 50\nSCTP: idle timeout 240, heartbeat interval 45, heartbeat max burst 2, client multihoming True\nGeneric IP parent /Common/reviewIpBase: not-loaded before follow, idle timeout 60\nSCTP parent /Common/reviewSctpBase: not-loaded before follow, heartbeat interval 30"
+example_caption = "Read four saved profiles from one local archive"
+diagram_caption = "Read each child profile to find its configured settings. Follow the parent link in a new view to inspect its separate record."
+diagram_alt = "Device.load reads the local saved configuration. ProfileIpother gives IP settings and ProfileSctp gives SCTP settings. The links of each profile name its own parent."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the virtual server attachment", target = "bigip_control.model.ltm.VirtualProfile" }, { action = "Follow links into a new view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.ProfileIpother"]
+family = "native-transport-profiles"
+context = "ProfileIpother represents the saved profile for generic IP traffic."
+effect_title = "Inspect generic IP traffic settings"
+effect = "Read :attr:`idle_timeout <bigip_control.model.ltm.ProfileIpother.idle_timeout>` for the configured idle timer. Check :attr:`ip_ttl_mode <bigip_control.model.ltm.ProfileIpother.ip_ttl_mode>` before interpreting :attr:`ip_ttl_v4 <bigip_control.model.ltm.ProfileIpother.ip_ttl_v4>` and :attr:`ip_ttl_v6 <bigip_control.model.ltm.ProfileIpother.ip_ttl_v6>`. The example sets a different lifetime for each IP version. Inspect packet evidence to verify the value on forwarded traffic."
+usage = "The archive example checks the configured set mode and each lifetime field."
+terms = ["IP time to live", "Observation", "View"]
+diagram = "python-native-transport-profiles"
+example = "native-transport-profiles-python-example"
+snippet = "inspect_ip_settings"
+primary_properties = ["idle_timeout", "ip_ttl_mode", "ip_ttl_v4", "ip_ttl_v6"]
+legacy_generated_effect = "read-description"
+inherited_members = "_Holder"
+
+[entities."bigip_control.model.ltm.ProfileIpotherLinks"]
+family = "native-transport-profiles"
+context = "ProfileIpotherLinks gives the link evidence for one generic IP profile."
+effect_title = "Check the generic IP parent"
+effect = "Read :attr:`defaults_from <bigip_control.model.ltm.ProfileIpotherLinks.defaults_from>` to obtain the configured name of the parent profile. A link reason of ``not-loaded`` says the current view lacks the target object. Follow ``defaults-from`` in a new load to inspect the saved parent."
+usage = "The archive example follows the link and compares the two saved idle timers without changing either record."
+terms = ["IP time to live", "Observation", "View"]
+diagram = "python-native-transport-profiles"
+example = "native-transport-profiles-python-example"
+snippet = "inspect_ip_parent"
+primary_properties = ["defaults_from"]
+linked_members = ["defaults_from"]
+
+[entities."bigip_control.model.ltm.ProfileSctp"]
+family = "native-transport-profiles"
+context = "ProfileSctp represents the saved configuration for SCTP traffic."
+effect_title = "Inspect SCTP liveness and multihoming settings"
+effect = "Read :attr:`heartbeat_interval <bigip_control.model.ltm.ProfileSctp.heartbeat_interval>` and :attr:`heartbeat_max_burst <bigip_control.model.ltm.ProfileSctp.heartbeat_max_burst>` for the configured heartbeat interval and burst limit. Read :attr:`idle_timeout <bigip_control.model.ltm.ProfileSctp.idle_timeout>` for the separate idle timer. :attr:`client_side_multihoming <bigip_control.model.ltm.ProfileSctp.client_side_multihoming>` reports whether the profile enables multihoming on the client side. Check association evidence for the paths currently in use."
+usage = "The archive example checks the saved heartbeat controls, idle timer and client-side multihoming."
+terms = ["SCTP", "Observation", "View"]
+diagram = "python-native-transport-profiles"
+example = "native-transport-profiles-python-example"
+snippet = "inspect_sctp_settings"
+primary_properties = ["heartbeat_interval", "heartbeat_max_burst", "idle_timeout", "client_side_multihoming"]
+legacy_generated_effect = "read-description"
+inherited_members = "_Holder"
+
+[entities."bigip_control.model.ltm.ProfileSctpLinks"]
+family = "native-transport-profiles"
+context = "ProfileSctpLinks gives the link evidence for one SCTP profile."
+effect_title = "Check the SCTP parent"
+effect = "Read :attr:`defaults_from <bigip_control.model.ltm.ProfileSctpLinks.defaults_from>` to get the configured parent name. Follow ``defaults-from`` in a new view to read the parent record. Reading the parent can help explain profile configuration. It does not show the current state of an association."
+usage = "The archive example compares the configured heartbeat interval in the saved child and parent profiles."
+terms = ["SCTP", "Observation", "View"]
+diagram = "python-native-transport-profiles"
+example = "native-transport-profiles-python-example"
+snippet = "inspect_sctp_parent"
+primary_properties = ["defaults_from"]
+linked_members = ["defaults_from"]
+
 [families.native-https-udp-monitors]
 title = "Read saved HTTPS and UDP definitions and follow their links"
 source = "bindings/python/examples/adaptor/inspect_monitor_definitions.py"

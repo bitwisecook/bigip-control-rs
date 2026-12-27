@@ -1316,6 +1316,20 @@ draft against a read-only fixture.
    bigip_control.model.ltm.ProfileUdpLinks
    bigip_control.model.ltm.ProfileUdpEdit
 
+Read native transport profile settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare configured IP lifetime and SCTP liveness settings with their saved parent profiles.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileIpother
+   bigip_control.model.ltm.ProfileIpotherLinks
+   bigip_control.model.ltm.ProfileSctp
+   bigip_control.model.ltm.ProfileSctpLinks
+
 Native HTTPS and UDP monitor definitions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

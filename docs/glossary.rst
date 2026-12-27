@@ -696,3 +696,12 @@ Glossary
       A call whose result the caller can wait for separately. The binding
       documents which operations can run while the caller waits, and which
       cancellations affect the run.
+
+   SCTP
+      Stream Control Transmission Protocol. It carries messages in an
+      association. An endpoint can have multiple network addresses.
+
+   IP time to live
+      The IPv4 header field that limits how far a packet can travel. A
+      forwarding device decreases the field before it sends the packet.
+      The IPv6 Hop Limit field serves the same purpose.
