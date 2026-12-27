@@ -6477,3 +6477,469 @@ example = "management-settings-python-example"
 snippet = "inspect_time_sources"
 primary_properties = ["servers", "timezone", "restrict"]
 legacy_generated_effect = "read-description"
+
+[families.device-group-snapshot]
+title = "Read a saved device group and its configured peers"
+source = "bindings/python/examples/adaptor/inspect_device_group.py"
+expected = "Saved device group: sync-failover; auto-sync False; 2 peers\nConfigured sync leader: /Common/east.example.test\nSaved peer addresses: ConfigSync 192.0.2.10; management 198.51.100.10\nFailover state in this snapshot: unknown"
+example_caption = "Read configured membership, a saved leader flag and a peer's two addresses"
+diagram_caption = "A loaded device group contains named member entries. Use a member name to load the separate peer device configuration."
+diagram_alt = "Device.load reads the local SCF and supplies a DeviceGroup with configured sync settings. A DeviceGroupDevice entry gives a member name and leader flag. A separate load uses that name for the DeviceObject."
+design_title = "Read the sync group execution and convergence contract"
+design = "docs/design/layers.md#sync-groups"
+manual_title = "Change many devices through an estate transaction"
+manual = "bindings/python/docs/adaptor.html#change-many-devices-in-one-transaction"
+related = [{ action = "Inspect the saved traffic group", target = "bigip_control.model.cm.TrafficGroup" }, { action = "Review the estate transaction group binding", target = "bigip_control.EstateTransaction.sync_group" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.cm.DeviceGroup"]
+family = "device-group-snapshot"
+context = "DeviceGroup is the native configuration of a BIG-IP device group."
+effect_title = "Read the configured group type and member names"
+effect = "Read type to distinguish a sync-only group from a sync-failover group. Read auto_sync and devices for configured behaviour and membership. Check all expected peers separately when you need current convergence or failover ownership."
+usage = "The example loads a saved sync-failover group with two named peers and automatic sync disabled."
+terms = ["ConfigSync", "Observation", "Traffic group"]
+diagram = "python-device-group"
+example = "device-group-snapshot-python-example"
+snippet = "inspect_group"
+primary_properties = ["type", "auto_sync", "devices", "network_failover"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.cm.DeviceGroupDevice"]
+family = "device-group-snapshot"
+context = "DeviceGroupDevice is one member entry within a configured device group."
+effect_title = "Read one member's saved sync-leader flag"
+effect = "Read set_sync_leader on the named entry in DeviceGroup.devices. This is a stored configuration value. Use the member name to load the peer object and fresh peer evidence to check the running sync state."
+usage = "The example verifies the flag on the east member and on the west member before loading the east device object."
+terms = ["ConfigSync", "Object path", "Observation"]
+diagram = "python-device-group"
+example = "device-group-snapshot-python-example"
+snippet = "inspect_members"
+primary_properties = ["set_sync_leader"]
+
+[entities."bigip_control.model.cm.DeviceObject"]
+family = "device-group-snapshot"
+context = "DeviceObject is the native cm/device object that describes a device known in the cluster configuration."
+effect_title = "Distinguish the saved configuration-sync address from the management address"
+effect = "Read configsync_ip and management_ip from the device object selected by member name. A saved object provides configuration evidence. Re-read operational evidence from the expected peers to establish group convergence and current failover ownership."
+usage = "The example checks the configured addresses for the east peer and observes unknown failover state in the supplied SCF."
+terms = ["ConfigSync", "Observation"]
+diagram = "python-device-group"
+example = "device-group-snapshot-python-example"
+snippet = "inspect_device"
+primary_properties = ["hostname", "configsync_ip", "management_ip", "failover_state"]
+legacy_generated_effect = "read-description"
+
+[families.persistence-profiles]
+title = "Read saved cookie and source-address persistence profiles"
+source = "bindings/python/examples/adaptor/inspect_persistence_profiles.py"
+expected = "Cookie profile: insert example_session; parent /Common/cookie loaded\nSaved fallback: /Common/cart-source, mask 255.255.255.0, timeout 120 s\nSource-address parent: /Common/source_addr not-loaded"
+example_caption = "Inspect the saved cookie policy and follow a listener's source-address fallback"
+diagram_caption = "Load a named cookie profile directly. Follow a listener's fallback reference to inspect a separate source-address profile."
+diagram_alt = "Device.load reads the local SCF. One branch loads a named cookie profile and its parent. The other follows the virtual server's fallback to a source-address profile with a named but unloaded parent."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the virtual server's fallback link", target = "bigip_control.model.ltm.VirtualLinks.fallback_persistence" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.PersistenceCookie"]
+family = "persistence-profiles"
+context = "PersistenceCookie is the typed representation of a native cookie persistence profile."
+effect_title = "Read the cookie method and configured name"
+effect = "Read method, cookie_name and expiration to inspect the saved policy. Use links.defaults_from for its parent reference. This configuration does not show a live cookie or an active persistence record."
+usage = "The example loads a named profile with the insert method and checks its configured cookie name and followed parent."
+terms = ["Session persistence", "Observation", "View"]
+diagram = "python-persistence-profiles"
+example = "persistence-profiles-python-example"
+snippet = "inspect_cookie"
+primary_properties = ["method", "cookie_name", "expiration", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.PersistenceCookieLinks"]
+family = "persistence-profiles"
+context = "PersistenceCookieLinks gives the individual reference results for a cookie persistence profile."
+effect_title = "Follow the loaded cookie profile parent"
+effect = "Read defaults_from for the parent link. Check its reason before calling get. If the view loaded the target, get returns the parent policy from that view."
+usage = "The example explicitly follows defaults_from and obtains the /Common/cookie definition from the SCF."
+terms = ["Session persistence", "Observation", "View"]
+diagram = "python-persistence-profiles"
+example = "persistence-profiles-python-example"
+snippet = "inspect_cookie"
+primary_properties = ["defaults_from"]
+
+[entities."bigip_control.model.ltm.PersistenceSourceAddr"]
+family = "persistence-profiles"
+context = "PersistenceSourceAddr is the typed representation of a native source-address persistence profile."
+effect_title = "Inspect a loaded fallback profile's mask and timeout"
+effect = "Read mask and timeout for the configured source-address grouping and lifetime. Use a typed check when following a listener's fallback_persistence link because the target can be another persistence kind."
+usage = "The example follows the listener's fallback to a PersistenceSourceAddr with mask 255.255.255.0 and timeout 120 seconds."
+terms = ["Session persistence", "Observation", "View"]
+diagram = "python-persistence-profiles"
+example = "persistence-profiles-python-example"
+snippet = "inspect_fallback"
+primary_properties = ["mask", "timeout", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.PersistenceSourceAddrLinks"]
+family = "persistence-profiles"
+context = "PersistenceSourceAddrLinks gives the individual reference results for a source-address persistence profile."
+effect_title = "Read the configured parent name when the view lacks its object"
+effect = "Read defaults_from for the parent name and reason. A not-loaded parent can still have a configured name. Request the parent in a new view if you need to inspect its fields."
+usage = "The example loads the fallback profile while its link to /Common/source_addr remains not-loaded."
+terms = ["Session persistence", "Observation", "View"]
+diagram = "python-persistence-profiles"
+example = "persistence-profiles-python-example"
+snippet = "inspect_fallback"
+primary_properties = ["defaults_from"]
+
+[families.data-group-evidence]
+title = "Read internal data-group records and external file metadata"
+source = "bindings/python/examples/adaptor/inspect_data_groups.py"
+expected = "Internal records: primary=checkout, fallback=support\nExternal file reference: /Common/region-values not-loaded\nSaved file metadata: size 42, revision 3, separator :="
+example_caption = "Read two internal values and follow an external group's saved file reference"
+diagram_caption = "Internal groups store named records. External groups link to a file object and the view can load its saved metadata."
+diagram_alt = "Device.load reads the local SCF. The internal group stores named records directly. The external group supplies file link evidence and a followed load supplies the file object."
+design_title = "Read the data-group ownership and update contracts"
+design = "docs/design/policy-content.md#data-groups-and-other-tables"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect an iRule object that can use a data group", target = "bigip_control.model.ltm.Rule" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.DataGroupInternal"]
+family = "data-group-evidence"
+context = "DataGroupInternal represents an LTM data group with records stored in the object configuration."
+effect_title = "Select a saved record by key"
+effect = "Read records for the keyed entries available in the view. Read type for the configured record key type when the source provides it."
+usage = "The example reads the primary and fallback records of a saved string-keyed group and checks both names and values."
+terms = ["Data group", "Observation", "View"]
+diagram = "python-data-groups"
+example = "data-group-evidence-python-example"
+snippet = "read_internal"
+primary_properties = ["records", "type"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.DataGroupInternalRecord"]
+family = "data-group-evidence"
+context = "DataGroupInternalRecord is the native child object for one record of an internal data group."
+effect_title = "Read the value carried by a named record"
+effect = "Select the entry from its owning group's records and read data. Comparing records by key preserves the identity of each value."
+usage = "The example reads checkout from the primary entry and support from the fallback entry."
+terms = ["Data group", "Observation"]
+diagram = "python-data-groups"
+example = "data-group-evidence-python-example"
+snippet = "read_internal"
+primary_properties = ["data"]
+legacy_generated_effect = "read-data"
+
+[entities."bigip_control.model.ltm.DataGroupExternal"]
+family = "data-group-evidence"
+context = "DataGroupExternal represents an LTM data group with a configured file reference."
+effect_title = "Load the file object when you need its saved metadata"
+effect = "Read links.external_file_name to inspect reference evidence in the current view. Follow external_file_name to load the file object when the source supplies it. The linked object gives metadata about the file."
+usage = "The example follows the saved /Common/regions group to its file and reads the file revision, size and separator."
+terms = ["Data group", "Observation", "View"]
+diagram = "python-data-groups"
+example = "data-group-evidence-python-example"
+snippet = "read_file"
+primary_properties = ["external_file_name", "links", "type"]
+inherited_members = "_Holder"
+
+[entities."bigip_control.model.ltm.DataGroupExternalLinks"]
+family = "data-group-evidence"
+context = "DataGroupExternalLinks gives the individual reference results for an external data group."
+effect_title = "Inspect the saved external file name before following the target"
+effect = "Read external_file_name for the link result. A named target can report not-loaded. Pass external_file_name as a follow path on the group to load the file into a fresh view."
+usage = "The example verifies the named file reference and its initial not-loaded reason. A separate read follows the exact path."
+terms = ["Data group", "Object path", "View"]
+diagram = "python-data-groups"
+example = "data-group-evidence-python-example"
+snippet = "read_external"
+primary_properties = ["external_file_name"]
+
+[entities."bigip_control.model.sys.FileDataGroup"]
+family = "data-group-evidence"
+context = "FileDataGroup is the native file object that an external data group can reference."
+effect_title = "Read file metadata carried by the configuration"
+effect = "Read size, revision and separator from the loaded object. Use a file read when you need the actual record content. The object's metadata fields can be present in a configuration archive without file bytes."
+usage = "The example follows a file reference in an SCF and checks the recorded size, revision and separator."
+terms = ["Data group", "Observation", "View"]
+diagram = "python-data-groups"
+example = "data-group-evidence-python-example"
+snippet = "read_file"
+primary_properties = ["size", "revision", "separator", "checksum"]
+legacy_generated_effect = "read-type"
+
+[families.external-data-group-draft]
+title = "Check an update to an existing external data group's file reference"
+source = "bindings/python/examples/adaptor/preview_external_data_group_edit.py"
+expected = "Draft file reference: /P/regions-v1 -> /P/regions-v2\nPreview blocker: bigip.units.field; external-file-name is creation-only\nFixture capability blocker: bigip.qualify.capability\nNo run or writes"
+example_caption = "Preview an in-place file reference change against a local REST exchange"
+diagram_caption = "The setter records a proposal. Preview checks it against the existing object and reports a creation-only field blocker."
+diagram_alt = "A DataGroupExternal has a saved file reference. A DataGroupExternalEdit records a proposed name. Load reads the baseline, and preview reports that an existing object cannot update this creation-only field. It starts no run."
+design_title = "Read the external data group replacement contract"
+design = "docs/design/policy-content.md#data-groups-and-other-tables"
+manual_title = "Load and preview typed changes in Python"
+manual = "bindings/python/docs/adaptor.html#load-and-preview-the-edits"
+related = [{ action = "Inspect the current external data group", target = "bigip_control.model.ltm.DataGroupExternal" }, { action = "Read the file object metadata", target = "bigip_control.model.sys.FileDataGroup" }, { action = "Read checked preview blockers", target = "bigip_control.Preview.blockers" }]
+
+[entities."bigip_control.model.ltm.DataGroupExternalEdit"]
+family = "external-data-group-draft"
+context = "DataGroupExternalEdit holds a proposal for a native external data group."
+effect_title = "Check the creation-only restriction before planning a file replacement"
+effect = "The external_file_name setter records a proposed file name. For an existing group, preview rejects the in-place field change. The replacement design uses a new file and a new group, then changes the references that should use the new group."
+usage = "The fixture proposes a new file name on the existing group. Preview reports the creation-only field and a separate missing fixture capability. The exchange accepts GET requests only."
+terms = ["Data group", "Draft", "Baseline", "Preview"]
+diagram = "python-external-data-group-edit"
+example = "external-data-group-draft-python-example"
+snippet = "inspect_refusal"
+primary_properties = ["external_file_name", "type", "description"]
+legacy_generated_effect = "set-or-clear-description"
+
+[families.vlan-interface-attachment]
+title = "Read saved VLAN attachments and interface identities"
+source = "bindings/python/examples/adaptor/inspect_vlan_interface.py"
+expected = "VLAN 230: 1.1 tagged, 1.2 untagged\nSaved interface 1.1: if-index 11"
+example_caption = "Read two VLAN attachment modes and load the interface named by one attachment"
+diagram_caption = "The VLAN contains named interface entries with their tagging settings. Load the named interface separately to read its own fields."
+diagram_alt = "Device.load reads the local SCF. The loaded VLAN contains VlanInterface entries for tagged and untagged attachments. A separate load reads the Interface object named by an entry."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read objects into a Python view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the native VLAN", target = "bigip_control.model.net.Vlan" }, { action = "Inspect the corresponding onboarding attachment", target = "bigip_control.document.onboarding.VlanInterfaces" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.net.VlanInterface"]
+family = "vlan-interface-attachment"
+context = "VlanInterface is one named interface attachment on a native VLAN."
+effect_title = "Inspect the saved tagging mode of one attachment"
+effect = "Read tagged, untagged and tag_mode on the entry in Vlan.interfaces. These fields describe how the VLAN uses that interface. Use the entry's name to load the separate net.Interface object."
+usage = "The example compares interface 1.1 tagged and interface 1.2 untagged under VLAN 230."
+terms = ["VLAN", "Observation", "View"]
+diagram = "python-vlan-interface"
+example = "vlan-interface-attachment-python-example"
+snippet = "inspect_vlan_attachment"
+primary_properties = ["tagged", "untagged", "tag_mode"]
+legacy_generated_effect = "read-tag-mode"
+
+[entities."bigip_control.model.net.Interface"]
+family = "vlan-interface-attachment"
+context = "Interface is the typed representation of a native net/interface object."
+effect_title = "Load the named interface to inspect its own saved fields"
+effect = "Use the interface name as a key and read if_index or the configured media fields from the view. Read its VLAN entry separately when you need tagging. Check operational evidence for the current link state."
+usage = "The example loads interface 1.1 by the VLAN entry's name and checks its saved interface index."
+terms = ["VLAN", "Observation", "View"]
+diagram = "python-vlan-interface"
+example = "vlan-interface-attachment-python-example"
+snippet = "inspect_interface"
+primary_properties = ["if_index", "media", "enabled"]
+legacy_generated_effect = "read-description"
+
+[families.snat-pool]
+title = "Read a saved SNAT rule, pool and translation addresses"
+source = "bindings/python/examples/adaptor/inspect_snat_pool.py"
+expected = "SNAT pool reference: /Common/checkout-egress; source port preserve\nSaved translation names: /Common/192.0.2.40, /Common/192.0.2.41\nLoaded translation addresses: 192.0.2.40, 192.0.2.41\nConfigured traffic group: /Common/checkout-traffic not-loaded"
+example_caption = "Read the SNAT rule's pool name, then load the pool members as translation objects"
+diagram_caption = "The SNAT rule can refer to a pool. Each pool member is a translation object with its own configured address and traffic group."
+diagram_alt = "Device.load reads the local SCF. The SNAT rule names a pool. The pool retains its translation names, and a followed load supplies the translation objects and their traffic group links."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the traffic group configuration", target = "bigip_control.model.cm.TrafficGroup" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.Snat"]
+family = "snat-pool"
+context = "Snat represents a native ltm/snat rule for source network address translation."
+effect_title = "Read the configured translation pool and source-port policy"
+effect = "Read source_port for the configured source-port policy and links.snatpool for the named pool when this rule refers to one. These fields describe the policy in the current view."
+usage = "The example reads the saved preserve value and the /Common/checkout-egress pool reference."
+terms = ["SNAT", "Observation", "View"]
+diagram = "python-snat-pool"
+example = "snat-pool-python-example"
+snippet = "inspect_snat"
+primary_properties = ["source_port", "snatpool", "translation", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.SnatLinks"]
+family = "snat-pool"
+context = "SnatLinks gives individual reference results for a native SNAT rule."
+effect_title = "Read the saved pool name before following its object"
+effect = "Read snatpool for a pool reference or translation for a direct translation reference. A named link can report not-loaded when its target is absent from the view."
+usage = "The example checks the named pool link and its not-loaded reason before loading the pool separately."
+terms = ["SNAT", "View"]
+diagram = "python-snat-pool"
+example = "snat-pool-python-example"
+snippet = "inspect_snat"
+primary_properties = ["snatpool", "translation"]
+
+[entities."bigip_control.model.ltm.Snatpool"]
+family = "snat-pool"
+context = "Snatpool is a native collection of configured source translation objects."
+effect_title = "List translation names and load their saved objects"
+effect = "Read members.names for the referenced targets in the pool. Read links.members to inspect each link's evidence. Load the pool with the members follow path before iterating target objects when the initial view did not load them."
+usage = "The example reads two names from a scoped pool view, then verifies that a followed read loads both translation objects."
+terms = ["SNAT", "Observation", "View"]
+diagram = "python-snat-pool"
+example = "snat-pool-python-example"
+snippet = "inspect_pool"
+primary_properties = ["members", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.SnatpoolLinks"]
+family = "snat-pool"
+context = "SnatpoolLinks gives individual reference results for a native translation pool."
+effect_title = "Check translation target evidence for each pool member"
+effect = "Read members for the ordered link results. Each item preserves its configured name and can report a reason when the target is unavailable. Use this evidence before getting target objects."
+usage = "The example finds both names with not-loaded reasons and verifies that a followed read clears both reasons."
+terms = ["SNAT", "Observation", "View"]
+diagram = "python-snat-pool"
+example = "snat-pool-python-example"
+snippet = "inspect_pool"
+primary_properties = ["members"]
+
+[entities."bigip_control.model.ltm.SnatTranslation"]
+family = "snat-pool"
+context = "SnatTranslation is the native object for a configured source translation address."
+effect_title = "Read the address supplied by a loaded translation object"
+effect = "Read address for the value configured on that translation object. Read links.traffic_group for its configured failover group. Check traffic evidence separately to see which address a connection used."
+usage = "The example loads two translation objects and confirms their saved addresses and named traffic group."
+terms = ["SNAT", "Traffic group", "Observation"]
+diagram = "python-snat-pool"
+example = "snat-pool-python-example"
+snippet = "inspect_translations"
+primary_properties = ["address", "traffic_group", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.SnatTranslationLinks"]
+family = "snat-pool"
+context = "SnatTranslationLinks gives individual reference results for a source translation address."
+effect_title = "Read the configured traffic group separately from its state"
+effect = "Read traffic_group for the link to the configured failover group. The name can be available while the target remains not-loaded. Obtain a fresh operational observation to establish its current owner."
+usage = "The example reads the group name from both translation objects and verifies that the followed pool view has not loaded the group itself."
+terms = ["SNAT", "Traffic group", "Observation"]
+diagram = "python-snat-pool"
+example = "snat-pool-python-example"
+snippet = "inspect_translations"
+primary_properties = ["traffic_group"]
+
+[families.firewall-rule-source]
+title = "Read, edit and restore one firewall rule source list"
+source = "bindings/python/examples/adaptor/edit_firewall_rule.py"
+expected = "Configured source: /P/current-sources (not-loaded)\nPreview: 2 units; enforced source: /P/current-sources\nApplied source: /P/reviewed-sources; neighbour: /P/monitoring-sources\nRestored source: /P/current-sources; neighbour: /P/monitoring-sources"
+example_caption = "Check a named rule, change its source list and verify the apply and revert in an in-memory fixture"
+diagram_caption = "Read the rule in a scoped view. Create a separate transaction to record the replacement. The checked commit processes the stored change and the firewall apply."
+diagram_alt = "Device.load gives a policy view. Its rules map gives the selected rule and the source address-list link. Transaction.edit gives a policy draft with a named rule edit. Load and preview that change before commit."
+design_title = "Firewall policy attachments and apply"
+design = "docs/design/policy-content.md#firewall-policies"
+manual_title = "Edit objects with typed Python classes"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Read a scoped view", target = "bigip_control.Device.load" }, { action = "Check the plan and its blockers", target = "bigip_control.Transaction.preview" }, { action = "Commit a ready change", target = "bigip_control.Transaction.commit" }, { action = "Request a checked revert", target = "bigip_control.CommitOutcome.revert" }]
+
+[entities."bigip_control.model.security.FirewallPolicy"]
+family = "firewall-rule-source"
+context = "FirewallPolicy represents the stored configuration of one native security/firewall/policy object."
+effect_title = "Select a configured rule by its name"
+effect = "Read rules as a mapping from names to stored rule objects. Choose the exact rule name before reading or editing it. Check the attachment and apply evidence separately to see where its rules are in effect."
+usage = "The example selects the partner rule before reading its configured source address list."
+terms = ["Observation", "View"]
+diagram = "python-firewall-rule"
+example = "firewall-rule-source-python-example"
+snippet = "inspect_firewall_rule"
+primary_properties = ["rules", "description"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.security.FirewallPolicyRule"]
+family = "firewall-rule-source"
+context = "FirewallPolicyRule is a named entry in the policy's rules mapping."
+effect_title = "Read the configured address-list names"
+effect = "Read source_address_lists.names for the configured source list names. Read links.source_address_lists for each target's evidence. This view describes the stored rule. Check the applied policy separately before drawing conclusions about traffic."
+usage = "The example reads the selected rule's source-list name without following the target."
+terms = ["Observation", "View"]
+diagram = "python-firewall-rule"
+example = "firewall-rule-source-python-example"
+snippet = "inspect_firewall_rule"
+primary_properties = ["source_address_lists", "links", "action"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.security.FirewallPolicyRuleLinks"]
+family = "firewall-rule-source"
+context = "FirewallPolicyRuleLinks gives the individual reference results for a named rule."
+effect_title = "Distinguish a named source list from a loaded target"
+effect = "Read source_address_lists for the link results. A link can have a name and a not-loaded reason. Load the named target before using that target's fields."
+usage = "The example checks both the name and the not-loaded reason for a scoped read."
+terms = ["Observation", "View"]
+diagram = "python-firewall-rule"
+example = "firewall-rule-source-python-example"
+snippet = "inspect_firewall_rule"
+primary_properties = ["source_address_lists"]
+
+[entities."bigip_control.model.security.FirewallPolicyEdit"]
+family = "firewall-rule-source"
+context = "FirewallPolicyEdit records a policy's intended changes in a transaction."
+effect_title = "Select the existing rule to change"
+effect = "Pass the observed policy to Transaction.edit and use rules[name] to obtain a draft of the named entry. This access creates a local edit handle. Load and preview to check the stored baseline and planned operations before commit."
+usage = "The example selects the same partner entry in the draft and verifies that the fixture still enforces the original source list before commit."
+terms = ["Draft", "Preview", "Qualification"]
+diagram = "python-firewall-rule"
+example = "firewall-rule-source-python-example"
+snippet = "draft_firewall_rule"
+primary_properties = ["rules", "description", "clear_description"]
+legacy_generated_effect = "set-or-clear-description"
+
+[entities."bigip_control.model.security.FirewallPolicyRuleEdit"]
+family = "firewall-rule-source"
+context = "FirewallPolicyRuleEdit records changes to one rule in its parent's transaction."
+effect_title = "Record replacement names and check the apply separately"
+effect = "Assign source_address_lists to record replacement references locally. Load and preview before commit. The in-memory fixture supports the planned rule update and apply. Review the qualification findings for the actual device before committing an equivalent draft."
+usage = "The example verifies the earlier source list after the assignment, commits the two-unit fixture plan and then restores the selected rule. It checks the neighbouring rule after each operation."
+terms = ["Draft", "Preview", "Qualification"]
+diagram = "python-firewall-rule"
+example = "firewall-rule-source-python-example"
+snippet = "draft_firewall_rule"
+primary_properties = ["source_address_lists", "clear_source_address_lists"]
+legacy_generated_effect = "set-or-clear-description"
+
+[families.tcp-profile-parent]
+title = "Read a saved TCP profile and its named parent"
+source = "bindings/python/examples/adaptor/inspect_tcp_profile.py"
+expected = "Child: idle timeout 120; Nagle auto; delayed ACKs unset\nParent link: /Common/checkout-base (not-loaded)\nLoaded parent: /Common/checkout-base; idle timeout 240; delayed ACKs enabled"
+example_caption = "Read configured child values, then follow the parent link in a scoped archive read"
+diagram_caption = "The scoped view preserves the parent name when the target is outside the view. A followed read supplies the parent object and preserves the child's own field state."
+diagram_alt = "Device.load gives the saved TCP profile. Read the child fields and its defaults-from link. A second load follows defaults-from and supplies the parent object while the child field remains unset."
+design_title = "Named references and link evidence in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the profile entries on a listener", target = "bigip_control.model.ltm.VirtualProfile" }, { action = "Inspect the state of an observed field", target = "bigip_control.FieldState" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.ProfileTcp"]
+family = "tcp-profile-parent"
+context = "ProfileTcp represents a native ltm/profile/tcp object. A virtual server can attach this profile to configure TCP behaviour."
+effect_title = "Read the child's own values and inspect its parent separately"
+effect = "Read idle_timeout and nagle to inspect the saved idle timeout and Nagle mode. Use field_state to see whether the source reports a value for a field. After following defaults-from, read defaults_from to inspect the separate parent object. Read operational evidence for a connection's actual behaviour."
+usage = "The example compares the child and parent timeouts. Its child still reports delayed-acks as unset after the load returns a parent with delayed acknowledgements enabled."
+terms = ["TCP", "Nagle algorithm", "Observation", "View"]
+diagram = "python-tcp-profile"
+example = "tcp-profile-parent-python-example"
+snippet = "inspect_parent"
+primary_properties = ["idle_timeout", "nagle", "delayed_acks", "defaults_from", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileTcpLinks"]
+family = "tcp-profile-parent"
+context = "ProfileTcpLinks gives the individual reference results for a native TCP profile."
+effect_title = "Read the parent name before loading its settings"
+effect = "Read defaults_from for the configured parent name and the reason if the target is unavailable from the view. Follow defaults-from in a load when you need the settings of that parent."
+usage = "The initial read reports not-loaded for the named parent. The full script follows the link and verifies that the result has a parent object."
+terms = ["TCP", "Observation", "View"]
+diagram = "python-tcp-profile"
+example = "tcp-profile-parent-python-example"
+snippet = "inspect_child"
+primary_properties = ["defaults_from"]

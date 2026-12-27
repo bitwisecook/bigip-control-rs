@@ -228,6 +228,8 @@ a separate change.
    :nosignatures:
 
    bigip_control.model.net.Vlan
+   bigip_control.model.net.VlanInterface
+   bigip_control.model.net.Interface
    bigip_control.model.net.Self
    bigip_control.model.net.Trunk
    bigip_control.model.net.RouteDomain
@@ -924,6 +926,15 @@ configuration as text.
    bigip_control.model.ltm.VirtualAddress
    bigip_control.model.ltm.VirtualAddressLinks
    bigip_control.model.cm.TrafficGroup
+   bigip_control.model.cm.DeviceGroup
+   bigip_control.model.cm.DeviceGroupDevice
+   bigip_control.model.cm.DeviceObject
+   bigip_control.model.ltm.Snat
+   bigip_control.model.ltm.SnatLinks
+   bigip_control.model.ltm.Snatpool
+   bigip_control.model.ltm.SnatpoolLinks
+   bigip_control.model.ltm.SnatTranslation
+   bigip_control.model.ltm.SnatTranslationLinks
    bigip_control.model.ltm.Pool
    bigip_control.model.ltm.PoolEdit
    bigip_control.model.ltm.PoolMember
@@ -937,10 +948,20 @@ configuration as text.
    bigip_control.model.ltm.ProfileHttp2Links
    bigip_control.model.ltm.ProfileHttpEdit
    bigip_control.model.ltm.ProfileHttp2Edit
+   bigip_control.model.ltm.PersistenceCookie
+   bigip_control.model.ltm.PersistenceCookieLinks
+   bigip_control.model.ltm.PersistenceSourceAddr
+   bigip_control.model.ltm.PersistenceSourceAddrLinks
    bigip_control.model.ltm.PoolMemberEdit
    bigip_control.model.ltm.Node
    bigip_control.model.ltm.NodeEdit
    bigip_control.model.ltm.Rule
+   bigip_control.model.ltm.DataGroupInternal
+   bigip_control.model.ltm.DataGroupInternalRecord
+   bigip_control.model.ltm.DataGroupExternal
+   bigip_control.model.ltm.DataGroupExternalLinks
+   bigip_control.model.ltm.DataGroupExternalEdit
+   bigip_control.model.sys.FileDataGroup
    bigip_control.model.addresses.IPv4Destination
    bigip_control.model.addresses.IPv6Destination
 
@@ -981,6 +1002,35 @@ Read the named certificate and key choices linked from a client-side listener.
    bigip_control.model.ltm.ProfileServerSslEdit
    bigip_control.model.sys.FileSslCert
    bigip_control.model.sys.FileSslKey
+
+Firewall rule source references
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the configured lists on a named firewall rule and inspect the draft of a
+replacement before commit.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.security.FirewallPolicy
+   bigip_control.model.security.FirewallPolicyRule
+   bigip_control.model.security.FirewallPolicyRuleLinks
+   bigip_control.model.security.FirewallPolicyEdit
+   bigip_control.model.security.FirewallPolicyRuleEdit
+
+TCP profile inheritance
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a saved TCP profile and inspect the defaults it names separately from the
+values reported on the child.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileTcp
+   bigip_control.model.ltm.ProfileTcpLinks
 
 Generated model implementation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

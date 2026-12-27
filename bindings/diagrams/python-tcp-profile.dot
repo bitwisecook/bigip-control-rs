@@ -1,0 +1,13 @@
+digraph python_tcp_profile {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad a scoped view from the SCF"];
+    child [label="ProfileTcp\nRead the child's own fields"];
+    link [label="ProfileTcpLinks.defaults_from\nRead the parent name and link evidence"];
+    parent [label="ProfileTcp.defaults_from\nRead the parent after following the link"];
+    state [label="FieldState\nThe child field remains unset"];
+    view -> child;
+    child -> link [label="read links"];
+    link -> parent [label="load with defaults-from"];
+    child -> state [label="read field_state"];
+}
