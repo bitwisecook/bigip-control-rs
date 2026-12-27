@@ -884,6 +884,28 @@ impl Device {
         &self.authority
     }
 
+    /// Reads one bounded performance history snapshot from this authority
+    /// through a caller-supplied provider pinned to `member`.
+    ///
+    /// # Errors
+    /// As [`stats::history::read`](bigip_adaptor::stats::history::read).
+    pub fn read_history_with(
+        &self,
+        call: &Call,
+        member: bigip_call::DeviceIdentity,
+        request: bigip_adaptor::stats::history::HistoryRequest,
+        provider: &dyn bigip_adaptor::stats::history::HistoryProvider,
+    ) -> Result<bigip_adaptor::stats::history::HistoryExport, Error> {
+        let expected = bigip_adaptor::stats::history::HistoryOrigin {
+            authority: self.authority().into(),
+            device: member,
+        };
+        Ok(
+            bigip_adaptor::stats::history::read(call, &expected, request, provider)
+                .map_err(|problem| problem.device(self.authority()))?,
+        )
+    }
+
     /// Runs one targeted diagnostic from the selected device plane.
     ///
     /// The supplied runner must implement that plane. This method does not

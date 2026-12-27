@@ -78,3 +78,59 @@ fn an_estate_probe_selects_one_authority_and_keeps_its_plane() -> Result<(), Err
     assert_eq!(receipt.origin, runner.0.borrow()[1]);
     Ok(())
 }
+
+#[test]
+fn history_uses_the_device_authority_before_exporting() -> Result<(), Error> {
+    use bigip_control::stats::history::{
+        HistoryFormat, HistoryOrigin, HistoryProvider, HistoryRequest, HistorySource,
+        HistoryWindow, SnapshotReceipt,
+    };
+
+    struct History(HistoryOrigin);
+
+    impl HistoryProvider for History {
+        fn origin(&self, _: &Call) -> Result<HistoryOrigin, Problem> {
+            Ok(self.0.clone())
+        }
+
+        fn export(
+            &self,
+            _: &Call,
+            _: &HistoryOrigin,
+            _: HistoryRequest,
+            _: &mut dyn std::io::Write,
+        ) -> Result<SnapshotReceipt, Problem> {
+            panic!("a provider for another authority must not get an export request");
+        }
+    }
+
+    let adaptor = Adaptor::open(
+        [("east", Connection::exchange(NoCarrier))],
+        Providers::in_memory(),
+    )?;
+    let member = bigip_call::DeviceIdentity {
+        member: "machineId:lab".into(),
+        version: "21.1.0.4".into(),
+        build: "0.0.3".into(),
+    };
+    let provider = History(HistoryOrigin {
+        authority: "west".into(),
+        device: member.clone(),
+    });
+    let request = HistoryRequest {
+        source: HistorySource::DeviceThroughput,
+        format: HistoryFormat::PortableJsonV1,
+        window: HistoryWindow {
+            start: 100,
+            end: 200,
+        },
+        max_bytes: 4096.try_into().unwrap(),
+    };
+    let error = adaptor
+        .device("east")?
+        .read_history_with(&Call::new(), member, request, &provider)
+        .unwrap_err();
+    assert_eq!(error.problem().code, "bigip.history.origin");
+    assert_eq!(error.problem().native.device.as_deref(), Some("east"));
+    Ok(())
+}

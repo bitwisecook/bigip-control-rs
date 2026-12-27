@@ -346,28 +346,34 @@ These series have sample intervals, consolidation functions and retention
 windows. They can differ from live counters even on the same device.
 [F5 describes the performance data sources and sampling intervals](https://my.f5.com/manage/s/article/K000158852).
 
-Expose a typed history source catalogue with supported series per build.
-Begin with a small set of device-level series such as throughput and
-connections. Give each source a stable ID and describe its scope,
-metrics, units, retention and available resolutions. A caller selects an
-ID, member and byte limit. The driver resolves the ID to the qualified
-path and opens only that file. Keep the existing arbitrary device file
-paths outside this endpoint.
+Use `stats::history::SOURCES` for the two device-level source IDs and their
+portable metric definitions. These definitions give units for the portable
+projection. Native data source names, retention and intervals require
+evidence from the appliance build.
 
-Offer both a bounded raw RRD download for compatible clients and, where
-qualified, a portable export for client-side rendering. Return the actual
-start and end, step, data source definitions, consolidation function,
-last update, source format and digest when available. Preserve unknown
-samples and report resampling or incomplete coverage. A portable
-time-series response can give the same data in a typed form without
-requiring an RRD binary parser on the client.
+On BIG-IP 21.1.0.4 build 0.0.3, the reviewed `connections` and `throughput`
+files had RRD header version `0003` and a 10-second primary step. Their
+AVERAGE archives used 10-second, 30-second, 1-minute and 10-minute intervals,
+with nominal retention of 3 hours, 24 hours, 7 days and 30 days respectively.
+The inventory did not establish the populated range. On that appliance,
+`/var/rrd` was a symlink. The SDK does not open it.
 
-Qualify against the device build and file format. An RRD can change
-while the appliance updates it. Use a provider that can establish a
-consistent snapshot or report that the read changed. Refuse unrecognised
-series, symlinks, unknown formats and downloads beyond the caller's
-limit. Report device-level and per-object history separately. Do not
-attribute an RRD device aggregate to a virtual server on that device.
+`Device::read_history_with` takes one source ID, exact member and build, UTC
+window, byte limit and caller-supplied provider. The provider keeps the read on
+the selected member and exports a consistent snapshot. The adaptor checks
+the origin before and after the read, compares the receipt to the bounded
+reply, and checks the actual start, end, sample step and metric columns.
+`PortableJsonV1` retains unknown samples, the consolidation function, an
+optional last update and the provider's resampling evidence. A valid reply
+can cover only part of the requested window.
+
+The native RRD route is open qualification work. A built-in carrier must
+resolve a reviewed source ID to one file on the exact build, refuse symlinks,
+identify the file format and establish a consistent snapshot during updates.
+Ordinary SFTP download only proves the bytes it received. The catalogue
+currently lists no qualified native build, so an RRD request refuses before
+provider or device access. Device aggregates stay separate from per-object
+history.
 
 ## Read logs now and resume them later
 
