@@ -9,13 +9,68 @@ application rollout plans in stages.
 
    glossary
 
-- :class:`~bigip_control.adaptor.Adaptor` selects a configured authority.
-  Its :class:`~bigip_control.adaptor.Device` loads observations and drafts
-  checked changes through the configured drivers.
-- :class:`bigip_control.estate.Estate` previews a manifest, compares it with the
-  target and deploys it to a fixture.
-- :func:`bigip_control.application.plan` plans blue/green and canary stages on
-  the traffic topology of an estate.
+.. _python-owning-layer-map:
+
+Where a Python call belongs
+---------------------------
+
+Start at the layer that owns your operation. Select a node in the diagram
+to open its Python reference.
+
+.. graphviz:: /diagrams/python-owning-layers.dot
+   :name: python-owning-layers-diagram
+   :caption: An estate orders work across authorities. An adaptor selects one device handle.
+   :alt: A Python program can plan at the estate or read directly through an adaptor.
+         The estate uses the execution journal and adaptor. The adaptor returns a device
+         handle that reads observations and sends native operations through a driver
+         and transport.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 23 37 40
+
+   * - Goal
+     - Start here
+     - What the call owns
+   * - Plan an application rollout
+     - :func:`bigip_control.application.plan`
+     - Calculates blue/green or canary stages from the supplied topology.
+       Planning makes no device request.
+   * - Coordinate several authorities
+     - :class:`bigip_control.Estate` or :class:`bigip_control.estate.Estate`
+     - The top-level estate coordinates checked transactions.
+       The manifest estate previews placement and rehearses it on a fixture.
+   * - Work on one authority
+     - :class:`~bigip_control.adaptor.Adaptor` or
+       :class:`~bigip_control.adaptor.AsyncAdaptor`
+     - Binds each authority to a driver and journal. Selecting a
+       :term:`Device handle` makes no device request.
+   * - Read evidence or draft a change
+     - :class:`~bigip_control.adaptor.Device` or
+       :class:`~bigip_control.adaptor.AsyncDevice`
+     - Loads a :class:`~bigip_control.adaptor.View` from the source.
+       A draft holds intended edits until check and admission.
+   * - Continue work after admission
+     - :class:`~bigip_control.adaptor.Run` or
+       :class:`~bigip_control.adaptor.AsyncRun`
+     - Identifies the admitted work in the :term:`Journal`. Use the same
+       :term:`Run` to inspect or wait again after a timeout.
+   * - Choose native operations or a carrier
+     - :class:`~bigip_control.driver.ListDriver`,
+       :class:`~bigip_control.driver.CachedDriver`,
+       :class:`bigip_control.Connection` or
+       :class:`bigip_control.transport.Exchange`
+     - The driver handles the protocol or archive format.
+       The :term:`Carrier` supplies the exchange or source bytes.
+
+`Adaptor, estate and application walkthrough`_ ·
+`Shared layer design <../docs/design/layers.html#the-adaptor>`_ ·
+`Python call and wait design <../docs/design/async-calls.html#python>`_
+
+.. _python-native-read-snapshot-example:
+
+Read a saved listener and pool
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Run this example with the path of an SCF and the full path of a virtual server:
 
@@ -39,9 +94,8 @@ Run this example with the path of an SCF and the full path of a virtual server:
                print(virtual.default_pool.name, *virtual.default_pool.members)
 
 
-The `Adaptor, estate and application walkthrough`_ shows how to pass typed
-objects through the layers. The `iRule profiling examples`_ show disassembly with
-source locations, and instruction counts.
+The `iRule profiling examples`_ show disassembly with source locations and
+instruction counts.
 
 BIG-IP catalogue
 ----------------

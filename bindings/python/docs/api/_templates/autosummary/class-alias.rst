@@ -13,3 +13,6 @@
    This import gives the same class as :class:`{{ native_coverage.aliases[fullname] }}`.
    See that reference for the fields, error-handling examples and execution context.
 {% endif %}
+
+{% set guide = native_coverage.get("owning_guides", {}).get(fullname) %}
+{% if guide %}{% include "autosummary/owning-entry.rst" %}{% endif %}

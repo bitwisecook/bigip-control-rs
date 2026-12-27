@@ -1664,6 +1664,102 @@ snippet = "revert_async"
 link_map = "outcome-async"
 terms = ["Run", "Rollback"]
 
+[owning_guides."bigip_control.adaptor.Adaptor"]
+decision = "Open one adaptor for the named authorities in your blocking program. Use a configured driver for each authority and a persistent journal if another process must find its admitted runs."
+terms = ["Adaptor", "Authority", "Journal"]
+diagram = "python-adaptor-sync"
+link_map = "qualify-sync"
+snippet = "read_sync"
+first_line = 'drivers = {"east": RestDriver'
+last_line = 'device: Device = adaptor.device'
+example = "bigip-control-adaptor-qualify-python-example"
+calls = [
+    { method = "open", effect = "Binds the drivers and providers without a device request." },
+    { method = "device", effect = "Selects the authority locally and returns a Device handle." },
+    { method = "recover", effect = "Continues unfinished journal work. It can contact the device." },
+]
+
+[owning_guides."bigip_control.adaptor.AsyncAdaptor"]
+decision = "Use this adaptor in an asyncio program. Configuration and authority selection are ordinary calls. Use async with for its lifetime."
+terms = ["Adaptor", "Authority", "Device handle"]
+diagram = "python-adaptor-async"
+link_map = "qualify-async"
+snippet = "read_async"
+first_line = 'drivers = {"east": RestDriver'
+last_line = 'device: AsyncDevice = adaptor.device'
+example = "bigip-control-asyncadaptor-qualify-python-example"
+calls = [
+    { method = "open", effect = "Call synchronously. It binds the drivers without a device request." },
+    { method = "device", effect = "Call synchronously to select the authority." },
+    { method = "run", effect = "Await journal lookup to obtain the original AsyncRun." },
+    { method = "recover", effect = "Await the recovery result. Recovery can contact the device." },
+]
+
+[owning_guides."bigip_control.adaptor.Device"]
+decision = "Use this handle when the next operation concerns one authority. A loaded view holds the observations from that read. Start a transaction when you need to propose a change."
+terms = ["Device handle", "Observation", "Configuration cache"]
+diagram = "python-adaptor-sync"
+link_map = "qualify-sync"
+snippet = "read_sync"
+first_line = 'key = device.key(Pool, POOL)'
+last_line = 'assert observed is not None'
+example = "bigip-control-device-qualify-python-example"
+calls = [
+    { method = "key", effect = "Builds a typed reference without a read." },
+    { method = "load", effect = "Blocks for fresh observations from the configured source." },
+    { method = "load_kept", effect = "Blocks for a view. An explicit age permits a cache answer." },
+    { method = "transaction", effect = "Creates a local draft without sending a change." },
+]
+
+[owning_guides."bigip_control.adaptor.AsyncDevice"]
+decision = "Select this handle synchronously from AsyncAdaptor. Await device reads. Keep view lookups and draft edits in your own code."
+terms = ["Device handle", "Observation", "Configuration cache"]
+diagram = "python-adaptor-async"
+link_map = "qualify-async"
+snippet = "read_async"
+first_line = 'key = device.key(Pool, POOL)'
+last_line = 'assert observed is not None'
+example = "bigip-control-asyncdevice-qualify-python-example"
+calls = [
+    { method = "key", effect = "Builds a typed reference synchronously without a read." },
+    { method = "load", effect = "Await fresh observations from the configured source." },
+    { method = "load_kept", effect = "Await a view that can use a cache answer within the explicit age." },
+    { method = "transaction", effect = "Creates the local draft synchronously." },
+]
+
+[owning_guides."bigip_control.adaptor.Transaction"]
+decision = "Use this blocking draft for one authority. A preview uses evidence already held. Qualification reads the footprint again. Commit can admit work that continues after your wait."
+terms = ["Draft", "Qualification", "Admission", "Run"]
+diagram = "python-synchronous-transaction"
+link_map = "qualify-sync"
+snippet = "read_sync"
+first_line = 'tx.edit(pool(POOL))'
+last_line = 'assert tx.run is None'
+example = "bigip-control-transaction-qualify-python-example"
+calls = [
+    { method = "preview", effect = "Builds a plan from local evidence. It sends nothing." },
+    { method = "qualify", effect = "Reads the footprint again without applying the edits." },
+    { method = "submit", effect = "Admits the checked change and returns a Run." },
+    { method = "commit", effect = "Submits the change and blocks for its outcome." },
+]
+
+[owning_guides."bigip_control.adaptor.AsyncTransaction"]
+decision = "Edit and preview this draft synchronously. Await a baseline load or qualification for new evidence. If you cancel the wait after admission, the run can still finish."
+terms = ["Draft", "Qualification", "Admission", "Run"]
+diagram = "async-commit"
+diagram_alt = "A checked commit admits a durable run. The caller waits for the outcome of that same run."
+link_map = "qualify-async"
+snippet = "read_async"
+first_line = 'tx.edit(pool(POOL))'
+last_line = 'assert preview.is_ready() and qualified.is_ready()'
+example = "async-transaction-commit-example"
+calls = [
+    { method = "preview", effect = "Builds a plan from local evidence synchronously." },
+    { method = "qualify", effect = "Await the fresh footprint check. It applies no edits." },
+    { method = "submit", effect = "Await admission to get an AsyncRun." },
+    { method = "commit", effect = "Await admission and the outcome. Keep tx.run if the caller wait ends." },
+]
+
 [families.qualify-pool]
 title = "Read and qualify a device change"
 source = "bindings/python/examples/adaptor/qualify_pool.py"
@@ -1729,7 +1825,8 @@ calls = [
     { method = "access", effect = "Reads the account scope, or returns None for a source without an account, such as an archive." },
     { method = "license_status", effect = "Reads reported licence fields through a protected live driver. Missing fields are None." },
     { method = "baseline_readiness", effect = "Reads local configuration, licence-command and provisioning readiness. Unknown flags are None." },
-    { method = "load", effect = "Reads the selected kinds or keys through the configured source. It returns a View that holds the observations." },
+    { method = "load", effect = "Reads fresh observations for the selected kinds or keys. The returned View holds that evidence." },
+    { method = "load_kept", effect = "Reads the same targets and allows an answer within both cache age limits. The per-read max_age is in seconds." },
     { method = "statistics", effect = "Reads statistics for the selected kind against the given View." },
     { method = "workload_status", effect = "Reads status for the objects and entries written by the workload. It takes no action on a run." },
     { method = "adopt", effect = "Reads the objects and records their approved ownership in the adaptor journal." },
@@ -1819,6 +1916,8 @@ snippet = "read_async"
 link_map = "qualify-async"
 terms = ["Authority", "Baseline", "Preview"]
 calls = [
+    { method = "load", effect = "Await fresh observations for the selected kinds or keys." },
+    { method = "load_kept", effect = "Await a View that allows an answer within both cache age limits. The per-read max_age is in seconds." },
     { method = "identity", effect = "Await the device version and build read." },
     { method = "access", effect = "Await the account scope read. An archive has no account and gives None." },
     { method = "license_status", effect = "Await the reported licence fields through a protected live driver." },

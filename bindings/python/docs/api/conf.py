@@ -14,6 +14,7 @@ from urllib.parse import urlsplit, urlunsplit
 from docutils import nodes
 from sphinx import addnodes
 from sphinx.ext.autodoc import MethodDocumenter
+from sphinx.ext.graphviz import graphviz
 
 project = "BIG-IP Python bindings"
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary", "sphinx.ext.graphviz"]
@@ -158,6 +159,9 @@ def link_reference_examples(app, page, _template, context, _doctree):
         family_links = REFERENCE_LINKS["family_examples"][entity.get("link_map", entity["family"])]
         fragment = f"{filename.replace('.', '-').replace('_', '-').lower()}-{entity['example']}"
         examples = {**examples, fragment: family_links}
+    if guide := NATIVE_COVERAGE.get("owning_guides", {}).get(qualified):
+        fragment = f"python-owning-{qualified.rsplit('.', 1)[-1].lower()}-example"
+        examples = {**examples, fragment: REFERENCE_LINKS["family_examples"][guide["link_map"]]}
     symbol = page.removeprefix("api/bigip_control.")
     observation = GENERATED_OBSERVATIONS.get(page.removeprefix("api/"))
     if observation:
@@ -265,6 +269,14 @@ def add_adaptor_member_aliases(app, doctree):
                                    aliased=True, location=signature)
 
 
+def resolve_diagram_api_links(app, doctree):
+    """Use each page's depth for diagrams shared with the one-level API pages."""
+    prefix = "../" * app.env.docname.count("/")
+    if prefix != "../":
+        for diagram in doctree.findall(graphviz):
+            diagram["code"] = diagram["code"].replace('URL="../api/', f'URL="{prefix}api/')
+
+
 def keep_examples_in_page(app, doctree):
     """Keep marked example sections out of navigation while preserving their links."""
     example_anchors = {
@@ -294,6 +306,7 @@ def setup(app):
     app.connect("autodoc-process-docstring", format_generated_defaults)
     # Filter after Sphinx collects the navigation tree from the document.
     app.connect("doctree-read", add_adaptor_member_aliases)
+    app.connect("doctree-read", resolve_diagram_api_links)
     app.connect("doctree-read", keep_examples_in_page, priority=800)
     app.connect("doctree-resolved", link_published_designs)
     app.connect("env-updated", collect_glossary_definitions)

@@ -78,6 +78,7 @@ Providers = "Providers"
 ".committed" = "AsyncOutcome#committed"
 
 [diagram_sources]
+python-owning-layers = "../../docs/guides/control-layers"
 python-adaptor-sync = "python-adaptor-qualification"
 python-adaptor-async = "python-adaptor-qualification"
 python-outcome-sync = "python-run-outcome"
@@ -86,6 +87,15 @@ python-prepared-sync = "python-prepared-switch"
 python-prepared-async = "python-prepared-switch"
 durable-run-sync = "durable-run"
 durable-run-async = "durable-run"
+
+[diagram.python-owning-layers]
+estate = "Estate"
+executor = "adaptor.Run"
+adaptor = "adaptor.Adaptor"
+device = "adaptor.Device"
+model = "adaptor.View"
+driver = "driver.ListDriver"
+transport = "Connection"
 
 [diagram.durable-run-sync]
 identity = "Run#id"
@@ -562,6 +572,7 @@ submit = "Transaction#submit"
 outcome = "Run#outcome"
 
 [family_examples.qualify-sync]
+"Adaptor.open" = "Adaptor#open"
 Transaction = "Transaction"
 Preview = "Preview"
 "draft.requirements" = "Preview#requirements"
@@ -586,6 +597,7 @@ pool = "pool"
 "tx.qualify" = "Transaction#qualify"
 
 [family_examples.qualify-async]
+"AsyncAdaptor.open" = "AsyncAdaptor#open"
 AsyncAdaptor = "AsyncAdaptor"
 AsyncDevice = "AsyncDevice"
 Connection = "Connection"
