@@ -23,6 +23,11 @@ Invoke runs one operation and decodes its result into the pointer `result`. If
 `APIError`, which can be in a `declared.DeclarationError`, a
 `declared.DeclaredApplyError`, a `secret.SecretError` or a `tmsh.TmshError`. Failures of the process and of JSON return other errors.
 
+If cancellation stops the bridge before a reply, check `ctx.Err()` for the
+caller context. The process error cannot establish the operation's outcome on
+BIG-IP. The [native adaptor](errors-and-recovery.md#find-the-admitted-run) has
+its own context and run recovery contract.
+
 ## Functions of the layer packages
 
 The functions of the other packages take a client after the context. For

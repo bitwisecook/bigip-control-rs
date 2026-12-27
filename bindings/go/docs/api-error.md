@@ -5,7 +5,10 @@
 `APIError` reports a rejection sent by the bridge in its protocol reply.
 Use `errors.As` to find the rejection and `errors.Is` to handle its
 [taxonomy](../../../docs/design/errors.md#one-taxonomy). A failure to
-start the process or decode its response can return another error type.
+start the process, cancellation before a reply, or a failure to decode the
+response can return other errors. A process error carries no structured
+delivery evidence. See [Client.Invoke](client.md#invoke) for its context
+behaviour.
 
 [Client](client.md#invoke) ·
 [Protocol reply](../../protocol/docs/README.md#errors) ·

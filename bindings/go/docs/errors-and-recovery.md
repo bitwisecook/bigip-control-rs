@@ -39,13 +39,17 @@ and secret values out of routine logs.
 Use `errors.As` with `*bigip.InDoubtError` or `*bigip.PartialError`. Keep
 `InDoubtError.Run`; use `PartialError.Outcomes()` to inspect each item.
 An item with a nil error succeeded. `bigip.Retryable(err)` tells whether
-the same call may retry. A context that ends after admission stops the wait. Use
-`errors.As` with `*native.WaitError` to inspect that failure. Keep the
-admitted run ID from the transaction or structured error.
+the same call may retry. Cancellation or a deadline after admission ends
+the caller's wait. The run can continue. Use `errors.As` with
+`*native.WaitError` and `errors.Is` with `context.Canceled` or
+`context.DeadlineExceeded`. Its `Run` field can be empty if the wait ends
+before the caller gets an admitted run ID. Keep the recorded ID when available.
 
-Reopen with `Adaptor.Run(ctx, id)`. `Run.Status(ctx)` reads the journal.
-`Run.Outcome(ctx)` continues the existing run or returns its outcome.
-`Run.Stop(ctx)` requests a safe stop. Use `Outcome.Revert(ctx)` for a
+Reopen with `Adaptor.Run(ctx, id)`. `Run.Status(ctx)` reads the journal
+without contacting BIG-IP. `Run.Outcome(ctx)` returns a recorded outcome or
+continues that run. It can contact BIG-IP to verify or complete work. Use
+`Adaptor.Recover(ctx)` for recovery across all unfinished runs in the adaptor's
+journal. `Run.Stop(ctx)` requests a safe stop. Use `Outcome.Revert(ctx)` for a
 checked inverse.
 
 <a id="go-record-run-identity"></a>
@@ -71,8 +75,9 @@ ID from [WaitError](../../../go-api/adaptor/native/WaitError.html) or get
 the admitted handle from [Transaction.Run](../../../go-api/adaptor/native/Transaction.html#Run).
 When you still have only the request ID, call
 [Adaptor.RunForRequest](../../../go-api/adaptor/native/Adaptor.html#RunForRequest)
-on the same journal. Use the same authority setup if another process
-reopens the journal.
+on the same journal. This lookup uses the request ID alone. It does not
+compare edits. Use the same authority setup if another process reopens the
+journal. Use a fresh context for the lookup and the wait.
 
 <a id="go-resume-original-run"></a>
 
@@ -89,8 +94,6 @@ if err != nil {
 }
 defer outcome.Close()
 ```
-
-Use a fresh context for this wait.
 
 ### Read a run status
 
@@ -130,7 +133,8 @@ printf 'rest-transaction/lost-after-apply\tapply\t0\t\n' |
     go -C "$BIGIP_GO_SDK" run "$fixture"
 ```
 
-The fixture applies the write and drops the reply. Check for
+The fixture applies the write and drops the reply. It uses `Adaptor.Recover`
+with one unfinished run, then reads that run's outcome. Check for
 `maybe-delivered`, `applied=true`, `state=in-doubt`, `recovered=committed`,
 `recovered_state=committed` and `sends=1`. The send count covers the target
 commit request. Recovery verifies the change without sending it again.
