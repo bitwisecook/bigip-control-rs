@@ -164,14 +164,40 @@ the two match. Run `ruby certificate_path.rb backup.ucs /Shop/checkout`.
 
 ## Rehearse a failed DNS publication
 
-![The Ruby estate fixture applies LTM and DNS changes. After a refused publication, it compensates in reverse order.](../examples/estate.svg)
+Use the saved [checkout fixture](../../../fixtures/estate/checkout-rehearsal.json)
+and the [checkout timeline](../../../docs/design/checkout-workload.md#checkout-timeline).
+The fixture stores device states in memory. Ruby runs each step
+synchronously. You can inspect the preview before checking readiness.
 
-Install the gem. Then run this command from the repository
-root.
+<a id="verify-the-ruby-rollback"></a>
+
+```ruby
+require "bigip"
+
+estate = BigIP::EstateFixture.new("fixtures/estate/checkout-rehearsal.json", reject_publication: true)
+abort "fixture has a blocker" unless estate.check.ready?
+result = estate.rehearse
+abort "fixture did not finish" unless result.mode == :rolled_back && result.pending.empty?
+```
+
+[BigIP::EstateFixture#check](../../../ruby-api/BigIP/EstateFixture.html#method-i-check)
+· [BigIP::EstateFixture#rehearse](../../../ruby-api/BigIP/EstateFixture.html#method-i-rehearse)
+· [Estate contract](../../../docs/design/layers.md#estate-transactions)
+
+Install the gem. Run the [complete script](../examples/estate/estate.rb)
+from the source tree or unpacked manual:
 
 ```sh
 ruby bindings/ruby/examples/estate/estate.rb fixtures/estate/checkout-rehearsal.json rollback
 ```
+
+Expect `rolled_back`, with one refused Wide IP write and five
+restorations in reverse order. The script checks that the pending
+list is empty. Pass `preview` to inspect the plan without fixture writes.
+
+<a id="ruby-checkout-fixture-diagram"></a>
+
+![The Ruby estate fixture applies LTM and DNS changes. After a refused publication, it compensates in reverse order.](../examples/estate.svg)
 
 <!-- example: source bindings/ruby/examples/estate/estate.rb -->
 

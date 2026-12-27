@@ -199,11 +199,35 @@ Install the WebAssembly package from the bundle with
 local address that it prints.
 
 Select the [checkout estate fixture](../../fixtures/estate/checkout-rehearsal.json)
-to preview, deploy or rehearse a publication failure. The browser returns
-typed object paths and receipts. If the fixture refuses the DNS publication, the
-transaction restores the earlier LTM changes in reverse order.
+and **Rehearse a publication failure**. The browser reads the fixture
+file and initialises Wasm asynchronously. Once initialised, the fixture
+methods are synchronous. Follow the
+[checkout timeline](../../docs/design/checkout-workload.md#checkout-timeline)
+to see the LTM and DNS keys in the shared deployment.
 
-![The browser fixture rolls back the LTM changes when DNS publication is refused.](examples/estate.svg)
+After initialising the module and reading `fixture`, this excerpt checks
+the rollback in memory:
+
+<a id="check-the-browser-outcome"></a>
+
+```javascript
+const estate = new EstateFixture(fixture.manifest, {
+  observed: fixture.observed,
+  reject: fixture.manifest.publication,
+});
+if (!estate.check().ready) throw new Error("fixture has a blocker");
+const outcome = estate.rehearse();
+console.log(outcome.mode, outcome.pending.length);
+```
+
+Expect `rolled_back 0`. The report has a refused Wide IP write and five
+successful restorations in reverse order. The fixture makes no device
+connection. Run the [browser page](examples/estate/estate.html) with its
+[complete module](examples/estate/estate.mjs) to inspect the receipts.
+
+<a id="browser-checkout-fixture-diagram"></a>
+
+![The browser fixture restores five LTM and DNS objects after the Wide IP write is refused.](examples/estate.svg)
 
 Select the [two-site release document](../../fixtures/estate/checkout-two-site-release.json)
 and then **Plan a canary release**. The first stage sends 500 basis points of

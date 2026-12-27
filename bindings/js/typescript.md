@@ -317,13 +317,43 @@ node bindings/js/examples/adaptor/certificate_path.mts fixtures/tls-path/backup.
 
 ### Typed estate deployment
 
-[What the program does](README.md#rehearse-an-estate)
+[Fixture and connected rules](README.md#rehearse-an-estate)
+· [Checkout timeline](../../docs/design/checkout-workload.md#checkout-timeline)
+
+The [complete TypeScript program](examples/estate/estate.mts) checks that
+each desired resource has object configuration. It converts the saved
+site field `dns_member` to the typed manifest field `dnsMember`. The
+result of the synchronous rehearsal is a
+`DeploymentOutcome`:
+
+<a id="check-the-typed-outcome"></a>
+
+```typescript
+import type { DeploymentOutcome, EstateFixture } from "bigip-control";
+
+function checkedRehearsal(estate: EstateFixture): DeploymentOutcome {
+  const check = estate.check();
+  if (!check.ready) throw new Error(check.blockers.map(item => item.reason).join("\n"));
+  const outcome = estate.rehearse();
+  if (outcome.mode !== "rolled_back" || outcome.pending.length) {
+    throw new Error("expected a completed rollback");
+  }
+  return outcome;
+}
+```
+
+Run the complete program with the shared checkout fixture. Expect
+`rolled_back` followed by the six attempted writes and five
+restorations. Use `write.object.authority` and `write.object.path` to
+identify each participant and resource.
 
 ```sh
 node bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsal.json rollback
 ```
 
 <!-- example: source bindings/js/examples/estate/estate.mts -->
+
+<a id="typed-checkout-fixture-diagram"></a>
 
 ![The TypeScript estate applies LTM resources before DNS publication and compensates in reverse order.](examples/typescript-estate.svg)
 

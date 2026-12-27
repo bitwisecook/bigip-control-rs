@@ -744,19 +744,48 @@ The [layers guide](../../docs/design/layers.md) tells what each layer does.
 
 ## Rehearse an estate
 
-Run the checkout rehearsal. The fixture contains isolated LTM and DNS authorities. It
-shows deployment and compensation.
+Use the [checkout fixture](../../fixtures/estate/checkout-rehearsal.json)
+to inspect one deployment across separate LTM and DNS authorities. The
+[checkout timeline](../../docs/design/checkout-workload.md#checkout-timeline)
+shows where the monitor, pool, listener and DNS keys enter the plan.
+
+The [complete program](examples/estate/estate.mjs) builds an
+[EstateFixture](../../typescript-api/classes/EstateFixture.html) with the
+saved observations and a refusal of the Wide IP change. After you make
+the fixture, check readiness before you run it:
+
+<a id="check-and-run-the-checkout-fixture"></a>
+
+```javascript
+const check = estate.check();
+if (!check.ready) throw new Error(check.blockers.map(item => item.reason).join("\n"));
+const outcome = estate.rehearse();
+console.log(outcome.mode, outcome.pending.length);
+```
+
+[Check the plan](../../typescript-api/classes/EstateFixture.html#check)
+· [Rehearse](../../typescript-api/classes/EstateFixture.html#rehearse)
+· [DeploymentOutcome](../../typescript-api/interfaces/DeploymentOutcome.html)
+
+From the source tree or unpacked manual, run:
 
 ```sh
 node bindings/js/examples/estate/estate.mjs fixtures/estate/checkout-rehearsal.json rollback
 ```
 
-To deploy the fixture without a publication failure, pass `deploy`. An
-`EstateFixture` opens no connection. An `Estate` has a connected driver for each
-authority, and only reads: `await estate.preview()` compares the manifest with the
-devices.
+Expect `rolled_back`, one refused DNS publish and five successful
+restorations in reverse order. The excerpt also reports the pending count. Expect zero. Pass `deploy` to see six successful writes and `complete`.
+
+Fixture methods are synchronous and use in-memory devices. Connected
+[Estate.preview](../../typescript-api/classes/Estate.html#preview) returns
+a promise and reads each configured authority. Use the
+[estate contract](../../docs/design/layers.md#estate-transactions) for
+connected journals and the DNS publication gate. This fixture has no
+HA peer and sends no ConfigSync.
 
 <!-- example: source bindings/js/examples/estate/estate.mjs -->
+
+<a id="checkout-fixture-diagram"></a>
 
 ![The JavaScript estate checks, applies and compensates the LTM and DNS authorities.](examples/javascript-estate.svg)
 
