@@ -1,0 +1,16 @@
+digraph python_onboarding_network_lists {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    policy [label="FirewallPolicy\nRead a named declared policy"];
+    rules [label="FirewallPolicyRules\nRead the declared action and protocol"];
+    source [label="FirewallPolicyRulesSource\nFollow the configured source selectors"];
+    address [label="NetAddressList\nRead the declared address entries"];
+    port [label="NetPortList\nRead the declared port entries"];
+    native_address [label="model.net.AddressList\nRead native list metadata"];
+    native_port [label="model.net.PortList\nRead native list metadata"];
+    native_policy [label="model.security.FirewallPolicy\nInspect projected rule identity"];
+    policy -> rules -> source;
+    source -> address -> native_address;
+    source -> port -> native_port;
+    policy -> native_policy;
+}

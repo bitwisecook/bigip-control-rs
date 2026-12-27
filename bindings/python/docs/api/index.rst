@@ -1808,6 +1808,23 @@ Select the declared monitor type and inspect its stored requests, settings or ti
    bigip_control.document.onboarding.GslbMonitorTcp
    bigip_control.document.onboarding.GslbMonitorUdp
 
+Read declared network lists and firewall policy rules
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Follow source list references and check the values available in the local native projections.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.NetAddressList
+   bigip_control.document.onboarding.NetPortList
+   bigip_control.document.onboarding.FirewallPolicy
+   bigip_control.document.onboarding.FirewallPolicyRules
+   bigip_control.document.onboarding.FirewallPolicyRulesSource
+   bigip_control.model.net.AddressList
+   bigip_control.model.net.PortList
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

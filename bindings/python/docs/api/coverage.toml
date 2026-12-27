@@ -10897,3 +10897,102 @@ diagram = "python-onboarding-dns-monitors"
 example = "onboarding-dns-monitors-python-example"
 snippet = "inspect_udp"
 primary_properties = ["send", "receive", "probe_attempts", "probe_interval", "debug_enabled", "object"]
+
+[families.onboarding-network-lists]
+title = "Follow declared network lists from firewall policy rules"
+source = "bindings/python/examples/document/inspect_onboarding_network_lists.py"
+expected = "Declared rules: officeService accept/tcp, log True; defaultDrop drop\nDeclared addresses: 192.0.2.0/24, 198.51.100.40; projected list /Common/officeNetworks\nDeclared ports: 443, 8443-8444; projected list /Common/reviewPorts\nProjected rules: defaultDrop, officeService; action, protocol and log bigip.view.not-loaded; source address lists bigip.view.not-provided"
+example_caption = "Read two named rules, follow declared source selectors and inspect the available fields in the projected objects"
+diagram_caption = "A declared policy has rule source references to network lists. The native projections provide separate list metadata and rule identity."
+diagram_alt = "A FirewallPolicy contains rules that can follow source address and port lists. Each list has a native metadata projection. The policy also projects its native keyed rule collection."
+design_title = "Read the device declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read a native firewall policy", target = "bigip_control.model.security.FirewallPolicy" }, { action = "Inspect a read-only native rule view", target = "bigip_control.model.security.FirewallPolicyRule" }, { action = "Read management IP firewall declaration settings", target = "bigip_control.document.onboarding.ManagementIpFirewall" }]
+
+[entities."bigip_control.document.onboarding.NetAddressList"]
+family = "onboarding-network-lists"
+context = "NetAddressList is a named network address list in a Declarative Onboarding document."
+effect_title = "Read the supplied address entries and projected list name"
+effect = "Read addresses for the declared entries as text. Use object for a native AddressList projection and read its name and description. Keep the declaration available when you need the exact original address entries."
+usage = "The example follows a firewall source reference to this list and checks a network prefix and a separate host address."
+terms = ["Network address list", "Network prefix", "Declaration"]
+diagram = "python-onboarding-network-lists"
+example = "onboarding-network-lists-python-example"
+snippet = "inspect_networks"
+primary_properties = ["addresses", "remark", "object"]
+
+[entities."bigip_control.document.onboarding.NetPortList"]
+family = "onboarding-network-lists"
+context = "NetPortList is a named network port list in a Declarative Onboarding document."
+effect_title = "Read an individual port and a port range"
+effect = "Read ports to inspect the input entries. The accessor can give integers and text ranges. Use object to inspect the projected native list identity and description."
+usage = "The example follows a source reference and checks the integer 443 and range 8443-8444 in the declared list."
+terms = ["Network port list", "Declaration"]
+diagram = "python-onboarding-network-lists"
+example = "onboarding-network-lists-python-example"
+snippet = "inspect_ports"
+primary_properties = ["ports", "remark", "object"]
+
+[entities."bigip_control.document.onboarding.FirewallPolicy"]
+family = "onboarding-network-lists"
+context = "FirewallPolicy represents a named firewall policy in a Declarative Onboarding document."
+effect_title = "Read the declared rule order and the native projection"
+effect = "Use rules to inspect the declared list of entries. Use object to read the local native policy projection. In the example the projection exposes both keyed native rules but leaves the action, protocol and logging fields unread for the selected rule."
+usage = "The full example checks the declarative rule values first and then checks available native policy metadata and rule identity separately."
+terms = ["Firewall policy", "Declaration", "Observation"]
+diagram = "python-onboarding-network-lists"
+example = "onboarding-network-lists-python-example"
+snippet = "inspect_projection"
+primary_properties = ["rules", "remark", "object"]
+
+[entities."bigip_control.document.onboarding.FirewallPolicyRules"]
+family = "onboarding-network-lists"
+context = "FirewallPolicyRules represents one rule in a declared firewall policy."
+effect_title = "Read the requested action, protocol and logging flag"
+effect = "Read name, action and protocol to identify the rule and its selectors. Read logging_enabled for the configured flag. Use source and destination for the optional selector blocks."
+usage = "The example checks accept and TCP for the first rule and drop for the second rule. It then reads the source references on the first rule."
+terms = ["Firewall policy", "Declaration"]
+diagram = "python-onboarding-network-lists"
+example = "onboarding-network-lists-python-example"
+snippet = "inspect_rules"
+primary_properties = ["name", "action", "protocol", "logging_enabled", "source", "destination"]
+
+[entities."bigip_control.document.onboarding.FirewallPolicyRulesSource"]
+family = "onboarding-network-lists"
+context = "FirewallPolicyRulesSource contains the optional source selectors on a declared policy rule."
+effect_title = "Follow named address and port lists from the rule"
+effect = "Read address_lists and port_lists to inspect the reference targets. Use their returned types to distinguish network list blocks, firewall list blocks and external DeviceLink references. The example uses two network list targets declared in the same document."
+usage = "The example follows both declared list types and checks their exact member entries."
+terms = ["Firewall policy", "Network address list", "Network port list", "Declaration"]
+diagram = "python-onboarding-network-lists"
+example = "onboarding-network-lists-python-example"
+snippet = "inspect_source"
+primary_properties = ["address_lists", "port_lists", "vlans"]
+
+[entities."bigip_control.model.net.AddressList"]
+family = "onboarding-network-lists"
+context = "AddressList represents the native net/address-list object."
+effect_title = "Inspect the projected address list metadata"
+effect = "Read name and description on the projected native object. The declared address entries remain available in NetAddressList.addresses when you need the exact reviewed values."
+usage = "The example compares the original list remark with the projected description and prints the native list name."
+terms = ["Network address list", "Declaration", "Observation"]
+diagram = "python-onboarding-network-lists"
+example = "onboarding-network-lists-python-example"
+snippet = "inspect_networks"
+primary_properties = ["description", "fqdns"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.PortList"]
+family = "onboarding-network-lists"
+context = "PortList represents the native net/port-list object."
+effect_title = "Inspect the projected port list metadata"
+effect = "Read name and description on the projected native object. Use NetPortList.ports on the declared list to review the supplied ports and ranges."
+usage = "The example reads the two declared entries and checks the projected list description independently."
+terms = ["Network port list", "Declaration", "Observation"]
+diagram = "python-onboarding-network-lists"
+example = "onboarding-network-lists-python-example"
+snippet = "inspect_ports"
+primary_properties = ["description"]
+legacy_generated_effect = "read-description"

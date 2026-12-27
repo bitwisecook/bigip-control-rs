@@ -437,6 +437,18 @@ Glossary
       Use of a configured MAC address that can move with a floating traffic
       group during failover.
 
+   Network address list
+      A named BIG-IP network configuration object for address entries. A
+      declaration can use the list as a source selector in a firewall rule.
+
+   Network port list
+      A named BIG-IP network configuration object for port entries. A
+      declaration can include individual ports and ranges in the list.
+
+   Firewall policy
+      A named group of traffic rules with match conditions and actions.
+      A policy attachment determines where the rules are evaluated.
+
    Management IP firewall
       The rule collection for traffic addressed to a BIG-IP device's
       management IP address.
