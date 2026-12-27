@@ -1837,6 +1837,19 @@ Select the variant and inspect configured endpoints, keys and Path MTU discovery
    bigip_control.document.onboarding.TunnelGeneve
    bigip_control.document.onboarding.TunnelTcpForward
 
+Read onboarding envelope controls and response metadata
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect request fields, a local projection and the typed result in a separate response fixture.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.Do
+   bigip_control.document.onboarding.DeviceControls
+   bigip_control.document.onboarding.DeviceResult
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

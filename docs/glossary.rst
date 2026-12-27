@@ -231,6 +231,16 @@ Glossary
       Transport Layer Security. A protocol that can authenticate peers and
       protect application data in transit. HTTPS carries HTTP over TLS.
 
+   Declarative Onboarding
+      A BIG-IP engine for device setup. Its document describes requested
+      device configuration and can include an outer DO envelope with target
+      settings. The SDK can parse the document and project its native objects
+      locally.
+
+   Dry run
+      A request to an engine to evaluate a proposed operation without applying
+      the changes. A local parser exposes the requested dry-run flag.
+
    DNS synchronisation
       BIG-IP DNS settings that control configuration sharing in a named DNS
       synchronisation group. General settings include group name, tolerance,

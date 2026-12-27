@@ -582,7 +582,7 @@ terms = ["Fixture"]
 family = "onboarding-document"
 context = "Device is the typed Declarative Onboarding root. It describes intended configuration for an appliance and supplies the objects that the input declares."
 effect_title = "Read the intended device configuration"
-effect = "Read Document.root to inspect this block. A view projected from this root contains native objects derived from the input. It does not show the current appliance configuration."
+effect = "Read Document.root for a standalone device document, or follow :attr:`Do.declaration <bigip_control.document.onboarding.Do.declaration>` inside an envelope. A view projected from either form contains native objects derived from the input. Device.controls exposes the requested engine options."
 usage = "The example checks the Device root before looking up the self IP and its VLAN."
 diagram = "python-onboarding-document"
 example = "onboarding-document-python-example"
@@ -11034,3 +11034,52 @@ diagram = "python-onboarding-network-attachments"
 example = "onboarding-tunnel-variants-python-example"
 snippet = "inspect_tcp_forward"
 primary_properties = ["object"]
+
+[families.onboarding-envelope]
+title = "Read the onboarding envelope, request controls and response metadata"
+source = "bindings/python/examples/document/inspect_onboarding_envelope.py"
+expected = "Envelope: device.example.test:443, requested timeout 45 s; projected NTP zone UTC\nRequest flags: async True, dry run True, trace False, trace response False\nResponse-shaped fixture: OK, Fixture response; read_only at /declaration/result"
+example_caption = "Read the requested target and controls, inspect projected NTP data, and parse a separate response-shaped fixture"
+diagram_caption = "The local parser exposes the request envelope, device controls and a projected view. The separate response fixture gives a typed result and a validation finding."
+diagram_alt = "Parse a local declaration. The outer Do block contains target metadata and the Device declaration. DeviceControls gives options, and Do.view gives projected settings. A separate response fixture contains DeviceResult."
+design_title = "Read the device declaration and engine responsibilities"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read the nested device declaration", target = "bigip_control.document.onboarding.Device" }, { action = "Inspect a finding from local parsing", target = "bigip_control.document.Finding" }, { action = "Inspect a checked run outcome", target = "bigip_control.Run.outcome" }]
+
+[entities."bigip_control.document.onboarding.Do"]
+family = "onboarding-envelope"
+context = "Do is the optional Declarative Onboarding envelope that carries target settings and a nested device declaration."
+effect_title = "Read the requested target and the local native view"
+effect = "Read target_host, target_port and target_timeout to inspect the requested target settings. Read declaration for the typed Device block and view for the local native projection. The synchronous onboarding.parse function reads the supplied document and returns it without contacting the target."
+usage = "The example checks the requested host, port and timeout, then reads an NTP setting from the projected view."
+terms = ["Declarative Onboarding", "Declaration", "View"]
+diagram = "python-onboarding-envelope"
+example = "onboarding-envelope-python-example"
+snippet = "inspect_envelope"
+primary_properties = ["target_host", "target_port", "target_timeout", "declaration", "view"]
+
+[entities."bigip_control.document.onboarding.DeviceControls"]
+family = "onboarding-envelope"
+context = "DeviceControls contains the request options supplied in the controls block of a Device declaration."
+effect_title = "Read dry-run and trace options from the local request"
+effect = "Read dry_run for the requested dry-run flag. Read trace, trace_response and user_agent for the other supplied controls. The Device async flag is separate metadata on the parent request. Python reads these values synchronously from the parsed document."
+usage = "The example reads the async request flag on Device and the dry-run and trace flags on its controls block."
+terms = ["Declarative Onboarding", "Declaration", "Dry run"]
+diagram = "python-onboarding-envelope"
+example = "onboarding-envelope-python-example"
+snippet = "inspect_controls"
+primary_properties = ["dry_run", "trace", "trace_response", "user_agent"]
+
+[entities."bigip_control.document.onboarding.DeviceResult"]
+family = "onboarding-envelope"
+context = "DeviceResult is the typed result block that the Declarative Onboarding engine can set on a Device document."
+effect_title = "Read response metadata or inspect a read-only input finding"
+effect = "Read code and message to inspect a supplied result. In the example the parser gives a typed result for the response-shaped fixture and reports a read_only finding on that engine-owned field. Use the Run outcome API to inspect the state of a checked SDK run."
+usage = "The example parses a separate fixture carrying OK and checks the exact read_only finding and path."
+terms = ["Declarative Onboarding", "Finding", "Run"]
+diagram = "python-onboarding-envelope"
+example = "onboarding-envelope-python-example"
+snippet = "inspect_result"
+primary_properties = ["code", "message"]
