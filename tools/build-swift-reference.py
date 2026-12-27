@@ -15,10 +15,19 @@ MODULES = ("BigipAdaptor", "BigipDriver", "BigipErrors", "BigipModel", "BigipSec
 def build(destination, hosting_base):
     with TemporaryDirectory(prefix="bigip-swift-docs-") as directory:
         work = Path(directory)
-        scratch = work / "build"
-        subprocess.run(["swift", "package", "--package-path", str(ROOT / "bindings/swift"),
-                        "--scratch-path", str(scratch), "dump-symbol-graph"], check=True)
-        graphs = sorted(scratch.rglob("*.symbols.json"))
+        symbols = work / "symbols"
+        symbols.mkdir()
+        # Build the model and its public dependencies. SwiftPM's package-wide
+        # extraction can also try to load the generated test runner module.
+        subprocess.run(
+            ["swift", "build", "--package-path", str(ROOT / "bindings/swift"),
+             "--scratch-path", str(work / "build"), "--target", "BigipModel",
+             "-Xswiftc", "-emit-symbol-graph", "-Xswiftc", "-emit-symbol-graph-dir",
+             "-Xswiftc", str(symbols), "-Xswiftc", "-symbol-graph-minimum-access-level",
+             "-Xswiftc", "public"],
+            check=True,
+        )
+        graphs = sorted(symbols.glob("*.symbols.json"))
         archives = []
         for module in MODULES:
             sources = {path.name: path for path in graphs if
