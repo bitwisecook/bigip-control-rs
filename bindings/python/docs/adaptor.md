@@ -16,10 +16,9 @@ objects and `bigip_control.driver` for native driver calls.
 
 ## Open an adaptor and change a pool
 
-`Adaptor.open` is the front door. Give it a driver, or a list of drivers in
-order, for each authority. Each driver goes over a `Connection`. Get the device
-of an authority, load objects into a view, and change them through a
-transaction. A transaction gives a durable run and its outcome.
+Open the adaptor with one driver per authority. Select a device, load its
+objects into a view and change them through a transaction. The transaction
+gives a durable run and its outcome.
 
 ```python
 from bigip_control import Connection, RestDriver, pool
@@ -38,6 +37,36 @@ with device.transaction(request_id="change-42") as tx:
     print(tx.preview().as_dict())
     outcome = tx.commit(timeout=30)
 ```
+
+### Compose drivers and choose read freshness
+
+Use [`ListDriver`](../../../python-api/api/bigip_control.driver.ListDriver.html#bigip_control.driver.ListDriver)
+with `rule="ordered"` to compose drivers for one authority. A later driver
+can supply fields missing from the first answer. A legacy list or tuple
+uses the same rule. Give each protocol driver its own transport.
+
+[Driver routing and carrier contract](../../../docs/design/layers.md#connections-and-drivers) · [Driver glossary](../../../python-api/glossary.html#term-Driver)
+
+Wrap a driver or a list in
+[`CachedDriver`](../../../python-api/api/bigip_control.driver.CachedDriver.html#bigip_control.driver.CachedDriver)
+for queries that can use older observations. Its age limit is in seconds.
+Use [`Device.load_kept()`](../../../python-api/api/bigip_control.Device.html#bigip_control.adaptor.Device.load_kept)
+with a per-read limit. The cache uses the shorter limit. Call `device.load()`
+for a fresh answer. In asyncio, await either read on
+[`AsyncDevice`](../../../python-api/api/bigip_control.AsyncDevice.html#bigip_control.adaptor.AsyncDevice.load_kept).
+
+A local write clears the cache. An outside writer can change the device
+while a kept answer is still within its limit. Qualification, readback and
+recovery read fresh evidence.
+
+Run the fixture with
+`python3 bindings/python/examples/adaptor/compose_drivers.py`.
+It reports the tmsh source, then a kept ratio of 2 and a fresh ratio of 3.
+It does not contact an appliance.
+
+<a id="python-driver-composition-example"></a>
+
+<!-- example: source bindings/python/examples/adaptor/compose_drivers.py -->
 
 ### Load and preview the edits
 
@@ -91,10 +120,10 @@ from the original run.
   that you connect to in its subject alternative name. The certificate that a
   new BIG-IP makes for itself normally does not have it, so give the device its
   own certificate first.
-- `{"east-a": [TmshDriver(ssh), RestDriver(https)]}` reaches one device
-  through more than one driver, in this order. `RestDriver(https,
-  tmui=TmuiDriver(https))` writes the items that only the Configuration utility
-  writes.
+- Use [an ordered driver list](#compose-drivers-and-choose-read-freshness)
+  to reach one device through more than one driver. Supply `TmuiDriver(https)`
+  as `tmui` on a REST or tmsh driver for items that need the Configuration
+  utility.
 
 ## Check the roles of an account
 

@@ -58,6 +58,8 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<fixture::PyFixture>()?;
     module.add_class::<connection::PyConnection>()?;
     module.add_class::<connection::PyRestDriver>()?;
+    module.add_class::<connection::PyListDriver>()?;
+    module.add_class::<connection::PyCachedDriver>()?;
     module.add_class::<connection::PyTmshDriver>()?;
     module.add_class::<connection::PyTmctlDriver>()?;
     module.add_class::<connection::PyArchiveDriver>()?;

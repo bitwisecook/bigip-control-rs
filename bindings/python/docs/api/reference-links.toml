@@ -652,6 +652,20 @@ pool = "pool"
 "device.load" = "Device#load"
 "view.get" = "View#get"
 
+[family_examples.driver-composition]
+Adaptor = "adaptor.Adaptor"
+AsyncAdaptor = "adaptor.AsyncAdaptor"
+CachedDriver = "driver.CachedDriver"
+Connection = "Connection"
+FixtureDevice = "transport.fixture.FixtureDevice"
+ListDriver = "driver.ListDriver"
+Pool = "model.ltm.Pool"
+RestDriver = "RestDriver"
+TmshDriver = "TmshDriver"
+"blocking_device.load" = "Device#load"
+"async_device.load" = "AsyncDevice#load"
+"async_device.load_kept" = "AsyncDevice#load_kept"
+
 [family_examples.providers-journal]
 Adaptor = "Adaptor"
 Providers = "Providers"

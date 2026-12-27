@@ -1990,6 +1990,43 @@ snippet = "read_archive"
 link_map = "driver-reads"
 terms = ["Fixture", "Observation"]
 
+[families.driver-composition]
+title = "Compose drivers for one authority"
+source = "bindings/python/examples/adaptor/compose_drivers.py"
+expected = "Ordered: tmsh supplied the pool\nAsync: kept ratio 2, fresh ratio 3; zero commits"
+example_caption = "Read a pool through an ordered list, then compare kept and fresh answers"
+diagram_caption = "The adaptor selects the authority. Its driver uses the configured management or archive connection."
+diagram_alt = "A connection supplies HTTP to REST, a shell to tmsh, or bytes to an archive. The selected driver supplies the view."
+design_title = "Read the routing and carrier contract"
+design = "docs/design/layers.md#connections-and-drivers"
+manual_title = "Compose drivers and choose read freshness in Python"
+manual = "bindings/python/docs/adaptor.html#compose-drivers-and-choose-read-freshness"
+related = [{ action = "Read the device in a blocking program", target = "bigip_control.adaptor.Device.load" }, { action = "Await the device read", target = "bigip_control.adaptor.AsyncDevice.load" }]
+
+[entities."bigip_control.driver.ListDriver"]
+family = "driver-composition"
+context = "Use ListDriver to give one named authority an ordered tree of drivers. Each child can be a protocol driver, a cached driver or another list."
+effect_title = "Choose which driver supplies the observation"
+effect = "Construct the list with rule='ordered'. The adaptor checks and opens the tree. A later driver can fill missing fields. A primary read goes to the next driver after a failure that proves the request was not sent."
+usage = "The synchronous fixture gives tmsh first position and verifies that the observed pool names tmsh as its source."
+diagram = "python-driver-reads"
+example = "compose-python-drivers-example"
+snippet = "read_ordered"
+terms = ["Authority", "Driver", "Observation", "Fixture"]
+related = [{ action = "Limit kept answers from this tree", target = "bigip_control.driver.CachedDriver" }]
+
+[entities."bigip_control.driver.CachedDriver"]
+family = "driver-composition"
+context = "Use CachedDriver to keep configuration observations for a query that can tolerate older data. Wrap one driver or an entire composition."
+effect_title = "Set a limit for the cache and for each read"
+effect = "Device.load() reads the source. Call Device.load_kept(max_age=...) to allow a kept answer that meets both age limits. Await AsyncDevice.load_kept() in asyncio. Qualification, readback and recovery use fresh observations."
+usage = "The async fixture proves that a kept ratio can remain 2 after an independent edit. The fresh load then reads 3."
+diagram = "python-driver-reads"
+example = "compose-python-drivers-example"
+snippet = "read_kept"
+terms = ["Driver", "Observation", "Qualification", "Fixture"]
+related = [{ action = "Read with an explicit age limit", target = "bigip_control.adaptor.Device.load_kept" }, { action = "Await a read with an explicit age limit", target = "bigip_control.adaptor.AsyncDevice.load_kept" }]
+
 [families.providers-journal]
 title = "Supply a journal"
 source = "bindings/python/examples/adaptor/durable_run.py"

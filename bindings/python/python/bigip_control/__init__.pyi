@@ -1,12 +1,13 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from enum import Enum
 from ipaddress import IPv4Address, IPv6Address
 from os import PathLike
 from typing import Any, Generic, Literal, Protocol, Self, TypeVar, overload
 
+from bigip_control.driver import CachedDriver, ListDriver
 from bigip_control.transport import Exchange as ProgramExchange
 from bigip_control.errors import (
     BigipError as BigipError,
@@ -255,8 +256,9 @@ class TmctlDriver:
     @property
     def connection(self) -> Connection: ...
 
-Driver = Connection | RestDriver | TmshDriver | TmctlDriver | ArchiveDriver
-CredentialFunction = Callable[[str, str], str | SecretValue | None]
+Driver = Connection | RestDriver | TmshDriver | TmctlDriver | ArchiveDriver | ListDriver | CachedDriver
+_Credential = str | SecretValue | None
+CredentialFunction = Callable[[str, str], _Credential | Awaitable[_Credential]]
 
 class Providers:
     def __init__(
@@ -566,6 +568,18 @@ class Device:
         kind: Kinds | None = None,
         name: str | None = None,
         *,
+        keys: Sequence[Key[Object] | Object] | None = None,
+        follow: Sequence[str] = (),
+        whole: bool = False,
+        partial: bool = False,
+        timeout: float | None = None,
+    ) -> View: ...
+    def load_kept(
+        self,
+        kind: Kinds | None = None,
+        name: str | None = None,
+        *,
+        max_age: float,
         keys: Sequence[Key[Object] | Object] | None = None,
         follow: Sequence[str] = (),
         whole: bool = False,
@@ -942,6 +956,17 @@ class AsyncDevice:
         kind: Kinds | None = None,
         name: str | None = None,
         *,
+        keys: Sequence[Key[Object] | Object] | None = None,
+        follow: Sequence[str] = (),
+        whole: bool = False,
+        partial: bool = False,
+    ) -> View: ...
+    async def load_kept(
+        self,
+        kind: Kinds | None = None,
+        name: str | None = None,
+        *,
+        max_age: float,
         keys: Sequence[Key[Object] | Object] | None = None,
         follow: Sequence[str] = (),
         whole: bool = False,
