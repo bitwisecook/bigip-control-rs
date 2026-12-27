@@ -44,10 +44,17 @@ System context
 {% endif %}
 First load the object by key. Then get it from the view. A field uses the
 record already in the view. It does not get a fresh value from BIG-IP.
-A missing field can raise :exc:`~bigip_control.errors.NotLoadedError`.
-An explicitly unread field raises :exc:`~bigip_control.errors.UnsupportedError`
-with ``bigip.view.not-readable`` on typed access. Use another
-:meth:`Device.load <bigip_control.Device.load>` call for a fresh observation.
+The reason in the observation determines the error on typed access.
+
+* ``bigip.view.not-loaded`` identifies an unread field when the load did
+  not request it or truncated its result.
+* ``bigip.view.not-readable`` identifies a failed field read.
+* ``bigip.view.not-visible`` identifies a field the account cannot see.
+* ``bigip.view.not-provided`` identifies an unsupported field or a field the
+  source omitted at an unknown default.
+
+Use another :meth:`Device.load <bigip_control.Device.load>` call to request
+fresh evidence for the fields you need.
 
 .. rst-class:: inline-example
 

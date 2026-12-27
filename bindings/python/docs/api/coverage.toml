@@ -47,6 +47,20 @@ context = "Inspect this server-sent events profile field when comparing message 
 effect = "The value gives the configured message buffer limit in bytes. Use runtime evidence to measure buffer use. If the source omits this field at its unknown default, typed access raises bigip.view.not-provided."
 usage = "The fixture supplies only the message buffer limit. The example reads it from the typed server-sent events profile."
 
+[projection_reviews."bigip_control.model.ltm.ProfileOcsp"]
+property = "max_age"
+sample = 300
+context = "Inspect the configured cache-control max-age limit of the OCSP responder profile."
+effect = "The field gives the configured limit in seconds. The response validity can make the max-age in the HTTP response lower. When this synthetic source omits the field at its unknown default, typed access reports bigip.view.not-provided."
+usage = "The fixture supplies an explicit max-age of 300 seconds. It reads the profile observation without requesting an OCSP response."
+
+[projection_reviews."bigip_control.model.sys.CryptoCertValidatorOcsp"]
+property = "status_age"
+sample = 180
+context = "Inspect the response age policy of the OCSP certificate validator."
+effect = "The field gives the configured limit for the lag of thisUpdate in an OCSP response. Use a response to check its timestamp against the policy. When this partial synthetic source omits the field, typed access reports bigip.view.not-loaded."
+usage = "The fixture supplies an explicit status-age of 180. It reads the typed validator field without checking a certificate."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
