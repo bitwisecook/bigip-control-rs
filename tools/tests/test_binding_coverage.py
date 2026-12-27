@@ -144,6 +144,100 @@ pub fn invoke_value(operation: &str) {
                 })
 
 
+class ParityTest(unittest.TestCase):
+    def contract(self, **fields):
+        return {
+            "id": "adaptor.load", "layer": "Adaptor", "rust": OPERATION,
+            "scope": "Load a test configuration.", "owner": "Adaptor maintainers", **fields,
+        }
+
+    def test_source_links_do_not_credit_installed_connected_or_published_proof(self):
+        binding = {"symbol": "Device.load", "source": SOURCE, "fixture": SOURCE, "manual": MANUAL}
+        settings = {
+            "languages": {"swift": "Swift", "kotlin": "Kotlin"},
+            "parity_owners": {"kotlin": "Kotlin maintainers"},
+            "parity_contract": [
+                self.contract(bindings={"swift": binding}, open={"kotlin": "A native entry point is pending."}),
+                self.contract(id="adaptor.other", rust="rust:managed::Other"),
+            ],
+        }
+        with patch.object(coverage, "inventory", return_value=INVENTORY):
+            report = coverage.audit({"format_version": 1}, settings)
+        parity = report["parity"]
+        load = parity["contracts"]["adaptor.load"]
+        self.assertEqual(load["rust_inventory"], "listed")
+        self.assertEqual(parity["contracts"]["adaptor.other"]["rust_inventory"], "not enumerated")
+        self.assertEqual(load["bindings"]["swift"]["public_api"], "present")
+        self.assertEqual(load["bindings"]["kotlin"]["public_api"], "open")
+        self.assertEqual(load["bindings"]["kotlin"]["owner"], "Kotlin maintainers")
+        self.assertEqual(load["bindings"]["kotlin"]["gap"], "A native entry point is pending.")
+        self.assertEqual(parity["contracts"]["adaptor.other"]["bindings"]["kotlin"]["public_api"],
+                         "unreviewed")
+        self.assertEqual(parity["summary_by_layer"]["swift"]["Adaptor"], {
+            "contracts": 2, "public_api": 1, "open_api": 0, "fixture_source": 1, "manual_source": 1,
+            "installed": 0, "connected": 0, "published_docs": 0,
+        })
+        self.assertEqual(report["summary"]["swift"]["Rust API"]["unrecorded"], 1)
+
+    def test_unknown_language_and_duplicate_identifier_are_refused(self):
+        settings = {"languages": {"swift": "Swift"}}
+        with self.assertRaisesRegex(ValueError, "unknown language"):
+            coverage.parity_inventory(INVENTORY, {
+                **settings, "parity_contract": [self.contract(bindings={"typo": {}})],
+            }, None)
+        with self.assertRaisesRegex(ValueError, "duplicate parity contract"):
+            coverage.parity_inventory(INVENTORY, {
+                **settings, "parity_contract": [self.contract(), self.contract()],
+            }, None)
+
+    def test_source_and_rendered_manual_require_valid_targets(self):
+        def settings(binding):
+            return {
+                "languages": {"kotlin": "Kotlin"},
+                "parity_contract": [self.contract(bindings={"kotlin": binding})],
+            }
+
+        with self.assertRaisesRegex(ValueError, "missing kotlin parity entry point"):
+            coverage.parity_inventory(INVENTORY, settings({
+                "symbol": "Device.load", "source": "missing.kt",
+            }), None)
+        with self.assertRaisesRegex(ValueError, "invalid parity entry point fields"):
+            coverage.parity_inventory(INVENTORY, settings({
+                "symbol": "Device.load", "source": SOURCE, "installed": "passed",
+            }), None)
+        with tempfile.TemporaryDirectory() as work:
+            site = Path(work)
+            (site / "api.html").write_text("<p>Missing anchor</p>")
+            with self.assertRaisesRegex(ValueError, "missing rendered reference"):
+                coverage.parity_inventory(INVENTORY, settings({
+                    "symbol": "Device.load", "source": SOURCE, "manual": MANUAL,
+                }), site)
+
+
+    def test_https_pending_language_preserves_existing_required_runtimes(self):
+        settings = {
+            "languages": {"python": "Python", "swift": "Swift"},
+            "rest_https_runtimes": {"python": ["python"]},
+            "rest_https_pending": {"swift": "Native loopback report pending."},
+        }
+        items = {REST: {"family": "iControl REST", "driver": "inspection"}}
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "python.json"
+            path.write_text(json.dumps([REST]))
+            reports, matrix = coverage.check_rest_https_reports([path], items, settings)
+            printed = StringIO()
+            with redirect_stdout(printed):
+                self.assertEqual(coverage.report_rest_https(reports, matrix,
+                                                           settings["rest_https_pending"]), [])
+            self.assertIn("swift: REST HTTPS matrix qualification open", printed.getvalue())
+            _, matrix = coverage.check_rest_https_reports([], items, settings)
+            self.assertFalse(matrix["python"]["verified"])
+        with self.assertRaisesRegex(ValueError, "invalid pending REST HTTPS language"):
+            coverage.check_rest_https_reports([], items, {
+                **settings, "rest_https_pending": {"python": "Already required."},
+            })
+
+
 class CoverageTest(unittest.TestCase):
     def audit(self, unavailable, *, proof=PROOF, rendered_anchor=True):
         settings = {"languages": {"wasm": "browser"}, "unavailable": unavailable, "proof": [proof]}
