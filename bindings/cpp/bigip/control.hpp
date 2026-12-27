@@ -1803,7 +1803,27 @@ struct Adoption {
     const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
 };
 
-/** A device of an adaptor. It stays usable after the Adaptor is destroyed. */
+/**
+ * Owns the native handle for one authority. @ref bigip::Adaptor::device "Adaptor::device()"
+ * selects it without I/O. Move the Device to transfer ownership. It stays usable after its
+ * adaptor is destroyed.
+ *
+ * @anchor cpp_device_observation_flow
+ * <a href="../docs/design/object-model.html#observation-flow-diagram">
+ * <img src="../docs/guides/observation-flow.svg" alt="A device load returns evidence in a view">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Observation">Observation</a> ·
+ * <a href="../python-api/glossary.html#term-View">View</a>
+ *
+ * @anchor cpp_device_archive_example
+ * The <a href="../bindings/cpp/docs/read-a-snapshot.html#run-the-archive-example">complete C++ example</a>
+ * opens a saved SCF. The adaptor can leave scope before the device loads the listener.
+ * Inspect the default pool and monitor in the resulting view. The fixture shows
+ * `/Tenant/App/backend`.
+ *
+ * @snippet adaptor/archive.cpp cpp-archive-load
+ */
 class Device {
 public:
     std::string_view authority() const noexcept { return bigip_device_authority(device_.get()); }
@@ -1819,7 +1839,12 @@ public:
     }
     /**
      * @anchor device_load_cpp
-     * Loads objects into a view.
+     * Reads objects synchronously. @ref bigip::error reports a load failure.
+     *
+     * The returned @ref bigip::View shares ownership of its native evidence with its copies and
+     * the typed objects they return. Lookups use that evidence without I/O.
+     * Raw @ref bigip::Observation values from the view borrow from it. Keep an owning
+     * View or typed object alive while using them.
      */
     View load(const LoadOptions &options) const {
         detail::NativeValues values;

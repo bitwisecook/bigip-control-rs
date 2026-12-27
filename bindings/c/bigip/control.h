@@ -400,6 +400,7 @@ void bigip_adaptor_free(bigip_adaptor *adaptor);
  * On `BIGIP_SUCCEEDED`, the caller owns `*device` and must release it with
  * @ref bigip_device_free "bigip_device_free()". It remains usable after the adaptor is freed.
  * An unknown authority returns `BIGIP_FAILED` with error code `bigip.adaptor.authority`.
+ * Use @ref bigip_device_load "bigip_device_load()" to read that authority.
  */
 bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *authority,
                                   bigip_device **device, bigip_error **error);
@@ -463,7 +464,33 @@ typedef struct {
 
 /**
  * @anchor device_load_c
- * Loads objects into a view.
+ * Reads objects into an immutable view. The call waits synchronously.
+ *
+ * Select an authority with @ref bigip_adaptor_device "bigip_adaptor_device()". Set the kinds,
+ * keys and paths to follow in @ref bigip_load_options. Keep the options and their inputs alive
+ * until the call returns.
+ *
+ * On `BIGIP_SUCCEEDED`, the caller owns `*view`. Lookups in the view use the loaded evidence
+ * without I/O. Observations from @ref bigip_view_get "bigip_view_get()" and their fields borrow
+ * from the view. Keep the view alive until their last use, then call
+ * @ref bigip_view_free "bigip_view_free()". On `BIGIP_FAILED`, inspect and free any returned
+ * error with @ref bigip_error_code and @ref bigip_error_free.
+ *
+ * @anchor c_device_observation_flow
+ * <a href="../docs/design/object-model.html#observation-flow-diagram">
+ * <img src="../docs/guides/observation-flow.svg" alt="A device load returns evidence in a view">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Observation">Observation</a> ·
+ * <a href="../python-api/glossary.html#term-View">View</a>
+ *
+ * @anchor c_device_archive_example
+ * The <a href="../bindings/c/docs/read-a-snapshot.html#run-the-archive-example">complete C example</a>
+ * opens a saved SCF. Its helper frees the adaptor after selecting the device. It then loads the
+ * listener and follows the default pool, monitors and rules. The fixture shows
+ * `/Tenant/App/backend`. The `check` helper reports and frees an error, then exits on failure.
+ *
+ * @snippet adaptor/archive.c c-archive-load
  */
 bigip_result bigip_device_load(const bigip_device *device, const bigip_load_options *options,
                                bigip_view **view, bigip_error **error);
@@ -612,6 +639,7 @@ bigip_result bigip_document_view(const char *engine, const char *authority, cons
  */
 bigip_result bigip_view_document_object(const bigip_view *view, const char *pointer, size_t index,
                                         const bigip_key **key, bigip_error **error);
+/** Releases the view. Observations and other values borrowed from it become invalid. */
 void bigip_view_free(bigip_view *view);
 const char *bigip_view_authority(const bigip_view *view);
 size_t bigip_view_count(const bigip_view *view);
