@@ -754,6 +754,9 @@ The [complete program](examples/estate/estate.mjs) builds an
 saved observations and a refusal of the Wide IP change. After you make
 the fixture, check readiness before you run it:
 
+[Check the fixture](../../typescript-api/classes/EstateFixture.html#check) and read the
+[deployment outcome](../../typescript-api/interfaces/DeploymentOutcome.html).
+
 <a id="check-and-run-the-checkout-fixture"></a>
 
 <!-- example-links: dynamic-javascript-estate -->

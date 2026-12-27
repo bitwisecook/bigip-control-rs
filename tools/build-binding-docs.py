@@ -258,6 +258,7 @@ def generated_reference_target(resource, out):
 
 def build_extra_native_manuals(out, resources, ref):
     reference_targets = set()
+    typedoc_roots = {(native_binding_docs.NATIVE[language][0],) for language in ("typescript", "wasm")}
 
     def stage_readme(guide, destination):
         def link(match):
@@ -268,8 +269,12 @@ def build_extra_native_manuals(out, resources, ref):
             if resource in resources:
                 target = SITE + quote(resources[resource].relative_to(out).as_posix())
             elif generated := generated_reference_target(resource, out):
-                reference_targets.add(generated)
+                reference_targets.add((generated, ""))
                 target = SITE + quote(generated.relative_to(out).as_posix())
+            elif resource.is_relative_to(ROOT) and resource.relative_to(ROOT).parts[:1] in typedoc_roots:
+                relative_path = resource.relative_to(ROOT)
+                reference_targets.add((out / relative_path, unquote(url.fragment)))
+                target = SITE + quote(relative_path.as_posix())
             elif resource.is_relative_to(ROOT) and resource.exists():
                 kind = "tree" if resource.is_dir() else "blob"
                 target = f"https://github.com/bitwisecook/bigip-control-rs/{kind}/{ref}/{quote(resource.relative_to(ROOT).as_posix())}"
@@ -743,8 +748,8 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
 
     reference_count = sum(render_reference(language) for language in render_tcl_reference.REST_REFERENCE_LANGUAGES)
     reference_count += render_reference(render_archive_reference.BROWSER)
-    for target in sorted(reference_targets):
-        check_reference_target(target, "")
+    for target, anchor in sorted(reference_targets):
+        check_reference_target(target, anchor)
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 

@@ -355,6 +355,8 @@ node bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsal.j
 
 <!-- example: source bindings/js/examples/estate/estate.mts -->
 
+[Rehearse the fixture](../../typescript-api/classes/EstateFixture.html#rehearse) with typed inputs.
+
 <a id="typed-checkout-fixture-diagram"></a>
 
 ![The TypeScript estate applies LTM resources before DNS publication and compensates in reverse order.](examples/typescript-estate.svg)

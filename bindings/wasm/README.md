@@ -227,6 +227,8 @@ successful restorations in reverse order. The fixture makes no device
 connection. Run the [browser page](examples/estate/estate.html) with its
 [complete module](examples/estate/estate.mjs) to inspect the receipts.
 
+[Rehearse the fixture in the browser](../../wasm-api/classes/EstateFixture.html#rehearse).
+
 <a id="browser-checkout-fixture-diagram"></a>
 
 ![The browser fixture restores five LTM and DNS objects after the Wide IP write is refused.](examples/estate.svg)
