@@ -5687,6 +5687,12 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Estate.
 fixture = "bindings/kotlin/examples/estate/BigipEstateReaders.kt"
 manual = "bindings/kotlin/docs/application-and-estate.html#preview-an-estate"
 
+[parity_contract.bindings.ruby]
+symbol = "BigIP::Estate.preview"
+source = "bindings/ruby/lib/bigip/estate/deployment.rb"
+fixture = "bindings/ruby/test/estate/connected_preview_test.rb"
+manual = "bindings/ruby/docs/getting-started.html#preview-an-estate-from-authority-readers"
+
 [[parity_contract]]
 id = "estate.durable-stage"
 layer = "Orchestrator"
