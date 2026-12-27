@@ -1258,7 +1258,7 @@ export const {
     ["migrationKeepalive", "migration-keepalive", "text", { switch: ["enabled", "disabled"] }],
     ["mode", "mode", "text", { words: ["opaque", "translucent", "transparent", "virtual-wire"] }],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
-    ["members", "members", "links", { to: ["net/tunnels/tunnel"] }],
+    ["members", "members", "links", { to: ["net/tunnels/tunnel", "net/vlan"] }],
     ["proxyExcludes", "proxy-excludes", "list"],
     ["vwirePropagateLinkstatus", "vwire-propagate-linkstatus", "text"],
   ]],

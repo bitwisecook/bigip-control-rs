@@ -12986,13 +12986,12 @@ static inline bigip_got bigip_net_vlan_group_get_members(bigip_net_vlan_group ob
     return bigip_model_links(object.object, "members", NULL, value, error);
 }
 /** The next target of `members`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
- */
+ * Give a kind to get only its objects, or NULL. */
 static inline bigip_got bigip_net_vlan_group_next_members(bigip_net_vlan_group object,
-                                                          size_t *cursor,
-                                                          bigip_net_tunnels_tunnel *target,
+                                                          const char *kind, size_t *cursor,
+                                                          bigip_object *target,
                                                           bigip_error **error) {
-    return bigip_model_next_link(object.object, "members", NULL, NULL, cursor, &target->object,
-                                 error);
+    return bigip_model_next_link(object.object, "members", NULL, kind, cursor, target, error);
 }
 /** proxy-excludes. */
 static inline bigip_got bigip_net_vlan_group_get_proxy_excludes(bigip_net_vlan_group object,

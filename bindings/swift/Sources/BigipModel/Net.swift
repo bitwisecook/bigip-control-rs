@@ -10823,7 +10823,7 @@ extension Net {
         }
 
         /// members.
-        public var members: BigipModel.Links<BigipModel.Net.TunnelsTunnel> {
+        public var members: BigipModel.Links<any BigipModel.BigipObject> {
             get throws(BigipErrors.BigipError) { try _links("members") }
         }
 

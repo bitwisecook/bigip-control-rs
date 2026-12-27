@@ -3863,7 +3863,7 @@ export class VlanGroup extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** members. */
-  get members(): $kinds.Links<TunnelsTunnel>;
+  get members(): $kinds.Links<TunnelsTunnel | Vlan>;
   /** proxy-excludes. */
   get proxyExcludes(): readonly string[] | null;
   /** vwire-propagate-linkstatus. Default: `disabled`. */

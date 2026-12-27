@@ -4637,7 +4637,7 @@ val VlanGroup.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Parti
     get() = tmPartitionLink().orElse(null)
 
 /** members. */
-val VlanGroup.members: Links<TunnelsTunnel>
+val VlanGroup.members: Links<BigipObject>
     get() = members()
 
 /** proxy-excludes. */

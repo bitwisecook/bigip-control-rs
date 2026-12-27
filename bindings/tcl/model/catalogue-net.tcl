@@ -1141,7 +1141,7 @@
         migration_keepalive {migration-keepalive switch 1 {} {enabled disabled} 1 {}}
         mode {mode words 1 {} {opaque translucent transparent virtual-wire} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        members {members links 1 net/tunnels/tunnel {} 0 {}}
+        members {members links 1 {net/tunnels/tunnel net/vlan} {} 0 {}}
         proxy_excludes {proxy-excludes texts 1 {} {} 0 {}}
         vwire_propagate_linkstatus {vwire-propagate-linkstatus words 1 {} {disabled enabled} 0 {}}
     }}

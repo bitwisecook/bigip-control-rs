@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
@@ -183,8 +184,8 @@ public final class VlanGroup extends TypedObject implements Named<VlanGroup> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Links<TunnelsTunnel> members() {
-        return readLinks("members", null, TunnelsTunnel.class);
+    public Links<BigipObject> members() {
+        return readLinks("members", null, BigipObject.class);
     }
 
     /**

@@ -5822,9 +5822,7 @@ class VlanGroup : public ::bigip::model::Typed<VlanGroup> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** members. */
-    ::bigip::model::Links<::bigip::model::net::TunnelsTunnel> members() const {
-        return links_<::bigip::model::net::TunnelsTunnel>("members");
-    }
+    ::bigip::model::Links<::bigip::model::Object> members() const { return links_<::bigip::model::Object>("members"); }
     /** proxy-excludes. */
     ::std::optional<::std::vector<::std::string>> proxy_excludes() const {
         return list_<::std::string>("proxy-excludes");

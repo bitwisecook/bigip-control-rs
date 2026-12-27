@@ -11149,7 +11149,7 @@ impl<'v> VlanGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn members(&self) -> Result<Links<'v, TunnelsTunnel<'v>>, Error> {
+    pub fn members(&self) -> Result<Links<'v, Any<'v>>, Error> {
         self.0.links("members")
     }
 
