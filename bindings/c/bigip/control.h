@@ -75,6 +75,8 @@ bool bigip_error_retryable(const bigip_error *error);
 /**
  * Run ID from an uncertain result or an ended wait, or NULL when the error has no ID.
  * This string belongs to the error. Copy the ID before calling bigip_error_free().
+ * Reopen it in the same journal with @ref bigip_adaptor_run "bigip_adaptor_run()".
+ * See @ref c_checked_run_lookup "the checked-run example".
  */
 const char *bigip_error_run(const bigip_error *error);
 /** Attempt of an error in doubt, or NULL. */
