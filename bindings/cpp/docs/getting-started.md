@@ -118,6 +118,60 @@ jq '. + {reject: .manifest.publication}' fixtures/estate/checkout-rehearsal.json
 [Native estate walkthrough](../../../c-family-api/cpp_estate_example.html) ·
 [Interactive checkout timeline](../../../docs/design/diagrams/checkout-timeline.html)
 
+## Compare the checkout plan with saved configuration
+
+Use the [estate reader](../examples/estate/estate_readers.cpp) to compare
+the checkout manifest with a [saved SCF](../../../fixtures/estate/checkout.scf).
+The manifest selects `east-a` as the writer of authority `east`, and `dns-a`
+as the writer of authority `dns`. The example attaches the archive to
+`east`, the authority key in the manifest. The DNS objects use a different
+authority.
+
+<a id="cpp-checkout-saved-preview"></a>
+
+![The saved east SCF supplies listener and pool evidence. DNS steps stay blocked while their authority has no reader.](../examples/estate/estate-readers.svg)
+
+The fixture wraps the manifest in a rehearsal input. Extract the `manifest`
+object before you pass it to the reader. Use `jq` and the SDK setup above.
+
+```sh
+jq '.manifest' fixtures/estate/checkout-rehearsal.json > checkout-manifest.json
+compile_fixture bindings/cpp/examples/estate/estate_readers.cpp estate-readers
+./estate-readers checkout-manifest.json fixtures/estate/checkout.scf east
+```
+
+The example creates an archive driver for `east` and passes it to
+[`Drivers::preview`](../../../c-family-api/classbigip_1_1Drivers.html#drivers_preview_cpp).
+The preview reads the configured authorities and reports the observed steps.
+
+<a id="cpp-checkout-reader-scope"></a>
+
+```cpp
+bigip::ArchiveOptions options;
+options.format = "scf";
+bigip::Drivers drivers;
+drivers.add("east", bigip::Driver::archive(bigip::transport::Connection::file(snapshot), options));
+const auto preview = drivers.preview(manifest);
+```
+
+The SCF confirms the east monitor, pool and listener values in the saved
+file. Expect three `already_satisfied` rows for those objects. All three DNS
+steps are `blocked`. The preview reports `no driver for this authority` for
+each DNS object, so their state is unknown.
+
+```text
+preview already_satisfied east /Common/checkout
+preview blocked dns /Common/checkout.example.net
+```
+
+Use current reads from both authorities and confirm the live serving path
+before you approve DNS publication. In a sync-failover group, verify each
+peer's convergence to the intended writer revision first.
+
+[Native estate reader walkthrough](../../../c-family-api/cpp_estate_readers_example.html) ·
+[Map the checkout authorities](../../../docs/design/checkout-workload.md#estate-placement) ·
+[Onboarding and estate readiness](../../../docs/design/device-onboarding.md)
+
 ## Evidence for connected use
 
 - **HTTPS listener.** The archive exercises read a saved association. The pool
