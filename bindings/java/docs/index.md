@@ -1,5 +1,7 @@
 # BIG-IP Java binding
 
+[Getting started](getting-started.md) · [Errors and recovery](errors.md)
+
 [Read-only archive drivers](../../../reference/java/archive/index.html)
 
 [Browse tmsh commands and topics](../../../reference/java/tmsh/index.html).

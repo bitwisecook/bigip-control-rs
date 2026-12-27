@@ -449,3 +449,39 @@ committed = "tcl-api/Outcome.html#committed"
 status = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#status()"
 outcome = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#outcome()"
 committed = "java-api/io/github/bitwisecook/bigip/adaptor/Outcome.html#committed()"
+
+
+[example.python-start-checked-change]
+".commit" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.commit"
+".revert" = "python-api/api/bigip_control.CommitOutcome.html#bigip_control.CommitOutcome.revert"
+[example.node-getting-started-preview]
+load = "typescript-api/classes/Transaction.html#load"
+preview = "typescript-api/classes/Transaction.html#preview"
+ready = "typescript-api/interfaces/ReadyPreview.html#ready"
+blockers = "typescript-api/interfaces/BlockedPreview.html#blockers"
+[example.ruby-getting-started-preview]
+".load" = "ruby-api/BigIP/Transaction.html#method-i-load"
+".preview" = "ruby-api/BigIP/Transaction.html#method-i-preview"
+".ready?" = "ruby-api/BigIP/Preview.html#method-i-ready-3F"
+".changes" = "ruby-api/BigIP/Preview.html#attribute-i-changes"
+
+[example.browser-getting-started-rollback]
+EstateFixture = "wasm-api/classes/EstateFixture.html"
+check = "wasm-api/classes/EstateFixture.html#check"
+rehearse = "wasm-api/classes/EstateFixture.html#rehearse"
+
+[example.java-getting-started-preview]
+load = "java-api/io/github/bitwisecook/bigip/adaptor/Transaction.html#load()"
+preview = "java-api/io/github/bitwisecook/bigip/adaptor/Draft.html#preview()"
+ready = "java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#ready()"
+
+[example.swift-getting-started-certificate]
+matches = "swift-api/documentation/bigipmodel/sys/filesslcert/matches(_:)/index.html"
+
+[example.kotlin-getting-started-certificate]
+matches = "java-api/io/github/bitwisecook/bigip/model/sys/FileSslCert.html#matches(io.github.bitwisecook.bigip.model.sys.FileSslKey)"
+
+[example.tcl-getting-started-run]
+run = "tcl-api/Adaptor.html#run"
+outcome = "tcl-api/Run.html#outcome"
+committed = "tcl-api/Outcome.html#committed"

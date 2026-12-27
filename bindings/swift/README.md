@@ -1,6 +1,6 @@
 # Swift binding
 
-[Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
+[Getting Started](../../docs/guides/swift-kotlin-getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
 
 `BigipControl` is a SwiftPM package for the front door of the library: open an
 adaptor, get a device, load a view, and change objects through a transaction.

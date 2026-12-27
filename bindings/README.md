@@ -25,21 +25,21 @@ each language.
 Use the [shared workflow guide](../docs/guides/binding-workflows.md) to find the
 design, diagram and example inputs behind each language manual.
 
-| Language | Manual | Documentation source | Example |
-| --- | --- | --- | --- |
-| Rust | [Rust binding](../crates/control/docs/index.md) | [Rustdoc](../crates/control/src/lib.rs) | [Example](examples.md#rust) |
-| Python | [Python binding](python/docs/api/index.rst) | [Sphinx](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/python/docs/api/index.rst) | [Example](examples.md#python) |
-| Go | [Go binding](go/doc.go) | [Package documentation](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/go/doc.go) | [Example](examples.md#go) |
-| C | [C binding](c/docs/index.md) | [Doxygen](c/manual.dox) | [Example](examples.md#c-c11) |
-| C++ | [C++ binding](cpp/docs/index.md) | [Doxygen](cpp/manual.dox) | [Example](examples.md#c-c17) |
-| Tcl | [Tcl binding](tcl/bigip.man) | [doctools](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/tcl/bigip.man) | [Example](examples.md#tcl) |
-| Ruby | [Ruby binding](ruby/docs/index.md) | [RDoc](ruby/README.rdoc) | [Example](examples.md#ruby) |
-| Java | [Java binding](java/docs/index.md) | [Javadoc](java/src/io/github/bitwisecook/bigip/package-info.java) | [Example](examples.md#java) |
-| JavaScript | [Node.js guide](js/README.md) | | [Example](examples.md#javascript) |
-| TypeScript | [TypeScript guide](js/typescript.md) | [TypeScript source](js/index.mts) | [Example](examples.md#typescript) |
-| WebAssembly | [Browser manual](wasm/README.md) | | [Example](examples.md#webassembly) |
-| Swift | [Swift binding](swift/README.md) | | [Consumer](swift/Examples/Consumer/Sources/Consumer/main.swift) |
-| Kotlin | [Kotlin binding](kotlin/README.md) | | [Test](kotlin/test/adaptor/AdaptorTest.kt) |
+| Language | Manual | Documentation source | Examples | Getting Started |
+| --- | --- | --- | --- | --- |
+| Rust | [Rust binding](../crates/control/docs/index.md) | [Rustdoc](../crates/control/src/lib.rs) | [Example](examples.md#rust) | [Guide](../crates/control/docs/getting-started.md) |
+| Python | [Python binding](python/docs/api/index.rst) | [Sphinx](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/python/docs/api/index.rst) | [Example](examples.md#python) | [Guide](python/docs/getting-started.md) |
+| Go | [Go binding](go/doc.go) | [Package documentation](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/go/doc.go) | [Example](examples.md#go) | [Guide](go/docs/getting-started.md) |
+| C | [C binding](c/docs/index.md) | [Doxygen](c/manual.dox) | [Example](examples.md#c-c11) | [Guide](c/docs/getting-started.md) |
+| C++ | [C++ binding](cpp/docs/index.md) | [Doxygen](cpp/manual.dox) | [Example](examples.md#c-c17) | [Guide](cpp/docs/getting-started.md) |
+| Tcl | [Tcl binding](tcl/bigip.man) | [doctools](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/tcl/bigip.man) | [Example](examples.md#tcl) | [Guide](tcl/docs/getting-started.md) |
+| Ruby | [Ruby binding](ruby/docs/index.md) | [RDoc](ruby/README.rdoc) | [Example](examples.md#ruby) | [Guide](ruby/docs/getting-started.md) |
+| Java | [Java binding](java/docs/index.md) | [Javadoc](java/src/io/github/bitwisecook/bigip/package-info.java) | [Example](examples.md#java) | [Guide](java/docs/getting-started.md) |
+| JavaScript | [Node.js guide](js/README.md) | | [Example](examples.md#javascript) | [Guide](js/docs/getting-started.md) |
+| TypeScript | [TypeScript guide](js/typescript.md) | [TypeScript source](js/index.mts) | [Example](examples.md#typescript) | [Guide](js/docs/getting-started.md) |
+| WebAssembly | [Browser manual](wasm/README.md) | | [Example](examples.md#webassembly) | [Guide](wasm/docs/getting-started.md) |
+| Swift | [Swift binding](swift/README.md) | | [Consumer](swift/Examples/Consumer/Sources/Consumer/main.swift) | [Guide](../docs/guides/swift-kotlin-getting-started.md) |
+| Kotlin | [Kotlin binding](kotlin/README.md) | | [Test](kotlin/test/adaptor/AdaptorTest.kt) | [Guide](../docs/guides/swift-kotlin-getting-started.md) |
 
 ## Management stack
 

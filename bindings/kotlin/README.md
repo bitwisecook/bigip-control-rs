@@ -1,6 +1,6 @@
 # BIG-IP Kotlin binding
 
-[Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
+[Getting Started](../../docs/guides/swift-kotlin-getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
 
 [Java binding](../java/docs/index.md) · [Async calls](../../docs/design/async-calls.md#kotlin) · [Manual index](../README.md)
 

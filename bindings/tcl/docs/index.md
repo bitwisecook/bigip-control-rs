@@ -13,6 +13,11 @@ The package loads a C extension for the stubs ABI of the interpreter.
 TclOO objects call the Rust library in the same process and wait for the result.
 [Build and install](../../../docs/build-bindings.md#build-the-native-tcl-package)
 
+## Getting Started
+
+[Run the offline Tcl exercises](getting-started.md) to read saved TLS evidence,
+recover a fixture commit and rehearse checkout publication.
+
 ## Open an adaptor and change a device
 
 `::bigip::Adaptor open` takes a driver, or a list of drivers in order, for each authority.

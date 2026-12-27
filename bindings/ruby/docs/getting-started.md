@@ -1,0 +1,131 @@
+# Get started with BIG-IP in Ruby
+
+[Ruby manual](index.md) · [Ruby API](../../../ruby-api/index.html) ·
+[Architecture](../../../docs/design/layers.md#the-adaptor)
+
+Install the `bigip-control` gem for your platform and Ruby version. If you have
+a local bundle, use the actual path to its gem file.
+
+```sh
+gem install --local /path/to/bigip-control.gem
+```
+
+Run the commands from the source tree or the unpacked Ruby manual. The
+examples use saved files and memory fixtures. They need no BIG-IP address
+or credentials.
+
+## Read a saved listener and TLS association
+
+Run the [archive script](../examples/adaptor/archive_evidence.rb) on the
+[saved SCF](../../../fixtures/archive-objects.scf). It loads the listener
+and follows its default pool.
+
+```sh
+ruby bindings/ruby/examples/adaptor/archive_evidence.rb
+```
+
+```text
+snapshot present /Tenant/App/backend
+```
+
+`present` describes the [observation](../../../docs/glossary.rst#term-Observation)
+from the saved file. The view then supplies the pool name without another read.
+
+<a id="ruby-observation-flow"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![An archive read returns a view. A connected transaction uses starting evidence to compute a separate draft and preview.](../../../docs/guides/observation-flow.svg)
+
+Run the [certificate path script](../examples/adaptor/certificate_path.rb)
+on the [saved UCS](../../../fixtures/tls-path/backup.ucs). It follows the
+client SSL profile to its certificate and key and checks the pair.
+
+```sh
+ruby bindings/ruby/examples/adaptor/certificate_path.rb fixtures/tls-path/backup.ucs /Shop/checkout
+```
+
+```text
+certificate /Shop/shop.crt 4A0FC301
+the pair matches
+```
+
+[ArchiveDriver](../../../ruby-api/BigIP/ArchiveDriver.html) ·
+[Device#load](../../../ruby-api/BigIP/Device.html#method-i-load) ·
+[Observation](../../../ruby-api/BigIP/Observation.html)
+
+## Preview, commit and restore one pool member
+
+The [complete pool script](../examples/adaptor/checked_pool_edit.rb) opens a
+fixture authority. It checks that preview leaves the existing member ratio
+at 2, reads 5 after commit and verifies 2 after the inverse.
+
+<a id="ruby-pool-preview"></a>
+
+<!-- example-links: ruby-getting-started-preview -->
+
+```ruby
+transaction.load
+proposal = transaction.preview
+abort "preview is blocked" unless proposal.ready?
+changes = proposal.changes
+puts changes.length
+```
+
+The excerpt uses the transaction from the full program. `load` reads its
+baseline. `preview` computes the one proposed change without committing it.
+
+```sh
+ruby bindings/ruby/examples/adaptor/checked_pool_edit.rb
+```
+
+```text
+true committed 5 2
+```
+
+[Transaction](../../../ruby-api/BigIP/Transaction.html) ·
+[Checked execution and recovery](checked-execution.md) ·
+[Execution timeline](../../../docs/design/execution-timelines.md#admit-and-commit)
+
+## Rehearse checkout publication and rollback
+
+The [checkout program](../examples/estate/estate.rb) uses the
+[shared fixture](../../../fixtures/estate/checkout-rehearsal.json). It runs
+one LTM writer and one DNS writer in memory.
+
+```sh
+ruby bindings/ruby/examples/estate/estate.rb fixtures/estate/checkout-rehearsal.json deploy
+ruby bindings/ruby/examples/estate/estate.rb fixtures/estate/checkout-rehearsal.json rollback
+```
+
+`deploy` prints `complete` and six successful writes. `rollback` prints
+`rolled_back`, refuses the final Wide IP write and restores the five earlier
+writes in reverse order:
+
+```text
+apply dns /Common/checkout.example.net false
+restore dns /Common/checkout-a true
+restore dns /Common/checkout-east true
+restore east /Common/checkout true
+restore east /Common/checkout-backend true
+restore east /Common/checkout-tcp true
+```
+
+<a id="ruby-estate-plan"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![The plan orders changes by their dependencies. Connected execution needs evidence and qualification for each participant.](../../../docs/guides/plan-flow.svg)
+
+[EstateFixture#rehearse](../../../ruby-api/BigIP/EstateFixture.html#method-i-rehearse) ·
+[Interactive checkout timeline](../../../docs/design/diagrams/checkout-timeline.html)
+
+## Evidence for the connected workflows
+
+| Connected goal | Current Ruby exercise and API | Remaining live evidence |
+| --- | --- | --- |
+| Custom TLS and HTTPS listener | The UCS exercise reads the saved client SSL association. The Ruby `Device` API has no checked certificate and key file installation or removal operation. | Use a qualified native path to install the protected pair, attach it to the client SSL profile and virtual server, and observe HTTPS. Verify the update and the ordered removal of listener, profile and unreferenced assets. Capture client, Configuration utility and exported SCF evidence from the same run. |
+| Grouped LTM and BIG-IP DNS | `EstateFixture` checks dependency order and reverses the fixture changes. Ruby exposes the fixture and release planner. Grouped execution and ConfigSync require a supported native host. | Verify the explicit writer, peer convergence to its revision, and the expected serving state. Then verify GTM publication and its answer. Capture the inverse or retirement after a refusal. |
+
+[Connected estate contracts](../../../docs/design/layers.md#estate-transactions) ·
+[Acceptance evidence](../../../docs/design/acceptance-evidence.md)

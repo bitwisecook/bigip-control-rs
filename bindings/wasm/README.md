@@ -33,6 +33,9 @@ To build the API documentation, run
 
 ## Getting Started
 
+[Run the offline browser exercises](docs/getting-started.md) with the installed
+package. Read a saved listener and rehearse successful and refused publication.
+
 - [Inspect an HTTPS topology from an archive](#read-a-topology-snapshot).
   The archive can show a saved listener, pool and linked objects. Use
   a native host for TLS asset staging and connected writes.

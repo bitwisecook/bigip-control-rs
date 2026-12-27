@@ -70,16 +70,10 @@ the [Wasm guide](../wasm/README.md). A tool that speaks the
 
 ## Getting Started
 
-- [Read and change an object](#change-an-object). Use a checked
-  [preview and recovery workflow](docs/javascript/checked-execution.md) for a
-  pool change. The full HTTPS listener lifecycle still needs a single replay
-  with TLS asset staging and reverse-order removal.
-- [Rehearse the checkout estate](#rehearse-an-estate). Follow the
-  [placement and publication timeline](../../docs/design/checkout-workload.md).
-  The fixture demonstrates dependency order and rollback. Use the connected
-  estate guide for HA peer convergence and the GTM publication gate.
-
-- [Inspect a saved listener, its pool and observation states](docs/javascript/archive-observation.md).
+[Run the offline exercises](docs/getting-started.md) to read a saved listener and
+its TLS association, check and restore a pool member, and rehearse checkout
+publication and rollback. See the same guide for the
+[remaining connected HTTPS and HA/GTM evidence](docs/getting-started.md#evidence-for-the-connected-workflows).
 
 ## Typed classes for each kind
 

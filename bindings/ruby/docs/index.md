@@ -29,6 +29,9 @@ the folder of the Ruby binding.
 
 ## Getting Started
 
+[Run the offline Ruby exercises](getting-started.md) to read saved TLS evidence,
+commit and restore a fixture pool change, and rehearse checkout publication.
+
 - [Open an adaptor and change a pool](#open-an-adaptor-and-change-a-pool).
   [Review errors and recover the same run](checked-execution.md).
   The complete HTTPS listener lifecycle needs a separate replay of TLS asset

@@ -12,6 +12,9 @@ A client creates its own bridge unless you pass one to its constructor.
 [para]
 See the [uri ../bindings/tcl/docs/errors.html {worked Tcl recovery example}] for
 the error fields, an uncertain commit and a wait that stops.
+[para]
+[uri ../bindings/tcl/docs/getting-started.html {Run the offline Tcl exercises}]
+to read saved TLS evidence, recover a fixture commit and rehearse checkout publication.
 [section {Front door}]
 Open an adaptor with [method open], then use [method device] to select the
 authority. [method load] reads objects into a view. A saved archive gives

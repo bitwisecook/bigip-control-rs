@@ -15,6 +15,9 @@ the call raises BigIP::BindingError.
 
 == Getting Started
 
+{Run the offline Ruby exercises}[link:../bindings/ruby/docs/getting-started.html]
+to read saved TLS evidence, check a pool change and rehearse checkout publication.
+
 * {Open an adaptor and change a pool}[#label-Open+an+adaptor+and+change+a+pool].
   Review the {checked execution and recovery guide}[link:../bindings/ruby/docs/checked-execution.html]
   for a refusal, a lost reply and partial outcomes.

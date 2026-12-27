@@ -17,15 +17,10 @@ Node.js runs the `.mts` examples without a build.
 
 ## Getting Started
 
-- [Check a typed pool change](#types-of-a-change) and
-  [narrow its checked result](docs/typescript/checked-execution.md).
-  The complete HTTPS listener example needs the TLS file and profile
-  lifecycle as well as a typed object change.
-- [Run the typed checkout rehearsal](#typed-estate-deployment). Use the
-  [estate deployment timeline](../../docs/design/checkout-workload.md)
-  to see where writer, peer and GTM evidence belongs in a connected deployment.
-
-- [Read typed archive observations](docs/typescript/archive-observation.md).
+[Run the same Node.js exercises](docs/getting-started.md) to inspect an archive
+and TLS association, check a typed pool edit and inverse, and rehearse checkout
+publication and rollback. The guide links the native types and explains
+[which connected HTTPS and HA/GTM steps remain open](docs/getting-started.md#evidence-for-the-connected-workflows).
 
 ## Types of the objects
 
