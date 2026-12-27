@@ -72,8 +72,10 @@ printf 'rest-transaction/lost-after-apply\tapply\t0\t\n' |
     -cp "$cp:$scratch/error-example" ErrorMatrixKt
 ```
 
-The fixture applies the change once and loses the reply. Its output
-contains `state=in-doubt`, `recovered=committed` and
+The fixture applies the change once and loses the reply. It calls
+`adaptor.recover()` with one unfinished run, then reads that run's outcome.
+For one known run in a journal that can contain other work, reopen it by ID
+and call its `outcome()`. The fixture output contains `state=in-doubt`, `recovered=committed` and
 `recovered_state=committed`. It reports `sends=1` for the targeted commit
 request. See the [common worked scenario](../../../docs/guides/binding-workflows.md#recover-after-a-lost-reply)
 for the request and its evidence. Return to the [pool workflow](core-workflow.md)
@@ -98,9 +100,13 @@ continue after its caller stops waiting. If the handle is missing while
 admission is still settling, check again before replacing the request.
 
 Use `submit()` to finish admission before you limit the outcome wait. Save
-the request ID before admission and the run ID once admission returns. If the
-admission call itself is interrupted, [resolve it from the request ID](../../../docs/design/async-calls.md#run-admission-and-caller-waits)
-before submitting a replacement.
+the request ID before admission and the run ID once admission returns. If
+`submit()` is interrupted, keep the transaction and inspect its
+[`run` property](../../../kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/run.html) from an active coroutine. If the handle is empty,
+wait for admission to settle before deciding that the request ended.
+[`Adaptor.run`](../../../kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-adaptor/run.html) takes the run ID. If you have only the request ID,
+keep it with the original journal and authority configuration for
+[request-ID lookup through a binding that provides it](../../../docs/design/async-calls.md#run-admission-and-caller-waits).
 
 Call this suspending function from an active coroutine with a staged
 transaction. The timeout covers the first wait on the admitted run. After

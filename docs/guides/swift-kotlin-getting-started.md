@@ -94,9 +94,14 @@ point. From a coroutine, call the suspending methods directly.
 
 In both languages, edits, preview and access to a transaction's run handle
 are synchronous. Commit admits a run, and its state can advance during the
-wait. If waiting stops after admission, reopen the same run with the recorded ID.
-See the [call and cancellation design](../design/async-calls.md), [Swift recovery](../../bindings/swift/docs/errors-and-recovery.md) or
-[Kotlin recovery](../../bindings/kotlin/docs/errors-and-recovery.md).
+wait. Swift task cancellation can end that wait with `CancellationError`.
+In Kotlin, coroutine cancellation can end the suspension, including a
+`TimeoutCancellationException` from a bounded wait. After admission, use an
+active task or coroutine to reopen the same run by its recorded run ID.
+
+[Cancel a Swift wait](../../bindings/swift/docs/errors-and-recovery.md#cancel-the-wait-after-admission) ·
+[Time out a Kotlin wait](../../bindings/kotlin/docs/errors-and-recovery.md#time-out-the-wait-after-admission) ·
+[Call and cancellation design](../design/async-calls.md)
 
 A connected HTTPS setup also needs protected certificate and key
 installation, profile attachment, listener and pool readback, client
