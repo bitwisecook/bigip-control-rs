@@ -9459,3 +9459,102 @@ diagram = "python-onboarding-network-attachments"
 example = "onboarding-network-attachments-python-example"
 snippet = "inspect_tunnels"
 primary_properties = ["object"]
+
+[families.onboarding-management-rules]
+title = "Read declared management firewall rules and their local projection"
+source = "bindings/python/examples/document/inspect_onboarding_management_rules.py"
+expected = "Declared rules: approvedAdminSources accept/tcp, defaultDrop drop\nDeclared approved source 192.0.2.0/24, destination port 443\nProjected singleton: accept/tcp, drop; status bigip.view.not-provided"
+example_caption = "Read declared rules, follow local address and port lists, and check the available native rule fields"
+diagram_caption = "The declaration contains named management IP rules and their source and destination list references. Its local projection supplies a native singleton with named rule entries."
+diagram_alt = "onboarding.parse gives a management firewall block with two rules. One rule refers to a local address list and port list. The block projects the native management IP rule collection, whose named rules provide action and logging evidence."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Inspect existing device objects in Python"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the declared management interface address", target = "bigip_control.document.onboarding.ManagementIp" }, { action = "Read an application traffic firewall policy", target = "bigip_control.model.security.FirewallPolicy" }, { action = "Inspect a projection's unavailable field", target = "bigip_control.errors.UnsupportedError" }]
+
+[entities."bigip_control.document.onboarding.ManagementIpFirewall"]
+family = "onboarding-management-rules"
+context = "ManagementIpFirewall represents declared rules for traffic to the device's management IP."
+effect_title = "Read the declared rule list and project its native singleton"
+effect = "Read rules for the named entries in declaration order. The object property gives the native collection projection. Use a fresh device view and appropriate operational evidence to assess active filtering."
+usage = "The example parses two named rules, checks their declaration order and reads the available fields in the projected collection."
+terms = ["Management IP firewall", "Declaration", "Observation"]
+diagram = "python-onboarding-management-rules"
+example = "onboarding-management-rules-python-example"
+snippet = "inspect_declared"
+primary_properties = ["rules", "label", "object"]
+
+[entities."bigip_control.document.onboarding.ManagementIpFirewallRules"]
+family = "onboarding-management-rules"
+context = "ManagementIpFirewallRules represents one named rule in the management IP firewall declaration."
+effect_title = "Read the requested action, protocol and logging setting"
+effect = "Read action, protocol and logging_enabled for the rule's settings. Read source and destination for the optional match inputs. The declaration supplies intended behavior."
+usage = "The example checks an accept rule for the declared TCP sources and a separate drop rule, with logging requested for both."
+terms = ["Management IP firewall", "Declaration"]
+diagram = "python-onboarding-management-rules"
+example = "onboarding-management-rules-python-example"
+snippet = "inspect_declared"
+primary_properties = ["name", "action", "protocol", "logging_enabled", "source", "destination"]
+
+[entities."bigip_control.document.onboarding.FirewallRuleEnd"]
+family = "onboarding-management-rules"
+context = "FirewallRuleEnd represents one side of a declared firewall rule match."
+effect_title = "Follow source address lists and destination port lists"
+effect = "Read address_lists and port_lists on the selected source or destination. A name can resolve within the declaration or remain a DeviceLink to an existing device object. Check the returned type before reading a list's fields."
+usage = "The example follows the optional source and destination to their local lists and reads the requested address prefix and port."
+terms = ["Management IP firewall", "Declaration", "Network prefix"]
+diagram = "python-onboarding-management-rules"
+example = "onboarding-management-rules-python-example"
+snippet = "inspect_ends"
+primary_properties = ["address_lists", "port_lists"]
+
+[entities."bigip_control.document.onboarding.FirewallAddressList"]
+family = "onboarding-management-rules"
+context = "FirewallAddressList is a named declaration block for addresses used by firewall rules."
+effect_title = "Read the prefixes supplied by a local address list"
+effect = "Read addresses for explicit address or prefix values. Read fqdns or geo when the declaration supplies other address sources. Use the actual rule reference to determine whether the list applies to the source or the destination."
+usage = "The example follows the rule's source and checks the configured documentation prefix 192.0.2.0/24."
+terms = ["Management IP firewall", "Declaration", "Network prefix"]
+diagram = "python-onboarding-management-rules"
+example = "onboarding-management-rules-python-example"
+snippet = "inspect_ends"
+primary_properties = ["addresses", "fqdns", "geo", "object"]
+
+[entities."bigip_control.document.onboarding.FirewallPortList"]
+family = "onboarding-management-rules"
+context = "FirewallPortList supplies named port match inputs for a declared firewall rule."
+effect_title = "Read the ports supplied by the linked list"
+effect = "Read ports for the values supplied in the declaration. Inspect the referencing rule to find the side of the match and the selected protocol."
+usage = "The example follows the destination reference and checks the integer port 443 alongside the rule's TCP protocol."
+terms = ["Management IP firewall", "Declaration", "TCP"]
+diagram = "python-onboarding-management-rules"
+example = "onboarding-management-rules-python-example"
+snippet = "inspect_ends"
+primary_properties = ["ports", "object"]
+
+[entities."bigip_control.model.security.FirewallManagementIpRules"]
+family = "onboarding-management-rules"
+context = "FirewallManagementIpRules is the native collection for management IP firewall rule entries."
+effect_title = "Read the named native rule entries"
+effect = "Use rules to inspect entries by name. A local onboarding projection uses this native type and supplies the fields it can derive from the declaration. Inspect an observed native view when you need device configuration evidence."
+usage = "The local projection has an empty singleton name and gives both requested rule names."
+terms = ["Management IP firewall", "Singleton", "Observation"]
+diagram = "python-onboarding-management-rules"
+example = "onboarding-management-rules-python-example"
+snippet = "inspect_native"
+primary_properties = ["rules"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.security.FirewallManagementIpRulesRules"]
+family = "onboarding-management-rules"
+context = "FirewallManagementIpRulesRules is one named entry in the native management firewall rule collection."
+effect_title = "Read the available native action, protocol and logging fields"
+effect = "Read action, ip_protocol and log for the fields carried by the current view or projection. A declaration projection can omit native-only status. Obtain a fresh device observation for recorded operational status and verify filtering separately."
+usage = "The example verifies the projected accept and drop actions and logging flags, then checks the exact refusal for a status the projection cannot provide."
+terms = ["Management IP firewall", "Observation", "View"]
+diagram = "python-onboarding-management-rules"
+example = "onboarding-management-rules-python-example"
+snippet = "inspect_native"
+primary_properties = ["action", "ip_protocol", "log", "status"]
+legacy_generated_effect = "read-description"

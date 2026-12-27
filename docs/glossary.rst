@@ -377,6 +377,10 @@ Glossary
       Use of a configured MAC address that can move with a floating traffic
       group during failover.
 
+   Management IP firewall
+      The rule collection for traffic addressed to a BIG-IP device's
+      management IP address.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later
