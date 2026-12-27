@@ -1763,6 +1763,20 @@ Follow a declared neighbour to its peer group and inspect the native records.
    bigip_control.model.net.RoutingBgpNeighbor
    bigip_control.model.net.RoutingBgpPeerGroup
 
+Read declared DNS data centres and servers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Follow a declared data centre and compare device and virtual server settings with their native projection.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.GslbDataCenter
+   bigip_control.document.onboarding.GslbServer
+   bigip_control.document.onboarding.GslbServerDevices
+   bigip_control.document.onboarding.GslbServerVirtualServers
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

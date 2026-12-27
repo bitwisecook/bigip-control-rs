@@ -217,6 +217,11 @@ Glossary
       Naming Authority Pointer record. A DNS resource record that carries a
       name rewrite rule for locating a service or other resource.
 
+   GSLB
+      Global server load balancing. BIG-IP DNS uses DNS responses to direct
+      clients to services across sites. The configuration describes data
+      centres, server objects, virtual servers and probe preferences.
+
    BIG-IP DNS server object
       A BIG-IP DNS configuration object that groups device addresses and the
       virtual servers available for DNS load balancing. The server object can

@@ -1,0 +1,13 @@
+digraph python_onboarding_dns_topology {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    block [label="GslbServer\nRead a local DNS server declaration"];
+    site [label="GslbDataCenter\nFollow the declared data centre"];
+    device [label="GslbServerDevices\nRead the device address pair"];
+    virtual [label="GslbServerVirtualServers\nRead the virtual destination and translation"];
+    native [label="model.gtm.Server\nInspect loaded links and projected fields"];
+    block -> site;
+    block -> device;
+    block -> virtual;
+    block -> native;
+}

@@ -10677,3 +10677,64 @@ example = "onboarding-bgp-peers-python-example"
 snippet = "inspect_projection"
 primary_properties = ["remote_as"]
 legacy_generated_effect = "read-description"
+
+[families.onboarding-dns-topology]
+title = "Read declared DNS topology and compare its native projection"
+source = "bindings/python/examples/document/inspect_onboarding_dns_topology.py"
+expected = "Data centre /Common/reviewDc: Example site, prefer inside-datacenter, fallback none\nServer /Common/reviewServer: generic-host, discovery disabled\nDevice 198.51.100.40 to 192.0.2.40: projected addresses bigip.view.not-provided\nVirtual app: declared 198.51.100.42:443, projected destination bigip.view.not-provided\nProjected virtual app: translated 192.0.2.42:8443, enabled True"
+example_caption = "Follow a declared data centre and compare local address inputs with available native fields"
+diagram_caption = "A DO DNS server links to its data centre and contains separate device and virtual server blocks. Its native projection provides its own links and field availability."
+diagram_alt = "A GslbServer links to GslbDataCenter for site preferences, GslbServerDevices for device addresses, and GslbServerVirtualServers for destinations and translations. The native Server projection gives a loaded site and per-field values."
+design_title = "Read the device declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read native DNS server settings", target = "bigip_control.model.gtm.Server" }, { action = "Inspect the native data centre", target = "bigip_control.model.gtm.Datacenter" }, { action = "Read a native DNS virtual server record", target = "bigip_control.model.gtm.ServerVirtualServer" }]
+
+[entities."bigip_control.document.onboarding.GslbDataCenter"]
+family = "onboarding-dns-topology"
+context = "GslbDataCenter is the Declarative Onboarding block for a BIG-IP DNS data centre."
+effect_title = "Read the site details and probe preferences"
+effect = "Read location and enabled for the site settings. Read prober_preferred and prober_fallback for the configured probe choices. Follow a local server data_center reference to inspect this block."
+usage = "The example follows the local site reference, checks both probe choices and confirms the same site is available in the native graph."
+terms = ["GSLB", "DNS data centre", "Declaration"]
+diagram = "python-onboarding-dns-topology"
+example = "onboarding-dns-topology-python-example"
+snippet = "inspect_site"
+primary_properties = ["location", "enabled", "prober_preferred", "prober_fallback", "object"]
+
+[entities."bigip_control.document.onboarding.GslbServer"]
+family = "onboarding-dns-topology"
+context = "GslbServer represents a BIG-IP DNS server definition in a Declarative Onboarding document."
+effect_title = "Read the server kind, data centre and discovery setting"
+effect = "Read server_type and virtual_server_discovery_mode for the requested choices. Use data_center to read the referenced site and devices or virtual_servers to inspect the separate blocks. Use object for a local native server projection."
+usage = "The example checks the generic-host type, disabled discovery and the linked data centre. The complete script compares the supplied address fields with their native availability."
+terms = ["GSLB", "BIG-IP DNS server object", "DNS data centre", "Declaration"]
+diagram = "python-onboarding-dns-topology"
+example = "onboarding-dns-topology-python-example"
+snippet = "inspect_site"
+primary_properties = ["data_center", "server_type", "virtual_server_discovery_mode", "devices", "virtual_servers", "object"]
+
+[entities."bigip_control.document.onboarding.GslbServerDevices"]
+family = "onboarding-dns-topology"
+context = "GslbServerDevices represents one device block in a declared DNS server."
+effect_title = "Read the declared device address and translation"
+effect = "Read address and address_translation for the two local inputs. Use remark for the descriptive text. The local native projection in the example retains the description. Its native addresses accessor raises UnsupportedError with code bigip.view.not-provided."
+usage = "The example checks both supplied addresses on the declaration and separately tests the native address accessor."
+terms = ["GSLB", "BIG-IP DNS server object", "Declaration"]
+diagram = "python-onboarding-dns-topology"
+example = "onboarding-dns-topology-python-example"
+snippet = "inspect_device"
+primary_properties = ["address", "address_translation", "remark"]
+
+[entities."bigip_control.document.onboarding.GslbServerVirtualServers"]
+family = "onboarding-dns-topology"
+context = "GslbServerVirtualServers represents one virtual server entry in a declared DNS server."
+effect_title = "Read the declared destination and separate translation"
+effect = "Read address and port for the declared destination, and address_translation and address_translation_port for translation. In the example, the native projection retains translation and enabled. Its packed destination getter raises UnsupportedError with code bigip.view.not-provided."
+usage = "The example checks the original address and port on the declaration, then checks the available translated values on the native record keyed by name."
+terms = ["GSLB", "BIG-IP DNS server object", "Destination", "Declaration"]
+diagram = "python-onboarding-dns-topology"
+example = "onboarding-dns-topology-python-example"
+snippet = "inspect_virtual"
+primary_properties = ["name", "address", "port", "address_translation", "address_translation_port", "enabled"]
