@@ -32,6 +32,19 @@
 // and operations that protect a write read fresh evidence. Existing programs
 // can continue to pass [Drivers] to [Open].
 //
+// For example, give the adaptor one driver that combines a REST driver and
+// a tmsh driver for the same device:
+//
+//	ordered := native.NewListDriver(native.Ordered, rest, tmsh)
+//	cached := native.NewCachedDriver(ordered, native.CacheOptions{
+//	    MaxAge: time.Second, MaxBytes: 1 << 20,
+//	})
+//	adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": cached}, providers)
+//
+// [The driver diagram] shows the selection rule and cache between the
+// adaptor and the device. Call [Device.LoadKept] for a display that accepts
+// an earlier observation. Call [Device.Load] when it needs a fresh view.
+//
 // # Waits
 //
 // Native calls are synchronous for the caller. A [context.Context] limits the
@@ -89,4 +102,5 @@
 //
 // [journal]: https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Journal
 // [recovery guide]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/errors-and-recovery.html#find-the-admitted-run
+// [The driver diagram]: https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#driver-composition-diagram
 package native
