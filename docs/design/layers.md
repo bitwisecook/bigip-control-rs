@@ -2130,13 +2130,13 @@ The vertical slice comes before step 1, and step 1 then moves code to the bounda
 | Artefacts and protected input | The transfer and the operation that uses it qualify together. An equal size is not proof. |
 | A journal for each live write | Every live write has a durable journal. The one-device API uses a local journal. |
 | Rename by move or by copy | Both are [qualified strategies](object-model.md#rename). |
-| Names, runtimes and migration | Package names come from the public imports. A support matrix lists the languages, compiler floors, callback modes and the process fallback. The ABI and the semantic interchange have separate versions. A change of the Go, Python, C++ or JVM floor, or of a native bridge, is a compatibility decision with installed tests. |
+| Names, runtimes and migration | Package names come from the public imports. The support matrix lists the languages, compiler floors and callback modes. Each language calls the SDK in its own process through its native binding. The browser uses the WebAssembly module. The ABI and the interchange format have separate versions. Use installed tests to check compatibility when a runtime floor or a native binding changes. |
 
 ### Proof that stays open
 
 Each capability records the build, the role and the scope of its principal, the transport, the fixture, the operation, the native commit or receipt, the observations and the confidence. It holds the positive evidence and the expected refusal. Until a test shows them, these stay limited support: per-request access policies and the activation of profile fields, WAF inheritance and replication, TLS keys other than software keys, saves of a scope, fences for roles with fewer rights, and recovery across a failover or a restore. New lab evidence goes in the private evidence store. A fixture outcome, a live capability and a supported installed binding are three separate claims.
 
-Decisions about package names, the source format, generation of codecs, runtime floors and the process fallback are not proof. They are settled before the bindings are generated. A driver case that is not resolved ships as an explicit limit.
+Set the package names, source format, codec generation, runtime floors and native binding interfaces before you generate the bindings. Check each decision with an installed test. A driver case that is not resolved ships as an explicit limit.
 
 ### Milestones
 
