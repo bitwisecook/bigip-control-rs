@@ -39,6 +39,34 @@ context = "Use this ICAP profile observation to inspect the configured preview l
 effect = "The preview length belongs to the loaded ICAP profile. The HTTP request and response adaptation profiles have their own preview size settings."
 usage = "The fixture supplies only the ICAP preview length. The example reads it from the view through the typed property."
 
+[projection_reviews."bigip_control.model.ltm.ProfileHttp3"]
+property = "header_table_size"
+sample = 4096
+context = "Read the configured header table size when comparing HTTP/3 profiles."
+effect = "The field describes the loaded HTTP/3 profile. Inspect the HTTP/3 exchange to determine the table capacity in use on a connection. If the source omits this field at its unknown default, typed access raises bigip.view.not-provided."
+usage = "The fixture supplies only the header table size. The example reads it from the view through the typed property."
+
+[projection_reviews."bigip_control.model.ltm.ProfileQuic"]
+property = "bidi_concurrent_streams_per_connection"
+sample = 64
+context = "Use the QUIC profile to compare configured bidirectional stream limits per connection."
+effect = "The field provides the configured per-connection limit. Use connection evidence to count active streams. If the source omits this field at its unknown default, typed access raises bigip.view.not-provided."
+usage = "The fixture supplies only the bidirectional stream limit. The example reads it from the typed QUIC profile."
+
+[projection_reviews."bigip_control.model.ltm.ProfileSse"]
+property = "max_buffered_msg_bytes"
+sample = 8192
+context = "Inspect this server-sent events profile field when comparing message buffering limits."
+effect = "The value gives the configured message buffer limit in bytes. Use runtime evidence to measure buffer use. If the source omits this field at its unknown default, typed access raises bigip.view.not-provided."
+usage = "The fixture supplies only the message buffer limit. The example reads it from the typed server-sent events profile."
+
+[projection_reviews."bigip_control.model.ltm.ProfileWebsocket"]
+property = "window_bits"
+sample = 15
+context = "Read the configured WebSocket compression window setting when comparing profiles."
+effect = "The field gives the window setting from the loaded profile. Inspect the WebSocket handshake to determine the compression parameters in use. If the source omits this field at its unknown default, typed access raises bigip.view.not-provided."
+usage = "The fixture supplies only the window bits. The example reads them from the typed WebSocket profile."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
