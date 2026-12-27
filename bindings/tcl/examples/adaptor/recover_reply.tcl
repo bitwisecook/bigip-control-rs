@@ -17,7 +17,9 @@ set member /P/web1:8443
 set ::commit_sends 0
 set fixture [::bigip::FixtureDevice new $pool [dict create $member 2]]
 set exchange [::bigip::Exchange new [list lose_commit_reply $fixture]]
-set driver [::bigip::RestDriver new [::bigip::Connection exchange $exchange]]
+set connection [::bigip::Connection exchange $exchange]
+set driver [::bigip::RestDriver new $connection]
+$connection destroy
 set adaptor [::bigip::Adaptor open [dict create east $driver]]
 
 try {
@@ -35,8 +37,11 @@ try {
         puts "Commit reply: [dict get $fields delivery]"
     }
 
-    $adaptor recover
+    # Reopen the named run. Its outcome resolves the reply in doubt.
     set run [$adaptor run $run_id]
+    if {[$run id] ne $run_id || [dict get [$run status] state] ne "in-doubt"} {
+        error "Expected the same run in doubt"
+    }
     set outcome [$run outcome]
     if {![$outcome committed] || $::commit_sends != 1} {
         error "Expected a recovered commit and one native commit request"
@@ -46,5 +51,6 @@ try {
 } finally {
     $adaptor destroy
     $driver destroy
+    $exchange destroy
     $fixture destroy
 }

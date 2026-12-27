@@ -441,3 +441,7 @@ respond = "bindings/js/docs/javascript/protocol.md#respondrequest"
 BigipError = "typescript-api/classes/BigipError.html"
 invoke = "bindings/js/docs/typescript/protocol.md#invoke"
 mode = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"
+[example.tcl-named-run]
+status = "tcl-api/Run.html#status"
+outcome = "tcl-api/Run.html#outcome"
+committed = "tcl-api/Outcome.html#committed"

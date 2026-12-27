@@ -2,9 +2,25 @@
 
 [Adaptor and drivers](index.md) · [Tcl manual](../../index.md) · [TclOO reference](../../../bigip.man)
 
-Open an adaptor, get the device of an authority, load objects into a view, and change them
-through a transaction. The transaction gives a durable run and its outcome. The
-[layers](../../../../../docs/design/layers.md#sync-and-async-calls) page gives the design.
+Open an adaptor with a driver for each authority. Use the device handle
+to load a view or draft a checked change. A view keeps its
+[observations](../../../../../docs/glossary.rst#term-Observation) from that load.
+It can describe saved archive data or the values a connected driver returned.
+Read a fresh view when you need newer evidence.
+
+<a id="tcl-observation-flow"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![An explicit load returns evidence that the view retains. A transaction uses baseline evidence to compute a separate preview.](../../../../../docs/guides/observation-flow.svg)
+
+[Load and inspect an archive](archive.md) ·
+[Call and wait design](../../../../../docs/design/layers.md#sync-and-async-calls) ·
+[Recover an admitted run](../../errors.md#recover-after-a-lost-commit-reply)
+
+This connected excerpt assumes access to the named authority and a provider
+for its credentials. For an executable offline change, use the
+[recovery fixture](../../errors.md#recover-after-a-lost-commit-reply).
 
 ```tcl
 package require bigip::binding 2.0

@@ -8,25 +8,57 @@ conditions your program handles. The fourth item is a dictionary. Use its
 `delivery` value to check what the adaptor knows about the exchange. The
 `::bigip::retryable` command gives the retry decision for the caught options.
 
+<a id="tcl-execution-flow"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The journal records the admitted run and its attempt. Use the same ID to read its status or resolve its outcome.](../../../docs/guides/execution-flow.svg)
+
+[Delivery](../../../docs/glossary.rst#term-Delivery) ·
+[In doubt](../../../docs/glossary.rst#term-In-doubt) ·
+[Recover an admitted run](../../../docs/design/async-calls.md#recovering-an-admitted-run)
+
 ## Recover after a lost commit reply
 
-For `BIGIP IN-DOUBT`, save the run ID from the fields dictionary. Use
-`$adaptor recover`, then open the same run with `$adaptor run $run_id`.
-Read its outcome, without creating or committing a new transaction.
+For `BIGIP IN-DOUBT`, save the run ID from the fields dictionary.
+Open it with `$adaptor run $run_id`. Read `$run status` for the journal
+state and use `$run outcome` to resolve that run. It can still report
+that the result is in doubt. Keep the same run ID and journal in that
+case. The adaptor's `recover` method acts on every unsettled run in
+its journal.
+
+<a id="reopen-the-named-tcl-run"></a>
+
+<!-- example-links: tcl-named-run -->
+
+```tcl
+set fields [lindex [dict get $options -errorcode] 3]
+set active [$adaptor run [dict get $fields run]]
+set previous [dict get [$active status] state]
+set result [$active outcome]
+set applied [$result committed]
+puts "$previous $applied"
+```
+
+The example supplies `options` from its `IN-DOUBT` trap.
+It prints `in-doubt 1` for this excerpt. The full script verifies that
+the device received one commit. Use a durable
+[journal](../../../docs/glossary.rst#term-Journal) for a connected run
+that must be reopened after the process ends.
 
 The [shared recovery scenario](../../../docs/guides/binding-workflows.md#recover-after-a-lost-reply)
-shows where the reply disappears. The example changes one member in an
-in-memory device. It then verifies the outcome and the count of native commit
-requests.
+shows where the reply disappears. The fixture changes one pool member
+in memory and sends no device request.
 
 [Download the full Tcl example](../examples/adaptor/recover_reply.tcl).
 
 <!-- example: source bindings/tcl/examples/adaptor/recover_reply.tcl -->
 
-With version 2.0 of `bigip::binding` on Tcl's package path, run:
+With version 2.0 of `bigip::binding` on Tcl's package path, run from the
+source tree or unpacked manual:
 
 ```sh
-tclsh recover_reply.tcl
+tclsh bindings/tcl/examples/adaptor/recover_reply.tcl
 ```
 
 ```text

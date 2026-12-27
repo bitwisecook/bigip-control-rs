@@ -13,11 +13,18 @@ A client creates its own bridge unless you pass one to its constructor.
 See the [uri ../bindings/tcl/docs/errors.html {worked Tcl recovery example}] for
 the error fields, an uncertain commit and a wait that stops.
 [section {Front door}]
-Open an adaptor, get the device of an authority, load objects into a view, and change
-them through a transaction. The transaction gives a durable run and its outcome. Each
-handle with state is a TclOO object. Each result without state is a typed dictionary or
-list. An object owns the objects that it gives. Destroy an object to free its handle and
-the objects that it owns. When the interpreter is deleted, the handles that stay are freed.
+Open an adaptor with [method open], then use [method device] to select the
+authority. [method load] reads objects into a view. A saved archive gives
+observations of its captured configuration. View commands use the loaded
+evidence. Load again to read a later state.
+[para]
+The adaptor owns the TclOO handles that it returns. Destroy it when you
+finish with those handles. A value result, such as a run status, is a Tcl
+dictionary or list.
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#tcl-observation-flow {How a load becomes a view}] ·
+[uri ../docs/design/layers.html#the-adaptor {Adaptor architecture}] ·
+[uri ../python-api/glossary.html#term-Observation {Observation glossary entry}].
 [list_begin definitions]
 [call [cmd ::bigip::Connection] [method https] [arg authority] [arg account] [opt {-verify_tls bool}] [opt {-ca_file path}] [opt {-ca_pem text}]]
 [call [cmd ::bigip::Connection] [method ssh] [arg authority] [arg account] [arg knownHosts]]
@@ -264,32 +271,22 @@ with [const class], [const kind], [const code], [const retry], [const delivery],
 [const retryable], and [const run], [const attempt], [const winner] and [const status]
 where they apply. [cmd try] [const trap] matches a prefix, so a program can match a class
 or one code.
-[example {
-# Connect to the device with iControl REST. The library asks for the password when it logs in.
-set https [::bigip::Connection https bigip.example:443 admin]
-set driver [::bigip::RestDriver new $https]
-set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
-    -providers [dict create credentials password_of]]
-try {
-    # Load the pool. This step reads the device.
-    set device [$adaptor device east-a]
-    set view [$device load -keys [list [$device ref ltm::Pool /Common/checkout]]]
-    set pool [$view get ltm::Pool /Common/checkout]
-
-    # Draft a change of one member. This step does not write to the device.
-    set tx [$device transaction -request-id change-1]
-    [[$tx edit $pool] part members /Common/web1:80] configure -ratio 5
-
-    # Commit the change. The device gets all of the transaction, or none of it.
-    set outcome [$tx commit]
-    puts "run [[$outcome run] id]: committed [$outcome committed]"
-} trap {BIGIP IN-DOUBT} {message options} {
-    # The library does not know the result. Keep the ID of the run, and read the outcome later.
-    puts "keep run [dict get [lindex [dict get $options -errorcode] 3] run]"
-} finally {
-    $adaptor destroy
-}
-}]
+[para]
+For [const {BIGIP IN-DOUBT}], use the [const run] field from the error code.
+[method run] reopens that ID in the journal. [method status] reads the
+recorded state. [method outcome] continues the named run to its result or
+reports that it is still in doubt. [method recover] on the adaptor can
+continue every unsettled run in its journal. Select [method outcome] on one
+run when you need to resolve one attempt.
+[para]
+[uri ../bindings/tcl/docs/errors.html#tcl-execution-flow {See admission and same-run recovery}] ·
+[uri ../docs/design/async-calls.html#recovering-an-admitted-run {Recovery contract}] ·
+[uri ../python-api/glossary.html#term-In-doubt {In doubt glossary entry}].
+[para]
+Run the [uri ../bindings/tcl/examples/adaptor/recover_reply.tcl {complete Tcl fixture example}]
+with the native package installed. It drops a single commit reply, reopens
+that run, and reports a committed result and one native commit request.
+[comment {example adaptor/recover_reply.tcl}]
 [section {Kinds of the catalogue}]
 Each kind of the catalogue has a TclOO class, such as [cmd ::bigip::model::ltm::Pool]. The name
 is the kind without its module, in Pascal case, in the namespace [const ::bigip::model::][arg module].
