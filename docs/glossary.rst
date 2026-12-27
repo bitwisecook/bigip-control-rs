@@ -350,6 +350,10 @@ Glossary
       One attempt by a health monitor to test a target. A probe can send
       a request and check the response against the configured criteria.
 
+   BFD
+      Bidirectional Forwarding Detection. A protocol used to detect failure
+      on the forwarding path between two network devices.
+
    ARP
       Address Resolution Protocol. It finds the link-layer address for an
       IPv4 address on a local network.

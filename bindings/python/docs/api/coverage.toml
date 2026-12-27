@@ -9744,6 +9744,72 @@ example = "log-forwarding-python-example"
 snippet = "inspect_transport"
 primary_properties = ["pool_name"]
 
+[families.native-bfd]
+title = "Read saved BFD configuration, per-member timers and the route-domain link"
+source = "bindings/python/examples/adaptor/inspect_native_bfd.py"
+expected = "Saved BFD: slow timer 1500, one VLAN and one multihop peer\nSaved VLAN: interval '300', minimum receive '250', multiplier '3'\nSaved peer: interval '500', minimum receive '400', multiplier '5'\nSaved route domain /Common/reviewRoutingDomain: not-loaded before follow, ID 45"
+example_caption = "Read a saved BFD object, its two separate member settings and its named route domain"
+diagram_caption = "The BFD object holds two scoped settings mappings and a link to a separate route domain."
+diagram_alt = "Device.load reads RoutingBfd. RoutingBfdVlan and RoutingBfdMultihopPeer expose their nested saved settings. RoutingBfdLinks.route_domain leads to the separate route domain."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read objects into a scoped view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the saved route domain", target = "bigip_control.model.net.RouteDomain" }, { action = "Read the native VLAN configuration", target = "bigip_control.model.net.Vlan" }, { action = "Load saved state into a view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.net.RoutingBfd"]
+family = "native-bfd"
+context = "RoutingBfd represents the native BFD configuration and its named member settings."
+effect_title = "Read the configured slow timer and member names"
+effect = "Read :attr:`slow_timer <bigip_control.model.net.RoutingBfd.slow_timer>` for the configured slow timer. Select a VLAN from :attr:`vlan <bigip_control.model.net.RoutingBfd.vlan>` or a peer from :attr:`multihop_peer <bigip_control.model.net.RoutingBfd.multihop_peer>` to inspect its separate settings. Check the operational session for its state and negotiated timers."
+usage = "The archive example checks the configured slow timer and the names of one VLAN and one peer."
+terms = ["BFD", "Observation", "View"]
+diagram = "python-native-bfd"
+example = "native-bfd-python-example"
+snippet = "inspect_bfd"
+primary_properties = ["slow_timer", "vlan", "multihop_peer", "links"]
+legacy_generated_effect = "read-gtsm-ttl"
+inherited_members = "_Holder"
+
+[entities."bigip_control.model.net.RoutingBfdLinks"]
+family = "native-bfd"
+context = "RoutingBfdLinks gives the individual reference results for a native BFD configuration."
+effect_title = "Find the configured route domain"
+effect = "Read :attr:`route_domain <bigip_control.model.net.RoutingBfdLinks.route_domain>` for the configured route-domain name and link result. A reason of ``not-loaded`` says the current view lacks the route domain. Follow ``route-domain`` from the BFD object in a new view to inspect its typed route domain."
+usage = "The archive example obtains the configured name first, then follows the link and verifies domain ID 45."
+terms = ["BFD", "Route domain", "View"]
+diagram = "python-native-bfd"
+example = "native-bfd-python-example"
+snippet = "inspect_route_domain"
+primary_properties = ["route_domain"]
+linked_members = ["route_domain"]
+
+[entities."bigip_control.model.net.RoutingBfdVlan"]
+family = "native-bfd"
+context = "RoutingBfdVlan represents a named VLAN's settings within one saved BFD object."
+effect_title = "Read the configured timers for one VLAN"
+effect = "Select the VLAN settings by name from the parent mapping. Read :attr:`interval <bigip_control.model.net.RoutingBfdVlan.interval>`, :attr:`minrx <bigip_control.model.net.RoutingBfdVlan.minrx>` and :attr:`multiplier <bigip_control.model.net.RoutingBfdVlan.multiplier>` as the saved strings for transmit interval, minimum receive interval and multiplier. Use the separate VLAN object to inspect VLAN configuration."
+usage = "The archive example confirms that the three timer values are Python strings on the selected member."
+terms = ["BFD", "VLAN", "View"]
+diagram = "python-native-bfd"
+example = "native-bfd-python-example"
+snippet = "inspect_vlan_settings"
+primary_properties = ["interval", "minrx", "multiplier"]
+legacy_generated_effect = "read-interval"
+
+[entities."bigip_control.model.net.RoutingBfdMultihopPeer"]
+family = "native-bfd"
+context = "RoutingBfdMultihopPeer represents the saved timing settings for one named multihop peer."
+effect_title = "Read the configured timers for one multihop peer"
+effect = "Read :attr:`interval <bigip_control.model.net.RoutingBfdMultihopPeer.interval>`, :attr:`minrx <bigip_control.model.net.RoutingBfdMultihopPeer.minrx>` and :attr:`multiplier <bigip_control.model.net.RoutingBfdMultihopPeer.multiplier>` as configured strings. Read the operational session to determine any negotiated values."
+usage = "The archive example selects the documentation peer address and checks its separate string-valued settings."
+terms = ["BFD", "Observation", "View"]
+diagram = "python-native-bfd"
+example = "native-bfd-python-example"
+snippet = "inspect_peer_settings"
+primary_properties = ["interval", "minrx", "multiplier"]
+legacy_generated_effect = "read-interval"
+
 [families.network-attachment-links]
 title = "Follow saved network attachment references"
 source = "bindings/python/examples/adaptor/inspect_network_attachments.py"

@@ -1035,6 +1035,20 @@ Read saved flow, log, counter and TCP analytics settings before inspecting traff
    bigip_control.model.ltm.ProfileStatistics
    bigip_control.model.ltm.ProfileTcpAnalytics
 
+Read native BFD settings
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read saved BFD timers for the named VLAN and multihop peers, and follow the route domain.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.RoutingBfd
+   bigip_control.model.net.RoutingBfdLinks
+   bigip_control.model.net.RoutingBfdVlan
+   bigip_control.model.net.RoutingBfdMultihopPeer
+
 Inspect IP addresses and route domains
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
