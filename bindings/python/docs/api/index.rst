@@ -1792,6 +1792,22 @@ Read prober membership and inspect the separate DNS synchronisation settings.
    bigip_control.document.onboarding.GslbGlobalsGeneral
    bigip_control.model.gtm.GlobalSettingsGeneral
 
+Read declared DNS monitor variants
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Select the declared monitor type and inspect its stored requests, settings or timing.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.GslbMonitor
+   bigip_control.document.onboarding.GslbMonitorGatewayIcmp
+   bigip_control.document.onboarding.GslbMonitorHttp
+   bigip_control.document.onboarding.GslbMonitorHttps
+   bigip_control.document.onboarding.GslbMonitorTcp
+   bigip_control.document.onboarding.GslbMonitorUdp
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

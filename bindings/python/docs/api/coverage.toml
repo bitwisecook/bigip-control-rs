@@ -10812,3 +10812,88 @@ example = "onboarding-dns-probers-python-example"
 snippet = "inspect_globals"
 primary_properties = ["synchronization", "synchronize_zone_files", "synchronization_group_name", "synchronization_time_tolerance", "synchronization_timeout"]
 legacy_generated_effect = "read-allow-nxdomain-override"
+
+[families.onboarding-dns-monitors]
+title = "Read declared DNS monitor types and their native settings"
+source = "bindings/python/examples/document/inspect_onboarding_dns_monitors.py"
+expected = "Monitor gateway-icmp: 192.0.2.61:*, interval 20 s, timeout 60 s, probe timeout 6 s\nGateway ICMP: 4 configured attempts, probe interval 2\nMonitor http: 192.0.2.62:80, interval 20 s, timeout 60 s, probe timeout 6 s\nHTTP response text: 200 OK\nMonitor https: 192.0.2.63:443, interval 20 s, timeout 60 s, probe timeout 6 s\nHTTPS: ciphers DEFAULT, certificate /Common/review-client.crt not-loaded\nMonitor tcp: 192.0.2.64:2345, interval 20 s, timeout 60 s, probe timeout 6 s\nTCP text: ping -> pong\nMonitor udp: 192.0.2.65:3456, interval 20 s, timeout 60 s, probe timeout 6 s\nUDP text: status -> ready, attempts 2, probe interval 3, debug False"
+example_caption = "Read five monitor blocks, compare the shared timers and inspect the supplied fields for each variant"
+diagram_caption = "Each declaration has shared target and timing inputs. The declared monitor type selects the available variant fields."
+diagram_alt = "A GslbMonitor has common timing and target fields. Its type selects Gateway ICMP, HTTP, HTTPS, TCP or UDP with matching configured fields."
+design_title = "Read the device declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read a native DNS Gateway ICMP monitor", target = "bigip_control.model.gtm.MonitorGatewayIcmp" }, { action = "Read a native DNS HTTP monitor", target = "bigip_control.model.gtm.MonitorHttp" }, { action = "Read a native DNS HTTPS monitor", target = "bigip_control.model.gtm.MonitorHttps" }, { action = "Read a native DNS TCP monitor", target = "bigip_control.model.gtm.MonitorTcp" }, { action = "Read a native DNS UDP monitor", target = "bigip_control.model.gtm.MonitorUdp" }]
+
+[entities."bigip_control.document.onboarding.GslbMonitor"]
+family = "onboarding-dns-monitors"
+context = "GslbMonitor is the shared type for a declared BIG-IP DNS monitor."
+effect_title = "Read the monitor type, destination text and shared timers"
+effect = "Read monitor_type for the declared selector and target for the configured destination text. Read interval, timeout and probe_timeout separately. Check the concrete Python type before using fields specific to a variant."
+usage = "The complete example parses five concrete monitor variants and gives their common target and timing values before reading variant fields."
+terms = ["GSLB", "Health monitor", "Probe", "Declaration"]
+diagram = "python-onboarding-dns-monitors"
+example = "onboarding-dns-monitors-python-example"
+snippet = "inspect_common"
+primary_properties = ["monitor_type", "target", "interval", "timeout", "probe_timeout"]
+
+[entities."bigip_control.document.onboarding.GslbMonitorGatewayIcmp"]
+family = "onboarding-dns-monitors"
+context = "GslbMonitorGatewayIcmp is the monitor variant with monitorType gateway-icmp."
+effect_title = "Read the configured probe attempts and probe interval"
+effect = "Read probe_attempts and probe_interval for the declared ICMP settings. The parent monitor interval is a separate field. Use object for the local native MonitorGatewayIcmp projection."
+usage = "The example checks four configured attempts and a probe interval of two on both objects."
+terms = ["ICMP", "GSLB", "Probe"]
+diagram = "python-onboarding-dns-monitors"
+example = "onboarding-dns-monitors-python-example"
+snippet = "inspect_gateway_icmp"
+primary_properties = ["probe_attempts", "probe_interval", "object"]
+
+[entities."bigip_control.document.onboarding.GslbMonitorHttp"]
+family = "onboarding-dns-monitors"
+context = "GslbMonitorHttp is the monitor variant with monitorType http."
+effect_title = "Read the request text and configured response match"
+effect = "Read send for the configured request and receive for the response-match text. The local object projection provides corresponding send and recv fields on the native monitor."
+usage = "The example compares the stored HEAD request and response text on the declaration and native projection."
+terms = ["GSLB", "Health monitor", "Probe"]
+diagram = "python-onboarding-dns-monitors"
+example = "onboarding-dns-monitors-python-example"
+snippet = "inspect_http"
+primary_properties = ["send", "receive", "reverse_enabled", "object"]
+
+[entities."bigip_control.document.onboarding.GslbMonitorHttps"]
+family = "onboarding-dns-monitors"
+context = "GslbMonitorHttps is the monitor variant with monitorType https."
+effect_title = "Read HTTPS request text, cipher selection and certificate reference"
+effect = "Read send and receive for the configured text. Read ciphers for the selection string. The optional client_certificate property gives a DeviceLink. Use the native link to inspect whether the named certificate has been loaded."
+usage = "The example checks the configured request and cipher string and shows the named certificate remains unloaded in the local projection."
+terms = ["GSLB", "TLS", "Health monitor", "Probe"]
+diagram = "python-onboarding-dns-monitors"
+example = "onboarding-dns-monitors-python-example"
+snippet = "inspect_https"
+primary_properties = ["send", "receive", "ciphers", "client_certificate", "object"]
+
+[entities."bigip_control.document.onboarding.GslbMonitorTcp"]
+family = "onboarding-dns-monitors"
+context = "GslbMonitorTcp is the monitor variant with monitorType tcp."
+effect_title = "Read the configured TCP send and receive values"
+effect = "Read send and receive separately. These properties give the declared test strings. The local object projection provides the corresponding native send and recv values."
+usage = "The example checks the exact distinct ping and pong text without opening a connection."
+terms = ["TCP", "GSLB", "Health monitor", "Probe"]
+diagram = "python-onboarding-dns-monitors"
+example = "onboarding-dns-monitors-python-example"
+snippet = "inspect_tcp"
+primary_properties = ["send", "receive", "reverse_enabled", "object"]
+
+[entities."bigip_control.document.onboarding.GslbMonitorUdp"]
+family = "onboarding-dns-monitors"
+context = "GslbMonitorUdp is the monitor variant with monitorType udp."
+effect_title = "Read datagram text, attempts and debug configuration"
+effect = "Read send and receive for the stored text. Read probe_attempts and probe_interval for the separate attempt settings. Read debug_enabled for the Boolean in the declaration and object for the native monitor projection."
+usage = "The example checks the text, configured attempts and interval, and false debug flag on both forms."
+terms = ["UDP", "GSLB", "Health monitor", "Probe"]
+diagram = "python-onboarding-dns-monitors"
+example = "onboarding-dns-monitors-python-example"
+snippet = "inspect_udp"
+primary_properties = ["send", "receive", "probe_attempts", "probe_interval", "debug_enabled", "object"]

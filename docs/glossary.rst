@@ -222,6 +222,15 @@ Glossary
       clients to services across sites. The configuration describes data
       centres, server objects, virtual servers and probe preferences.
 
+   ICMP
+      Internet Control Message Protocol. IP uses ICMP to carry control and
+      error messages. An ICMP monitor can use request and reply messages to
+      check address reachability.
+
+   TLS
+      Transport Layer Security. A protocol that can authenticate peers and
+      protect application data in transit. HTTPS carries HTTP over TLS.
+
    DNS synchronisation
       BIG-IP DNS settings that control configuration sharing in a named DNS
       synchronisation group. General settings include group name, tolerance,
