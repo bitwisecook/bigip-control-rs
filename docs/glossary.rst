@@ -172,6 +172,21 @@ Glossary
       system numbers for a route. An AS-path filter contains pattern rules
       that can be referenced from a route map.
 
+   BGP
+      Border Gateway Protocol. A routing protocol used to exchange routes
+      between peers. Its settings include an autonomous system number, a
+      router identifier, and entries for families such as IPv4 and IPv6.
+
+   Route redistribution
+      A routing policy that selects routes from one routing source, such as
+      static or connected routes, for use by a different routing protocol.
+      A route map can limit which routes the policy selects.
+
+   BGP graceful restart
+      BGP settings that can allow participating peers to retain routes during
+      a restart. The restart and stale-path timers define different parts of
+      that behaviour. An operational observation shows actual peer state.
+
    TCP
       Transmission Control Protocol. A transport protocol that delivers a
       reliable, ordered stream of bytes between endpoints.

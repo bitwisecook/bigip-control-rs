@@ -1688,6 +1688,22 @@ Compare the declared rules with the values available in the local native project
    bigip_control.model.net.RoutingAsPath
    bigip_control.model.net.RoutingAsPathEntry
 
+Read declared and projected BGP settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the requested router settings, address families, redistributed routes and restart timers.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.RoutingBgp
+   bigip_control.document.onboarding.RoutingBgpAddressFamilies
+   bigip_control.document.onboarding.RoutingBgpAddressFamiliesRedistributionList
+   bigip_control.document.onboarding.RoutingBgpGracefulRestart
+   bigip_control.model.net.RoutingBgp
+   bigip_control.model.net.RoutingBgpLinks
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
