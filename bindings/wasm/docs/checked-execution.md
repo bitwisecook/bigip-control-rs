@@ -14,13 +14,19 @@ Initialise the Wasm module and its browser clock once before you call the
 native fixture classes. A run uses the fixture and journal in the current
 Wasm instance. Keep the instance while you inspect or recover it.
 
-A fixture `commit()` call is synchronous. The browser has no
-thread-blocking wait. A native error from the Wasm classes is a JSON
-string. Check its `kind`, `code`, `delivery` and `retry.advice`
-before you decide what to do next. `transaction.run.status()` reads the
-in-memory run record. `adaptor.recover()` resolves unsettled fixture attempts.
-
 <a id="read-the-error-record"></a>
+
+A fixture `commit()` call is synchronous. The browser has no
+thread-blocking wait. Native Wasm fixture classes throw errors as JSON
+strings. Check `kind`, `code`, `delivery` and `retry.advice` before you
+act. In the typed browser helpers, use
+[`isBigipError`](../../../wasm-api/functions/isBigipError.html) to recognise
+structured JavaScript error objects. The
+[binding protocol guide](invoke.md#interpret-the-envelope) shows how to read
+an error from a protocol response.
+
+`transaction.run.status()` reads the in-memory run record.
+`adaptor.recover()` resolves unsettled fixture attempts.
 
 <!-- example-links: dynamic-browser-recover -->
 

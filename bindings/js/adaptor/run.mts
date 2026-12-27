@@ -114,7 +114,14 @@ export const statusesOf = (raw: readonly RawStatus[]): readonly RunStatus[] => O
 
 export let runOf: (raw: RawRun) => Run;
 
-/** A durable run. `adaptor.run(id)` finds it from another process. */
+/**
+ * An admitted operation in its journal. `status()` reads the record.
+ * `outcome()` can continue the same operation and resolve an uncertain attempt.
+ * Reopen it by ID from another process with the same durable journal.
+ *
+ * [Recover an admitted run](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
+ * [Run admission and caller waits](https://bitwisecook.github.io/bigip-control-rs/docs/design/async-calls.html#run-admission-and-caller-waits)
+ */
 export class Run {
   readonly #handle: RunHandle;
   readonly id: string;

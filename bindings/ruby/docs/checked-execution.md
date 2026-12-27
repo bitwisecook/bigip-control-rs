@@ -47,7 +47,7 @@ state. `run.outcome` may resolve an uncertain attempt using readback.
 | --- | --- |
 | Preview blockers | Inspect `tx.preview.blockers`. Resolve the reason before submission. |
 | Answered refusal | Keep the result. Inspect `error_class` and `retry_advice` before changing the request. |
-| `BigIP::InDoubtError` | Read `error.run.id` and reopen the same run. |
+| `BigIP::InDoubtError` | Read `error.run_id` and reopen the same run. |
 | `BigIP::PartialError` | Read the participant and error pairs in `outcomes`. Retain the successful effects as you review what is unresolved. |
 
 Use `BigIP::Error` to catch the shared adaptor error taxonomy. A timeout
@@ -63,7 +63,7 @@ before logging them.
 begin
   tx.commit
 rescue BigIP::InDoubtError => error
-  run = adaptor.run(error.run.id)
+  run = adaptor.run(error.run_id)
   status = run.status
   outcome = run.outcome
   puts status.state

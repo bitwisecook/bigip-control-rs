@@ -186,7 +186,12 @@ module BigIP
   # continues, and #run has it. The class is "cancelled" and the code "bigip.wait.timeout".
   class WaitTimeoutError < Timeout::Error; include Error; end
 
-  # An effect was possibly applied. Keep #run_id, and call run.outcome later. Never send again.
+  # A change may have taken effect. Save Error#run_id and use Adaptor#run with the same
+  # journal. Run#status reads the journal and Run#outcome can resolve the existing attempt.
+  # Error#run gives the same handle when the error has an adaptor attached.
+  #
+  # {Recover the run after a lost reply}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run] ·
+  # {Restart with a saved run}[link:../docs/design/async-calls.html#recovering-an-admitted-run]
   class InDoubtError < StandardError
     include Error
 
