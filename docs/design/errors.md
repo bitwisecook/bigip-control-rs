@@ -474,9 +474,11 @@ Where a language has built-in error types, each type of the taxonomy also extend
   - A type that extends `OSError` sets `errno` and `strerror`, such as `ECONNREFUSED` for a refused connection.
   - `PartialError` overrides `derive`, so `except*` keeps the type in each part.
 
-### Across the bridge
+<a id="across-the-bridge"></a>
 
-The protocol carries the full error, not only a code and a message:
+### Across the language boundary
+
+The native protocol carries the complete error record.
 
 ```json
 {"version": 1, "error": {"code": "bigip.lock.held", "class": "conflict", "retry": {"advice": "after-delay", "seconds": 30},
@@ -487,7 +489,7 @@ The protocol carries the full error, not only a code and a message:
 ```
 
 - Each binding makes its native error from this record. No binding decides a class from a code or a message.
-- The bridge uses codes of the taxonomy, such as `bigip.edit.refused`, `bigip.deploy.blocked` and `bigip.read.failed`.
+- The protocol uses codes of the taxonomy, such as `bigip.edit.refused`, `bigip.deploy.blocked` and `bigip.read.failed`.
 - The binding protocol projects `refused`, `exhausted` and `internal` as `Rejected`, `Busy` and `Unrecognised` for SDK error details.
 
 ## Tests

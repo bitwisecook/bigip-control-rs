@@ -511,7 +511,7 @@ The local `codex/verified-rearchitecture-integration` branch contains the indepe
 
 On control main at `5aab2345`, a clean checkout resolved both published dependency tags and passed the locked, offline all-feature and all-target workspace check. The protocol manual coverage guard and GCC 16 C++ transport syntax check passed. The next manuals run exposed a JSDoc 4.0.4 parsing error in the adaptor driver parameter. The corrected type comments generated the JavaScript API reference locally. Full manuals, management bindings and release validation remain open.
 
-The manual coverage guard checks the top-level Rust modules and bridge operations. Rustdoc inventory tracks individual Rust types and methods.
+The manual coverage guard checks the top-level Rust modules and native protocol operations. Rustdoc inventory tracks individual Rust types and methods.
 
 ```bash
 cargo clippy --offline -q --workspace --all-features --all-targets -- -D warnings
@@ -522,7 +522,7 @@ timeout 2400 cargo test --offline -q --workspace --all-features --no-fail-fast
 ```
 
 ```bash
-cargo build --offline -q -p bigip-control-bridge -p bigip-control-c && BIGIP_TCLSH=/opt/homebrew/bin/tclsh bash bindings/tests/test-bindings.sh c cpp go swift java kotlin js ts ruby tcl
+cargo build --offline -q -p bigip-control-c && BIGIP_TCLSH=/opt/homebrew/bin/tclsh bash bindings/tests/test-bindings.sh c cpp go swift java kotlin js ts ruby tcl
 ```
 
 ```bash
