@@ -516,6 +516,125 @@ context = "Inspect the sFlow receiver configuration when reviewing the size limi
 effect = "The value gives the maximum accepted UDP datagram size in bytes for the receiver. Check received traffic to determine actual datagram sizes and delivery. This partial source gives bigip.view.not-loaded when it omits the field."
 usage = "The synthetic source supplies a limit of 1300 bytes. The example reads it without exporting telemetry."
 
+[projection_reviews."bigip_control.model.auth.CertLdap"]
+property = "bind_timeout"
+sample = 8
+context = "Inspect the management certificate LDAP configuration when reviewing connection setup to a directory."
+effect = "The value gives the LDAP bind timeout in seconds for this authentication configuration. Use directory or authentication evidence to check a particular bind. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a bind timeout of eight seconds. The example reads it without sending an LDAP bind."
+
+[projection_reviews."bigip_control.model.auth.Ldap"]
+property = "search_timeout"
+sample = 12
+context = "Inspect management LDAP authentication when reviewing how long a directory search can take."
+effect = "The value gives the configured search timeout in seconds. Use directory records to check the duration or result of an actual search. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a search timeout of 12 seconds. The example reads it without querying a directory."
+
+[projection_reviews."bigip_control.model.auth.PasswordPolicy"]
+property = "lockout_duration"
+sample = 600
+context = "Inspect the local password policy when reviewing management account lockout settings."
+effect = "The value gives the configured wait in seconds after an account is locked, unless an administrator unlocks it. Use account status to determine whether the policy currently affects a particular account. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a duration of 600 seconds. The example reads it without trying to sign in or changing any account."
+
+[projection_reviews."bigip_control.model.auth.Radius"]
+property = "retries"
+sample = 2
+context = "Inspect the management RADIUS configuration to review how many authentication retries it permits."
+effect = "The value gives the configured retry count. Follow the servers links to inspect each configured server and its timeout. This partial source gives bigip.view.not-loaded when it omits the retry count."
+usage = "The synthetic source supplies two retries. The example reads it without sending an authentication request."
+
+[projection_reviews."bigip_control.model.auth.RadiusServer"]
+property = "timeout"
+sample = 6
+context = "Inspect a server referenced by the management RADIUS configuration."
+effect = "The value gives the configured server timeout in seconds. Use an authentication record to check the timing of an individual request. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a timeout of six seconds. The example reads it without contacting the RADIUS server."
+
+[projection_reviews."bigip_control.model.auth.RemoteRoleRoleInfo"]
+property = "line_order"
+sample = 1100
+context = "Inspect one remote role mapping when reviewing the order of management access rules."
+effect = "The value gives the line order of the role mapping entry. Load the remote role with its entries and select one from role_info by name. Check the matching attributes and role separately. This partial source gives bigip.view.not-loaded when it omits the order."
+usage = "The synthetic source supplies order 1100 for one mapping. The example reads it without assigning a user role."
+
+[projection_reviews."bigip_control.model.auth.Tacacs"]
+property = "timeout"
+sample = 14
+context = "Inspect the management TACACS+ configuration when reviewing the connection time allowed for remote access."
+effect = "The value gives the connect timeout in seconds. Zero leaves the connect timeout disabled. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a timeout of 14 seconds. The example reads it without contacting a TACACS+ server."
+
+[projection_reviews."bigip_control.model.ltm.AuthLdap"]
+property = "idle_timeout"
+sample = 600
+context = "Inspect the Local Traffic Manager LDAP settings when reviewing idle directory connections for application authentication."
+effect = "The value gives the idle time in seconds for the LDAP connection. Use connection evidence to check when an individual connection closed. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies an idle timeout of 600 seconds. The example reads it without opening a connection."
+
+[projection_reviews."bigip_control.model.ltm.AuthProfile"]
+property = "idle_timeout"
+sample = 450
+context = "Inspect an LTM authentication profile attached to a listener when reviewing its idle policy."
+effect = "The value gives the idle timeout in seconds for the authentication profile. Check the profile configuration for the associated authentication method. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a timeout of 450 seconds. The example reads it without sending traffic to a listener."
+
+[projection_reviews."bigip_control.model.ltm.AuthRadius"]
+property = "retries"
+sample = 4
+context = "Inspect the RADIUS authentication configuration used by Local Traffic Manager for application traffic."
+effect = "The value gives the configured number of retries before a RADIUS authentication fails. Follow servers to find the LTM server objects in this configuration. This partial source gives bigip.view.not-loaded when it omits the retry count."
+usage = "The synthetic source supplies four retries. The example reads the policy without authenticating a client."
+
+[projection_reviews."bigip_control.model.ltm.AuthRadiusServer"]
+property = "port"
+sample = 18120
+context = "Inspect the RADIUS server referenced by an LTM authentication configuration."
+effect = "The value gives the configured RADIUS authentication port. Use connection evidence to check whether the endpoint is reachable. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies port 18120. The example reads it without opening a connection."
+
+[projection_reviews."bigip_control.model.ltm.AuthCrldpServer"]
+property = "port"
+sample = 1389
+context = "Inspect the server configured for a certificate revocation list distribution point."
+effect = "The value gives the service port for the configured CRLDP endpoint. Use request evidence to check which endpoint answered a revocation lookup. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies port 1389. The example reads it without fetching a certificate revocation list."
+
+[projection_reviews."bigip_control.model.ltm.AuthOcspResponder"]
+property = "validity_period"
+sample = 120
+context = "Inspect the OCSP responder configuration when reviewing tolerated clock differences for certificate status checks."
+effect = "The value gives the acceptable time error range in seconds for the responder and client clocks. Use response timestamps and validation evidence to explain an actual status result. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a range of 120 seconds. The example reads it without sending an OCSP request."
+
+[projection_reviews."bigip_control.model.sys.CryptoCaBundleManager"]
+property = "update_interval"
+sample = 7
+context = "Inspect the CA bundle manager when reviewing the schedule for refreshing configured remote CA bundles."
+effect = "The value gives the configured update interval in days. Zero disables dynamic updates of the generated bundle. Use file metadata or update records to check when a bundle last changed. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a seven-day interval. The example reads the policy without downloading a bundle."
+
+[projection_reviews."bigip_control.model.sys.ManagementProxyConfig"]
+property = "proxy_port"
+sample = 8080
+context = "Inspect the management proxy configuration used for database downloads."
+effect = "The value gives the configured port of the proxy. Use request records to verify which proxy handled a download. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies port 8080. The example reads it without connecting to a proxy."
+
+[projection_reviews."bigip_control.model.sys.LogConfigDestinationManagementPort"]
+property = "port"
+sample = 5514
+context = "Inspect a log destination that sends records through the management interface."
+effect = "The value gives the port on the receiving address. Check the destination configuration for the address and protocol and use receiver evidence to confirm delivery. This partial source gives bigip.view.not-loaded when it omits the port."
+usage = "The synthetic source supplies port 5514. The example reads it without sending a log record."
+
+[projection_reviews."bigip_control.model.sys.SmtpServer"]
+property = "smtp_server_port"
+sample = 2525
+context = "Inspect the configured SMTP server when reviewing where management notifications are sent."
+effect = "The value gives the SMTP service port. Use mail or relay records to check delivery of an actual notification. This partial source gives bigip.view.not-loaded when it omits the port."
+usage = "The synthetic source supplies port 2525. The example reads it without sending mail."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
