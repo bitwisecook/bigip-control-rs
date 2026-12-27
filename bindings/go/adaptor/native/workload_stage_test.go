@@ -47,6 +47,37 @@ func loseSwitchReply(device *native.FixtureDevice) transport.Exchange {
 	})
 }
 
+func TestEstateWithServingPathsOpensWithoutWrites(t *testing.T) {
+	ctx := context.Background()
+	device := fixture(t)
+	adaptor, _ := open(t, native.Drivers{
+		"east-a": {rest(t)(native.Fixture(device))},
+	}, native.Providers{})
+	paths := []native.EstateServingPath{{
+		Name: "checkout", DNS: "east-a", WideIP: "/P/checkout.example",
+		Cohorts: [2]native.EstateCohort{
+			{Pool: "/P/blue", Listeners: []native.EstateListener{{Authority: "east-a", VirtualServer: "/P/blue"}}},
+			{Pool: "/P/green", Listeners: []native.EstateListener{{Authority: "east-a", VirtualServer: "/P/green"}}},
+		},
+	}}
+	estate, err := adaptor.EstateWithServingPaths(paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer estate.Close()
+	status, err := estate.StageStatus(ctx, "unknown-stage")
+	if err != nil || status != nil {
+		t.Fatalf("unexpected stage status %+v: %v", status, err)
+	}
+	recovered, err := estate.Recover(ctx)
+	if err != nil || len(recovered) != 0 || device.Writes() != 0 {
+		t.Fatalf("empty recovery changed the device: %+v, %v", recovered, err)
+	}
+	paths[0].Cohorts[1].Pool = paths[0].Cohorts[0].Pool
+	_, err = adaptor.EstateWithServingPaths(paths)
+	expectCode(t, err, "bigip.c.argument")
+}
+
 func TestWorkloadStageRecoversOnlyItsMatchingIntent(t *testing.T) {
 	ctx := context.Background()
 	east, west := fixture(t), fixture(t)
@@ -103,6 +134,10 @@ func TestWorkloadStageRecoversOnlyItsMatchingIntent(t *testing.T) {
 	status, err := recovered.Status()
 	if err != nil || status == nil || status.ID != stage.ID() || status.State != "decided" || status.Approval != review.Approval {
 		t.Fatalf("stage status %+v: %v", status, err)
+	}
+	journalStatus, err := reopened.StageStatus(ctx, stage.ID())
+	if err != nil || journalStatus == nil || journalStatus.Approval != status.Approval || journalStatus.State != status.State {
+		t.Fatalf("journal status %+v: %v", journalStatus, err)
 	}
 	rebound := options
 	rebound.Scope = "different fixture endpoints"
