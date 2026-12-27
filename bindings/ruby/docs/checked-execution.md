@@ -93,6 +93,8 @@ Preserve the request ID and journal for
 
 <a id="ruby-wait-timeout-example"></a>
 
+<!-- example-links: ruby-wait-timeout -->
+
 ```ruby
 begin
   outcome = tx.commit(timeout: 1)
@@ -100,7 +102,8 @@ rescue BigIP::WaitTimeoutError => error
   run = error.run || tx.run
   raise if run.nil?
 
-  puts run.status.state
+  status = run.status
+  puts status.state
   outcome = run.outcome(timeout: 30)
 end
 ```

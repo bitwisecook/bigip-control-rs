@@ -281,6 +281,12 @@ InDoubtError = "ruby-api/BigIP/InDoubtError.html"
 ".status" = "ruby-api/BigIP/Run.html#method-i-status"
 ".outcome" = "ruby-api/BigIP/Run.html#method-i-outcome"
 
+[example.ruby-wait-timeout]
+".commit" = "ruby-api/BigIP/Transaction.html#method-i-commit"
+WaitTimeoutError = "ruby-api/BigIP/WaitTimeoutError.html"
+".status" = "ruby-api/BigIP/Run.html#method-i-status"
+".outcome" = "ruby-api/BigIP/Run.html#method-i-outcome"
+
 [example.dynamic-browser-recover]
 commit = "bindings/wasm/docs/checked-execution.md#initialise-the-fixture-and-read-the-result"
 status = "bindings/wasm/docs/checked-execution.md#initialise-the-fixture-and-read-the-result"
