@@ -48,10 +48,19 @@ class Run internal constructor(private val run: AsyncRun) {
     /** The run ID, which [Adaptor.run] finds from another process. */
     val id: String get() = run.id()
 
-    /** The status, from the journal only. */
+    /**
+     * Suspends to read a snapshot from the journal. It makes no device request.
+     *
+     * <a href="../../../../bindings/kotlin/docs/errors-and-recovery.html#reopen-the-admitted-run">Read the original run after a lost reply</a>.
+     */
     suspend fun status(): RunStatus = run.status().await()
 
-    /** Continues the run until it has an outcome or is in doubt. A cancellation stops the wait only. */
+    /**
+     * Suspends to read the recorded outcome or continue this run. An unfinished run can contact
+     * the device and can remain in doubt. Cancelling the coroutine ends the wait.
+     *
+     * <a href="../../../../bindings/kotlin/docs/errors-and-recovery.html#rehearse-a-lost-reply">Run the lost-reply fixture</a>.
+     */
     suspend fun outcome(): Outcome = Outcome(run.outcome().await())
 
     /** Asks the core to stop the run at the next safe point. */

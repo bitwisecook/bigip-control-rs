@@ -114,7 +114,12 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     /** Every reason why the end result of the edits is not valid. No I/O. */
     fun check(): List<BigipException> = tx.check()
 
-    /** The preview of the edits on the baseline. No I/O. */
+    /**
+     * Returns planned changes and blockers from the loaded baseline. This call is synchronous.
+     * It makes no device request and admits no run. Call the suspending [load] first to read the baseline.
+     *
+     * <a href="../../../../bindings/kotlin/docs/core-workflow.html#preview-pool-ratio">Preview one pool member change</a>.
+     */
     fun preview(): Preview = tx.preview()
 
     /** Accepts the steps that [Preview.irreversible] lists. Else a commit refuses them. No I/O. */
@@ -141,7 +146,12 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     /** Qualifies, admits with the request ID, and gives the run without a wait. */
     suspend fun submit(): Run = Run(tx.submit().await())
 
-    /** Submits, then waits for the outcome. */
+    /**
+     * Suspends while it admits the run and waits for the outcome. After admission, cancelling
+     * the coroutine ends the wait. Read [run] and call [Run.outcome] from an active coroutine.
+     *
+     * <a href="../../../../bindings/kotlin/docs/core-workflow.html#run-the-fixture">Run the pool commit and inverse fixture</a>.
+     */
     suspend fun commit(): Outcome = Outcome(tx.commit().await())
 
     /**

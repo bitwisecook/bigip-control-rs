@@ -167,7 +167,10 @@ public final class Transaction: Sendable {
         return stored.map { String(cString: $0) } ?? ""
     }
 
-    /// Returns the planned changes and blockers without doing device I/O or admitting the run.
+    /// Synchronously returns planned changes and blockers from the loaded baseline.
+    /// It makes no device request and admits no run. Await ``load()`` to read the baseline first.
+    ///
+    /// [Preview one pool member change](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html#preview-pool-ratio).
     public func preview() throws(BigipError) -> Preview {
         Preview(taking: try make { bigip_transaction_preview(handle.pointer, $0, $1) })
     }
@@ -234,6 +237,8 @@ public final class Transaction: Sendable {
     /// Task cancellation ends this wait with `CancellationError`. If cancellation takes
     /// effect before admission, the request ends. If admission completed, ``run`` returns its
     /// handle. Use ``Run/outcome()`` from a task that is still active to continue the run.
+    ///
+    /// [Run the pool commit and inverse fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html#run-the-fixture).
     public func commit() async throws -> Outcome {
         let handle = self.handle
         return try await offThePool { call in

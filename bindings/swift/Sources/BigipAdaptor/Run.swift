@@ -60,8 +60,10 @@ public final class Run: Sendable {
     /// The durable run ID. Reading this property does no device I/O.
     public var id: String { text(bigip_run_id(handle.pointer)) ?? "" }
 
-    /// Reads the recorded state, attempt count and cause from the journal.
-    /// It makes no device request. The returned status can outlive this handle.
+    /// Await this call to read the recorded state, attempt count and cause from the journal.
+    /// It makes no device request. The returned snapshot can outlive this handle.
+    ///
+    /// [Read the original run after a lost reply](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/errors-and-recovery.html#reopen-the-admitted-run).
     public func status() async throws -> RunStatus {
         let handle = self.handle
         return try await offThePool { call in
@@ -69,8 +71,10 @@ public final class Run: Sendable {
         }
     }
 
-    /// Drives the same run until it has an outcome or is in doubt.
-    /// Task cancellation ends the wait. Resume from a task that is still active.
+    /// Await the recorded outcome or continue this run. An unfinished run can contact the device.
+    /// The run can remain in doubt. Task cancellation ends the wait. Resume from an active task.
+    ///
+    /// [Run the lost-reply fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/errors-and-recovery.html#rehearse-a-lost-reply).
     public func outcome() async throws -> Outcome {
         let handle = self.handle
         return try await offThePool { call in
