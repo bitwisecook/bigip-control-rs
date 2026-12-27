@@ -48,34 +48,6 @@ svg[data-manual-diagram] {
     fill: #244d41;
   }
 
-  /* The Mermaid export sets its light canvas with an inline style. */
-  #bigip-management-stack[data-manual-diagram] {
-    background-color: #172534 !important;
-  }
-
-  /* The Mermaid management diagram ships with its own high-specificity rules. */
-  #bigip-management-stack[data-manual-diagram] :is(text, tspan, .label text, .cluster-label text) {
-    fill: #edf4fc !important;
-  }
-
-  #bigip-management-stack[data-manual-diagram] .cluster rect {
-    fill: #1b2b3c;
-    stroke: #829db9;
-  }
-
-  #bigip-management-stack[data-manual-diagram] .node :is(rect, path, circle, polygon) {
-    fill: #29455c;
-    stroke: #95aec8;
-  }
-
-  #bigip-management-stack[data-manual-diagram] :is(.flowchart-link, .edgePaths .path) {
-    stroke: #a7bfd7;
-  }
-
-  #bigip-management-stack[data-manual-diagram] .edgeLabel rect {
-    fill: #172534;
-  }
-
   svg[data-manual-diagram] a:focus-visible {
     outline: 2px solid #f7c96a;
   }

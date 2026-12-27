@@ -11,7 +11,11 @@ Start at the highest layer that gives the output for your task:
 - To diagnose an exchange with a device or to write an adaptor, use the REST
   protocol or the transport directly.
 
-[![Hosts call application rollout, traffic allocation, estate planning, object lifecycle and the managed adaptor. The adaptor connects to iControl REST and HTTPS, tmsh, archives, and the typed model. Profiling connects to the managed adaptor and model.](management-stack.svg)](management-stack.svg)
+<a id="management-stack-diagram"></a>
+
+<!-- diagram: linked management-stack -->
+
+![The host can read through the adaptor, use profiling or start a release. The release selects traffic allocation and an estate plan. The object lifecycle uses the adaptor, which uses native drivers, archive readers and the typed model.](management-stack.svg)
 
 | Layer or integration | Entry points and contents of the guide |
 | --- | --- |

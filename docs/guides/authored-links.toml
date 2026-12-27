@@ -1,5 +1,22 @@
 # Repository-relative targets. The portable builder resolves them from each page.
 
+[diagram.management-stack]
+source = "docs/guides/management-stack.dot"
+
+[diagram.management-stack.nodes]
+host = "docs/guides/hosts-and-execution.md#host-capabilities"
+application = "docs/guides/application.md#choose-a-stage-before-you-change-traffic"
+allocation = "docs/guides/application.md#allocation"
+estate = "docs/guides/estate.md#build-and-inspect-a-plan"
+lifecycle = "docs/guides/object-lifecycle.md#observe-and-plan"
+adaptor = "docs/guides/managed-appliance.md#select-the-source-for-one-authority"
+profiling = "docs/guides/profiling.md#match-the-source-to-the-diagnostic"
+rest = "docs/guides/rest-protocol.md#use-native-rest-at-the-driver-boundary"
+tmsh = "docs/guides/managed-appliance.md#use-any-tmsh-component"
+archive = "docs/guides/model-and-archives.md#archive-formats-and-provenance"
+model = "docs/guides/model-and-archives.md#values-and-identities"
+transport = "docs/guides/transport.md#provide-a-carrier-that-preserves-delivery-evidence"
+
 [diagram.control-layers]
 source = "docs/guides/control-layers.dot"
 

@@ -195,10 +195,9 @@ You can also read the published manuals on
 [GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/). See the
 [manual index](../bindings/README.md) for all language entries.
 
-The stack diagram is an SVG file, for browsers and offline manual packs. If
-you change the source of the diagram, use Mermaid CLI 12.2.0 to generate the
-file again:
+The manuals render the linked management stack diagram from its Graphviz
+source. Update the SVG for Markdown viewers after you change the source.
 
 ```sh
-mmdc -i docs/guides/management-stack.mmd -o docs/guides/management-stack.svg -b white
+dot -Tsvg docs/guides/management-stack.dot -o docs/guides/management-stack.svg
 ```

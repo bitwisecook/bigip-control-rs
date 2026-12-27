@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: MIT
+digraph management_stack {
+  graph [rankdir=TB, bgcolor="transparent", pad=0.15, nodesep=0.30, ranksep=0.34];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  host [label="Host or language binding"];
+  application [label="Application release"];
+  allocation [label="Traffic allocation"];
+  estate [label="Estate plan"];
+  lifecycle [label="Object lifecycle"];
+  adaptor [label="Managed adaptor"];
+  profiling [label="Profiling and diagnostics"];
+  rest [label="iControl REST", fillcolor="#f5f2e8"];
+  tmsh [label="tmsh", fillcolor="#f5f2e8"];
+  archive [label="SCF, UCS and QKView", fillcolor="#f5f2e8"];
+  model [label="Typed object model"];
+  transport [label="Management transport", fillcolor="#f5f2e8"];
+
+  host -> application -> allocation -> estate -> lifecycle -> adaptor;
+  host -> adaptor [label="direct read"];
+  host -> profiling -> adaptor;
+  profiling -> model;
+  adaptor -> rest -> transport;
+  adaptor -> tmsh -> transport;
+  adaptor -> archive -> model;
+  adaptor -> model;
+  { rank=same; rest; tmsh; archive; }
+}
