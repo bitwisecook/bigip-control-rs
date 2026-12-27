@@ -100,7 +100,7 @@ EXAMPLE_FILES = {
             "bindings/cpp/examples/estate/estate.cpp", "bindings/cpp/examples/estate.svg",
             "bindings/cpp/examples/orchestrator/rollout.cpp", "bindings/cpp/examples/canary.svg", "bindings/cpp/examples/adaptor/archive.cpp", "bindings/cpp/examples/adaptor/tmsh.cpp", "bindings/cpp/examples/driver/rest.cpp", "bindings/cpp/examples/driver/inspect_rest.cpp", "bindings/cpp/examples/driver/rest_target.cpp", "fixtures/archive-objects.scf",
             "bindings/cpp/examples/profile/rule_timing.cpp", "bindings/cpp/examples/profile/sample_timing.cpp", "bindings/cpp/examples/profile/sample_connections.cpp", "bindings/cpp/examples/driver/declared.cpp", "bindings/cpp/examples/secret/secrets.cpp", "bindings/cpp/examples/secret/write_secret.cpp", "bindings/cpp/examples/driver/tmsh_change.cpp", "bindings/cpp/examples/transport/driver.cpp", "bindings/cpp/examples/adaptor/certificate_path.cpp", "bindings/cpp/examples/adaptor/pool_members.cpp", "bindings/cpp/examples/adaptor/monitor_timing.cpp", "bindings/cpp/examples/adaptor/virtual_configuration.cpp", "fixtures/profiler/rule-timing.json"),
-    "rust": (*TLS_PATH_FIXTURES,
+    "rust": (*TLS_PATH_FIXTURES, "crates/control/tests/error_matrix.rs",
              "crates/control/examples/checked_change.rs", "crates/control/examples/inspect_rest.rs", "crates/control/examples/route_catalogue.rs",
              "crates/control/examples/destination.rs", "crates/control/examples/layers.rs",
              "fixtures/profiler/branch-trace.txt", "fixtures/profiler/opcode-probe.jsonl",
