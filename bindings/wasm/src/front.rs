@@ -261,7 +261,7 @@ pub struct NativeDriver(Driver);
 
 #[wasm_bindgen]
 impl NativeDriver {
-    /// Makes a read-only driver from saved SCF, UCS or QKView bytes.
+    /// Makes a read-only driver from saved SCF, UCS or `QKView` bytes.
     ///
     /// # Errors
     /// The record of the error for an unsupported format name.
