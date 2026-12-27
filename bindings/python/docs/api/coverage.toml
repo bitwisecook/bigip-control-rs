@@ -292,6 +292,111 @@ context = "Inspect one certificate entry in a bundle when reviewing the recorded
 effect = "Load the SSL certificate file with its bundle entries. Use its bundle_certificates mapping to select the entry by name, then read the associated key length in bits. This partial source gives bigip.view.not-loaded when it omits the field."
 usage = "The synthetic source supplies a key length of 2048 bits for one entry. The example reads metadata without loading key material or validating trust."
 
+[projection_reviews."bigip_control.model.ltm.DnsNameserver"]
+property = "port"
+sample = 5353
+context = "Inspect the nameserver object to find the service port configured for a DNS endpoint."
+effect = "The value gives the service port number for that nameserver. Use reachability evidence to check whether the endpoint answers. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies port 5353. The example reads it without sending a DNS query."
+
+[projection_reviews."bigip_control.model.net.DnsValidatingResolver"]
+property = "nameserver_ttl"
+sample = 600
+context = "Inspect the network validating resolver when reviewing how long it caches nameserver information."
+effect = "The value gives the configured time to live in seconds for cached nameservers. Read a cache entry to determine its remaining lifetime. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a nameserver cache lifetime of 600 seconds. The example reads it without refreshing the cache."
+
+[projection_reviews."bigip_control.model.ltm.DnsCacheResolver"]
+property = "allowed_query_time"
+sample = 250
+context = "Inspect the recursive DNS cache when reviewing queues under query load."
+effect = "The value gives the time in milliseconds a query can stay queued before a new query can replace it when the limit for concurrent distinct queries is exceeded. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a queue time of 250 milliseconds. The example reads it without queuing a query."
+
+[projection_reviews."bigip_control.model.ltm.DnsCacheGlobalSettings"]
+property = "cache_maximum_ttl"
+sample = 1800
+context = "Inspect the global DNS cache setting when reviewing how soon BIG-IP can query again for cached resource records."
+effect = "The value gives a ceiling in seconds for the time before the cache queries again. A shorter record TTL can cause an earlier query. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a ceiling of 1800 seconds. The example reads the policy without refreshing a record."
+
+[projection_reviews."bigip_control.model.ltm.DnsCacheTransparent"]
+property = "msg_cache_size"
+sample = 2097152
+context = "Inspect the transparent DNS cache when reviewing how much storage it can use for DNS messages."
+effect = "The value gives the message cache limit in bytes. Use cache statistics to check how much of that capacity the cache actually uses. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a 2 MiB limit. The example reads it without storing a DNS response."
+
+[projection_reviews."bigip_control.model.ltm.DnsCacheValidatingResolver"]
+property = "key_cache_size"
+sample = 3145728
+context = "Inspect the validating DNS cache when reviewing storage for DNSKEY records."
+effect = "The value gives the DNSKEY cache limit in bytes. Use cache statistics to check actual usage. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a 3 MiB limit. The example reads it without fetching a key or validating a response."
+
+[projection_reviews."bigip_control.model.ltm.DnsDnssecKey"]
+property = "ttl"
+sample = 3600
+context = "Inspect the DNSSEC key configuration when reviewing how long a resolver can cache its DNSKEY record."
+effect = "The value gives the configured key record TTL in seconds. Use a DNS answer to verify the TTL actually advertised. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a TTL of 3600 seconds. The example reads metadata without signing or validating a record."
+
+[projection_reviews."bigip_control.model.ltm.DnsDnssecZone"]
+property = "xfr_soa_serial"
+sample = 2026010101
+context = "Inspect the zone transfer state when checking which zone version BIG-IP advertises to clients."
+effect = "The value is the advertised Start of Authority (SOA) serial. The separate xfr_primary_soa_serial field records the serial learned from the primary. This partial source gives bigip.view.not-loaded when it omits the advertised serial."
+usage = "The synthetic source supplies the advertised serial 2026010101. The example reads it without transferring a zone."
+
+[projection_reviews."bigip_control.model.gtm.GlobalSettingsLoadBalancing"]
+property = "failure_rcode_ttl"
+sample = 60
+context = "Inspect the global BIG-IP DNS load-balancing settings when reviewing negative caching for a configured failure response."
+effect = "The value gives the negative-cache TTL in seconds for the Start of Authority (SOA) record of that response. Use a reply to determine the records and TTL sent to a resolver. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a global TTL of 60 seconds. The example reads it without generating a failure answer."
+
+[projection_reviews."bigip_control.model.gtm.GlobalSettingsMetrics"]
+property = "path_ttl"
+sample = 1200
+context = "Inspect the metric policy when reviewing how long BIG-IP DNS can use measured path data in name resolution."
+effect = "The value gives the validity window of path data in seconds. Use metric observations to verify the age of a particular measurement. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a window of 1200 seconds. The example reads it without measuring a path."
+
+[projection_reviews."bigip_control.model.gtm.DistributedApp"]
+property = "ttl_persistence"
+sample = 900
+context = "Inspect the distributed application when reviewing the persistence that can influence repeated DNS selections."
+effect = "The value gives the persistence entry lifetime in seconds. Use an actual persistence entry to find its remaining lifetime. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a lifetime of 900 seconds. The example reads it without creating a persistence entry."
+
+[projection_reviews."bigip_control.model.gtm.Topology"]
+property = "score"
+sample = 10
+context = "Inspect a BIG-IP DNS topology record when comparing the weight assigned to different routing choices."
+effect = "The score is the configured weight for that topology record. Check the match and load-balancing mode before using the score to explain a selection. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a score of ten. The example reads it without selecting a target."
+
+[projection_reviews."bigip_control.model.gtm.LinkObject"]
+property = "link_ratio"
+sample = 3
+context = "Inspect a BIG-IP DNS link when reviewing weighted traffic selection across links."
+effect = "The value gives the relative weight for this link when ratio weighting is used. Use selection measurements to check the actual distribution. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a link ratio of three. The example reads it without directing traffic."
+
+[projection_reviews."bigip_control.model.gtm.PoolHttpsMember"]
+property = "ratio"
+sample = 2
+context = "Inspect a virtual server entry in an HTTPS record pool when reviewing weighted member selection."
+effect = "Load the HTTPS pool and select the member from its members mapping. The ratio gives its relative weight when the pool uses ratio mode. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a member weight of two. The example reads it without selecting a member for a query."
+
+[projection_reviews."bigip_control.model.gtm.PoolSvcbMember"]
+property = "ratio"
+sample = 3
+context = "Inspect a virtual server entry in a Service Binding (SVCB) pool when reviewing relative weights for service discovery."
+effect = "Load the SVCB pool and select the member from its members mapping. The ratio gives its relative weight when the pool uses ratio mode. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a member weight of three. The example reads it without publishing a Service Binding record."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
