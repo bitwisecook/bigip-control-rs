@@ -1856,6 +1856,30 @@ Compare explicit declaration values with defaults and the native projection.
    bigip_control.document.onboarding.Sshd
    bigip_control.document.onboarding.Httpd
 
+DO management access and handoff evidence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the proposed local, LDAP and RADIUS configurations and review separately
+observed evidence for an access handoff.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.Authentication
+   bigip_control.document.onboarding.AuthenticationLocal
+   bigip_control.document.onboarding.AuthenticationWithLdap
+   bigip_control.document.onboarding.AuthenticationLdap
+   bigip_control.document.onboarding.AuthenticationLdapSslCaCert
+   bigip_control.document.onboarding.CertificateSource
+   bigip_control.document.onboarding.AuthenticationRemoteUsersDefaults
+   bigip_control.document.onboarding.AuthenticationWithRadius
+   bigip_control.document.onboarding.AuthenticationRadius
+   bigip_control.document.onboarding.AuthenticationRadiusServers
+   bigip_control.document.onboarding.RadiusServer
+   bigip_control.document.onboarding.RemoteAuthRole
+   bigip_control.document.onboarding.PasswordPolicy
+
 Follow declared route map prefix matches
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

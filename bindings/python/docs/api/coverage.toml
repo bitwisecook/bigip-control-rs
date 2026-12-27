@@ -11442,6 +11442,188 @@ snippet = "inspect_https"
 primary_properties = ["allow", "auth_pam_idle_timeout", "ssl_verify_client"]
 legacy_generated_effect = "read-description"
 
+[families.onboarding-access-handoff]
+title = "Read DO management access proposals and handoff evidence"
+source = "bindings/python/examples/document/inspect_onboarding_access.py"
+example_caption = "Inspect the LDAP, RADIUS and local proposals and compare an independent fixture observation"
+diagram_caption = "Follow the declared authentication variant and resolve a partition only in an independently loaded view."
+diagram_alt = "The authentication block selects a local, LDAP or RADIUS variant. LDAP names a CA source and RADIUS gives server slots. Remote role and password policy are separate proposals. A partition reference resolves in a device view."
+design_title = "Verify onboarding evidence before handoff"
+design = "docs/design/device-onboarding.md#verify-the-evidence-for-handoff"
+manual_title = "Inspect a DO declaration in the Python manual"
+manual = "bindings/python/docs/reference/adaptor/index.html#inspect-an-onboarding-declaration-before-connecting"
+related = [{ action = "Inspect the native authentication source", target = "bigip_control.model.auth.Source" }, { action = "Resolve a named native reference", target = "bigip_control.document.DeviceLink" }, { action = "Read the native password policy", target = "bigip_control.model.auth.PasswordPolicy" }]
+expected = "LDAP proposal: source ldap; explicit fallback False\nOmitted source: parser local; projected type bigip.view.not-provided\nLDAP projections: auth/source, auth/remote-user, auth/ldap, sys/file/ssl-cert\nLDAP: bind 8 s; default search 30 s; projection bigip.view.not-provided\nLDAP trust: CA certificate source; private key unspecified\nCA source URL: https://ca.example.invalid/directory.pem; inline data unspecified\nRemote defaults: auditor, partition Common; default terminal disabled\nRADIUS proposal: parser fallback False; projected fallback bigip.view.not-provided\nRADIUS service type: authenticate-only\nRADIUS servers: primary present; secondary unspecified\nRADIUS endpoint: 192.0.2.60:18120\nRole proposal: order 1100; partition link Common is not loaded\nPassword proposal: 4 failures; lockout 600 s\nIndependent fixture: partition Common resolved; role order 900 differs from proposal"
+
+[entities."bigip_control.document.onboarding.Authentication"]
+family = "onboarding-access-handoff"
+context = "Authentication describes the proposed management authentication source for a device."
+effect_title = "Read the proposed source before checking native evidence"
+effect = "Read enabled_source_type and fallback to inspect the proposal. object gives a local auth/source projection. Its fields describe what the declaration projects. Confirm the settings separately before handing a device to an estate."
+usage = "The example compares an explicit LDAP source and false fallback with their local source projection."
+terms = ["Declaration", "Observation"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_authentication"
+primary_properties = ["enabled_source_type", "fallback", "object", "native_objects"]
+linked_members = ["enabled_source_type"]
+
+[entities."bigip_control.document.onboarding.AuthenticationLocal"]
+family = "onboarding-access-handoff"
+context = "AuthenticationLocal is the local authentication variant of a DO document."
+effect_title = "Distinguish a default selector from an explicit native field"
+effect = "The parser supplies local when enabledSourceType is omitted. Use node.has to check whether the input supplies the selector. In this example the native source type is unavailable with bigip.view.not-provided."
+usage = "The example omits the selector and verifies the default and the unavailable projected field separately."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_local"
+primary_properties = ["object", "native_objects"]
+linked_members = ["object"]
+
+[entities."bigip_control.document.onboarding.AuthenticationWithLdap"]
+family = "onboarding-access-handoff"
+context = "AuthenticationWithLdap is the LDAP variant of the management authentication proposal."
+effect_title = "Inspect the native objects that the LDAP block projects locally"
+effect = "Read native_objects to inspect the local source and supporting native objects. Check their kinds before reading provider settings. A certificate file projection provides no evidence of a download or installed trust."
+usage = "The source, remote user defaults, LDAP settings and certificate file appear as local typed projections."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_ldap_selection"
+primary_properties = ["object", "native_objects"]
+linked_members = ["native_objects"]
+
+[entities."bigip_control.document.onboarding.AuthenticationLdap"]
+family = "onboarding-access-handoff"
+context = "AuthenticationLdap contains the proposed directory connection and search settings."
+effect_title = "Compare explicit and default LDAP timings"
+effect = "Read bind_timeout and search_timeout separately. Use node.has with the input property name to check whether a value was supplied. The local native projection can omit a value even when the document getter supplies a schema default."
+usage = "The example verifies an explicit eight-second bind timeout and an omitted search timeout. The document gives 30 seconds for the omitted field and the projection reports bigip.view.not-provided."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_ldap_settings"
+primary_properties = ["servers", "ssl", "bind_timeout", "search_timeout", "ssl_ca_cert"]
+linked_members = ["bind_timeout"]
+
+[entities."bigip_control.document.onboarding.AuthenticationLdapSslCaCert"]
+family = "onboarding-access-handoff"
+context = "AuthenticationLdapSslCaCert carries the requested certificate input for LDAP trust."
+effect_title = "Read the certificate input and check whether a private key was supplied"
+effect = "Read certificate to inspect the certificate source. Check whether private_key is present before trying to inspect that input. Use device readback to establish which certificate is installed."
+usage = "The example finds a certificate source with no private key supplied."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_ldap_trust"
+primary_properties = ["certificate", "private_key"]
+linked_members = ["certificate"]
+
+[entities."bigip_control.document.onboarding.CertificateSource"]
+family = "onboarding-access-handoff"
+context = "CertificateSource identifies a certificate input described in the DO document."
+effect_title = "Identify the referenced certificate source"
+effect = "Read url and check whether inline base64 data was supplied. Reading a URL records a source address. It does not retrieve the certificate."
+usage = "The example verifies the declared fixture URL and confirms that inline data is absent."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_certificate_source"
+primary_properties = ["url", "base64"]
+linked_members = ["url"]
+
+[entities."bigip_control.document.onboarding.AuthenticationRemoteUsersDefaults"]
+family = "onboarding-access-handoff"
+context = "AuthenticationRemoteUsersDefaults holds the proposed defaults for remote management users."
+effect_title = "Review the role, partition scope and terminal setting"
+effect = "Read role, partition_access and terminal_access as distinct settings. The parser can provide a terminal default for an omitted field. Use access observations to check the permissions of a particular user."
+usage = "The example reads the auditor role for Common and verifies the disabled terminal default with node.has false."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_remote_defaults"
+primary_properties = ["role", "partition_access", "terminal_access"]
+linked_members = ["role"]
+
+[entities."bigip_control.document.onboarding.AuthenticationWithRadius"]
+family = "onboarding-access-handoff"
+context = "AuthenticationWithRadius is the RADIUS variant of a management authentication proposal."
+effect_title = "Check which source fields the local projection supplies"
+effect = "Read object to inspect the local native source. Compare it with the document values. In this example the native source gives radius and reports bigip.view.not-provided for the omitted fallback."
+usage = "The document supplies a false fallback default, and the fixture verifies that the local projection does not supply that field."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_radius_selection"
+primary_properties = ["object", "native_objects"]
+linked_members = ["object"]
+
+[entities."bigip_control.document.onboarding.AuthenticationRadius"]
+family = "onboarding-access-handoff"
+context = "AuthenticationRadius holds the declared management RADIUS service and its server slots."
+effect_title = "Read the declared RADIUS service type"
+effect = "Read service_type first, then inspect servers to see which endpoints are supplied. Use runtime authentication evidence to check whether that service responds."
+usage = "The example reads the authenticate-only service type and gets the declared server slots."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_radius_settings"
+primary_properties = ["service_type", "servers"]
+linked_members = ["service_type"]
+
+[entities."bigip_control.document.onboarding.AuthenticationRadiusServers"]
+family = "onboarding-access-handoff"
+context = "AuthenticationRadiusServers holds the primary and optional secondary RADIUS endpoints of the proposal."
+effect_title = "Check which server slots the document supplies"
+effect = "Read primary and inspect secondary before following a second endpoint. An omitted secondary slot gives None. This describes the proposal."
+usage = "The example reads the primary and verifies the secondary is unspecified."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_radius_servers"
+primary_properties = ["primary", "secondary"]
+linked_members = ["primary"]
+
+[entities."bigip_control.document.onboarding.RadiusServer"]
+family = "onboarding-access-handoff"
+context = "RadiusServer describes one endpoint within the management RADIUS proposal."
+effect_title = "Read the endpoint address and port"
+effect = "Read server and port to identify the declared destination. Check connection evidence separately to determine whether the endpoint was reachable. Display only public endpoint fields."
+usage = "The example reads 192.0.2.60 port 18120 without reading or displaying the secret field."
+terms = ["Declaration"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_radius_endpoint"
+primary_properties = ["server", "port"]
+linked_members = ["port"]
+
+[entities."bigip_control.document.onboarding.RemoteAuthRole"]
+family = "onboarding-access-handoff"
+context = "RemoteAuthRole gives the proposed remote management role, rule order and partition."
+effect_title = "Keep the proposed role and its named partition separate from readback"
+effect = "Read user_partition to get the named partition reference. Its path and kind identify what to load in a device view. A projected role alone does not resolve that reference. Recheck the observed role order separately."
+usage = "The example reads proposed order 1100 and an unloaded Common link. A separate fixture view resolves Common and reports order 900."
+terms = ["Declaration", "Partition", "View"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_role"
+primary_properties = ["line_order", "role", "user_partition", "object"]
+linked_members = ["user_partition"]
+
+[entities."bigip_control.document.onboarding.PasswordPolicy"]
+family = "onboarding-access-handoff"
+context = "PasswordPolicy describes a proposed policy for local management accounts."
+effect_title = "Read the proposed login failure count and lockout duration"
+effect = "Read max_login_failures and lockout_duration_seconds separately. The local native policy projection can carry both configured values. Use fresh device observations and account evidence for the handoff decision."
+usage = "The example verifies four failures and a 600-second lockout in the proposal and its projection without any login attempts."
+terms = ["Declaration", "Baseline"]
+diagram = "python-onboarding-access-handoff"
+example = "onboarding-access-handoff-python-example"
+snippet = "read_password_policy"
+primary_properties = ["max_login_failures", "lockout_duration_seconds", "object"]
+linked_members = ["lockout_duration_seconds"]
+
 [families.onboarding-management-services]
 title = "Compare declared management service settings and their native projections"
 source = "bindings/python/examples/document/inspect_onboarding_management_services.py"

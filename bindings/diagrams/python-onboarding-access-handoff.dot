@@ -1,0 +1,33 @@
+digraph python_onboarding_access_handoff {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    auth_plan [label="Authentication\nDeclared source and fallback"];
+    local [label="AuthenticationLocal\nOmitted selector and parser default"];
+    ldap_plan [label="AuthenticationWithLdap\nLocal typed projections"];
+    ldap [label="AuthenticationLdap\nConnection settings and declaration fields"];
+    trust [label="AuthenticationLdapSslCaCert\nNamed certificate source"];
+    cert [label="CertificateSource\nURL or inline input"];
+    defaults [label="AuthenticationRemoteUsersDefaults\nProposed access defaults"];
+    radius_plan [label="AuthenticationWithRadius\nDeclared source and projection gap"];
+    radius [label="AuthenticationRadius\nService type"];
+    slots [label="AuthenticationRadiusServers\nPrimary and optional secondary"];
+    endpoint [label="RadiusServer\nDeclared endpoint and port"];
+    role [label="RemoteAuthRole\nProposed order and partition reference"];
+    password [label="PasswordPolicy\nProposed local lockout"];
+    link [label="DeviceLink\nNative reference path"];
+    partition [label="Partition\nResolved in a separate view"];
+    auth_plan -> local [label="local variant"];
+    auth_plan -> ldap_plan [label="LDAP variant"];
+    ldap_plan -> ldap [label="ldap"];
+    ldap -> trust [label="ssl_ca_cert"];
+    trust -> cert [label="certificate"];
+    ldap_plan -> defaults [label="remote_users_defaults"];
+    auth_plan -> radius_plan [label="RADIUS variant"];
+    radius_plan -> radius [label="radius"];
+    radius -> slots [label="servers"];
+    slots -> endpoint [label="primary"];
+    auth_plan -> role [label="review role separately"];
+    auth_plan -> password [label="review policy separately"];
+    role -> link [label="user_partition"];
+    link -> partition [label="find in loaded view"];
+}
