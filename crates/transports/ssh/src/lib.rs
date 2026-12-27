@@ -856,7 +856,8 @@ enum LoginRequirement {
     Bash,
 }
 
-const BASH_PROBE: &str = r#"[[ -n ${BASH_VERSINFO[0]-} ]] && ! shopt -oq posix && printf '%s\n' '__bigip_confirmed_bash'"#;
+const BASH_PROBE: &str =
+    r"[[ -n ${BASH_VERSINFO[0]-} ]] && ! shopt -oq posix && printf '%s\n' '__bigip_confirmed_bash'";
 
 fn bash_proved(reply: &Finished) -> bool {
     reply.status == Some(0)

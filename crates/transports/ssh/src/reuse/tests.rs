@@ -352,7 +352,7 @@ fn explicit_bash_never_sends_the_operation_or_input_to_a_different_shell() {
         let problem = route.run(&Call::new(), &request).unwrap_err();
         assert_eq!(problem.code, "bigip.transport.bash-login");
         assert_eq!(problem.delivery, bigip_call::Delivery::NotSent);
-        assert!(fixture.seen.connections().is_empty());
+        assert_eq!(fixture.seen.connections(), [] as [usize; 0]);
         assert_eq!(
             fixture.seen.bash_probes.lock().unwrap().len(),
             usize::from(!tmsh_login),
