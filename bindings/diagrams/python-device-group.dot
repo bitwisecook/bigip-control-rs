@@ -1,0 +1,11 @@
+digraph python_device_group {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    group [label="DeviceGroup\nGroup type and auto-sync setting"];
+    member [label="DeviceGroupDevice\nOne named member and its leader flag"];
+    device [label="DeviceObject\nSaved peer identity and addresses"];
+    view -> group;
+    group -> member [label="devices"];
+    member -> device [label="load by member name"];
+}

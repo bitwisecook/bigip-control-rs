@@ -23,6 +23,11 @@ Glossary
       A BIG-IP DNS configuration object for a domain name and record type.
       It specifies which pools to consider and how to select from them.
 
+   Data group
+      A named table of lookup records that iRules and other BIG-IP traffic
+      policies can reference. An internal data group keeps its records in
+      configuration. An external data group refers to a file object.
+
    DNS pool
       A group of targets for one DNS record type, with the settings that
       control how BIG-IP DNS chooses candidate answers.
@@ -121,11 +126,39 @@ Glossary
       caller inspect its status or wait for an outcome after leaving the
       original wait.
 
+   ConfigSync
+      BIG-IP configuration synchronisation between members of a device
+      group. Use fresh observations from the expected peers to establish
+      whether they have converged on the same configuration revision.
+
+   SNAT
+      Source network address translation. A BIG-IP feature that changes the
+      source IP address of traffic sent towards a target. A configuration
+      can select that address from a translation pool.
+
+   Session persistence
+      A BIG-IP policy that keeps related requests on the same backend when
+      possible. A persistence profile defines the key, such as a cookie or
+      source address.
+
+   VLAN
+      Virtual local area network. A logical network segment. A BIG-IP VLAN
+      attaches interfaces or trunks to the segment and has tagging settings
+      for those attachments.
+
    Traffic group
       A named set of BIG-IP traffic objects that share failover ownership.
       A floating traffic group can move between devices in a sync-failover
       group. Use a fresh operational observation to identify its current
       owner.
+
+   TCP
+      Transmission Control Protocol. A transport protocol that delivers a
+      reliable, ordered stream of bytes between endpoints.
+
+   Nagle algorithm
+      A TCP algorithm that holds some small sends while earlier sent data
+      remains unacknowledged, so TCP can send more data together.
 
    State transition
       A change from one state to another. In the pool rehearsal, creating the
