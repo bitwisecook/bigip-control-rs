@@ -109,16 +109,25 @@ export let deviceOf: (handle: DeviceHandle, authority: string) => Device;
  *
  * @remarks
  * Get a device with {@link Adaptor.device}. Create a key with {@link Device.key} without a read.
- * Await {@link Device.load} to load one key or a kind. Add `follow` to include linked objects such
- * as a listener's default pool. The returned {@link View} keeps the evidence from that load.
+ * Await {@link Device.load} to read selected keys or one kind. Add `follow` to include linked
+ * objects such as a listener's default pool. The promise fulfils with an immutable {@link View}
+ * or rejects if the read fails. An abort rejects with `signal.reason`.
+ *
+ * A view supplies evidence from that load. Its lookups do not contact the source.
+ * {@link View.get} returns `undefined` if the view has no entry for the key. If it has an entry,
+ * check {@link ObservedObject.presence} for `present`, `absent` or `unknown`. A saved file can
+ * omit fields. {@link ObservedObject.field} reports such a field as `unread`.
+ *
  * Use a loaded view as the `expected` baseline for {@link Device.adopt}.
- * {@link Device.transaction} creates a local draft; it makes no request.
+ * {@link Device.transaction} creates a local draft without sending a request.
  *
  * <a id="device-observation-diagram"></a>
  *
  * [![A device load returns evidence that the view retains.](../../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/getting-started.html#node-observation-flow)
  *
  * [Observation](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation) ·
+ * [View](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-View) ·
+ * [Read evidence and draft changes](https://bitwisecook.github.io/bigip-control-rs/docs/design/object-model.html#read-evidence-and-draft-changes) ·
  * [Load semantics](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#load) ·
  * [Read a saved listener and TLS association](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/getting-started.html#read-a-saved-listener-and-tls-association)
  *
@@ -126,11 +135,12 @@ export let deviceOf: (handle: DeviceHandle, authority: string) => Device;
  *
  * ### Load one listener and follow its default pool
  * Run `node bindings/js/examples/adaptor/archive-evidence.mts`.
- * Expect `snapshot present /Tenant/App/backend`.
+ * After {@link Device.load} fulfils, {@link View.get} reads the saved observation and
+ * the typed lookup follows the pool within the same view. Expect `snapshot present /Tenant/App/backend`.
  *
  * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/archive-evidence.mts).
  *
- * {@includeCode ../examples/adaptor/archive-evidence.mts}
+ * {@includeCode ../examples/adaptor/archive-evidence.mts#load-saved-listener}
  */
 export class Device {
   readonly #handle: DeviceHandle;
@@ -154,7 +164,12 @@ export class Device {
   /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
   get workloads(): Workloads { return workloadsOf(this.#handle); }
 
-  /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
+  /**
+   * Reads into an immutable view from the configured source without changing its configuration.
+   * @param options Select `kind` or `keys`. Use `follow` to include linked objects.
+   * @returns A promise for the view. Inspect its evidence after the promise fulfils.
+   * @throws The promise rejects on a read failure. With an aborted signal it rejects with `signal.reason`.
+   */
   async load(options: LoadOptions & WaitOptions): Promise<View> {
     return wait(options, calls.load(this.#handle, options), viewOf, names.load);
   }
