@@ -79,6 +79,44 @@ identify which operations have fixture evidence and which have device
 qualification. A preview can describe a change that the current binding or
 capability cannot apply.
 
+<a id="native-dns-preview-fixture"></a>
+
+### Preview a DNS search-list change offline
+
+Run this fixture with the Python binding installed. Use the root of the
+checkout or the unpacked Python manual.
+
+```sh
+python bindings/python/examples/adaptor/preview_dns_baseline.py
+```
+
+The fixture reads a DNS search list that contains `old.example` and
+proposes an empty list. The request ID is `fixture-dns-preview`. The draft
+holds the ID before any run is admitted. `load()` reads the baseline and
+software version. `preview()` reports one unit for
+`device.management.dns.search` and warns that a DNS change can interrupt
+management name resolution. The final line reports three fixture reads and
+no admitted run. The local exchange replies to read commands in the tmsh
+REST envelope. It opens no connection or shell.
+
+The exercise ends at preview. Qualify against the connected device and
+review the warning before you submit any real change.
+
+[Download the fixture](../../bindings/python/examples/adaptor/preview_dns_baseline.py) ·
+[Build the draft](../../python-api/api/bigip_control.Device.html#bigip_control.Device.network_baseline) ·
+[Load the baseline](../../python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.load) ·
+[Read the preview](../../python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.preview) ·
+[When a run is admitted](async-calls.md#run-admission-and-caller-waits)
+
+<a id="native-dns-preview-source"></a>
+
+<details>
+<summary>Complete Python DNS preview fixture</summary>
+
+<!-- example: source bindings/python/examples/adaptor/preview_dns_baseline.py -->
+
+</details>
+
 ## Configure the device with Declarative Onboarding
 
 Verify the installed DO version and supported schema before you build the
