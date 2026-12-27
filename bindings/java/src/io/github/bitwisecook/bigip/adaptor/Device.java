@@ -33,7 +33,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
  *
  * <p><a href="../../../../../../python-api/glossary.html#term-Observation">Observation</a> ·
  * <a href="../../../../../../python-api/glossary.html#term-View">View</a> ·
- * <a href="../../../../../../docs/design/api/adapter.html#follow-a-read-from-driver-to-typed-view">Adaptor and typed observations</a></p>
+ * <a href="../../../../../../docs/design/api/adaptor.html#follow-a-read-from-driver-to-typed-view">Adaptor and typed observations</a></p>
  *
  * <h2 id="device-saved-listener-example">Read a listener from saved configuration</h2>
  * <p>This excerpt loads the virtual servers and follows their default pools, monitors and rules.

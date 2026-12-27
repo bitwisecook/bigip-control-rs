@@ -150,7 +150,7 @@ to replay the blocking entry point.
 
 Use the [structured error fixture](../../test/adaptor/errors.fixture.mjs) from a
 built source checkout to check the partial-record shape independently of
-appliance behaviour. Its internal adapter imports the compiled binding in
+appliance behaviour. The fixture imports the compiled binding in
 `bindings/js/dist`:
 
 ```sh

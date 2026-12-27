@@ -53,6 +53,29 @@ class TestBindingManualPacks(unittest.TestCase):
             self.assertIn('href="bindings/kotlin/README.html"', archive.read("index.html").decode())
             self.assertNotIn("kotlin-api/index.html", archive.namelist())
 
+    def test_adaptor_design_keeps_legacy_url_and_fragments_in_manuals(self):
+        source = builder["ADAPTOR_DESIGN_SOURCE"]
+        pages = builder["authored_manual_pages"](self.site, [source])
+        target = pages[source].relative_to(self.site).as_posix()
+        self.assertEqual(target, "docs/design/api/adaptor.html")
+        authored_page = (
+            '<head></head><body><a id="adapter-flow-diagram"></a>'
+            '<a id="adaptor-flow-diagram"></a><a href="../workspace.html">Workspace</a></body>'
+        )
+        self.stage(target, authored_page)
+        self.stage("docs/design/workspace.html", "Design")
+        builder["write_adaptor_design_alias"](self.site)
+
+        legacy = "docs/design/api/adapter.html"
+        canonical = '<link rel="canonical" href="adaptor.html">'
+        alias_page = authored_page.replace("</head>", canonical + "</head>")
+        self.assertEqual((self.site / legacy).read_text(), alias_page)
+        for pack in self.packs().values():
+            with zipfile.ZipFile(pack) as archive:
+                self.assertEqual(archive.read(target).decode(), authored_page)
+                self.assertEqual(archive.read(legacy).decode(), alias_page)
+                self.assertIn("docs/design/workspace.html", archive.namelist())
+
     def test_docc_explicit_index_preserves_the_native_directory_route(self):
         html = ('<html><head><script src="/swift-api/js/index.js"></script></head>'
                 '<body><div id="app"></div></body></html>')

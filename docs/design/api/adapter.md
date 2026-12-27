@@ -22,6 +22,7 @@ You can use it in a script, an inventory collector, a controller or a worker. It
 Open the adaptor with a map of authorities and drivers. Load the objects and required links. Use the resulting view to inspect what the source established. Open a [transaction](../../glossary.rst#term-Draft) and preview a draft when you need to change the device.
 
 <a id="adapter-flow-diagram"></a>
+<a id="adaptor-flow-diagram"></a>
 
 <!-- diagram: linked projection-flow -->
 
@@ -30,6 +31,7 @@ Open the adaptor with a map of authorities and drivers. Load the objects and req
 [Read objects with the Python adaptor](../../../bindings/python/docs/adaptor.md#read-an-object-and-follow-its-links) · [Find device methods in the Python reference](../../../bindings/python/docs/reference/adaptor/index.md) · [Diagram source](../../guides/projection-flow.dot)
 
 <a id="adapter-worked-example"></a>
+<a id="adaptor-worked-example"></a>
 
 Run the SCF example with the Python binding installed. It prints a listener, the referenced pool and monitor settings, and the DNS objects.
 
