@@ -62,6 +62,23 @@ ltm monitor udp /Common/review-udp-parent {
 """
 
 
+DNS_MONITOR = "/Common/verify-dns"
+DNS = """
+ltm monitor dns /Common/parentDns {
+    qtype a
+    interval 5
+}
+ltm monitor dns /Common/verify-dns {
+    defaults-from /Common/parentDns
+    qname ready.example.test
+    qtype aaaa
+    interval 15
+    timeout 46
+    accept-rcode no-error
+    answer-contains query-type
+}
+"""
+
 def inspect_pool(device: Device) -> tuple[ltm.MonitorTcp, ltm.MonitorHttp]:
     view = device.load(ltm.Pool, "/Common/checkout", follow=["monitor"])
     pool = view.get(ltm.Pool, "/Common/checkout")
@@ -149,18 +166,57 @@ def inspect_udp_parent(device: Device, udp: ltm.MonitorUdp) -> None:
     print(f"UDP parent: {parent.name} ({link.reason} before follow); interval {parent.interval} s")
 
 
+def inspect_dns_query(device: Device) -> ltm.MonitorDns:
+    view = device.load(ltm.MonitorDns, DNS_MONITOR)
+    dns = view.get(ltm.MonitorDns, DNS_MONITOR)
+    assert isinstance(dns, ltm.MonitorDns)
+    assert dns.qname == "ready.example.test" and dns.qtype == ltm.MonitorDnsQtype.AAAA
+    assert dns.accept_rcode == ltm.MonitorDnsAcceptRcode.NO_ERROR
+    assert dns.answer_contains == ltm.MonitorDnsAnswerContains.QUERY_TYPE
+    assert (dns.interval, dns.timeout) == (15, 46)
+    print(f"DNS: {dns.qtype} {dns.qname}; {dns.accept_rcode}, {dns.answer_contains}; "
+          f"interval {dns.interval} s, timeout {dns.timeout} s")
+    return dns
+
+
+def inspect_dns_parent(device: Device, dns: ltm.MonitorDns) -> None:
+    links = dns.links
+    assert isinstance(links, ltm.MonitorDnsLinks)
+    parent = links.defaults_from
+    assert parent.name == "/Common/parentDns" and parent.reason == "not-loaded"
+    view = device.load(ltm.MonitorDns, DNS_MONITOR, follow=["defaults-from"])
+    loaded = view.get(ltm.MonitorDns, DNS_MONITOR)
+    assert isinstance(loaded, ltm.MonitorDns)
+    parent_object = loaded.defaults_from
+    assert isinstance(parent_object, ltm.MonitorDns)
+    assert parent.name == parent_object.name and parent_object.qtype == ltm.MonitorDnsQtype.A
+    print(f"DNS parent: {parent.name} ({parent.reason} before follow); query type {parent_object.qtype}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--secure-and-datagram", action="store_true", help="inspect saved HTTPS and UDP definitions")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--secure-and-datagram", dest="scenario", action="store_const", const="secure-and-datagram",
+        help="inspect saved HTTPS and UDP definitions",
+    )
+    mode.add_argument(
+        "--dns", dest="scenario", action="store_const", const="dns",
+        help="inspect a saved DNS query monitor",
+    )
+    parser.set_defaults(scenario="pool")
     args = parser.parse_args()
+    configurations = {"pool": CONFIGURATION, "secure-and-datagram": SECURE_AND_DATAGRAM, "dns": DNS}
     with TemporaryDirectory() as directory:
         path = Path(directory) / "monitors.scf"
-        data = SECURE_AND_DATAGRAM if args.secure_and_datagram else CONFIGURATION
-        path.write_text(data, encoding="utf-8")
+        path.write_text(configurations[args.scenario], encoding="utf-8")
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")
-            if args.secure_and_datagram:
+            if args.scenario == "dns":
+                dns = inspect_dns_query(device)
+                inspect_dns_parent(device, dns)
+            elif args.scenario == "secure-and-datagram":
                 https = inspect_https_probe(device)
                 inspect_https_tls(device, https)
                 udp = inspect_udp_probe(device)

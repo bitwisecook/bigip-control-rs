@@ -293,6 +293,9 @@ Glossary
       A complete DNS name with all its parent labels. A trailing dot can
       show the DNS root explicitly.
 
+   AAAA record
+      A DNS record that gives an IPv6 address for a name.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later

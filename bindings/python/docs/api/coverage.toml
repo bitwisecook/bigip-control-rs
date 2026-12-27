@@ -8610,3 +8610,103 @@ diagram = "python-fast-transport-members"
 example = "fast-transport-members-python-example"
 snippet = "read_udp_member"
 primary_properties = ["server_addresses", "service_port", "admin_state", "connection_limit", "priority_group", "share_nodes"]
+
+[families.fast-dns-inputs]
+title = "Read DNS discovery and monitor choices in FAST template inputs"
+source = "bindings/python/examples/document/inspect_fast_dns_inputs.py"
+expected = "Discovery fqdn: backend.example.test:53; auto populate\nDNS listener 192.0.2.53:53; requested monitor aaaa ready.example.test every 15 s\nStatic member 198.51.100.53:53; existing monitor /Common/verify-dns"
+example_caption = "Compare DNS name discovery and a requested monitor with a static member and existing monitor link"
+diagram_caption = "The same DNS template accepts discovery or direct addresses and a new monitor or an existing monitor reference."
+diagram_alt = "fast.parse returns a typed DNS definition. DnsParameters contains discovery inputs or static pool member entries. Monitor inputs specify a query for a new monitor or a DeviceLink to an existing monitor."
+design_title = "Read the document engine boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Read the Python estate deployment guide"
+manual = "bindings/python/docs/estate-deployment.html"
+related = [{ action = "Read the FAST parser's result", target = "bigip_control.document.fast.parse" }, { action = "Inspect a reference to a configured device object", target = "bigip_control.document.DeviceLink" }, { action = "Read the requested TCP listener and members", target = "bigip_control.document.fast.TcpParameters" }]
+
+[entities."bigip_control.document.fast.FastApplicationDefinitionBigipFastTemplatesDns"]
+family = "fast-dns-inputs"
+context = "This is the parsed input definition for the built-in bigip-fast-templates/dns template."
+effect_title = "Get the typed input for a DNS application"
+effect = "Check the type of the parsed Document.root before using parameters as DnsParameters. The input describes a requested application. The parse does not deploy it or send a DNS query."
+usage = "The example uses the same typed definition for two different combinations of members and monitor settings."
+terms = ["Declaration", "Health monitor"]
+diagram = "python-fast-dns-inputs"
+example = "fast-dns-inputs-python-example"
+snippet = "read_input"
+
+[entities."bigip_control.document.fast.DnsParameters"]
+family = "fast-dns-inputs"
+context = "DnsParameters contains listener, member and health monitor inputs for the built-in DNS template."
+effect_title = "Read the requested DNS query monitor settings"
+effect = "Read enable_monitor and make_monitor to check whether the input requests a new monitor. Read monitor_query_name, monitor_query_type and monitor_interval for that monitor's query and timing. For an existing monitor, inspect monitor_name as a link."
+usage = "The example requests an AAAA query every 15 seconds. The full script also checks a link to an existing monitor."
+terms = ["Declaration", "Health monitor", "AAAA record"]
+diagram = "python-fast-dns-inputs"
+example = "fast-dns-inputs-python-example"
+snippet = "read_new_monitor"
+primary_properties = ["virtual_address", "virtual_port", "enable_monitor", "make_monitor", "monitor_query_name", "monitor_query_type", "monitor_interval", "monitor_name"]
+
+[entities."bigip_control.document.fast.DnsParametersServiceDiscovery"]
+family = "fast-dns-inputs"
+context = "DnsParametersServiceDiscovery is one discovery entry in the DNS template input."
+effect_title = "Read the FQDN discovery input"
+effect = "Read sd_type before reading properties specific to the mode. For FQDN discovery, inspect sd_host for the configured name, sd_port for the service port and sd_auto_populate for the requested expansion setting. Use a device observation for installed members."
+usage = "The example checks backend.example.test, service port 53 and enabled auto-population."
+terms = ["Declaration", "Address discovery", "Fully qualified domain name"]
+diagram = "python-fast-dns-inputs"
+example = "fast-dns-inputs-python-example"
+snippet = "read_discovery"
+primary_properties = ["sd_type", "sd_host", "sd_port", "sd_auto_populate"]
+
+[entities."bigip_control.document.fast.DnsParametersPoolMembers"]
+family = "fast-dns-inputs"
+context = "DnsParametersPoolMembers represents a direct member entry in the DNS template input."
+effect_title = "Read the static addresses and their service port"
+effect = "Read server_addresses to retrieve the configured addresses. The service_port value applies to each of those addresses. The entry does not contain monitor results or device state."
+usage = "The example checks address 198.51.100.53 and service port 53. It also checks the separate monitor reference selected in the same declaration."
+terms = ["Declaration", "Backend pool", "Observation"]
+diagram = "python-fast-dns-inputs"
+example = "fast-dns-inputs-python-example"
+snippet = "read_static"
+primary_properties = ["server_addresses", "service_port", "admin_state", "connection_limit", "priority_group", "share_nodes"]
+
+[families.native-dns-monitor]
+title = "Read a saved DNS query monitor and follow its parent"
+source = "bindings/python/examples/adaptor/inspect_monitor_definitions.py"
+arguments = ["--dns"]
+expected = "DNS: aaaa ready.example.test; no-error, query-type; interval 15 s, timeout 46 s\nDNS parent: /Common/parentDns (not-loaded before follow); query type a"
+example_caption = "Read the configured DNS query and answer criteria, then follow the parent monitor"
+diagram_caption = "A scoped view records the saved query and the configured parent name. Following defaults-from loads the parent."
+diagram_alt = "Device.load reads the saved MonitorDns query. MonitorDnsLinks gives the parent link before loading its object. A load that follows defaults-from supplies the parent's own query settings."
+design_title = "Read named links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the requested FAST DNS monitor", target = "bigip_control.document.fast.DnsParameters" }, { action = "Inspect the configured DNS profile", target = "bigip_control.model.ltm.ProfileDns" }, { action = "Inspect saved UDP monitor settings", target = "bigip_control.model.ltm.MonitorUdp" }]
+
+[entities."bigip_control.model.ltm.MonitorDns"]
+family = "native-dns-monitor"
+context = "MonitorDns represents the native ltm/monitor/dns configuration object for a DNS health monitor."
+effect_title = "Read the saved query, answer criteria and timing"
+effect = "Read qname and qtype for the configured query. Read accept_rcode and answer_contains for the response criteria. Read interval and timeout for the configured timing. Verify the probe result separately with an in-service observation."
+usage = "The example checks an AAAA query, the no-error response code criterion, the query-type answer criterion and the saved timing."
+terms = ["Health monitor", "Probe", "AAAA record", "Observation"]
+diagram = "python-native-dns-monitor"
+example = "native-dns-monitor-python-example"
+snippet = "inspect_dns_query"
+primary_properties = ["qname", "qtype", "accept_rcode", "answer_contains", "interval", "timeout", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.MonitorDnsLinks"]
+family = "native-dns-monitor"
+context = "MonitorDnsLinks gives the individual reference results for a native DNS monitor."
+effect_title = "Read and follow the configured parent monitor"
+effect = "Read defaults_from for the parent name and the link result. A scoped view can return the name with a not-loaded reason. Follow defaults-from in a load to compare the parent's own saved settings."
+usage = "The example follows the previously unloaded named parent and confirms that its query type A differs from the child's AAAA."
+terms = ["Health monitor", "Observation", "View"]
+diagram = "python-native-dns-monitor"
+example = "native-dns-monitor-python-example"
+snippet = "inspect_dns_parent"
+primary_properties = ["defaults_from"]
