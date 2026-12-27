@@ -62,6 +62,56 @@ if errors.As(err, &uncertain) {
 [Run](../../../go-api/adaptor/native/Run.html#Status) ·
 [Structured error](../../../go-api/Error.html)
 
+## Find the admitted run
+
+Keep the request ID before admission. [Submit](../../../go-api/adaptor/native/Transaction.html#Submit)
+returns a run. [Commit](../../../go-api/adaptor/native/Transaction.html#Commit)
+also waits for its outcome. After a deadline or cancellation, use the run
+ID from [WaitError](../../../go-api/adaptor/native/WaitError.html) or get
+the admitted handle from [Transaction.Run](../../../go-api/adaptor/native/Transaction.html#Run).
+When you still have only the request ID, call
+[Adaptor.RunForRequest](../../../go-api/adaptor/native/Adaptor.html#RunForRequest)
+on the same journal. Use the same authority setup if another process
+reopens the journal.
+
+<a id="go-resume-original-run"></a>
+
+```go
+original, err := adaptor.RunForRequest(ctx, requestID)
+if err != nil {
+    return err
+}
+defer original.Close()
+
+outcome, err := original.Outcome(ctx)
+if err != nil {
+    return err
+}
+defer outcome.Close()
+```
+
+Use a fresh context for this wait.
+[Run.Status](../../../go-api/adaptor/native/Run.html#Status) reads the
+journal. [Run.Outcome](../../../go-api/adaptor/native/Run.html#Outcome)
+continues the same run or returns its outcome. For a safe stop, call
+[Run.Stop](../../../go-api/adaptor/native/Run.html#Stop) explicitly.
+
+### Rehearse a lost commit reply
+
+Use the installed native Go SDK. From the repository root, send one case
+to the [existing error fixture](../internal/test/errormatrix/main.go).
+
+<a id="go-lost-commit-reply-fixture"></a>
+
+```sh
+printf 'rest-transaction/lost-after-apply\tapply\t0\t\n' |
+  (cd bindings/go && go run ./internal/test/errormatrix)
+```
+
+The fixture applies the write and drops the reply. The result includes
+`state=in-doubt`, `recovered=committed`, `recovered_state=committed`
+and `sends=1` for the targeted commit request.
+
 ## Rehearse a refused publication
 
 Build the Go SDK and install the bridge as described in the

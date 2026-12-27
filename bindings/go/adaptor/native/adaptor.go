@@ -150,7 +150,9 @@ func (adaptor *Adaptor) Run(ctx context.Context, id string) (*Run, error) {
 	})
 }
 
-// RunForRequest finds the durable run for an earlier request ID.
+// RunForRequest finds the admitted run for an earlier request ID in this
+// adaptor's journal. Use the same durable journal when reopening it in
+// another process. Use [Adaptor.Run] if you already have the run ID.
 func (adaptor *Adaptor) RunForRequest(ctx context.Context, id string) (*Run, error) {
 	return adaptor.findRun(ctx, id, "request ID", func(ptr *C.bigip_adaptor, text *C.char, call *C.bigip_call, out **C.bigip_run, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_adaptor_run_for_request(ptr, text, call, out, problem)

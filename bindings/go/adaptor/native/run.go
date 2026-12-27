@@ -16,7 +16,9 @@ import (
 	"unsafe"
 )
 
-// Run is a durable run. Close frees the handle; the run continues.
+// Run is the handle of an admitted operation. Use [Run.Status] to inspect the
+// journal or [Run.Outcome] to continue the run. [Run.Close] releases the
+// handle. Use [Run.Stop] to request a stop at the next safe point.
 type Run struct {
 	h  *handle
 	id string
@@ -72,7 +74,8 @@ func ownedStatus(found unsafe.Pointer) RunStatus {
 	return runStatus((*C.bigip_run_status)(found))
 }
 
-// Status returns the status. It reads only the journal.
+// Status reads the phase, attempt count and cause from the journal. Use
+// [Run.Outcome] when you need the native operation to continue.
 func (run *Run) Status(ctx context.Context) (RunStatus, error) {
 	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_run_status_of(ptr, call, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)
@@ -83,8 +86,10 @@ func (run *Run) Status(ctx context.Context) (RunStatus, error) {
 	return ownedStatus(found), nil
 }
 
-// Outcome continues the run until it has an outcome or is in doubt. The end
-// of the context ends the wait only.
+// Outcome continues the existing run or returns its recorded outcome. It blocks
+// the caller until it has an outcome, is in doubt, or its wait ends. A context
+// deadline limits this wait. Call Outcome again with a fresh context for the
+// same run.
 func (run *Run) Outcome(ctx context.Context) (*Outcome, error) {
 	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_run_outcome(ptr, call, (**C.bigip_outcome)(unsafe.Pointer(out)), problem)

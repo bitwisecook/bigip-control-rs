@@ -31,19 +31,33 @@
 //
 // # Waits
 //
-// Go has no async form. Each call that does I/O blocks, and takes a
-// [context.Context]. The end of the context ends the wait, and never the run.
-// Then the call returns a [*WaitError], which unwraps to the error of the
-// context, so errors.Is(err, context.DeadlineExceeded) works. A context that
-// ended before the call starts no work, and sends nothing. A run that was
-// admitted continues: [Transaction.Run] gives it, and [Run.Outcome] waits for it
-// again. [Run.Stop] is the one way to stop a run. Use goroutines for
+// Native calls are synchronous for the caller. A [context.Context] limits the
+// wait when the method accepts one. A [WaitError] unwraps to the context error,
+// so errors.Is(err, context.DeadlineExceeded) works. A context that ended
+// before the call prevents new work. After admission the run continues.
+// [Run.Stop] requests a stop at the next safe point. Use goroutines for
 // concurrency.
 //
 // Each wait has a call of the library. The deadline of the context is its
 // limit, and the end of the context cancels it, so the C call returns at once on
 // the goroutine of the wait. A context with no deadline and no Done channel,
 // such as context.Background(), runs the work in line, with no limit.
+//
+// # Resume an admitted transaction
+//
+// Save the request ID before [Transaction.Submit] or [Transaction.Commit].
+// Submit returns a run after admission. Commit also waits for its outcome.
+// A [WaitError] can include the run ID. When a run has been admitted,
+// [Transaction.Run] can give the same run while you still have the transaction.
+//
+// To resume from another process, open the same durable [journal] with the same
+// authority setup. Use [Adaptor.Run] with the run ID, or [Adaptor.RunForRequest]
+// with the request ID. Use a fresh context. [Run.Status] reads the journal;
+// [Run.Outcome] continues the existing run or returns its outcome. Use
+// [Run.Stop] when you want to request a safe stop.
+//
+// The [recovery guide] shows the same sequence with a linked execution diagram
+// and an offline fixture that loses the reply to one commit.
 //
 // # Handles
 //
@@ -69,4 +83,7 @@
 // A failure is an error of the taxonomy of the package bigip: a [*bigip.Error],
 // a [*bigip.RefusedError], a [*bigip.InDoubtError] or a [*bigip.PartialError].
 // Use errors.Is with a sentinel such as bigip.ErrStale, and [bigip.Retryable].
+//
+// [journal]: https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Journal
+// [recovery guide]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/errors-and-recovery.html#find-the-admitted-run
 package native
