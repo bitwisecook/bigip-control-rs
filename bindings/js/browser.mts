@@ -37,7 +37,33 @@ export const driverCapabilities = Object.freeze({
   tmsh: "native-host-required",
 } as const);
 
-/** Gives the `invoke` export of the initialised WebAssembly module to this package. Call it before the other names. */
+/**
+ * Registers the protocol function for the typed browser helpers.
+ *
+ * @remarks
+ * Await initialisation of the Wasm module first. Then call this function once for that
+ * instance with its `invoke` export. Registration is synchronous and changes the
+ * helper's binding in the current JavaScript module. The typed parsing and planning
+ * calls that use this function operate on the supplied data.
+ *
+ * <a id="browser-module-protocol-diagram"></a>
+ *
+ * [![Typed helpers use the initialised Wasm protocol function.](../diagrams/wire-protocol-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/invoke.html#wasm-protocol-layers)
+ *
+ * [Browser manual](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/README.html) ·
+ * [Versioned request and response](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/invoke.html)
+ *
+ * <a id="browser-module-example"></a>
+ *
+ * ### Initialise the helpers before parsing
+ * Use this complete module as the entry point of a browser bundler project with
+ * `bigip-control-wasm` installed. It prints the rule mode and minimum, followed by
+ * the parsed destination.
+ *
+ * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/examples/model/endpoint.mjs).
+ *
+ * {@includeCode ../wasm/examples/model/endpoint.mjs}
+ */
 export function useModule(invoke: (request: string) => string): void {
   if (typeof invoke !== "function") throw argumentError("expected the invoke export of the WebAssembly module");
   bindWebAssembly(invoke);
@@ -85,14 +111,76 @@ function observation({ key, source, presence, revision, fields, parts }: WireObj
   };
 }
 
-/** The key of a `NativeKey`, for a loaded view. */
+/**
+ * Copies a Wasm key or its plain fields into a JavaScript key for a view lookup.
+ *
+ * @remarks
+ * Copy the key before giving a `NativeKey` to `NativeDevice.loadView`. That call
+ * consumes the native handles in its key array. The JavaScript key stays usable
+ * afterwards and identifies the same kind, path and parent. Use it with
+ * {@link View.get} on a view returned by {@link loadedView}.
+ *
+ * <a id="browser-key-evidence-diagram"></a>
+ *
+ * [![The lookup keeps the object identity with its loaded view.](../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/archive-observation.html#browser-archive-observation-diagram)
+ *
+ * [Object identity](https://bitwisecook.github.io/bigip-control-rs/docs/design/naming.html#identity) ·
+ * [Read a saved topology](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/archive-observation.html)
+ *
+ * <a id="browser-copy-key-example"></a>
+ *
+ * ### Copy the key before reading
+ * With an open archive device, copy the key first and use it after the load.
+ *
+ * ```javascript
+ * const nativeKey = device.key("ltm/virtual", "/Tenant/App/checkout");
+ * const key = objectKey(nativeKey);
+ * const native = device.loadView(null, [nativeKey], "[]", false);
+ * try {
+ *   console.log(loadedView(native).get(key)?.presence);
+ * } finally {
+ *   native.free();
+ * }
+ * ```
+ *
+ * Expect `present` for the shared SCF. Use the
+ * [complete browser example](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/examples/adaptor/copied-observation.mjs)
+ * to open the archive and release its other handles.
+ */
 export function objectKey(
   key: { readonly kind: string; readonly name?: string | null; readonly parent?: KeyRecord | null },
 ): Key {
   return keyFrom(key);
 }
 
-/** Copies a `NativeView` into a view that never changes. The view stays usable after `free()` of the native view. */
+/**
+ * Copies a `NativeView` into an immutable JavaScript {@link View}.
+ *
+ * @remarks
+ * Call this function while the native view is valid. The returned view owns its
+ * copied [observations](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation) and remains
+ * usable after you free the native view. This call is synchronous. Reading the
+ * returned values does not refresh the source or send requests.
+ *
+ * <a id="browser-copied-view-diagram"></a>
+ *
+ * [![An explicit load returns evidence for one view.](../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/archive-observation.html#browser-archive-observation-diagram)
+ *
+ * [View](https://bitwisecook.github.io/bigip-control-rs/wasm-api/interfaces/View.html) ·
+ * [Read and interpret archive observations](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/archive-observation.html)
+ *
+ * <a id="browser-copied-view-example"></a>
+ *
+ * ### Keep an observation after freeing its handles
+ * Call `inspectListener(file)` with a browser File for `fixtures/archive-objects.scf`.
+ * Inspect the returned observation after the function has freed the native handles.
+ * Its presence is `present`.
+ *
+ * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/examples/adaptor/copied-observation.mjs) ·
+ * [Complete browser archive scenario](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/archive-observation.html#run-the-complete-browser-example)
+ *
+ * {@includeCode ../wasm/examples/adaptor/copied-observation.mjs}
+ */
 export function loadedView(view: { document(): string }): View {
   const { authority, objects } = JSON.parse(view.document()) as { authority: string; objects: readonly WireObject[] };
   return viewOf({ authority, observations: objects.map(observation) });
