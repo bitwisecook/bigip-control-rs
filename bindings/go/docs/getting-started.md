@@ -131,6 +131,10 @@ no DNS driver, so it blocks the publication.
 [Connected preview](../../../go-api/adaptor/native/Drivers.html#PreviewEstate) ·
 [Interactive checkout timeline](../../../docs/design/diagrams/checkout-timeline.html)
 
+Use the [Go application plan](reference/application/plan.md#read-the-checkout-placement)
+to trace the two-site canary's allocations to the listener keys, writers and
+ordered estate steps.
+
 ## Evidence for connected use
 
 - **HTTPS listener.** The archive exercises read a saved association. The pool
