@@ -5,7 +5,31 @@ import BigipErrors
 import BigipTransport
 import CBigip
 
-/// A loaded view. It is a value that never changes, and access does no I/O.
+/// Configuration observations from one load of a device or archive.
+///
+/// ## Read a saved configuration
+///
+/// Await ``Device/load(kinds:keys:follow:whole:partial:)`` to read through the device's driver.
+/// The returned view keeps the observations from that load. Looking up an object or following
+/// a link in the view is synchronous and does no I/O. Load again to read the source again.
+///
+/// This excerpt from the Swift `CertificatePath` example uses the typed helpers in `BigipModel`.
+/// The archive-backed `device` and virtual-server path `arguments[2]` come from the full example.
+///
+/// ```swift
+/// let view = try await device.load(
+///     Ltm.Virtual.self, follow: ["profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"])
+/// let server = try view.object(Ltm.Virtual.self, named: arguments[2])
+/// ```
+///
+/// On the supplied UCS, the example follows the client SSL profile of `/Shop/checkout` to the
+/// saved certificate and key. It reports `the pair matches`.
+///
+/// For a raw lookup, use `view[key]` to get an ``Observation``. Here `nil` means the view has
+/// no observation for that key. Use the observation's `presence` for the recorded existence result.
+///
+/// [Observation flow and runnable Swift example](https://bitwisecook.github.io/bigip-control-rs/docs/guides/swift-kotlin-getting-started.html#swift-kotlin-observation-flow)
+/// · [Observation glossary entry](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation)
 public struct View: Sendable, Hashable, RandomAccessCollection {
     public let authority: String
     /// Observations in key order.
