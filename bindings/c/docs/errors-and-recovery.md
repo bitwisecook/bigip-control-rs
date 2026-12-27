@@ -41,13 +41,9 @@ Use `bigip_error_kind()` for an in-doubt or partial result, and
 `bigip_error_outcome_count()`. A null item error indicates success.
 The item errors and strings are borrowed from the parent handle.
 
-A bounded `bigip_call` limits the wait. If it ends, check
-`bigip_error_run()` or `bigip_transaction_run()` for an admitted run.
-Copy the ID before freeing the source handle. Reopen with
-`bigip_adaptor_run()`. Use `bigip_run_status_of()` for a journal read and
-`bigip_run_outcome()` to continue or obtain the existing result.
-Use `bigip_run_stop()` for a safe stop request. A checked inverse uses
-`bigip_outcome_revert()`.
+Use `bigip_adaptor_run()` to reopen a recorded run ID with the original
+journal and authority configuration. `bigip_run_status_of()` reads its
+journal record. `bigip_run_outcome()` can contact BIG-IP to continue the run.
 
 <a id="c-read-error-fields"></a>
 
@@ -62,6 +58,53 @@ if (problem != NULL) {
 [Stable code](../../../c-family-api/control_8h.html#a8e98ada08789f3d0874da9031d136191) ·
 [Delivery field](../../../c-family-api/control_8h.html#a2a7e5e48554411a6d5c7ef18f4f85ec2) ·
 [Journal status](../../../c-family-api/control_8h.html#ae042cae4c89c392123311f706ce1be9f)
+
+## Continue after a caller wait ends
+
+[`bigip_call_new()`](../../../c-family-api/control_8h.html#af03749735c9b839d9c00677926c47fa1)
+sets a time limit from creation. Another thread can call
+[`bigip_call_cancel()`](../../../c-family-api/control_8h.html#a9d24fbf67f00152d85ba78c4593e41cf)
+to end current and later waits on that call. The wait reports
+`bigip.wait.timeout` or `bigip.wait.cancelled`, both in class `cancelled`.
+If the request ends before admission, the core sends no native write and
+records no run. After admission the core can continue the run under its
+own deadline.
+
+Use `bigip_error_run()` for a reported run ID and
+[`bigip_transaction_run()`](../../../c-family-api/control_8h.html#a11b877c9d01698de007854d3591e9ec5)
+for the original draft's owned run handle. Copy a borrowed ID before freeing
+its source. If the handle is still unavailable, preserve the request ID and
+journal while admission settles. With just the request ID, use
+[`bigip_adaptor_run_for_request()`](../../../c-family-api/control_8h.html#aefee78944fc40fd4300497d1436dee9c)
+on the same journal.
+
+For a known run, use a fresh call to set a new waiting budget. To have the
+run handle before starting that budget, obtain it from
+[`bigip_transaction_submit()`](../../../c-family-api/control_8h.html#a03d65adfe3226898f062a30a10c6ecd9).
+
+<a id="c-wait-again-for-the-original-run"></a>
+
+```c
+bigip_result wait_again(const bigip_run *run, bigip_outcome **outcome,
+                        bigip_error **problem) {
+    bigip_call *fresh = bigip_call_new(10000);
+    bigip_result result = bigip_run_outcome(run, fresh, outcome, problem);
+    bigip_call_free(fresh);
+    return result;
+}
+```
+
+The caller still owns `run` and frees the returned outcome or error.
+Use [`bigip_run_stop()`](../../../c-family-api/control_8h.html#a848b6e6fcb99f719dbbd4219c8d3ebc5)
+to request a safe stop and read its resulting status. After possible
+submission, continue inspecting the same run if the result is in doubt.
+Use `bigip_outcome_revert()` for an applied change that needs a checked inverse.
+
+The [C adaptor tests](../tests/adaptor/adaptor_test.c) cover a pre-cancelled
+call and a cutoff after admission. The first leaves no run. The
+after-admission cases continue the original run and assert one fixture commit.
+[Admission and caller waits](../../../docs/design/async-calls.md#run-admission-and-caller-waits) ·
+[Run recovery and safe stop](../../../docs/design/async-calls.md#recovering-an-admitted-run)
 
 <a id="c-lost-commit-reply-fixture"></a>
 
