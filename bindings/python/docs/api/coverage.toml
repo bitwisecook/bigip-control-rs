@@ -3,6 +3,21 @@
 # stay open. Candidate reports do not claim independent review.
 [entities]
 
+# Reviewed projections use the compiled catalogue and the shared observation example.
+[projection_reviews."bigip_control.model.ltm.ProfileOneConnect"]
+property = "max_reuse"
+sample = 16
+context = "Use this profile observation to inspect the configured limit on connection reuse."
+effect = "The maximum reuse value comes from the loaded profile. Use runtime evidence to count actual connection reuse."
+usage = "The fixture supplies only the maximum reuse field and reads the value through the typed property."
+
+[projection_reviews."bigip_control.model.ltm.ProfileHttpCompression"]
+property = "min_size"
+sample = 512
+context = "Use this HTTP compression profile observation to inspect its configured minimum size."
+effect = "The minimum size comes from the loaded profile. Use response evidence to check whether traffic was compressed."
+usage = "The fixture supplies only the minimum size field and reads the value through the typed property."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]

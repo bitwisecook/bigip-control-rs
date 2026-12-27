@@ -156,7 +156,8 @@ def report(include_runtime=False):
     edits = {}
     if include_runtime:
         observation_generator = runpy.run_path(str(HERE / "native_observations.py"))
-        projections = observation_generator["observations"](pages)
+        reviews = observation_generator["reviewed_projections"](HERE / "coverage.toml")
+        projections = observation_generator["observations"](pages, reviews)
         pages.update(projections)
         edit_generator = runpy.run_path(str(HERE / "native_edits.py"))
         edits = edit_generator["edits"](pages)
@@ -230,6 +231,8 @@ def report(include_runtime=False):
             item["word"] = word
         if projection := projections.get(entity):
             item["projection"] = projection
+            if projection.get("review"):
+                item["coverage"] = "candidate"
         if edit := edits.get(entity):
             item["draft"] = edit
 
@@ -537,6 +540,8 @@ def validate_generated_model(site, entity, entry):
     diagram_id = f"{entry['diagram']}-diagram"
     field = f"{entity}.{entry['property']}"
     expected_ids = {entity, field, example_id, diagram_id}
+    if previous_heading := entry.get("previous_heading"):
+        expected_ids.add(previous_heading)
     expected_code = {entity, field, "bigip_control.View.get"}
     expected_diagram = expected_code | {"bigip_control.Device.load"}
     if clear := entry.get("clear"):
@@ -567,8 +572,19 @@ def validate_generated_model(site, entity, entry):
     else:
         issues.append("missing linked diagram")
 
-    if " ".join(entry["expected"].split()) not in " ".join("".join(document.text).split()):
+    body = " ".join("".join(document.text).split())
+    if " ".join(entry["expected"].split()) not in body:
         issues.append("missing expected example result")
+    if review := entry.get("review"):
+        for key in ("context", "effect", "usage"):
+            if " ".join(review[key].split()) not in body:
+                issues.append(f"missing reviewed {key}")
+        if not any(
+            link.get("title") and urlsplit(link["href"]).fragment == "term-Observation"
+            and has_local_target(page, link["href"])
+            for link in document.links
+        ):
+            issues.append("missing Observation glossary link or hover")
     return [f"{entity}: {issue}" for issue in issues]
 
 

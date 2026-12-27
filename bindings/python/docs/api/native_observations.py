@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import shlex
+import tomllib
 
 
 EXAMPLE = "bindings/python/examples/adaptor/catalogue_observation.py"
@@ -64,9 +65,29 @@ def scalar_example(fields, editable=False):
     return chosen, sample
 
 
-def observations(indexed: set[str]):
+def reviewed_projections(manifest_path):
+    manifest = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
+    reviews = manifest.get("projection_reviews", {})
+    manual = (
+        manifest["entities"].keys()
+        | manifest.get("aliases", {}).keys()
+        | manifest.get("implementation", {}).keys()
+    )
+    if overlap := reviews.keys() & manual:
+        raise ValueError(f"Reviewed projections overlap authored references: {sorted(overlap)}")
+    for symbol, review in reviews.items():
+        prose = ("property", "context", "effect", "usage")
+        if any(not isinstance(review.get(key), str) or not review[key].strip() for key in prose):
+            raise ValueError(f"{symbol}: incomplete reviewed projection")
+        if type(review.get("sample")) is not int:
+            raise ValueError(f"{symbol}: reviewed projection requires an integer sample")
+    return reviews
+
+
+def observations(indexed: set[str], reviews=None):
     from bigip_control import _native
 
+    reviews = reviews or {}
     result = {}
     for module in MODULES:
         qualified = f"bigip_control.model.{module}"
@@ -79,6 +100,13 @@ def observations(indexed: set[str]):
             if example is None:
                 continue
             chosen, sample = example
+            review = reviews.get(symbol)
+            if review:
+                previous = chosen["name"]
+                chosen = next((field for field in fields if field["name"] == review["property"]), None)
+                if chosen is None or chosen["shape"] != "integer":
+                    raise ValueError(f"{symbol}.{review['property']}: expected a catalogue integer field")
+                sample = review["sample"]
             path = SAMPLE_NAMES.get(kind, "/P/example")
             command = (
                 "python3", EXAMPLE, symbol, chosen["name"], chosen["id"], json.dumps(sample),
@@ -92,6 +120,12 @@ def observations(indexed: set[str]):
                 "command": shlex.join(command),
                 "expected": f"{kind} {chosen['name']}: {sample}",
             }
+            if review:
+                result[symbol]["review"] = review
+                if previous != chosen["name"]:
+                    result[symbol]["previous_heading"] = f"read-{previous.replace('_', '-')}"
+    if missing := reviews.keys() - result.keys():
+        raise ValueError(f"Reviewed projection must use a generated observation: {sorted(missing)}")
     return result
 
 
@@ -169,4 +203,5 @@ def stage(root: Path, sources: Path):
         "intro": "Inspect fields from typed objects supplied by one view.",
         "template": "catalogue-observation", "example": EXAMPLE, "graph": GRAPH,
     }
-    stage_reference(root, sources, observations(source_index(sources)), reference, nodes_for)
+    reviews = reviewed_projections(sources / "coverage.toml")
+    stage_reference(root, sources, observations(source_index(sources), reviews), reference, nodes_for)
