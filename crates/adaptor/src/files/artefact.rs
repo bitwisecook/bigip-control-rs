@@ -370,6 +370,10 @@ pub(super) fn make_with<T>(
         )));
     }
     let file = transfer.file(&plan.area, artefact.name())?;
+    let capture = matches!(artefact, Artefact::Capture { .. });
+    if capture {
+        transfer.require_new_capture(call, &file)?;
+    }
     if transfer.area(&plan.area)?.read.is_empty() {
         return Err(super::no_carrier(&file, "read"));
     }
@@ -377,9 +381,7 @@ pub(super) fn make_with<T>(
     let archive = file.path.to_string();
     let every: Vec<String> = beside.iter().chain([&archive]).cloned().collect();
     // None without a shell, which can neither look nor remove.
-    let capture = matches!(artefact, Artefact::Capture { .. });
     let absent = if capture {
-        transfer.require_new_capture(call, &file)?;
         Some(every)
     } else {
         transfer.absent(call, &every)?
