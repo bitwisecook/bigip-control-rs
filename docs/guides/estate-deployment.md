@@ -11,6 +11,8 @@ before it publishes the wide IP.
 
 ![DNS publication points clients to the east LTM listener and backend pool.](estate-topology.svg)
 
+See the [checkout object map](../design/checkout-workload.md#object-mapping) and [deployment timeline](../design/checkout-workload.md#preview-and-prepare) for the corresponding LTM and DNS resources and their order.
+
 ## Give the planner evidence for each authority
 
 Install the Python binding and start with the supplied fixture. Run the offline preview to see the dependencies. Add an SCF to exercise a [driver](../glossary.rst#term-Driver) read. Rehearse a publication refusal before using a connected transaction.

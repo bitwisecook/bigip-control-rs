@@ -11,6 +11,8 @@ configuration domain and one designated writer. If two devices have objects
 with the same names, declare the authority of each device before they share a
 plan.
 
+Use the [estate definition](../design/estate-definition.md#small-and-large-estates) to declare devices and groups. Follow [checkout placement](../design/checkout-workload.md#estate-placement) to map an application role to its authority and writer, including an HA pair.
+
 ## Identify the writer that owns each step
 
 Match the manifest's object authority to its writer. Acquire evidence for the [dependencies](../glossary.rst#term-Dependency). Check readiness and the final publication step. Use a retained run ID to resume an interrupted write.

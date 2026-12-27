@@ -22,6 +22,7 @@ Start at the highest layer that gives the output for your task:
 | [Object lifecycle](object-lifecycle.md) | Observations, forward and inverse changes, checked attachment edits, fences and recovery |
 | [Estate orchestration](estate.md) | Authorities, plan validation, preflight, the journal, worker routes, compensation and retirement |
 | [Traffic and application releases](application.md) | Blue/green and canary stages, checks of the initial state, decisions, telemetry and fixture rollback |
+| [Application placement walkthrough](../design/checkout-workload.md) | Input, estate roles, object-to-device mapping, deployment sequence and workload forms |
 | [Profiling and diagnostics](profiling.md) | Timing, replay, line and branch attribution, disassembly, connection and packet data |
 | [Hosts and execution](hosts-and-execution.md) | CLI, language coverage, editor workflows, worker and persistence boundaries |
 

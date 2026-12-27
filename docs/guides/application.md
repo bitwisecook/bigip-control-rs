@@ -6,6 +6,8 @@ Application rollout selects the serving revision that receives traffic, and
 when to go to the next stage. Estate makes the changes for one stage and makes
 sure that they are correct.
 
+To define a new application, use the [checkout input and placement walkthrough](../design/checkout-workload.md#application-input). It follows the input to [objects and devices](../design/checkout-workload.md#object-mapping) and compares [native, iApps, iApps LX, Declarative API and AS3 workloads](../design/checkout-workload.md#choose-a-workload-form).
+
 Make the allocation decision at an existing client-facing listener. Put blue
 and green behind that listener, with different downstream targets.
 
