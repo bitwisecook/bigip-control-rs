@@ -46,6 +46,12 @@ outcome before deciding what to do next.
 
 ## Recover a lost commit reply
 
+<a id="python-recover-run-flow"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![After admission, the worker records the attempt. The caller uses the same run to inspect its status or continue recovery.](../../../docs/guides/execution-flow.svg)
+
 The complete fixture catches an [in-doubt](../../../docs/glossary.rst#term-In-doubt) result from a commit. It keeps the
 run identity, reopens the same durable journal and verifies one device commit.
 
