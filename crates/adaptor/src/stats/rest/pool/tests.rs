@@ -4,7 +4,7 @@
 use std::{collections::VecDeque, sync::Mutex};
 
 use bigip_transport::{HttpReply, HttpRequest};
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::*;
 
@@ -132,13 +132,7 @@ fn handles_explicit_empty_members_and_refuses_unbound_or_partial_members() {
     let empty = json!({"entries": {}});
     let source = Fixture::new([(POOL, pool(TARGET)), (MEMBERS, empty)]);
     let samples = RestSamples::connect(&call, source).unwrap();
-    assert!(
-        samples
-            .pool_health(&call, &target)
-            .unwrap()
-            .members
-            .is_empty()
-    );
+    assert_eq!(samples.pool_health(&call, &target).unwrap().members, []);
 
     let mut partial = members(TARGET);
     partial["nextLink"] = json!(MEMBERS);

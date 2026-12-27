@@ -10,10 +10,9 @@ use bigip_conf_tree::value::IPAddress;
 use bigip_driver_rest::routes::{EndpointPath, bind_catalogued};
 use bigip_transport::HttpExchange;
 use serde::Serialize;
-use serde_json::Value;
 
 use super::RestSamples;
-use crate::stats::{NativeRow, rest_rows};
+use crate::stats::NativeRow;
 
 const POOL_STATS: &str = "/mgmt/tm/ltm/pool/{resource-id}/stats";
 const MEMBER_STATS: &str = "/mgmt/tm/ltm/pool/{resource-id}/members/stats";
@@ -140,7 +139,7 @@ impl<E: HttpExchange> RestSamples<E> {
     pub fn pool_health(&self, call: &Call, target: &PoolTarget) -> Result<PoolHealth, Problem> {
         let pool_path = target.pool.as_str();
         let (status, pool_warning) = self.read(call, pool_path, None, |body, warning| {
-            let rows = self.pool_rows(body, pool_path)?;
+            let rows = self.checked_stats_rows(body, pool_path)?;
             let [row] = rows.as_slice() else {
                 return None;
             };
@@ -152,7 +151,7 @@ impl<E: HttpExchange> RestSamples<E> {
 
         let members_path = target.members.as_str();
         let (members, members_warning) = self.read(call, members_path, None, |body, warning| {
-            let rows = self.pool_rows(body, members_path)?;
+            let rows = self.checked_stats_rows(body, members_path)?;
             let members = rows
                 .iter()
                 .map(|row| PoolMemberHealth::from_row(row, &target.name))
@@ -168,35 +167,6 @@ impl<E: HttpExchange> RestSamples<E> {
             pool_warning,
             members_warning,
         })
-    }
-
-    fn pool_rows(&self, body: &Value, path: &str) -> Option<Vec<NativeRow>> {
-        if let Some(link) = body.get("selfLink") {
-            let returned = self.driver.exchange().page_path(link.as_str()?)?;
-            let returned = returned
-                .split_once('?')
-                .map_or(returned.as_str(), |(path, _)| path);
-            if returned != path {
-                return None;
-            }
-        }
-        if body.get("nextLink").is_some_and(|link| !link.is_null()) {
-            return None;
-        }
-        let entries = body.get("entries")?.as_object()?;
-        let rows = rest_rows(body).rows;
-        let direct = entries
-            .values()
-            .all(|field| field.get("nestedStats").is_none());
-        let expected = if direct {
-            usize::from(!entries.is_empty())
-        } else {
-            entries.len()
-        };
-        let consistent_total = body.get("totalItems").is_none_or(|total| {
-            total.as_u64().and_then(|total| usize::try_from(total).ok()) == Some(rows.len())
-        });
-        (rows.len() == expected && consistent_total).then_some(rows)
     }
 }
 

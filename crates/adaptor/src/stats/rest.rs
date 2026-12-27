@@ -3,6 +3,8 @@
 
 //! iRule timing, connection samples and the LTM log from one verified REST appliance.
 
+pub mod object;
+
 pub mod pool;
 
 use std::{
