@@ -106,7 +106,7 @@ pub enum DriverRoute {
     /// The WAF routes of a tmsh driver. Use a connection made with
     /// [`Connection::asm_shell`] from the primary tmsh connection.
     AsmShell(Connection),
-    /// ZoneRunner commands through the shell of the primary tmsh connection.
+    /// `ZoneRunner` commands through the shell of the primary tmsh connection.
     ZoneRunnerShell(Connection),
 }
 
@@ -250,11 +250,8 @@ impl Driver {
         let same_scope = |carrier: &Connection| {
             primary.account() == carrier.account() && primary.authority() == carrier.authority()
         };
-        if primary.account().filter(|name| !name.is_empty()).is_none()
-            || primary
-                .authority()
-                .filter(|name| !name.is_empty())
-                .is_none()
+        if primary.account().is_none_or(str::is_empty)
+            || primary.authority().is_none_or(str::is_empty)
             || primary
                 .shell_rest_origin()
                 .is_some_and(|rest| !same_scope(rest))
