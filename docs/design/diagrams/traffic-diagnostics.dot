@@ -7,15 +7,21 @@ digraph traffic_diagnostics {
   estate [label="Estate\nSelect member or origin"];
   adaptor [label="Adaptor device\nQualify filter and bounds"];
   runner [label="Registered probe runner\nConfirm actual origin"];
-  member [label="BIG-IP member\nApply the native filter"];
+  member [label="Member reads\nStats, tables and logs"];
+  capture [label="Qualified packet capture\nVerify PCAP and custody"];
+  history [label="Qualified history provider\nReturn an observed time grid"];
   target [label="Probe target\nOne bounded exchange"];
   evidence [label="Evidence\nOrigin, time, coverage", fillcolor="#dcf4e3"];
 
   support -> estate;
-  estate -> adaptor [label="passive table read"];
+  estate -> adaptor [label="select member"];
   estate -> runner [label="separate probe"];
   adaptor -> member;
+  adaptor -> capture;
+  adaptor -> history;
   runner -> target;
-  member -> evidence [label="filtered rows"];
+  member -> evidence [label="sample"];
+  capture -> evidence [label="artefact"];
+  history -> evidence [label="series"];
   target -> evidence [label="observed result"];
 }

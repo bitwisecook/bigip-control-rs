@@ -10,7 +10,7 @@ and keeps the source of each observation.
 
 <!-- diagram: linked traffic-diagnostics -->
 
-![A support request can read a filtered member table or run a probe from a named origin. Both return evidence for the same investigation.](diagrams/traffic-diagnostics.svg)
+![An estate selects a member for live reads, packet capture and performance history, or a named origin for a probe. Each route returns evidence with its own limits.](diagrams/traffic-diagnostics.svg)
 
 [Diagram source](diagrams/traffic-diagnostics.dot) ·
 [How a driver selects its route](api/adapter.md#trees-of-drivers)
@@ -295,13 +295,21 @@ traffic records through labels.
 
 ## Capture and fetch packets
 
-Use the existing blocking Rust route
-`Device::make_artefact(Artefact::Capture { … })` to run `tcpdump` on
-the selected member. Supply the output name, interface, packet count,
-snapshot length, duration and a selective filter. Fetch the resulting
-`ArtefactRef` with `Device::fetch_artefact` and an explicit byte
-limit. The SDK compares the downloaded digest with the reference.
-The file transfer API can remove the file as a separate operation.
+Use `Device::capture_packets` with one exact member and a qualified
+capture carrier. It takes an interface, typed filter and hard limits.
+The returned handle keeps the carrier and file generation. Fetch
+checks the byte limit, digest and classic PCAP packet boundaries.
+Discard can remove only the generation that the carrier recorded.
+A stock device without this carrier refuses before it sends a command.
+
+The legacy `Device::make_artefact` capture path uses `tcpdump` and
+gives an `ArtefactRef` after completion. `Device::fetch_artefact`
+checks its byte limit and digest. A legacy reference carries no
+member or boot identity. The legacy rotation timer is checked by
+the packet callback and cannot establish a hard deadline on an
+idle interface. The checked capture route requires a separate
+watchdog and exclusive output from its carrier.
+[See the tcpdump 4.9.3 packet callback](https://github.com/the-tcpdump-group/tcpdump/blob/tcpdump-4.9.3/tcpdump.c#L2170-L2217).
 
 F5 documents TMM interface forms such as `0.0:nnn` and the use of
 `-c` to bound the packet count. The capture scope includes the actual
