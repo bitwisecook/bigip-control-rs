@@ -775,12 +775,13 @@ const (
 	CmTrafficGroupAutoFailbackEnabledEnabled  CmTrafficGroupAutoFailbackEnabled = "enabled"
 	CmTrafficGroupAutoFailbackEnabledDisabled CmTrafficGroupAutoFailbackEnabled = "disabled"
 	CmTrafficGroupAutoFailbackEnabledFalse    CmTrafficGroupAutoFailbackEnabled = "false"
+	CmTrafficGroupAutoFailbackEnabledTrue     CmTrafficGroupAutoFailbackEnabled = "true"
 )
 
 // Known is true for a word that the catalogue has.
 func (word CmTrafficGroupAutoFailbackEnabled) Known() bool {
 	switch word {
-	case CmTrafficGroupAutoFailbackEnabledEnabled, CmTrafficGroupAutoFailbackEnabledDisabled, CmTrafficGroupAutoFailbackEnabledFalse:
+	case CmTrafficGroupAutoFailbackEnabledEnabled, CmTrafficGroupAutoFailbackEnabledDisabled, CmTrafficGroupAutoFailbackEnabledFalse, CmTrafficGroupAutoFailbackEnabledTrue:
 		return true
 	}
 	return false

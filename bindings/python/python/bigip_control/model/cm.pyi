@@ -555,6 +555,7 @@ class TrafficGroupAutoFailbackEnabled(Word):
     ENABLED = "enabled"
     DISABLED = "disabled"
     FALSE = "false"
+    TRUE = "true"
 
 class TrafficGroupFailoverMethod(Word):
     """The words of ``TrafficGroup.failover_method``."""

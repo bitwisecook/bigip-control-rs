@@ -501,7 +501,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # auto-failback-enabled.
-        def auto_failback_enabled: () -> (:enabled | :disabled | :false | String)?
+        def auto_failback_enabled: () -> (:enabled | :disabled | :false | :true | String)?
 
         # auto-failback-time. Default: <tt>60</tt>.
         def auto_failback_time: () -> Integer?

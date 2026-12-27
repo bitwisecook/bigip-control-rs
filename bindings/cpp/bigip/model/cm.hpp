@@ -599,11 +599,12 @@ enum class TrafficGroupAutoFailbackEnabled {
     enabled,     /**< `enabled` */
     disabled,    /**< `disabled` */
     false_,      /**< `false` */
+    true_,       /**< `true` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 3> catalogue_words(TrafficGroupAutoFailbackEnabled) noexcept {
-    return {{"enabled", "disabled", "false"}};
+constexpr ::std::array<::std::string_view, 4> catalogue_words(TrafficGroupAutoFailbackEnabled) noexcept {
+    return {{"enabled", "disabled", "false", "true"}};
 }
 
 /** The words of `failover-method` of `cm/traffic-group`. A field gives them as a bigip::model::Word. */

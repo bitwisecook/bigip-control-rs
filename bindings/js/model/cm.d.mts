@@ -436,7 +436,7 @@ export class TrafficGroup extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** auto-failback-enabled. */
   get autoFailbackEnabled():
-    | $kinds.Word<"enabled" | "disabled" | "false">
+    | $kinds.Word<"enabled" | "disabled" | "false" | "true">
     | null;
   /** auto-failback-time. Default: `60`. */
   get autoFailbackTime(): number | null;
