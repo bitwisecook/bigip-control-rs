@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: MIT
+
+digraph device_onboarding {
+  graph [rankdir=TB, bgcolor="transparent", pad=0.15, ranksep=0.48, nodesep=0.35];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=12,
+        color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.16,0.12", target="_top"];
+  edge [fontname="sans-serif", fontsize=10, color="#37546b", fontcolor="#16334a"];
+
+  contact [label="Establish first contact\nVerify peer and credential",
+           URL="../device-onboarding.html#establish-first-contact"];
+  readiness [label="Read device readiness\nIdentify member, build and licence",
+             URL="../device-onboarding.html#check-the-local-configuration-gate"];
+  native [label="Native baseline\nPreview, qualify and submit", fillcolor="#ddeaff",
+          URL="../device-onboarding.html#review-a-proposed-native-change"];
+  declarative [label="Declarative Onboarding\nReview, submit and inspect the task", fillcolor="#ddeaff",
+               URL="../device-onboarding.html#configure-the-device-with-declarative-onboarding"];
+  recovery [label="Outcome uncertain\nReopen the original run", fillcolor="#fff3db",
+            URL="../execution-timelines.html#recover-an-uncertain-result"];
+  readback [label="Read back native settings\nVerify the effect and readiness",
+            URL="../acceptance-evidence.html#accept-interrupted-onboarding-evidence"];
+  estate [label="Hand readiness evidence to the estate", fillcolor="#dcf4e3",
+          URL="../device-onboarding.html#hand-a-ready-device-to-the-estate"];
+
+  contact -> readiness;
+  readiness -> native;
+  readiness -> declarative;
+  native -> readback [label="Checked result"];
+  declarative -> readback [label="Task settled"];
+  native -> recovery [label="Uncertain"];
+  declarative -> recovery [label="Uncertain"];
+  recovery -> readback [label="Evidence resolves the run"];
+  readback -> estate [label="Requirements met"];
+
+  { rank=same; native; declarative; }
+}

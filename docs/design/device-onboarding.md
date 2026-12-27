@@ -7,6 +7,22 @@ own these device settings.
 [Device baseline](layers.md#baseline) · [Estate definition](estate-definition.md) ·
 [Execution contracts](execution-contracts.md) · [Error and recovery rules](errors.md)
 
+<a id="device-onboarding-flow"></a>
+
+## Follow onboarding to estate readiness
+
+<figure>
+<object data="diagrams/device-onboarding-flow.svg" type="image/svg+xml" style="display:block;width:100%;max-width:38rem;height:auto" aria-label="Linked diagram of device onboarding to estate readiness">
+<p><a href="diagrams/device-onboarding-flow.svg">Open the linked onboarding diagram</a>.</p>
+</object>
+<figcaption>Verify native settings and operation-specific readiness before the estate handoff. Keep the scope on hold while the original run remains in doubt.</figcaption>
+</figure>
+
+[Open the linked diagram](diagrams/device-onboarding-flow.svg) · [Diagram source](diagrams/device-onboarding-flow.dot) ·
+[Preview and qualification](execution-timelines.md#preview-and-qualification) ·
+[Admission and commit](execution-timelines.md#admit-and-commit) ·
+[Recover an uncertain result](execution-timelines.md#recover-an-uncertain-result)
+
 ## Establish first contact
 
 Start with a running BIG-IP and a management endpoint. Set up trust for that
