@@ -1372,6 +1372,18 @@ Use the native kind and an empty path for each device-wide settings object.
    bigip_control.model.sys.Syslog
    bigip_control.model.sys.LogRotate
 
+Read saved software images and boot volume states
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read image metadata and select separate boot volumes by name.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.sys.SoftwareImage
+   bigip_control.model.sys.SoftwareVolume
+
 Follow saved network attachment references
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

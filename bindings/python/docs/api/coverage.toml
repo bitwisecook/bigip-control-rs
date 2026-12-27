@@ -9260,3 +9260,42 @@ example = "system-logging-python-example"
 snippet = "inspect_rotation"
 primary_properties = ["common_backlogs", "max_file_size", "ilx_rotations"]
 legacy_generated_effect = "read-description"
+
+[families.software-inventory]
+title = "Read saved software-image metadata and separate boot volume states"
+source = "bindings/python/examples/adaptor/inspect_software_inventory.py"
+expected = "Image BIGIP-21.1.0.4.0.0.3.iso: BIG-IP 21.1.0.4, build 0.0.3; reported verified yes\nVolume HD1.1: active True, complete, build 0.0.3\nVolume HD1.2: active False, installing, build 0.0.4"
+example_caption = "Read the image's reported verification value and compare two saved volume statuses"
+diagram_caption = "An image key selects file metadata. Separate volume keys select recorded installation and active states."
+diagram_alt = "Device.load reads one saved image with version, build and reported verification. Another scoped load reads two saved boot volumes and gives a separate active flag and installation status for each."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Read saved objects into a scoped view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the separately configured software update settings", target = "bigip_control.model.sys.SoftwareUpdate" }, { action = "Read a native object by key", target = "bigip_control.Device.load" }, { action = "Find the evidence behind the loaded object", target = "bigip_control.View" }]
+
+[entities."bigip_control.model.sys.SoftwareImage"]
+family = "software-inventory"
+context = "SoftwareImage represents native metadata for an image known to the device."
+effect_title = "Read the version, build and reported verification value"
+effect = "Use the image filename as the key path. Read product, version and build from the returned object. Read verified for the reported text stored in the observation. Use the actual image and an appropriate verification step when you need independent integrity evidence."
+usage = "The archive example checks the recorded filename, product, build and verification text using a metadata-only read."
+terms = ["Software image", "Observation", "View"]
+diagram = "python-software-inventory"
+example = "software-inventory-python-example"
+snippet = "inspect_image"
+primary_properties = ["product", "version", "build", "verified", "checksum", "file_size"]
+legacy_generated_effect = "read-build"
+
+[entities."bigip_control.model.sys.SoftwareVolume"]
+family = "software-inventory"
+context = "SoftwareVolume represents native software metadata for a boot volume."
+effect_title = "Read the active flag and installation status separately"
+effect = "Use the boot volume name as the key path. Read active, status, version and build from the view. The active flag identifies the volume reported as active in that observation. The status field describes its software installation state at the time of the read."
+usage = "The archive example compares an active volume with complete status and an inactive volume with installing status, on different recorded builds."
+terms = ["Boot volume", "Observation", "View"]
+diagram = "python-software-inventory"
+example = "software-inventory-python-example"
+snippet = "inspect_volumes"
+primary_properties = ["active", "status", "product", "version", "build", "basebuild"]
+legacy_generated_effect = "read-status"

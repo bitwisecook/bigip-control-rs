@@ -358,6 +358,13 @@ Glossary
       Replacement of an active log file with a new one, with separate rules
       that govern how many older files to keep.
 
+   Software image
+      A file that packages software for installation.
+
+   Boot volume
+      A named storage volume that can hold an installed software build and
+      supply a system boot.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later
