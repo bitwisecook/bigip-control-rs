@@ -36,6 +36,7 @@ pub mod blocking;
 mod connection;
 pub mod diagnostics;
 pub mod model;
+pub mod packet_capture;
 mod pool;
 pub mod record;
 mod workload_content;

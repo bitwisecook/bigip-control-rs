@@ -764,6 +764,31 @@ impl Device {
         Ok(self.files(call)?.variable_descriptions(call)?)
     }
 
+    /// Completes one bounded packet capture on this device with a supplied carrier.
+    ///
+    /// The stock file and artefact routes are not qualified for supervised
+    /// captures. Without a supplied carrier this refuses before device access.
+    /// It does not expose running status or interactive stop.
+    ///
+    /// # Errors
+    ///
+    /// Refuses an invalid member, an unsupported carrier, or a failed capture.
+    pub fn capture_packets<'a>(
+        &self,
+        call: &Call,
+        member: &crate::packet_capture::CaptureMember,
+        request: crate::packet_capture::CaptureRequest,
+        carrier: Option<&'a dyn crate::packet_capture::CaptureCarrier>,
+    ) -> Result<crate::packet_capture::CompletedCapture<'a>, Error> {
+        Ok(crate::packet_capture::capture(
+            self.authority(),
+            call,
+            member,
+            request,
+            carrier,
+        )?)
+    }
+
     /// Makes an artefact and reads back its size and digest. A UCS requires
     /// explicit approval to save the running configuration of all partitions.
     /// `true` permits only this save. A [`Permit`] can also permit a UCS or an
