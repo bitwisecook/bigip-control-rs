@@ -649,8 +649,18 @@ def link_staged_reference_guides(out, references):
     for language, (entry, _) in references.items():
         if language == "swift":
             normalise_docc_routes(out / "swift-api")
-        guides = (
-            ("Getting started", "docs/guides/swift-kotlin-getting-started.html"),
+        guides = (("Getting started", f"bindings/{language}/docs/getting-started.html"),)
+        if language == "swift":
+            guides = tuple(
+                (label, f"swift-api/documentation/bigipadaptor/{topic}/index.html")
+                for label, topic in (
+                    ("Getting started", "gettingstarted"),
+                    ("Estate", "estate"),
+                    ("Workloads", "workloads"),
+                    ("Onboarding", "onboarding"),
+                )
+            )
+        guides += (
             ("Architecture", "docs/design/layers.html"),
             ("Errors and recovery", f"bindings/{language}/docs/errors-and-recovery.html"),
             ("Full manual", MANUALS[language][0]),
@@ -774,7 +784,11 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         for language, (entry, label) in staged_references.items():
             if dest in {out / MANUALS[language][0], out / "index.html"}:
                 href = relative(entry.parent, dest.parent) + "/" if language == "swift" else relative(entry, dest.parent)
-                html += f'<p><a href="{href}">{label}</a></p>'
+                reference_link = f'<p><a href="{href}">{label}</a></p>'
+                if dest == out / MANUALS[language][0]:
+                    html = html.replace("</h1>", f"</h1>{reference_link}", 1)
+                else:
+                    html += reference_link
         if rustdoc and dest == out / MANUALS["rust"][0]:
             api = relative(out / "rustdoc/bigip_control/index.html", dest.parent)
             html += f'<p><a href="{api}">Generated Rust API documentation</a></p>'

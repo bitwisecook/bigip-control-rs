@@ -1,0 +1,15 @@
+# Workloads in Swift
+
+A workload describes the configuration that an application needs and how
+the planner places it on managed devices.
+
+For native BIG-IP resources, Swift can read a device into a view and draft a
+checked change to typed objects. See <doc:GettingStarted> for a pool example.
+The current Swift API has no workload planner or grouped application executor.
+
+The [application schema](https://bitwisecook.github.io/bigip-control-rs/docs/design/application-schema.html)
+describes the application document and its resource shapes.
+The [checkout workload](https://bitwisecook.github.io/bigip-control-rs/docs/design/checkout-workload.html)
+links the application to its LTM and DNS objects.
+Use the [policy content design](https://bitwisecook.github.io/bigip-control-rs/docs/design/policy-content.html)
+to review ownership and execution boundaries for declared content.

@@ -163,14 +163,15 @@ class TestBindingManualPacks(unittest.TestCase):
             "js/index.js": "void 0;",
             "css/index.css": "body {}",
         }
-        for module in swift["MODULES"]:
-            name = module.lower()
+        topics = [module.lower() for module in swift["MODULES"]]
+        topics.extend(f"bigipadaptor/{guide}" for guide in swift["GUIDES"])
+        for name in topics:
             files[f"documentation/{name}/index.html"] = html
             files[f"data/documentation/{name}.json"] = "{}"
         for name, contents in files.items():
             self.stage(name, contents)
         packed = self.root / "swift-api.tar.gz"
-        for excluded in ("index/index.json", "js/index.js", None):
+        for excluded in ("index/index.json", "js/index.js", "data/documentation/bigipadaptor/estate.json", None):
             with self.subTest(excluded=excluded):
                 with tarfile.open(packed, "w:gz") as archive:
                     for path in sorted(files.keys() - {excluded}):

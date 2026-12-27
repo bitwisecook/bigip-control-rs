@@ -12,7 +12,9 @@ Check the installed binding before using them. Java can
 [preview a manifest with readers for each authority](../../bindings/java/docs/getting-started.md#compare-a-checkout-manifest-with-saved-configuration)
 and [rehearse grouped changes in memory](../../bindings/java/docs/getting-started.md#rehearse-checkout-publication-and-rollback).
 The Swift package and the Kotlin facade expose
-[transactions for one authority at a time](../guides/swift-kotlin-getting-started.md#plan-a-deployment-across-ha-and-dns).
+transactions for one authority at a time. See the [Swift](../../bindings/swift/docs/getting-started.md#plan-a-deployment-across-ha-and-dns)
+and [Kotlin](../../bindings/kotlin/docs/getting-started.md#plan-a-deployment-across-ha-and-dns)
+getting started guides.
 A connected deployment that coordinates HA and DNS requires a binding with a grouped estate executor.
 
 Three things are separate:
