@@ -5,7 +5,7 @@
  * Reads BIG-IP configuration, and plans changes to it.
  *
  * <p>Each layer has a package, such as {@code io.github.bitwisecook.bigip.adaptor}. This package
- * has the client of the bridge program.
+ * has the client for local requests through the native library.
  *
  * <p>Start with the {@link io.github.bitwisecook.bigip.adaptor native adaptor package} to load a
  * saved listener or prepare a checked change. It needs Java 21 or newer.

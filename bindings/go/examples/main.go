@@ -39,12 +39,12 @@ func replay(client bigip.Client, filename string, output io.Writer) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	// Send the request. The client starts the bridge program, which has the library in it.
+	// Run the request through the linked native library.
 	var result json.RawMessage
 	reply := map[string]any{"version": 1}
 	if err := client.Invoke(ctx, req.Operation, req.Input, &result); err != nil {
 		// The library refused the request. This is a normal reply, thus show its error record.
-		// Another error means that the bridge did not run, and the program stops.
+		// A native call or decoding failure ends the program.
 		var rejection *bigip.APIError
 		if !errors.As(err, &rejection) {
 			return err
