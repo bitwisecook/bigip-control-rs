@@ -10,14 +10,27 @@ import Foundation
 /// A writable estate over an existing adaptor. Use a directory journal when
 /// you need recovery after the process ends.
 ///
-/// This entry point stages device drafts without a configured DNS traffic
-/// switch. `Estate` is the separate read-only manifest preview.
+/// This entry point stages device drafts and can declare DNS serving paths.
+/// `Estate` is the separate read-only manifest preview.
 public final class CheckedEstate: Sendable {
     private let handle: Handle
 
     /// Opens an estate over the adaptor's drivers and journal. No device I/O.
-    public init(adaptor: Adaptor) throws(BigipError) {
-        let estate = try make { bigip_estate_open(adaptor.handle.pointer, nil, 0, $0, $1) }
+    public convenience init(adaptor: Adaptor) throws(BigipError) {
+        try self.init(adaptor: adaptor, servingPaths: [])
+    }
+
+    /// Declares the optional DNS paths that this estate coordinates. The native
+    /// estate copies each path. This operation does not contact a device.
+    public init(adaptor: Adaptor, servingPaths: [ServingPath]) throws(BigipError) {
+        let arena = Arena()
+        var paths: [bigip_estate_serving_path] = []
+        for path in servingPaths {
+            paths.append(try path.native(arena))
+        }
+        let nativePaths = arena.buffer(paths)
+        defer { withExtendedLifetime(arena) {} }
+        let estate = try make { bigip_estate_open(adaptor.handle.pointer, nativePaths, paths.count, $0, $1) }
         handle = Handle(estate, free: bigip_estate_free)
     }
 
@@ -85,6 +98,41 @@ public final class EstateStage: Sendable {
     public func preview() async throws -> String {
         try await offThePool { call in
             try stageText { bigip_estate_transaction_preview(self.handle.pointer, call, $0, $1) }
+        }
+    }
+
+    /// Reads the configured paths and identifies each live and idle cohort.
+    /// It reads device evidence and does not send a change or admit a run.
+    public func cohorts() async throws -> [ServingCohorts] {
+        try await offThePool { call in
+            try stageJSON { bigip_estate_transaction_cohorts(self.handle.pointer, call, $0, $1) }
+        }
+    }
+
+    /// Binds one writer and its reviewed prior revision to this draft. Give the
+    /// traffic group for a failover pair and `nil` for sync-only devices.
+    /// A receiving peer can save its configuration during a subsequent stage
+    /// execution. Supply `acceptReceivingSave` only when that effect is approved.
+    /// Declaration performs no device I/O and sends no push.
+    public func declareSyncGroup(
+        writer: String, baseline: ConfigSyncBaseline, trafficGroup: String? = nil, acceptReceivingSave: Bool
+    ) throws {
+        guard !writer.utf8.contains(0), trafficGroup?.utf8.contains(0) != true else {
+            throw BigipError.invalidArgument("ConfigSync writer and traffic group must not contain NUL")
+        }
+        let audit = try JSONEncoder().encode(baseline)
+        let json = String(decoding: audit, as: UTF8.self)
+        try attempt {
+            bigip_estate_transaction_sync_group(handle.pointer, writer, json, trafficGroup, acceptReceivingSave, $0)
+        }
+    }
+
+    /// Reads the current prior evidence of the declared ConfigSync peers. The
+    /// native JSON is keyed by writer. An empty object means no groups were
+    /// declared. This call does not send a push or admit a run.
+    public func previewSyncGroups() async throws -> String {
+        try await offThePool { call in
+            try stageText { bigip_estate_transaction_sync_preview(self.handle.pointer, call, $0, $1) }
         }
     }
 

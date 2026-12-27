@@ -5722,8 +5722,11 @@ rust = "rust:blocking::Device::onboarding_preview"
 scope = "Preview a checked Declarative Onboarding request on a named device."
 owner = "SDK onboarding integration"
 
-[parity_contract.open]
-swift = "Expose the checked onboarding preview operation on a device."
+[parity_contract.bindings.swift]
+symbol = "Device.onboardingPreview(_:)"
+source = "bindings/swift/Sources/BigipAdaptor/DeviceWorkloads.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "swift-api/documentation/bigipadaptor/onboarding/index.html"
 
 [parity_contract.bindings.cpp]
 symbol = "Device::onboarding_preview"

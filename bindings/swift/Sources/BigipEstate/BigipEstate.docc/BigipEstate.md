@@ -24,8 +24,8 @@ finish. The preview does not apply the proposed changes or open a run.
 
 Open an adaptor with a directory journal for work that must survive a process
 restart. Pass it to ``CheckedEstate/init(adaptor:)``. The estate uses the same
-drivers and journal as the adaptor. This path stages device drafts without a
-configured DNS traffic switch.
+drivers and journal as the adaptor. Use ``CheckedEstate/init(adaptor:servingPaths:)``
+to declare an existing DNS wide IP and its two cohorts.
 
 Create the draft synchronously. Copy each participant's unsubmitted device
 draft with ``EstateStage/use(_:)``. Save ``EstateStage/id`` before awaiting
@@ -45,6 +45,22 @@ switch. Dropping the Swift handles does not remove a stage from the journal.
 [Rehearse an estate stage in Swift](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/getting-started.html#checked-estate-stage)
 · [Review the durable decision](https://bitwisecook.github.io/bigip-control-rs/docs/design/execution-timelines.html#admit-and-commit)
 
+## Review DNS and group evidence
+
+Declare each ``ServingPath`` with its DNS authority, wide IP, two pools and
+virtual servers. Declaring the paths does no device I/O. Await
+``EstateStage/cohorts()`` to read which cohort is live. Its order can differ
+from the declaration. This read does not reserve the traffic path.
+
+For ConfigSync, stage one writer. Bind the prior revision and the full peer
+references with ``EstateStage/declareSyncGroup(writer:baseline:trafficGroup:acceptReceivingSave:)``.
+Accept a possible receiving save only with approval. Await
+``EstateStage/previewSyncGroups()`` to review the current peer evidence. The
+preview reads the peers and does not send a push.
+
+[Rehearse the Swift evidence read](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/getting-started.html#read-serving-cohorts)
+· [Review estate deployment](https://bitwisecook.github.io/bigip-control-rs/docs/guides/estate-deployment.html)
+
 ## Topics
 
 ### Compare observed state
@@ -59,3 +75,9 @@ switch. Dropping the Swift handles does not remove a stage from the journal.
 - ``PreparedEstateStage``
 - ``EstateStageStatus``
 - ``EstateStageOutcome``
+
+### Review DNS and group evidence
+
+- ``ServingPath``
+- ``ServingCohorts``
+- ``ConfigSyncBaseline``

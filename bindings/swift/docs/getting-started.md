@@ -140,3 +140,47 @@ both ratios to 6. The lost-reply case reopens the journal and brings the second
 ratio to 6 without committing the first switch again. Use the `BigipEstate`
 [reference](../../../swift-api/documentation/bigipestate/checkedestate/index.html)
 for the stage lifecycle and handle lifetime.
+
+<a id="read-serving-cohorts"></a>
+
+## Read serving cohorts and group evidence
+
+Give `CheckedEstate` a `ServingPath` when a DNS wide IP selects between two
+cohorts. Set the DNS management authority, both pool names and each cohort's
+LTM listeners. The declaration keeps their names and does not contact the
+devices. Use the same authorities as the [estate definition](../../../docs/design/estate-definition.md#map-dns-publication-to-the-ha-listener).
+The [deployment sequence](../../../docs/guides/estate-deployment.md#guide-estate-deployment-flow-diagram)
+shows where this read fits.
+
+```swift
+let estate = try CheckedEstate(adaptor: adaptor, servingPaths: [shop])
+let stage = try estate.stage(release: "checkout", name: "review", authorities: writers)
+let cohorts = try await stage.cohorts()
+for observation in cohorts {
+    print(observation.path, observation.live.pool, observation.idle.pool)
+}
+```
+
+A cohort read gives the current DNS observation. The order of the declaration
+does not select the live pool. Preparing and committing a stage have separate
+checks and effects. The read does not push, save or switch anything.
+
+When a stage manages a ConfigSync group, declare its one writer, prior revision
+and management authority for each peer. Use independent evidence for the prior
+revision and accept a possible receiving save only after approval. Await
+`previewSyncGroups()` to inspect the peer evidence. Its native JSON is keyed by
+writer. This declaration and preview do not submit the stage or send a push.
+
+```swift
+try stage.declareSyncGroup(writer: writer, baseline: reviewedBaseline,
+                           trafficGroup: trafficGroup, acceptReceivingSave: receivingSaveApproved)
+print(try await stage.previewSyncGroups())
+```
+
+```bash
+swift test --package-path bindings/swift --filter ServingPathTests
+```
+
+The fixture reads a synthetic wide IP with blue live and green idle, with zero
+writes. A second fixture checks the ConfigSync declaration and save-acceptance
+guard without sending requests. It does not simulate peer convergence.

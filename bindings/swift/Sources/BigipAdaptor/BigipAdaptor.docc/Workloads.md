@@ -5,7 +5,11 @@ the planner places it on managed devices.
 
 For native BIG-IP resources, Swift can read a device into a view and draft a
 checked change to typed objects. See <doc:GettingStarted> for a pool example.
-The current Swift API has no workload planner or grouped application executor.
+Use `Device.workload(_:placement:requestID:)` to compile a native workload
+for one authority. The placement maps workload roles to authority names.
+Use the draft's preview before admission and `Device.workloadStatus(_:placement:)`
+to read device-reported status. Use `BigipApplication.ReleasePlan` for offline
+release planning and `BigipEstate.CheckedEstate` for checked device stages.
 
 The [application schema](https://bitwisecook.github.io/bigip-control-rs/docs/design/application-schema.html)
 describes the application document and its resource shapes.
