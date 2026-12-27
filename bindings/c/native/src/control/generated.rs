@@ -65,7 +65,7 @@ fn interface_json(
                         Json::Null
                     };
                     let switch = field.words.switch();
-                    Some(serde_json::json!({
+                    let mut descriptor = serde_json::json!({
                         "name": field.name(language),
                         "id": &*field.id,
                         "form": field.form.as_str(),
@@ -90,7 +90,11 @@ fn interface_json(
                         "unit": field.unit.as_deref(),
                         "device": field.device,
                         "secret": field.secret,
-                    }))
+                    });
+                    if let Some(filter) = field.filter.as_deref() {
+                        descriptor["filter"] = filter.into();
+                    }
+                    Some(descriptor)
                 })
                 .collect();
             serde_json::json!({

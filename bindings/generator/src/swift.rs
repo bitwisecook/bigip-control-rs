@@ -368,13 +368,17 @@ fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field)
             } else {
                 (to, String::new())
             };
+            let filter = field
+                .filter
+                .as_deref()
+                .map_or_else(String::new, |kind| format!(", kind: \"{kind}\""));
             let result = format!("BigipModel.Links<{}>", to.unwrap_or_else(any));
             getter(
                 out,
                 &text,
                 &name,
                 &result,
-                &format!("_links(\"{id}\"{argument})"),
+                &format!("_links(\"{id}\"{argument}{filter})"),
             );
             if field.through.is_some() {
                 let text = format!("The links of `{base}` with the settings of each.");

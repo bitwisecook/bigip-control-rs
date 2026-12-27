@@ -8408,7 +8408,12 @@ func (o NetVLANGroup) TmPartitionLink() Link[AuthPartition] {
 func (o NetVLANGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Members follows the links members. members.
-func (o NetVLANGroup) Members() Links[Object] { return linksOf[Object](o.node, "members", "") }
+func (o NetVLANGroup) Members() Links[NetTunnelsTunnel] {
+	return Of[NetTunnelsTunnel](linksOf[NetTunnelsTunnel](o.node, "members", ""))
+}
+
+// MemberTargets follows the links members. member-targets. Each VLAN or tunnel named by the group.
+func (o NetVLANGroup) MemberTargets() Links[Object] { return linksOf[Object](o.node, "members", "") }
 
 // ProxyExcludes returns proxy-excludes. proxy-excludes.
 func (o NetVLANGroup) ProxyExcludes() ([]string, error) {

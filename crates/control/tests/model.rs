@@ -34,6 +34,53 @@ fn code<T: std::fmt::Debug>(result: Result<T, Error>) -> String {
     result.expect_err("an error").problem().code.clone()
 }
 
+#[cfg(feature = "model-net")]
+#[test]
+fn a_vlan_group_keeps_typed_tunnel_members_and_exposes_mixed_targets() -> Result<(), Error> {
+    use bigip_control::Read;
+    use bigip_control::driver::archive::{ArchiveDriver, Format};
+    use bigip_control::model::{Any, Links, net};
+
+    let archive = ArchiveDriver::new(Connection::bytes(
+        "members.scf",
+        include_bytes!("../../../fixtures/objects/vlan-group-members.scf").to_vec(),
+    ));
+    let driver = blocking::Driver::archive(&archive, Some(Format::Scf), None);
+    let adaptor = blocking::Adaptor::open([("archive", driver)], Providers::in_memory())?;
+    let view = adaptor.device("archive")?.load(
+        &Call::new(),
+        Read::kind("net/vlan-group").follow("members").whole(),
+    )?;
+    let groups = model::all::<net::VlanGroup>(&view)?;
+    let group = groups["/Common/mixed"];
+    let tunnels: Links<'_, net::TunnelsTunnel<'_>> = group.members()?;
+    let [tunnel] = tunnels
+        .iter()
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .unwrap();
+    assert_eq!(tunnel.name(), Some("/Common/offline-vxlan"));
+    assert_eq!(tunnel.key()?, Some(801));
+    assert_eq!(
+        tunnels.names().map(String::from).collect::<Vec<_>>(),
+        ["/Common/offline-vxlan"]
+    );
+
+    let mixed: Links<'_, Any<'_>> = group.member_targets()?;
+    let [vlan] = mixed
+        .of::<net::Vlan>()
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .unwrap();
+    assert_eq!(vlan.name(), Some("/Common/application"));
+    assert_eq!(vlan.tag()?.and_then(|tag| tag.value()), Some(230));
+    assert_eq!(
+        mixed.names().map(String::from).collect::<Vec<_>>(),
+        ["/Common/application", "/Common/offline-vxlan"]
+    );
+    Ok(())
+}
+
 #[test]
 fn a_type_reads_typed_fields_of_an_observation() -> Result<(), Error> {
     let view = loaded()?;

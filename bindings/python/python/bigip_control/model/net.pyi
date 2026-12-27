@@ -5492,8 +5492,11 @@ class VlanGroupLinks(ObjectLinks):
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
     @property
-    def members(self) -> tuple[Link[TunnelsTunnel | Vlan], ...]:
+    def members(self) -> tuple[Link[TunnelsTunnel], ...]:
         """members."""
+    @property
+    def member_targets(self) -> tuple[Link[TunnelsTunnel | Vlan], ...]:
+        """member-targets. Each VLAN or tunnel named by the group."""
 
 class VlanGroup(Object):
     """net/vlan-group.
@@ -5535,8 +5538,11 @@ class VlanGroup(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def members(self) -> Links[TunnelsTunnel | Vlan]:
+    def members(self) -> Links[TunnelsTunnel]:
         """members."""
+    @property
+    def member_targets(self) -> Links[TunnelsTunnel | Vlan]:
+        """member-targets. Each VLAN or tunnel named by the group."""
     @property
     def proxy_excludes(self) -> tuple[str, ...] | None:
         """proxy-excludes."""

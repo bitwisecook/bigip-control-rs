@@ -346,28 +346,7 @@ fn only_known_links_can_be_followed() {
 
 #[test]
 fn a_vlan_group_follows_vlan_and_tunnel_members_in_archive_and_rest() {
-    let text = "\
-net vlan /Common/application {
-    tag 230
-}
-net vlan /Common/edge {
-    tag 231
-}
-net tunnels tunnel /Common/offline-vxlan {
-    key 801
-    local-address 192.0.2.10
-    profile /Common/vxlan
-    remote-address any
-}
-net vlan-group /Common/paired {
-    members { /Common/application /Common/edge }
-    mode transparent
-}
-net vlan-group /Common/tunnel-group {
-    members { /Common/offline-vxlan }
-    bridge-traffic enabled
-}
-";
+    let text = include_str!("../../../fixtures/objects/vlan-group-members.scf");
     let device = Device {
         collections: BTreeMap::from([
             (
@@ -375,6 +354,7 @@ net vlan-group /Common/tunnel-group {
                 vec![
                     json!({"fullPath": "/Common/paired", "members": ["/Common/application", "/Common/edge"]}),
                     json!({"fullPath": "/Common/tunnel-group", "members": [{"fullPath": "/Common/offline-vxlan"}]}),
+                    json!({"fullPath": "/Common/mixed", "members": ["/Common/application", "/Common/offline-vxlan"]}),
                 ],
             ),
             (
@@ -414,6 +394,8 @@ net vlan-group /Common/tunnel-group {
         let tunnel = find(&view, "net/tunnels/tunnel", "/Common/offline-vxlan");
         assert_eq!(tunnel_group.targets("members").unwrap(), [tunnel]);
         assert_eq!(tunnel.value("key"), Some(&Value::Integer(801)));
+        let mixed = find(&view, "net/vlan-group", "/Common/mixed");
+        assert_eq!(mixed.targets("members").unwrap(), [application, tunnel]);
     }
 }
 

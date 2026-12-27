@@ -194,6 +194,8 @@ pub struct Field {
     /// The kinds that a link can name, or the kind of the parts. A family,
     /// such as `ltm/profile/*`, is here as each of its kinds.
     pub to: Vec<Box<str>>,
+    /// The kind selected by a compatibility projection of a multi-kind link.
+    pub filter: Option<Box<str>>,
     /// The link of each part to the object that it is named after, such as the
     /// `profile` of an entry in the profiles of a virtual server. A class then
     /// gives the profiles themselves, and has the entries with its links.
@@ -232,6 +234,7 @@ impl Field {
             label: name.into(),
             form,
             to: vec![],
+            filter: None,
             through: None,
             items: Item::Text,
             words: Words::default(),
@@ -300,6 +303,7 @@ impl Field {
             label: label(kind, &entry.name).into(),
             form,
             to: family(&entry.to, kinds),
+            filter: None,
             through: None,
             items: entry
                 .items
@@ -657,6 +661,28 @@ fn module_of(kind: &str) -> &str {
     kind.split_once('/').map_or(kind, |(module, _)| module)
 }
 
+fn vlan_group_member_projections(kind: &mut Kind) {
+    if &*kind.id != "net/vlan-group" || kind.access != Access::Read {
+        return;
+    }
+    let tunnel = "net/tunnels/tunnel";
+    let Some(index) = kind.fields.iter().position(|field| {
+        &*field.id == "members"
+            && field.form == Form::Links
+            && field.to.len() > 1
+            && field.to.iter().any(|target| &**target == tunnel)
+    }) else {
+        return;
+    };
+    let mut mixed = kind.fields[index].clone();
+    mixed.label = "member-targets".into();
+    mixed.summary = Some("Each VLAN or tunnel named by the group.".into());
+    let legacy = &mut kind.fields[index];
+    legacy.to = vec![tunnel.into()];
+    legacy.filter = Some(tunnel.into());
+    kind.fields.insert(index + 1, mixed);
+}
+
 impl Interface {
     /// The interface of the catalogue that this library was built with,
     /// checked in every language.
@@ -717,6 +743,7 @@ impl Interface {
         let mut modules: BTreeMap<Box<str>, Vec<Kind>> = BTreeMap::new();
         for entry in listed {
             let mut kind = Kind::of(entry, &kinds);
+            vlan_group_member_projections(&mut kind);
             if parts.get(&kind.id) == Some(&true) {
                 kind.access = Access::Manage;
             }

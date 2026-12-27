@@ -55,6 +55,7 @@ class InterfaceField(TypedDict):
     part: NotRequired[str]
     managed: NotRequired[bool]
     to: NotRequired[list[str]]
+    filter: NotRequired[str]
     through: NotRequired[str]
     switch: NotRequired[tuple[str, str]]
     items: NotRequired[Literal["text", "integer", "address", "network"]]

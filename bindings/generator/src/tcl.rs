@@ -129,9 +129,13 @@ fn module_file(interface: &Interface, module: &Module) -> String {
                 Shape::Switch(on, off) => list([on, off]),
                 _ => list(field.words.known.iter().map(|word| &**word)),
             };
+            let filter = field
+                .filter
+                .as_deref()
+                .map_or_else(String::new, |kind| format!(" {}", word(kind)));
             let _ = writeln!(
                 out,
-                "        {} {{{} {} {} {} {words} {} {through}}}",
+                "        {} {{{} {} {} {} {words} {} {through}{filter}}}",
                 word(&field.name(TCL)),
                 word(&field.id),
                 shape(field, form),

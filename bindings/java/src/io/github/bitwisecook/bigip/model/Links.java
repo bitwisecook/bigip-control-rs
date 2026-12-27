@@ -30,7 +30,7 @@ public final class Links<T extends BigipObject> extends AbstractList<T> {
         this(from, field, through, type, null);
     }
 
-    private Links(TypedObject from, String field, String through, Class<T> type, String kind) {
+    Links(TypedObject from, String field, String through, Class<T> type, String kind) {
         this.from = from;
         this.field = field;
         this.through = through;

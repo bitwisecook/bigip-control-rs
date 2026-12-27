@@ -12983,14 +12983,31 @@ static inline bigip_got bigip_net_vlan_group_get_tm_partition_name(bigip_net_vla
 static inline bigip_got bigip_net_vlan_group_get_members(bigip_net_vlan_group object,
                                                          const bigip_links **value,
                                                          bigip_error **error) {
-    return bigip_model_links(object.object, "members", NULL, value, error);
+    return bigip_model_links_of_kind(object.object, "members", NULL, "net/tunnels/tunnel", value,
+                                     error);
 }
 /** The next target of `members`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
- * Give a kind to get only its objects, or NULL. */
+ */
 static inline bigip_got bigip_net_vlan_group_next_members(bigip_net_vlan_group object,
-                                                          const char *kind, size_t *cursor,
-                                                          bigip_object *target,
+                                                          size_t *cursor,
+                                                          bigip_net_tunnels_tunnel *target,
                                                           bigip_error **error) {
+    return bigip_model_next_link(object.object, "members", NULL, "net/tunnels/tunnel", cursor,
+                                 &target->object, error);
+}
+/** member-targets. Each VLAN or tunnel named by the group. It gives the links, with the name of
+ * each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_net_vlan_group_get_member_targets(bigip_net_vlan_group object,
+                                                                const bigip_links **value,
+                                                                bigip_error **error) {
+    return bigip_model_links(object.object, "members", NULL, value, error);
+}
+/** The next target of `member-targets`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_vlan_group_next_member_targets(bigip_net_vlan_group object,
+                                                                 const char *kind, size_t *cursor,
+                                                                 bigip_object *target,
+                                                                 bigip_error **error) {
     return bigip_model_next_link(object.object, "members", NULL, kind, cursor, target, error);
 }
 /** proxy-excludes. */
