@@ -524,6 +524,19 @@ Relevant records for BIG-IP 21.1.0.4 build 0.0.3 include:
 | `lab3-offline-activation-2026-12-21.txt` | Licensed a separate standalone BIG-IP using offline activation. Verified isolated management, disabled phone-home, no default routes and a clean rollback snapshot. |
 | `do-positive-settlement-live-2026-12-21.txt` | One acknowledged DO NTP POST on standalone lab3, named-task read loss, reopened journal, same-task settlement, native timezone effect and stored declaration ownership. Verified package cleanup and exact restored saved hashes. Saved effects beyond NTP and independent-writer exclusion remain open. |
 
+### Standalone HTTPS walkthrough preflight
+
+BTL2-FOOTPRINT-002 verified that the two pinned management routes reached
+the same physical member on BIG-IP 21.1.0.4 build 0.0.3. The read-only run
+verified a standalone configuration, the saved baseline and an empty native
+transaction list. It established absence of the exact demo certificate, key,
+listener, virtual address, client SSL profile, pool and node. It read only
+identity and safe key metadata. Both management routes closed.
+
+This preflight qualifies the exact named reads. The walkthrough still needs
+fresh evidence before changes, checked file installation and removal, a
+serving HTTPS listener and captures from that live run.
+
 ### Native certificate import and removal
 
 BTL2-CERT-002 installed one synthetic public certificate on a standalone
