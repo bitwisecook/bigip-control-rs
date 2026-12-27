@@ -25,15 +25,10 @@ func TestClientInvokesNativeProtocol(t *testing.T) {
 	}
 }
 
-func TestClientChecksContextAndRejectsExecutableOverride(t *testing.T) {
+func TestClientChecksContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if err := (Client{}).Invoke(ctx, "monitor_policy", "/Common/tcp", nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("want a cancelled context, got %v", err)
-	}
-	var policy any
-	err := (Client{Executable: "/does-not-exist"}).Invoke(context.Background(), "monitor_policy", "/Common/tcp", &policy)
-	if err == nil || err.Error() != "the native BIG-IP client does not take an executable" {
-		t.Fatalf("want a rejected override, got %v", err)
 	}
 }

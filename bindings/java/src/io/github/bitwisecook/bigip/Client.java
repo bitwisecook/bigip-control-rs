@@ -6,7 +6,6 @@ package io.github.bitwisecook.bigip;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.Objects;
 
 /**
  * Runs version 1 JSON requests that require no device. The native library runs each request
@@ -21,21 +20,6 @@ public final class Client {
 
     /** Creates a client that loads the native library on its first call. */
     public Client() {}
-
-    /**
-     * Accepts the historical default name as a native-client alias.
-     *
-     * @param executable the historical name {@code bigip-control-bridge}
-     * @throws IllegalArgumentException if the name selects a custom executable
-     * @deprecated Use {@link #Client()} to open the native client.
-     */
-    @Deprecated
-    public Client(String executable) {
-        this();
-        if (!Objects.requireNonNull(executable).equals("bigip-control-bridge")) {
-            throw new IllegalArgumentException("Use Client() with the BIG-IP native library");
-        }
-    }
 
     /**
      * Runs one JSON request in UTF-8. See {@link #run(byte[]...)} for byte limits and interruption.

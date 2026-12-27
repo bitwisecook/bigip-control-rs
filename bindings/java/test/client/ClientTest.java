@@ -9,17 +9,11 @@ public final class ClientTest {
     private static final String REQUEST =
         "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}";
 
-    @SuppressWarnings("deprecation")
     public static void main(String[] args) throws Exception {
         var client = new Client();
         String expected = client.invoke(REQUEST);
         assert expected.contains("\"result\":") && expected.contains("/Common/tcp") : expected;
         assert expected.endsWith("\n") && expected.indexOf('\n') == expected.length() - 1;
-        assert new Client("bigip-control-bridge").invoke(REQUEST).equals(expected);
-        try {
-            new Client("/unused/custom-executable");
-            throw new AssertionError("custom executable accepted");
-        } catch (IllegalArgumentException accepted) {}
 
         byte[] bytes = REQUEST.getBytes(StandardCharsets.UTF_8);
         String unicode = "{\"version\":1,\"operation\":\"café\",\"input\":null}";

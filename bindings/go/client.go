@@ -12,10 +12,7 @@ import (
 )
 
 // Client runs local SDK operations in the native library. Its zero value is ready for use.
-type Client struct {
-	// Deprecated: leave this field empty. The native SDK rejects executable overrides.
-	Executable string
-}
+type Client struct{}
 
 // APIError is a request that the library refused. Message is for people.
 // It unwraps to the error of the taxonomy, so errors.Is(err, ErrDenied) and
@@ -43,9 +40,6 @@ func (err *APIError) Unwrap() error { return err.err }
 func (client Client) Invoke(ctx context.Context, operation string, input any, result any) error {
 	if err := ctx.Err(); err != nil {
 		return err
-	}
-	if client.Executable != "" {
-		return fmt.Errorf("the native BIG-IP client does not take an executable")
 	}
 	request, err := encodeRequest(operation, input)
 	if err != nil {

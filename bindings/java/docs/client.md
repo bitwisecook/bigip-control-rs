@@ -10,9 +10,7 @@ Use [the adaptor](index.md#open-the-front-door) for connected reads and changes.
 
 ### Client
 
-Create the client with `new Client()`. The historical default name
-`new Client("bigip-control-bridge")` remains a deprecated alias. The alias
-throws `IllegalArgumentException` for a custom executable.
+Create the client with `new Client()`.
 
 ## Method Details
 
