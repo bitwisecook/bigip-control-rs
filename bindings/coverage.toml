@@ -5725,6 +5725,12 @@ owner = "SDK onboarding integration"
 [parity_contract.open]
 swift = "Expose the checked onboarding preview operation on a device."
 
+[parity_contract.bindings.cpp]
+symbol = "Device::onboarding_preview"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#review-declarative-onboarding"
+
 [parity_contract.bindings.java]
 symbol = "Device.onboardingPreview"
 source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"

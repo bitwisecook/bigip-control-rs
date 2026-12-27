@@ -756,6 +756,19 @@ static void an_exchange_can_load_from_the_device_that_calls_it() {
     assert(alive.use_count() == 1);
 }
 
+static void onboarding_refuses_invalid_or_unavailable_inputs_without_writes() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    expect<bigip::error>([&] { (void)device.onboarding_extension(); }, "bigip.rest.400");
+    const auto error = expect<bigip::error>(
+        [&] { (void)device.onboarding_preview(R"({"password": fixture-secret})"); },
+        "bigip.c.argument");
+    assert(error.message().find("fixture-secret") == std::string::npos);
+    expect<bigip::error>([&] { (void)device.onboarding_task("../info"); }, "bigip.key.invalid");
+    assert(lab.writes() == 0);
+}
+
 static void an_estate_stage_prepares_stops_and_commits() {
     const auto east = fixture();
     const auto west = fixture();
@@ -799,6 +812,7 @@ static void an_estate_stage_prepares_stops_and_commits() {
 }
 
 int main() {
+    onboarding_refuses_invalid_or_unavailable_inputs_without_writes();
     an_estate_stage_prepares_stops_and_commits();
     a_composition_owns_its_drivers();
     a_load_gives_a_typed_view();

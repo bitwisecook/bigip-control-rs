@@ -514,6 +514,18 @@ To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 
 <!-- example: source bindings/cpp/examples/adaptor/virtual_configuration.cpp -->
 
+## Review Declarative Onboarding
+
+Use `Device::onboarding_extension()` to read the installed extension.
+Review the scope with `onboarding_preview()` and the native field changes
+with `onboarding_changes()`. These calls return JSON and make no device change.
+Use `onboarding()` with the reviewed document and a versioned `SecretToken`
+to draft a checked device transaction. Follow an existing task by UUID
+with `onboarding_task()`.
+
+[Onboarding and baseline design](../../../docs/design/layers.md#baseline)
+· [Refusal fixture](../tests/adaptor/adaptor_test.cpp)
+
 ## Coordinate an estate stage
 
 Open an `Estate` from the adaptor that owns the configured authorities and

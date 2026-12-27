@@ -1927,13 +1927,82 @@ public:
     /** Reads statistics joined to a loaded view of this device. Returns the facet as JSON. */
     std::string statistics(const View &view, std::string_view kind, const Call &call = Call::none()) const {
         const auto kind_text = detail::c_text(kind);
-        char *json = nullptr;
-        detail::control_call([&](bigip_error **error) {
-            return bigip_device_statistics(device_.get(), view.view_.get(), kind_text.c_str(), call.native(), &json, error);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_statistics(device_.get(), view.view_.get(), kind_text.c_str(),
+                                           call.native(), out, error);
         });
-        const std::unique_ptr<char, decltype(&bigip_text_free)> owned(json, bigip_text_free);
-        return std::string(owned.get());
     }
+
+    /** Reads the installed Declarative Onboarding extension and schema range as JSON. */
+    std::string onboarding_extension(const Call &call = Call::none()) const {
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_onboarding_extension(device_.get(), call.native(), out, error);
+        });
+    }
+
+    /** Reads the proposed scope of a DO document as JSON, with object names and without values. */
+    std::string onboarding_preview(std::string_view document, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(document);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_onboarding_preview(device_.get(), text.c_str(), call.native(), out, error);
+        });
+    }
+
+    /** Reads the current and proposed native field values of a DO document as JSON. */
+    std::string onboarding_changes(std::string_view document, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(document);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_onboarding_changes(device_.get(), text.c_str(), call.native(), out, error);
+        });
+    }
+
+    /** Reads a specific DO task by UUID and returns its status as JSON. */
+    std::string onboarding_task(std::string_view id, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(id);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_onboarding_task(device_.get(), text.c_str(), call.native(), out, error);
+        });
+    }
+
+    /** Drafts reviewed DO JSON with a versioned document token. No I/O. */
+    Transaction onboarding(std::string_view reviewed, const SecretToken &document,
+                           std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto text = detail::c_text(reviewed);
+        const auto id = detail::c_text(request_id.value_or(""));
+        const detail::NativeSecretToken token(document);
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_onboarding(device_.get(), text.c_str(), token.get(),
+                                            request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+    /** Drafts a native workload for this device from a document and a JSON role map. No I/O. */
+    Transaction workload(std::string_view document, std::string_view placement,
+                         std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto text = detail::c_text(document);
+        const auto roles = detail::c_text(placement);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_workload(device_.get(), text.c_str(), roles.c_str(),
+                                         request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+    /** Reads each native workload object's device-reported status as JSON. */
+    std::string workload_status(std::string_view document, std::string_view placement,
+                                const Call &call = Call::none()) const {
+        const auto text = detail::c_text(document);
+        const auto roles = detail::c_text(placement);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_workload_status(device_.get(), text.c_str(), roles.c_str(),
+                                                 call.native(), out, error);
+        });
+    }
+
     /**
      * A transaction on the device. No I/O. With an owner, it changes objects for that owner; without
      * one, it changes only objects that have no claim.
@@ -2021,6 +2090,14 @@ public:
 private:
     friend class Adaptor;
     explicit Device(bigip_device *device) noexcept : device_(device) {}
+    template<class Read>
+    static std::string read_json(Read read) {
+        char *result = nullptr;
+        detail::control_call([&](bigip_error **error) { return read(&result, error); });
+        const detail::Owned<char, bigip_text_free> owned(result);
+        return std::string(owned.get());
+    }
+
     static std::vector<const bigip_key *> key_handles(const std::vector<KeyView> &keys) {
         std::vector<const bigip_key *> handles;
         for (const auto &key : keys) handles.push_back(key.key_);
