@@ -117,7 +117,6 @@ crates/
   control/             public Rust facade
 bindings/
   protocol/             requests and replies shared by the bindings
-  bridge/               the helper program
   c/ cpp/ go/ java/ js/ python/ ruby/ tcl/ wasm/
 catalogue/              field data that generates code and manuals
 fixtures/               test data used by every language
@@ -147,7 +146,7 @@ A package exists only for one of these reasons: it isolates a large dependency, 
 | `bigip-secrets` | The [value of a secret](secrets.md#types), and the resolvers that get it for a driver. It is separate so that the packages that plan cannot hold a value. | call |
 | `bigip-profiler` | Timing and connection samples, statistics decoders, replay, disassembly and attribution | call |
 | `bigip-control` | Public exports, sets of features, and examples | The packages above that the user selects |
-| `bindings/protocol` | Requests and replies that do not depend on a language. The bridge and each in-process binding use them. | `bigip-control` |
+| `bindings/protocol` | Requests and replies that do not depend on a language. In-process bindings use them for the raw protocol entry. | `bigip-control` |
 
 `bigip-execution` owns the transaction and store contracts. The journal
 implements the store contract. The orchestrator coordinates checked execution

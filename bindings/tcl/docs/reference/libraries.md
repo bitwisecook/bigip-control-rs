@@ -4,7 +4,7 @@
 
 | Function | Library |
 | --- | --- |
-| JSON | Use `json` and `json::write` from Tcllib for JSON files. The optional subprocess bridge also uses them. Native TclOO methods use Tcl values directly. |
+| JSON | Use `json` and `json::write` from Tcllib for JSON files. Native TclOO methods use Tcl values directly. |
 | IP and CIDR | The `ip` package from Tcllib normalises addresses and calculates prefixes. The TclOO [address and network types](values.md) add BIG-IP route domains and format endpoints. |
 | HTTP(S) in Tcl applications | Tcl includes `http`. TclTLS adds a TLS socket for HTTPS. Use them for application health checks. BIG-IP management calls use the shared Rust transport, which classifies responses and compares the device identity. |
 | SSH in Tcl applications | Call OpenSSH with `exec` and an argument list. For BIG-IP, the `TmshDriver` uses the shared Rust transport, which compares host keys. |

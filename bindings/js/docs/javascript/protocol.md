@@ -4,8 +4,7 @@
 · [TypeScript signatures](../typescript/protocol.md)
 · [Binding protocol](../../../protocol/docs/README.md)
 
-Use this subpath to send an offline request from a bridge or
-custom integration. Both functions are synchronous and run in the
+Use this subpath to send an offline protocol request from a custom integration. Both functions are synchronous and run in the
 Node.js process. Use the higher-level [adaptor](../../README.md#open-an-adaptor)
 for device connections and checked changes.
 

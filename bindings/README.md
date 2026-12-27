@@ -7,13 +7,11 @@
 [Device onboarding](../docs/design/device-onboarding.md) ·
 [Project plan](../docs/plan.md)
 
-These clients share version 1 of the offline BIG-IP API.
+The SDK runs in your program and shares version 1 of the offline protocol.
 
-- Rust, Python, Ruby, Tcl, JavaScript and TypeScript run the operations in their
-  own process.
-- C and C++ link the native C SDK. Go links it through cgo. Java loads the
-  matching native library through JNI.
-- The browser runs the operations in WebAssembly.
+- Rust links the SDK as Rust crates. C, C++ and Swift link the C SDK. Go links it through cgo.
+- Python, Ruby and Tcl load native extensions. Java and Kotlin use JNI. JavaScript and TypeScript in Node.js use the Node-API addon.
+- The browser loads the WebAssembly module.
 
 Start with the [SDK examples by layer and language](examples.md), which you can
 run. Each manual links to its public reference. The

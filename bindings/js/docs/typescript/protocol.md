@@ -5,8 +5,7 @@
 [JavaScript examples](../javascript/protocol.md)
 · [Binding protocol](../../../protocol/docs/README.md)
 
-Use this subpath for a bridge or custom integration that needs a wire
-operation. The calls run synchronously in the Node.js process without
+Use this subpath for a custom integration that needs an offline protocol operation. The calls run synchronously in the Node.js process without
 contacting a device. Use the high-level
 [adaptor](../../README.md#open-an-adaptor) for checked device changes.
 
