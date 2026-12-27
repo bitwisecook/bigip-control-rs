@@ -545,6 +545,12 @@ load = "java-api/io/github/bitwisecook/bigip/adaptor/Transaction.html#load()"
 preview = "java-api/io/github/bitwisecook/bigip/adaptor/Draft.html#preview()"
 ready = "java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#ready()"
 
+[example.java-saved-estate-preview]
+ArchiveDriver = "java-api/io/github/bitwisecook/bigip/driver/ArchiveDriver.html"
+file = "java-api/io/github/bitwisecook/bigip/transport/Connection.html#file(java.nio.file.Path)"
+withFormat = "java-api/io/github/bitwisecook/bigip/driver/ArchiveDriver.html#withFormat(io.github.bitwisecook.bigip.driver.ArchiveFormat)"
+preview = "java-api/io/github/bitwisecook/bigip/adaptor/Estate.html#preview(java.nio.file.Path,java.util.Map)"
+
 [example.swift-getting-started-certificate]
 matches = "swift-api/documentation/bigipmodel/sys/filesslcert/matches(_:)/index.html"
 

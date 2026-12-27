@@ -23,6 +23,7 @@ javac --release 21 -cp "$BIGIP_JAVA_JAR" -d example-classes \
   bindings/java/examples/adaptor/BigipCertificatePath.java \
   bindings/java/examples/adaptor/BigipCheckedChange.java \
   bindings/java/examples/adaptor/BigipRecoverReply.java \
+  bindings/java/examples/estate/BigipEstateReaders.java \
   bindings/java/examples/estate/BigipEstate.java
 
 run_java() {
@@ -117,6 +118,63 @@ Commit requests: 1
 [Transaction](../../../java-api/io/github/bitwisecook/bigip/adaptor/Transaction.html) ·
 [Run status](../../../java-api/io/github/bitwisecook/bigip/adaptor/Run.html#status()) ·
 [Named-run recovery](errors.md#recover-after-a-lost-commit-reply)
+
+## Compare a checkout manifest with saved configuration
+
+Use the [Java estate reader](../examples/estate/BigipEstateReaders.java) to
+compare the desired checkout manifest with the saved east configuration.
+Supply the driver map to
+[Estate.preview](../../../java-api/io/github/bitwisecook/bigip/adaptor/Estate.html#preview(java.nio.file.Path,java.util.Map)).
+The reader uses the authority name from the manifest to select each source.
+
+<a id="java-saved-estate-preview-diagram"></a>
+
+![The east snapshot supplies the LTM observations. The missing DNS reader leaves publication blocked.](../examples/estate-readers.svg)
+
+<a id="java-saved-estate-preview-example"></a>
+
+<!-- example-links: java-saved-estate-preview -->
+
+```java
+var authority = args.length == 3 ? args[2] : "east";
+var snapshot = new ArchiveDriver(Connection.file(Path.of(args[1]))).withFormat(ArchiveFormat.SCF);
+var preview = Estate.preview(Path.of(args[0]), Map.of(authority, snapshot));
+```
+
+From the checkout or unpacked manual, extract the manifest with `jq` from the
+[rehearsal input](../../../fixtures/estate/checkout-rehearsal.json). Supply
+the [saved SCF](../../../fixtures/estate/checkout.scf) as the east reader.
+
+```sh
+jq '.manifest' fixtures/estate/checkout-rehearsal.json > checkout-manifest.json
+run_java BigipEstateReaders checkout-manifest.json fixtures/estate/checkout.scf
+```
+
+The preview reports three `already_satisfied` LTM steps in the east archive
+and three `blocked` DNS steps. Each DNS diagnostic says `no driver for this
+authority`. The archive lacks current DNS evidence. For example, the reader
+reports these lines:
+
+```text
+preview already_satisfied east /Common/checkout
+preview blocked dns /Common/checkout.example.net
+diagnostic dns /Common/checkout.example.net: no driver for this authority
+```
+
+Read
+[steps](../../../java-api/io/github/bitwisecook/bigip/adaptor/Estate.DriverPreview.html#steps())
+and [diagnostics](../../../java-api/io/github/bitwisecook/bigip/adaptor/Estate.DriverPreview.html#diagnostics())
+together before choosing the next action.
+
+Before a connected change, use the
+[device onboarding gate](../../../docs/design/device-onboarding.md#check-the-local-configuration-gate)
+to establish device identity and readiness. Verify current evidence and
+qualification for each authority before you advance through the
+[checkout preview and prepare stages](../../../docs/design/checkout-workload.md#preview-and-prepare).
+
+[Shared preview-to-execution diagram](#checkout-release-flow) ·
+[Preview](../../../docs/glossary.rst#term-Preview) ·
+[Observation](../../../docs/glossary.rst#term-Observation)
 
 ## Rehearse checkout publication and rollback
 
