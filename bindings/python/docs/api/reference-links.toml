@@ -649,6 +649,8 @@ tmsh = "TmshDriver"
 archive = "ArchiveDriver"
 load = "Device#load"
 view = "View"
+ordered = "driver.ListDriver"
+cache = "driver.CachedDriver"
 
 [family_examples.driver-reads]
 Adaptor = "Adaptor"
