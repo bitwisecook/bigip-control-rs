@@ -28,6 +28,7 @@ static const std::string POOL = "/P/checkout";
 static const std::string WEB1 = "/P/web1:8443";
 static const std::string WEB2 = "/P/web2:8443";
 
+static_assert(std::is_same_v<bigip::adaptor::Device, bigip::Device>);
 static_assert(!std::is_copy_constructible_v<bigip::Adaptor> && std::is_move_constructible_v<bigip::Adaptor>);
 static_assert(!std::is_copy_constructible_v<bigip::Transaction> && std::is_move_constructible_v<bigip::Transaction>);
 static_assert(!std::is_copy_constructible_v<bigip::Run> && std::is_copy_constructible_v<bigip::View>);
@@ -97,6 +98,9 @@ static void a_composition_owns_its_drivers() {
     const auto pool = device.key("ltm/pool", POOL);
     const auto view = device.load(pool);
     assert(view.at(pool).presence() == bigip::Presence::present);
+    bigip::LoadOptions scope;
+    scope.keys = {pool};
+    assert(device.load_kept(scope, 1s).at(pool).presence() == bigip::Presence::present);
     expect<bigip::invalid_error>([] { (void)bigip::Driver::ordered({}); }, "bigip.c.argument");
     expect<bigip::invalid_error>([&] { (void)composed.cached(-1ms, 1); }, "bigip.c.argument");
 }

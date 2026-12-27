@@ -1822,6 +1822,15 @@ public:
      * Loads objects into a view.
      */
     View load(const LoadOptions &options) const {
+        return load_kept(options, std::chrono::milliseconds::zero());
+    }
+
+    /**
+     * Accepts observations from the configured cache if they are younger
+     * than both age limits. Use load() when the decision needs a fresh read.
+     */
+    View load_kept(const LoadOptions &options, std::chrono::milliseconds max_age) const {
+        if (max_age.count() < 0) detail::throw_argument("The requested observation age is less than zero");
         detail::NativeValues values;
         std::vector<const bigip_key *> keys;
         for (const auto &key : options.keys) keys.push_back(detail::Handles::of(key));
@@ -1836,7 +1845,10 @@ public:
         native.partial = options.partial;
         native.call = options.call ? options.call->native() : nullptr;
         bigip_view *view = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_device_load(device_.get(), &native, &view, error); });
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_load_kept(device_.get(), &native, static_cast<std::uint64_t>(max_age.count()), &view,
+                                          error);
+        });
         return View(view);
     }
     /**
@@ -2713,6 +2725,15 @@ private:
     explicit Adaptor(bigip_adaptor *adaptor) noexcept : adaptor_(adaptor) {}
     detail::Owned<bigip_adaptor, bigip_adaptor_free> adaptor_;
 };
+
+/** The handles owned by the adaptor layer. The root names denote the same types. */
+namespace adaptor {
+using Adaptor = ::bigip::Adaptor;
+using Device = ::bigip::Device;
+using Transaction = ::bigip::Transaction;
+using View = ::bigip::View;
+using Run = ::bigip::Run;
+}
 
 }
 #endif
