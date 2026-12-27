@@ -4,7 +4,7 @@
 // The front door in C: an adaptor, a device, a load, and a transaction with its run and outcome,
 // over the fixture device.
 
-#define _POSIX_C_SOURCE 199309L
+#define _POSIX_C_SOURCE 200809L
 
 #include "../../bigip.h"
 
