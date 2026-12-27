@@ -9050,7 +9050,7 @@ design_title = "Read named links in a view"
 design = "docs/design/layers.md#links"
 manual_title = "Read objects and follow their links"
 manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
-related = [{ action = "Read a native route's attachment references", target = "bigip_control.model.net.RouteLinks" }, { action = "Read the evidence behind a link", target = "bigip_control.model.objects.LinkState" }, { action = "Load a scoped view", target = "bigip_control.Device.load" }]
+related = [{ action = "Read a native route's attachment references", target = "bigip_control.model.net.RouteLinks" }, { action = "Read the evidence behind a link", target = "bigip_control.model.objects.LinkState" }, { action = "Load a scoped view", target = "bigip_control.Device.load" }, { action = "Preview a tunnel description draft", target = "bigip_control.model.net.TunnelsTunnelEdit" }]
 
 [entities."bigip_control.model.net.TunnelsTunnel"]
 family = "vxlan-tunnel"
@@ -9103,3 +9103,30 @@ diagram = "python-vxlan-tunnel"
 example = "vxlan-tunnel-python-example"
 snippet = "inspect_parent"
 primary_properties = ["defaults_from"]
+
+[families.tunnel-description-draft]
+title = "Preview set and clear operations on a tunnel description"
+source = "bindings/python/examples/adaptor/inspect_vxlan_tunnel.py"
+arguments = ["--preview-description"]
+expected = "Description set: 1 preview unit; qualification bigip.qualify.read-only\nDescription clear: 1 preview unit; qualification bigip.qualify.read-only\nObserved description: Saved overlay"
+example_caption = "Use separate transactions to preview a description set and clear against the same archive baseline"
+diagram_caption = "A loaded tunnel gives the baseline. Each draft records one proposed intent. Preview describes a planned operation, while qualification checks whether the carrier can perform it."
+diagram_alt = "Transaction.edit uses a loaded tunnel. Assigning the description records a set; clearing it records a clear in a separate draft. Each transaction previews one operation. Qualification refuses the read-only archive."
+design_title = "Read the transaction preview and execution contract"
+design = "docs/design/layers.md#see-the-preview"
+manual_title = "Plan and preview a Python transaction"
+manual = "bindings/python/docs/adaptor.html#load-and-preview-the-edits"
+related = [{ action = "Read the saved tunnel configuration", target = "bigip_control.model.net.TunnelsTunnel" }, { action = "Inspect the preview's planned units", target = "bigip_control.Transaction.preview" }, { action = "Check operation qualification", target = "bigip_control.Transaction.qualify" }]
+
+[entities."bigip_control.model.net.TunnelsTunnelEdit"]
+family = "tunnel-description-draft"
+context = "TunnelsTunnelEdit records intended changes to one tunnel in a transaction."
+effect_title = "Set or clear the planned description and check qualification"
+effect = "Use Transaction.edit with a loaded tunnel. Assign description to record a set, or call clear_description to record a clear. Both calls change the draft locally. Load the transaction baseline and preview the planned effect. Qualification is a separate step. An archive can give a preview while qualification refuses with bigip.qualify.read-only."
+usage = "The example uses two independent drafts, verifies one planned operation for each and observes the original description after both qualification refusals."
+terms = ["Draft", "Preview", "Qualification", "Tunnel"]
+diagram = "python-tunnel-description-draft"
+example = "tunnel-description-draft-python-example"
+snippet = "preview_description_changes"
+primary_properties = ["description", "clear_description"]
+legacy_generated_effect = "set-or-clear-description"
