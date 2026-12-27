@@ -63,6 +63,79 @@ if (problem != NULL) {
 [Delivery field](../../../c-family-api/control_8h.html#a2a7e5e48554411a6d5c7ef18f4f85ec2) ·
 [Journal status](../../../c-family-api/control_8h.html#ae042cae4c89c392123311f706ce1be9f)
 
+<a id="c-lost-commit-reply-fixture"></a>
+
+## Recover a lost commit reply
+
+The fixture applies a pool-member ratio change and drops the native reply.
+[Commit](../../../c-family-api/control_8h.html#abe8b2a98ecab8e0021df60e9a59f2891)
+returns an in-doubt error with `maybe-delivered`. The fixture prints and
+frees that error, then gets the admitted run from the transaction. It reads
+the status and recovers the only run in the fixture journal.
+
+```c
+bigip_run *run = NULL;
+assert(bigip_transaction_run(tx, &run));
+if (print_state("state", run)) {
+    bigip_run_statuses *statuses = NULL;
+    assert(bigip_adaptor_recover(adaptor, NULL, &statuses, NULL) == BIGIP_SUCCEEDED);
+    bigip_run_statuses_free(statuses);
+    bigip_run *later = NULL;
+    assert(bigip_adaptor_run(adaptor, bigip_run_id(run), NULL, &later, NULL) ==
+           BIGIP_SUCCEEDED);
+    outcome = NULL;
+    error = NULL;
+    bigip_run_outcome(later, NULL, &outcome, &error);
+    print_outcome("recovered", outcome, error);
+    print_state("recovered_state", later);
+    bigip_run_free(later);
+}
+bigip_run_free(run);
+```
+
+The original handle owns the ID string. Keep that handle alive while you
+pass the ID to `bigip_adaptor_run()`. Free each run handle after its last
+use. The fixture's output helpers free the status, outcome or error they
+receive.
+
+[Get an owned run](../../../c-family-api/control_8h.html#a11b877c9d01698de007854d3591e9ec5) ·
+[Read the run ID](../../../c-family-api/control_8h.html#ab05884fc12ee35a8fa11248a70704bff) ·
+[Open an existing run](../../../c-family-api/control_8h.html#a014bacb133ebaa3cb8c7c3d1b835573d) ·
+[Run outcome](../../../c-family-api/control_8h.html#aae68039102b589111f4bc26d272a2010) ·
+[In doubt](../../../docs/glossary.rst#term-In-doubt) ·
+[Resolve an uncertain result](../../../docs/design/execution-timelines.md#recover-an-uncertain-result)
+
+Install the [native SDK](../../../docs/build-bindings.md). Set `BIGIP_SDK`
+to its absolute directory with `include` and `lib` subdirectories. From the
+repository or unpacked manual root, compile and run the fixture on Linux.
+The temporary directory preserves the fixture's relative header path.
+
+```sh
+scratch=$(mktemp -d)
+mkdir -p "$scratch/tests/driver"
+cp bindings/c/tests/driver/error_matrix.c "$scratch/tests/driver/"
+ln -s "$BIGIP_SDK/include/c/bigip.h" "$scratch/bigip.h"
+cc -std=c11 -I"$BIGIP_SDK/include/c" "$scratch/tests/driver/error_matrix.c" \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o "$scratch/error-matrix"
+printf 'rest-transaction/lost-after-apply\tapply\t0\t\n' | "$scratch/error-matrix"
+```
+
+Check for `applied=true`, `state=in-doubt`, `recovered=committed`,
+`recovered_state=committed` and `sends=1`. The send count covers the target
+commit request. Recovery reads back that change without sending it again.
+No device or credentials are required.
+
+[Download the recovery fixture](../tests/driver/error_matrix.c)
+
+<a id="c-complete-recovery-fixture"></a>
+
+<details>
+<summary>Complete C recovery fixture</summary>
+
+<!-- example: source bindings/c/tests/driver/error_matrix.c -->
+
+</details>
+
 ## Rehearse a refused publication
 
 Install the native C SDK. From the repository root, set `BIGIP_SDK` to
