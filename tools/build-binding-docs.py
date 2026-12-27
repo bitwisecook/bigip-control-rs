@@ -610,9 +610,33 @@ def build_go_manual(out):
         )
 
 
+DOCC_DIRECTORY_ROUTE = (
+    '<script id="bigip-docc-directory-route">'
+    'if (location.pathname.endsWith("/index.html")) {'
+    'history.replaceState(history.state, "", '
+    'location.pathname.slice(0, -"index.html".length) + location.search + location.hash);'
+    '}</script>'
+)
+
+
+def normalise_docc_routes(directory):
+    """DocC resolves directory routes to data files, including on an offline HTTP server."""
+    for page in directory.rglob("index.html"):
+        source = page.read_text(encoding="utf-8")
+        if "bigip-docc-directory-route" in source:
+            continue
+        amended, count = re.subn(r"<head(?:\s[^>]*)?>", lambda match: match[0] + DOCC_DIRECTORY_ROUTE,
+                                 source, count=1, flags=re.IGNORECASE)
+        if not count:
+            raise ValueError(f"{page}: cannot find the DocC page head")
+        page.write_text(amended, encoding="utf-8")
+
+
 def link_staged_reference_guides(out, references):
     """Add authored guide links to the staged DocC and Dokka entry points."""
     for language, (entry, _) in references.items():
+        if language == "swift":
+            normalise_docc_routes(out / "swift-api")
         guides = (
             ("Getting started", "docs/guides/swift-kotlin-getting-started.html"),
             ("Architecture", "docs/design/layers.html"),
@@ -625,7 +649,9 @@ def link_staged_reference_guides(out, references):
         )
         nav = (
             '<nav id="bigip-guide-links" aria-label="BIG-IP guides" '
-            'style="display:flex;flex-wrap:wrap;gap:.5rem 1rem;padding:.75rem 1rem">'
+            'style="color-scheme:light dark;display:flex;flex-wrap:wrap;gap:.5rem 1rem;'
+            'padding:.75rem 1rem;background:light-dark(#edf5fc,#172534)">'
+            '<style>#bigip-guide-links a{color:light-dark(#005783,#9ad8ff)}</style>'
             f'{links}</nav>'
         )
         source = entry.read_text(encoding="utf-8")
@@ -734,7 +760,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
             html = html.replace("</h1>", f'</h1><p><a href="{inventory}">Full API inventory</a></p>', 1)
         for language, (entry, label) in staged_references.items():
             if dest in {out / MANUALS[language][0], out / "index.html"}:
-                href = relative(entry, dest.parent)
+                href = relative(entry.parent, dest.parent) + "/" if language == "swift" else relative(entry, dest.parent)
                 html += f'<p><a href="{href}">{label}</a></p>'
         if rustdoc and dest == out / MANUALS["rust"][0]:
             api = relative(out / "rustdoc/bigip_control/index.html", dest.parent)
