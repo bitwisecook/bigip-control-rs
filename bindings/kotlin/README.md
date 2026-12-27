@@ -1,11 +1,14 @@
 # BIG-IP Kotlin binding
 
+[Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
+
 [Java binding](../java/docs/index.md) · [Async calls](../../docs/design/async-calls.md#kotlin) · [Manual index](../README.md)
 
-`bigip-control-kotlin` is a small module over the async API of the Java binding. Each
-call that does I/O is a `suspend fun`. It is the one async form of Kotlin, and it does
-not export the Java `AsyncAdaptor`. Views, keys, values, previews and errors are the
-Java types.
+`bigip-control-kotlin` wraps the async API of the Java binding. Open an
+adaptor synchronously. Load device state, commit and recover a run with
+suspending calls. The wrapper also provides synchronous journal operations,
+including `claims` and `relinquish`. Views, keys, values, previews and errors
+are Java types.
 
 ```kotlin
 // Connect to the device with HTTPS. The connection does not contain the password.
@@ -245,8 +248,8 @@ The Kotlin wrapper uses the Java `BigipException` subtypes. Use the
 Kotlin code, catch that subtype inside the coroutine. Read `delivery()` and
 `retryable()` before you repeat an operation.
 
-To recover an `InDoubtException`, save `error.run().orElseThrow()`, call
-`adaptor.recover()` and open the same run with `adaptor.run(id)`. Await
+To recover an `InDoubtException`, save `error.run().orElseThrow()` and open
+the same run with `adaptor.run(id)`. Await
 `run.outcome()`. Keep recovery outside the cancelled coroutine if the wait
 stopped first. Get the admitted run from `tx.run` if the call stopped before
 it returned an ID. See [the Kotlin wait rules](../../docs/design/async-calls.md#kotlin).

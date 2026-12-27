@@ -330,3 +330,55 @@ name = "typescript-api/interfaces/ObjectId.html#name"
 invoke = "bindings/js/docs/typescript/protocol.md#monitor_policy"
 minimum = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"
 monitors = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"
+[diagram.dynamic-typescript-profiling-flow]
+source = "docs/guides/profiling-flow.dot"
+
+[diagram.dynamic-typescript-profiling-flow.nodes]
+source = "docs/guides/profiling.md#match-the-source-to-the-diagnostic"
+profiler = "bindings/js/docs/typescript/profile/replay-input.md"
+report = "bindings/js/docs/typescript/profile/replay.md"
+
+[example.dynamic-wire-release-plan]
+Release = "typescript-api/interfaces/Release.html"
+invoke = "bindings/js/docs/typescript/protocol.md#application_plan"
+stages = "bindings/js/docs/typescript/application/application-plan.md#stages"
+basis_points = "bindings/js/docs/typescript/application/weighted-target.md#basis_points"
+
+[example.dynamic-wire-weighted-target]
+WeightedTarget = "bindings/js/docs/typescript/application/weighted-target.md"
+basis_points = "bindings/js/docs/typescript/application/weighted-target.md#basis_points"
+
+[example.dynamic-wire-replay-input]
+ReplayInput = "bindings/js/docs/typescript/profile/replay-input.md"
+invoke = "bindings/js/docs/typescript/protocol.md#profile_replay"
+records = "bindings/js/docs/typescript/profile/replay-input.md#records"
+frames = "bindings/js/docs/typescript/profile/replay.md#frames"
+
+[example.dynamic-wire-replay]
+Replay = "bindings/js/docs/typescript/profile/replay.md"
+opcode_stacks = "bindings/js/docs/typescript/profile/replay.md#opcode_stacks"
+count = "bindings/js/docs/typescript/profile/replay.md#opcode_stacks"
+
+[example.dynamic-wire-disassembly]
+invoke = "bindings/js/docs/typescript/protocol.md#profile_disassemble"
+target_pc = "bindings/protocol/docs/profile-disassemble.md#output"
+[example.swift-pool-preview]
+load = "swift-api/documentation/bigipadaptor/transaction/load%28%29/index.html"
+preview = "swift-api/documentation/bigipadaptor/transaction/preview%28%29/index.html"
+isReady = "swift-api/documentation/bigipadaptor/preview/isready/index.html"
+run = "swift-api/documentation/bigipadaptor/transaction/run/index.html"
+
+[example.swift-recover-run]
+run = "swift-api/documentation/bigipadaptor/adaptor/run%28_%3A%29/index.html"
+status = "swift-api/documentation/bigipadaptor/run/status%28%29/index.html"
+outcome = "swift-api/documentation/bigipadaptor/run/outcome%28%29/index.html"
+
+[example.kotlin-pool-preview]
+load = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/load.html"
+preview = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/preview.html"
+run = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/run.html"
+
+[example.kotlin-recover-run]
+run = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-adaptor/run.html"
+status = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/status.html"
+outcome = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/outcome.html"

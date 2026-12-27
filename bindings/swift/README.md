@@ -1,5 +1,7 @@
 # Swift binding
 
+[Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
+
 `BigipControl` is a SwiftPM package for the front door of the library: open an
 adaptor, get a device, load a view, and change objects through a transaction.
 It calls the [C ABI](../c/bigip/control.h). It uses Swift 6 language mode with
@@ -90,11 +92,11 @@ do {
     let outcome = try await tx.commit()
     _ = try await outcome.revert()
 } catch BigipError.inDoubt(let detail) {
-    // The library does not know if the device made the change. Do not send it again.
+    // The change might have reached the device. Keep the original run ID.
     print("keep the run \(detail.run ?? "")")
 } catch is CancellationError {
-    // Only the wait stopped. Wait for the result again.
-    _ = try await tx.run?.outcome()
+    // Keep an admitted run ID for a task that is still active.
+    print("resume run \(tx.run?.id ?? "-")")
 }
 ```
 
@@ -117,7 +119,7 @@ swift run CertificatePath ../../../../fixtures/tls-path/backup.ucs /Shop/checkou
 | `Key` | `kind`, `name`, `parent`, `part(kind:name:)`, which gives the key of a part, such as a member of a pool, for `add` and `delete`. No I/O. |
 | `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
-| `Run` | `id`, `status()`, `outcome()`, `stop()`, all `async throws`. The `cause` of a `RunStatus` is the error that says why the run did not commit or is in doubt, or what a revert did not find. |
+| `Run` | `id` is synchronous. `status()`, `outcome()` and `stop()` are `async throws`. The `cause` of a `RunStatus` is the error that says why the run did not commit or is in doubt, or what a revert did not find. |
 | `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `revert() async throws` |
 | `View`, `Observation`, `Field`, `Key`, `Preview`, `Change`, `SourceDifference`, `Claim` | Value types. Access does no I/O. |
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
@@ -329,7 +331,7 @@ again. Do not edit them.
 ### Recover after a lost commit reply
 
 Catch `BigipError.inDoubt(let detail)` and keep `detail.run` when it is present.
-Use `try await adaptor.recover()`. Then open the same run with
+Open the same run with
 `try await adaptor.run(id)` and read `try await run.outcome()`. A
 `CancellationError` ends the waiting task. If the run was admitted, get its
 handle from `tx.run` and recover it from a new task.
