@@ -9715,3 +9715,101 @@ diagram = "python-onboarding-management-services"
 example = "onboarding-management-services-python-example"
 snippet = "inspect_https"
 primary_properties = ["allow", "auth_pam_idle_timeout", "max_clients", "object"]
+
+[families.onboarding-security-analytics]
+title = "Read declared analytics settings and the native publisher reference"
+source = "bindings/python/examples/document/inspect_onboarding_security_analytics.py"
+expected = "ACL analytics: client IP False, client port False\nDNS analytics: client IP False, destination IP False\nDoS analytics: client IP False, destination geography False\nError analytics: client IP False, destination IP False\nProjected collection: DNS enabled, ACL enabled, external logging False\nPublisher /Common/reviewPublisher: bigip.view.not-loaded"
+example_caption = "Read four distinct collection scopes, inspect the projected settings and check whether the publisher is loaded"
+diagram_caption = "The declaration contains separate collection scopes and projects native settings with a publisher link."
+diagram_alt = "A SecurityAnalytics block contains ACL rule, DNS, denial-of-service and network error fields. Its object property gives native AnalyticsSettings. Its links object reports the publisher name and load state."
+design_title = "Read the declaration and native projection boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read the native logging publisher", target = "bigip_control.model.sys.LogConfigPublisher" }, { action = "Read the onboarding declaration parser", target = "bigip_control.document.onboarding.parse" }, { action = "Read saved objects into a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.document.onboarding.SecurityAnalytics"]
+family = "onboarding-security-analytics"
+context = "SecurityAnalytics is the Declarative Onboarding block for device-wide security collection and reporting settings."
+effect_title = "Read collection switches and open the relevant category"
+effect = "Read the overall collection and logging switches on this object. Read acl_rules, dns, dos_l2_l4 or l3_l4_errors for the optional section for an individual category. The object property produces a local native settings projection from the declaration."
+usage = "The example compares total DNS and access control list (ACL) collection with the native fields. Separate snippets read specific collection fields inside each category."
+terms = ["Declaration", "Singleton"]
+diagram = "python-onboarding-security-analytics"
+example = "onboarding-security-analytics-python-example"
+snippet = "inspect_projection"
+primary_properties = ["collect_dns_stats_enabled", "collect_firewall_acl_stats_enabled", "collected_stats_external_logging_enabled", "acl_rules", "dns", "dos_l2_l4", "l3_l4_errors", "publisher", "object"]
+
+[entities."bigip_control.document.onboarding.SecurityAnalyticsAclRules"]
+family = "onboarding-security-analytics"
+context = "SecurityAnalyticsAclRules is the optional block for access control list (ACL) rule statistics."
+effect_title = "Read the client fields selected for rule analytics"
+effect = "Read the block from SecurityAnalytics.acl_rules. Check the client IP and client port flags separately. The block also provides settings for destination address, destination port and server-side statistics."
+usage = "The example enables overall ACL statistics and sets both the client IP and the client port flags to false."
+terms = ["Declaration"]
+diagram = "python-onboarding-security-analytics"
+example = "onboarding-security-analytics-python-example"
+snippet = "inspect_acl"
+primary_properties = ["collect_client_ip_enabled", "collect_client_port_enabled", "collect_destination_ip_enabled", "collect_destination_port_enabled", "collect_server_side_stats_enabled"]
+
+[entities."bigip_control.document.onboarding.SecurityAnalyticsDns"]
+family = "onboarding-security-analytics"
+context = "SecurityAnalyticsDns is the optional block for the address fields in DNS analytics."
+effect_title = "Read client and destination address collection separately"
+effect = "Read the block from SecurityAnalytics.dns. Check collect_client_ip_enabled and collect_destination_ip_enabled for DNS telemetry. Read the parent's collect_dns_stats_enabled to determine the declared overall collection switch."
+usage = "The example enables overall DNS statistics and reads false for both address flags."
+terms = ["Declaration"]
+diagram = "python-onboarding-security-analytics"
+example = "onboarding-security-analytics-python-example"
+snippet = "inspect_dns"
+primary_properties = ["collect_client_ip_enabled", "collect_destination_ip_enabled"]
+
+[entities."bigip_control.document.onboarding.SecurityAnalyticsDosL2L4"]
+family = "onboarding-security-analytics"
+context = "SecurityAnalyticsDosL2L4 is the optional block for link through transport layer denial-of-service (DoS) telemetry."
+effect_title = "Read the client address and destination geography flags"
+effect = "Read the block from SecurityAnalytics.dos_l2_l4. Use collect_client_ip_enabled and collect_destination_geo_enabled to inspect those scope-specific fields in the declaration."
+usage = "The example reads both fields independently and confirms both are false for this scope."
+terms = ["Declaration"]
+diagram = "python-onboarding-security-analytics"
+example = "onboarding-security-analytics-python-example"
+snippet = "inspect_dos"
+primary_properties = ["collect_client_ip_enabled", "collect_destination_geo_enabled"]
+
+[entities."bigip_control.document.onboarding.SecurityAnalyticsL3L4Errors"]
+family = "onboarding-security-analytics"
+context = "SecurityAnalyticsL3L4Errors is the optional block for network and transport layer error telemetry."
+effect_title = "Read address collection flags for error analytics"
+effect = "Read the block from SecurityAnalytics.l3_l4_errors. Use collect_client_ip_enabled and collect_destination_ip_enabled for the two address settings in that section."
+usage = "The example reads both flags from the error section independently of the DNS section."
+terms = ["Declaration"]
+diagram = "python-onboarding-security-analytics"
+example = "onboarding-security-analytics-python-example"
+snippet = "inspect_errors"
+primary_properties = ["collect_client_ip_enabled", "collect_destination_ip_enabled"]
+
+[entities."bigip_control.model.security.AnalyticsSettings"]
+family = "onboarding-security-analytics"
+context = "AnalyticsSettings represents the native analytics settings singleton."
+effect_title = "Read the projected collection mode and logging switch"
+effect = "Read dns_collect_stats and fw_acl_collect_stats for the native collection words. The collected_stats_external_logging property gives a Boolean when supplied. Read links.publisher to inspect the publisher reference before attempting to use the publisher object."
+usage = "The example projects a declaration locally and compares the enabled words and the disabled external logging flag."
+terms = ["Singleton", "Declaration", "Observation"]
+diagram = "python-onboarding-security-analytics"
+example = "onboarding-security-analytics-python-example"
+snippet = "inspect_projection"
+primary_properties = ["dns_collect_stats", "fw_acl_collect_stats", "collected_stats_external_logging", "publisher", "links"]
+legacy_generated_effect = "read-collect-all-dos-statistic"
+
+[entities."bigip_control.model.security.AnalyticsSettingsLinks"]
+family = "onboarding-security-analytics"
+context = "AnalyticsSettingsLinks gives the link states from the native AnalyticsSettings view."
+effect_title = "Read the publisher name before resolving the object"
+effect = "Read AnalyticsSettings.links.publisher for the link's name and reason. When the target is unloaded, the direct AnalyticsSettings.publisher property raises NotLoadedError. Use a device view that follows the publisher link when you need the native target object."
+usage = "The example checks the named publisher from the declaration and proves it stays unloaded in the local projection."
+terms = ["Observation", "View"]
+diagram = "python-onboarding-security-analytics"
+example = "onboarding-security-analytics-python-example"
+snippet = "inspect_publisher"
+primary_properties = ["publisher", "smtp_config", "tm_partition"]

@@ -1557,6 +1557,23 @@ Read declared network attachments and the fields supplied in their native projec
    bigip_control.document.onboarding.TunnelVxlan
    bigip_control.document.onboarding.TunnelGre
 
+Read declared security analytics collection settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the collection flags, their nested sections and the native publisher reference.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.SecurityAnalytics
+   bigip_control.document.onboarding.SecurityAnalyticsAclRules
+   bigip_control.document.onboarding.SecurityAnalyticsDns
+   bigip_control.document.onboarding.SecurityAnalyticsDosL2L4
+   bigip_control.document.onboarding.SecurityAnalyticsL3L4Errors
+   bigip_control.model.security.AnalyticsSettings
+   bigip_control.model.security.AnalyticsSettingsLinks
+
 Read declared management IP firewall rules
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
