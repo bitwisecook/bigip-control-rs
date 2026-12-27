@@ -3,14 +3,10 @@
 [Go manual](index.md#api-reference)
 
 ```go
-type Client struct {
-	Executable string
-}
+type Client struct{}
 ```
 
 The zero-value `Client` runs local operations through the linked BIG-IP library.
-Leave the deprecated `Executable` field empty. The SDK refuses an executable
-override.
 
 ## Invoke
 
