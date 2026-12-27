@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 /**
@@ -201,6 +202,54 @@ public final class Device {
      */
     public List<Claim> relinquish(List<Key> keys, String owner, String actor, String approval) {
         return device.relinquish(keys, owner, actor, approval);
+    }
+
+    /**
+     * {@return the installed DO extension}
+     * @see AsyncDevice#onboardingExtension()
+     */
+    public OnboardingExtension onboardingExtension() {
+        return NativeCall.await(device.onboardingExtension());
+    }
+
+    /**
+     * Reads the possible scope of a DO deployment. Does not submit a task.
+     *
+     * @param document the desired DO declaration as JSON
+     * @return the scope report without declaration values
+     * @see AsyncDevice#onboardingPreview(String)
+     */
+    public String onboardingPreview(String document) { return NativeCall.await(device.onboardingPreview(document)); }
+
+    /**
+     * Compares native fields set by a DO declaration with fresh observations.
+     *
+     * @param document the desired DO declaration as JSON
+     * @return the comparison without secret values
+     * @see AsyncDevice#onboardingChanges(String)
+     */
+    public String onboardingChanges(String document) { return NativeCall.await(device.onboardingChanges(document)); }
+
+    /**
+     * Reads one DO task on this device.
+     *
+     * @param id task UUID
+     * @return the task observation
+     * @see AsyncDevice#onboardingTask(String)
+     */
+    public OnboardingTask onboardingTask(String id) { return NativeCall.await(device.onboardingTask(id)); }
+
+    /**
+     * Drafts a DO deployment. No I/O. Use {@link #onboardingPreview} to review the scope first.
+     *
+     * @param reviewed the reviewed DO declaration as JSON
+     * @param document a token for the exact version of the declaration to send
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the checked deployment transaction
+     * @see AsyncDevice#onboardingDeployment(String, SecretToken, String)
+     */
+    public Transaction onboardingDeployment(String reviewed, SecretToken document, String requestId) {
+        return new Transaction(device, device.onboardingNative(reviewed, document, requestId));
     }
 
     /**

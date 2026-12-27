@@ -44,6 +44,12 @@ final class Native {
     static native byte[] deviceAccess(long device, long call);
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
     static native long deviceTransaction(long device, byte[] requestId);
+    static native byte[] deviceOnboardingExtension(long device, long call);
+    static native byte[] deviceOnboardingPreview(long device, byte[] document, long call);
+    static native byte[] deviceOnboardingChanges(long device, byte[] document, long call);
+    static native byte[] deviceOnboardingTask(long device, byte[] id, long call);
+    static native long deviceOnboarding(long device, byte[] reviewed, byte[] secret, byte[] source,
+                                        byte[] version, byte[] requestId);
     static native long deviceDeclaredWorkload(long device, byte[] document, byte[] owner, byte[] requestId);
     static native long deviceRestore(long device, byte[] stored);
     static native Object[] deviceAdopt(long device, byte[][][] keys, byte[] owner,

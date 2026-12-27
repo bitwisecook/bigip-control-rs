@@ -224,6 +224,48 @@ JNIEXPORT jbyteArray NATIVE(deviceAccess)(JNIEnv *env, jclass type, jlong device
     return report(env, result, json, error);
 }
 
+JNIEXPORT jbyteArray NATIVE(deviceOnboardingExtension)(JNIEnv *env, jclass type, jlong device,
+                                                          jlong call) {
+    (void)type;
+    char *json = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_device_onboarding_extension(
+        POINTER(const bigip_device, device), CALL(call), &json, &error);
+    return report(env, result, json, error);
+}
+
+typedef bigip_result (*onboarding_read)(const bigip_device *, const char *, const bigip_call *,
+                                        char **, bigip_error **);
+
+static jbyteArray read_onboarding(JNIEnv *env, jlong device, jbyteArray input, jlong call,
+                                 onboarding_read read) {
+    char *text = jni_copy_text(env, input);
+    if (text == NULL) return NULL;
+    char *json = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = read(POINTER(const bigip_device, device), text, CALL(call), &json, &error);
+    free(text);
+    return report(env, result, json, error);
+}
+
+JNIEXPORT jbyteArray NATIVE(deviceOnboardingPreview)(JNIEnv *env, jclass type, jlong device,
+                                                      jbyteArray document, jlong call) {
+    (void)type;
+    return read_onboarding(env, device, document, call, bigip_device_onboarding_preview);
+}
+
+JNIEXPORT jbyteArray NATIVE(deviceOnboardingChanges)(JNIEnv *env, jclass type, jlong device,
+                                                      jbyteArray document, jlong call) {
+    (void)type;
+    return read_onboarding(env, device, document, call, bigip_device_onboarding_changes);
+}
+
+JNIEXPORT jbyteArray NATIVE(deviceOnboardingTask)(JNIEnv *env, jclass type, jlong device,
+                                                   jbyteArray id, jlong call) {
+    (void)type;
+    return read_onboarding(env, device, id, call, bigip_device_onboarding_task);
+}
+
 JNIEXPORT jbyteArray NATIVE(deviceStatistics)(JNIEnv *env, jclass type, jlong device, jlong view,
                                               jbyteArray kind, jlong call) {
     (void)type;
@@ -267,6 +309,29 @@ JNIEXPORT jlong NATIVE(deviceDeclaredWorkload)(JNIEnv *env, jclass type, jlong d
     free(id);
     free(name);
     free(text);
+    return HANDLE(tx);
+}
+
+JNIEXPORT jlong NATIVE(deviceOnboarding)(JNIEnv *env, jclass type, jlong device, jbyteArray reviewed,
+                                           jbyteArray secret, jbyteArray source, jbyteArray version,
+                                           jbyteArray request_id) {
+    (void)type;
+    arena memory = {0};
+    const char *text = arena_text(env, &memory, reviewed);
+    const bigip_secret_token token = {
+        arena_text(env, &memory, secret),
+        arena_text(env, &memory, source),
+        arena_text(env, &memory, version),
+    };
+    const char *id = arena_text(env, &memory, request_id);
+    bigip_transaction *tx = NULL;
+    bigip_error *error = NULL;
+    if (!(*env)->ExceptionCheck(env) &&
+        bigip_device_onboarding(POINTER(const bigip_device, device), text, &token, id, &tx, &error)
+            != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    arena_free(&memory);
     return HANDLE(tx);
 }
 
