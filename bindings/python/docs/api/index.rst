@@ -1317,6 +1317,22 @@ monitor parent.
    bigip_control.model.ltm.MonitorUdp
    bigip_control.model.ltm.MonitorUdpLinks
 
+Configured BIG-IP DNS monitor fields
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read five monitor definitions from a fixture and check which fields the view
+contains.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.MonitorHttp
+   bigip_control.model.gtm.MonitorHttps
+   bigip_control.model.gtm.MonitorTcp
+   bigip_control.model.gtm.MonitorTcpHalfOpen
+   bigip_control.model.gtm.MonitorUdp
+
 Read a saved DNS query monitor
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

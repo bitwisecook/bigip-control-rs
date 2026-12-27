@@ -1,0 +1,23 @@
+{
+  "gtm/monitor/http": {
+    "name": "/Common/example-http",
+    "fields": {"recv-status-code": "200", "probe-timeout": 3},
+    "unread": ["send"]
+  },
+  "gtm/monitor/https": {
+    "name": "/Common/example-https",
+    "fields": {"sni-server-name": "health.example.test", "recv-status-code": "204"}
+  },
+  "gtm/monitor/tcp": {
+    "name": "/Common/example-tcp",
+    "fields": {"interval": 5, "timeout": 16}
+  },
+  "gtm/monitor/tcp-half-open": {
+    "name": "/Common/example-half-open",
+    "fields": {"probe-attempts": 2, "probe-interval": 4}
+  },
+  "gtm/monitor/udp": {
+    "name": "/Common/example-udp",
+    "fields": {"send": "status", "recv": "ready", "probe-timeout": 6}
+  }
+}

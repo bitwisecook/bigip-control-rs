@@ -1,6 +1,7 @@
 # A candidate has entity-specific context, a diagram and executable example
 # fragments, glossary terms, and an indexed definition. Unlisted entities
 # stay open. Candidate reports do not claim independent review.
+# linked_members requires exact links in the example and primary diagram.
 [entities]
 
 # Reviewed projections use the compiled catalogue and the shared observation example.
@@ -6066,6 +6067,85 @@ diagram = "python-monitor-definitions"
 example = "monitor-definitions-python-example"
 snippet = "inspect_http"
 primary_properties = ["defaults_from"]
+
+[families.gtm-monitor-fields]
+title = "Read configured BIG-IP DNS probe fields"
+source = "bindings/python/examples/adaptor/inspect_gtm_monitor_fields.py"
+inputs = ["bindings/python/examples/adaptor/gtm-monitor-fields.json"]
+expected = "HTTP: expected status 200; probe timeout 3\nHTTP request: bigip.view.not-readable\nHTTPS: SNI health.example.test; expected status 204\nTCP: interval 5; timeout 16\nTCP probe timeout: bigip.view.not-loaded\nTCP half-open: attempts 2; probe interval 4\nUDP: send status; expect ready; probe timeout 6\nDevice requests: 0"
+example_caption = "Read fields that the offline fixture supplies"
+diagram_caption = "Load one view and select a monitor by its native kind. Each field links to its Python definition."
+diagram_alt = "Device.load supplies a view. View.get selects one of five configured BIG-IP DNS monitor kinds. Each monitor gives access to the named fields it reports."
+design_title = "Read the design for views and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Use typed classes in the Python manual"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Load the keys for a new view", target = "bigip_control.Device.load" }, { action = "Select a typed object from the view", target = "bigip_control.View.get" }]
+
+[entities."bigip_control.model.gtm.MonitorHttp"]
+family = "gtm-monitor-fields"
+context = "Read the configured status criterion and probe timeout of a BIG-IP DNS HTTP monitor."
+effect_title = "Read the expected HTTP status"
+effect = "Read :attr:`recv_status_code <bigip_control.model.gtm.MonitorHttp.recv_status_code>` as the stored status text. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorHttp.probe_timeout>` for the configured probe timeout. A source can explicitly mark the configured :attr:`send <bigip_control.model.gtm.MonitorHttp.send>` text unread. Typed access then raises :exc:`UnsupportedError <bigip_control.errors.UnsupportedError>` with ``bigip.view.not-readable``."
+usage = "The fixture gives status text ``200`` and probe timeout ``3``. It marks the request text unread. These are configuration fields from one observation."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-fields"
+example = "gtm-monitor-fields-python-example"
+snippet = "inspect_http"
+linked_members = ["recv_status_code", "probe_timeout", "send"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorHttps"]
+family = "gtm-monitor-fields"
+context = "Read the configured TLS server name and status criterion of a BIG-IP DNS HTTPS monitor."
+effect_title = "Read the SNI name and the expected HTTPS status"
+effect = "Read :attr:`sni_server_name <bigip_control.model.gtm.MonitorHttps.sni_server_name>` for the configured TLS server name indication (SNI). Read :attr:`recv_status_code <bigip_control.model.gtm.MonitorHttps.recv_status_code>` for the stored status text. Use separate probe evidence to inspect a completed TLS handshake or an actual response."
+usage = "The fixture gives the name ``health.example.test`` and status text ``204``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-fields"
+example = "gtm-monitor-fields-python-example"
+snippet = "inspect_https"
+linked_members = ["sni_server_name", "recv_status_code"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorTcp"]
+family = "gtm-monitor-fields"
+context = "Read the configured interval and timeout of a BIG-IP DNS TCP monitor."
+effect_title = "Read the TCP interval and timeout"
+effect = "Read :attr:`interval <bigip_control.model.gtm.MonitorTcp.interval>` and :attr:`timeout <bigip_control.model.gtm.MonitorTcp.timeout>` as separate configured values. When this partial view omits :attr:`probe_timeout <bigip_control.model.gtm.MonitorTcp.probe_timeout>`, typed access raises :exc:`NotLoadedError <bigip_control.errors.NotLoadedError>` with ``bigip.view.not-loaded``."
+usage = "The fixture gives interval ``5`` and timeout ``16``. It omits the probe timeout from the partial observation."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-fields"
+example = "gtm-monitor-fields-python-example"
+snippet = "inspect_tcp"
+linked_members = ["interval", "timeout", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorTcpHalfOpen"]
+family = "gtm-monitor-fields"
+context = "Read the configured attempt count and probe interval of a BIG-IP DNS TCP half-open monitor."
+effect_title = "Read the half-open probe attempt settings"
+effect = "Use :attr:`probe_attempts <bigip_control.model.gtm.MonitorTcpHalfOpen.probe_attempts>` for the configured number of attempts. Use :attr:`probe_interval <bigip_control.model.gtm.MonitorTcpHalfOpen.probe_interval>` for the configured interval between probes. Use separate runtime evidence to count attempts that occurred."
+usage = "The fixture gives two probe attempts and probe interval ``4``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-fields"
+example = "gtm-monitor-fields-python-example"
+snippet = "inspect_half_open"
+linked_members = ["probe_attempts", "probe_interval"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorUdp"]
+family = "gtm-monitor-fields"
+context = "Read the configured datagram probe and timeout of a BIG-IP DNS UDP monitor."
+effect_title = "Read the UDP send and receive criteria"
+effect = "Read :attr:`send <bigip_control.model.gtm.MonitorUdp.send>` for the configured probe text. Read :attr:`recv <bigip_control.model.gtm.MonitorUdp.recv>` for the response text to match and :attr:`probe_timeout <bigip_control.model.gtm.MonitorUdp.probe_timeout>` for the configured probe timeout."
+usage = "The fixture gives the probe text ``status``, the expected response text ``ready`` and probe timeout ``6``. The fixture sends no datagram."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-fields"
+example = "gtm-monitor-fields-python-example"
+snippet = "inspect_udp"
+linked_members = ["send", "recv", "probe_timeout"]
+legacy_generated_effect = "read-description"
 
 [families.dns-pool-order]
 title = "Read configured Wide IP A pool and member placement"

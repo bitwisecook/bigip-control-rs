@@ -389,6 +389,8 @@ def validate_rendered(site, inventory):
         diagram_ids = (diagram_id, *review.get("extra_diagrams", ()))
         required_ids = {entity, example_id, *diagram_ids, *review.get("section_ids", ("system-context",))}
         required_ids.update(f"{entity}.{member}" for member in review.get("required_members", ()))
+        linked_members = {f"{entity}.{member}" for member in review.get("linked_members", ())}
+        required_ids.update(linked_members)
         required_ids.update(f"{entity}.{field['name']}" for field in review.get("public_fields", ()))
         if previous_effect := review.get("legacy_generated_effect"):
             required_ids.update({previous_effect, "next-use", f"{namespace}-diagram", f"{namespace}-python-example"})
@@ -428,6 +430,8 @@ def validate_rendered(site, inventory):
             fragments = {urlsplit(link["href"]).fragment for link in links}
             if entity not in fragments and not any(fragment.startswith(f"{entity}.") for fragment in fragments):
                 failures.append(f"{entity}: the example does not link to this entity")
+            for member in sorted(linked_members - fragments):
+                failures.append(f"{entity}: the example does not link to {member}")
             for link in links:
                 if not has_local_target(page, link["href"]):
                     failures.append(f"{entity}: unresolved example link {link['href']}")
@@ -457,8 +461,11 @@ def validate_rendered(site, inventory):
                 failures.append(f"{entity}: the diagram {current_diagram} has no links")
             fragments = {urlsplit(href).fragment for href in nodes if href}
             own_targets = {entity, *(f"{entity}.{member}" for member in item["members"])}
-            if current_diagram == diagram_id and fragments.isdisjoint(own_targets):
-                failures.append(f"{entity}: the diagram does not link to this entity or a declared member")
+            if current_diagram == diagram_id:
+                if fragments.isdisjoint(own_targets):
+                    failures.append(f"{entity}: the diagram does not link to this entity or a declared member")
+                for member in sorted(linked_members - fragments):
+                    failures.append(f"{entity}: the diagram does not link to {member}")
             for href in nodes:
                 if not href or not has_local_target(svg, href):
                     failures.append(f"{entity}: unresolved diagram link {href}")
