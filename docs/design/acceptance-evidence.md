@@ -523,3 +523,18 @@ Relevant records for BIG-IP 21.1.0.4 build 0.0.3 include:
 | `workload-stage-config-sync-ansible-2026-12-21.txt` and `workload-stage-config-sync-terraform-2026-12-21.txt` | Scoped host-path evidence for native workload staging and manual ConfigSync. |
 | `lab3-offline-activation-2026-12-21.txt` | Licensed a separate standalone BIG-IP using offline activation. Verified isolated management, disabled phone-home, no default routes and a clean rollback snapshot. |
 | `do-positive-settlement-live-2026-12-21.txt` | One acknowledged DO NTP POST on standalone lab3, named-task read loss, reopened journal, same-task settlement, native timezone effect and stored declaration ownership. Verified package cleanup and exact restored saved hashes. Saved effects beyond NTP and independent-writer exclusion remain open. |
+
+### Native certificate import and removal
+
+BTL2-CERT-002 installed one synthetic public certificate on a standalone
+BIG-IP 21.1.0.4 build 0.0.3 through a pinned management session. Native
+readback confirmed the checksum and object ownership. A separate guarded
+operation on the same member removed the certificate. The final read
+confirmed that the certificate and staging file were absent. The saved
+configuration fingerprints matched the baseline before and after the cycle.
+
+This record covers the native certificate operation. Qualification for
+the checked SDK surface still requires current capability admission for
+both operations, a protected carrier, and durable run receipts. The
+connected Getting Started walkthrough also requires a private-key and
+profile lifecycle, verified client HTTPS and same-run captures.
