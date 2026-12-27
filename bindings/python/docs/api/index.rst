@@ -1529,6 +1529,23 @@ Read declared network attachments and the fields supplied in their native projec
    bigip_control.document.onboarding.TunnelVxlan
    bigip_control.document.onboarding.TunnelGre
 
+Read declared management IP firewall rules
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read declared rules, follow local list references and inspect their native projection.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.ManagementIpFirewall
+   bigip_control.document.onboarding.ManagementIpFirewallRules
+   bigip_control.document.onboarding.FirewallRuleEnd
+   bigip_control.document.onboarding.FirewallAddressList
+   bigip_control.document.onboarding.FirewallPortList
+   bigip_control.model.security.FirewallManagementIpRules
+   bigip_control.model.security.FirewallManagementIpRulesRules
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
