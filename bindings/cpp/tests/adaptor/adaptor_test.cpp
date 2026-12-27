@@ -756,7 +756,50 @@ static void an_exchange_can_load_from_the_device_that_calls_it() {
     assert(alive.use_count() == 1);
 }
 
+static void an_estate_stage_prepares_stops_and_commits() {
+    const auto east = fixture();
+    const auto west = fixture();
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::fixture(east)));
+    drivers.add("west-a", bigip::Driver::rest(bigip::transport::Connection::fixture(west)));
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto estate = bigip::Estate::open(adaptor);
+    expect<bigip::invalid_error>(
+        [&] { (void)estate.transaction("checkout", "duplicate", {"east-a", "east-a"}); },
+        "bigip.c.argument");
+
+    for (const bool stop : {true, false}) {
+        auto stage = estate.transaction("checkout", stop ? "stop" : "apply", {"east-a", "west-a"},
+                                        bigip::EstateFailurePolicy::hold);
+        const auto id = stage.id();
+        for (const auto authority : {"east-a", "west-a"}) {
+            const auto device = adaptor.device(authority);
+            auto draft = device.transaction();
+            set_ratio(draft, device.key("ltm/pool", POOL), WEB1, 6);
+            stage.use_draft(draft);
+        }
+        const auto preview = stage.preview();
+        assert(preview.find("east-a") != std::string::npos && preview.find("west-a") != std::string::npos);
+        auto prepared = stage.prepare();
+        assert(prepared.id() == id);
+        auto status = estate.status(id);
+        assert(status.find("\"state\":\"prepared\"") != std::string::npos);
+        assert(status.find("\"decided\":false") != std::string::npos);
+        assert(ratio(east, WEB1) == 2 && ratio(west, WEB1) == 2);
+        if (stop) {
+            assert(prepared.stop().find("\"state\":\"aborted\"") != std::string::npos);
+            assert(ratio(east, WEB1) == 2 && ratio(west, WEB1) == 2);
+        } else {
+            const auto outcomes = prepared.commit();
+            assert(outcomes.find("east-a") != std::string::npos && outcomes.find("west-a") != std::string::npos);
+            assert(ratio(east, WEB1) == 6 && ratio(west, WEB1) == 6);
+        }
+    }
+    assert(estate.recover() == "[]");
+}
+
 int main() {
+    an_estate_stage_prepares_stops_and_commits();
     a_composition_owns_its_drivers();
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();

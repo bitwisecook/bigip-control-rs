@@ -514,6 +514,23 @@ To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 
 <!-- example: source bindings/cpp/examples/adaptor/virtual_configuration.cpp -->
 
+## Coordinate an estate stage
+
+Open an `Estate` from the adaptor that owns the configured authorities and
+journal. Use `transaction()` with the authority order. Attach unsubmitted
+device drafts with `use_draft()` or compile a native workload with
+`use_workload()`. Read `preview()` before preparing the stage.
+
+`prepare()` stops before the durable decision. Use `commit()` to record the
+decision and switch the participants, or `stop()` to abort before the
+decision. The preview, outcomes and journal status use the shared JSON
+records. Keep the stage ID and reopen the same journal before using
+`status()` or `recover()` after a lost reply. The implementation uses the same
+Rust coordinator as the C API.
+
+[Estate transaction design](../../../docs/design/layers.md#estate-transactions)
+· [Two-participant fixture](../tests/adaptor/adaptor_test.cpp)
+
 ## Rehearse an estate transaction
 
 ![C++ rehearses LTM changes and compensation if DNS publication fails.](../examples/estate.svg)

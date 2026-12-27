@@ -1752,6 +1752,7 @@ public:
 
 private:
     friend class Device;
+    friend class EstateTransaction;
     explicit Transaction(bigip_transaction *tx) noexcept : tx_(tx) {}
 
     static std::vector<bigip_field_value> field_values(detail::NativeValues &values,
@@ -2739,6 +2740,7 @@ public:
     }
 
 private:
+    friend class Estate;
     static Adaptor open(const Drivers &drivers, const bigip_providers *providers, const Call &call) {
         bigip_adaptor *adaptor = nullptr;
         detail::check_abi();
