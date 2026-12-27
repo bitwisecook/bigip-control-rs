@@ -62,6 +62,59 @@ try {
 [Run ID](../../../c-family-api/classbigip_1_1error.html#a2c9ecd2df144e7273aee66d4be80a24f) ·
 [Journal status](../../../c-family-api/classbigip_1_1Run.html#aaf20394a98dbf711dd135b8435c274cd)
 
+<a id="cpp-lost-commit-reply-fixture"></a>
+
+## Recover a lost commit reply
+
+The fixture applies a pool-member ratio change and drops the native reply.
+[Commit](../../../c-family-api/classbigip_1_1Transaction.html#a092bd6bca88658be90d212c16b8a16cd) returns an
+in-doubt error with `maybe-delivered`. Read the admitted run's status.
+In this fixture the adaptor holds one run. It recovers that run, reopens it
+by ID and reads the outcome.
+
+```cpp
+const auto run = tx.run().value();
+const auto state = run.status().state;
+if (state == "in-doubt") {
+    adaptor.recover();
+    const auto later = adaptor.run(run.id());
+    const auto outcome = later.outcome();
+}
+```
+
+[Adaptor recovery](../../../c-family-api/classbigip_1_1Adaptor.html#a2fd073ebd5bee1f73621d54e5e09b863) ·
+[Open an existing run](../../../c-family-api/classbigip_1_1Adaptor.html#ad6d745153447fab02847fcd463d21362) ·
+[Run outcome](../../../c-family-api/classbigip_1_1Run.html#a6d6ddefb00dc1d5a184132be8094fd87) ·
+[In doubt](../../../docs/glossary.rst#term-In-doubt) ·
+[Resolve an uncertain result](../../../docs/design/execution-timelines.md#recover-an-uncertain-result)
+
+Install the [native SDK](../../../docs/build-bindings.md). Set `BIGIP_SDK`
+to its directory with `include` and `lib` subdirectories. From the repository
+or unpacked manual root, compile and run the fixture on Linux.
+
+```sh
+scratch=$(mktemp -d)
+c++ -std=c++17 -I"$BIGIP_SDK/include" bindings/cpp/tests/driver/error_matrix.cpp \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o "$scratch/error-matrix"
+printf 'rest-transaction/lost-after-apply\tapply\t0\t\n' | "$scratch/error-matrix"
+```
+
+Check for `applied=true`, `state=in-doubt`, `recovered=committed`,
+`recovered_state=committed` and `sends=1`. The send count covers the target
+commit request, which the recovery readback resolves without resubmitting
+it. No device or credentials are required.
+
+[Download the recovery fixture](../tests/driver/error_matrix.cpp)
+
+<a id="cpp-complete-recovery-fixture"></a>
+
+<details>
+<summary>Complete C++ recovery fixture</summary>
+
+<!-- example: source bindings/cpp/tests/driver/error_matrix.cpp -->
+
+</details>
+
 ## Rehearse a refused publication
 
 Install the C++ SDK. From the repository root, set `BIGIP_SDK` to the
