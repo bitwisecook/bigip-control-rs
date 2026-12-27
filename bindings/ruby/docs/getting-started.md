@@ -88,6 +88,52 @@ true committed 5 2
 · [Continue the original run after a timeout](checked-execution.md#find-the-admitted-run-after-a-wait-ends) ·
 [Execution timeline](../../../docs/design/execution-timelines.md#admit-and-commit)
 
+## Inspect the planned DNS publication
+
+Run `preview` on the [checkout program](../examples/estate/estate.rb) to
+list the steps and their authorities. The [fixture](../../../fixtures/estate/checkout-rehearsal.json)
+starts with recorded absence, so the six steps are `create` actions. The
+Wide IP publication comes last. Its immediate prerequisite is the DNS A pool.
+
+```sh
+ruby bindings/ruby/examples/estate/estate.rb fixtures/estate/checkout-rehearsal.json preview
+```
+
+<a id="ruby-checkout-publication-prerequisite"></a>
+
+<!-- example-links: dynamic-ruby-estate -->
+
+```ruby
+require "bigip"
+
+estate = BigIP::EstateFixture.new("fixtures/estate/checkout-rehearsal.json")
+publication = estate.preview.last
+puts [publication.action, publication.id.authority, publication.id.name].join(" ")
+publication.requires.each do |dependency|
+  puts "requires #{dependency.authority} #{dependency.name}"
+end
+check = estate.check
+puts "fixture ready: #{check.ready?}"
+```
+
+```text
+create dns /Common/checkout.example.net
+requires dns /Common/checkout-a
+fixture ready: true
+```
+
+The `dns` key is the [authority](../../../docs/glossary.rst#term-Authority).
+The checkout manifest assigns writer `dns-a` to it. `check` verifies the
+proposed fixture changes and their inverses against the fixture observations.
+When required evidence is missing, inspect `check.blockers` before running
+another operation. For connected publication, obtain current device evidence
+and verify the serving path and peer convergence before switching DNS.
+
+[EstateFixture#preview](../../../ruby-api/BigIP/EstateFixture.html#method-i-preview) ·
+[EstateFixture#check](../../../ruby-api/BigIP/EstateFixture.html#method-i-check) ·
+[Checkout placement](../../../docs/design/checkout-workload.md#estate-placement) ·
+[Readiness for estate handoff](../../../docs/design/device-onboarding.md#hand-a-ready-device-to-the-estate)
+
 ## Rehearse checkout publication and rollback
 
 The [checkout program](../examples/estate/estate.rb) uses the
