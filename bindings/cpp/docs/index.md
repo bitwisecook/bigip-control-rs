@@ -528,15 +528,28 @@ Use `workload_status()` to read device-reported state for a native workload.
 
 ## Review Declarative Onboarding
 
-Use `Device::onboarding_extension()` to read the installed extension.
-Review the scope with `onboarding_preview()` and the native field changes
-with `onboarding_changes()`. These calls return JSON and make no device change.
-Use `onboarding()` with the reviewed document and a versioned `SecretToken`
-to draft a checked device transaction. Follow an existing task by UUID
-with `onboarding_task()`.
+Use `Device::onboarding_extension()` to read the installed extension and its
+schema range. Use `onboarding_task(uuid)` to read an existing task. The result
+owns its fields and has an `OnboardingTaskState`, optional result code and
+optional message identifier. Both reads use the configured device and leave
+the task unchanged.
 
-[Onboarding and baseline design](../../../docs/design/layers.md#baseline)
-· [Refusal fixture](../tests/adaptor/adaptor_test.cpp)
+```cpp
+const auto extension = device.onboarding_extension();
+const auto task = device.onboarding_task(uuid);
+if (task.state == bigip::OnboardingTaskState::failed && task.result_code) {
+    std::cerr << "DO task " << task.id << " returned " << *task.result_code << '\n';
+}
+```
+
+Use `onboarding_extension_json()` and `onboarding_task_json()` when you need
+the serialised reports. Use `onboarding_preview()` to review the scope and
+`onboarding_changes()` to compare native fields. Both review methods return
+JSON. Use `onboarding()` with the reviewed document and a versioned
+`SecretToken` to draft a checked device transaction.
+
+[Onboarding and baseline design](../../../docs/design/device-onboarding.md#configure-the-device-with-declarative-onboarding)
+· [C++ fixture](../tests/adaptor/adaptor_test.cpp)
 
 ## Coordinate an estate stage
 

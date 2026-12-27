@@ -19,6 +19,7 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <type_traits>
 #include <vector>
 
@@ -782,8 +783,44 @@ static void onboarding_refuses_invalid_or_unavailable_inputs_without_writes() {
         [&] { (void)device.onboarding_preview(R"({"password": fixture-secret})"); },
         "bigip.c.argument");
     assert(error.message().find("fixture-secret") == std::string::npos);
-    expect<bigip::error>([&] { (void)device.onboarding_task("../info"); }, "bigip.key.invalid");
+    expect<bigip::invalid_error>([&] { (void)device.onboarding_task("../info"); }, "bigip.key.invalid");
     assert(lab.writes() == 0);
+}
+
+static void onboarding_results_own_their_values() {
+    const std::string id = "d7b29a78-374f-4d15-ae25-90e23bfc312c";
+    const std::string root = "/mgmt/shared/declarative-onboarding";
+    unsigned reads = 0;
+    const auto connection = bigip::transport::Connection::exchange(
+        [&](const bigip::RestMessage &request) -> bigip::RestAnswer {
+            assert(request.method == "GET" && request.body.empty());
+            ++reads;
+            if (request.target == root + "/info") {
+                return {200, {}, R"({"version":"1.49.0","schemaCurrent":"1.47.0","schemaMinimum":"1.0.0"})"};
+            }
+            assert(request.target == root + "/task/" + id);
+            if (reads == 4) return {200, {}, "{\"id\":\"" + id + "\"}"};
+            return {200, {}, "{\"id\":\"" + id + "\",\"result\":{\"status\":\"OK\",\"code\":200}}"};
+        });
+    const auto [extension, completed, unknown] = [&] {
+        bigip::Drivers drivers;
+        drivers.add("east-a", bigip::Driver::rest(connection));
+        const auto adaptor = bigip::Adaptor::open(drivers);
+        const auto device = device_of(adaptor);
+        auto installed = device.onboarding_extension();
+        assert(device.onboarding_extension_json().find("\"schema_current\":\"1.47.0\"") != std::string::npos);
+        auto done = device.onboarding_task(id);
+        auto absent = device.onboarding_task(id);
+        assert(device.onboarding_task_json(id).find("\"state\":\"succeeded\"") != std::string::npos);
+        assert(reads == 5);
+        return std::tuple{std::move(installed), std::move(done), std::move(absent)};
+    }();
+    assert(extension.version == "1.49.0" && extension.schema_current == "1.47.0");
+    assert(extension.schema_minimum == "1.0.0");
+    assert(completed.id == id && completed.state == bigip::OnboardingTaskState::succeeded);
+    assert(completed.result_code == 200 && !completed.rolled_back && !completed.message_id);
+    assert(unknown.id == id && unknown.state == bigip::OnboardingTaskState::unknown);
+    assert(!unknown.result_code && !unknown.rolled_back && !unknown.message_id);
 }
 
 static void an_estate_stage_prepares_stops_and_commits() {
@@ -831,6 +868,7 @@ static void an_estate_stage_prepares_stops_and_commits() {
 int main() {
     workload_constructors_return_unadmitted_drafts();
     onboarding_refuses_invalid_or_unavailable_inputs_without_writes();
+    onboarding_results_own_their_values();
     an_estate_stage_prepares_stops_and_commits();
     a_composition_owns_its_drivers();
     a_load_gives_a_typed_view();

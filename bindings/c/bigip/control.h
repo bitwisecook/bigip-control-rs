@@ -638,6 +638,20 @@ bigip_result bigip_device_software_inventory(const bigip_device *device, const b
  *  Free the result with bigip_text_free(). */
 bigip_result bigip_device_onboarding_extension(const bigip_device *device, const bigip_call *call,
                                                char **json, bigip_error **error);
+/** An owned observation of the installed Declarative Onboarding extension. */
+typedef struct bigip_onboarding_extension bigip_onboarding_extension;
+/** Reads the installed extension. A device without DO gives a not-found error. */
+bigip_result bigip_onboarding_extension_read(const bigip_device *device, const bigip_call *call,
+                                              bigip_onboarding_extension **extension, bigip_error **error);
+/** Frees the extension observation. NULL is safe. */
+void bigip_onboarding_extension_free(bigip_onboarding_extension *extension);
+/** Borrows the version until the extension is freed. NULL if the extension is NULL. */
+const char *bigip_onboarding_extension_version(const bigip_onboarding_extension *extension);
+/** Borrows the newest accepted schema version. NULL if the extension is NULL. */
+const char *bigip_onboarding_extension_schema_current(const bigip_onboarding_extension *extension);
+/** Borrows the oldest accepted schema version. NULL if the extension is NULL. */
+const char *bigip_onboarding_extension_schema_minimum(const bigip_onboarding_extension *extension);
+
 /** Shows what a deployment of the DO document would change, without a change of the device. The JSON
  *  has names and no values. bindings/c/docs/index.md has its members. Free it with bigip_text_free(). */
 bigip_result bigip_device_onboarding_preview(const bigip_device *device, const char *document,
@@ -651,6 +665,32 @@ bigip_result bigip_device_onboarding_changes(const bigip_device *device, const c
  *  unknown), result_code, rolled_back and message_id. Free the result with bigip_text_free(). */
 bigip_result bigip_device_onboarding_task(const bigip_device *device, const char *id,
                                           const bigip_call *call, char **json, bigip_error **error);
+/** An owned result of reading one Declarative Onboarding task. */
+typedef struct bigip_onboarding_task bigip_onboarding_task;
+/** Task states. The unknown state gives no evidence of success. */
+typedef uint32_t bigip_onboarding_task_state;
+enum {
+    BIGIP_ONBOARDING_TASK_UNKNOWN = 0,
+    BIGIP_ONBOARDING_TASK_RUNNING = 1,
+    BIGIP_ONBOARDING_TASK_SUCCEEDED = 2,
+    BIGIP_ONBOARDING_TASK_FAILED = 3,
+};
+/** Reads the result of one task from its UUID on this device. Does not start a task. */
+bigip_result bigip_onboarding_task_read(const bigip_device *device, const char *id,
+                                       const bigip_call *call, bigip_onboarding_task **task, bigip_error **error);
+/** Frees the task observation. NULL is safe. */
+void bigip_onboarding_task_free(bigip_onboarding_task *task);
+/** Borrows the verified UUID until the task is freed. NULL if the task is NULL. */
+const char *bigip_onboarding_task_id(const bigip_onboarding_task *task);
+/** Returns the reported state, or BIGIP_ONBOARDING_TASK_UNKNOWN for NULL. */
+bigip_onboarding_task_state bigip_onboarding_task_get_state(const bigip_onboarding_task *task);
+/** Writes the task body result code when present. Returns false without writing for an absent code or NULL. */
+bool bigip_onboarding_task_result_code(const bigip_onboarding_task *task, uint16_t *value);
+/** True when the response reports rollback. The restore can be incomplete. */
+bool bigip_onboarding_task_rolled_back(const bigip_onboarding_task *task);
+/** Borrows the message identifier until the task is freed. NULL when absent. */
+const char *bigip_onboarding_task_message_id(const bigip_onboarding_task *task);
+
 /** Reads a statistics facet for a kind against a loaded view of this device.
  *  JSON contains authority, samples, unjoined rows and refused fields.
  *  Each sample includes a recursive object key, source, epoch, time_unix_ns

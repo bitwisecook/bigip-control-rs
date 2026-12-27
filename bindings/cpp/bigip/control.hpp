@@ -1794,6 +1794,30 @@ struct AccountAccess {
     bool sees_all_partitions; /**< The account sees every partition. */
 };
 
+/** Installed Declarative Onboarding (DO) extension and its schema range. */
+struct OnboardingExtension {
+    std::string version; /**< Installed extension version. */
+    std::string schema_current; /**< Newest supported declaration schema. */
+    std::string schema_minimum; /**< Oldest supported declaration schema. */
+};
+
+/** States of one named Declarative Onboarding task. */
+enum class OnboardingTaskState : std::uint32_t {
+    unknown = BIGIP_ONBOARDING_TASK_UNKNOWN,
+    running = BIGIP_ONBOARDING_TASK_RUNNING,
+    succeeded = BIGIP_ONBOARDING_TASK_SUCCEEDED,
+    failed = BIGIP_ONBOARDING_TASK_FAILED,
+};
+
+/** An owned observation of one Declarative Onboarding task. */
+struct OnboardingTask {
+    std::string id; /**< Verified UUID of the task. */
+    OnboardingTaskState state; /**< Current reported state. */
+    std::optional<std::uint16_t> result_code; /**< Result code from the task body, if reported. */
+    bool rolled_back; /**< DO reported a rollback. A restore can be incomplete. */
+    std::optional<std::string> message_id; /**< Native message identifier, if reported. */
+};
+
 /** What an adoption records. */
 struct Adoption {
     std::string_view owner = {}; /**< The owner, such as an application. */
@@ -1933,8 +1957,22 @@ public:
         });
     }
 
-    /** Reads the installed Declarative Onboarding extension and schema range as JSON. */
-    std::string onboarding_extension(const Call &call = Call::none()) const {
+    /**
+     * Reads the installed Declarative Onboarding extension and supported schema range.
+     * @throws not_found_error If the device has no DO extension.
+     */
+    OnboardingExtension onboarding_extension(const Call &call = Call::none()) const {
+        bigip_onboarding_extension *extension = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_onboarding_extension_read(device_.get(), call.native(), &extension, error);
+        });
+        const detail::Owned<bigip_onboarding_extension, bigip_onboarding_extension_free> owned(extension);
+        return {bigip_onboarding_extension_version(extension), bigip_onboarding_extension_schema_current(extension),
+                bigip_onboarding_extension_schema_minimum(extension)};
+    }
+
+    /** Reads the installed extension and schema range as JSON. */
+    std::string onboarding_extension_json(const Call &call = Call::none()) const {
         return read_json([&](char **out, bigip_error **error) {
             return bigip_device_onboarding_extension(device_.get(), call.native(), out, error);
         });
@@ -1956,8 +1994,29 @@ public:
         });
     }
 
-    /** Reads a specific DO task by UUID and returns its status as JSON. */
-    std::string onboarding_task(std::string_view id, const Call &call = Call::none()) const {
+    /**
+     * Reads a DO task observation by UUID. Does not start or continue a task.
+     * The result owns its fields and remains usable after the device is closed.
+     */
+    OnboardingTask onboarding_task(std::string_view id, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(id);
+        bigip_onboarding_task *task = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_onboarding_task_read(device_.get(), text.c_str(), call.native(), &task, error);
+        });
+        const detail::Owned<bigip_onboarding_task, bigip_onboarding_task_free> owned(task);
+        std::optional<std::uint16_t> result_code;
+        std::uint16_t code = 0;
+        if (bigip_onboarding_task_result_code(task, &code)) result_code = code;
+        const char *message = bigip_onboarding_task_message_id(task);
+        return {bigip_onboarding_task_id(task),
+                static_cast<OnboardingTaskState>(bigip_onboarding_task_get_state(task)),
+                result_code, bigip_onboarding_task_rolled_back(task),
+                message ? std::optional<std::string>(message) : std::nullopt};
+    }
+
+    /** Reads a DO task by UUID and returns its status as JSON. */
+    std::string onboarding_task_json(std::string_view id, const Call &call = Call::none()) const {
         const auto text = detail::c_text(id);
         return read_json([&](char **out, bigip_error **error) {
             return bigip_device_onboarding_task(device_.get(), text.c_str(), call.native(), out, error);
