@@ -345,6 +345,61 @@ fn only_known_links_can_be_followed() {
 }
 
 #[test]
+fn a_vlan_group_follows_vlan_and_tunnel_members_in_archive_and_rest() {
+    let text = include_str!("../../../fixtures/objects/vlan-group-members.scf");
+    let device = Device {
+        collections: BTreeMap::from([
+            (
+                "net/vlan-group".to_owned(),
+                vec![
+                    json!({"fullPath": "/Common/paired", "members": ["/Common/application", "/Common/edge"]}),
+                    json!({"fullPath": "/Common/tunnel-group", "members": [{"fullPath": "/Common/offline-vxlan"}]}),
+                    json!({"fullPath": "/Common/mixed", "members": ["/Common/application", "/Common/offline-vxlan"]}),
+                ],
+            ),
+            (
+                "net/vlan".to_owned(),
+                vec![
+                    json!({"fullPath": "/Common/application", "tag": 230}),
+                    json!({"fullPath": "/Common/edge", "tag": 231}),
+                ],
+            ),
+            (
+                "net/tunnels/tunnel".to_owned(),
+                vec![json!({"fullPath": "/Common/offline-vxlan", "key": 801})],
+            ),
+        ]),
+        changes: Mutex::new(0),
+    };
+    let read_members = Read::kind("net/vlan-group").follow("members").whole();
+    assert_eq!(
+        kinds(&read_members).unwrap(),
+        ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"]
+            .into_iter()
+            .map(Kind::new)
+            .collect()
+    );
+    for view in [
+        read(archive(text), &read_members).unwrap(),
+        read(rest(device), &read_members).unwrap(),
+    ] {
+        let paired = find(&view, "net/vlan-group", "/Common/paired");
+        let application = find(&view, "net/vlan", "/Common/application");
+        let edge = find(&view, "net/vlan", "/Common/edge");
+        assert_eq!(paired.targets("members").unwrap(), [application, edge]);
+        assert_eq!(application.value("tag"), Some(&Value::Integer(230)));
+        assert_eq!(edge.value("tag"), Some(&Value::Integer(231)));
+
+        let tunnel_group = find(&view, "net/vlan-group", "/Common/tunnel-group");
+        let tunnel = find(&view, "net/tunnels/tunnel", "/Common/offline-vxlan");
+        assert_eq!(tunnel_group.targets("members").unwrap(), [tunnel]);
+        assert_eq!(tunnel.value("key"), Some(&Value::Integer(801)));
+        let mixed = find(&view, "net/vlan-group", "/Common/mixed");
+        assert_eq!(mixed.targets("members").unwrap(), [application, tunnel]);
+    }
+}
+
+#[test]
 fn a_node_without_a_monitor_is_the_same_in_an_archive_and_rest() {
     let text = "\
 ltm node /Common/off {

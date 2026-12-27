@@ -11430,6 +11430,12 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "net/vlan-group#members"
+facts = { to = ["net/tunnels/tunnel", "net/vlan"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/vlan-group#migration-keepalive"
 facts = { keywords = ["disabled", "enabled"], closed = true }
 

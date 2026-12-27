@@ -3443,6 +3443,7 @@ net/vlan-group#auto-lasthop	closed	default enabled disabled
 net/vlan-group#bridge-in-standby	closed	disabled enabled
 net/vlan-group#bridge-multicast	closed	disabled enabled
 net/vlan-group#bridge-traffic	closed	disabled enabled
+net/vlan-group#members	links	net/tunnels/tunnel net/vlan
 net/vlan-group#migration-keepalive	closed	disabled enabled
 net/vlan-group#mode	closed	opaque translucent transparent virtual-wire
 net/vlan-group#vwire-propagate-linkstatus	open	disabled enabled

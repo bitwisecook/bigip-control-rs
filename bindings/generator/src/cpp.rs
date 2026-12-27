@@ -337,11 +337,15 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
         }
         Shape::Links => {
             let to = target_class(interface, Some(field));
+            let filter = field
+                .filter
+                .as_deref()
+                .map_or_else(String::new, |kind| format!(", nullptr, \"{kind}\""));
             function(
                 &field.doc(),
                 &format!("::bigip::model::Links<{to}>"),
                 &name,
-                &format!("links_<{to}>(\"{id}\")"),
+                &format!("links_<{to}>(\"{id}\"{filter})"),
             );
             return;
         }
