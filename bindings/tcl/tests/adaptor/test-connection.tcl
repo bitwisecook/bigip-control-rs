@@ -83,6 +83,59 @@ proc ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
     }
 }
 
+# A cache needs an explicit age on each load that can use a previous observation.
+proc ::adaptor_test::a_composed_cache_answers_only_kept_loads {} {
+    variable pool
+    variable web1
+    variable calls
+    set lab [fixture]
+    set calls 0
+    set rest [exchange_driver [list ::adaptor_test::send $lab]]
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::ListDriver new {}}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::ListDriver new [list $rest] -rule unknown}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::CachedDriver new $rest -1}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::CachedDriver new $rest -9223372036854775809}
+    set list [::bigip::ListDriver new [list $rest]]
+    $rest destroy
+    set cache [::bigip::CachedDriver new $list 300000 -max-bytes 1048576]
+    $list destroy
+    set adaptor [::bigip::Adaptor open [dict create east-a $cache]]
+    $cache destroy
+    try {
+        set device [$adaptor device east-a]
+        set key [$device ref ltm/pool $pool]
+        set view [$device load_kept 60000 -keys [list $key] -timeout 5000]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 2 "initial ratio"
+        set initial $calls
+        if {$initial == 0} {error "the first kept load did not contact the fixture"}
+
+        set view [$device load_kept 60000 -keys [list $key]]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 2 "kept ratio"
+        same $calls $initial "kept load sends no request"
+
+        $device load -keys [list $key]
+        set fresh $calls
+        if {$fresh <= $initial} {error "the ordinary load used an earlier observation"}
+        $device load_kept 0 -keys [list $key]
+        if {$calls <= $fresh} {error "a zero age used an earlier observation"}
+        refused {BIGIP INVALID bigip.tcl.argument} {$device load_kept -1 -keys [list $key]}
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            $device load_kept -18446744073709551615 -keys [list $key]
+        }
+
+        set tx [$device transaction -request-id cached-write-1]
+        $tx set $key [list members $web1 ratio] 5
+        $tx load
+        set outcome [$tx commit]
+        same [$outcome committed] 1 "cached driver commit"
+        set view [$device load_kept 60000 -keys [list $key]]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 5 "ratio after commit"
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
 # Each option of a driver takes the connection or the driver that it names, with no I/O.
 proc ::adaptor_test::a_driver_takes_its_options {} {
     set https [::bigip::Connection https 127.0.0.1:1 ops -verify_tls 0]

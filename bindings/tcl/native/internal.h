@@ -95,6 +95,11 @@ typedef enum {
 } Operation;
 
 typedef struct {
+    bigip_load_options options;
+    uint64_t max_age_ms;
+} Load;
+
+typedef struct {
     const bigip_view *view;
     const char *kind;
 } Statistics;
@@ -162,6 +167,7 @@ bool run_job(Job *job);
 Callback *new_callback(Tcl_Interp *interp, Tcl_Obj *command);
 void free_callback(void *context);
 int limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit);
+int unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *message);
 int wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit);
 int busy(Tcl_Interp *interp, State *state);
 int handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to);
@@ -203,6 +209,8 @@ int cmd_connection_exchange(Tcl_Interp *interp, State *state, Tcl_Obj *const obj
 int cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_list(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_cached(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_tmui(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_asm(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -212,6 +220,7 @@ int add_drivers(Tcl_Interp *interp, State *state, bigip_drivers *drivers, const 
 int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_load_kept(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

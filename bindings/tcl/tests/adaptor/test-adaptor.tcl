@@ -107,6 +107,7 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::a_prepared_transaction_switches_on_commit_or_stops
 ::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place
 ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
+::adaptor_test::a_composed_cache_answers_only_kept_loads
 ::adaptor_test::a_driver_takes_its_options
 ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver
 ::adaptor_test::a_connection_takes_the_credentials_of_the_providers

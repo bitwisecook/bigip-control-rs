@@ -12,7 +12,7 @@ oo::class create ::bigip::adaptor::Device {
     # The ref of an object of a class or a kind: the list {kind name}. No I/O.
     method ref {class {name {}}} {return [my Native key [::bigip::model::kind $class] $name]}
 
-    # Loads objects, and returns a ::bigip::adaptor::View of them. The device owns the view.
+    # Loads fresh observations into a ::bigip::adaptor::View. The device owns the view.
     #
     #   -kinds    Every object of each of these classes or kinds, such as ltm::Virtual.
     #   -keys     Single objects, by ref.
@@ -22,15 +22,25 @@ oo::class create ::bigip::adaptor::Device {
     #   -whole    1 says that the account sees every partition, so a missing object is absent.
     #   -timeout  The limit of the wait in milliseconds.
     method load {args} {
-        set options [::bigip::_options $args \
+        my Load load {} $args
+    }
+
+    # Loads observations and permits a cache answer within the caller's age limit in milliseconds.
+    # The driver's limit also applies. Use load for fresh evidence. Transactions read fresh.
+    method load_kept {max_age_ms args} {
+        my Load load_kept [list $max_age_ms] $args
+    }
+
+    method Load {operation extra args_list} {
+        set options [::bigip::_options $args_list \
             {-kinds {} -keys {} -follow {} -partial 0 -whole 0 -timeout 0}]
         foreach option {-partial -whole} {
             if {![string is boolean -strict [dict get $options $option]]} {::bigip::_invalid "$option takes a Boolean"}
         }
-        return [my own ::bigip::adaptor::View [my Native load \
+        return [my own ::bigip::adaptor::View [my Native $operation \
             [lmap name [dict get $options -kinds] {::bigip::model::kind $name}] \
             [my Refs [dict get $options -keys]] [string map {_ -} [dict get $options -follow]] \
-            [dict get $options -whole] [dict get $options -partial] [dict get $options -timeout]]]
+            [dict get $options -whole] [dict get $options -partial] [dict get $options -timeout] {*}$extra]]
     }
 
     method Refs {objects} {

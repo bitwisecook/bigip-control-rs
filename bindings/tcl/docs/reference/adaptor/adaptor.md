@@ -58,8 +58,9 @@ try {
 | `::bigip::RestDriver new connection ?-tmui t?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
 | `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?` | `read`, `writer` |
 | `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::ListDriver new drivers ?-rule ordered?`, `::bigip::CachedDriver new driver maxAgeMs ?-max-bytes bytes?` | none |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
-| Device | `authority`, `ref class ?name?`, `load`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
+| Device | `authority`, `ref class ?name?`, `load`, `load_kept maxAgeMs`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
 | View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `to_dict` |
 | Object | a method for each field, `ref`, `kind`, `name`, `parent`, `view`, `names field`, `links field ?class?`, `used_by ?class?`, `field_state field`, `to_dict` |
 | Edit | `configure -field value ...`, `clear field ...`, `part field name`, `add field name ?-field value ...?`, `remove field name`, `fields`, `ref` |
@@ -77,9 +78,10 @@ try {
   tmsh of the fixture) and `exchange exchange`. The exchange has the contract of
   [`Exchange`](../../index.md#write-an-exchange-in-tcl). A connection holds no password,
   and a driver keeps its own copy of it.
-- **Drivers.** A dictionary from an authority to an `ArchiveDriver`, a live configuration driver,
-  or a list of live drivers in order, such as `[list $tmsh $rest]`. A configuration read uses
-  the next driver only when the one before it did not send. A write goes through the first
+- **Drivers.** A dictionary from an authority to one driver. Use a
+  [composition](#compose-drivers-and-permit-cached-reads) for a list or cache.
+  Existing ordered lists remain valid. A configuration read uses the next
+  driver only when the previous one did not send. A write goes through the first
   driver that carries the whole change. When no driver does, it runs as ordered groups.
   A live list may contain `RestDriver`, `TmshDriver` and `TmctlDriver`. An archive is read-only.
   Its `-format` is `scf`, `ucs` or `qkview`, and without it the driver infers the format. Its
@@ -100,7 +102,7 @@ try {
   the ref of a part, for `$tx add` and `$tx delete`: the list `{kind name ref}` with the ref of its
   object. Each command that takes a ref also takes an object.
 - **Load.** `$device load ?-kinds classes? ?-keys refs? ?-follow paths? ?-partial bool?
-  ?-whole bool? ?-timeout ms?` gives a view. `-kinds` reads all the objects of the classes, and
+  ?-whole bool? ?-timeout ms?` gives a view of fresh observations. `-kinds` reads all the objects of the classes, and
   `-keys` reads the objects that you name. `-follow` also reads the objects at the end of the
   links, such as `{default_pool.monitor rules}`. With `-partial 1`, a kind that the device refuses
   does not stop the load: `$view refused` gives its error, and the use of that kind is an error.
@@ -158,6 +160,25 @@ try {
   `commit` sends the switch and gives the outcome. `stop` aborts before the switch, gives
   up the locks and gives the status. A second `commit` or `stop` gives
   `bigip.prepare.done`.
+
+## Compose drivers and permit cached reads
+
+```tcl
+set ordered [::bigip::ListDriver new [list $tmsh $rest] -rule ordered]
+set cache [::bigip::CachedDriver new $ordered 300000 -max-bytes 67108864]
+set adaptor [::bigip::Adaptor open [dict create east-a $cache]]
+set device [$adaptor device east-a]
+set view [$device load_kept 60000 -keys [list [$device ref ltm/pool /Common/checkout]]]
+```
+
+The list and cache retain their children. The adaptor retains the top-level
+driver. Destroy the TclOO objects when their owners have copied the native
+handles. This read permits observations up to 60 seconds old from a cache
+configured for at most 5 minutes. Use `load` when you need fresh evidence.
+Transaction baselines, qualification, readback and recovery all read fresh.
+
+[Linked driver composition diagram](../../../../../docs/design/api/adapter.md#driver-composition-diagram) ·
+[Cache rules](../../../../../docs/design/api/adapter.md#caches).
 
 ## Device statistics
 

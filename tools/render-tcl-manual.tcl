@@ -88,6 +88,8 @@ Use [uri #load {device load}] to read the selected source. It waits on the Tcl c
 and returns a [uri View.html {view}] without changing configuration. Use [option -timeout]
 for the wait limit in milliseconds. Zero gives no limit. A timeout is a Tcl error with
 [option -errorcode] beginning [const {BIGIP CANCELLED bigip.wait.timeout}].
+Use [uri #load_kept {device load_kept}] with an explicit positive age to permit an
+earlier observation from a [uri CachedDriver.html {cached driver}].
 [para]
 The device owns each view and the view owns its object commands. Keep the view and its
 owners alive while you use those commands. Use [method destroy] to release the view and
@@ -101,6 +103,24 @@ to inspect the source, presence and field states. If you request [option -partia
 [para]
 [uri ../python-api/glossary.html#term-View {View}] ·
 [uri ../python-api/glossary.html#term-Observation {Observation}].
+}
+        }
+        ListDriver {
+            append page {[para]
+Retains an ordered list of drivers for one authority. A read falls back only
+after the previous driver did not send. The first driver that can carry the
+whole change writes it. Give the resulting driver to [uri Adaptor.html#open {adaptor open}].
+[para]
+[uri ../docs/design/api/adapter.html#driver-composition-diagram {Linked driver composition diagram}].
+}
+        }
+        CachedDriver {
+            append page {[para]
+Retains a driver and limits the age and approximate size of kept observations.
+Use [uri Device.html#load_kept {device load_kept}] to permit an earlier observation.
+Ordinary loads, transaction baselines, qualification, readback and recovery use fresh evidence.
+[para]
+[uri ../docs/design/api/adapter.html#caches {Shared cache rules}].
 }
         }
         Transaction {
@@ -137,7 +157,23 @@ stays available after the transaction is destroyed.
     append page {[section Methods]
 [list_begin definitions]
 }
-    foreach method [lsort [info class methods $class -all]] {
+    switch -- $name {
+        ListDriver {
+            append page {[call [cmd ::bigip::ListDriver] [method new] [arg drivers] [opt {-rule ordered}]]
+}
+        }
+        CachedDriver {
+            append page {[call [cmd ::bigip::CachedDriver] [method new] [arg driver] [arg maxAgeMs] [opt {-max-bytes bytes}]]
+}
+        }
+    }
+    set methods [lsort [info class methods $class -all]]
+    if {$name eq "Device" && "load_kept" in $methods} {
+        # Keep the existing numeric doctools method anchors on their original calls.
+        set methods [lsearch -all -inline -not -exact $methods load_kept]
+        lappend methods load_kept
+    }
+    foreach method $methods {
         if {$method eq "destroy"} {continue}
         set synopsis [format {[method %s]%s} $method [signature [arguments $class $method]]]
         append page [format {[call %s]} $synopsis] \n

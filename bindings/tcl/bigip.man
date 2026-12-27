@@ -72,8 +72,8 @@ utility writes. [option -asm] gives a tmsh driver the carrier of the /mgmt/tm/as
 and [option -shell] a shell of the same device, for ZoneRunner. A tmctl driver reads
 statistics over a shell connection. Pair it with a REST or tmsh configuration driver.
 [call [cmd ::bigip::Adaptor] [method open] [arg drivers] [opt {-providers providers}]]
-Opens an adaptor. [arg drivers] is a dictionary from an authority to its driver, or to a
-list of drivers in order. A read uses the next driver only when the one before it did not
+Opens an adaptor. [arg drivers] maps each authority to one driver or composition.
+Existing ordered lists also work. See [sectref {Compose drivers and permit cached reads}]. A read uses the next driver only when the one before it did not
 send. A write goes through the first driver that carries the whole change. When no driver
 does, it runs as ordered groups, which need [method accept_ordered]. A live list may contain
 REST and tmsh drivers and tmctl for statistics. The adaptor takes a copy of each driver.
@@ -96,7 +96,7 @@ Returns the ref of an object: the list of its catalogue kind and its full name. 
 name such as [const ltm::Pool], or a kind such as [const ltm/pool]. No I/O. Each command that takes
 a ref or a key also takes an object of a view.
 [call [arg device] [method load] [opt {-kinds classes}] [opt {-keys refs}] [opt {-follow paths}] [opt {-partial bool}] [opt {-whole bool}] [opt {-timeout ms}]]
-Loads every object of the classes, or the objects of the refs, into a view. [option -follow] also
+Loads fresh observations of every object of the classes, or of the objects of the refs, into a view. [option -follow] also
 loads the objects at the end of the links, such as [const default_pool.monitor]. With
 [option -partial], a kind that the device refuses does not stop the load.
 [call [arg view] [method get] [arg class] [opt [arg name]]]
@@ -750,4 +750,42 @@ dictionaries or lists. [cmd ::bigip::value] adds a JSON type to the values of a
 configuration that has a different schema for each kind. If the protocol
 rejects a request, the method causes a Tcl error with the error code
 BIGIP, the type, the code and the fields.
+[subsection {Compose drivers and permit cached reads}]
+[list_begin definitions]
+[call [cmd ::bigip::ListDriver] new [arg drivers] [opt {-rule ordered}]]
+Retains a non-empty list of drivers for one authority. A read falls back only
+after the previous driver did not send. The first driver that can carry the
+whole change writes it. Call [method accept_ordered] before submitting a
+change that needs ordered groups.
+[call [cmd ::bigip::CachedDriver] new [arg driver] [arg maxAgeMs] [opt {-max-bytes bytes}]]
+Retains a driver and keeps configuration observations within the age limit.
+The approximate byte limit defaults to 67108864. Both wrappers retain native
+copies, so you can destroy the TclOO children after construction.
+[call [arg device] [method load_kept] [arg maxAgeMs] [opt {-kinds classes}] [opt {-keys refs}] [opt {-follow paths}] [opt {-partial bool}] [opt {-whole bool}] [opt {-timeout ms}]]
+Uses the same selection and view ownership as [method load]. It permits an
+earlier observation only within both the call's age limit and the driver's
+cache limit. Zero requires fresh evidence. Ordinary loads, transaction
+baselines, qualification, readback and recovery use fresh evidence.
+[list_end]
+[para]
+[uri ../docs/design/api/adapter.html#driver-composition-diagram {Linked driver composition diagram}] ·
+[uri ListDriver.html {ListDriver reference}] · [uri CachedDriver.html {CachedDriver reference}].
+[example {
+set lab [::bigip::FixtureDevice new /P/checkout {/P/web1:8443 2}]
+set connection [::bigip::Connection fixture $lab]
+set leaf [::bigip::RestDriver new $connection]
+set ordered [::bigip::ListDriver new [list $leaf]]
+set cached [::bigip::CachedDriver new $ordered 300000]
+set adaptor [::bigip::Adaptor open [dict create east-a $cached]]
+foreach object [list $connection $leaf $ordered $cached] {$object destroy}
+try {
+    set device [$adaptor device east-a]
+    set ref [$device ref ltm/pool /P/checkout]
+    set view [$device load_kept 60000 -keys [list $ref]]
+    puts [dict get [$view to_dict] objects $ref parts /P/web1:8443 fields ratio value]
+} finally {
+    $adaptor destroy
+    $lab destroy
+}
+}]
 [manpage_end]
