@@ -350,6 +350,14 @@ Glossary
    DS-Lite
       Dual-Stack Lite. A method for carrying IPv4 traffic over an IPv6 network.
 
+   Singleton
+      A kind represented by a single native object in its scope. A
+      device-wide singleton can use an empty object path.
+
+   Log rotation
+      Replacement of an active log file with a new one, with separate rules
+      that govern how many older files to keep.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later

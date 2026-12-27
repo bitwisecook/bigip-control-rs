@@ -1,0 +1,15 @@
+digraph python_system_logging {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    selector [label="Device.key
+Select kind and empty path"];
+    view [label="Device.load
+Read the named singleton"];
+    syslog [label="Syslog
+Read saved facility and message settings"];
+    rotate [label="LogRotate
+Read saved rotation settings"];
+    selector -> view;
+    view -> syslog;
+    view -> rotate;
+}

@@ -9221,3 +9221,42 @@ diagram = "python-tunnel-profile-variants"
 example = "tunnel-profile-variants-python-example"
 snippet = "inspect_ipip"
 primary_properties = ["defaults_from"]
+
+[families.system-logging]
+title = "Read saved logging and rotation singletons"
+source = "bindings/python/examples/adaptor/inspect_system_logging.py"
+expected = "Syslog: auth-priv notice to emerg; console True, ISO date True\nLog rotation: common backlogs 7; maximum size 10485760; iApps LX rotations 5"
+example_caption = "Read the device-wide syslog and rotation configuration from the same SCF"
+diagram_caption = "Each device-wide settings object uses a different kind and the same empty path. A view contains the saved settings for the requested singleton."
+diagram_alt = "Device.key creates one key for the syslog kind and one for the log rotation kind. Each uses an empty path. Typed loading gives the configured facility severity range and rotation settings separately."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Read an object into a Python view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read a separately configured logging destination", target = "bigip_control.model.sys.LogConfigDestinationRemoteSyslog" }, { action = "Read the saved settings of a logging filter", target = "bigip_control.model.sys.LogConfigFilter" }, { action = "Select a native kind and object path", target = "bigip_control.Device.key" }]
+
+[entities."bigip_control.model.sys.Syslog"]
+family = "system-logging"
+context = "Syslog represents the device-wide native sys/syslog configuration."
+effect_title = "Read saved severity bounds and message settings"
+effect = "Use the syslog kind and an empty path to select this singleton. Read auth_priv_from and auth_priv_to for the configured auth-priv severity bounds. Read console_log and iso_date for the saved console and date settings. Use a separate observation to check log contents or delivery."
+usage = "The example checks notice to emerg for auth-priv and checks the enabled console and ISO date settings in an archive."
+terms = ["Syslog", "Syslog facility", "Singleton", "Observation"]
+diagram = "python-system-logging"
+example = "system-logging-python-example"
+snippet = "inspect_syslog"
+primary_properties = ["auth_priv_from", "auth_priv_to", "console_log", "iso_date"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.LogRotate"]
+family = "system-logging"
+context = "LogRotate represents the device-wide native sys/log-rotate settings."
+effect_title = "Read saved backlog, file-size and extension rotation settings"
+effect = "Use the log rotation kind and an empty path to select this singleton. Read common_backlogs for the configured retention count, max_file_size for the size setting and ilx_rotations for the configured iApps LX rotations. Use separate file evidence to verify what was retained."
+usage = "The example checks the configured backlog count of seven, maximum-size setting of 10485760 and five iApps LX rotations."
+terms = ["Log rotation", "Singleton", "Observation"]
+diagram = "python-system-logging"
+example = "system-logging-python-example"
+snippet = "inspect_rotation"
+primary_properties = ["common_backlogs", "max_file_size", "ilx_rotations"]
+legacy_generated_effect = "read-description"
