@@ -46,7 +46,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check binding coverage accounting
-        run: python tools/tests/test_binding_coverage.py
+        run: |
+          python tools/tests/test_binding_coverage.py
+          python tools/binding_coverage.py --parity-source --out "$RUNNER_TEMP/binding-parity.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: binding-parity-source
+          path: ${{ runner.temp }}/binding-parity.json
+          if-no-files-found: error
       - name: Check that the old names stay out
         run: python tools/tests/test_retired_names.py
       - name: Check Rust builds

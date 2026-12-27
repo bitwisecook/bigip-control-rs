@@ -578,6 +578,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rustdoc", type=Path, nargs="?")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--parity-source", action="store_true",
+                        help="verify the reviewed parity entries without a Rustdoc build")
     parser.add_argument("--site", type=Path, help="verify the native documentation targets")
     parser.add_argument("--rest-requests", type=Path, help="verify the scripted Rust REST request report")
     parser.add_argument("--rest-https-requests", type=Path, action="append", default=[],
@@ -587,6 +589,18 @@ def main():
     parser.add_argument("--require-rest-https-matrix", action="store_true",
                         help="fail if any configured REST HTTPS runtime report is missing")
     args = parser.parse_args()
+    if args.parity_source:
+        if any((args.rustdoc, args.rest_requests, args.rest_https_requests,
+                args.require_complete, args.require_rest_https_matrix)):
+            parser.error("--parity-source checks reviewed source entries only")
+        settings = tomllib.loads(EVIDENCE.read_text())
+        result = parity_inventory({}, settings, args.site)
+        result["rust_operations"] = None
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(f"Verified sources for {len(result['contracts'])} reviewed parity contracts")
+        return
     if args.rustdoc is None:
         if not args.require_rest_https_matrix or any((args.out, args.site, args.rest_requests, args.require_complete)):
             parser.error("supply rustdoc JSON for the API inventory, or check only --require-rest-https-matrix")
