@@ -86,8 +86,6 @@ EXAMPLE_FILES = {
                "bindings/kotlin/examples/adaptor/BigipCheckedChange.kt",
                "bindings/kotlin/examples/application/BigipRollout.kt",
                "bindings/kotlin/examples/estate/BigipEstateReaders.kt",
-               "fixtures/estate/checkout-two-site-release.json", "fixtures/estate/checkout-rehearsal.json",
-               "fixtures/estate/checkout.scf", "docs/guides/estate-topology.svg",
                "bindings/kotlin/test/adaptor/AdaptorTest.kt", "bindings/kotlin/test/errors/ErrorsTest.kt",
                "bindings/kotlin/test/driver/ErrorMatrix.kt", *ERROR_EXAMPLES),
     "java": (*TLS_PATH_FIXTURES, "bindings/java/examples/adaptor/BigipCheckedChange.java",
