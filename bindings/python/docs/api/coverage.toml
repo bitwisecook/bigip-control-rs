@@ -131,6 +131,34 @@ context = "Inspect the :term:`SVCB` :term:`Wide IP` when comparing :term:`negati
 effect = "The value gives the negative-cache TTL in seconds for the :term:`Start of Authority (SOA) <SOA>` record of its configured failure response. Inspect a DNS reply to check the records actually sent to a resolver. If this partial source omits the field, typed access reports bigip.view.not-provided."
 usage = "The synthetic source supplies a negative-cache TTL of 120 seconds. The example reads the policy without publishing or caching a DNS response."
 
+[projection_reviews."bigip_control.model.ltm.MonitorMssql"]
+property = "count"
+sample = 4
+context = "Inspect the SQL Server monitor to review how long it reuses a database connection."
+effect = "The value gives the number of probes after which the monitor closes its database connection. Zero disables closure by probe count. If this partial source omits the field, typed access reports bigip.view.not-loaded."
+usage = "The synthetic source supplies a limit of four probes. The example reads it without opening a database connection."
+
+[projection_reviews."bigip_control.model.ltm.MonitorMysql"]
+property = "interval"
+sample = 15
+context = "Inspect the MySQL monitor to review its probe cadence for a resource that is down or has unknown status."
+effect = "The value gives the configured time between checks in seconds. Use monitor events to measure the timing of individual checks. If this partial source omits the field, typed access reports bigip.view.not-loaded."
+usage = "The synthetic source supplies an interval of 15 seconds. The example reads it without issuing a MySQL probe."
+
+[projection_reviews."bigip_control.model.ltm.MonitorOracle"]
+property = "time_until_up"
+sample = 12
+context = "Inspect the Oracle monitor when reviewing how quickly a resource can return to service after a successful check."
+effect = "The value gives the configured delay in seconds from the first valid response until the monitor marks the resource up. Use monitor events to determine the status of an actual resource. If this partial source omits the field, typed access reports bigip.view.not-loaded."
+usage = "The synthetic source supplies a delay of 12 seconds. The example reads it without changing resource status."
+
+[projection_reviews."bigip_control.model.ltm.MonitorPostgresql"]
+property = "up_interval"
+sample = 0
+context = "Inspect the PostgreSQL monitor when reviewing how often it checks a resource whose status is up."
+effect = "The value gives the separate interval in seconds for a resource that is up. At zero, the monitor uses its regular interval. If this partial source omits the field, typed access reports bigip.view.not-loaded."
+usage = "The synthetic source explicitly supplies zero. The example reads the setting without contacting PostgreSQL."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
