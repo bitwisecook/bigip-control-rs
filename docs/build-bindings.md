@@ -144,7 +144,7 @@ the error `bigip.abi.version`.
 The bundle contains one shared native bridge. The bindings use the Rust code
 in three ways:
 
-- **Bridge process.** C, C++, Go and Java use the bridge for the versioned request API.
+- **Versioned requests.** The current Go module calls the native library through cgo. The legacy C, C++ and Java request clients use the bridge.
 - **Native module.** Go uses the Rust library in the same process for a driver that you
   write.
 - **In process.** Python, Ruby, Tcl, JavaScript, TypeScript and WebAssembly use the Rust

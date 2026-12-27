@@ -252,6 +252,9 @@ ADAPTOR_REFERENCE_NAMES = {
 def add_adaptor_member_aliases(app, doctree):
     """Expose the owning namespace at the established member URLs."""
     domain = app.env.get_domain("py")
+    for reference in doctree.findall(addnodes.pending_xref):
+        if reference.get("refdomain") == "py" and reference.get("reftarget") == "Key":
+            reference["reftarget"] = "bigip_control.adaptor.Key"
     for signature in doctree.findall(addnodes.desc_signature):
         for anchor in tuple(signature["ids"]):
             owner, _, member = anchor.rpartition(".")

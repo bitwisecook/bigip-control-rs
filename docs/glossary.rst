@@ -597,8 +597,9 @@ Glossary
 
    Configuration cache
       A driver wrapper that retains eligible configuration reads for a
-      limited time. The caller must allow a retained answer. A fresh read,
-      qualification, write readback and recovery bypass the cache.
+      limited time. A read can use it when the operation permits a retained
+      answer. A fresh read, qualification, write readback and recovery
+      bypass the cache.
 
    Fence
       An execution check that protects a change against a competing or stale

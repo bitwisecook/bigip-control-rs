@@ -155,7 +155,7 @@ No device or credentials are required.
 
 ## Rehearse a refused publication
 
-Build the Go SDK and install the bridge as described in the
+Build the native Go SDK as described in the
 [build guide](../../../docs/build-bindings.md). From the repository root,
 run the [complete fixture example](../examples/estate/estate/main.go).
 

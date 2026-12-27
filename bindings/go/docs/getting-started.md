@@ -6,7 +6,7 @@
 
 Read a saved listener, check a pool change and rehearse a checkout release.
 Set up [cgo and the matching static library](reference/adaptor/native.md#which-calls-need-the-package).
-Put `bigip-control-bridge` on `PATH` for the estate rehearsal. The
+Use the native Go SDK for the estate rehearsal. The
 [build and installation guide](../../../docs/build-bindings.md) describes the Go module.
 Run the commands from the source checkout. They use local files and in-memory
 fixtures without a BIG-IP address or credentials.

@@ -14,11 +14,7 @@ import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/application"
 )
 
-func TestTypedOperationsWithBridge(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to replay fixtures")
-	}
+func TestTypedOperationsWithNative(t *testing.T) {
 	read := func(path string) []byte {
 		t.Helper()
 		data, err := os.ReadFile(filepath.Join("..", "..", "..", path))
@@ -27,7 +23,7 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 		}
 		return data
 	}
-	client := bigip.Client{Executable: bridge}
+	client := bigip.Client{}
 	ctx := context.Background()
 
 	var release application.Release

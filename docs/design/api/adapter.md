@@ -330,7 +330,11 @@ If a write was possibly delivered, never retry it on another route. An alternati
 
 ## Caches
 
-A [configuration cache](../../glossary.rst#term-Configuration-cache) takes a `Source` and is one. It can thus stand in front of the ordered drivers, behind them, or in front of another cache. It is for a program that can use data that is some minutes old, such as a query. The program decides that for each load.
+A [configuration cache](../../glossary.rst#term-Configuration-cache) can
+wrap the ordered driver or one child. Use it for queries that can accept
+retained configuration. In Rust, a normal device `load` can use the configured
+cache. Use `load_kept` for a lower age limit or `load_fresh` for a source
+read. Check the native manual for the cache call in your language.
 
 - Only `load_kept` and `names_kept` can give a kept answer. Every other read takes `Call::accept_kept` off its call and goes past each cache, also if the program put it there. A baseline, a qualification, a readback and a recovery are such reads, so an old answer never protects a write.
 - The time in `load_kept` limits the age. A cache gives the time that is permitted to the source behind it, so two caches never add their ages. `View::read_at` is the start of the oldest read that the view uses.

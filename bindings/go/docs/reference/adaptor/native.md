@@ -9,19 +9,18 @@ this process through cgo.
 
 ## Which calls need the package
 
-Every call of the front door needs `adaptor/native`. The bridge starts one
-process for each call, so it cannot hold a session, a transaction or a run.
+Use `adaptor/native` for operations that hold a session, a transaction or a run.
 
 | Need | Package | cgo |
 |---|---|---|
 | `Open`, `Device`, `Load`, `Transaction`, `Run`, `Outcome` | `adaptor/native` | Yes |
 | `RestDriver.Inspect`, `TmshDriver.Read`, `TmshWriter`, `Drivers.PreviewEstate`, timing and connection samples | `adaptor/native` | Yes |
 | Your `transport.Exchange` for a connection | `transport` (the interface), `adaptor/native` (the connection) | Yes |
-| Plans of an estate from saved observations, the model drafts, the profile decoders | The bridge | No |
+| Plans of an estate from saved observations, the model drafts, the profile decoders | `bigip.Client` | Yes |
 | The error taxonomy: `bigip.Error`, `bigip.Retryable` | `bigip` | No |
 
-The package needs a C compiler and `libbigip-control.a`. It finds the library in
-the folder of the package, or in a folder of `CGO_LDFLAGS`, for example
+The SDK needs a C compiler and `libbigip-control.a`. It finds the library in
+`adaptor/native`, or in a folder of `CGO_LDFLAGS`, for example
 `CGO_LDFLAGS=-L/opt/bigip/lib`. Without cgo the package has only its value types,
 so a program that calls `Open` does not compile.
 
