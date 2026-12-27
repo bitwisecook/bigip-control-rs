@@ -161,7 +161,12 @@ export function objectKey(
  * Call this function while the native view is valid. The returned view owns its
  * copied [observations](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation) and remains
  * usable after you free the native view. This call is synchronous. Reading the
- * returned values does not refresh the source or send requests.
+ * returned values does not refresh the source or send requests. The page can
+ * retain the copy for as long as it keeps a JavaScript reference to it.
+ *
+ * Use {@link View.get} to look up a key. An `undefined` result means the view has
+ * no entry. If it has an observation, check {@link ObservedObject.presence}
+ * for `present`, `absent` or `unknown` before using its fields.
  *
  * <a id="browser-copied-view-diagram"></a>
  *
@@ -173,10 +178,15 @@ export function objectKey(
  * <a id="browser-copied-view-example"></a>
  *
  * ### Keep an observation after freeing its handles
- * Call `inspectListener(file)` with a browser File for `fixtures/archive-objects.scf`.
- * Inspect the returned observation after the function has freed the native handles.
- * Its presence is `present`.
+ * Await `inspectListener(file)` with a browser `File` for `fixtures/archive-objects.scf`.
+ * The example awaits Wasm initialisation and reads the selected file with `file.arrayBuffer()`.
+ * It then loads and copies the native view synchronously. After the native handles are freed,
+ * the promise fulfils with the view's entry for the key. For the shared SCF, presence is `present`.
+ * A failed file or archive read rejects the promise. A native refusal can provide
+ * an [error record](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/checked-execution.html#read-the-error-record).
  *
+ * In the example, {@link objectKey} copies the identity before the native load consumes it.
+ * {@link loadedView} copies the loaded evidence before the `finally` block frees the handles.
  * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/examples/adaptor/copied-observation.mjs) ·
  * [Complete browser archive scenario](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/archive-observation.html#run-the-complete-browser-example)
  *
