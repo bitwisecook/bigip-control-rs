@@ -118,7 +118,7 @@ jobs:
 
   swift-manual:
     if: github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
       - name: Check out the SHA-256 repository
         run: |
