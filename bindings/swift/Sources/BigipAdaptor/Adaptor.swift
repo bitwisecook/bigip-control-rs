@@ -38,7 +38,7 @@ import CBigip
 /// [Run the complete Swift fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html).
 /// [See where the adaptor fits in the management stack](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#the-adaptor).
 public final class Adaptor: Sendable {
-    let handle: Handle
+    package let handle: Handle
 
     private init(handle: Handle) {
         self.handle = handle

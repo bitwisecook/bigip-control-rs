@@ -99,3 +99,44 @@ The preview does not admit a run. Cancelling Swift's wait can leave reads
 to finish. For grouped writes, peer convergence and DNS publication, follow
 the [deployment rehearsal](../../../docs/guides/estate-deployment.md) in a
 binding with an estate executor.
+
+<a id="checked-estate-stage"></a>
+
+## Rehearse a checked estate stage
+
+Use `BigipEstate.CheckedEstate` when a change has an unsubmitted draft for
+each device. Open the adaptor with `Providers.journal(directory)` to retain
+stage state after process exit. This example uses a temporary journal and
+two in-memory LTM fixtures. It has no DNS switch or ConfigSync group.
+
+```swift
+let estate = try CheckedEstate(adaptor: adaptor)
+let stage = try estate.stage(release: "checkout", name: "canary", authorities: ["east-a", "east-b"])
+try stage.use(eastDraft)
+try stage.use(westDraft)
+let stageID = stage.id
+let prepared = try await stage.prepare()
+let ready = try await estate.status(stageID)
+precondition(ready.state == "prepared" && !ready.decided)
+```
+
+Prepare can contact devices. Await `prepared.stop()` to abort before the
+decision, or await `prepared.commit()` to record the decision and switch
+the participants. Keep `stageID` if Swift cancels the wait or a reply goes
+missing. With the previous coordinator stopped, reopen the same journal
+and drivers. Read `estate.status(stageID)`, then await `estate.recover()`
+to continue unfinished stages. Recovery can contact devices. The
+[execution timeline](../../../docs/design/execution-timelines.md#admit-and-commit)
+shows why a cancelled wait alone cannot settle the stage.
+
+Run the complete fixture tests from a source checkout with its native library.
+
+```bash
+swift test --package-path bindings/swift --filter CheckedEstateTests
+```
+
+The stop case keeps both pool member ratios at 2. A successful switch raises
+both ratios to 6. The lost-reply case reopens the journal and brings the second
+ratio to 6 without committing the first switch again. Use the `BigipEstate`
+[reference](../../../swift-api/documentation/bigipestate/checkedestate/index.html)
+for the stage lifecycle and handle lifetime.

@@ -31,7 +31,7 @@ import CBigip
 /// · [Admission and evidence](https://bitwisecook.github.io/bigip-control-rs/docs/design/execution-timelines.html#admit-and-commit)
 /// · [Preview](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Preview)
 public final class Transaction: Sendable {
-    let handle: Handle
+    package let handle: Handle
     let device: Device
 
     init(handle: Handle, device: Device) {
