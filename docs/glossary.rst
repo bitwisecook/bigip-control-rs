@@ -324,6 +324,10 @@ Glossary
       Link Aggregation Control Protocol. Connected devices use it to agree
       which physical links can operate together as an aggregate.
 
+   VLAN group
+      A BIG-IP configuration object that groups VLANs in one logical
+      attachment and specifies how traffic is bridged between them.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later

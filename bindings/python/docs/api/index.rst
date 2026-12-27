@@ -1375,6 +1375,19 @@ Follow self IP, VLAN and trunk references into their own native objects.
    bigip_control.model.auth.Partition
    bigip_control.model.sys.ApplicationService
 
+Follow saved static route attachment references
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a route through a VLAN group and one through a gateway pool.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.RouteLinks
+   bigip_control.model.net.VlanGroup
+   bigip_control.model.net.VlanGroupLinks
+
 Onboarding system services and native projections
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
