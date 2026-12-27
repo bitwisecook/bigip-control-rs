@@ -222,10 +222,28 @@ module BigIP
     end
   end
 
-  # A transaction that ran each step before its switch and holds its locks. Transaction#prepare
-  # gives it. A commit or a stop uses it up: a second one raises ConflictError with the code
-  # bigip.prepare.done. Without a commit or a stop, the locks expire and the hold limit aborts
-  # the run. It is safe in threads.
+  # Transaction#prepare admits a Run, executes its preparation steps and
+  # returns this handle with the locks held. Check #preview for any work done
+  # in place before the switch. Call #commit or #stop once. Repeating either
+  # raises ConflictError with code +bigip.prepare.done+. The hold limit
+  # aborts a run that waits too long for that decision.
+  #
+  # == From preparation to switch
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:Preparation holds the run before the switch}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Admission and caller waits}[link:../docs/design/async-calls.html#run-admission-and-caller-waits] ·
+  # {Ruby preparation guide}[link:../bindings/ruby/docs/adaptor.html#hold-a-prepared-change]
+  #
+  # == Hold, commit and stop on the fixture
+  #
+  # With the gem installed, use <tt>ruby bindings/ruby/examples/adaptor/prepared_pool_edit.rb</tt>.
+  # Expect <tt>prepared 2 committed 7 stopped 7</tt>. The first run switches
+  # the pool ratio. The second stops before switching it.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/prepared_pool_edit.rb]
+  #
+  #   :include: adaptor/prepared_pool_edit.rb
   class Prepared
     # The Run.
     def run
@@ -237,8 +255,8 @@ module BigIP
       native_preview
     end
 
-    # Sends the switch, then waits for the Outcome. The limit ends the wait only: then
-    # Run#outcome waits again.
+    # Sends the switch, then blocks for the Outcome. A wait timeout ends the
+    # caller's wait. Use #run and Run#outcome to wait for the same operation.
     def commit(timeout: nil)
       native_commit(AdaptorNative.milliseconds(timeout))
     end

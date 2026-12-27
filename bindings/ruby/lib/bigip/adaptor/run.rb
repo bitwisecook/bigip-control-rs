@@ -98,7 +98,26 @@ module BigIP
     end
   end
 
-  # The outcome of a run.
+  # The result of one Run. Use #committed? and #attempt to distinguish a
+  # commit from a check that found the requested values already present.
+  # Use #revert to request a separate checked inverse with its own Outcome.
+  #
+  # == From outcome to checked inverse
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:An inverse has its own admission}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Ruby outcome guide}[link:../bindings/ruby/docs/adaptor.html#read-an-outcome-and-revert] ·
+  # {Recover an admitted run}[link:../docs/design/async-calls.html#recovering-an-admitted-run]
+  #
+  # == Read back a change and its inverse
+  #
+  # With the gem installed, use <tt>ruby bindings/ruby/examples/adaptor/checked_pool_edit.rb</tt>.
+  # Expect <tt>true committed 5 2</tt>. The final ratio comes from a fresh read
+  # after the inverse.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/checked_pool_edit.rb]
+  #
+  #   :include: adaptor/checked_pool_edit.rb
   class Outcome
     # The attempt that committed, or nil.
     attr_reader :attempt
@@ -128,7 +147,9 @@ module BigIP
       native_forbid_irreversible
     end
 
-    # A new transaction that restores the values before the run, and its Outcome.
+    # Requests a separate checked transaction to restore the previous values
+    # and blocks for its Outcome. A stale baseline or a refused inverse can
+    # prevent the restoration.
     def revert(timeout: nil)
       native_revert(AdaptorNative.milliseconds(timeout))
     end

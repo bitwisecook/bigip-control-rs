@@ -292,6 +292,25 @@ end
 | `outcome.accept_ordered` | Accepts a revert that runs as ordered groups |
 | `outcome.revert(timeout: nil)` | Restores the values before the run, and gives its `Outcome` |
 
+### Hold a prepared change
+
+Use `tx.prepare` to admit the run and carry out its preparation steps.
+Read `prepared.preview` for work that can take effect in place. Use
+`prepared.commit` to send the switch or `prepared.stop` to abort before it.
+If the commit wait times out, use `prepared.run.outcome` to wait on that
+same run. See the [complete preparation fixture](../examples/adaptor/prepared_pool_edit.rb)
+and the [shared admission diagram](checked-execution.md#checked-execution-diagram).
+See [the native Prepared methods](../../../ruby-api/BigIP/Prepared.html).
+
+### Read an outcome and revert
+
+Use `outcome.committed?` to check whether the run committed and `outcome.run`
+to inspect its journal record. `outcome.revert` requests a separate checked
+inverse. Read the device again to confirm the restored value. The
+[complete pool fixture](../examples/adaptor/checked_pool_edit.rb) reads the
+ratio after both the original change and its inverse.
+See [the native Outcome methods](../../../ruby-api/BigIP/Outcome.html).
+
 ## Errors
 
 | Class | Extends | Class of the taxonomy |

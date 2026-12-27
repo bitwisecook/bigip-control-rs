@@ -121,6 +121,7 @@ EXAMPLE_FILES = {
     "ruby": ("fixtures/tls-path/backup.ucs",
              "bindings/ruby/examples/adaptor/archive_evidence.rb",
              "bindings/ruby/examples/adaptor/checked_pool_edit.rb",
+             "bindings/ruby/examples/adaptor/prepared_pool_edit.rb",
              "bindings/ruby/test/driver/error_matrix.rb", "bindings/ruby/test/adaptor/errors_fixture.rb", *ERROR_EXAMPLES, "bindings/ruby/examples/model/endpoint.rb", "bindings/ruby/examples/model/monitor_policy.rb",
              "bindings/ruby/examples/estate/estate.rb", "bindings/ruby/examples/estate.svg",
              "bindings/ruby/examples/orchestrator/rollout.rb", "bindings/ruby/examples/canary.svg", "bindings/ruby/examples/driver/rest.rb", "bindings/ruby/examples/driver/inspect_rest.rb", "bindings/ruby/examples/driver/rest_target.rb",
