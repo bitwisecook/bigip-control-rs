@@ -995,6 +995,20 @@ configuration as text.
    bigip_control.model.addresses.IPv4Destination
    bigip_control.model.addresses.IPv6Destination
 
+Read attached LTM profile settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Follow a saved attachment to inspect the configured OneConnect, FastL4, HTTP compression or WebSocket profile.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileOneConnect
+   bigip_control.model.ltm.ProfileFastl4
+   bigip_control.model.ltm.ProfileHttpCompression
+   bigip_control.model.ltm.ProfileWebsocket
+
 Inspect IP addresses and route domains
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

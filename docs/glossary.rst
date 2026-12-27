@@ -205,6 +205,23 @@ Glossary
       accept and route traffic to backends. Its configuration includes
       listeners, pools, profiles and local traffic policies.
 
+   OneConnect
+      A BIG-IP profile for reusing server-side connections. It can configure
+      separate limits such as maximum reuse count and maximum age.
+
+   FastL4 profile
+      A BIG-IP profile for Layer 4 traffic processing. It can contain flow
+      timeouts and acceleration settings. Runtime evidence shows the
+      processing used for an individual flow.
+
+   HTTP compression
+      Encoding of HTTP message content to reduce transfer size. A BIG-IP HTTP
+      compression profile can supply a minimum size and gzip level.
+
+   WebSocket
+      A protocol for sending messages in both directions over one connection.
+      Its opening handshake can negotiate extensions such as compression.
+
    MX record
       Mail Exchange record. A DNS resource record that names a mail exchanger
       for a domain and gives its preference relative to other exchangers.

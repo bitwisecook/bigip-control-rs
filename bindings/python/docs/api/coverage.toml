@@ -5,20 +5,6 @@
 [entities]
 
 # Reviewed projections use the compiled catalogue and the shared observation example.
-[projection_reviews."bigip_control.model.ltm.ProfileOneConnect"]
-property = "max_reuse"
-sample = 16
-context = "Use this profile observation to inspect the configured limit on connection reuse."
-effect = "The maximum reuse value comes from the loaded profile. Use runtime evidence to count actual connection reuse."
-usage = "The fixture supplies only the maximum reuse field and reads the value through the typed property."
-
-[projection_reviews."bigip_control.model.ltm.ProfileHttpCompression"]
-property = "min_size"
-sample = 512
-context = "Use this HTTP compression profile observation to inspect its configured minimum size."
-effect = "The minimum size comes from the loaded profile. Use response evidence to check whether traffic was compressed."
-usage = "The fixture supplies only the minimum size field and reads the value through the typed property."
-
 [projection_reviews."bigip_control.model.ltm.ProfileRequestAdapt"]
 property = "preview_size"
 sample = 2048
@@ -60,13 +46,6 @@ sample = 8192
 context = "Inspect this server-sent events profile field when comparing message buffering limits."
 effect = "The value gives the configured message buffer limit in bytes. Use runtime evidence to measure buffer use. If the source omits this field at its unknown default, typed access raises bigip.view.not-provided."
 usage = "The fixture supplies only the message buffer limit. The example reads it from the typed server-sent events profile."
-
-[projection_reviews."bigip_control.model.ltm.ProfileWebsocket"]
-property = "window_bits"
-sample = 15
-context = "Read the configured WebSocket compression window setting when comparing profiles."
-effect = "The field gives the window setting from the loaded profile. Inspect the WebSocket handshake to determine the compression parameters in use. If the source omits this field at its unknown default, typed access raises bigip.view.not-provided."
-usage = "The fixture supplies only the window bits. The example reads them from the typed WebSocket profile."
 
 [families.object-identity]
 title = "Object identity"
@@ -11121,3 +11100,68 @@ example = "onboarding-traffic-control-python-example"
 snippet = "inspect_saved_settings"
 primary_properties = ["max_icmp_rate", "path_mtu_discovery", "min_path_mtu", "accept_ip_options"]
 legacy_generated_effect = "read-max-icmp-rate"
+
+[families.attached-ltm-profiles]
+title = "Follow saved LTM profile attachments and read the configured values"
+source = "bindings/python/examples/adaptor/inspect_attached_ltm_profiles.py"
+expected = "Attachment /Common/reviewFastListener: /Common/reviewFastFlow, context all; not-loaded before follow\nFastL4: idle timeout 90, PVA acceleration none\nAttachment /Common/reviewWebListener: /Common/reviewReuse, context all; not-loaded before follow\nOneConnect: max reuse 16, max age 300\nAttachment /Common/reviewWebListener: /Common/reviewCompress, context all; not-loaded before follow\nHTTP compression: minimum size 512, gzip level 4\nAttachment /Common/reviewWebListener: /Common/reviewSocket, context clientside; not-loaded before follow\nWebSocket: window bits 15, compression mode typed"
+example_caption = "Read the saved attachment context and follow each target to its typed configuration"
+diagram_caption = "A virtual server gives the attachment name and context. Following the link loads the separate native profile."
+diagram_alt = "Select a virtual server, inspect a named VirtualProfile attachment, then follow that link with Device.load. The typed target holds configured OneConnect, FastL4, HTTP compression or WebSocket values."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read attachment context separately from the profile", target = "bigip_control.model.ltm.VirtualProfile" }, { action = "Check whether the attached profile object is loaded", target = "bigip_control.model.ltm.VirtualProfileLinks" }, { action = "Follow profile links into a new view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.ProfileOneConnect"]
+family = "attached-ltm-profiles"
+context = "ProfileOneConnect represents a native profile that configures server-side connection reuse."
+effect_title = "Read max reuse"
+effect = "Read :attr:`max_reuse <bigip_control.model.ltm.ProfileOneConnect.max_reuse>` for the configured reuse limit and :attr:`max_age <bigip_control.model.ltm.ProfileOneConnect.max_age>` for the configured age limit. Use the virtual attachment context to locate the profile. Use connection observations to measure actual reuse. If the source omits the reuse limit, typed access raises :class:`NotLoadedError <bigip_control.errors.NotLoadedError>`."
+usage = "The archive example follows the matching attachment on the web listener and reads the two configured limits."
+terms = ["OneConnect", "Observation", "View"]
+diagram = "python-attached-ltm-profiles"
+example = "attached-ltm-profiles-python-example"
+snippet = "inspect_oneconnect"
+primary_properties = ["max_reuse", "max_age"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileFastl4"]
+family = "attached-ltm-profiles"
+context = "ProfileFastl4 represents a native FastL4 profile for Layer 4 traffic."
+effect_title = "Read the configured flow timer and acceleration mode"
+effect = "Read :attr:`idle_timeout <bigip_control.model.ltm.ProfileFastl4.idle_timeout>` for the configured flow idle timer. Read :attr:`pva_acceleration <bigip_control.model.ltm.ProfileFastl4.pva_acceleration>` for the selected acceleration mode. Use flow observations to check how the system processes an individual flow."
+usage = "The archive example follows the FastL4 attachment on a separate listener and reads the idle timer and configured none acceleration mode."
+terms = ["FastL4 profile", "Observation", "View"]
+diagram = "python-attached-ltm-profiles"
+example = "attached-ltm-profiles-python-example"
+snippet = "inspect_fastl4"
+primary_properties = ["idle_timeout", "pva_acceleration"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileHttpCompression"]
+family = "attached-ltm-profiles"
+context = "ProfileHttpCompression represents a native profile for HTTP content compression."
+effect_title = "Read min size"
+effect = "Read :attr:`min_size <bigip_control.model.ltm.ProfileHttpCompression.min_size>` for the minimum configured content size and :attr:`gzip_level <bigip_control.model.ltm.ProfileHttpCompression.gzip_level>` for the configured gzip level. Use response evidence to identify compression on a specific exchange. If the source omits the minimum size, typed access raises :class:`NotLoadedError <bigip_control.errors.NotLoadedError>`."
+usage = "The archive example follows the web listener attachment and checks the minimum size and gzip level."
+terms = ["HTTP compression", "Observation", "View"]
+diagram = "python-attached-ltm-profiles"
+example = "attached-ltm-profiles-python-example"
+snippet = "inspect_compression"
+primary_properties = ["min_size", "gzip_level"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileWebsocket"]
+family = "attached-ltm-profiles"
+context = "ProfileWebsocket represents a native WebSocket profile and its configured compression settings."
+effect_title = "Read window bits"
+effect = "Read :attr:`window_bits <bigip_control.model.ltm.ProfileWebsocket.window_bits>` for the configured compression window setting and :attr:`compress_mode <bigip_control.model.ltm.ProfileWebsocket.compress_mode>` for the configured mode. Inspect the WebSocket handshake to find the negotiated parameters. If the source omits the window setting, typed access raises :class:`UnsupportedError <bigip_control.errors.UnsupportedError>` with code ``bigip.view.not-provided``."
+usage = "The archive example follows the clientside attachment and reads the window value and typed compression mode."
+terms = ["WebSocket", "Observation", "View"]
+diagram = "python-attached-ltm-profiles"
+example = "attached-ltm-profiles-python-example"
+snippet = "inspect_websocket"
+primary_properties = ["window_bits", "compress_mode"]
+legacy_generated_effect = "read-description"

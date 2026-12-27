@@ -1,0 +1,16 @@
+digraph python_attached_ltm_profiles {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    listener [label="Virtual\nSelect a saved listener"];
+    attachment [label="VirtualProfile\nRead the attachment name and context"];
+    follow [label="Device.load\nLoad the profile target"];
+    reuse [label="ProfileOneConnect\nRead reuse limits"];
+    fast [label="ProfileFastl4\nRead flow timer and acceleration settings"];
+    compress [label="ProfileHttpCompression\nRead minimum size and gzip level"];
+    websocket [label="ProfileWebsocket\nRead compression window and mode"];
+    listener -> attachment -> follow;
+    follow -> reuse;
+    follow -> fast;
+    follow -> compress;
+    follow -> websocket;
+}
