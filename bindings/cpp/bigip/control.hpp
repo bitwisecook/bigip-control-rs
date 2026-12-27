@@ -1252,12 +1252,21 @@ struct RunStatus {
 
 class Outcome;
 
-/** A durable run. Its destructor frees the handle, and the run continues. */
+/**
+ * An owning handle for an admitted run. Its destructor releases the handle.
+ * The admitted run continues. Request a safe stop with stop().
+ */
 class Run {
 public:
-    /** Run ID. Adaptor::run() finds it, also from another process. */
+    /**
+     * A view of the ID owned by this handle. Copy it to std::string before
+     * moving or destroying the handle. Adaptor::run() reopens that ID.
+     */
     std::string_view id() const noexcept { return bigip_run_id(run_.get()); }
-    /** The status. It reads only the journal. */
+    /**
+     * Reads the state, attempt count and cause from the journal. The result
+     * owns its data and remains usable after destruction of the Run handle.
+     */
     RunStatus status(const Call &call = Call::none()) const {
         bigip_run_status *status = nullptr;
         detail::control_call([&](bigip_error **error) {
@@ -1265,7 +1274,10 @@ public:
         });
         return status_of(status);
     }
-    /** Continues the run until it has an outcome or is in doubt. The call ends the wait only. */
+    /**
+     * Continues the same run or obtains its recorded outcome. A cancellation
+     * ends the current wait. To continue, use a fresh Call with this run.
+     */
     Outcome outcome(const Call &call = Call::none()) const;
     /** Asks the core to stop the run at the next safe point. */
     RunStatus stop(const Call &call = Call::none()) const {
@@ -1649,7 +1661,10 @@ public:
         });
         return Preview(preview);
     }
-    /** Qualifies, admits with the request ID, and gives the run without a wait. */
+    /**
+     * Qualifies and admits the change with its request ID. Returns the owning
+     * Run handle before waiting for its outcome. Call Run::outcome() to do that.
+     */
     Run submit(const Call &call = Call::none()) {
         bigip_run *run = nullptr;
         detail::control_call([&](bigip_error **error) {
@@ -1657,7 +1672,11 @@ public:
         });
         return Run(run);
     }
-    /** Submits, then waits for the outcome. */
+    /**
+     * Submits and waits for an outcome. A cancelled wait can carry the
+     * admitted run ID in error::run_id(). Use a fresh Call with the same run
+     * to continue it.
+     */
     Outcome commit(const Call &call = Call::none()) {
         bigip_outcome *outcome = nullptr;
         detail::control_call([&](bigip_error **error) {
@@ -1683,7 +1702,10 @@ public:
             return bigip_transaction_set_hold_limit(tx_.get(), static_cast<std::uint64_t>(limit.count()), error);
         });
     }
-    /** The run, from the admission. std::nullopt before it. */
+    /**
+     * Returns an owning Run handle after admission. An empty optional means
+     * there is no handle available. A returned handle can outlive this draft.
+     */
     std::optional<Run> run() const {
         bigip_run *run = nullptr;
         if (!bigip_transaction_run(tx_.get(), &run) || !run) return std::nullopt;
@@ -2554,7 +2576,10 @@ public:
         });
         return Device(device);
     }
-    /** Finds a run by its ID, from this or another process. */
+    /**
+     * Opens a run by its ID. To reopen it in another process, use the same
+     * durable journal and configured authorities.
+     */
     Run run(std::string_view id, const Call &call = Call::none()) const {
         const auto text = detail::c_text(id);
         bigip_run *run = nullptr;

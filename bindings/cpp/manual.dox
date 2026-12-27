@@ -23,7 +23,7 @@
  * Run doxygen c/Doxyfile from the binding folder to make this manual.
  *
  * For checked changes, see <a href="../bindings/cpp/docs/errors-and-recovery.html">
- * errors and recovery</a> and @ref cpp_estate_example.
+ * errors and recovery</a>, @ref cpp_checked_run_example and @ref cpp_estate_example.
  *
  * The typed API does not use the bridge program. See @ref cpp_endpoint_example,
  * @ref cpp_archive_example and @ref cpp_tmsh_example. For iControl REST, see
@@ -434,4 +434,55 @@
  * <img src="../bindings/cpp/examples/estate/estate-readers.svg" alt="C++ previews the east configuration from SCF, then blocks DNS publication because no DNS driver was supplied.">
  * @endhtmlonly
  * @include estate_readers.cpp
+ */
+
+/**
+ * @page cpp_checked_run_example Check a transaction and read its run in C++
+ *
+ * @ref bigip::Transaction::load reads the baseline for the draft.
+ * @ref bigip::Transaction::preview shows the proposed footprint without device I/O.
+ * @ref bigip::Transaction::qualify checks the current footprint before a write.
+ *
+ * @anchor cpp_checked_run_flow
+ * <img src="../docs/guides/execution-flow.svg" alt="The host admits the plan, records its run and verifies the attempt before returning an outcome.">
+ *
+ * <a href="../bindings/cpp/docs/errors-and-recovery.html#checked-run-context">Open the linked execution diagram</a> or
+ * <a href="../docs/design/execution-timelines.html#admit-and-commit">read the admission and evidence contract</a>.
+ *
+ * @section cpp_checked_run_wait Control the wait
+ *
+ * @ref bigip::Transaction::submit qualifies and admits the change, then returns a
+ * Run. @ref bigip::Transaction::commit also waits for the outcome. Both calls
+ * are synchronous for the caller. A bounded @ref bigip::Call limits that wait.
+ * If the wait ends before admission, there may be no run. After admission,
+ * a cancelled wait leaves the run active. The exception's
+ * @ref bigip::error::run_id can give the ID. @ref bigip::Transaction::run can still
+ * give the handle. Use a fresh Call to continue the run, or request a safe stop with
+ * @ref bigip::Run::stop "bigip::Run::stop()".
+ *
+ * @section cpp_checked_run_lookup Read the admitted run
+ *
+ * Open the same run with @ref bigip::Adaptor::run "bigip::Adaptor::run()". A new process needs the same
+ * durable journal and authority setup. @ref bigip::Run::status reads a copy from
+ * the journal. @ref bigip::Run::outcome continues or obtains the same outcome.
+ *
+ * @code{.cpp}
+ * const auto handle = outcome.run();
+ * const std::string run_id(handle.id());
+ * const auto recorded = adaptor.run(run_id).status();
+ * check(recorded.state == "committed", "committed run");
+ * @endcode
+ *
+ * The Run handle manages its native lifetime. Copy the string view returned by
+ * @ref bigip::Run::id when you keep the ID after that handle. The copied
+ * @ref bigip::RunStatus owns its text and error detail.
+ *
+ * @section cpp_checked_run_full Complete fixture
+ *
+ * Compile and run the complete program as shown in the
+ * <a href="../bindings/cpp/docs/check-a-change.html#run-the-checked-change">C++ manual</a>.
+ * It previews ratio 5, reads the committed run and verifies the inverse restores ratio 2.
+ * It uses an in-memory device and journal.
+ *
+ * @include checked_change.cpp
  */

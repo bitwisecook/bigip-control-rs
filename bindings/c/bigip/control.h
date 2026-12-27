@@ -72,7 +72,10 @@ const char *bigip_error_retry(const bigip_error *error);
 const char *bigip_error_delivery(const bigip_error *error);
 /** The one retry question: true if the same call can run again. */
 bool bigip_error_retryable(const bigip_error *error);
-/** Run of an error in doubt, or NULL. */
+/**
+ * Run ID from an uncertain result or an ended wait, or NULL when the error has no ID.
+ * This string belongs to the error. Copy the ID before calling bigip_error_free().
+ */
 const char *bigip_error_run(const bigip_error *error);
 /** Attempt of an error in doubt, or NULL. */
 const char *bigip_error_attempt(const bigip_error *error);
@@ -358,10 +361,16 @@ void bigip_adaptor_free(bigip_adaptor *adaptor);
 /** The device of an authority. No I/O. */
 bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *authority,
                                   bigip_device **device, bigip_error **error);
-/** Finds a run by its ID, from this or another process. */
+/**
+ * Opens an owned run handle by its run ID. Use the same durable journal and configured
+ * authorities when reopening from another process. Free the handle with bigip_run_free().
+ */
 bigip_result bigip_adaptor_run(const bigip_adaptor *adaptor, const char *id,
                                const bigip_call *call, bigip_run **run, bigip_error **error);
-/** Finds the durable run for a request ID. */
+/**
+ * Opens the admitted run for a request ID in this adaptor's journal. Use bigip_adaptor_run()
+ * when you have the run ID. Free the returned handle with bigip_run_free().
+ */
 bigip_result bigip_adaptor_run_for_request(const bigip_adaptor *adaptor, const char *request_id,
                                            const bigip_call *call, bigip_run **run, bigip_error **error);
 /** Continues each run of the journal that has no final outcome. */
@@ -1030,7 +1039,10 @@ bigip_result bigip_transaction_stored(const bigip_transaction *transaction, char
 /** Reads the baseline of each object that the edits name. */
 bigip_result bigip_transaction_load(bigip_transaction *transaction, const bigip_call *call,
                                     bigip_error **error);
-/** The pure preview. It does no I/O. */
+/**
+ * Returns the current preview without device I/O. First load the baseline to inspect the
+ * proposed change against it. Free the returned preview with bigip_preview_free().
+ */
 bigip_result bigip_transaction_preview(const bigip_transaction *transaction,
                                        bigip_preview **preview, bigip_error **error);
 /** Every reason why the end result of the edits is not valid. Pure. */
@@ -1063,10 +1075,18 @@ bigip_result bigip_transaction_qualify(bigip_transaction *transaction, const big
  */
 bigip_result bigip_transaction_find_run(bigip_transaction *transaction, const bigip_call *call,
                                         bigip_run **run, bigip_error **error);
-/** Qualifies, admits with the request ID, and gives the run without a wait. */
+/**
+ * Qualifies and admits the change with the request ID. Returns an owned run handle
+ * before waiting for its outcome. Use bigip_run_outcome() to continue the run and
+ * bigip_run_free() after the last use of the handle.
+ */
 bigip_result bigip_transaction_submit(bigip_transaction *transaction, const bigip_call *call,
                                       bigip_run **run, bigip_error **error);
-/** Submits, then waits for the outcome. */
+/**
+ * Submits and waits for an outcome. A cancelled wait can return the admitted run ID
+ * through bigip_error_run(). Use a fresh call and reopen that run to continue it.
+ * Free a returned outcome with bigip_outcome_free().
+ */
 bigip_result bigip_transaction_commit(bigip_transaction *transaction, const bigip_call *call,
                                       bigip_outcome **outcome, bigip_error **error);
 /** Locks, runs each step before the switch, and stops before it. The handle
@@ -1091,7 +1111,10 @@ bigip_result bigip_prepared_commit(bigip_prepared *prepared, const bigip_call *c
 /** Aborts before the switch and gives up the locks. */
 bigip_result bigip_prepared_stop(bigip_prepared *prepared, const bigip_call *call,
                                  bigip_run_status **status, bigip_error **error);
-/** The run, from admission. Returns false before it. */
+/**
+ * Gets an owned handle for the admitted run. Returns false if the handle is unavailable.
+ * The returned handle remains usable after bigip_transaction_free().
+ */
 bool bigip_transaction_run(const bigip_transaction *transaction, bigip_run **run);
 
 /** An estate shares the adaptor's connections and durable journal. */
@@ -1304,14 +1327,26 @@ size_t bigip_preview_group_key_count(const bigip_preview *preview, size_t index)
 const bigip_key *bigip_preview_group_key_at(const bigip_preview *preview, size_t index,
                                             size_t key);
 
-/** Frees a run. The run continues. */
+/**
+ * Frees this handle. An admitted run continues. Use bigip_run_stop() to request a safe stop.
+ */
 void bigip_run_free(bigip_run *run);
-/** Run ID. bigip_adaptor_run() finds it from another process. */
+/**
+ * Returns the run ID as a string that belongs to the run handle. Copy it before freeing
+ * the handle. Use the ID with bigip_adaptor_run().
+ */
 const char *bigip_run_id(const bigip_run *run);
-/** The status. It reads only the journal. */
+/**
+ * Reads the run state, attempt count and cause from the journal. Free the returned status
+ * with bigip_run_status_free(). Its ID, state, and cause are borrowed until that free.
+ */
 bigip_result bigip_run_status_of(const bigip_run *run, const bigip_call *call,
                                  bigip_run_status **status, bigip_error **error);
-/** Continues the run until it has an outcome or is in doubt. The limit ends the wait only. */
+/**
+ * Continues the original run or returns its recorded outcome. The call limit applies
+ * to this wait. If the wait ends, use another call for the same run.
+ * Free the returned outcome with bigip_outcome_free().
+ */
 bigip_result bigip_run_outcome(const bigip_run *run, const bigip_call *call,
                                bigip_outcome **outcome, bigip_error **error);
 /** Asks the core to stop the run at the next safe point. */
@@ -1343,8 +1378,10 @@ const bigip_error *bigip_run_status_cause(const bigip_run_status *status);
 /** The actor, the reason, the time "at" in seconds since 1970 and the digest of bigip_run_close() as
  *  JSON, or NULL for a run that nobody closed. The status owns the text. */
 const char *bigip_run_status_closed(const bigip_run_status *status);
+/** Release an owned status and the text and error that it owns. */
 void bigip_run_status_free(bigip_run_status *status);
 
+/** Release an owned outcome and invalidate text borrowed from it. An owned run handle stays valid. */
 void bigip_outcome_free(bigip_outcome *outcome);
 /** True when the run committed. False when the device already had the values. */
 bool bigip_outcome_committed(const bigip_outcome *outcome);
