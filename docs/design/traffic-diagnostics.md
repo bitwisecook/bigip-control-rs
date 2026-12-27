@@ -66,6 +66,45 @@ SDK can answer an address lookup from the same route.
 See [F5's IP Intelligence status reference](https://docs.f5.com/cli/tmsh-reference/16.0.0/modules/sys/sys_iprep-status/)
 and [F5's audit logging reference](https://techdocs.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/tmos-concepts-11-5-0/11.html).
 
+### Inspect ASM and Advanced WAF
+
+Read provisioning, process status, installed product packages and
+signature package history as separate facets. For example, an installed
+ASM package can exist before a module is provisioned. The product
+package version does not give the date or version of the active attack
+signature database.
+
+Two read-only lab sessions on BIG-IP 21.1.0.4 build 0.0.3 confirmed
+nominal ASM provisioning and running ASM processes. The following
+table records the qualified observations and the remaining work.
+
+| Surface | Lab observation | SDK use |
+| --- | --- | --- |
+| `list sys provision asm level` | `nominal`. | Read the typed provisioning object. |
+| RPM metadata and exact process names | The ASM package family was installed. Config server, logging, scheduler and data-plane processes were visible. | Distinguish installed build and process presence from readiness and traffic enforcement. |
+| `tmsh help asm policy` | Policy command help was available. | Prefer named typed REST policy reads for current configuration and attachments. Use policy reads to identify the configured virtual servers. |
+| `get-signatures --help` | The installed tool takes an explicit output file. | Treat full signature export as a separate artefact operation. Prefer a named REST signature read for one record. |
+| `show analytics asm-violation report` | The command below returned status 0 with no report rows in stdout. | Candidate for a bounded per-virtual report. Verify a populated response and the meaning of the empty reply. |
+| `show analytics asm-policy-changes report` | The command below returned status 0 with no report rows in stdout. | Candidate for policy-change counts. Verify populated rows before enabling a typed decoder. |
+
+The two analytics commands used a recent ten-minute window and a
+five-row limit:
+
+```text
+show analytics asm-violation report view-by virtual measures { requests } field-fmt limit 5 range now--now-10m
+show analytics asm-policy-changes report view-by policy field-fmt limit 5 range now--now-10m
+```
+
+The catalogue records GETs for the ASM signature and live-update
+installation collections. To report the active signature database,
+verify which exact native field identifies the installed revision
+and how it differs from upload and installation history. Pin the
+result to the member and software build. The lab checks did not
+exercise signature export, updates or generated WAF events.
+[F5 documents violation reports](https://clouddocs.f5.com/cli/tmsh-reference/v16/modules/analytics/analytics_asm-violation_report.html),
+[ASM policy reads](https://clouddocs.f5.com/cli/tmsh-reference/v16/modules/asm/asm_policy.html)
+and [signature installation records](https://my.f5.com/manage/s/article/K000150184).
+
 ### Show pool health across the estate
 
 Resolve the application's published listeners and their current pool
