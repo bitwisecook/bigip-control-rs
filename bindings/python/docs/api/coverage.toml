@@ -9299,3 +9299,40 @@ example = "software-inventory-python-example"
 snippet = "inspect_volumes"
 primary_properties = ["active", "status", "product", "version", "build", "basebuild"]
 legacy_generated_effect = "read-status"
+
+[families.mirroring-settings]
+title = "Read declared mirroring addresses and separate saved state"
+source = "bindings/python/examples/adaptor/inspect_mirroring_settings.py"
+expected = "Declared mirroring: 192.0.2.10, 198.51.100.10; projection bigip.document.device\nSaved mirroring: enabled True; primary local 192.0.2.10, peer 192.0.2.11\nSecondary local 198.51.100.10, peer 198.51.100.11"
+example_caption = "Read a declaration and a separate native mirroring snapshot"
+diagram_caption = "A mirror declaration requests addresses for one device. The native singleton records local and peer settings in a separately loaded view."
+diagram_alt = "onboarding.parse gives a MirrorIp block with two configured addresses. Its device projection requires a device identity. A separate ArchiveDriver read gives the state mirroring singleton with the recorded flag and both pairs of addresses."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Read an object into a Python view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read declared failover settings", target = "bigip_control.document.onboarding.FailoverUnicast" }, { action = "Inspect the native device identity", target = "bigip_control.model.cm.DeviceObject" }, { action = "Inspect the projection refusal", target = "bigip_control.errors.InvalidError" }]
+
+[entities."bigip_control.document.onboarding.MirrorIp"]
+family = "mirroring-settings"
+context = "MirrorIp represents the local mirroring addresses asked for in an onboarding declaration."
+effect_title = "Read the declared primary and secondary addresses"
+effect = "Read primary_ip and secondary_ip from the parsed block. The object property needs the identity of the device configured by the block. When the document does not supply that binding, the projection raises InvalidError with code bigip.document.device."
+usage = "The example checks both requested addresses and the exact missing-device refusal for object."
+terms = ["Connection mirroring", "Declaration", "Observation"]
+diagram = "python-mirroring-settings"
+example = "mirroring-settings-python-example"
+snippet = "inspect_declared"
+primary_properties = ["primary_ip", "secondary_ip", "object"]
+
+[entities."bigip_control.model.sys.StateMirroring"]
+family = "mirroring-settings"
+context = "StateMirroring is the native sys/state-mirroring singleton for the device's recorded mirroring settings."
+effect_title = "Read the recorded flag and both local and peer address pairs"
+effect = "Select this singleton by kind and an empty path. Read state for the recorded flag. Read addr and peer_addr for the primary pair and secondary_addr and secondary_peer_addr for the secondary pair. Obtain separate operational evidence to verify active connection mirroring."
+usage = "The archive example checks the enabled flag, both local addresses and their separately recorded peer addresses."
+terms = ["Connection mirroring", "Singleton", "Observation"]
+diagram = "python-mirroring-settings"
+example = "mirroring-settings-python-example"
+snippet = "inspect_saved"
+primary_properties = ["state", "addr", "peer_addr", "secondary_addr", "secondary_peer_addr"]

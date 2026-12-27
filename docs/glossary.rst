@@ -365,6 +365,10 @@ Glossary
       A named storage volume that can hold an installed software build and
       supply a system boot.
 
+   Connection mirroring
+      Copying selected connection state to a peer. This lets that peer
+      continue the mirrored connections after failover.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later
