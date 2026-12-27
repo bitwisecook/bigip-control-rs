@@ -1402,6 +1402,17 @@ Read a tunnel's endpoints and follow the profile and its defaults parent.
    bigip_control.model.net.TunnelsVxlan
    bigip_control.model.net.TunnelsVxlanLinks
 
+Preview a tunnel description draft
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use separate drafts to compare set and clear against the same archive baseline.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.TunnelsTunnelEdit
+
 Onboarding system services and native projections
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
