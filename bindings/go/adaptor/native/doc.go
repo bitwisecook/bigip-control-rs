@@ -6,7 +6,7 @@
 // change them through a transaction, which gives a durable run and its outcome.
 //
 //	https, err := native.HTTPS("bigip.example:443", "deploy", native.TLSOptions{})
-//	adaptor, err := native.Open(ctx, native.Drivers{"east-a": {native.RestDriver{Connection: https}}},
+//	adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": native.RestDriver{Connection: https}},
 //		native.Providers{Credentials: password})
 //	device, err := adaptor.Device("east-a")
 //	pool, err := device.Key("ltm/pool", "/P/checkout")
@@ -17,8 +17,7 @@
 //
 // The package needs cgo, a C compiler and libbigip-control.a. It finds the
 // library in its own folder, or in a folder of CGO_LDFLAGS. Without cgo the package has only the value types,
-// so a program that opens an adaptor does not compile. The bridge cannot hold a
-// session, a transaction or a run, so no call of this package works through it.
+// so a program that opens an adaptor does not compile.
 //
 // # Connections and drivers
 //
@@ -27,7 +26,11 @@
 // your own exchange. It holds no password: at each login the driver asks
 // [Providers.Credentials]. A driver takes a connection: [RestDriver],
 // [TmshDriver] or [ArchiveDriver]. A [TmuiDriver] is an option of a REST or a
-// tmsh driver. [Drivers] give each authority one driver or more, in order.
+// tmsh driver. [OpenDrivers] takes one driver per authority. [NewListDriver]
+// sets an ordered composition and [NewCachedDriver] wraps a driver in a read
+// cache. [Device.LoadKept] explicitly permits recent observations. [Device.Load]
+// and operations that protect a write read fresh evidence. Existing programs
+// can continue to pass [Drivers] to [Open].
 //
 // # Waits
 //

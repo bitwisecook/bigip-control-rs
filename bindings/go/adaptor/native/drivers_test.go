@@ -12,6 +12,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
@@ -84,6 +85,111 @@ func TestAListOfDriversReadsAndWritesThroughItsFirstDriver(t *testing.T) {
 		t.Fatalf("outcome committed %v, ratio %d", outcome.Committed(), ratio(t, lab, web1))
 	}
 	outcome.AcceptOrdered()
+}
+
+func TestComposedCacheOnlyAnswersExplicitKeptLoads(t *testing.T) {
+	ctx := context.Background()
+	lab := fixture(t)
+	var calls atomic.Int64
+	restConnection := connection(t)(native.Exchange(forward(lab, &calls), true))
+	children := []native.Driver{native.RestDriver{Connection: restConnection}}
+	ordered := native.NewListDriver(native.Ordered, children...)
+	children[0] = nil
+	cache := native.NewCachedDriver(ordered, native.CacheOptions{MaxAge: 5 * time.Minute, MaxBytes: 1 << 20})
+	adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": cache}, native.Providers{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer adaptor.Close()
+	if err := restConnection.Close(); err != nil {
+		t.Fatal(err)
+	}
+	device, err := adaptor.Device("east-a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer device.Close()
+	poolKey := key(t, device, "ltm/pool", pool)
+	load := native.LoadOptions{Keys: []native.Key{poolKey}}
+	readRatio := func(view *native.View, err error) int64 {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer view.Close()
+		member, ok := view.Get(poolKey.Part("ltm/pool/members", web1))
+		if !ok {
+			t.Fatal("pool member missing from view")
+		}
+		field, ok := member.Field("ratio")
+		if !ok {
+			t.Fatal("pool member ratio missing from view")
+		}
+		value, ok := field.Value.Integer()
+		if !ok {
+			t.Fatal("pool member ratio is not an integer")
+		}
+		return value
+	}
+	if value := readRatio(device.LoadKept(ctx, load, time.Minute)); value != 2 {
+		t.Fatalf("initial ratio %d", value)
+	}
+	initial := calls.Load()
+	if value := readRatio(device.LoadKept(ctx, load, time.Minute)); value != 2 {
+		t.Fatalf("kept ratio %d", value)
+	}
+	if count := calls.Load(); initial == 0 || count != initial {
+		t.Fatalf("kept read used the exchange: calls %d, initial %d", count, initial)
+	}
+
+	if value := readRatio(device.Load(ctx, load)); value != 2 {
+		t.Fatalf("fresh ratio %d", value)
+	}
+	fresh := calls.Load()
+	if fresh <= initial {
+		t.Fatal("default load used the cache")
+	}
+	if value := readRatio(device.LoadKept(ctx, load, 0)); value != 2 {
+		t.Fatalf("zero age ratio %d", value)
+	}
+	if calls.Load() <= fresh {
+		t.Fatal("zero age did not request fresh evidence")
+	}
+	_, err = device.LoadKept(ctx, load, -time.Nanosecond)
+	expectCode(t, err, "bigip.go.argument")
+
+	tx := transaction(t, device, "cached-write-1")
+	setRatio(t, tx, poolKey, web1, 5)
+	if err := tx.Load(ctx); err != nil {
+		t.Fatal(err)
+	}
+	outcome, err := tx.Commit(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer outcome.Close()
+	if !outcome.Committed() {
+		t.Fatal("the fixture write did not commit")
+	}
+	if value := readRatio(device.LoadKept(ctx, load, time.Minute)); value != 5 {
+		t.Fatalf("the cache kept an old ratio %d", value)
+	}
+}
+
+func TestComposedDriverRefusesMissingChildren(t *testing.T) {
+	ctx := context.Background()
+	for _, driver := range []native.Driver{
+		native.NewListDriver(native.Ordered),
+		native.NewListDriver(native.Ordered, nil),
+		native.NewCachedDriver(nil, native.CacheOptions{}),
+	} {
+		adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": driver}, native.Providers{})
+		if adaptor != nil {
+			adaptor.Close()
+			t.Fatal("opened an adaptor without a usable driver")
+		}
+		expectCode(t, err, "bigip.go.argument")
+	}
 }
 
 func TestAListOfDriversTakesOnlyRESTAndTmsh(t *testing.T) {

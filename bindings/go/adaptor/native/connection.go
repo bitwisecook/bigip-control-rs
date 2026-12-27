@@ -226,20 +226,15 @@ func (connection *Connection) Close() error {
 // about 2 seconds at most.
 func LogOut() { C.bigip_logout_all() }
 
-// Driver is a driver for an adaptor: a [RestDriver], a [TmshDriver], a [TmctlDriver] or an
-// [ArchiveDriver].
+// Driver is one adaptor driver. It can be a connection-backed leaf, a
+// [ListDriver] or a [CachedDriver]. Use [OpenDrivers] to assign one to an authority.
 type Driver interface {
 	// make makes the driver of the library. The caller frees it.
 	make(authority string) (*C.bigip_driver, error)
 }
 
-// Drivers are the drivers of an adaptor: for each authority, one driver or
-// more in order. A read uses the next driver only when the one before it did
-// not send. A write goes through the first driver that carries the whole
-// change. When no driver carries it alone, it runs as ordered groups, which
-// need [Transaction.AcceptOrdered]. When two drivers give a field differently,
-// the first driver wins. More than one driver for an authority must all be
-// REST or tmsh configuration drivers, with optional tmctl statistics drivers.
+// Drivers is the original authority map. [Open] accepts its ordered entries.
+// [Drivers.PreviewEstate] requires one REST, tmsh or archive leaf per authority.
 type Drivers map[string][]Driver
 
 // RestDriver is the iControl REST driver over a connection, for reads and

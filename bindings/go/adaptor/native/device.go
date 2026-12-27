@@ -14,6 +14,7 @@ import (
 	"context"
 	"encoding/json"
 	"runtime"
+	"time"
 	"unsafe"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
@@ -111,7 +112,7 @@ func cKey(args *memory, key Key) *C.bigip_key {
 	return made
 }
 
-// Load waits for the configured source and returns a [View] of the evidence
+// Load requests fresh evidence from the configured source and returns a [View]
 // from that read. It does not change configuration. [LoadOptions] selects
 // kinds, keys and link paths. Keep the view open while you follow links, then
 // call [View.Close].
@@ -125,6 +126,21 @@ func cKey(args *memory, key Key) *C.bigip_key {
 // PresenceUnknown. A saved file can omit fields. [Observation.Field] reports
 // false when the source did not give that field.
 func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, error) {
+	return device.load(ctx, options, 0)
+}
+
+// LoadKept loads the same scope as [Device.Load]. It allows observations younger
+// than maxAge and the driver's cache limit. A maximum age below one millisecond
+// requests fresh evidence. An earlier observation can be useful for display.
+// Transaction baselines, qualification and readback use fresh evidence.
+func (device *Device) LoadKept(ctx context.Context, options LoadOptions, maxAge time.Duration) (*View, error) {
+	if maxAge < 0 {
+		return nil, argumentError("the maximum observation age must be non-negative")
+	}
+	return device.load(ctx, options, C.uint64_t(maxAge.Milliseconds()))
+}
+
+func (device *Device) load(ctx context.Context, options LoadOptions, maxAge C.uint64_t) (*View, error) {
 	ptr, ok := device.h.use()
 	if !ok {
 		return nil, closedError("device")
@@ -134,7 +150,7 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 	found, err := wait(ctx, []*handle{device.h}, args,
 		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 			settings.call = call
-			return C.bigip_device_load((*C.bigip_device)(ptr), settings, (**C.bigip_view)(unsafe.Pointer(out)), problem)
+			return C.bigip_device_load_kept((*C.bigip_device)(ptr), settings, maxAge, (**C.bigip_view)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err

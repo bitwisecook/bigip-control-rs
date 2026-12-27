@@ -43,9 +43,9 @@ defer lab.Close()
 
 // Give each device a name, and tell which driver reads it. The journal keeps the state of
 // each change, for a recovery after a crash.
-adaptor, err := native.Open(ctx, native.Drivers{
-	"east-a": {native.RestDriver{Connection: https}},
-	"lab":    {native.ArchiveDriver{Connection: lab}},
+adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{
+	"east-a": native.RestDriver{Connection: https},
+	"lab":    native.ArchiveDriver{Connection: lab},
 }, native.Providers{Journal: "/var/lib/shop/journal", Secrets: resolver, Credentials: password})
 if err != nil {
 	return err
@@ -90,12 +90,23 @@ library then selects the driver of the transport.
   the Configuration utility writes. It is only the `Tmui` option of a REST or a
   tmsh driver.
 
-`Drivers` give each authority one driver or more, in order, such as
-`native.Drivers{"east-a": {native.TmshDriver{Connection: fixture}, native.RestDriver{Connection: exchange}}}`.
-A read uses the next driver only when the one before it did not send. A write
-goes through the first driver that carries the whole change. More than one
-driver for an authority must all be REST or tmsh drivers: another list is the
-error `bigip.adaptor.drivers`.
+Pass one driver per authority to `OpenDrivers`. Use a list to set the order
+and a cache to keep recent observations. These wrappers can nest.
+
+```go
+ordered := native.NewListDriver(native.Ordered,
+    native.TmshDriver{Connection: shell}, native.RestDriver{Connection: https})
+cached := native.NewCachedDriver(ordered, native.CacheOptions{
+    MaxAge: 5 * time.Minute, MaxBytes: 64 << 20,
+})
+adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": cached}, providers)
+```
+
+A read uses the next driver only when the previous one did not send. The first
+driver that can carry the whole change writes it. If the list must split a
+change into groups, call `Transaction.AcceptOrdered` before submitting.
+Existing `Open` calls with a `native.Drivers` map still use ordered entries.
+[See the shared driver tree and cache rules](../../../../../docs/design/api/adapter.md#trees-of-drivers).
 
 `Providers` has three fields:
 
@@ -140,6 +151,11 @@ catalogue, as here, only for a program that gets the kind or the field at run ti
 | `Follow` | Also reads the objects at the end of each path of links. |
 | `Whole` | Says that the account sees every partition. |
 | `Partial` | Keeps the load if the device refuses a kind. `View.Refused` gives the error of each such kind. |
+
+`Device.Load` reads fresh evidence. Use `Device.LoadKept(ctx, options, time.Minute)`
+for a display or query that can use an earlier observation. The maximum age
+must satisfy both that call and the driver's cache limit. Transaction baselines,
+qualification, readback and recovery use fresh evidence.
 
 `Estate.Load` reads the same objects from every device of the adaptor, some at the same time. A
 device that fails has its error in place of its view.

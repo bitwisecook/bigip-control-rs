@@ -68,7 +68,19 @@ func (providers Providers) install(held *C.bigip_providers) error {
 // journal.
 type Adaptor struct{ h *handle }
 
-// Open opens an adaptor for the drivers of each authority.
+// OpenDrivers opens an adaptor with one driver per authority. Use [NewListDriver]
+// to select an ordered set of leaf or cached drivers. The adaptor retains its
+// drivers and their connections.
+func OpenDrivers(ctx context.Context, drivers map[string]Driver, providers Providers) (*Adaptor, error) {
+	entries := make(Drivers, len(drivers))
+	for authority, driver := range drivers {
+		entries[authority] = []Driver{driver}
+	}
+	return Open(ctx, entries, providers)
+}
+
+// Open opens an adaptor from the original authority map. Multiple entries for
+// one authority form an ordered list. New callers can use [OpenDrivers].
 func Open(ctx context.Context, drivers Drivers, providers Providers) (*Adaptor, error) {
 	if err := checkABI(); err != nil {
 		return nil, err
