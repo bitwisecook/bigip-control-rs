@@ -222,6 +222,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/manuals-venv"
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
           python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'
+          python tools/tests/test_binding_manual_packs.py
           make setup
           maturin develop --locked --manifest-path bindings/python/Cargo.toml
           make docs-native SOURCE_REF="$GITHUB_SHA"
