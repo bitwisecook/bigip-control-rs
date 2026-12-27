@@ -21,6 +21,10 @@ the input contract and its ownership scope. A [declaration](../glossary.rst#term
 parse checks the input. The [preview](../glossary.rst#term-Preview) and
 the connected readback can use different evidence.
 
+Use the checkout walkthrough to review the [application input](../design/checkout-workload.md#application-input),
+map resources to [estate authorities and roles](../design/checkout-workload.md#estate-placement),
+and inspect the [preview and preparation gates](../design/checkout-workload.md#preview-and-prepare).
+
 <a id="workload-to-estate-flow"></a>
 
 <!-- diagram: linked plan-flow -->
