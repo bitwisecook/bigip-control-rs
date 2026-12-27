@@ -830,6 +830,114 @@ fn a_claimed_tenant_keeps_each_other_change_out_of_its_partition() {
     assert_eq!(against(request("R"), "search"), [""; 0]);
 }
 
+#[test]
+fn a_file_object_uses_its_physical_partition_for_as3_ownership() {
+    use bigip_execution::{changed_partitions, claim_id};
+    use bigip_planner::as3;
+    use bigip_planner::baseline::file_objects::{Checksum, FileKind, FileObject, FileStep};
+    use bigip_planner::baseline::step;
+
+    let tenant = |name| as3::key(name).unwrap();
+    let certificate = |name: &str| FileObject {
+        kind: FileKind::SslCert,
+        name: name.into(),
+    };
+    let remove = |object: &FileObject| {
+        step::edit(&FileStep::Remove {
+            object: object.clone(),
+            checksum: Checksum {
+                sha1: "a".repeat(40),
+                size: 12,
+            },
+        })
+        .unwrap()
+    };
+    let tenant_remove = |name| {
+        as3::Request {
+            action: as3::Action::Remove,
+            review: None,
+        }
+        .edit(tenant(name))
+    };
+    let conflicts = |store: &MemoryStore, edit| {
+        claims_against(store, "east-a", &[edit], Some("search"), None)
+            .unwrap()
+            .into_iter()
+            .map(|problem| problem.code)
+            .collect::<Vec<_>>()
+    };
+    let other = ["bigip.ownership.other"];
+    let common = certificate("/Common/example.crt");
+    let shop = certificate("/Shop/app/example.crt");
+    let shop_key = shop.key();
+    assert_eq!(
+        shop_key.name.as_deref(),
+        Some("/ssl-cert/Shop/app/example.crt")
+    );
+    assert!(changed_partitions(&[remove(&common)]).is_empty());
+    assert_eq!(
+        changed_partitions(&[remove(&shop)]).get(&tenant("Shop")),
+        Some(&shop_key)
+    );
+
+    let tenant_claims = MemoryStore::default();
+    for name in ["Shop", "ssl-cert"] {
+        tenant_claims
+            .put_claim(&claim(&tenant(name), "payments"), None)
+            .unwrap();
+    }
+    assert!(conflicts(&tenant_claims, remove(&common)).is_empty());
+    assert_eq!(conflicts(&tenant_claims, remove(&shop)), other);
+    let kind_partition = certificate("/ssl-cert/example.crt");
+    assert_eq!(conflicts(&tenant_claims, remove(&kind_partition)), other);
+
+    let file_claims = MemoryStore::default();
+    let stored = claim(&shop_key, "payments");
+    let stored_id = claim_id("east-a", &shop_key);
+    file_claims.put_claim(&stored, None).unwrap();
+    file_claims
+        .put_claim(&claim(&common.key(), "payments"), None)
+        .unwrap();
+    let mut elsewhere = claim(&certificate("/Other/example.crt").key(), "payments");
+    elsewhere.authority = "west-a".into();
+    file_claims.put_claim(&elsewhere, None).unwrap();
+    assert_eq!(conflicts(&file_claims, tenant_remove("Shop")), other);
+    assert!(conflicts(&file_claims, tenant_remove("ssl-cert")).is_empty());
+    assert!(conflicts(&file_claims, tenant_remove("Other")).is_empty());
+    assert_eq!(conflicts(&file_claims, remove(&common)), other);
+    assert_eq!(file_claims.get_claim(&stored_id).unwrap(), Some(stored));
+}
+
+#[test]
+fn a_malformed_file_key_keeps_its_existing_claim_check() {
+    use bigip_planner::as3;
+    use bigip_planner::baseline::file_objects::{Checksum, FileKind, FileObject, FileStep};
+    use bigip_planner::baseline::step;
+
+    let store = MemoryStore::default();
+    let tenant = as3::key("ssl-cert").unwrap();
+    store.put_claim(&claim(&tenant, "payments"), None).unwrap();
+    let object = FileObject {
+        kind: FileKind::SslCert,
+        name: "/Shop".into(),
+    };
+    let key = object.key();
+    assert!(FileObject::from_key(&key).is_none());
+    assert_eq!(as3::partition_of(&key), Some(tenant));
+    let conflicts = claims_against(&store, "east-a", &[Edit::Delete { key }], None, None).unwrap();
+    assert_eq!(conflicts.len(), 1);
+    assert_eq!(conflicts[0].code, "bigip.ownership.other");
+
+    let edited = step::edit(&FileStep::Remove {
+        object,
+        checksum: Checksum {
+            sha1: "a".repeat(40),
+            size: 12,
+        },
+    });
+    assert_eq!(edited.unwrap_err().code, "bigip.preview.path");
+}
+
 /// The delete names only the object, and its inverse gives back each part
 /// (WB-086).
 #[test]

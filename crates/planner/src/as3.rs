@@ -48,7 +48,14 @@ pub fn tenant(of: &ObjectRef) -> Option<&str> {
 #[must_use]
 pub fn partition_of(object: &ObjectRef) -> Option<ObjectRef> {
     let object = crate::root(object);
-    let name = object.name.as_deref()?;
+    // File-object keys prefix their physical path with a file kind.
+    let file = (object.kind.path() == crate::baseline::file_objects::KIND)
+        .then(|| crate::baseline::file_objects::FileObject::from_key(object))
+        .flatten();
+    let name = file
+        .as_ref()
+        .map(|file| file.name.as_str())
+        .or(object.name.as_deref())?;
     let partition = match object.kind.path().as_str() {
         KIND => return None,
         "auth/partition" => name.trim_start_matches('/'),
