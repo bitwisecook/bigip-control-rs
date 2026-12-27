@@ -51,7 +51,8 @@ export const driverCapabilities = Object.freeze({
  * [![Typed helpers use the initialised Wasm protocol function.](../diagrams/wire-protocol-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/invoke.html#wasm-protocol-layers)
  *
  * [Browser manual](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/README.html) ·
- * [Versioned request and response](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/invoke.html)
+ * [Versioned request and response](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/invoke.html) ·
+ * [Handle browser errors](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/checked-execution.html#read-the-error-record)
  *
  * <a id="browser-module-example"></a>
  *
