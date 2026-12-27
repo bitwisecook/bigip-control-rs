@@ -1329,6 +1329,52 @@ Read the configured query and answer criteria, then follow the parent.
    bigip_control.model.ltm.MonitorDns
    bigip_control.model.ltm.MonitorDnsLinks
 
+Read a saved external monitor and its file links
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the configured monitor, its file metadata and its optional CA reference.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.MonitorExternal
+   bigip_control.model.ltm.MonitorExternalLinks
+   bigip_control.model.sys.FileExternalMonitor
+   bigip_control.model.sys.FileExternalMonitorLinks
+
+Read saved logging filters and destinations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a filter's publisher and follow a remote destination to its collector pool.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.sys.LogConfigFilter
+   bigip_control.model.sys.LogConfigFilterLinks
+   bigip_control.model.sys.LogConfigPublisher
+   bigip_control.model.sys.LogConfigDestinationRemoteSyslog
+   bigip_control.model.sys.LogConfigDestinationRemoteSyslogLinks
+   bigip_control.model.sys.LogConfigDestinationRemoteHighSpeedLog
+   bigip_control.model.sys.LogConfigDestinationRemoteHighSpeedLogLinks
+
+Follow saved network attachment references
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Follow self IP, VLAN and trunk references into their own native objects.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.SelfLinks
+   bigip_control.model.net.VlanLinks
+   bigip_control.model.net.TrunkLinks
+   bigip_control.model.auth.Partition
+   bigip_control.model.sys.ApplicationService
+
 Onboarding system services and native projections
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

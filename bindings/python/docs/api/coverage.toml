@@ -420,7 +420,7 @@ design_title = "See the model views and query boundary"
 design = "docs/design/layers.md#views-indexes-and-queries"
 manual_title = "Load and inspect objects in Python"
 manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
-related = [{ action = "Supply an observation source", target = "bigip_control.Adaptor.add_source" }, { action = "Read a new view", target = "bigip_control.Device.load" }]
+related = [{ action = "Supply an observation source", target = "bigip_control.Adaptor.add_source" }, { action = "Read a new view", target = "bigip_control.Device.load" }, { action = "Follow a native self IP attachment", target = "bigip_control.model.net.SelfLinks" }, { action = "Follow native VLAN references", target = "bigip_control.model.net.VlanLinks" }, { action = "Follow native trunk interfaces", target = "bigip_control.model.net.TrunkLinks" }]
 
 [entities."bigip_control.model.net.Vlan"]
 family = "network-observation"
@@ -432,6 +432,7 @@ diagram = "python-network-observation"
 example = "network-observation-python-example"
 snippet = "inspect_network"
 terms = ["Observation"]
+inherited_members = "_Holder"
 
 [entities."bigip_control.model.net.Self"]
 family = "network-observation"
@@ -443,6 +444,7 @@ diagram = "python-network-observation"
 example = "network-observation-python-example"
 snippet = "inspect_network"
 terms = ["Observation"]
+inherited_members = "_Holder"
 
 [entities."bigip_control.model.net.Trunk"]
 family = "network-observation"
@@ -454,6 +456,7 @@ diagram = "python-network-observation"
 example = "network-observation-python-example"
 snippet = "inspect_network"
 terms = ["Observation"]
+inherited_members = "_Holder"
 
 [families.observation-evidence]
 title = "Evidence from one load"
@@ -8738,3 +8741,248 @@ diagram = "python-native-dns-monitor"
 example = "native-dns-monitor-python-example"
 snippet = "inspect_dns_parent"
 primary_properties = ["defaults_from"]
+
+[families.native-external-monitor]
+title = "Read saved external monitor and CA file references"
+source = "bindings/python/examples/adaptor/inspect_monitor_definitions.py"
+arguments = ["--external"]
+expected = "External monitor: args review-only, interval 12 s, timeout 37 s\nExternal monitor file: /Common/check-record; revision 3; source file:/var/tmp/check-record.sh\nExternal monitor CA: /Common/monitor-ca.crt (not-loaded before follow); revision 5"
+example_caption = "Read an external monitor and follow the saved file and CA certificate metadata"
+diagram_caption = "The external monitor refers to a file object. That file can refer to a CA certificate object."
+diagram_alt = "Device.load reads the external monitor's arguments and timing. Following run loads the external monitor file metadata. Following ca-file separately loads the referenced certificate metadata."
+design_title = "Read named links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the linked native certificate type", target = "bigip_control.model.sys.FileSslCert" }, { action = "Inspect another native monitor definition", target = "bigip_control.model.ltm.MonitorDns" }, { action = "Read link evidence in a view", target = "bigip_control.model.objects.LinkState" }]
+
+[entities."bigip_control.model.ltm.MonitorExternal"]
+family = "native-external-monitor"
+context = "MonitorExternal represents the native ltm/monitor/external configuration for a probe that uses a program."
+effect_title = "Read the saved arguments and timing"
+effect = "Read args, interval and timeout for the configured program inputs and timing. Use the run link to find the program's file object. Use a separate in-service observation for probe results."
+usage = "The example checks the argument, 12-second interval and 37-second timeout in a local SCF."
+terms = ["External monitor", "Probe", "Observation"]
+diagram = "python-native-external-monitor"
+example = "native-external-monitor-python-example"
+snippet = "inspect_external_monitor"
+primary_properties = ["args", "interval", "timeout", "run", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.MonitorExternalLinks"]
+family = "native-external-monitor"
+context = "MonitorExternalLinks gives the individual reference results for an external monitor."
+effect_title = "Follow the run link to its file metadata"
+effect = "Read run for the named file link. A scoped view can retain its name with the not-loaded reason. Follow run in a load to obtain the referenced FileExternalMonitor metadata."
+usage = "The example follows the previously unloaded run link from the saved monitor to a file with revision 3."
+terms = ["External monitor", "Observation", "View"]
+diagram = "python-native-external-monitor"
+example = "native-external-monitor-python-example"
+snippet = "inspect_external_file"
+primary_properties = ["run", "defaults_from"]
+
+[entities."bigip_control.model.sys.FileExternalMonitor"]
+family = "native-external-monitor"
+context = "FileExternalMonitor represents metadata for a file referenced by an external monitor."
+effect_title = "Identify the saved revision and source path"
+effect = "Read revision and source_path for the saved file metadata. Use the source path as a recorded locator. Access to the file contents and evidence that the program ran are separate operations."
+usage = "The example checks the file name, revision and source locator from the archive and follows no file content."
+terms = ["External monitor", "Observation", "View"]
+diagram = "python-native-external-monitor"
+example = "native-external-monitor-python-example"
+snippet = "inspect_external_file"
+primary_properties = ["revision", "source_path", "checksum", "size", "certificate_verification", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-mode"
+
+[entities."bigip_control.model.sys.FileExternalMonitorLinks"]
+family = "native-external-monitor"
+context = "FileExternalMonitorLinks gives individual reference results for an external monitor file."
+effect_title = "Read and follow the optional CA certificate reference"
+effect = "Read ca_file for the saved certificate reference and its evidence. Follow ca-file in a load to inspect certificate metadata. The configured certificate_verification flag records the setting. Use separate verification evidence for trust."
+usage = "The example follows the previously unloaded CA reference and checks the named certificate file and revision."
+terms = ["External monitor", "CA certificate", "View"]
+diagram = "python-native-external-monitor"
+example = "native-external-monitor-python-example"
+snippet = "inspect_external_ca"
+primary_properties = ["ca_file"]
+
+[families.log-forwarding]
+title = "Read saved logging filters and remote destinations"
+source = "bindings/python/examples/adaptor/inspect_log_forwarding.py"
+expected = "Filter: notice, source all; publisher /Common/audit-publisher (Audit publisher)\nSyslog: rfc5424, local4, info; transport /Common/transport\nTransport: tcp, adaptive; collector pool /Common/collectors"
+example_caption = "Follow a saved filter to its publisher and a separate remote syslog destination to its collector pool"
+diagram_caption = "A filter names a publisher. A separately loaded remote syslog destination names a transport destination, which can name the collector pool."
+diagram_alt = "One scoped read gives a log filter and its publisher reference. A second scoped read gives a remote syslog format and a reference to a high-speed logging transport. That transport refers to an LTM pool."
+design_title = "Read named links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read a native pool and its members", target = "bigip_control.model.ltm.Pool" }, { action = "Inspect link evidence", target = "bigip_control.model.objects.LinkState" }, { action = "Load a view for a named object", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.sys.LogConfigFilter"]
+family = "log-forwarding"
+context = "LogConfigFilter represents the native settings for selecting messages and routing them to a log publisher."
+effect_title = "Read the configured severity level and source"
+effect = "Read level, source and message_id for the saved filter criteria. Follow the publisher reference for that object's settings. Use logs or delivery observations to verify what passed the filter."
+usage = "The example checks the notice level and all source in the saved filter and then follows its named publisher."
+terms = ["Log publisher", "Observation", "View"]
+diagram = "python-log-forwarding"
+example = "log-forwarding-python-example"
+snippet = "inspect_filter"
+primary_properties = ["level", "source", "message_id", "publisher", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.LogConfigFilterLinks"]
+family = "log-forwarding"
+context = "LogConfigFilterLinks gives the individual references present in the filter's loaded view."
+effect_title = "Follow the log publisher reference"
+effect = "Read publisher for the configured name and the link result. A scoped view can give a name with the not-loaded reason. Follow publisher in a load to obtain the LogConfigPublisher object."
+usage = "The example reads /Common/audit-publisher before following it to inspect the publisher description."
+terms = ["Log publisher", "View", "Observation"]
+diagram = "python-log-forwarding"
+example = "log-forwarding-python-example"
+snippet = "inspect_filter"
+primary_properties = ["publisher"]
+
+[entities."bigip_control.model.sys.LogConfigPublisher"]
+family = "log-forwarding"
+context = "LogConfigPublisher is the native object that a filter can name as its publisher."
+effect_title = "Identify the publisher referenced by a filter"
+effect = "Follow the filter's publisher field in a load. Use the resulting name and description to identify the publisher. This typed reference gives the publisher's identification fields. Load a known destination separately to read its own configuration."
+usage = "The example checks that the followed object has the configured name and the saved Audit publisher description."
+terms = ["Log publisher", "View", "Observation"]
+diagram = "python-log-forwarding"
+example = "log-forwarding-python-example"
+snippet = "inspect_filter"
+primary_properties = ["description", "app_service"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.LogConfigDestinationRemoteSyslog"]
+family = "log-forwarding"
+context = "LogConfigDestinationRemoteSyslog represents a native destination that formats log messages for a remote syslog receiver."
+effect_title = "Read the saved syslog format and defaults"
+effect = "Read format, default_facility and default_severity for the saved message settings. Follow remote-high-speed-log to inspect the destination that transports the messages. Verify delivery through separate observations."
+usage = "The example checks RFC5424, facility local4 and severity info before following the configured transport link."
+terms = ["Syslog", "Syslog facility", "Observation"]
+diagram = "python-log-forwarding"
+example = "log-forwarding-python-example"
+snippet = "inspect_syslog"
+primary_properties = ["format", "default_facility", "default_severity", "remote_high_speed_log", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.LogConfigDestinationRemoteSyslogLinks"]
+family = "log-forwarding"
+context = "LogConfigDestinationRemoteSyslogLinks describes the references in a loaded remote syslog destination."
+effect_title = "Identify the type of the referenced transport destination"
+effect = "Read remote_high_speed_log for the reference name and link evidence. After a load follows remote-high-speed-log, check the target's concrete class. The property can give a management-port destination or a remote high-speed logging destination."
+usage = "The example finds the named transport and follows it to a LogConfigDestinationRemoteHighSpeedLog."
+terms = ["Syslog", "View", "Observation"]
+diagram = "python-log-forwarding"
+example = "log-forwarding-python-example"
+snippet = "inspect_syslog"
+primary_properties = ["remote_high_speed_log"]
+
+[entities."bigip_control.model.sys.LogConfigDestinationRemoteHighSpeedLog"]
+family = "log-forwarding"
+context = "LogConfigDestinationRemoteHighSpeedLog represents a native pool-backed logging transport destination."
+effect_title = "Read the saved transport protocol and distribution mode"
+effect = "Read protocol and distribution for the configured transport. Read pool_name after following the reference to obtain the collector pool object. To verify traffic or delivery, obtain separate operational evidence."
+usage = "The example checks TCP and adaptive distribution and follows the reference to /Common/collectors."
+terms = ["Backend pool", "Syslog", "Observation"]
+diagram = "python-log-forwarding"
+example = "log-forwarding-python-example"
+snippet = "inspect_transport"
+primary_properties = ["protocol", "distribution", "pool_name", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.LogConfigDestinationRemoteHighSpeedLogLinks"]
+family = "log-forwarding"
+context = "LogConfigDestinationRemoteHighSpeedLogLinks describes the references in a loaded remote logging transport destination."
+effect_title = "Follow the collector pool reference"
+effect = "Read pool_name for the named LTM pool link and its evidence. Follow pool-name in the load to obtain the native pool object. The loaded object gives its saved fields and can be inspected with the usual pool API."
+usage = "The example compares the stored link name with the pool obtained by following the reference."
+terms = ["Backend pool", "View", "Observation"]
+diagram = "python-log-forwarding"
+example = "log-forwarding-python-example"
+snippet = "inspect_transport"
+primary_properties = ["pool_name"]
+
+[families.network-attachment-links]
+title = "Follow saved network attachment references"
+source = "bindings/python/examples/adaptor/inspect_network_attachments.py"
+expected = "Self IP 192.0.2.7/24: /Common/application (not-loaded before follow), VLAN tag 230\nVLAN /Common/application: partition Common, route domain 0; application /Common/demo.app/demo, description bigip.view.not-loaded\nTrunk uplink: LACP active; configured 2; 1.1 if-index 11, 1.2 if-index 12"
+example_caption = "Follow a saved self IP to its VLAN, the VLAN's ownership references and a trunk's interfaces"
+diagram_caption = "The self IP identifies its network attachment. The VLAN gives named partition and application service references. A separate trunk load identifies its member interfaces."
+diagram_alt = "Self links point to a VLAN. The VLAN links to a partition and an application service. A separate Trunk object has ordered interface links. Each followed target has independent field evidence."
+design_title = "Read named links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read a native self IP", target = "bigip_control.model.net.Self" }, { action = "Read a native trunk", target = "bigip_control.model.net.Trunk" }, { action = "Read the separately loaded interface", target = "bigip_control.model.net.Interface" }]
+
+[entities."bigip_control.model.net.SelfLinks"]
+family = "network-attachment-links"
+context = "SelfLinks records the named references and their evidence for a native self IP."
+effect_title = "Read and follow the self IP's VLAN attachment"
+effect = "Read vlan for the named attachment and the link result. A scoped view can retain the attachment name with a not-loaded reason. Follow vlan in a load and check the returned type before reading VLAN fields. The target can also be a tunnel or VLAN group."
+usage = "The example checks the configured self IP and follows its unloaded attachment to a VLAN with tag 230."
+terms = ["VLAN", "Observation", "View"]
+diagram = "python-network-attachments"
+example = "network-attachment-links-python-example"
+snippet = "inspect_self_vlan"
+primary_properties = ["vlan", "traffic_group", "service_policy"]
+
+[entities."bigip_control.model.net.VlanLinks"]
+family = "network-attachment-links"
+context = "VlanLinks gives named native object references for a saved VLAN configuration."
+effect_title = "Follow the partition and application service references"
+effect = "Read tm_partition and app_service for their names and evidence. Follow the relevant fields when you need the native objects. Check each resulting object's fields separately, because loading its identity can leave other fields unread."
+usage = "The example follows both references. The partition gives its configured route domain and the service gives its identity with an opaque description."
+terms = ["VLAN", "Partition", "Observation", "View"]
+diagram = "python-network-attachments"
+example = "network-attachment-links-python-example"
+snippet = "inspect_vlan_references"
+primary_properties = ["tm_partition", "app_service"]
+
+[entities."bigip_control.model.net.TrunkLinks"]
+family = "network-attachment-links"
+context = "TrunkLinks gives the individual reference results for a native trunk."
+effect_title = "Follow the interface links of the saved trunk"
+effect = "Read interfaces for the interface references and their evidence. Follow interfaces in a load to obtain the native Interface objects. Use their returned identities and fields. In this archive, an unresolved path can be qualified and the resolved interface has a bare name."
+usage = "The example reads the two unloaded interface references, then follows them to confirm the saved interface names and indexes."
+terms = ["Trunk", "LACP", "Observation", "View"]
+diagram = "python-network-attachments"
+example = "network-attachment-links-python-example"
+snippet = "inspect_trunk_interfaces"
+primary_properties = ["interfaces"]
+
+[entities."bigip_control.model.auth.Partition"]
+family = "network-attachment-links"
+context = "Partition represents the native administrative partition configuration."
+effect_title = "Read the partition's configured default route-domain number"
+effect = "Read default_route_domain for the configured number and description for the saved label when available. Resolve a named partition reference to identify the relevant partition. The setting does not establish a route's reachability."
+usage = "The example follows a VLAN link to Common and checks the description and route-domain number zero."
+terms = ["Partition", "Route domain", "Observation"]
+diagram = "python-network-attachments"
+example = "network-attachment-links-python-example"
+snippet = "inspect_vlan_references"
+primary_properties = ["default_route_domain", "description"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.ApplicationService"]
+family = "network-attachment-links"
+context = "ApplicationService represents a native application service configuration that a device object can name."
+effect_title = "Read the linked application service identity and check its field evidence"
+effect = "Follow the app-service reference in a load and use the returned name to identify the service. Check whether your view supplies the individual fields you need. When a requested field is opaque, the typed accessor can raise NotLoadedError."
+usage = "The example follows the VLAN's application service reference. It checks the resulting name and the exact not-loaded error for the description in this archive."
+terms = ["Observation", "View", "Opaque field"]
+diagram = "python-network-attachments"
+example = "network-attachment-links-python-example"
+snippet = "inspect_vlan_references"
+primary_properties = ["description", "state", "strict_updates", "template"]
+legacy_generated_effect = "read-state"

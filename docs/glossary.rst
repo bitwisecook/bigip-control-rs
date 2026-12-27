@@ -296,6 +296,34 @@ Glossary
    AAAA record
       A DNS record that gives an IPv6 address for a name.
 
+   External monitor
+      A health monitor that uses a program stored as a device file to test
+      a target.
+
+   CA certificate
+      A certificate that gives the identity and public key of a certificate
+      authority. Software uses trusted CA certificates to verify certificate
+      chains.
+
+   Syslog
+      A standard format and protocol for log messages. A sender can forward
+      messages to a remote receiver.
+
+   Syslog facility
+      The category in a syslog message that identifies its source or use.
+
+   Log publisher
+      A configuration object that specifies where selected log messages go.
+      A log filter can name a publisher by reference.
+
+   Trunk
+      A device configuration object that groups physical interfaces into
+      one logical link.
+
+   LACP
+      Link Aggregation Control Protocol. Connected devices use it to agree
+      which physical links can operate together as an aggregate.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later
