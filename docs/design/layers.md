@@ -2,7 +2,7 @@
 
 This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-[Workspace](workspace.md) · [Appliance adaptor](api/adapter.md) · [Object model](object-model.md) · [Shared catalogue](shared-catalogue.md) · [Application schema](application-schema.md) · [Native types](native-types.md)
+[Workspace](workspace.md) · [Appliance adaptor](api/adaptor.md) · [Object model](object-model.md) · [Shared catalogue](shared-catalogue.md) · [Application schema](application-schema.md) · [Native types](native-types.md)
 
 The other design pages tell what the library does. Use this page to find the layer and types that own an operation. It also records the decisions that drove the repository layout.
 
@@ -62,8 +62,8 @@ which native operations have qualified.
 | One model for every object, every driver and every binding | Five models. A view, a second graph of text nodes, typed configuration records with their own projections, observations keyed by a closed list of ten kinds, and a set of handles in each language. Seven different words for a kind. |
 | Kinds, fields and links come from the [catalogue](shared-catalogue.md#sources) | A schema written by hand for five LTM kinds. `load` refuses every other kind. |
 | Nine [shapes](application-schema.md#shapes), and [link settings](application-schema.md#links-with-settings) | Five scalar values. No record, list, map, choice or table. A link has no settings. Fields that the schema does not describe become text, which a program cannot read. |
-| Every source gives the [same result](api/adapter.md#equivalence-cases) | Only native REST and archives make a view. tmsh over SSH or REST makes none. One `load` gives a different set of objects for each source. |
-| Absent, empty and unread are [three observations](api/adapter.md#equivalence-cases) | A view cannot tell them apart. |
+| Every source gives the [same result](api/adaptor.md#equivalence-cases) | Only native REST and archives make a view. tmsh over SSH or REST makes none. One `load` gives a different set of objects for each source. |
+| Absent, empty and unread are [three observations](api/adaptor.md#equivalence-cases) | A view cannot tell them apart. |
 | Statistics are a facet of each object, from [every driver that has them](#statistics) | A typed reader for each case: iRule timing, connections, the version and the log. Other statistics are plain JSON or text. No catalogue of statistics, no units, no counters with rates, and no tmctl or tmstat driver. |
 | An account with a tmsh login shell, a role or one partition [works through the same model](#accounts-roles-and-partitions) | The SSH transport sends a command to a tmsh login shell as the exec command, with its exit status. Only a transaction or a secret goes as input. Roles are not known: a refusal arrives during a change. |
 | An Advanced WAF policy and an access policy are objects with parts and an [apply cycle](#apply-cycles), which the adaptor runs by itself | A WAF policy is only a name with its own authority. No driver reads or changes its contents. The stored and active versions of a WAF policy or an access policy are not known, and no driver can apply either one. |
@@ -158,7 +158,7 @@ The arrows show dependencies, and the dotted arrows are optional features. Secre
 
 **One device and execution.** `device.transaction()` is in the facade. It joins the adaptor, which previews and runs each unit, and execution, which admits, records and resolves each attempt. The `bigip-adaptor` package has no journal and no admission, so a script that only reads or previews needs neither.
 
-**Rule for drivers.** No public type above the adaptor names REST, tmsh, SSH, HTTP status or a native transaction ([adaptor](api/adapter.md#how-to-bind-a-driver)). A driver is still a public layer, and it mirrors its native API, writes included. A write through a driver is a raw write: it has no fence, journal, preview or outcome. Nothing above the adaptor offers it as a second route: no adaptor call, protocol operation or host resource sends a native write. A native write that the adaptor lacks becomes a semantic operation of the catalogue. A driver holds no semantic logic: it does not plan, compare, classify by the catalogue, choose a strategy, start an attempt or decide a second try after a possible delivery.
+**Rule for drivers.** No public type above the adaptor names REST, tmsh, SSH, HTTP status or a native transaction ([adaptor](api/adaptor.md#how-to-bind-a-driver)). A driver is still a public layer, and it mirrors its native API, writes included. A write through a driver is a raw write: it has no fence, journal, preview or outcome. Nothing above the adaptor offers it as a second route: no adaptor call, protocol operation or host resource sends a native write. A native write that the adaptor lacks becomes a semantic operation of the catalogue. A driver holds no semantic logic: it does not plan, compare, classify by the catalogue, choose a strategy, start an attempt or decide a second try after a possible delivery.
 
 **Hosts.** The CLI, a Terraform provider, an Ansible collection and a Kubernetes controller are above `bigip-control`. They use the bindings and are not layers of the library. The CI check of dependencies does not apply to them. See [host integrations](#host-integrations).
 
@@ -548,7 +548,7 @@ pub enum Scalar {
 
 ### State and origin
 
-A field is not only a value. Each field has a state, as the [adaptor](api/adapter.md#one-meaning-for-each-field) specifies.
+A field is not only a value. Each field has a state, as the [adaptor](api/adaptor.md#one-meaning-for-each-field) specifies.
 
 ```rust
 pub enum FieldState {
@@ -655,7 +655,7 @@ pub enum Facet { Running, Active, Persisted, State, Statistics }
 
 ### Drafts
 
-A draft records its baseline, the paths that you changed and the clears that you asked for, as the [adaptor](api/adapter.md#one-pool-without-an-estate) specifies. An edit can be at any path in a value.
+A draft records its baseline, the paths that you changed and the clears that you asked for, as the [adaptor](api/adaptor.md#one-pool-without-an-estate) specifies. An edit can be at any path in a value.
 
 | Edit | Effect |
 |---|---|
@@ -679,7 +679,7 @@ A draft records its baseline, the paths that you changed and the clears that you
 
 ### Sources
 
-One interface reads native data for the adaptor. The code that joins one driver to this interface is the **codec** of that driver, as the [adaptor](api/adapter.md#how-to-bind-a-driver) says. Each codec is in the adaptor package, beside the interface. On this page, a *binding* is always a language package.
+One interface reads native data for the adaptor. The code that joins one driver to this interface is the **codec** of that driver, as the [adaptor](api/adaptor.md#how-to-bind-a-driver) says. Each codec is in the adaptor package, beside the interface. On this page, a *binding* is always a language package.
 
 ```rust
 pub trait Source: Send + Sync {
@@ -710,11 +710,11 @@ pub struct Batch { pub inputs: Vec<Input>, pub coverage: ReadCoverage, pub prove
 | An [`ObservationSource`](api/README.md#signature-conventions) | Canonical `Observation` records, in the form of the catalogue | Data that is already canonical, such as a cache, a collector or an inventory |
 
 - The adaptor changes each `Batch` of a `Source` into observations through the codec. An `ObservationSource` enters after the codec, at the same point.
-- The adaptor checks each observation against the catalogue: the kind, the key, each field and its value type, the coverage and the provenance. A view from either entry is equal to a view from a built-in source for the same data, and the [equivalence cases](api/adapter.md#equivalence-cases) test this.
+- The adaptor checks each observation against the catalogue: the kind, the key, each field and its value type, the coverage and the provenance. A view from either entry is equal to a view from a built-in source for the same data, and the [equivalence cases](api/adaptor.md#equivalence-cases) test this.
 - An `ObservationSource` only reads. A write needs a driver.
 - **Registration.** `adaptor.add_source(source, place)` registers either entry for an authority, with the place where the core can call it, as [async calls](async-calls.md#rules-for-every-language) say. Its results are typed. An `Observation` is present, absent, or unread with a reason. A failure is a `Problem` with its class. A class that the adaptor does not know is `Unknown`, and it is never retryable.
 
-The [equivalence cases](api/adapter.md#equivalence-cases) are one test suite. Each source must pass it for each fixture.
+The [equivalence cases](api/adaptor.md#equivalence-cases) are one test suite. Each source must pass it for each fixture.
 
 ### Load
 
@@ -746,7 +746,7 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 | WAF | A create, modify or delete of one entity, an import of a whole policy, or an apply | One bulk task of the WAF service, for one policy. The service rolls back the whole task when one request fails. The WAF service is outside BIG-IP transactions. | A check of the stored revision of the policy before the bulk task and before the apply |
 | Archive | None. An archive is read-only. | | |
 
-- A codec can make the footprint wider than the step, for example a write of the whole list of a wide IP. The preview shows the actual footprint, as the [canonical change example](api/adapter.md#canonical-change-example) says.
+- A codec can make the footprint wider than the step, for example a write of the whole list of a wide IP. The preview shows the actual footprint, as the [canonical change example](api/adaptor.md#canonical-change-example) says.
 - An entry of an object, such as a pool member, has its own create and delete. `Edit::Add` and `Edit::Delete` name the entry, and the operation has an inverse. The entry shares the fence of its object. REST sends one request for each entry of a pool or of a DNS server, so the other entries do not change. A write of the member list of a pool resets each field that the list leaves out, in every member, so no codec sends one. A wide IP stores its pools in one ordered list, so REST writes the whole list, and the footprint names each entry of the list. tmsh uses `add`, `modify` and `delete` on the collection.
 - A new object carries its new entries in its create. A delete of an object can be reversed when the draft also deletes each of its entries.
 - The members of a DNS pool and the pools of a wide IP have a place with a meaning. A new entry without a place goes after the last one. A place that another entry has is a blocker. The planner refuses a new entry when the read did not show the place of each other entry.
@@ -759,7 +759,7 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 - **Secrets from a host.** A host can give a secret value in memory, such as a Terraform ephemeral value or an Ansible Vault value. A resolver for supplied values holds it for one call and gives a reference to the draft. The value goes through a native callback of the binding, in the same process. It never goes into a temporary file, a preview, a view, a journal or a stored preview, and the bridge carries it only as [the path of a value](secrets.md#the-path-of-a-value) permits. The device does not return a secret, so the planner cannot compare it. Each secret field has a version that the host sets. The planner writes the secret again when that version changes, or when the evidence is `unknown`, as [which version is on the device](secrets.md#adaptor) says. The `$M$` text is different after each write, so its digest is never a version.
 - **Stored previews.** A preview has a stored form and a digest. It records the baseline revision of each object in its footprint, and it holds no secret. Another process, such as `terraform apply` after `terraform plan`, loads it and qualifies it again against a fresh read. If a baseline changed, `qualify` refuses with `StaleError`, code `bigip.preview.changed`, and gives the new preview. The baseline revision is the generation of each object. A stored preview records its units, their guarantees and the digests of their staged content. It makes no stage and no lock. The [prepare](#virtual-transactions) runs at apply.
 - **Writes in parallel.** One process can write from more than one thread, such as Terraform, which applies up to ten resources at a time. The threads share the sessions of the appliance. Each write is a [unit](#the-parts) with its own fence. Execution admits units with separate footprints in parallel, up to a limit for each appliance. A unit with a conflict key that another unit holds waits for the [lock](#locks). The order of the links still applies: a unit waits for the units of the objects that it links to.
-- **The journal is an interface.** Execution writes to a store that the host gives, such as a file, a database or the private state of a Terraform resource. Every live write has a durable journal, also a write to one object: the convenient one-device API uses a local journal. Thus a run can always [resume](api/adapter.md#the-executor-port-of-a-host) after a timeout or a stop of the process.
+- **The journal is an interface.** Execution writes to a store that the host gives, such as a file, a database or the private state of a Terraform resource. Every live write has a durable journal, also a write to one object: the convenient one-device API uses a local journal. Thus a run can always [resume](api/adaptor.md#the-executor-port-of-a-host) after a timeout or a stop of the process.
 - The typed writes now in the code stay as they are during the move. These are `ensure_rule_source`, `ensure_attachments`, `edit_attachments`, `Writer::run`, `merge`, `edit` and `apply_declared`. Then each one becomes a step of this path, which a codec encodes from the native operations of a driver.
 
 ### Apply cycles
@@ -1204,7 +1204,7 @@ A destination has a folder because it is a link to a virtual address, with a por
 - **The request ID.** `device.transaction(request_id=…)` takes the request ID, or makes one. `tx.request_id` gives it before the submit, so the program can store it first. A second submit with the same ID and the same preview gives the same run and sends nothing again. With a different preview, it gives `ConflictError`.
 - **The owner.** `device.transaction(owner=…)` changes objects for that owner. `device.adopt(keys, owner=…, managed=…, actor=…, approval=…, expected=view)` records an [ownership claim](naming.md#adoption) of each object in the journal, with its live revision, and changes no field. With `expected`, each object must be as the review read it, else `StaleError` (`bigip.adopt.changed`). The claims of all keys are written, or none. `device.claims(keys)` reads them, and `device.relinquish(keys, owner=…, actor=…, approval=…)` ends them and leaves each object in place, but not while a run that is not final changes it. `load` and `qualify` read the claim of each object that the edits change. A change of a field that is not in a non-empty `managed` list is a blocker, `ConflictError` (`bigip.ownership.unmanaged`). The revert of a run can delete an object that the run made under such a list. A claim of another owner is a blocker of the preview, `ConflictError` (`bigip.ownership.other`), and a transaction without an owner can change only objects without a claim.
 - **The approval.** `submit` takes an approval when the policy of the executor needs one. The local executor of the convenient API needs none: the call to `submit` approves the preview. A host can bind an executor whose policy needs an approval, and a `submit` without it gives `DeniedError`.
-- **One surface.** The transaction is the surface for a program. The [`ChangeExecutor`](api/adapter.md#the-executor-port-of-a-host) is the port of execution behind it, and the form that a host uses across processes. The convenient API binds a local executor with the local journal.
+- **One surface.** The transaction is the surface for a program. The [`ChangeExecutor`](api/adaptor.md#the-executor-port-of-a-host) is the port of execution behind it, and the form that a host uses across processes. The convenient API binds a local executor with the local journal.
 - `tx.commit()` is `submit`, then `run.outcome()`.
 - `tx.prepare()` is a submit that stops before the switch, for a program that holds the switch, as in the first example. It stages and locks, so it needs admission as a submit does.
 - `run.history()` gives each step that the driver sent, with the same step IDs as the preview: its delivery, its receipt, its readback and its state now. A run that continues after a restart shows which steps it did and which it holds.
@@ -2100,8 +2100,8 @@ The vertical slice comes before step 1, and step 1 then moves code to the bounda
 | Contract | Owner, and the pages that change with it | Done when |
 |---|---|---|
 | Archive and object semantics | bigip-archive-rs for input and provenance. bigip-conf-tree-rs for typed objects, the parser, the graph and indexes. bigip-conf for offline work. One home for the order of steps, which offline tools and live planning both use. | Each source gives the same typed facts where it covers them. Opaque content, aliases, origins and references stay. |
-| Catalogue and native mappings | One owner for each semantic ID. A versioned native mapping and evidence record for each operation and route. Compiler inputs, public packs and private evidence stay apart. | A pack from another author extends the registry. Routes with partial coverage still work. The preview shows each side effect and each operation that is not qualified, with a [reason](api/adapter.md#why-something-is-unavailable). |
-| Adaptor and operations | The bound appliance, the pure preview and the source interfaces in the adaptor. Protocols, carriers and codecs behind its registry. One [operation contract](api/adapter.md#operations-and-their-effects). | A direct call and an estate plan agree on the edit, the physical footprint, the guarantees that are not available, and the checks. |
+| Catalogue and native mappings | One owner for each semantic ID. A versioned native mapping and evidence record for each operation and route. Compiler inputs, public packs and private evidence stay apart. | A pack from another author extends the registry. Routes with partial coverage still work. The preview shows each side effect and each operation that is not qualified, with a [reason](api/adaptor.md#why-something-is-unavailable). |
+| Adaptor and operations | The bound appliance, the pure preview and the source interfaces in the adaptor. Protocols, carriers and codecs behind its registry. One [operation contract](api/adaptor.md#operations-and-their-effects). | A direct call and an estate plan agree on the edit, the physical footprint, the guarantees that are not available, and the checks. |
 | Execution and errors | Admission, claims, attempts and recovery in `execution`. The journal implements the store. One problem and outcome model across drivers, API, ABI and workers. | The attempt is recorded before a possible effect. Fault injection gives attributed effects or honest doubt, exclusion of a late worker, redaction, and a restart from a durable handle. |
 | Policy lifecycle and secrets | Facts in the packs and worker bindings, strategy in the planner, approvals in admission, the value resolved at its use. | Stored and serving evidence are separate. No secret is in a plan, a status or an error. |
 | Estate and application | The estate definition works alone. Placement, release, naming and validation have explicit contracts on portable inputs. Stage plans go through placement and the estate policy that knows the effects. | Built-in and customer release policies use one pipeline. A custom kind, allocator, control mechanism and external executor pass the same validator. |
@@ -2161,4 +2161,4 @@ Each milestone gives its contract change, its code, tests that repeat, and an ev
 | The activation of an attached WAF policy | `copy` loses learning data; `in-place` is not atomic | `copy` by default; `in-place` for policies that learn |
 | Lock lease | Long enough for the prepare of a WAF copy and the switch; a short lease frees a footprint sooner after a failure | A setting of the release, with a default of 10 minutes |
 | The name and folder of fences | A data group in the partition of the unit, with a prefix that the configuration authority sets | One setting for each authority, as the execution contract says |
-| Spelling | `adaptor` or `adapter` | `adaptor` in prose, packages, types and bindings. Done in the design pages. The file `api/adapter.md` keeps its name for links. An older spelling is deleted, with no alias. |
+| Spelling | `adaptor` or `adapter` | `adaptor` in prose, packages, types and bindings. Use the same spelling in design pages and URLs. |

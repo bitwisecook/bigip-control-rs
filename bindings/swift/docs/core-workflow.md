@@ -5,7 +5,7 @@ Open an `Adaptor` for one or more authorities. Calls that do I/O use
 transaction baseline, commit or revert. Get a device handle, inspect a
 view, draft an edit and read its preview without `await`.
 
-[Adaptor design](../../../docs/design/api/adapter.md) ·
+[Adaptor design](../../../docs/design/api/adaptor.md) ·
 [Observation](../../../docs/glossary.rst#term-Observation) ·
 [View](../../../docs/glossary.rst#term-View) ·
 [Run](../../../docs/glossary.rst#term-Run)

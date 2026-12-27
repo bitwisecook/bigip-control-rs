@@ -93,3 +93,10 @@ make docs-native
 ```
 
 To read the Rust API, open `dist/pages/rustdoc/bigip_control/index.html`.
+
+## Mermaid diagrams
+
+The HTML build downloads a pinned Mermaid Tiny archive and checks its SHA-512
+digest. It includes the renderer and its licence in the site and portable
+manuals. To build offline, set `BIGIP_DOCS_MERMAID_ARCHIVE` to a local copy
+of the pinned archive. The browser renders the diagrams with local scripts.

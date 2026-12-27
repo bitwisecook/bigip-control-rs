@@ -2607,7 +2607,7 @@ struct Raw {
  * setup when another process must reopen a run.
  *
  * @anchor cpp_adaptor_flow
- * <a href="../docs/design/api/adaptor.html#adapter-flow-diagram">
+ * <a href="../docs/design/api/adaptor.html#adaptor-flow-diagram">
  * <img src="../docs/guides/projection-flow.svg" alt="The adaptor reads through a driver and projects the result into a typed view">
  * </a>
  *

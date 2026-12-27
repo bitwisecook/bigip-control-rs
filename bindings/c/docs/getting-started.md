@@ -2,7 +2,7 @@
 
 [Native C reference](../../../c-family-api/index.html) ·
 [Shared workflow](../../../docs/guides/binding-workflows.md) ·
-[Adaptor design](../../../docs/design/api/adapter.md)
+[Adaptor design](../../../docs/design/api/adaptor.md)
 
 Read a saved listener, check a pool change and rehearse a checkout release.
 Run the examples from the source checkout or unpacked manual. They use local

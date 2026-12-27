@@ -2,7 +2,7 @@
 
 This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
 
-[Appliance adaptor](adapter.md) · [Intent and planning](intent.md) · [Audit and repair](audit.md) · [Hosts and workers](runtime.md) · [Host providers](operations.md) · [Conformance](conformance.md)
+[Appliance adaptor](adaptor.md) · [Intent and planning](intent.md) · [Audit and repair](audit.md) · [Hosts and workers](runtime.md) · [Host providers](operations.md) · [Conformance](conformance.md)
 
 These pages specify each package boundary. The interface sketches describe the design. Follow the Python links for executable examples and the available API. A live checked change needs a qualified backend and the inverse evidence required by its plan. The offline protocol is version 1.
 
@@ -24,15 +24,15 @@ Use the object model or planner for local work. Open [an adaptor](../../glossary
 
 ![A caller selects reading through the adaptor or applying a checked estate plan through execution.](../../guides/control-layers.svg)
 
-[Read a checkout listener](../../../bindings/python/docs/layers.md) · [Use one appliance](adapter.md) · [Choose a host execution model](runtime.md) · [Diagram source](../../guides/control-layers.dot)
+[Read a checkout listener](../../../bindings/python/docs/layers.md) · [Use one appliance](adaptor.md) · [Choose a host execution model](runtime.md) · [Diagram source](../../guides/control-layers.dot)
 
 ## Start with the smallest interface
 
 | I want to | Entry point | What I supply |
 |---|---|---|
-| Inspect one object or compare two configurations | [Appliance](adapter.md) | Open reader or drivers over connections, authority, pack |
-| Implement another device dialect | [Driver and codec](adapter.md#how-to-bind-a-driver) | Typed driver, mapping and equivalence cases |
-| Add resource semantics | [Resource semantics](adapter.md#one-meaning-for-each-field) | Pack and pure rules |
+| Inspect one object or compare two configurations | [Appliance](adaptor.md) | Open reader or drivers over connections, authority, pack |
+| Implement another device dialect | [Driver and codec](adaptor.md#how-to-bind-a-driver) | Typed driver, mapping and equivalence cases |
+| Add resource semantics | [Resource semantics](adaptor.md#one-meaning-for-each-field) | Pack and pure rules |
 | Render my own intent | [Intent sources and renderers](intent.md) | Customer records, components or a service graph |
 | Manage reservations or approve a plan outside the runtime | [Allocation and admission](intent.md#allocations-outside-the-journal) | Allocator, plan references and review evidence |
 | Select placement or manage a fleet directly | [Estate planner](../planning.md#interchange-between-planners) | Graph, inventory snapshot and policy |

@@ -3,7 +3,7 @@
 Use `bigip::Device` for the synchronous typed load. The view and its
 objects keep their native handles through scope-based ownership.
 
-[Adaptor architecture](../../../docs/design/api/adapter.md) ·
+[Adaptor architecture](../../../docs/design/api/adaptor.md) ·
 [Object model](../../../docs/design/object-model.md#read-evidence-and-draft-changes) ·
 [Observation](../../../docs/glossary.rst#term-Observation) ·
 [View](../../../docs/glossary.rst#term-View)

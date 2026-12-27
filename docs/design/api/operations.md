@@ -2,7 +2,7 @@
 
 This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
 
-[Public API](README.md) · [Appliance sessions](adapter.md#native-capabilities-and-ownership) · [Hosts](runtime.md) · [Configuration audits](audit.md)
+[Public API](README.md) · [Appliance sessions](adaptor.md#native-capabilities-and-ownership) · [Hosts](runtime.md) · [Configuration audits](audit.md)
 
 A host installs providers on an instance of a client, planner, collector or worker. Give each instance only the capabilities that it must have. There is no global secret lookup, logger, tracer or registry, and no mandatory network service. A host can use its own configuration, identity system, secret store, logging library or OpenTelemetry SDK.
 

@@ -3705,7 +3705,7 @@ example_caption = "Read the quorum and monitor names, then check an invalid expr
 diagram_caption = "The parser converts tmsh policy text to a model value or refuses the expression."
 diagram_alt = "parse_monitor_policy returns MonitorPolicy with mode, references and optional minimum. Invalid input raises InvalidError."
 design_title = "See how adaptor reads compare monitor policies"
-design = "docs/design/api/adapter.md#equivalence-cases"
+design = "docs/design/api/adaptor.md#equivalence-cases"
 manual_title = "Read a pool's configured members and monitor policy in Python"
 manual = "bindings/python/docs/index.html#read-a-pools-configured-members"
 related = [{ action = "Read the model of an LTM pool", target = "bigip_control.model.ltm.Pool" }, { action = "Inspect an invalid input error", target = "bigip_control.errors.InvalidError" }]
