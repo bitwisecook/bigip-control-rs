@@ -8,15 +8,30 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 /**
- * The future of one wait of the async API. {@link #cancel} ends the wait, and so does a timeout of
- * {@code orTimeout}. Before the admission, this also ends the request: the core sends no change, and
- * there is no run. After the admission, the run continues: {@code AsyncTransaction.run()} gives it,
- * and {@code Run.stop()} requests a safe stop. Read the returned state to see the result.
+ * The future for one asynchronous SDK call. It completes on the {@link Executor} of its adaptor.
  *
- * <p>The future completes on the {@link Executor} of its adaptor, so a dependent stage of the program
- * never runs on a thread of the core. {@code orTimeout} gives the JDK
- * {@link java.util.concurrent.TimeoutException}, which says nothing about the run. A failure is a
- * {@link io.github.bitwisecook.bigip.errors.BigipException}.
+ * <h2 id="native-future-wait">Limit the caller's wait</h2>
+ * <p>Apply {@link #cancel(boolean)} or {@link #orTimeout(long,java.util.concurrent.TimeUnit)} to
+ * the future returned by the SDK. Cancelling a dependent stage cancels that stage only.
+ * A timed {@link #get(long,java.util.concurrent.TimeUnit) get} can return a timeout while leaving
+ * the SDK future active. A {@link java.util.concurrent.TimeoutException} describes
+ * the wait. Inspect the original transaction or run for its execution state.
+ *
+ * <p>If cancellation ends a request before admission, the core sends no change. Once admitted,
+ * the run can continue. Check {@link AsyncTransaction#run()} for the admitted handle.
+ * If admission is still settling, keep the request ID and journal. Wait for admission to settle
+ * before replacing the request. {@link AsyncRun#stop()} requests a safe stop.
+ *
+ * <p>The excerpt limits the wait for an already admitted run. Keep its ID so you can open the same run.
+ *
+ * {@snippet :
+ * String originalId = admitted.id(); // @link substring="id()" target="AsyncRun#id()"
+ * BigipFuture<AsyncOutcome> wait = admitted.outcome(); // @link substring="outcome()" target="AsyncRun#outcome()"
+ * wait.orTimeout(1, java.util.concurrent.TimeUnit.SECONDS);
+ * }
+ *
+ * <p><a href="../../../../../../bindings/java/docs/errors.html#handle-a-stopped-wait">Inspect a run after the wait ends</a> ·
+ * <a href="../../../../../../docs/design/async-calls.html#run-admission-and-caller-waits">Admission and caller waits</a>
  *
  * @param <T> type of the result
  */

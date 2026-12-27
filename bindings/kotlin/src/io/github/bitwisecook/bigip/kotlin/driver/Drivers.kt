@@ -21,6 +21,17 @@ import kotlin.time.toJavaDuration
  * [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.openDrivers].
  * [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.open] accepts existing maps
  * with a driver or a list for each authority.
+ *
+ * <a id="kotlin-driver-composition"></a>
+ *
+ * <a href="../../../../docs/design/api/adapter.html#driver-composition-diagram"><img src="../../../../docs/design/diagrams/driver-composition.svg" alt="One authority has a driver tree with an optional cache."/></a>
+ *
+ * Keep the outer handle in a `use` block until you register it. The adaptor retains its
+ * own reference. [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.device] selects the
+ * authority synchronously. A read such as [io.github.bitwisecook.bigip.kotlin.adaptor.Device.load]
+ * suspends and uses fresh evidence.
+ *
+ * <a href="../../../../bindings/kotlin/docs/core-workflow.html#run-the-fixture">Run the Kotlin pool fixture with a REST driver</a>.
  */
 sealed class Driver : Iterable<Driver> {
     /** The connection of a leaf. A composed driver has no direct connection. */

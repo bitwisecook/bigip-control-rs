@@ -16,10 +16,14 @@ import kotlinx.coroutines.future.await
 /**
  * Opens a driver or driver list for each authority and gives access to its device and runs.
  *
- * [Adaptor.open] and [device] are synchronous. [device] selects an
- * <a href="../../../../python-api/glossary.html#term-Authority">authority</a> without reading it.
- * [Device.load] suspends while it loads a view. [run] suspends while it finds a named
- * run in the journal. [recover] suspends while it continues unsettled runs in that journal.
+ * Use [openDrivers] to register one owned [Driver] per
+ * <a href="../../../../python-api/glossary.html#term-Authority">authority</a>.
+ * The adaptor retains the registered driver. [device] selects an authority synchronously
+ * without reading it. [Device.load] suspends while it loads a view.
+ *
+ * Use [run] to reopen one known run from its journal. This suspends but sends no device request.
+ * [Run.outcome] can contact the device to continue that run. Use [recover] when you intend to
+ * continue unfinished runs across the adaptor's writable devices.
  *
  * <a id="kotlin-adaptor-layers"></a>
  *
