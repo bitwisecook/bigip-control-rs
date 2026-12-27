@@ -24,6 +24,7 @@ run. Each manual links to its public reference. The
 each language.
 Use the [shared workflow guide](../docs/guides/binding-workflows.md) to find the
 design, diagram and example inputs behind each language manual.
+Find [error handling and recovery for your language](../docs/design/errors.md#error-handling-by-language).
 
 | Language | Manual | Documentation source | Examples | Getting Started |
 | --- | --- | --- | --- | --- |
