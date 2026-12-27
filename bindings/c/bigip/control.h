@@ -264,12 +264,15 @@ bigip_result bigip_driver_set_tmui(bigip_driver *driver, const bigip_driver *tmu
 bigip_result bigip_driver_set_asm(bigip_driver *driver, const bigip_connection *carrier, bigip_error **error);
 /** Gives a tmsh driver a shell of the same device, for ZoneRunner. */
 bigip_result bigip_driver_set_shell(bigip_driver *driver, const bigip_connection *shell, bigip_error **error);
+/** Releases the caller's driver handle. A driver already added to a list stays usable there. */
 void bigip_driver_free(bigip_driver *driver);
 
+/** Creates an empty driver list. Add each authority, then pass the list to bigip_adaptor_open(). */
 bigip_drivers *bigip_drivers_new(void);
 /** Adds a driver at the end of the drivers of an authority. The driver stays yours. */
 bigip_result bigip_drivers_add(bigip_drivers *drivers, const char *authority, const bigip_driver *driver,
                                bigip_error **error);
+/** Releases a driver list. An adaptor already opened with the list keeps its own drivers. */
 void bigip_drivers_free(bigip_drivers *drivers);
 
 /** A journal in memory, which ends with the process. */
@@ -351,7 +354,39 @@ typedef struct bigip_run_statuses bigip_run_statuses;
 /** The outcome of a run. */
 typedef struct bigip_outcome bigip_outcome;
 
-/** Opens an adaptor for the drivers. NULL providers keep the journal in memory. */
+/**
+ * Opens a C adaptor for the drivers of each authority and the journal of their changes.
+ *
+ * Register each authority with @ref bigip_drivers_add "bigip_drivers_add()". The adaptor
+ * retains its own drivers, so release the input driver list after the call. Use
+ * @ref bigip_adaptor_device "bigip_adaptor_device()" to select the authority for reads and changes.
+ *
+ * The call waits synchronously. Pass NULL for an unlimited wait, or use
+ * @ref bigip_call_new "bigip_call_new()" to set a limit. NULL providers keep the journal
+ * in memory. Use @ref bigip_providers_journal "bigip_providers_journal()" and the same
+ * authority setup when another process must reopen a run.
+ *
+ * Check for `BIGIP_SUCCEEDED` before using the owned adaptor in `*adaptor`. Release it with
+ * @ref bigip_adaptor_free "bigip_adaptor_free()". On `BIGIP_FAILED`, read the available error
+ * with @ref bigip_error_code "bigip_error_code()" and free it with
+ * @ref bigip_error_free "bigip_error_free()". Pass NULL for `error` if you need only the status.
+ *
+ * @anchor c_adaptor_flow
+ * <a href="../docs/design/api/adapter.html#adapter-flow-diagram">
+ * <img src="../docs/guides/projection-flow.svg" alt="The adaptor reads through a driver and projects the result into a typed view">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Authority">Authority</a> ·
+ * <a href="../python-api/glossary.html#term-Journal">Journal</a> ·
+ * <a href="../docs/design/api/adapter.html">Adaptor design</a>
+ *
+ * @anchor c_adaptor_fixture_open
+ * The fixture registers a REST driver for `east-a`. The `check` helper reads and frees the
+ * error on failure, then exits. The <a href="../bindings/c/docs/check-a-change.html#run-the-checked-change">
+ * complete C example</a> then loads and checks a pool change.
+ *
+ * @snippet adaptor/checked_change.c open-adaptor
+ */
 bigip_result bigip_adaptor_open(const bigip_drivers *drivers, const bigip_providers *providers,
                                 const bigip_call *call, bigip_adaptor **adaptor,
                                 bigip_error **error);
@@ -360,7 +395,12 @@ bigip_result bigip_adaptor_open(const bigip_drivers *drivers, const bigip_provid
  * bigip_logout_wait(). A device, a transaction or a run that it gave stays usable.
  */
 void bigip_adaptor_free(bigip_adaptor *adaptor);
-/** The device of an authority. No I/O. */
+/**
+ * Selects the device of a registered authority without contacting BIG-IP.
+ * On `BIGIP_SUCCEEDED`, the caller owns `*device` and must release it with
+ * @ref bigip_device_free "bigip_device_free()". It remains usable after the adaptor is freed.
+ * An unknown authority returns `BIGIP_FAILED` with error code `bigip.adaptor.authority`.
+ */
 bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *authority,
                                   bigip_device **device, bigip_error **error);
 /**
@@ -382,6 +422,7 @@ size_t bigip_run_statuses_count(const bigip_run_statuses *statuses);
 const bigip_run_status *bigip_run_statuses_at(const bigip_run_statuses *statuses, size_t index);
 void bigip_run_statuses_free(bigip_run_statuses *statuses);
 
+/** Releases the caller's device handle returned by bigip_adaptor_device(). Accepts NULL. */
 void bigip_device_free(bigip_device *device);
 const char *bigip_device_authority(const bigip_device *device);
 /**

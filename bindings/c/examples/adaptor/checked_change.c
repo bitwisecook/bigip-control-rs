@@ -52,6 +52,7 @@ int main(void) {
     check(bigip_fixture_device_pool(pool_name, members, 2, &fixture, &error), "fixture", &error);
     check(bigip_connection_fixture(fixture, &connection, &error), "connection", &error);
     check(bigip_driver_rest(connection, &driver, &error), "driver", &error);
+    // [open-adaptor]
     bigip_drivers *drivers = bigip_drivers_new();
     require(drivers, "driver list", NULL);
     check(bigip_drivers_add(drivers, "east-a", driver, &error), "authority", &error);
@@ -60,6 +61,7 @@ int main(void) {
     bigip_driver_free(driver);
     bigip_connection_free(connection);
     check(bigip_adaptor_device(adaptor, "east-a", &device, &error), "device", &error);
+    // [open-adaptor]
     check(bigip_device_key(device, "ltm/pool", pool_name, &pool, &error), "pool", &error);
 
     const char *path[] = {"members", first, "ratio"};
