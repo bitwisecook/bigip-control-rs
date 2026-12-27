@@ -5736,13 +5736,13 @@ design_title = "Read the engine and typed-declaration boundary"
 design = "docs/design/layers.md#engines"
 manual_title = "Plan a declared application in the Python manual"
 manual = "bindings/python/docs/index.html#plan-a-declared-application"
-related = [{ action = "Inspect the declared service", target = "bigip_control.document.as3.ServiceHttps" }, { action = "Inspect the declared pool", target = "bigip_control.document.as3.Pool" }, { action = "Find where a block is used", target = "bigip_control.document.DocumentNode" }]
+related = [{ action = "Inspect the declared service", target = "bigip_control.document.as3.ServiceHttps" }, { action = "Inspect the declared pool", target = "bigip_control.document.as3.Pool" }, { action = "Find where a block is used", target = "bigip_control.document.DocumentNode" }, { action = "Follow a named address discovery block", target = "bigip_control.document.as3.AddressDiscovery" }]
 
 [entities."bigip_control.document.as3.PoolMember"]
 family = "as3-backend-references"
 context = "PoolMember is the common type for one member declaration inside an AS3 Pool."
 effect_title = "Identify how the member addresses are supplied"
-effect = "Read address_discovery to select the applicable variant. Read service_port for the port shared by the declared endpoints of that entry. A single entry can give several addresses or instructions to discover addresses."
+effect = "Read service_port for the port shared by the entry. Read address_discovery for a mode string or a named AddressDiscovery object. When it returns a named object, use that object to identify the discovery mode and read its inputs."
 usage = "The example reads one entry from Pool.members and checks that it is the static variant before reading its two explicit addresses."
 terms = ["Declaration", "Backend pool"]
 diagram = "python-as3-backend-references"
@@ -5752,9 +5752,9 @@ primary_properties = ["address_discovery", "service_port", "server_addresses"]
 
 [entities."bigip_control.document.as3.PoolMemberStatic"]
 family = "as3-backend-references"
-context = "PoolMemberStatic represents an AS3 member with static address discovery."
+context = "PoolMemberStatic is the wrapper used for direct static inputs. It also occurs when address_discovery refers to a named block."
 effect_title = "Read addresses and the common service port"
-effect = "Read the inherited server_addresses and service_port to list the endpoints supplied directly as addresses. Other static input forms can supply a configured node reference. Read a device observation separately when you need installed members or live availability."
+effect = "Read the inherited server_addresses and service_port for direct addresses. A named discovery block can use another mode, such as FQDN. When address_discovery returns an object, read the mode from that object. Use a device observation for installed members or live availability."
 usage = "The example verifies that the one static entry supplies 198.51.100.1 and 198.51.100.2 with port 8443."
 terms = ["Declaration", "Backend pool", "Observation"]
 diagram = "python-as3-backend-references"
@@ -8404,3 +8404,209 @@ diagram = "python-onboarding-sync-failover"
 example = "onboarding-sync-failover-python-example"
 snippet = "read_multicast"
 primary_properties = ["address", "interface", "port", "object"]
+
+[families.onboarding-management]
+title = "Inspect declared management settings and requested module levels"
+source = "bindings/python/examples/document/inspect_onboarding_management.py"
+expected = "Management address 192.0.2.18/24; projected MTU bigip.view.not-provided\nManagement route 198.51.100.0/24 via 192.0.2.1; MTU 1400\nManagement route 203.0.113.0/24; blackhole\nRequested module levels: gtm none; ltm nominal\nSaved module level: ltm minimum"
+example_caption = "Read the onboarding management settings and compare a requested module level with a saved value"
+diagram_caption = "The declaration supplies requested settings. A separate archive supplies the saved module level."
+diagram_alt = "onboarding.parse gives address, route and provisioning projections. Both the requested module and the saved module have native sys.Provision types. The saved module comes from ArchiveDriver."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Read existing device objects in Python"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read a separately observed management address", target = "bigip_control.model.sys.ManagementIp" }, { action = "Read a separately observed management route", target = "bigip_control.model.sys.ManagementRoute" }, { action = "Inspect a field the projection cannot provide", target = "bigip_control.errors.UnsupportedError" }]
+
+[entities."bigip_control.document.onboarding.ManagementIp"]
+family = "onboarding-management"
+context = "ManagementIp represents an address and prefix for the device's management interface."
+effect_title = "Read the declared address and projected identity"
+effect = "Read address for the management interface address and prefix. The object property uses this value as the native object's name. Its projection does not supply mtu. Read an observed native management object when you need that field."
+usage = "The example checks the declared address and the same projected key. It checks the UnsupportedError code for projected mtu."
+terms = ["Declaration", "Network prefix", "Observation"]
+diagram = "python-onboarding-management"
+example = "onboarding-management-python-example"
+snippet = "read_address"
+primary_properties = ["address", "object", "remark"]
+
+[entities."bigip_control.document.onboarding.ManagementRoute"]
+family = "onboarding-management"
+context = "ManagementRoute represents a route for management traffic. Application traffic routes use a separate native kind."
+effect_title = "Read a declared gateway route or discard route"
+effect = "Read network for the destination and gw for the optional next hop. The object property projects the native route. For a route of type blackhole, inspect the type instead of assuming a usable gateway."
+usage = "The example checks the prefix, gateway and MTU of a route and the blackhole type of a second route."
+terms = ["Declaration", "Destination", "Blackhole route"]
+diagram = "python-onboarding-management"
+example = "onboarding-management-python-example"
+snippet = "read_routes"
+primary_properties = ["network", "gw", "mtu", "type", "object"]
+
+[entities."bigip_control.document.onboarding.Provision"]
+family = "onboarding-management"
+context = "Provision represents requested BIG-IP module provisioning levels."
+effect_title = "Compare the declared levels with the per-module projections"
+effect = "Read entries for names and level strings. Read native_objects for one sys.Provision projection per named module. Both reads use the local declaration. Verify effective configuration and service readiness on the target separately."
+usage = "The example checks the GTM and LTM level strings and compares the same modules with their typed native levels."
+terms = ["Declaration", "Provisioning", "Observation"]
+diagram = "python-onboarding-management"
+example = "onboarding-management-python-example"
+snippet = "read_modules"
+primary_properties = ["entries", "native_objects"]
+
+[entities."bigip_control.model.sys.Provision"]
+family = "onboarding-management"
+context = "Provision represents the native provisioning settings for one module. Its name identifies that module."
+effect_title = "Read the typed provisioning level for one module"
+effect = "Read level for the module's provisioning setting. Use the module name as the key path. An onboarding projection gives the requested level. A view loaded from an archive gives the saved configuration. Get a fresh device view for the current configuration and verify licence and service readiness separately."
+usage = "The example loads ltm from a local saved configuration. The saved level minimum differs from the declared level nominal."
+terms = ["Provisioning", "Observation", "View"]
+diagram = "python-onboarding-management"
+example = "onboarding-management-python-example"
+snippet = "read_saved_module"
+primary_properties = ["level", "cpu_ratio", "disk_ratio", "memory_ratio"]
+legacy_generated_effect = "read-cpu-ratio"
+
+[families.as3-named-discovery]
+title = "Follow named AS3 address discovery from pool members"
+source = "bindings/python/examples/document/inspect_as3_named_discovery.py"
+expected = "Discovery modes at ports 443 and 8443: static, fqdn\nStatic server: worker-a 192.0.2.10\nFQDN: pool.example.test, IPv4, auto populate, 30 s update"
+example_caption = "Parse and follow separate static and FQDN discovery declarations from a pool"
+diagram_caption = "Each pool member can refer to a named discovery block. The referenced block gives the address selection method."
+diagram_alt = "An AS3 pool points to its members. One member refers to a named static block with a configured address and name. The other member refers to a named FQDN block with a hostname and lookup settings."
+design_title = "Read the document engine and local link contract"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in Python"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read the declared pool", target = "bigip_control.document.as3.Pool" }, { action = "Inspect a declared member's service port", target = "bigip_control.document.as3.PoolMember" }, { action = "Compare observed native pool membership", target = "bigip_control.model.ltm.PoolMember" }]
+
+[entities."bigip_control.document.as3.AddressDiscovery"]
+family = "as3-named-discovery"
+context = "AddressDiscovery is the common type of a named AS3 Address_Discovery block referenced by a member."
+effect_title = "Read the selection mode of the referenced block"
+effect = "Read PoolMember.address_discovery. When the property returns a named AddressDiscovery object, read address_discovery on that object for the selection mode. Inspect the returned subclass when you need mode-specific fields."
+usage = "The example follows the declaration references for ports 443 and 8443 and gets static and FQDN blocks."
+terms = ["Declaration", "Address discovery"]
+diagram = "python-as3-named-discovery"
+example = "as3-named-discovery-python-example"
+snippet = "read_discovery"
+primary_properties = ["address_discovery", "share_nodes"]
+
+[entities."bigip_control.document.as3.AddressDiscoveryStatic"]
+family = "as3-named-discovery"
+context = "AddressDiscoveryStatic is a named AS3 discovery block with addresses supplied in the declaration."
+effect_title = "Read the configured addresses or named entries"
+effect = "Read servers for entries with an address and optional name. Read server_addresses for the plain address-list form. The values come from the declaration and do not establish which pool members currently serve traffic."
+usage = "The example reads one named static entry and checks that the plain address-list field is absent."
+terms = ["Declaration", "Address discovery", "Observation"]
+diagram = "python-as3-named-discovery"
+example = "as3-named-discovery-python-example"
+snippet = "inspect_fixed"
+primary_properties = ["servers", "server_addresses"]
+
+[entities."bigip_control.document.as3.AddressDiscoveryStaticServers"]
+family = "as3-named-discovery"
+context = "AddressDiscoveryStaticServers is one entry in the servers list of a named static discovery block."
+effect_title = "Read one entry's address and optional name"
+effect = "Read address for the configured backend address and name for its optional declaration label. The service port belongs to the pool member that references the discovery block."
+usage = "The example checks the entry worker-a and its declared address 192.0.2.10."
+terms = ["Declaration", "Address discovery"]
+diagram = "python-as3-named-discovery"
+example = "as3-named-discovery-python-example"
+snippet = "inspect_fixed"
+primary_properties = ["address", "name"]
+
+[entities."bigip_control.document.as3.AddressDiscoveryFqdn"]
+family = "as3-named-discovery"
+context = "AddressDiscoveryFqdn is a named AS3 discovery block that configures DNS-based address selection."
+effect_title = "Read the hostname and configured lookup settings"
+effect = "Read hostname, address_family and auto_populate to see the configured name, address family and expansion setting. Read update_interval in seconds. These fields describe engine input. Parsing the block does not send a DNS query."
+usage = "The example follows a member reference and checks IPv4, auto-population and the 30-second update interval."
+terms = ["Declaration", "Fully qualified domain name", "Address discovery"]
+diagram = "python-as3-named-discovery"
+example = "as3-named-discovery-python-example"
+snippet = "inspect_name"
+primary_properties = ["hostname", "address_family", "auto_populate", "update_interval"]
+
+[families.fast-transport-members]
+title = "Read TCP and UDP members in FAST template inputs"
+source = "bindings/python/examples/document/inspect_fast_transport_members.py"
+expected = "TCP listener 192.0.2.1:443; addresses 198.51.100.1, 198.51.100.2; member port 8443\nUDP listener 192.0.2.2:4433; node /Common/datagram-a; member port 5353"
+example_caption = "Read direct TCP member addresses and a UDP member that refers to an existing node"
+diagram_caption = "The template name selects a parameters type. Each parameters type gives the corresponding listener and member inputs."
+diagram_alt = "fast.parse returns a typed definition for each known template. TCP parameters supply the direct member addresses. UDP parameters supply an existing node reference. Both give a listener port separate from the member port."
+design_title = "Read the document engine boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Read the Python estate deployment guide"
+manual = "bindings/python/docs/estate-deployment.html"
+related = [{ action = "Read the FAST parser's result", target = "bigip_control.document.fast.parse" }, { action = "Inspect a reference to a configured device object", target = "bigip_control.document.DeviceLink" }, { action = "Read the third built-in template example", target = "bigip_control.document.fast.HttpParameters" }]
+
+[entities."bigip_control.document.fast.FastApplicationDefinitionBigipFastTemplatesTcp"]
+family = "fast-transport-members"
+context = "This is the parsed input definition for the built-in bigip-fast-templates/tcp template."
+effect_title = "Get the typed input for a TCP application"
+effect = "Check the type of the parsed Document.root before using parameters as TcpParameters. This step reads the local template input and does not create an application."
+usage = "The example narrows the root to the TCP definition and checks the requested listener and member inputs."
+terms = ["Declaration", "TCP"]
+diagram = "python-fast-transport-members"
+example = "fast-transport-members-python-example"
+snippet = "read_tcp"
+
+[entities."bigip_control.document.fast.TcpParameters"]
+family = "fast-transport-members"
+context = "TcpParameters contains the listener, member and policy inputs for the built-in TCP template."
+effect_title = "Compare the TCP listener port with the member port"
+effect = "Read virtual_address and virtual_port for the listener input. If the definition supplies pool_members, inspect each entry for its address list and service port. These are separate settings."
+usage = "The example reads the default listener port 443 and a declared member port of 8443."
+terms = ["Declaration", "TCP", "Backend pool"]
+diagram = "python-fast-transport-members"
+example = "fast-transport-members-python-example"
+snippet = "read_tcp"
+primary_properties = ["virtual_address", "virtual_port", "pool_members", "use_static_members", "use_existing_nodes"]
+
+[entities."bigip_control.document.fast.TcpParametersPoolMembers"]
+family = "fast-transport-members"
+context = "TcpParametersPoolMembers represents a direct member entry in the TCP template input."
+effect_title = "Read the configured addresses and their common service port"
+effect = "Read server_addresses to retrieve the address list. The service_port value applies to these addresses. Use an observed native view for installed members."
+usage = "The example confirms two requested addresses on the same service port."
+terms = ["Declaration", "Backend pool", "Observation"]
+diagram = "python-fast-transport-members"
+example = "fast-transport-members-python-example"
+snippet = "read_tcp_member"
+primary_properties = ["server_addresses", "service_port", "admin_state", "connection_limit", "priority_group", "share_nodes"]
+
+[entities."bigip_control.document.fast.FastApplicationDefinitionBigipFastTemplatesUdp"]
+family = "fast-transport-members"
+context = "This is the parsed input definition for the built-in bigip-fast-templates/udp template."
+effect_title = "Get the typed input for a UDP application"
+effect = "Check the type of the parsed Document.root before using parameters as UdpParameters. The parsed input can include existing device references. Parsing does not resolve them against a device."
+usage = "The example narrows the root to the UDP definition and inspects a named node reference in its parameters."
+terms = ["Declaration", "UDP"]
+diagram = "python-fast-transport-members"
+example = "fast-transport-members-python-example"
+snippet = "read_udp"
+
+[entities."bigip_control.document.fast.UdpParameters"]
+family = "fast-transport-members"
+context = "UdpParameters contains the listener, member and policy inputs for the built-in UDP template."
+effect_title = "Find members that refer to existing device nodes"
+effect = "Read use_existing_nodes to check the selected input form. Inspect existing_pool_members when supplied. Read virtual_port separately for the listener port."
+usage = "The example checks the default listener port 4433 and checks that the declaration supplies an existing node instead of a direct address list."
+terms = ["Declaration", "UDP", "Backend pool"]
+diagram = "python-fast-transport-members"
+example = "fast-transport-members-python-example"
+snippet = "read_udp"
+primary_properties = ["virtual_address", "virtual_port", "use_existing_nodes", "existing_pool_members", "pool_members"]
+
+[entities."bigip_control.document.fast.UdpParametersExistingPoolMembers"]
+family = "fast-transport-members"
+context = "UdpParametersExistingPoolMembers represents one member input that uses a node expected to exist on the device."
+effect_title = "Read the node link and the member port"
+effect = "Read server_addresses as a DeviceLink to an ltm/node. The service_port property gives the member port. The link names the object expected on the device. Check a device view for its existence."
+usage = "The example checks /Common/datagram-a, the ltm/node kind and the declared member port of 5353."
+terms = ["Declaration", "Backend pool", "Observation"]
+diagram = "python-fast-transport-members"
+example = "fast-transport-members-python-example"
+snippet = "read_udp_member"
+primary_properties = ["server_addresses", "service_port", "admin_state", "connection_limit", "priority_group", "share_nodes"]

@@ -671,6 +671,22 @@ using the parameter values.
    bigip_control.document.fast.HttpParameters
    bigip_control.document.fast.HttpParametersPoolMembers
 
+Read TCP and UDP template member inputs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare a direct address list with a link to a configured node.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.fast.FastApplicationDefinitionBigipFastTemplatesTcp
+   bigip_control.document.fast.TcpParameters
+   bigip_control.document.fast.TcpParametersPoolMembers
+   bigip_control.document.fast.FastApplicationDefinitionBigipFastTemplatesUdp
+   bigip_control.document.fast.UdpParameters
+   bigip_control.document.fast.UdpParametersExistingPoolMembers
+
 Read iApps and Declarative API input
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -1322,6 +1338,34 @@ endpoints.
    bigip_control.document.onboarding.FailoverUnicast
    bigip_control.document.onboarding.FailoverUnicastAddressPorts
    bigip_control.document.onboarding.FailoverMulticast
+
+Read onboarding management and module settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare the declaration inputs with their local native projections.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.ManagementIp
+   bigip_control.document.onboarding.ManagementRoute
+   bigip_control.document.onboarding.Provision
+   bigip_control.model.sys.Provision
+
+Read named AS3 address discovery
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Follow a member's reference to a named static or FQDN discovery block.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.AddressDiscovery
+   bigip_control.document.as3.AddressDiscoveryStatic
+   bigip_control.document.as3.AddressDiscoveryStaticServers
+   bigip_control.document.as3.AddressDiscoveryFqdn
 
 Generated model implementation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
