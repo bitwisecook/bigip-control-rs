@@ -13,7 +13,7 @@ module BigIP
   module AdaptorNative # :nodoc:
     MAXIMUM_MS = 0xFFFF_FFFF
     # The version of the ABI in bindings/c/bigip/call.h.
-    ABI_VERSION = 1
+    ABI_VERSION = 2
     @loaded = false
 
     # Loads the native module. Its folder has the version of the Ruby interface for extensions.

@@ -48,7 +48,7 @@ typedef struct bigip_providers bigip_providers;
  * by one if any function, struct, constant or rule of ownership is not the same as in the release
  * before it. A new function counts, because an older library does not have it.
  */
-#define BIGIP_ABI_VERSION 1
+#define BIGIP_ABI_VERSION 2
 /** Version of the ABI of the linked library. */
 uint32_t bigip_abi_version(void);
 /**

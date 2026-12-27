@@ -33,7 +33,7 @@ mod view;
 
 /// The version of the interface between the package and this module, which
 /// goes up with the C ABI in `bindings/c/bigip/call.h`.
-const ABI_VERSION: u32 = 1;
+const ABI_VERSION: u32 = 2;
 
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {

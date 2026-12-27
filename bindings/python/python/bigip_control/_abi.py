@@ -6,7 +6,7 @@
 from bigip_control import _native
 
 # The version of the ABI in bindings/c/bigip/call.h.
-_ABI_VERSION = 1
+_ABI_VERSION = 2
 
 _found = getattr(_native, "ABI_VERSION", "none")
 if _found != _ABI_VERSION:
