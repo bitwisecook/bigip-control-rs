@@ -34,7 +34,8 @@ from bigip_control import (
     pool,
 )
 from bigip_control.errors import CancelledError, DeniedError, UnsupportedError
-from bigip_control import transport
+import bigip_control
+from bigip_control import adaptor as managed, transport
 from bigip_control.transport import Request
 from bigip_control.driver.rest import Response
 from bigip_control.secret import SecretToken
@@ -140,6 +141,34 @@ def edit(device: Device, request_id: str | None = None, ratio: int = 5, member: 
 
 
 class AdaptorTest(unittest.TestCase):
+    def test_adaptor_namespace_preserves_types_and_call_forms(self) -> None:
+        for name in managed.__all__:
+            with self.subTest(name=name):
+                self.assertIs(getattr(managed, name), getattr(bigip_control, name))
+
+        wire = fixture()
+        drivers = {"east": RestDriver(Connection.exchange(wire))}
+        with managed.Adaptor.open(drivers) as control:
+            device = control.device("east")
+            self.assertIs(type(device), managed.Device)
+            self.assertIs(type(device.load(keys=[pool(POOL)])), managed.View)
+            draft = device.transaction("blocking")
+            self.assertIs(type(draft), managed.Transaction)
+            self.assertIsNone(draft.run)
+
+        async def read_async() -> None:
+            async with managed.AsyncAdaptor.open(drivers) as control:
+                device = control.device("east")
+                self.assertIs(type(device), managed.AsyncDevice)
+                self.assertIs(type(await device.load(keys=[pool(POOL)])), managed.View)
+                draft = device.transaction("async")
+                self.assertIs(type(draft), managed.AsyncTransaction)
+                self.assertIsNone(draft.run)
+
+        asyncio.run(read_async())
+        self.assertEqual(wire.commits, 0)
+        self.assertEqual({method for method, _ in wire.log}, {"GET"})
+
     def test_statistics_keep_exact_counts_and_diagnostics_in_both_facades(self) -> None:
         kind, name = "ltm/virtual", "/P/service"
 

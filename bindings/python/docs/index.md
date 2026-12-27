@@ -27,7 +27,8 @@ checked-in SCF fixture. Install the Python package first.
 ```python
 import sys
 
-from bigip_control import Adaptor, Connection, invoke
+from bigip_control import Connection, invoke
+from bigip_control.adaptor import Adaptor
 from bigip_control.model import ltm
 
 # Parse a monitor rule. This call needs no device.

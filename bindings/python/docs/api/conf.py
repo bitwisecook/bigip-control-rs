@@ -12,6 +12,7 @@ import tomllib
 from urllib.parse import urlsplit, urlunsplit
 
 from docutils import nodes
+from sphinx import addnodes
 from sphinx.ext.autodoc import MethodDocumenter
 
 project = "BIG-IP Python bindings"
@@ -241,6 +242,26 @@ def omit_internal_constructor(_app, what, name, _object, _options, signature, _r
     return None
 
 
+ADAPTOR_REFERENCE_NAMES = {
+    documented: public
+    for public, documented in NATIVE_COVERAGE["aliases"].items()
+    if public.startswith("bigip_control.adaptor.")
+}
+
+
+def add_adaptor_member_aliases(app, doctree):
+    """Expose the owning namespace at the established member URLs."""
+    domain = app.env.get_domain("py")
+    for signature in doctree.findall(addnodes.desc_signature):
+        for anchor in tuple(signature["ids"]):
+            owner, _, member = anchor.rpartition(".")
+            if public := ADAPTOR_REFERENCE_NAMES.get(owner):
+                alternate = f"{public}.{member}"
+                signature["ids"].append(alternate)
+                domain.note_object(alternate, signature.parent["objtype"], alternate,
+                                   aliased=True, location=signature)
+
+
 def keep_examples_in_page(app, doctree):
     """Keep marked example sections out of navigation while preserving their links."""
     example_anchors = {
@@ -269,6 +290,7 @@ def setup(app):
     app.connect("config-inited", configure_catalogue_links)
     app.connect("autodoc-process-docstring", format_generated_defaults)
     # Filter after Sphinx collects the navigation tree from the document.
+    app.connect("doctree-read", add_adaptor_member_aliases)
     app.connect("doctree-read", keep_examples_in_page, priority=800)
     app.connect("doctree-resolved", link_published_designs)
     app.connect("env-updated", collect_glossary_definitions)

@@ -2,6 +2,29 @@
 
 [Python manual](index.md) · [Rust and binding coverage](../../coverage.md)
 
+## Import from the owning layer
+
+Use the estate to decide which authorities take part in a change. The adaptor
+gives you a device for one authority. That device owns its reads and drafts.
+Import those handles from the adaptor namespace.
+
+```python
+from bigip_control.adaptor import Adaptor, Device, Transaction, View
+from bigip_control.driver.rest import Route
+from bigip_control.model import ltm
+```
+
+[Device](../../../python-api/api/bigip_control.adaptor.Device.html#bigip_control.adaptor.Device)
+and [Transaction](../../../python-api/api/bigip_control.adaptor.Transaction.html#bigip_control.adaptor.Transaction)
+have separate async forms. In an asyncio application,
+[AsyncAdaptor](../../../python-api/api/bigip_control.adaptor.AsyncAdaptor.html#bigip_control.adaptor.AsyncAdaptor)
+returns an
+[AsyncDevice](../../../python-api/api/bigip_control.adaptor.AsyncDevice.html#bigip_control.adaptor.AsyncDevice).
+Await its reads and checked execution. Creating a draft is local in either
+form. The existing top-level imports give the same types.
+
+`Route` describes a native REST request. `ltm` supplies types for LTM objects.
+
 ## From a Python call to a source
 
 Start here when choosing the highest-level API that owns the operation. Read
@@ -16,9 +39,9 @@ dependency ordering, and use the application layer to plan a staged release.
 ![Python callers read through the adaptor or submit a checked estate plan through execution. The adaptor projects observations and calls a native driver.](../../../docs/guides/control-layers.svg)
 
 [Architecture and layer contracts](../../../docs/design/layers.md#system-boundaries-and-a-first-read) ·
-[Python `Adaptor`](../../../python-api/api/bigip_control.Adaptor.html#bigip_control.Adaptor) ·
+[Python `Adaptor`](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor) ·
 [Python `Estate`](../../../python-api/api/bigip_control.Estate.html#bigip_control.Estate) ·
-[Python `Run`](../../../python-api/api/bigip_control.Run.html#bigip_control.Run)
+[Python `Run`](../../../python-api/api/bigip_control.adaptor.Run.html#bigip_control.adaptor.Run)
 
 | Layer | Input | Result |
 | --- | --- | --- |
@@ -56,7 +79,7 @@ read. To change one of those objects, open a transaction. `tx.edit()` changes
 the draft in memory, `tx.load()` reads the baseline for that draft, and
 `tx.preview()` builds the plan locally. A checked commit can send changes
 through the configured driver. See the [adaptor guide](adaptor.md#admit-the-change-and-wait-for-its-outcome)
-and [`AsyncTransaction.commit()`](../../../python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit)
+and [`AsyncTransaction.commit()`](../../../python-api/api/bigip_control.AsyncTransaction.html#bigip_control.adaptor.AsyncTransaction.commit)
 for how an admitted run continues if its caller stops waiting.
 
 Create a `Manifest` from `Authority`, `ServingPath` and `DesiredObject` instances. A typed

@@ -4,7 +4,8 @@
 
 import asyncio
 
-from bigip_control import Adaptor, AsyncAdaptor, AsyncOutcome, CommitOutcome, Connection, RestDriver, pool
+from bigip_control import Connection, RestDriver, pool
+from bigip_control.adaptor import Adaptor, AsyncAdaptor, AsyncOutcome, CommitOutcome
 from bigip_control.errors import InvalidError
 from bigip_control.transport.fixture import FixtureDevice
 

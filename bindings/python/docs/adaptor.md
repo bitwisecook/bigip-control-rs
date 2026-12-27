@@ -2,9 +2,9 @@
 
 [Python manual](index.md) · [Driver coverage](../../coverage.md)
 
-`bigip_control` has the adaptor, the connections and the drivers. `bigip_control.model`
-has the typed classes of the objects, and `bigip_control.driver` has the raw calls of
-each driver.
+Use `bigip_control.adaptor` to select an authority, read a device and manage
+a checked change. Use `bigip_control.model` for typed observations of native
+objects and `bigip_control.driver` for native driver calls.
 
 <a id="adaptor-observations-diagram"></a>
 
@@ -12,7 +12,7 @@ each driver.
 
 ![A load supplies starting observations. A draft and the observations feed a preview. Checked execution starts after admission.](../../../docs/guides/observation-flow.svg)
 
-[Architecture and layer contracts](../../../docs/design/layers.md#the-adaptor) · [Native `Device`](../../../python-api/api/bigip_control.Device.html#bigip_control.Device) · [Native `Transaction`](../../../python-api/api/bigip_control.Transaction.html#bigip_control.Transaction)
+[Architecture and layer contracts](../../../docs/design/layers.md#the-adaptor) · [`Device`](../../../python-api/api/bigip_control.adaptor.Device.html#bigip_control.adaptor.Device) · [`Transaction`](../../../python-api/api/bigip_control.adaptor.Transaction.html#bigip_control.adaptor.Transaction)
 
 ## Open an adaptor and change a pool
 
@@ -22,7 +22,8 @@ of an authority, load objects into a view, and change them through a
 transaction. A transaction gives a durable run and its outcome.
 
 ```python
-from bigip_control import Adaptor, Connection, Providers, RestDriver, pool
+from bigip_control import Connection, RestDriver, pool
+from bigip_control.adaptor import Adaptor, Providers
 
 # Describe the connection. It has no password.
 https = Connection.https("bigip.example:443", "admin")

@@ -4,9 +4,8 @@
 
 import asyncio
 
-from bigip_control import (
-    Adaptor, AsyncAdaptor, AsyncDevice, Connection, Device, Preview, RestDriver, Transaction, pool,
-)
+from bigip_control import Connection, RestDriver, pool
+from bigip_control.adaptor import Adaptor, AsyncAdaptor, AsyncDevice, Device, Preview, Transaction
 from bigip_control.model.ltm import Pool
 from bigip_control.transport.fixture import FixtureDevice
 

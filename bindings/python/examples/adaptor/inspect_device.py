@@ -5,10 +5,8 @@
 import asyncio
 import json
 
-from bigip_control import (
-    Access, Adaptor, AsyncAdaptor, BaselineReadiness, Connection, Device, DeviceIdentity,
-    LicenseStatus, RestDriver,
-)
+from bigip_control import Access, BaselineReadiness, Connection, DeviceIdentity, LicenseStatus, RestDriver
+from bigip_control.adaptor import Adaptor, AsyncAdaptor, Device
 from bigip_control.driver.rest import Response
 from bigip_control.transport import Exchange, Request
 from bigip_control.transport.fixture import FixtureDevice

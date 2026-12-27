@@ -200,7 +200,9 @@ def report(include_runtime=False):
                 raise ValueError(f"Incomplete canonical alias record for {entity}: {target}")
             item["coverage"] = "alias"
             item["alias"] = target
-            family = item["family"] = "public-error-aliases"
+            family = item["family"] = (
+                "public-adaptor-aliases" if item["module"] == "bigip_control.adaptor" else "public-error-aliases"
+            )
         if base := implementation.get(entity):
             target = base["public"]
             private = any(segment.startswith("_") for segment in entity.split("."))
@@ -363,6 +365,13 @@ def validate_rendered(site, inventory):
             if class_at(entity) is not class_at(alias):
                 failures.append(f"{entity}: the import is not the same object as {alias}")
             failures.extend(validate_reference_page(site, entity, alias))
+            if item["module"] == "bigip_control.adaptor":
+                original = rendered_ids(site / "api" / f"{alias}.html")
+                for anchor in sorted(original):
+                    if anchor.startswith(f"{alias}."):
+                        owning_anchor = entity + anchor.removeprefix(alias)
+                        if owning_anchor not in original:
+                            failures.append(f"{entity}: missing owning member anchor {owning_anchor}")
         if public := item.get("implementation"):
             if not issubclass(class_at(public), class_at(entity)):
                 failures.append(f"{entity}: the public class {public} does not extend the base")

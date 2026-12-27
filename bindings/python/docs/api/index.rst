@@ -9,8 +9,9 @@ application rollout plans in stages.
 
    glossary
 
-- :class:`bigip_control.Adaptor` gives the devices. A :class:`bigip_control.Device`
-  loads objects and changes them through REST, tmsh and archive drivers.
+- :class:`~bigip_control.adaptor.Adaptor` selects a configured authority.
+  Its :class:`~bigip_control.adaptor.Device` loads observations and drafts
+  checked changes through the configured drivers.
 - :class:`bigip_control.estate.Estate` previews a manifest, compares it with the
   target and deploys it to a fixture.
 - :func:`bigip_control.application.plan` plans blue/green and canary stages on
@@ -22,7 +23,8 @@ Run this example with the path of an SCF and the full path of a virtual server:
 
    import sys
 
-   from bigip_control import Adaptor, Connection
+   from bigip_control import Connection
+   from bigip_control.adaptor import Adaptor
    from bigip_control.model import ltm
 
    # Open the file as a device with the name "east".
@@ -67,6 +69,49 @@ Values and offline operations
    bigip_control.pool
    bigip_control.Pending
    bigip_control.invoke
+
+Adaptor namespace
+~~~~~~~~~~~~~~~~~
+
+Start an estate operation at the estate. For work on one authority,
+:class:`~bigip_control.adaptor.Adaptor` returns the
+:class:`~bigip_control.adaptor.Device` that owns its reads and drafts.
+:class:`~bigip_control.adaptor.AsyncAdaptor` returns an
+:class:`~bigip_control.adaptor.AsyncDevice` for asyncio code.
+
+Use :meth:`~bigip_control.adaptor.Device.load` to obtain a view.
+:meth:`~bigip_control.adaptor.Device.transaction` creates a draft locally.
+A checked :meth:`~bigip_control.adaptor.Transaction.commit` can send changes.
+An admitted :class:`~bigip_control.adaptor.Run` retains its outcome when the
+caller stops waiting. Use the async transaction and run types when the
+program awaits those operations.
+
+.. autosummary::
+   :toctree: api
+   :template: autosummary/class-alias.rst
+   :nosignatures:
+
+   bigip_control.adaptor.Adaptor
+   bigip_control.adaptor.Device
+   bigip_control.adaptor.AsyncAdaptor
+   bigip_control.adaptor.AsyncDevice
+   bigip_control.adaptor.Providers
+   bigip_control.adaptor.View
+   bigip_control.adaptor.Observation
+   bigip_control.adaptor.FieldState
+   bigip_control.adaptor.Key
+   bigip_control.adaptor.Pending
+   bigip_control.adaptor.SourceDifference
+   bigip_control.adaptor.Transaction
+   bigip_control.adaptor.Preview
+   bigip_control.adaptor.Prepared
+   bigip_control.adaptor.Run
+   bigip_control.adaptor.RunStatus
+   bigip_control.adaptor.CommitOutcome
+   bigip_control.adaptor.AsyncTransaction
+   bigip_control.adaptor.AsyncPrepared
+   bigip_control.adaptor.AsyncRun
+   bigip_control.adaptor.AsyncOutcome
 
 Adaptor and drivers
 ~~~~~~~~~~~~~~~~~~~
@@ -202,7 +247,7 @@ These imports provide the same error classes as ``bigip_control.errors``.
 
 .. autosummary::
    :toctree: api
-   :template: autosummary/error-alias.rst
+   :template: autosummary/class-alias.rst
    :nosignatures:
 
    bigip_control.BigipError
