@@ -1365,6 +1365,42 @@ impl Transfer {
         Ok((fetched.bytes.len() as u64, fetched.digest))
     }
 
+    /// Requires a positive absence check, including dangling symbolic links.
+    fn require_new_capture(&self, call: &Call, file: &DeviceFile) -> Result<(), FileError> {
+        let path = file.path.as_ref();
+        let problem = |class, code, message| {
+            Problem::new(class, code, message)
+                .target(path)
+                .delivered(Delivery::NotSent)
+        };
+        let Some(shell) = self.shell() else {
+            return Err(problem(
+                Class::Unsupported,
+                "bigip.artefact.capture_absence",
+                "a packet capture requires a shell to check its output path",
+            ));
+        };
+        let word = quote(path);
+        let command = format!("[ ! -e {word} ] && [ ! -L {word} ] && echo {word}");
+        let output = Self::read_shell(&**shell, call, command).map_err(|cause| {
+            problem(
+                Class::Conflict,
+                "bigip.artefact.exists",
+                "the packet capture output path was not proved absent",
+            )
+            .caused_by(cause)
+        })?;
+        if output.lines().eq([path]) {
+            Ok(())
+        } else {
+            Err(problem(
+                Class::Conflict,
+                "bigip.artefact.exists",
+                "the packet capture output path was not proved absent",
+            ))
+        }
+    }
+
     /// The paths that have no file now. None without a device shell.
     fn absent(&self, call: &Call, paths: &[String]) -> Result<Option<Vec<String>>, FileError> {
         let Some(shell) = self.shell() else {

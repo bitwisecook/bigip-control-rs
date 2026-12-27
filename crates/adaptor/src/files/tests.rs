@@ -251,6 +251,8 @@ impl Disk {
                 files.remove(path);
             }
             ok("")
+        } else if command.starts_with("[ ! -e ") && command.contains(" && [ ! -L ") {
+            ok(if files.contains_key(&path) { "" } else { &path })
         } else if command.starts_with("[ -e ") {
             let mut absent = String::new();
             for path in command.split('\'').skip(1).step_by(4) {
@@ -732,6 +734,43 @@ fn an_artefact_gives_its_file_size_and_digest() {
     let fetched = artefact::fetch(&call, &transfer, &made, 1024).unwrap();
     assert_eq!(fetched.bytes, b"ucs archive");
     transfer.remove(&call, &made.file).unwrap();
+}
+
+#[test]
+fn capture_requires_a_new_path_and_fetches_only_the_verified_file() {
+    let disk = Arc::new(Disk::default());
+    let call = Call::default();
+    let admin = admin_tmsh();
+    let transfer = every_carrier(&disk, &admin);
+    let no_shell = Transfer::new(&admin).with_sftp(disk.clone(), &admin);
+    let capture = Artefact::Capture {
+        name: FileName::new("one.pcap").unwrap(),
+        interface: "0.0".into(),
+        count: 10,
+        snaplen: 128,
+        seconds: 10,
+        filter: Some("host 192.0.2.5 and port 443".into()),
+    };
+    let run = |transfer: &Transfer| {
+        artefact::make(&call, &capture, disk.clone(), transfer, &admin, None, false)
+    };
+    assert_eq!(
+        run(&no_shell).unwrap_err().code,
+        "bigip.artefact.capture_absence"
+    );
+    assert!(disk.inputs.lock().unwrap().is_empty());
+    let made = run(&transfer).unwrap();
+    assert_eq!(made.size, 4);
+    assert_eq!(made.digest, Digest::of(b"pcap"));
+    let conflict = run(&transfer).unwrap_err();
+    assert_eq!(conflict.code, "bigip.artefact.exists");
+    assert_eq!(conflict.delivery, Delivery::NotSent);
+    assert_eq!(disk.inputs.lock().unwrap().len(), 1);
+    assert!(artefact::fetch(&call, &transfer, &made, 3).is_err());
+    let fetched = artefact::fetch(&call, &transfer, &made, 4).unwrap();
+    assert_eq!(fetched.bytes, b"pcap");
+    transfer.remove(&call, &made.file).unwrap();
+    assert!(disk.files.lock().unwrap().is_empty());
 }
 
 #[test]

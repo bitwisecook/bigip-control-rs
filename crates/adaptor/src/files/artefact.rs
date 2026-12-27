@@ -259,7 +259,8 @@ impl Artefact {
 /// A UCS saves the running configuration first, so it runs only with
 /// [`Permit::save`]. tmsh writes an archive beside an SCF, which can be large and
 /// has no passphrase. It is removed through the device shell. After a refusal,
-/// each new file is removed too.
+/// each new file is removed too. A capture requires a positive output-path
+/// absence check and leaves a possible partial file for reconciliation on failure.
 ///
 /// An encrypted UCS leaves a socket of `gpg-agent` in the home folder of the
 /// account. If it was not there before, it is removed through the device shell,
@@ -376,7 +377,13 @@ pub(super) fn make_with<T>(
     let archive = file.path.to_string();
     let every: Vec<String> = beside.iter().chain([&archive]).cloned().collect();
     // None without a shell, which can neither look nor remove.
-    let absent = transfer.absent(call, &every)?;
+    let capture = matches!(artefact, Artefact::Capture { .. });
+    let absent = if capture {
+        transfer.require_new_capture(call, &file)?;
+        Some(every)
+    } else {
+        transfer.absent(call, &every)?
+    };
     if let Some(absent) = &absent
         && let Some(path) = beside.iter().find(|path| !absent.contains(path))
     {
@@ -399,7 +406,7 @@ pub(super) fn make_with<T>(
     };
     let refused = |problem: Problem| {
         // After a lost reply, the device can still write the file.
-        if problem.delivery == Delivery::Answered && problem.class != Class::Integrity {
+        if !capture && problem.delivery == Delivery::Answered && problem.class != Class::Integrity {
             clear(transfer, call, &new, problem)
         } else {
             problem
@@ -428,7 +435,11 @@ pub(super) fn make_with<T>(
         )
         .delivered(Delivery::Answered);
         problem.native.text = Some(warnings.join("\n"));
-        return Err(clear(transfer, call, &new, problem));
+        return Err(if capture {
+            problem
+        } else {
+            clear(transfer, call, &new, problem)
+        });
     }
     let (size, digest) = found.map_err(|cause| {
         super::never(

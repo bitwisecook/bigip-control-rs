@@ -192,6 +192,119 @@ searches and record that origin in the resulting evidence. A failed
 probe can be useful evidence of a timeout, refusal or unreachable
 path when its origin is confirmed.
 
+## Read statistics for application objects
+
+Start with the configured objects from the application view. Resolve each
+listener to its virtual server, pools, and attached profiles. Retain the
+member, partition, full object path, and attachment side. Use
+`Device::statistics` with that view for the statistic kinds the driver
+supports. The current REST virtual-server facet fetches a collection and
+joins it to the view. A named view does not reduce this native request.
+
+| Scope | Values to expose | Join rule |
+| --- | --- | --- |
+| Virtual server | Current, total and maximum connections, bytes and packets. Keep client and server legs separate. | Exact member and virtual-server key. |
+| Pool and member | Health, connections, bytes and packets where the source supplies them. | Exact pool, plus member endpoint and route domain when applicable. |
+| Client and server TLS profiles | Handshakes, failures, reuse and protocol counters where the native source supplies them. | Exact profile and scope. Use the attachment side where the source identifies it. |
+| HTTP, TCP and other profiles | Counts, timings or gauges defined for the profile kind and native source. | Exact profile and scope. A shared profile total belongs to the profile. |
+
+Add named reads for fast refreshes when the qualified driver supports them.
+The route inventory includes named virtual-server and SSL profile statistics
+GETs. A named SSL route does not establish field semantics or attribution to
+one listener. Keep a shared profile total attached to one profile and link
+all affected listeners to it. Do not copy the total onto each listener.
+
+Return each value with its stable statistic ID, unit, value type, native
+scope, time window, member and source. Mark counters, gauges and maxima
+separately. Compare two counters only when both samples describe the same
+member, scope, source and counter epoch. Treat a restart, reset or member
+change as a gap when calculating rates. Unknown or unobserved values stay
+unknown.
+
+An external collector can map the object and member references to
+OpenTelemetry resource attributes. It can correlate a sample with log and
+trace windows using time, the application and the member. Add a request
+or trace ID only when the source observed it. Keep client addresses,
+connection tuples and raw diagnostic text out of metric labels. This
+keeps one metric series per intended aggregation and avoids disclosing
+traffic records through labels.
+
+## Capture and fetch packets
+
+Use the existing blocking Rust route
+`Device::make_artefact(Artefact::Capture { … })` to run `tcpdump` on
+the selected member. Supply the output name, interface, packet count,
+snapshot length, duration and a selective filter. Fetch the resulting
+`ArtefactRef` with `Device::fetch_artefact` and an explicit byte
+limit. The SDK compares the downloaded digest with the reference.
+The file transfer API can remove the file as a separate operation.
+
+F5 documents TMM interface forms such as `0.0:nnn` and the use of
+`-c` to bound the packet count. The capture scope includes the actual
+interface and filter. A port filter can exclude later IP fragments, so
+use a qualified address filter when the investigation needs those
+fragments. [F5 packet capture guidance](https://my.f5.com/manage/s/article/K45654620)
+and [F5 guidance on fragmented DNS](https://my.f5.com/manage/s/article/K000160285)
+describe these cases.
+
+Use a unique output name reserved for this capture and a member-specific
+qualified route. The output path must be positively absent before the
+command can run. This preflight and the subsequent native command are two
+operations. If the reply is lost, check the exact process and file before
+deciding whether the capture terminated. A downloaded PCAP can contain
+credentials or application payloads. Treat the bytes and the local output
+as protected data, and give them a separate retention period.
+
+For an interactive tool, add a member-bound capture session with explicit
+start, status, stop, fetch and discard operations:
+
+1. Qualify the exact member, interface, filter and policy. Reserve a
+   unique output and enforce device-side time, packet and byte limits.
+2. Start once. Retain the process and file identity. Track whether the
+   request started the process, is still running, stopped or is in doubt.
+3. Stop only the named process. Confirm it exited and closed the file.
+   Return packet and drop counts where verified.
+4. Fetch in bounded chunks over the qualified file carrier, checking
+   length and digest. Bind the receipt to the capture, member, time and
+   scope. A partial fetch leaves the original output available for review.
+5. Discard only the owned file after verifying its identity. Report any
+   file or process whose state or ownership remains unknown.
+
+The existing artefact path is synchronous. Interactive stop, remote
+process ownership, streaming fetch and live qualification of the
+capture limits require separate work. An estate caller can select one
+member and then use that member's capture operation.
+
+## Fetch historical performance data
+
+BIG-IP records some performance series in round-robin databases (RRDs).
+These series have sample intervals, consolidation functions and retention
+windows. They can differ from live counters even on the same device.
+[F5 describes the performance data sources and sampling intervals](https://my.f5.com/manage/s/article/K000158852).
+
+Expose a typed history source catalogue with supported series per build.
+Begin with a small set of device-level series such as throughput and
+connections. Give each source a stable ID and describe its scope,
+metrics, units, retention and available resolutions. A caller selects an
+ID, member and byte limit. The driver resolves the ID to the qualified
+path and opens only that file. Keep the existing arbitrary device file
+paths outside this endpoint.
+
+Offer both a bounded raw RRD download for compatible clients and, where
+qualified, a portable export for client-side rendering. Return the actual
+start and end, step, data source definitions, consolidation function,
+last update, source format and digest when available. Preserve unknown
+samples and report resampling or incomplete coverage. A portable
+time-series response can give the same data in a typed form without
+requiring an RRD binary parser on the client.
+
+Qualify against the device build and file format. An RRD can change
+while the appliance updates it. Use a provider that can establish a
+consistent snapshot or report that the read changed. Refuse unrecognised
+series, symlinks, unknown formats and downloads beyond the caller's
+limit. Report device-level and per-object history separately. Do not
+attribute an RRD device aggregate to a virtual server on that device.
+
 ## Read logs now and resume them later
 
 Start with bounded LTM and audit reads per member. A log cursor must name
