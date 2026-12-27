@@ -5652,24 +5652,51 @@ fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 [[parity_contract]]
 id = "application.release"
 layer = "Application"
-rust = "rust:application::Release"
-scope = "Expose the native application release plan, including placement and rollout."
+rust = "rust:application::Release::plan"
+scope = "Plan release stages and traffic allocation from an application release document."
 owner = "SDK application integration"
 
 [parity_contract.open]
 swift = "Expose a native release-plan object and its placement and rollout operations."
-kotlin = "Expose a native release-plan object and its placement and rollout operations."
+
+[parity_contract.bindings.kotlin]
+symbol = "Application.plan"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/application/Application.kt"
+fixture = "bindings/kotlin/examples/application/BigipRollout.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#plan-a-release"
 
 [[parity_contract]]
 id = "estate.connected-preview"
 layer = "Estate"
-rust = "rust:blocking::EstateTransaction::preview"
-scope = "Check preview for a connected multi-authority estate transaction."
+rust = "rust:estate::Plan::preview_readers"
+scope = "Read estate authorities through drivers and return the planned changes and read diagnostics."
 owner = "SDK estate integration"
 
 [parity_contract.open]
 swift = "Expose checked preview for a connected multi-authority estate."
-kotlin = "Expose checked preview for a connected multi-authority estate."
+
+[parity_contract.bindings.kotlin]
+symbol = "Estate.preview"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Estate.kt"
+fixture = "bindings/kotlin/examples/estate/BigipEstateReaders.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#preview-an-estate"
+
+[[parity_contract]]
+id = "estate.durable-stage"
+layer = "Orchestrator"
+rust = "rust:blocking::EstateTransaction::prepare"
+scope = "Prepare a stage, record its decision or stop it, and recover the same stage from the journal."
+owner = "SDK estate integration"
+
+[parity_contract.bindings.cpp]
+symbol = "EstateTransaction::prepare"
+source = "bindings/cpp/bigip/estate.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#coordinate-an-estate-stage"
+
+[parity_contract.open]
+swift = "Expose durable stage execution and recovery."
+kotlin = "Expose durable stage execution and recovery."
 
 [[parity_contract]]
 id = "onboarding.preview"
