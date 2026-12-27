@@ -886,7 +886,10 @@ fn a_file_object_uses_its_physical_partition_for_as3_ownership() {
             .put_claim(&claim(&tenant(name), "payments"), None)
             .unwrap();
     }
-    assert!(conflicts(&tenant_claims, remove(&common)).is_empty());
+    assert_eq!(
+        conflicts(&tenant_claims, remove(&common)),
+        [] as [String; 0]
+    );
     assert_eq!(conflicts(&tenant_claims, remove(&shop)), other);
     let kind_partition = certificate("/ssl-cert/example.crt");
     assert_eq!(conflicts(&tenant_claims, remove(&kind_partition)), other);
@@ -902,8 +905,14 @@ fn a_file_object_uses_its_physical_partition_for_as3_ownership() {
     elsewhere.authority = "west-a".into();
     file_claims.put_claim(&elsewhere, None).unwrap();
     assert_eq!(conflicts(&file_claims, tenant_remove("Shop")), other);
-    assert!(conflicts(&file_claims, tenant_remove("ssl-cert")).is_empty());
-    assert!(conflicts(&file_claims, tenant_remove("Other")).is_empty());
+    assert_eq!(
+        conflicts(&file_claims, tenant_remove("ssl-cert")),
+        [] as [String; 0]
+    );
+    assert_eq!(
+        conflicts(&file_claims, tenant_remove("Other")),
+        [] as [String; 0]
+    );
     assert_eq!(conflicts(&file_claims, remove(&common)), other);
     assert_eq!(file_claims.get_claim(&stored_id).unwrap(), Some(stored));
 }
