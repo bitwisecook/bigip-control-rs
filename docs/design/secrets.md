@@ -268,7 +268,7 @@ An error has a [reason code](../../bindings/protocol/docs/secrets.md#reasons) an
 
 **Languages.** Each language calls the resolver in its own process. The map, the rules for a value, the write and the check after it are in Rust only, so all languages give the same answer. A value crosses to Rust only in the request that writes it, and never comes back. A browser has the map and the lookup, but no resolver.
 
-**A driver of the user.** The user can write a driver with another HTTP client. It is the transport in Rust, a class with a `send` method in Python, C++ and Java, a function in C, JavaScript and TypeScript, a command in Tcl, a block in Ruby, and an `http.RoundTripper` in Go. The library calls it in the same process. Ruby, JavaScript, TypeScript and Go use a native module for this, and the bridge for all other drivers. The resolver comes from the providers of the adaptor, and the library puts the value in the request. The text of an error in the driver stays out of the message, because it can contain the request.
+**A driver of the user.** The user can write a driver with another HTTP client. It is the transport in Rust, a class with a `send` method in Python, C++ and Java, a function in C, JavaScript and TypeScript, a command in Tcl, a block in Ruby, and an `http.RoundTripper` in Go. The library calls it in the same process. The native SDK routes the callback through the driver that the adaptor uses for the authority. The resolver comes from the providers of the adaptor, and the library puts the value in the request. The text of an error in the driver stays out of the message, because it can contain the request.
 
 ## Adaptor
 

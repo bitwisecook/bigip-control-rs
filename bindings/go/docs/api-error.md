@@ -1,8 +1,8 @@
-# Inspect a bridge rejection in Go
+# Inspect a native operation refusal in Go
 
 <a id="apierror"></a>
 
-`APIError` reports a rejection sent by the bridge in its protocol reply.
+`APIError` reports a refusal from the native library in its protocol reply.
 Use `errors.As` to find the rejection and `errors.Is` to handle its
 [taxonomy](../../../docs/design/errors.md#one-taxonomy). A failure to
 start the process, cancellation before a reply, or a failure to decode the
@@ -33,7 +33,7 @@ For a native transaction in doubt, see [Errors and recovery](errors-and-recovery
 ## Inspect a refused monitor rule
 
 Save this program as `main.go` in a module that imports the BIG-IP Go package.
-Put `bigip-control-bridge` on PATH and run `go run main.go`. The bridge
+With the native Go SDK installed, run `go run main.go`. The library
 validates a monitor expression locally. The rule asks for two monitors but
 contains one.
 

@@ -7,8 +7,6 @@ package native
 
 /*
 #cgo CFLAGS: -I${SRCDIR} -I${SRCDIR}/../../../c
-#cgo LDFLAGS: -L${SRCDIR} -lbigip-control
-#cgo linux LDFLAGS: -lpthread -ldl -lm
 #include <stdlib.h>
 #include "callbacks.h"
 */

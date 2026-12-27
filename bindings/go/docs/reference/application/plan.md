@@ -9,7 +9,7 @@ func PlanApplication(ctx context.Context, client bigip.Client, release Release) 
 
 The [Release](release.md) supplies a topology and matches each ingress to
 its listener and blue and green targets. `PlanApplication` uses the local
-bridge. It returns planned stages and their traffic allocations and
+linked native library. It returns planned stages and their traffic allocations and
 ordered estate steps. It makes no device request.
 
 <a id="go-application-placement-flow"></a>
@@ -62,7 +62,7 @@ east-a ltm/virtual /Common/checkout
 ## Run the full release fixture
 
 Use the [Go example setup](../../getting-started.md) and put the matching
-`bigip-control-bridge` on `PATH`. The [existing estate example](../../../examples/estate/estate/main.go)
+the native Go SDK installed. The [existing estate example](../../../examples/estate/estate/main.go)
 loads the release and prints the full plan as JSON. Compare `allocations`
 and `steps` in the output with the placement above.
 

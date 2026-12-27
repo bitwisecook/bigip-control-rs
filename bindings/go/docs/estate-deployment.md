@@ -6,7 +6,7 @@
 
 [Complete Go estate program](../examples/estate/estate/main.go) · [Go module](../examples/go.mod)
 
-Install Go and `bigip-control-bridge`, then run these commands from the
+Install the native Go SDK, then run these commands from the
 repository root. The [checkout rehearsal
 fixture](../../../fixtures/estate/checkout-rehearsal.json) contains the writers,
 sites, objects and dependencies.
