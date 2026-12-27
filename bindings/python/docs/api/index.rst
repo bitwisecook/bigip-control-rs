@@ -51,7 +51,7 @@ its parameters and examples.
 - `tmsh topics`_
 - `Managed object examples`_
 
-`Python management guide`_ · `All language manuals`_
+`Python Getting Started`_ · `Python management guide`_ · `All language manuals`_
 
 API reference
 -------------

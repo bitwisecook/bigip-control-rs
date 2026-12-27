@@ -37,6 +37,7 @@ def configure_catalogue_links(app, config):
         f".. _{name}: {root}{path}" for name, path in {
             "All language manuals": "index.html",
             "Python management guide": "bindings/python/docs/index.html",
+            "Python Getting Started": "bindings/python/docs/getting-started.html",
             "Adaptor, estate and application walkthrough": "bindings/python/docs/layers.html",
             "iControl REST routes": "reference/python/rest/index.html",
             "tmsh topics": "reference/python/tmsh/index.html",

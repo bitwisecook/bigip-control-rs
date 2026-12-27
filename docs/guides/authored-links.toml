@@ -449,3 +449,8 @@ committed = "tcl-api/Outcome.html#committed"
 status = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#status()"
 outcome = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#outcome()"
 committed = "java-api/io/github/bitwisecook/bigip/adaptor/Outcome.html#committed()"
+
+
+[example.python-start-checked-change]
+".commit" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.commit"
+".revert" = "python-api/api/bigip_control.CommitOutcome.html#bigip_control.CommitOutcome.revert"

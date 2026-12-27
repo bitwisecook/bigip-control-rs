@@ -197,6 +197,7 @@ EXAMPLE_FILES = {
         "bindings/python/examples/adaptor/durable_run.py",
         "bindings/python/examples/adaptor/observe.py", "bindings/python/examples/adaptor/object.py", "bindings/python/examples/driver/inspect_rest.py", "bindings/python/examples/orchestrator/rollout.py",
         "bindings/python/examples/orchestrator/traffic.py",
+        "fixtures/tls-path/backup.ucs",
         "bindings/python/examples/estate/typed_deploy.py", "bindings/python/examples/estate/extension.py",
         "bindings/python/examples/adaptor/monitor_policy.py",
         "bindings/python/examples/estate.svg", "bindings/python/examples/canary.svg",
@@ -225,7 +226,7 @@ EXAMPLE = re.compile(r"^<!-- example: source (\S+) -->$", re.MULTILINE)
 SOURCE_LANGUAGES = {
     ".c": "c", ".cpp": "cpp", ".go": "go", ".java": "java", ".mjs": "javascript",
     ".html": "html", ".kt": "kotlin", ".mts": "typescript", ".py": "python", ".rb": "ruby", ".rs": "rust",
-    ".swift": "swift", ".tcl": "tcl",
+    ".scf": "tcl", ".swift": "swift", ".tcl": "tcl",
 }
 
 
