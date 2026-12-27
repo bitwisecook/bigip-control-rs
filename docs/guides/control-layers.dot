@@ -7,6 +7,8 @@ digraph control_layers {
   estate [label="Application\nand estate"];
   executor [label="Execution\nand journal"];
   adaptor [label="Adaptor"];
+  device [label="Device handle\nOne authority"];
+  { rank=same; adaptor; device }
   model [label="Observations\nand drafts"];
   driver [label="Native driver", fillcolor="#f5f2e8"];
   transport [label="Transport", fillcolor="#f5f2e8"];
@@ -15,7 +17,8 @@ digraph control_layers {
   host -> adaptor [label="read"];
   estate -> executor [label="checked plan"];
   executor -> adaptor [label="execute unit"];
-  adaptor -> model [label="project read"];
-  adaptor -> driver [label="native operation"];
+  adaptor -> device [label="select authority"];
+  device -> model [label="project read"];
+  device -> driver [label="native operation"];
   driver -> transport [label="carry request"];
 }

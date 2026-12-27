@@ -21,7 +21,7 @@ request chosen by a driver. It does not own application policy.
 
 <!-- diagram: linked control-layers -->
 
-![Hosts read through an adaptor. Applications and estates send checked plans through execution. The adaptor projects observations and calls a driver and transport.](../guides/control-layers.svg)
+![Hosts read through an adaptor. Applications and estates send checked plans through execution. The adaptor selects a device handle for one authority. The handle projects observations and uses its driver and transport.](../guides/control-layers.svg)
 
 [Diagram source](../guides/control-layers.dot) · [Devices and observations](#the-adaptor) ·
 [Admission and execution](#virtual-transactions) · [Estate coordination](#estate-transactions)
@@ -676,6 +676,18 @@ A draft records its baseline, the paths that you changed and the clears that you
 - In the protocol, a draft finds an object by an index from position to object, not by a scan.
 
 ## The adaptor
+
+### Select an authority
+
+The adaptor binds a driver and a journal context to each named authority.
+Select a device handle from the adaptor before you read objects or draft
+a change for that authority. Selecting the handle does no I/O. The device
+uses the driver that the adaptor bound to it.
+
+An estate orders work across authorities. It uses adaptor device handles
+for the individual reads and changes. The model describes a device object
+in a configuration view. That object is a value from a source. The adaptor
+device is the handle that selects and uses the source.
 
 ### Sources
 
