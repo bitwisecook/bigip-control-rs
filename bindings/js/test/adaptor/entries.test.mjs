@@ -64,7 +64,10 @@ test("the native protocol and adaptor work with child processes disabled", { ski
     for (const Entry of [Adaptor, SyncAdaptor]) {
       const adaptor = await Entry.open({ east: driver });
       const device = adaptor.device("east");
-      assert.equal((await device.load({ kind: "ltm/pool" })).size, 1);
+      const key = device.key("ltm/pool", "/P/pool");
+      const view = await device.load({ keys: [key] });
+      assert.equal(view.size, 1);
+      assert.equal(view.get(key).presence, "present");
       await adaptor.close();
     }
     assert.equal(wire.commits, 0);
