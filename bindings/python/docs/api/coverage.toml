@@ -740,21 +740,21 @@ terms = ["Fixture"]
 [families.iapps-lx-document]
 title = "iApps LX block input"
 source = "bindings/python/examples/document/read_iapps_lx.py"
-expected = "Port 80, pool /Common/web"
-example_caption = "Read numeric and reference inputs from an iApps LX block"
-diagram_caption = "The property type selects the numeric or reference representation"
-diagram_alt = "The parser reads a block and each input property. NUMBER gives a local number and REFERENCE gives a typed device reference."
-design_title = "See the driver and document boundary"
-design = "docs/design/layers.md#layers"
+expected = "Port 80, pool /Common/web\nLocal state token BINDING; ID None, generation None\nInput useCache: BOOLEAN False\nInput metadata: Use cache, required True\nDeclared processor policy LOAD_BALANCED"
+example_caption = "Read original numeric and reference inputs, then inspect a local transition variant"
+diagram_caption = "Read the block's local state word and processor policy separately from its typed input properties."
+diagram_alt = "The local parser reads an iApps LX block with a state word, processor affinity and typed input properties. The properties can carry a number, a named device reference or a Boolean with metadata."
+design_title = "Read the checked iApps LX workload design"
+design = "docs/design/checkout-workload.md#iapps-lx"
 manual_title = "Read the Python estate deployment guide"
 manual = "bindings/python/docs/estate-deployment.html"
-related = [{ action = "Inspect the resulting object", target = "bigip_control.document.DeviceLink" }]
+related = [{ action = "Interpret a reference to a device object", target = "bigip_control.document.DeviceLink" }, { action = "Prepare a checked action for an existing block", target = "bigip_control.Device.iapps_lx_lifecycle" }]
 
 [entities."bigip_control.document.iapps_lx.parse"]
 family = "iapps-lx-document"
 context = "Use iapps_lx.parse to inspect a supplied block document and its typed input properties."
 effect_title = "Read a local iApps LX block"
-effect = "The parser reads local data. It does not resolve references by opening a connection."
+effect = "Call parse synchronously to check the supplied local data. The parser reports schema findings on the returned document. A supplied state token remains a value in the document."
 usage = "The example supplies one NUMBER property and one REFERENCE property."
 diagram = "python-iapps-lx-document"
 example = "iapps-lx-document-python-example"
@@ -763,13 +763,14 @@ terms = ["Fixture"]
 
 [entities."bigip_control.document.iapps_lx.Block"]
 family = "iapps-lx-document"
-context = "Block holds local iApps LX input and references. Use input_properties to see the properties the caller supplied."
+context = "Block is the typed representation of an iApps LX block document, with input values, references and optional engine fields."
 effect_title = "Read the block's input properties"
-effect = "The collection members are classified by their type discriminator. Inspect the type before using a value."
-usage = "The example reads two properties and checks the concrete classes selected by the parser."
+effect = "Read :attr:`input_properties <bigip_control.document.iapps_lx.Block.input_properties>` for the supplied property list and :attr:`state <bigip_control.document.iapps_lx.Block.state>` for the supplied state word. The SDK prepares a separate checked action with :meth:`Device.iapps_lx_lifecycle <bigip_control.Device.iapps_lx_lifecycle>` on an existing block ID. Use the resulting checked execution and readback to establish an engine effect."
+usage = "The transition variant parses BINDING as a local value and has no engine ID or generation."
 diagram = "python-iapps-lx-document"
 example = "iapps-lx-document-python-example"
-snippet = "read_block"
+snippet = "read_transition_input"
+primary_properties = ["input_properties", "state", "id", "generation"]
 terms = ["Fixture"]
 
 [entities."bigip_control.document.iapps_lx.Property"]
@@ -804,6 +805,42 @@ diagram = "python-iapps-lx-document"
 example = "iapps-lx-document-python-example"
 snippet = "read_block"
 terms = ["Fixture"]
+
+[entities."bigip_control.document.iapps_lx.PropertyBoolean"]
+family = "iapps-lx-document"
+context = "PropertyBoolean represents an input property with type BOOLEAN."
+effect_title = "Read the supplied Boolean value"
+effect = "Read the inherited :attr:`value <bigip_control.document.iapps_lx.Property.value>` as a Boolean when supplied. Check :attr:`meta_data <bigip_control.document.iapps_lx.Property.meta_data>` separately for the metadata attached to the property."
+usage = "The local example checks that the useCache input is present with the value False."
+diagram = "python-iapps-lx-document"
+example = "iapps-lx-document-python-example"
+snippet = "read_boolean"
+terms = ["Declaration", "Fixture"]
+primary_properties = []
+
+[entities."bigip_control.document.iapps_lx.PropertyMetaData"]
+family = "iapps-lx-document"
+context = "PropertyMetaData represents guidance attached to a block property."
+effect_title = "Check the label and required flag"
+effect = "Read :attr:`display_name <bigip_control.document.iapps_lx.PropertyMetaData.display_name>` for the display label and :attr:`is_required <bigip_control.document.iapps_lx.PropertyMetaData.is_required>` for the supplied required flag. Use the parent property's value when you need the actual input."
+usage = "The local example reads metadata attached to a false Boolean input."
+diagram = "python-iapps-lx-document"
+example = "iapps-lx-document-python-example"
+snippet = "read_metadata"
+terms = ["Declaration", "Fixture"]
+primary_properties = ["display_name", "is_required"]
+
+[entities."bigip_control.document.iapps_lx.BlockConfigProcessorAffinity"]
+family = "iapps-lx-document"
+context = "BlockConfigProcessorAffinity describes processor placement settings in the block document."
+effect_title = "Read the declared processor policy"
+effect = "Read :attr:`processor_policy <bigip_control.document.iapps_lx.BlockConfigProcessorAffinity.processor_policy>` for the supplied affinity policy. The local value is configuration input. Use checked engine evidence to identify an actual processor assignment."
+usage = "The local example checks the declared LOAD_BALANCED policy."
+diagram = "python-iapps-lx-document"
+example = "iapps-lx-document-python-example"
+snippet = "read_affinity"
+terms = ["Declaration", "Fixture"]
+primary_properties = ["processor_policy"]
 
 [families.declarative-document]
 title = "Declarative API input"

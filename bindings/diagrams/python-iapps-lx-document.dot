@@ -8,7 +8,15 @@ digraph python_iapps_lx_document {
     number [label="PropertyNumber"];
     reference [label="PropertyReference"];
     link [label="DeviceLink"];
+    state [label="Block.state\nRead the local transition word"];
+    boolean [label="PropertyBoolean\nRead true or false"];
+    metadata [label="PropertyMetaData\nRead the label and required setting"];
+    affinity [label="BlockConfigProcessorAffinity\nRead the declared processor policy"];
     parse -> block;
+    block -> state;
+    block -> affinity;
+    property -> boolean [label="BOOLEAN"];
+    boolean -> metadata;
     block -> property [label="Read input_properties"];
     property -> number [label="NUMBER"];
     property -> reference [label="REFERENCE"];

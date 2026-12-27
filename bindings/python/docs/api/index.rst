@@ -734,6 +734,9 @@ Declarative API application. Use a separate operation to apply it.
    bigip_control.document.iapps_lx.Property
    bigip_control.document.iapps_lx.PropertyNumber
    bigip_control.document.iapps_lx.PropertyReference
+   bigip_control.document.iapps_lx.PropertyBoolean
+   bigip_control.document.iapps_lx.PropertyMetaData
+   bigip_control.document.iapps_lx.BlockConfigProcessorAffinity
    bigip_control.document.declarative_api.parse
    bigip_control.document.declarative_api.Application
    bigip_control.document.declarative_api.Resource

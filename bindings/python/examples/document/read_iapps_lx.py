@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Inspect numeric and reference inputs in a local iApps LX block."""
+"""Inspect typed inputs and a transition token in a local iApps LX block."""
 
 from bigip_control.document import DeviceLink, iapps_lx
 
@@ -29,5 +29,53 @@ def read_block():
     print(f"Port {number_property.value}, pool {link.path}")
 
 
+def read_transition_input() -> iapps_lx.Block:
+    document = iapps_lx.parse({
+        **INPUT,
+        "state": "BINDING",
+        "configProcessorAffinity": {"processorPolicy": "LOAD_BALANCED"},
+        "inputProperties": [
+            {
+                "id": "useCache",
+                "type": "BOOLEAN",
+                "value": False,
+                "metaData": {"displayName": "Use cache", "isRequired": True},
+            },
+            *INPUT["inputProperties"],
+        ],
+    })
+    block = document.root
+    assert not document.findings and isinstance(block, iapps_lx.Block)
+    assert block.state == iapps_lx.BlockState.BINDING
+    assert block.id is None and block.generation is None
+    print(f"Local state token {block.state}; ID {block.id}, generation {block.generation}")
+    return block
+
+
+def read_boolean(block: iapps_lx.Block) -> iapps_lx.PropertyBoolean:
+    option = next(prop for prop in block.input_properties if prop.id == "useCache")
+    assert isinstance(option, iapps_lx.PropertyBoolean)
+    assert option.type == iapps_lx.PropertyType.BOOLEAN and option.value is False
+    print(f"Input {option.id}: {option.type} {option.value}")
+    return option
+
+
+def read_metadata(option: iapps_lx.PropertyBoolean) -> None:
+    metadata = option.meta_data
+    assert isinstance(metadata, iapps_lx.PropertyMetaData)
+    assert metadata.display_name == "Use cache" and metadata.is_required is True
+    print(f"Input metadata: {metadata.display_name}, required {metadata.is_required}")
+
+
+def read_affinity(block: iapps_lx.Block) -> None:
+    affinity = block.config_processor_affinity
+    assert isinstance(affinity, iapps_lx.BlockConfigProcessorAffinity)
+    assert affinity.processor_policy == "LOAD_BALANCED"
+    print(f"Declared processor policy {affinity.processor_policy}")
+
+
 if __name__ == "__main__":
     read_block()
+    local_block = read_transition_input()
+    read_metadata(read_boolean(local_block))
+    read_affinity(local_block)
