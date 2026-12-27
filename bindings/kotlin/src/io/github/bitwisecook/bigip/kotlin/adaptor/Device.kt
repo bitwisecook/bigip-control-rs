@@ -30,7 +30,7 @@ import kotlin.time.toJavaDuration
  *
  * <a id="kotlin-device-observation-flow"></a>
  *
- * <a href="../../../../docs/guides/swift-kotlin-getting-started.html#swift-kotlin-observation-flow"><img src="../../../../docs/guides/observation-flow.svg" alt="The device reads through a driver and returns a view with observations."/></a>
+ * <a href="../../../../bindings/kotlin/docs/getting-started.html#listener-observation-diagram"><img src="../../../../docs/guides/observation-flow.svg" alt="The device reads through a driver and returns a view with observations."/></a>
  *
  * <a id="kotlin-device-load-archive"></a>
  *
@@ -56,7 +56,7 @@ import kotlin.time.toJavaDuration
  * The full example follows the loaded links to the saved certificate and key. The supplied
  * archive gives `the pair matches`.
  *
- * <a href="../../../../docs/guides/swift-kotlin-getting-started.html#swift-kotlin-observation-flow">Run the full archive example</a> ·
+ * <a href="../../../../bindings/kotlin/docs/getting-started.html#listener-observation-diagram">Run the full archive example</a> ·
  * <a href="../../../../python-api/glossary.html#term-Observation">Observation glossary entry</a>
  */
 class Device internal constructor(private val device: AsyncDevice) {

@@ -1,6 +1,6 @@
 # Swift binding
 
-[Getting Started](../../docs/guides/swift-kotlin-getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
+[Getting Started](docs/getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
 
 `BigipControl` is a SwiftPM package for the front door of the library: open an
 adaptor, get a device, load a view, and change objects through a transaction.
@@ -23,6 +23,19 @@ Import each target that you use.
 [Layers](../../docs/design/layers.md) ·
 [Async calls](../../docs/design/async-calls.md) ·
 [Retries and errors](../../docs/design/errors.md#swift)
+
+## Estate, workloads and onboarding
+
+- [Estate definition](../../docs/design/estate-definition.md) explains device
+  placement, HA groups and DNS authorities. Swift can operate on one device
+  at a time. Grouped estate execution requires a binding with an estate executor.
+- [Application schema](../../docs/design/application-schema.md) defines a
+  workload. [Checkout](../../docs/design/checkout-workload.md) links the workload
+  to its LTM and DNS objects. Swift can read and change supported native
+  objects through the adaptor.
+- [Device onboarding](../../docs/design/device-onboarding.md) covers first
+  contact, native setup, Declarative Onboarding and readiness for an estate.
+  Swift can configure supported objects on a managed device.
 
 ## Build
 

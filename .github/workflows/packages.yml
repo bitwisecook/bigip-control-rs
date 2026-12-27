@@ -307,6 +307,10 @@ jobs:
           grep -Fq '<meta name="color-scheme" content="light dark">' \
             dist/pages/python-api/api/bigip_control.Stage.html
           grep -Fq 'data-manual-diagram' dist/pages/docs/design/execution-timelines.html
+          test -s dist/pages/docs/design/api/adaptor.html
+          test ! -e dist/pages/docs/design/api/adapter.html
+          test -s dist/pages/docs/design/mermaid/mermaid.tiny.js
+          grep -Fq 'src="mermaid/render.js"' dist/pages/docs/design/layers.html
           grep -Fq 'prefers-color-scheme: dark' dist/pages/docs/guides/control-layers.svg
           for diagram in typescript-api/media/execution-flow.svg wasm-api/media/wire-protocol-flow.svg; do
             grep -Fq 'data-manual-diagram-theme' "dist/pages/$diagram"

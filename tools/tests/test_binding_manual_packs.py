@@ -53,28 +53,22 @@ class TestBindingManualPacks(unittest.TestCase):
             self.assertIn('href="bindings/kotlin/README.html"', archive.read("index.html").decode())
             self.assertNotIn("kotlin-api/index.html", archive.namelist())
 
-    def test_adaptor_design_keeps_legacy_url_and_fragments_in_manuals(self):
-        source = builder["ADAPTOR_DESIGN_SOURCE"]
-        pages = builder["authored_manual_pages"](self.site, [source])
-        target = pages[source].relative_to(self.site).as_posix()
-        self.assertEqual(target, "docs/design/api/adaptor.html")
-        authored_page = (
-            '<head></head><body><a id="adapter-flow-diagram"></a>'
-            '<a id="adaptor-flow-diagram"></a><a href="../workspace.html">Workspace</a></body>'
-        )
-        self.stage(target, authored_page)
-        self.stage("docs/design/workspace.html", "Design")
-        builder["write_adaptor_design_alias"](self.site)
-
-        legacy = "docs/design/api/adapter.html"
-        canonical = '<link rel="canonical" href="adaptor.html">'
-        alias_page = authored_page.replace("</head>", canonical + "</head>")
-        self.assertEqual((self.site / legacy).read_text(), alias_page)
+    def test_mermaid_loads_only_on_diagram_pages_with_local_portable_assets(self):
+        diagram = '<pre class="mermaid"><code>flowchart TD\n  a --&gt; b</code></pre>'
+        page = self.site / "docs/design/layers.html"
+        scripts = builder["mermaid_scripts"]
+        self.assertEqual(scripts("<pre><code>example</code></pre>", page, self.site),
+                         "<pre><code>example</code></pre>")
+        self.stage("docs/design/layers.html", scripts(diagram, page, self.site))
+        for name in ("mermaid.tiny.js", "render.js", "LICENSE"):
+            self.stage(f"docs/design/mermaid/{name}", name)
         for pack in self.packs().values():
             with zipfile.ZipFile(pack) as archive:
-                self.assertEqual(archive.read(target).decode(), authored_page)
-                self.assertEqual(archive.read(legacy).decode(), alias_page)
-                self.assertIn("docs/design/workspace.html", archive.namelist())
+                html = archive.read("docs/design/layers.html").decode()
+                for name in ("mermaid.tiny.js", "render.js"):
+                    self.assertIn(f'<script defer src="mermaid/{name}"></script>', html)
+                    self.assertIn(f"docs/design/mermaid/{name}", archive.namelist())
+                self.assertIn("docs/design/mermaid/LICENSE", archive.namelist())
 
     def test_docc_explicit_index_preserves_the_native_directory_route(self):
         html = ('<html><head><script src="/swift-api/js/index.js"></script></head>'
@@ -192,14 +186,15 @@ class TestBindingManualPacks(unittest.TestCase):
             "js/index.js": "void 0;",
             "css/index.css": "body {}",
         }
-        for module in swift["MODULES"]:
-            name = module.lower()
+        topics = [module.lower() for module in swift["MODULES"]]
+        topics.extend(f"bigipadaptor/{guide}" for guide in swift["GUIDES"])
+        for name in topics:
             files[f"documentation/{name}/index.html"] = html
             files[f"data/documentation/{name}.json"] = "{}"
         for name, contents in files.items():
             self.stage(name, contents)
         packed = self.root / "swift-api.tar.gz"
-        for excluded in ("index/index.json", "js/index.js", None):
+        for excluded in ("index/index.json", "js/index.js", "data/documentation/bigipadaptor/estate.json", None):
             with self.subTest(excluded=excluded):
                 with tarfile.open(packed, "w:gz") as archive:
                     for path in sorted(files.keys() - {excluded}):

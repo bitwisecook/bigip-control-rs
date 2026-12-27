@@ -2,7 +2,7 @@
 
 This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
 
-[API conventions](README.md) · [Appliance](adapter.md) · [Application schema](../application-schema.md) · [Planning rules](../planning.md)
+[API conventions](README.md) · [Appliance](adaptor.md) · [Application schema](../application-schema.md) · [Planning rules](../planning.md)
 
 A source of truth records what the customer wants. A renderer translates that into a portable document or graph. The estate planner calculates feasible placements and changes. An optional release planner selects the transitions between feasible states.
 
@@ -139,7 +139,7 @@ A stage states the starting values that it must have. Only execution can attest 
 
 ## An example at three levels
 
-1. An appliance script reads `/Payments/checkout` and uses the [adaptor](adapter.md#one-pool-without-an-estate) to prepare an edit of a member ratio. Its preview shows one affected path and any other evidence that is necessary.
+1. An appliance script reads `/Payments/checkout` and uses the [adaptor](adaptor.md#one-pool-without-an-estate) to prepare an edit of a member ratio. Its preview shows one affected path and any other evidence that is necessary.
 2. An estate tool supplies a graph that contains that pool and the virtual server that uses it. Each of the two independent T1 peers gets its own placement and before-image. The planner uses the same pack comparator on each peer. An operator can stop at the preview or run the checked plan with one stage.
 3. An application platform renders a checkout service from an internal product ID and an endpoint set. It requests a green cohort on T2, with a step of 5% at T1. The release planner asks for a distribution. The estate planner uses a [qualified mechanism](../application-schema.md#how-a-split-becomes-device-changes) to make concrete resources and changes. An edit of a member ratio alone does not prove any specific distribution of traffic.
 

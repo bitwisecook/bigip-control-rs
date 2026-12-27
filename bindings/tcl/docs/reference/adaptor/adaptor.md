@@ -208,8 +208,8 @@ handles. This read permits observations up to 60 seconds old from a cache
 configured for at most 5 minutes. Use `load` when you need fresh evidence.
 Transaction baselines, qualification, readback and recovery all read fresh.
 
-[Linked driver composition diagram](../../../../../docs/design/api/adapter.md#driver-composition-diagram) ·
-[Cache rules](../../../../../docs/design/api/adapter.md#caches).
+[Linked driver composition diagram](../../../../../docs/design/api/adaptor.md#driver-composition-diagram) ·
+[Cache rules](../../../../../docs/design/api/adaptor.md#caches).
 
 ## Device statistics
 

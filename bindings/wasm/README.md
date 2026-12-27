@@ -57,7 +57,7 @@ It does not add a connection to a live device.
 Call `useBrowserClock` before using a cached fixture driver.
 `NativeDevice.loadView` reads the source. Use `loadViewKept` to accept a retained
 answer within a caller-supplied age limit. Both calls run synchronously in the
-browser module. The [driver tree](../../docs/design/api/adapter.md#driver-composition-diagram)
+browser module. The [driver tree](../../docs/design/api/adaptor.md#driver-composition-diagram)
 shows where the cache and selection rule are used.
 
 `driverCapabilities` shows which drivers the package has.

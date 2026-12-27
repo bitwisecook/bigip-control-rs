@@ -6,7 +6,7 @@ an edit, read a view or inspect a preview synchronously. Some journal
 operations, including `claims` and `relinquish`, are also synchronous.
 The view, keys and preview are Java binding values.
 
-[Adaptor design](../../../docs/design/api/adapter.md) ·
+[Adaptor design](../../../docs/design/api/adaptor.md) ·
 [Observation](../../../docs/glossary.rst#term-Observation) ·
 [View](../../../docs/glossary.rst#term-View) ·
 [Run](../../../docs/glossary.rst#term-Run)

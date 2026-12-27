@@ -14,7 +14,7 @@ All three use the same desired objects, stage rules and verification criteria. T
 
 The managed drivers read BIG-IP configuration. Checked changes and releases run against fixtures. A live change is possible only through a backend that is qualified for that operation and for its inverse.
 
-The [public API design](api/README.md) gives the shared records, signatures and examples. For direct access to one device, start with the [appliance adaptor](api/adapter.md).
+The [public API design](api/README.md) gives the shared records, signatures and examples. For direct access to one device, start with the [appliance adaptor](api/adaptor.md).
 
 ## Choose a boundary for your host
 
@@ -159,7 +159,7 @@ The diagram does not show the `bigip-` prefix.
 
 ```mermaid
 flowchart BT
-  transports --> call
+  transports --> call_api["call"]
   drivers --> transports
   adaptor --> drivers
   adaptor --> planner
@@ -260,7 +260,7 @@ Duplicate registrations and unknown settings are errors. Resolve each profile to
 |---|---|
 | `TransportFactory` | Opens a bounded exchange for a named endpoint and trust profile. It declares the carrier interface, such as HTTP exchange or SSH session. |
 | `DriverFactory` | Accepts a compatible carrier or an offline source. It declares typed operations and device dialects. A tmsh carrier can use a registered REST session. Reject recursive provider references. |
-| Resource semantics and codecs | The [roles of the adaptor](api/adapter.md#one-meaning-for-each-field) map a versioned resource kind and its fields to semantic operations: normalisation, identity rules, coverage rules, comparison and the list of prerequisites. A [codec](api/adapter.md#how-to-bind-a-driver) maps them to driver operations, and at the worker it supplies the actual readback and the qualification of the operation. |
+| Resource semantics and codecs | The [roles of the adaptor](api/adaptor.md#one-meaning-for-each-field) map a versioned resource kind and its fields to semantic operations: normalisation, identity rules, coverage rules, comparison and the list of prerequisites. A [codec](api/adaptor.md#how-to-bind-a-driver) maps them to driver operations, and at the worker it supplies the actual readback and the qualification of the operation. |
 | `SessionFactory` | Resolves the approved binding to a scoped managed session. The binding includes the explicit policy for a second transport, the connection lifetime, cancellation and credential rotation. |
 
 For example, one device group can use three sources:
@@ -281,7 +281,7 @@ An operation is possible only if each of these supports it:
 
 A capability record includes the operation, kind, schema, field coverage, direction, evidence source and expiry. Return the selected provider chain, and a diagnostic for each rejected candidate. A plan records the necessary capabilities, and the worker confirms them again on the selected target. A second provider that can read does not inherit claims for write, ownership or restoration.
 
-`bigip-object` holds the catalogue and neutral resource schema. The [adaptor](api/adapter.md#how-to-bind-a-driver) binds a reader and projects observations. The planner uses those observations to check and order changes.
+`bigip-object` holds the catalogue and neutral resource schema. The [adaptor](api/adaptor.md#how-to-bind-a-driver) binds a reader and projects observations. The planner uses those observations to check and order changes.
 
 Divide an extension into a portable part for planning and a part for the worker. Both parts use the same schema and comparison version. Thus the planner does not depend on a transport. A new protocol has its own driver package. The native iControl REST carrier is HTTPS.
 

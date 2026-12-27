@@ -72,7 +72,7 @@ The [design](docs/design/workspace.md) shows how the packages, drivers,
 transports, planners and hosts connect. Start with these pages:
 
 - [Public API](docs/design/api/README.md): the interfaces and their records
-- [Appliance adaptor](docs/design/api/adapter.md): access to one device
+- [Appliance adaptor](docs/design/api/adaptor.md): access to one device
 - [Intent and planning](docs/design/api/intent.md): from a source of truth to a plan
 - [Independent audits](docs/design/api/audit.md): how to compare a device with its expected configuration
 - [Execution hosts](docs/design/api/runtime.md): how to run the work in your own system

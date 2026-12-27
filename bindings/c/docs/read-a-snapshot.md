@@ -3,7 +3,7 @@
 Use the native C adaptor for a typed read. Its load is synchronous.
 The view owns the objects and strings that its getters return.
 
-[Adaptor architecture](../../../docs/design/api/adapter.md) ·
+[Adaptor architecture](../../../docs/design/api/adaptor.md) ·
 [Object model](../../../docs/design/object-model.md#read-evidence-and-draft-changes) ·
 [Observation](../../../docs/glossary.rst#term-Observation) ·
 [View](../../../docs/glossary.rst#term-View)

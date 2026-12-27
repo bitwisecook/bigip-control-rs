@@ -49,7 +49,7 @@ Three words have one meaning on every page:
 
 | Word | Meaning |
 |---|---|
-| Device | A live BIG-IP, or an archive, that you can [read](api/adapter.md) |
+| Device | A live BIG-IP, or an archive, that you can [read](api/adaptor.md) |
 | View | The objects that one load returned. A view never changes. |
 | [Draft](#changes-to-objects) | The changes to one view. A draft is the only way to make a change. |
 

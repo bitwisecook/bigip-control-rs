@@ -53,7 +53,7 @@ Run doxygen c/Doxyfile from the binding folder to make the Doxygen manual.
 
 ## Compose drivers for one authority
 
-[Driver rules and cache limits](../../../docs/design/api/adapter.md#driver-composition-diagram)
+[Driver rules and cache limits](../../../docs/design/api/adaptor.md#driver-composition-diagram)
 · [Driver declarations](../bigip/control.hpp)
 · [Complete fixture](../tests/adaptor/adaptor_test.cpp)
 

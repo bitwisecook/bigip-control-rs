@@ -2,7 +2,7 @@
 
 This page is part of the [design](workspace.md). Native bindings use tokens, resolvers and agent maps. A secret is a field of a [checked transaction](layers.md#edit-through-the-transaction). See the [binding workflow](../../bindings/protocol/docs/secrets.md), the [implementation status](#order-of-the-work) and the [device behaviour observed on BIG-IP 21.1](#what-a-device-does).
 
-[Host providers](api/operations.md#secrets-and-sessions) · [Appliance adaptor](api/adapter.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Execution contracts](execution-contracts.md)
+[Host providers](api/operations.md#secrets-and-sessions) · [Appliance adaptor](api/adaptor.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Execution contracts](execution-contracts.md)
 
 ## Keep secret tokens at planning boundaries
 

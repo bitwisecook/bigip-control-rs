@@ -71,7 +71,7 @@ their native module.
 
 ## Compose drivers for one authority
 
-[Driver rules and cache limits](../../../docs/design/api/adapter.md#driver-composition-diagram)
+[Driver rules and cache limits](../../../docs/design/api/adaptor.md#driver-composition-diagram)
 · [Driver declarations](../bigip/control.h)
 · [Complete fixture](../tests/adaptor/adaptor_test.c)
 

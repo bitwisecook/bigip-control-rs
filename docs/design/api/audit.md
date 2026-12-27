@@ -2,7 +2,7 @@
 
 This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
 
-[API conventions](README.md) · [Observations](adapter.md) · [Intent and planning](intent.md) · [Recovery](../reconciliation.md#step-and-rollout-semantics)
+[API conventions](README.md) · [Observations](adaptor.md) · [Intent and planning](intent.md) · [Recovery](../reconciliation.md#step-and-rollout-semantics)
 
 An agent can audit a device for months without a deployment. The proposed audit package depends only on `bigip-object`. See the [package boundary](../workspace.md#directories-and-dependency-direction). A read-only process can compare supplied projections with supplied observations. It does not use a broker, a controller, device credentials, a store of desired state or an execution journal.
 

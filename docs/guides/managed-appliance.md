@@ -17,7 +17,7 @@ Use a connected driver for a fresh [read](../glossary.rst#term-Observation). Use
 
 ![Catalogue fields and native evidence enter the object model. The binding returns a typed view.](projection-flow.svg)
 
-[Adaptor design](../design/api/adapter.md) · [Python adaptor operations](../../bindings/python/docs/reference/adaptor/index.md) · [Diagram source](projection-flow.dot)
+[Adaptor design](../design/api/adaptor.md) · [Python adaptor operations](../../bindings/python/docs/reference/adaptor/index.md) · [Diagram source](projection-flow.dot)
 
 <a id="guide-managed-appliance-flow-example"></a>
 

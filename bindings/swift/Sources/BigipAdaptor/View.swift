@@ -28,7 +28,7 @@ import CBigip
 /// For a raw lookup, use `view[key]` to get an ``Observation``. Here `nil` means the view has
 /// no observation for that key. Use the observation's `presence` for the recorded existence result.
 ///
-/// [Observation flow and runnable Swift example](https://bitwisecook.github.io/bigip-control-rs/docs/guides/swift-kotlin-getting-started.html#swift-kotlin-observation-flow)
+/// [Observation flow and runnable Swift example](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/getting-started.html#listener-observation-diagram)
 /// · [Observation glossary entry](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation)
 public struct View: Sendable, Hashable, RandomAccessCollection {
     public let authority: String

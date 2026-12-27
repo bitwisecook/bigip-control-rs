@@ -15,6 +15,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ("BigipAdaptor", "BigipDriver", "BigipErrors", "BigipModel", "BigipSecret", "BigipTransport")
+GUIDES = ("gettingstarted", "estate", "workloads", "onboarding")
 
 
 def build(destination, hosting_base):
@@ -44,8 +45,11 @@ def build(destination, hosting_base):
             for name, path in sources.items():
                 shutil.copyfile(path, inputs / name)
             archive = work / f"{module}.doccarchive"
-            subprocess.run(["xcrun", "docc", "convert", "--additional-symbol-graph-dir", str(inputs),
-                            "--no-transform-for-static-hosting", "--output-dir", str(archive)], check=True)
+            catalogue = ROOT / "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc"
+            articles = [str(catalogue)] if module == "BigipAdaptor" else []
+            subprocess.run(["xcrun", "docc", "convert", *articles, "--additional-symbol-graph-dir", str(inputs),
+                            "--no-transform-for-static-hosting", "--output-dir", str(archive)],
+                           cwd=inputs, check=True)
             archives.append(str(archive))
         combined = work / "combined.doccarchive"
         subprocess.run(["xcrun", "docc", "merge", *archives, "--synthesized-landing-page-name",
@@ -54,7 +58,7 @@ def build(destination, hosting_base):
                         str(combined), "--output-path", str(destination),
                         "--hosting-base-path", hosting_base], check=True)
 
-    for name in ("", *(module.lower() for module in MODULES)):
+    for name in ("", *(module.lower() for module in MODULES), *(f"bigipadaptor/{guide}" for guide in GUIDES)):
         page = destination / "documentation" / name / "index.html"
         if not page.is_file():
             raise SystemExit(f"Missing DocC module entry point: {page}")
@@ -77,16 +81,17 @@ class PageAssets(HTMLParser):
 def verify_archive(path, hosting_base):
     prefix = f"/{hosting_base.strip('/')}/"
     modules = [module.lower() for module in MODULES]
+    topics = [*modules, *(f"bigipadaptor/{guide}" for guide in GUIDES)]
     with gzip.open(path) as stream, tarfile.open(fileobj=stream, mode="r:") as archive:
         files = {
             member.name.removeprefix("./"): member
             for member in archive
             if member.isfile() and member.size
         }
-        pages = ["documentation/index.html", *(f"documentation/{module}/index.html" for module in modules)]
+        pages = ["documentation/index.html", *(f"documentation/{module}/index.html" for module in topics)]
         required = {
             *pages, "index/index.json", "data/documentation.json",
-            *(f"data/documentation/{module}.json" for module in modules),
+            *(f"data/documentation/{module}.json" for module in topics),
         }
         if missing := required - files.keys():
             raise ValueError(f"Missing DocC archive members: {', '.join(sorted(missing))}")

@@ -26,5 +26,6 @@ dokka {
     dokkaSourceSets.configureEach {
         sourceRoots.from(rootDir.resolve("../../bindings/kotlin/src"))
         classpath.from(javaClasses, referenceClasspath)
+        includes.from(rootDir.resolve("module.md"))
     }
 }

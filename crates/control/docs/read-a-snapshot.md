@@ -4,7 +4,7 @@ Use `blocking::Adaptor` for direct, synchronous calls. Use the async
 `bigip_control::Adaptor` when the caller uses futures. Both forms return
 a view. Field access has no new I/O.
 
-[Adaptor architecture](../../../docs/design/api/adapter.md) ·
+[Adaptor architecture](../../../docs/design/api/adaptor.md) ·
 [Object model](../../../docs/design/object-model.md#read-evidence-and-draft-changes) ·
 [Observation](../../../docs/glossary.rst#term-Observation) ·
 [View](../../../docs/glossary.rst#term-View)

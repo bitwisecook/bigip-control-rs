@@ -3,7 +3,7 @@
 Use `adaptor/native` through cgo. Its typed load blocks the caller and
 takes a context. The returned view owns its snapshot.
 
-[Adaptor architecture](../../../docs/design/api/adapter.md) ·
+[Adaptor architecture](../../../docs/design/api/adaptor.md) ·
 [Object model](../../../docs/design/object-model.md#read-evidence-and-draft-changes) ·
 [Observation](../../../docs/glossary.rst#term-Observation) ·
 [View](../../../docs/glossary.rst#term-View)

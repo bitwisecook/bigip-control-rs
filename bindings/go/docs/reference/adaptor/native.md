@@ -106,7 +106,7 @@ A read uses the next driver only when the previous one did not send. The first
 driver that can carry the whole change writes it. If the list must split a
 change into groups, call `Transaction.AcceptOrdered` before submitting.
 Existing `Open` calls with a `native.Drivers` map still use ordered entries.
-[See the shared driver tree and cache rules](../../../../../docs/design/api/adapter.md#trees-of-drivers).
+[See the shared driver tree and cache rules](../../../../../docs/design/api/adaptor.md#trees-of-drivers).
 
 `Providers` has three fields:
 

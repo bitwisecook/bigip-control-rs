@@ -2,7 +2,7 @@
 
 [Java API](../../../java-api/index.html) ·
 [Shared workflow](../../../docs/guides/binding-workflows.md) ·
-[Adaptor design](../../../docs/design/api/adapter.md)
+[Adaptor design](../../../docs/design/api/adaptor.md)
 
 Read a saved listener, check a pool change and rehearse a checkout release.
 Use Java 21 or newer and the [matching Java SDK](../../../docs/build-bindings.md).
