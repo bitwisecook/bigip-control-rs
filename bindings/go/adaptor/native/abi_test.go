@@ -17,7 +17,7 @@ func TestTheLibraryRefusesHeadersOfAnotherVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 	var refused *bigip.Error
-	if err := abiError(2); !errors.As(err, &refused) || refused.Code != "bigip.abi.version" || refused.Class != bigip.ClassUnsupported {
+	if err := abiError(headerABIVersion ^ 1); !errors.As(err, &refused) || refused.Code != "bigip.abi.version" || refused.Class != bigip.ClassUnsupported {
 		t.Fatalf("another version gave %v", err)
 	}
 }

@@ -202,8 +202,10 @@ func (m *memory) release() {
 	m.blocks, m.cleanup = nil, nil
 }
 
+const headerABIVersion = C.BIGIP_ABI_VERSION
+
 // checkABI tells whether the linked library is from the release of the headers.
-var checkABI = sync.OnceValue(func() error { return abiError(C.BIGIP_ABI_VERSION) })
+var checkABI = sync.OnceValue(func() error { return abiError(headerABIVersion) })
 
 func abiError(version C.uint32_t) error {
 	var problem *C.bigip_error
