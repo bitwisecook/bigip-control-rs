@@ -63,20 +63,29 @@ individual fixtures in the [workload walkthrough](../design/checkout-workload.md
 
 ## Recover after a lost reply
 
+<a id="lost-reply-execution-flow"></a>
+
+<!-- diagram: linked execution-flow -->
+
 ![Application decisions, checked execution, commit and readback](execution-flow.svg)
 
 [Open the execution diagram](execution-flow.svg) or read how
 [each layer takes part](../design/execution-timelines.md#admit-and-commit).
 
-The examples make the same change to an in-memory device. The device applies a
-pool member change and the exchange drops the reply. Recover the admitted run
-with its saved ID. The examples check that recovery confirms the result after
-one native commit request.
+Each example uses an in-memory device. The device applies a pool member
+change and the exchange drops the reply. Use the original run ID to check
+its result. Each example confirms the change after one simulated commit
+request. The browser example keeps its journal in the original adaptor.
 
-- [Java](../../bindings/java/docs/errors.md#recover-after-a-lost-commit-reply)
-- [Tcl](../../bindings/tcl/docs/errors.md#recover-after-a-lost-commit-reply)
-- [Kotlin](../../bindings/kotlin/README.md#handle-errors-and-recover-an-admitted-run)
-- [Swift](../../bindings/swift/README.md#recover-after-a-lost-commit-reply)
+| Binding | Runnable guide |
+| --- | --- |
+| C and C++ | [C](../../bindings/c/docs/errors-and-recovery.md#recover-a-lost-commit-reply) · [C++](../../bindings/cpp/docs/errors-and-recovery.md#recover-a-lost-commit-reply) |
+| Go and Rust | [Go](../../bindings/go/docs/errors-and-recovery.md#rehearse-a-lost-commit-reply) · [Rust](../../crates/control/docs/errors-and-recovery.md#replay-a-lost-rest-commit-reply) |
+| Java and Kotlin | [Java](../../bindings/java/docs/errors.md#recover-after-a-lost-commit-reply) · [Kotlin](../../bindings/kotlin/docs/errors-and-recovery.md#rehearse-a-lost-reply) |
+| Node.js | [JavaScript](../../bindings/js/docs/javascript/checked-execution.md#replay-the-fixture-cases) · [TypeScript](../../bindings/js/docs/typescript/checked-execution.md#run-the-same-fixture-as-javascript) |
+| Python and Ruby | [Python](../../bindings/python/docs/errors.md#run-the-checked-error-fixture) · [Ruby](../../bindings/ruby/docs/checked-execution.md#replay-the-fixture-cases) |
+| Swift and Tcl | [Swift](../../bindings/swift/docs/errors-and-recovery.md#rehearse-a-lost-reply) · [Tcl](../../bindings/tcl/docs/errors.md#recover-after-a-lost-commit-reply) |
+| WebAssembly in a browser | [Browser module](../../bindings/wasm/docs/checked-execution.md#continue-the-run-after-a-lost-reply) |
 
 Use the [glossary](../glossary.rst) to look up an execution term. Use
 [wait and cancellation](../design/async-calls.md#run-admission-and-caller-waits)
