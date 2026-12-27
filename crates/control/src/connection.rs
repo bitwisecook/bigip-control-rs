@@ -57,6 +57,7 @@ struct Inner {
     ssh: Option<Arc<bigip_transport_ssh::Ssh>>,
     shell: Option<Arc<dyn ShellCarrier>>,
     shell_rest_origin: Option<Connection>,
+    asm_shell_origin: Option<Connection>,
     files: Option<Arc<dyn FileCarrier>>,
     bytes: Option<Arc<dyn ByteSource>>,
     /// The name of the program that alone reboots the device.
@@ -97,6 +98,7 @@ impl Inner {
             ssh: None,
             shell: None,
             shell_rest_origin: None,
+            asm_shell_origin: None,
             files: None,
             bytes: None,
             reboot_writer: None,
@@ -352,6 +354,7 @@ impl Connection {
             credentials: shell.0.credentials.clone(),
             http: Some(carrier.clone()),
             plain: Some(carrier),
+            asm_shell_origin: Some(shell.clone()),
             ..Inner::of("asm over shell")
         }))
     }
@@ -547,6 +550,14 @@ impl Connection {
     #[must_use]
     pub fn shell_rest_origin(&self) -> Option<&Self> {
         self.0.shell_rest_origin.as_ref()
+    }
+
+    pub(crate) fn asm_shell_origin(&self) -> Option<&Self> {
+        self.0.asm_shell_origin.as_ref()
+    }
+
+    pub(crate) fn same_binding(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
     }
 
     pub(crate) fn shell_carrier(&self, what: &str) -> Result<Arc<dyn ShellCarrier>, Problem> {

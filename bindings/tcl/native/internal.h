@@ -210,6 +210,7 @@ int cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const
 int cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_list(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_routed(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_cached(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_tmui(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_asm(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

@@ -267,6 +267,7 @@ static const Entry ENTRIES[] = {
     {"driver", cmd_driver, 2, "kind connection"},
     {"driver_archive", cmd_driver_archive, 5, "connection format secret source version"},
     {"driver_list", cmd_driver_list, 2, "drivers rule"},
+    {"driver_routed", cmd_driver_routed, 4, "primary tmui asm_shell zonerunner_shell"},
     {"driver_cached", cmd_driver_cached, 3, "driver max_age_ms max_bytes"},
     {"driver_tmui", cmd_driver_tmui, 2, "driver tmui"},
     {"driver_asm", cmd_driver_asm, 2, "driver connection"},

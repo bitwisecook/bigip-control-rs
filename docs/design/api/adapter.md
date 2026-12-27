@@ -365,6 +365,14 @@ driver. Use `Driver::from(list).cached(options)` to cache the whole
 composition, or cache a child before you add it. Existing arrays and vectors
 convert to the same rule.
 
+`Driver::routed(primary, routes)` attaches specialised routes to one bare REST
+or tmsh driver. Each route keeps the primary's bound connection and account.
+For tmsh over REST, the TMUI route uses the original HTTPS binding. ASM over
+shell must derive from the primary tmsh connection. A ZoneRunner shell uses
+that same connection. Attaching a route does not select an alternate member or
+change qualification. A routed driver fits in an ordered list or a cache.
+See the [Tcl composition example](../../../bindings/tcl/docs/reference/adaptor/adaptor.md#compose-a-primary-driver-with-operation-routes).
+
 A primary read tries the next driver only after a failure that proves the
 request was not sent. A later driver can supplement a successful answer
 under the same-member checks. For writes, the rule tries to qualify one

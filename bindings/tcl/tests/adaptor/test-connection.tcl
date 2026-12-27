@@ -156,6 +156,64 @@ proc ::adaptor_test::a_driver_takes_its_options {} {
     }
 }
 
+# The routed node holds its carriers and refuses ambiguous bindings before I/O.
+proc ::adaptor_test::a_routed_driver_keeps_its_bare_primary_and_bound_carriers {} {
+    set https [::bigip::Connection https 127.0.0.1:1 ops]
+    set independent [::bigip::Connection https 127.0.0.1:1 ops]
+    set anotherAccount [$https with_account auditor]
+    set shell [::bigip::Connection shell_over_rest $https]
+    set otherShell [::bigip::Connection shell_over_rest $independent]
+    set asm [::bigip::Connection asm_shell $shell]
+    set tmui [::bigip::TmuiDriver new $https]
+    set otherTmui [::bigip::TmuiDriver new $independent]
+    set anotherAccountTmui [::bigip::TmuiDriver new $anotherAccount]
+    set tmsh [::bigip::TmshDriver new $shell]
+    set rest [::bigip::RestDriver new $https]
+    set legacy [::bigip::TmshDriver new $shell -tmui $tmui]
+    try {
+        foreach command {
+            {::bigip::RoutedDriver new $rest -asm-shell $asm}
+            {::bigip::RoutedDriver new $tmsh -tmui $otherTmui}
+            {::bigip::RoutedDriver new $tmsh -tmui $anotherAccountTmui}
+            {::bigip::RoutedDriver new $tmsh -asm-shell $otherShell}
+            {::bigip::RoutedDriver new $tmsh -zonerunner-shell $otherShell}
+            {::bigip::RoutedDriver new $legacy -tmui $tmui}
+            {::bigip::RoutedDriver new $tmsh}
+        } {
+            refused {BIGIP INVALID bigip.adaptor.drivers} $command
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::RoutedDriver new $tmsh -tmui $rest
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::RoutedDriver new $tmsh -tmui $tmui -tmui $tmui
+        }
+        set routedRest [::bigip::RoutedDriver new $rest -tmui $tmui]
+        set routedTmsh [::bigip::RoutedDriver new $tmsh -tmui $tmui \
+            -asm-shell $asm -zonerunner-shell $shell]
+        # Routing does not set options on the bare driver.
+        set second [::bigip::RoutedDriver new $tmsh -zonerunner-shell $shell]
+        $second destroy
+    } finally {
+        foreach object [list $legacy $rest $tmsh $anotherAccountTmui $otherTmui $tmui \
+            $asm $otherShell $shell $anotherAccount $independent $https] {
+            $object destroy
+        }
+    }
+    set ordered [::bigip::ListDriver new [list $routedTmsh $routedRest]]
+    $routedTmsh destroy
+    $routedRest destroy
+    set cached [::bigip::CachedDriver new $ordered 3000]
+    $ordered destroy
+    set adaptor [::bigip::Adaptor open [dict create east-a $cached]]
+    $cached destroy
+    try {
+        same [[$adaptor device east-a] authority] east-a "retained routed driver"
+    } finally {
+        $adaptor destroy
+    }
+}
+
 # The credentials command gets the authority and the account at each login. Nothing listens on
 # port 1, so the login with a password then fails to connect.
 proc ::adaptor_test::password {authority account} {

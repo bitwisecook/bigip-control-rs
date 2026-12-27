@@ -250,6 +250,31 @@ cmd_driver_list(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return made(interp, state, result, DRIVER, driver, error);
 }
 
+/* driver_routed primary tmui asm_shell zonerunner_shell: an empty route is unused. */
+int
+cmd_driver_routed(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *primary = get_handle(interp, state, objv[0], DRIVER);
+    if (primary == NULL) {
+        return TCL_ERROR;
+    }
+    void *routes[3] = {NULL, NULL, NULL};
+    for (int i = 0; i < 3; ++i) {
+        if (Tcl_GetCharLength(objv[i + 1]) == 0) {
+            continue;
+        }
+        Handle *route = get_handle(interp, state, objv[i + 1], i == 0 ? DRIVER : CONNECTION);
+        if (route == NULL) {
+            return TCL_ERROR;
+        }
+        routes[i] = route->pointer;
+    }
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_driver_routed(primary->pointer, routes[0], routes[1], routes[2], &driver, &error);
+    return made(interp, state, result, DRIVER, driver, error);
+}
+
 /* driver_cached driver max_age_ms max_bytes */
 int
 cmd_driver_cached(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])

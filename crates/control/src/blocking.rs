@@ -66,7 +66,7 @@ mod traffic;
 
 pub use allocation::Allocations;
 pub use bigip_adaptor::cache::{CacheOptions, CacheStatus};
-pub use drivers::{Driver, ListDriver, ListRule};
+pub use drivers::{Driver, DriverRoute, ListDriver, ListRule};
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};

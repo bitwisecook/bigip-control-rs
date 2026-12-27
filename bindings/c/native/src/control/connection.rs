@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use bigip_control::blocking::{self, CacheOptions, ListDriver, ListRule, Providers};
+use bigip_control::blocking::{self, CacheOptions, DriverRoute, ListDriver, ListRule, Providers};
 use bigip_control::credential::{CredentialProvider, Password};
 use bigip_control::driver::{
     archive::{self, ArchiveDriver},
@@ -440,6 +440,36 @@ pub unsafe extern "C" fn bigip_driver_list(
     })
 }
 
+/// Retains a primary driver and specialised carrier routes for adaptor use.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_routed(
+    primary: Option<&DriverHandle>,
+    tmui: Option<&DriverHandle>,
+    asm: Option<&ConnectionHandle>,
+    shell: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let (primary, _) = adaptor_driver(primary)?;
+        let mut routes = Vec::new();
+        if let Some(tmui) = tmui {
+            let DriverHandle::Tmui(https) = tmui else {
+                return Err(invalid("the TMUI route needs a TMUI driver"));
+            };
+            routes.push(DriverRoute::Tmui(https.clone()));
+        }
+        if let Some(asm) = asm {
+            routes.push(DriverRoute::AsmShell(asm.0.clone()));
+        }
+        if let Some(shell) = shell {
+            routes.push(DriverRoute::ZoneRunnerShell(shell.0.clone()));
+        }
+        let driver = blocking::Driver::routed(primary.clone(), routes)?;
+        Ok(DriverHandle::Adaptor(driver, Raw::Composite))
+    })
+}
+
 /// The maximum age and approximate size of the driver cache.
 #[repr(C)]
 pub struct CacheOptionsInput {
@@ -450,9 +480,9 @@ pub struct CacheOptionsInput {
 fn adaptor_driver(driver: Option<&DriverHandle>) -> Outcome<(&blocking::Driver, Raw)> {
     match driver {
         Some(DriverHandle::Adaptor(driver, raw)) => Ok((driver, *raw)),
-        Some(DriverHandle::Tmui(_)) => Err(invalid(
-            "a tmui driver goes to a REST or tmsh driver with bigip_driver_set_tmui",
-        )),
+        Some(DriverHandle::Tmui(_)) => {
+            Err(invalid("a TMUI driver is a route of a REST or tmsh driver"))
+        }
         None => Err(invalid("missing driver")),
     }
 }

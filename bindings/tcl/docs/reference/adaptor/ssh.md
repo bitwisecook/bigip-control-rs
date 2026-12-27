@@ -15,6 +15,10 @@ change any other component, use [`read` and `writer`](../../index.md#use-any-tms
 To write a secret over SSH, add the `secrets` resolver to the providers.
 [Use secrets](../../index.md#use-secrets)
 
+For WAF or ZoneRunner over the shell, keep `TmshDriver` bare and
+[compose its operation routes](adaptor.md#compose-a-primary-driver-with-operation-routes)
+before you register it.
+
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. Then run
 `tclsh bindings/tcl/examples/adaptor/object.tcl ssh ltm/pool /Common/web`. Use `shell` and not
 `ssh` for iControl REST.

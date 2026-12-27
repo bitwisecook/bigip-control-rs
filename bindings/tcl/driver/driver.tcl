@@ -1,12 +1,13 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# Give one driver for each authority to `::bigip::Adaptor open`. A ListDriver or CachedDriver
+# Give one driver for each authority to `::bigip::Adaptor open`. A RoutedDriver, ListDriver or CachedDriver
 # keeps its children, so you can destroy their TclOO objects after construction. The adaptor
 # retains the registered driver. Legacy ordered lists of drivers also work.
 #
 #   set https [::bigip::Connection https bigip.example:443 admin]
-#   set rest [::bigip::RestDriver new $https -tmui [::bigip::TmuiDriver new $https]]
+#   set rest [::bigip::RoutedDriver new [::bigip::RestDriver new $https] \
+#       -tmui [::bigip::TmuiDriver new $https]]
 #   set adaptor [::bigip::Adaptor open [dict create bigip.example $rest] \
 #       -providers [dict create credentials password_of]]
 #
@@ -25,7 +26,7 @@ oo::class create ::bigip::adaptor::DriverHandle {
     constructor {kind source args} {
         package require bigip::native 1.0
         switch -- $kind {
-            list - cached {
+            list - cached - routed {
                 next [::bigip::_adaptor driver_$kind $source {*}$args]
             }
             archive {
@@ -73,7 +74,7 @@ proc ::bigip::_credentials {command authority account} {
 # A driver handle that can be used by an adaptor or composition.
 proc ::bigip::_adaptor_driver_handle {driver} {
     if {[info object isa typeof $driver ::bigip::TmuiDriver]} {
-        ::bigip::_invalid "a TmuiDriver is an option of a REST or tmsh driver"
+        ::bigip::_invalid "a TmuiDriver is a route of a REST or tmsh driver"
     }
     return [::bigip::_handle_of $driver ::bigip::adaptor::DriverHandle "driver of an adaptor"]
 }
@@ -162,6 +163,35 @@ oo::class create ::bigip::ArchiveDriver {
     }
 }
 
+# An adaptor driver with a bare REST or tmsh primary and named operation routes.
+# -tmui is a TmuiDriver over the primary HTTPS connection or its HTTPS origin.
+# -asm-shell is Connection asm_shell of the primary tmsh connection.
+# -zonerunner-shell uses the primary tmsh connection's shell.
+oo::class create ::bigip::RoutedDriver {
+    superclass ::bigip::adaptor::DriverHandle
+
+    constructor {primary args} {
+        set options [::bigip::_options $args {-tmui {} -asm-shell {} -zonerunner-shell {}}]
+        set seen {}
+        foreach {option value} $args {
+            if {$option in $seen} {
+                ::bigip::_invalid "duplicate route $option"
+            }
+            lappend seen $option
+        }
+        set primary [::bigip::_adaptor_driver_handle $primary]
+        set routes {}
+        foreach {option class} {-tmui TmuiDriver -asm-shell Connection -zonerunner-shell Connection} {
+            set route [dict get $options $option]
+            if {$route ne {}} {
+                set route [::bigip::_handle_of $route ::bigip::$class $option]
+            }
+            lappend routes $route
+        }
+        next routed $primary {*}$routes
+    }
+}
+
 # An ordered composition of drivers for the same authority.
 oo::class create ::bigip::ListDriver {
     superclass ::bigip::adaptor::DriverHandle
@@ -183,7 +213,7 @@ oo::class create ::bigip::CachedDriver {
     }
 }
 
-# The tmui driver over an HTTPS connection. It is only the -tmui option of a REST or tmsh driver.
+# The TMUI driver over HTTPS. Use it as the -tmui route of a RoutedDriver.
 oo::class create ::bigip::TmuiDriver {
     superclass ::bigip::adaptor::DriverHandle
 

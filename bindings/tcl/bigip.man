@@ -807,4 +807,13 @@ and [const {Commit requests: 1}]. It uses a device in memory.
 [uri ../python-api/glossary.html#term-Synchronous-call {Synchronous call}] ·
 [uri ../python-api/glossary.html#term-Cancellation {Cancellation}].
 [comment {example adaptor/continue_after_timeout.tcl}]
+[subsection {Compose operation routes}]
+Create a bare REST or tmsh driver. Use [uri RoutedDriver.html#new {RoutedDriver new}]
+to attach TMUI, ASM over shell or a ZoneRunner shell route from the primary
+connection. The example registers one authority without contacting a device.
+It prints [const {Registered east-a}].
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#compose-a-primary-driver-with-operation-routes {Route and carrier rules}] ·
+[uri ../bindings/tcl/examples/adaptor/routed_driver.tcl {Download the complete Tcl example}].
+[comment {example adaptor/routed_driver.tcl}]
 [manpage_end]

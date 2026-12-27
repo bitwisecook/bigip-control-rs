@@ -253,7 +253,7 @@ bigip_result bigip_driver_archive_with_options(const bigip_connection *connectio
 /** The driver that suits a connection: iControl REST for HTTPS, tmsh for a shell and the archive
  *  driver for a file. */
 bigip_result bigip_driver_of(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
-/** The tmui driver over an HTTPS connection. Give it to a driver with bigip_driver_set_tmui(). */
+/** The tmui driver over an HTTPS connection. Use it with bigip_driver_routed() or bigip_driver_set_tmui(). */
 bigip_result bigip_driver_tmui(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
 /** How a driver list routes reads and writes. */
 typedef uint32_t bigip_list_rule;
@@ -269,6 +269,16 @@ enum {
  * The result is for bigip_adaptor_open() through bigip_drivers_add(). */
 bigip_result bigip_driver_list(const bigip_driver *const *children, size_t count, bigip_list_rule rule,
                                bigip_driver **driver, bigip_error **error);
+
+/** Composes a bare REST or tmsh driver with at least one named route without I/O.
+ * Give NULL for each unused route. The TMUI driver shares the primary HTTPS
+ * connection or its tmsh-over-REST origin. ASM requires bigip_connection_asm_shell()
+ * from the primary tmsh connection. The ZoneRunner shell uses that primary connection.
+ * The result retains its inputs. Free it with bigip_driver_free(). Use it in an adaptor,
+ * list or cache. */
+bigip_result bigip_driver_routed(const bigip_driver *primary, const bigip_driver *tmui,
+                                 const bigip_connection *asm_shell, const bigip_connection *zonerunner_shell,
+                                 bigip_driver **driver, bigip_error **error);
 
 /** Limits for a driver's observation cache. */
 typedef struct {

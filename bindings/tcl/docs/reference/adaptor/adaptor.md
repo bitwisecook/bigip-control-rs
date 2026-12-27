@@ -58,6 +58,7 @@ try {
 | `::bigip::RestDriver new connection ?-tmui t?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
 | `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?` | `read`, `writer` |
 | `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::RoutedDriver new primary ?-tmui t? ?-asm-shell c? ?-zonerunner-shell c?` | none |
 | `::bigip::ListDriver new drivers ?-rule ordered?`, `::bigip::CachedDriver new driver maxAgeMs ?-max-bytes bytes?` | none |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
 | Device | `authority`, `ref class ?name?`, `load`, `load_kept maxAgeMs`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
@@ -160,6 +161,35 @@ try {
   `commit` sends the switch and gives the outcome. `stop` aborts before the switch, gives
   up the locks and gives the status. A second `commit` or `stop` gives
   `bigip.prepare.done`.
+
+## Compose a primary driver with operation routes
+
+Use [`RoutedDriver`](../../../../../tcl-api/RoutedDriver.html#new) when one
+configuration driver needs specialised routes.
+Make a bare `RestDriver` or `TmshDriver`, then attach the applicable routes.
+
+| Route | Carrier | Operation |
+|---|---|---|
+| `-tmui` | `TmuiDriver` over the primary HTTPS connection or the HTTPS origin of tmsh over REST | Configuration utility forms |
+| `-asm-shell` | `Connection asm_shell` made from the primary tmsh connection | WAF policy operations over the shell |
+| `-zonerunner-shell` | The primary tmsh connection with a shell | ZoneRunner commands |
+
+Run [the complete example](../../../examples/adaptor/routed_driver.tcl) with
+`tclsh bindings/tcl/examples/adaptor/routed_driver.tcl`. Use the native
+`bigip::binding` package. The example prints `Registered east-a`. It does not need
+credentials or a device.
+
+<!-- example: source bindings/tcl/examples/adaptor/routed_driver.tcl -->
+
+The primary and each route retain the same connection binding. For example, two
+separately created HTTPS connections are different bindings even if their host
+and account strings match. For SSH tmsh, use the primary SSH connection for
+ZoneRunner or to make the ASM carrier. A separate HTTPS connection cannot
+supply TMUI to that primary. The adaptor qualifies each operation before a
+change. The routes do not open a general shell command interface.
+
+The routed driver owns its inputs and works inside a list or cache. The older
+leaf constructor options still work for existing callers.
 
 ## Compose drivers and permit cached reads
 

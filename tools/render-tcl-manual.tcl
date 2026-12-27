@@ -105,6 +105,18 @@ to inspect the source, presence and field states. If you request [option -partia
 [uri ../python-api/glossary.html#term-Observation {Observation}].
 }
         }
+        RoutedDriver {
+            append page {[para]
+Retains a bare [uri RestDriver.html {REST}] or [uri TmshDriver.html {tmsh}] primary and
+at least one named route. Use the same connection bindings for the primary and its
+routes. REST takes the TMUI route. tmsh can also take ASM over shell and a ZoneRunner
+shell. Construction does no I/O. Register the driver with [uri Adaptor.html#open {adaptor open}].
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#compose-a-primary-driver-with-operation-routes {Route and carrier rules}] ·
+[uri ../bindings/tcl/examples/adaptor/routed_driver.tcl {Runnable example}] ·
+[uri ../docs/design/api/adapter.html#driver-composition-diagram {Linked driver composition diagram}].
+}
+        }
         ListDriver {
             append page {[para]
 Retains an ordered list of drivers for one authority. A read falls back only
@@ -179,6 +191,10 @@ stays available after the transaction is destroyed.
 [list_begin definitions]
 }
     switch -- $name {
+        RoutedDriver {
+            append page {[call [cmd ::bigip::RoutedDriver] [method new] [arg primary] [opt {-tmui driver}] [opt {-asm-shell connection}] [opt {-zonerunner-shell connection}]]
+}
+        }
         ListDriver {
             append page {[call [cmd ::bigip::ListDriver] [method new] [arg drivers] [opt {-rule ordered}]]
 }
