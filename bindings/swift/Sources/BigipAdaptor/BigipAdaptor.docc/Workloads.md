@@ -11,6 +11,11 @@ Use the draft's preview before admission and `Device.workloadStatus(_:placement:
 to read device-reported status. Use `BigipApplication.ReleasePlan` for offline
 release planning and `BigipEstate.CheckedEstate` for checked device stages.
 
+Use `Device.iappCreation(_:template:generation:parameters:owner:requestID:)`
+or `Device.iappsLXCreation(_:templateID:generation:inputs:owner:requestID:)`
+to draft those workload types. Each takes a reviewed template and a
+versioned secret token for the inputs. The draft admits no run.
+
 The [application schema](https://bitwisecook.github.io/bigip-control-rs/docs/design/application-schema.html)
 describes the application document and its resource shapes.
 The [checkout workload](https://bitwisecook.github.io/bigip-control-rs/docs/design/checkout-workload.html)

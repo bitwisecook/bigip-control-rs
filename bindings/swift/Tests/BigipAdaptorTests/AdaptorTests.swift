@@ -216,6 +216,21 @@ final class Counter: Sendable {
         #expect(lab.ratio(pool: pool, member: web1) == 2)
     }
 
+    @Test func iAppAndIAppsLXCreationReturnUnadmittedDrafts() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let input = SecretToken("inputs", version: "v1")
+        let classic = try device.iappCreation(
+            "/P/shop", template: "/P/web", generation: 5, parameters: input,
+            owner: "payments", requestID: "classic-draft")
+        let lx = try device.iappsLXCreation(
+            "shop", templateID: "91f50c46-cbc2-45cc-a086-e9ef9383eb3e", generation: 6,
+            inputs: input, owner: "payments", requestID: "lx-draft")
+        #expect(classic.requestID == "classic-draft" && classic.run == nil)
+        #expect(lx.requestID == "lx-draft" && lx.run == nil)
+    }
+
     @Test func onboardingRefusesAnInvalidTaskAndRedactsAnInvalidDocument() async throws {
         let lab = try fixture()
         let adaptor = try await openFixture(lab)

@@ -63,14 +63,104 @@ extension Device {
     public func onboarding(
         reviewed: String, document: SecretToken, requestID: String? = nil
     ) throws(BigipError) -> Transaction {
-        try checkDraftText(reviewed, document.secret, document.source ?? "", document.version ?? "", requestID ?? "")
+        try checkDraftText(reviewed, requestID ?? "")
+        return try tokenDraft(document) {
+            bigip_device_onboarding(handle.pointer, reviewed, $0, requestID, $1, $2)
+        }
+    }
+
+    /// Drafts creation of a classic iApp using a reviewed template and a versioned input token.
+    public func iappCreation(
+        _ name: String, template: String, generation: UInt64, parameters: SecretToken,
+        owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(name, template, owner, requestID ?? "")
+        return try tokenDraft(parameters) {
+            bigip_device_iapp_creation(handle.pointer, name, template, generation, $0, owner, requestID, $1, $2)
+        }
+    }
+
+    /// Drafts reconfiguration of a classic iApp using a reviewed template and a versioned input token.
+    public func iappReconfiguration(
+        _ name: String, template: String, generation: UInt64, parameters: SecretToken,
+        owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(name, template, owner, requestID ?? "")
+        return try tokenDraft(parameters) {
+            bigip_device_iapp_reconfiguration(handle.pointer, name, template, generation, $0, owner, requestID, $1, $2)
+        }
+    }
+
+    /// Drafts irreversible retirement of a classic iApp service.
+    public func iappRetirement(
+        _ name: String, owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(name, owner, requestID ?? "")
+        let draft = try make { bigip_device_iapp_retirement(handle.pointer, name, owner, requestID, $0, $1) }
+        return Transaction(handle: Handle(draft, free: bigip_transaction_free), device: self)
+    }
+
+    /// Drafts retirement of a built-in Declarative API application.
+    public func declaredRetirement(
+        _ path: String, owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(path, owner, requestID ?? "")
+        let draft = try make { bigip_device_declared_retirement(handle.pointer, path, owner, requestID, $0, $1) }
+        return Transaction(handle: Handle(draft, free: bigip_transaction_free), device: self)
+    }
+
+    /// Drafts an unbound iApps LX block from a reviewed template and versioned inputs.
+    public func iappsLXCreation(
+        _ name: String, templateID: String, generation: UInt64, inputs: SecretToken,
+        owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(name, templateID, owner, requestID ?? "")
+        return try tokenDraft(inputs) {
+            bigip_device_iapps_lx_creation(handle.pointer, name, templateID, generation, $0, owner, requestID, $1, $2)
+        }
+    }
+
+    /// Drafts a change to the protected inputs of an existing iApps LX block.
+    public func iappsLXInputUpdate(
+        _ blockID: String, inputs: SecretToken, owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(blockID, owner, requestID ?? "")
+        return try tokenDraft(inputs) {
+            bigip_device_iapps_lx_input_update(handle.pointer, blockID, $0, owner, requestID, $1, $2)
+        }
+    }
+
+    /// Action for the lifecycle of an iApps LX block.
+    public enum IAppsLXAction: String, Sendable {
+        case activate
+        case deactivate
+        case delete
+    }
+
+    /// Drafts an action on an existing iApps LX block.
+    public func iappsLXLifecycle(
+        _ blockID: String, action: IAppsLXAction, owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(blockID, owner, requestID ?? "")
+        let draft = try make {
+            bigip_device_iapps_lx_lifecycle(handle.pointer, blockID, action.rawValue, owner, requestID, $0, $1)
+        }
+        return Transaction(handle: Handle(draft, free: bigip_transaction_free), device: self)
+    }
+
+    private func tokenDraft(
+        _ reference: SecretToken,
+        _ draft: (UnsafePointer<bigip_secret_token>,
+                  UnsafeMutablePointer<OpaquePointer?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(reference.secret, reference.source ?? "", reference.version ?? "")
         let arena = Arena()
         defer { withExtendedLifetime(arena) {} }
         var token = bigip_secret_token(
-            secret: arena.cString(document.secret), source: arena.optionalCString(document.source),
-            version: arena.optionalCString(document.version))
-        let draft = try make { bigip_device_onboarding(handle.pointer, reviewed, &token, requestID, $0, $1) }
-        return Transaction(handle: Handle(draft, free: bigip_transaction_free), device: self)
+            secret: arena.cString(reference.secret), source: arena.optionalCString(reference.source),
+            version: arena.optionalCString(reference.version))
+        let made = try make { draft(&token, $0, $1) }
+        return Transaction(handle: Handle(made, free: bigip_transaction_free), device: self)
     }
 }
 
