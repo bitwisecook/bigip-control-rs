@@ -25,7 +25,8 @@ class ArchiveManualTest(unittest.TestCase):
         with TemporaryDirectory() as work:
             out = Path(work)
 
-            def check_staged_readmes(_out, readmes):
+            def check_staged_readmes(_out, readmes, *, decorate):
+                self.assertTrue(callable(decorate))
                 for language in ("javascript", "typescript", "wasm"):
                     index = f"reference/{language}/archive/index.html"
                     self.assertIn(build["SITE"] + index, readmes[language].read_text())
@@ -33,7 +34,9 @@ class ArchiveManualTest(unittest.TestCase):
 
             with patch("native_binding_docs.build", side_effect=check_staged_readmes):
                 targets = build["build_extra_native_manuals"](out, {}, "main")
-            self.assertEqual(len(targets), 7)
+            for language in ("javascript", "typescript", "wasm"):
+                with self.subTest(language=language):
+                    self.assertIn((out / f"reference/{language}/archive/index.html", ""), targets)
 
     def test_formats_and_projected_fields(self):
         inventory = archive_inventory(ROOT)
