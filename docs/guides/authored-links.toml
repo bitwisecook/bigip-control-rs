@@ -230,3 +230,84 @@ preview = "c-family-api/classbigip_1_1Transaction.html#a50829d9867292ad1e172c86f
 [example.checked-change-go]
 Load = "go-api/adaptor/native/Transaction.html#Load"
 Preview = "go-api/adaptor/native/Transaction.html#Preview"
+[example.dynamic-javascript-preview]
+transaction = "typescript-api/classes/Device.html#transaction"
+set = "typescript-api/classes/Transaction.html#set"
+load = "typescript-api/classes/Transaction.html#load"
+preview = "typescript-api/classes/Transaction.html#preview"
+
+[example.dynamic-javascript-recover]
+InDoubtError = "typescript-api/classes/InDoubtError.html"
+commit = "typescript-api/classes/Transaction.html#commit"
+status = "typescript-api/classes/Run.html#status"
+outcome = "typescript-api/classes/Run.html#outcome"
+
+[example.dynamic-typescript-recover]
+isBigipError = "typescript-api/functions/isBigipError.html"
+Adaptor = "typescript-api/classes/Adaptor.html"
+Transaction = "typescript-api/classes/Transaction.html"
+commit = "typescript-api/classes/Transaction.html#commit"
+outcome = "typescript-api/classes/Run.html#outcome"
+
+[example.dynamic-ruby-preview]
+".transaction" = "ruby-api/BigIP/Device.html#method-i-transaction"
+".set" = "ruby-api/BigIP/Transaction.html#method-i-set"
+".load" = "ruby-api/BigIP/Transaction.html#method-i-load"
+".preview" = "ruby-api/BigIP/Transaction.html#method-i-preview"
+
+[example.dynamic-ruby-recover]
+".commit" = "ruby-api/BigIP/Transaction.html#method-i-commit"
+InDoubtError = "ruby-api/BigIP/InDoubtError.html"
+".status" = "ruby-api/BigIP/Run.html#method-i-status"
+".outcome" = "ruby-api/BigIP/Run.html#method-i-outcome"
+
+[example.dynamic-browser-recover]
+commit = "bindings/wasm/docs/checked-execution.md#initialise-the-fixture-and-read-the-result"
+status = "bindings/wasm/docs/checked-execution.md#initialise-the-fixture-and-read-the-result"
+recover = "docs/design/async-calls.md#recovering-an-admitted-run"
+
+[example.dynamic-javascript-archive]
+Adaptor = "typescript-api/classes/Adaptor.html"
+ArchiveDriver = "typescript-api/classes/ArchiveDriver.html"
+file = "typescript-api/classes/Connection.html#file"
+open = "typescript-api/classes/Adaptor.html#open"
+load = "typescript-api/classes/Device.html#load"
+
+[example.dynamic-typescript-archive]
+Device = "typescript-api/classes/Device.html"
+load = "typescript-api/classes/Device.html#load"
+
+[example.dynamic-ruby-archive]
+ArchiveDriver = "ruby-api/BigIP/ArchiveDriver.html"
+".file" = "ruby-api/BigIP/Connection.html#method-c-file"
+".open" = "ruby-api/BigIP/Adaptor.html#method-c-open"
+".load" = "ruby-api/BigIP/Device.html#method-i-load"
+".fetch" = "ruby-api/BigIP/View.html#method-i-fetch"
+
+[example.dynamic-browser-archive]
+loadedView = "wasm-api/functions/loadedView.html"
+values = "wasm-api/interfaces/View.html#values"
+presence = "wasm-api/interfaces/ObservedObject.html#presence"
+
+[example.dynamic-javascript-estate]
+check = "typescript-api/classes/EstateFixture.html#check"
+rehearse = "typescript-api/classes/EstateFixture.html#rehearse"
+ready = "typescript-api/interfaces/DeploymentCheck.html#ready"
+pending = "typescript-api/interfaces/DeploymentOutcome.html#pending"
+
+[example.dynamic-typescript-estate]
+EstateFixture = "typescript-api/classes/EstateFixture.html"
+DeploymentOutcome = "typescript-api/interfaces/DeploymentOutcome.html"
+check = "typescript-api/classes/EstateFixture.html#check"
+rehearse = "typescript-api/classes/EstateFixture.html#rehearse"
+pending = "typescript-api/interfaces/DeploymentOutcome.html#pending"
+
+[example.dynamic-ruby-estate]
+EstateFixture = "ruby-api/BigIP/EstateFixture.html"
+".check" = "ruby-api/BigIP/EstateFixture.html#method-i-check"
+".rehearse" = "ruby-api/BigIP/EstateFixture.html#method-i-rehearse"
+
+[example.dynamic-browser-estate]
+EstateFixture = "wasm-api/classes/EstateFixture.html"
+check = "wasm-api/classes/EstateFixture.html#check"
+rehearse = "wasm-api/classes/EstateFixture.html#rehearse"
