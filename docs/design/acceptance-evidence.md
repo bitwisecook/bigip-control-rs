@@ -533,8 +533,17 @@ operation on the same member removed the certificate. The final read
 confirmed that the certificate and staging file were absent. The saved
 configuration fingerprints matched the baseline before and after the cycle.
 
-This record covers the native certificate operation. Qualification for
-the checked SDK surface still requires current capability admission for
-both operations, a protected carrier, and durable run receipts. The
-connected Getting Started walkthrough also requires a private-key and
-profile lifecycle, verified client HTTPS and same-run captures.
+### Checked SDK certificate install
+
+BTL2-PERLEG-001 installed one synthetic public certificate on a standalone
+BIG-IP 21.1.0.4 build 0.0.3. The lab used a private qualification entry and
+a pinned management carrier. The SDK recorded one possible send before
+the device change. The reopened journal identified the same run and
+attempt as committed. Readback confirmed the expected checksum and
+ownership state. The owned staging directory was absent after the change,
+and the management forwards closed.
+
+The result qualifies this install for the tested build, role, carrier and
+fixture. Checked removal and the private-key and profile lifecycle remain
+open. The connected Getting Started walkthrough also requires verified
+client HTTPS and captures from that run.
