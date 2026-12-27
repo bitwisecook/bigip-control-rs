@@ -1187,6 +1187,106 @@ source supplies as opaque evidence.
    bigip_control.model.ltm.PoolMemberLinks
    bigip_control.model.ltm.NodeLinks
 
+iRule source previews and references
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the saved rule and reference evidence, then inspect the planned effect of
+a local source draft.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.RuleEdit
+   bigip_control.model.ltm.RuleLinks
+
+AS3 HTTP path and response actions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the declared path comparison, redirect and response header choices.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.PolicyConditionHttpUri
+   bigip_control.document.as3.PolicyActionHttpRedirect
+   bigip_control.document.as3.PolicyActionHttpHeader
+   bigip_control.document.as3.PolicyActionHttpHeaderInsert
+   bigip_control.document.as3.PolicyActionHttpHeaderReplace
+   bigip_control.document.as3.PolicyActionHttpHeaderRemove
+
+AS3 persistence choices and fallback
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the persistence methods a service declares and inspect its cookie and
+source-address settings separately.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.Persist
+   bigip_control.document.as3.PersistCookie
+   bigip_control.document.as3.PersistCookieInsert
+   bigip_control.document.as3.PersistSourceAddress
+
+AS3 HTTPS, TCP and UDP health monitors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the declared probe messages, timing and TLS settings of three named pool
+monitors.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.MonitorHttps
+   bigip_control.document.as3.MonitorTcp
+   bigip_control.document.as3.MonitorUdp
+
+AS3 source translation settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect a service's source translation pool and the settings of a separate
+declared translation address.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.SnatPool
+   bigip_control.document.as3.SnatTranslation
+
+UDP profile settings and timeout drafts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the profile and its named parent, then preview and qualify a local timeout
+draft against a read-only fixture.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileUdp
+   bigip_control.model.ltm.ProfileUdpLinks
+   bigip_control.model.ltm.ProfileUdpEdit
+
+Native HTTPS and UDP monitor definitions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the saved probe definitions and follow the HTTPS SSL profile or the UDP
+monitor parent.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.MonitorHttps
+   bigip_control.model.ltm.MonitorHttpsLinks
+   bigip_control.model.ltm.MonitorUdp
+   bigip_control.model.ltm.MonitorUdpLinks
+
 Generated model implementation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

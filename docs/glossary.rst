@@ -218,6 +218,43 @@ Glossary
       it cannot interpret the value in that view. A typed getter can refuse
       to return a value for that field.
 
+   iRule
+      An event-driven Tcl program in BIG-IP configuration. A virtual server
+      can refer to an ordered list of iRules to process its traffic.
+
+   URI
+      Uniform Resource Identifier. An identifier for a resource. An HTTP URI
+      can contain a scheme, host, port, path and query.
+
+   HTTP header
+      A named field that carries information in an HTTP request or response.
+
+   HTTP redirect
+      An HTTP response that directs the client to a URI. The status code
+      defines the redirect semantics and the Location field gives the URI.
+
+   Persistence cookie
+      An HTTP cookie that a load balancer can use to select a backend for
+      related requests. It has a configured name and can have a lifetime.
+
+   Source address persistence
+      A persistence method that uses the client's source address to select a
+      backend for related requests. A mask can group source addresses into
+      a shared persistence key.
+
+   Health monitor
+      A configured test that BIG-IP uses to evaluate a target's health.
+      Monitor settings can specify a protocol, message, timing and success
+      criteria.
+
+   Probe
+      One attempt by a health monitor to test a target. A probe can send
+      a request and check the response against the configured criteria.
+
+   ARP
+      Address Resolution Protocol. It finds the link-layer address for an
+      IPv4 address on a local network.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later

@@ -1900,6 +1900,7 @@ terms = ["Observation", "View"]
 
 
 [entities."bigip_control.model.ltm.Rule"]
+inherited_members = "_Holder"
 family = "virtual-topology"
 context = "Rule represents an iRule object in the LTM configuration. A virtual server can refer to an ordered list of these objects."
 effect_title = "Read the configured rule text"
@@ -7781,3 +7782,391 @@ diagram = "python-pool-links"
 example = "pool-link-evidence-python-example"
 snippet = "inspect_node_links"
 primary_properties = ["app_service", "tm_partition"]
+
+[families.irule-source-preview]
+title = "Read saved iRule source and preview an exact source change"
+source = "bindings/python/examples/adaptor/preview_irule_source.py"
+expected = "Rule: /Common/review-rule; signing-key link: not-configured\nOuter whitespace: no_change; units 0\nChanged source: managed_change; units 1\nFixture received only reads; saved source unchanged"
+example_caption = "Read a rule in a fixture and compare a whitespace-only draft with a changed source draft"
+diagram_caption = "Read source and reference evidence from the saved rule. Assign source to a separate draft and check the preview before admission."
+diagram_alt = "Device.load supplies a saved rule. The rule has a signing-key link result. Transaction.edit makes a draft whose definition is sent into path-level preview, which reports its classification and planned units."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Load and preview the edits"
+manual = "bindings/python/docs/adaptor.html#load-and-preview-the-edits"
+related = [{ action = "Inspect the saved rule source", target = "bigip_control.model.ltm.Rule" }, { action = "Check planned transaction operations", target = "bigip_control.Transaction.preview" }, { action = "Inspect a loaded virtual server's rule links", target = "bigip_control.model.ltm.VirtualLinks" }]
+
+[entities."bigip_control.model.ltm.RuleEdit"]
+family = "irule-source-preview"
+context = "RuleEdit records intended changes to an iRule in a transaction."
+effect_title = "Record new source and inspect the exact proposed change"
+effect = "Assign definition to record source text in the local draft. Load the transaction and inspect the classification and planned units. The example uses a read-only fixture that permits a changed-source preview and its saved source remains available in the original rule."
+usage = "The complete script compares a whitespace-only draft, which has zero units in the fixture, with a changed source draft that reports one planned unit."
+terms = ["iRule", "Draft", "Preview"]
+diagram = "python-irule-source-preview"
+example = "irule-source-preview-python-example"
+snippet = "preview_source_change"
+primary_properties = ["definition", "clear_definition"]
+legacy_generated_effect = "set-or-clear-action"
+
+[entities."bigip_control.model.ltm.RuleLinks"]
+family = "irule-source-preview"
+context = "RuleLinks gives individual reference results for an iRule in a view."
+effect_title = "Read the signing-key reference with its evidence"
+effect = "Read signing_key for the reference recorded in the source. When there is no configured reference in the view, the link can report not-configured. Check the property evidence before using a name."
+usage = "The example reads the saved definition and checks the not-configured signing-key link without inspecting any key material."
+terms = ["iRule", "Observation", "View"]
+diagram = "python-irule-source-preview"
+example = "irule-source-preview-python-example"
+snippet = "inspect_source"
+primary_properties = ["signing_key", "app_service"]
+
+[families.as3-http-policy-actions]
+title = "Read declared HTTP path, redirect and header choices"
+source = "bindings/python/examples/document/inspect_as3_http_policy_actions.py"
+expected = "Path match at request: starts-with /old-help/\nRedirect at request: 308 to https://help.example.test/help/\nHeader insert at response: X-Documentation = current\nHeader replace at response: X-Documentation = archive\nHeader remove at response: X-Documentation"
+example_caption = "Parse declared AS3 rules for a path redirect and three response header choices"
+diagram_caption = "The endpoint policy rules give the path comparison and the actions. Read the declared event and the particular redirect or header operation."
+diagram_alt = "A declared rule has a URI path condition and an action. A redirect action supplies a code and location. A header action has an insert, replace or remove choice."
+design_title = "LTM policy rules, strategy and release"
+design = "docs/design/policy-content.md#ltm-policies"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect the declared rule and its actions", target = "bigip_control.document.as3.EndpointPolicyRule" }, { action = "Read the string comparison fields", target = "bigip_control.document.as3.PolicyCompareString" }, { action = "Inspect the service declaration", target = "bigip_control.document.as3.ServiceHttp" }]
+
+[entities."bigip_control.document.as3.PolicyConditionHttpUri"]
+family = "as3-http-policy-actions"
+context = "PolicyConditionHttpUri is the endpoint policy condition variant for a URI comparison."
+effect_title = "Read the declared matching event and path comparison"
+effect = "Read event to identify when the condition applies. Read path when the declaration compares the URI path. Read the comparison's operand and values before interpreting its matching intent."
+usage = "The example verifies a request-time starts-with comparison against /old-help/."
+terms = ["Declaration", "AS3 endpoint policy", "URI"]
+diagram = "python-as3-http-policy-actions"
+example = "as3-http-policy-actions-python-example"
+snippet = "read_path_match"
+primary_properties = ["event", "path", "path_segment", "normalized"]
+
+[entities."bigip_control.document.as3.PolicyActionHttpRedirect"]
+family = "as3-http-policy-actions"
+context = "PolicyActionHttpRedirect is the endpoint policy action variant for a declared HTTP redirect."
+effect_title = "Read the declared event, status code and location"
+effect = "Read event for the processing event. Read location for the URI in the redirect and code when the declaration supplies a status. Verify runtime responses separately after application."
+usage = "The example checks the declared request event and its 308 redirect to the help URI."
+terms = ["Declaration", "AS3 endpoint policy", "HTTP redirect", "URI"]
+diagram = "python-as3-http-policy-actions"
+example = "as3-http-policy-actions-python-example"
+snippet = "read_redirect"
+primary_properties = ["event", "code", "location"]
+
+[entities."bigip_control.document.as3.PolicyActionHttpHeader"]
+family = "as3-http-policy-actions"
+context = "PolicyActionHttpHeader is the endpoint policy action variant for a declared HTTP header operation."
+effect_title = "Identify the declared event and header operation"
+effect = "Read event to distinguish request and response actions. Inspect the insert, replace or remove object supplied by the declaration before reading the header settings."
+usage = "The helper checks the response event. The complete script then reads three separate response rules for insert, replace and remove."
+terms = ["Declaration", "AS3 endpoint policy", "HTTP header"]
+diagram = "python-as3-http-policy-actions"
+example = "as3-http-policy-actions-python-example"
+snippet = "read_header_action"
+primary_properties = ["event", "insert", "replace", "remove"]
+
+[entities."bigip_control.document.as3.PolicyActionHttpHeaderInsert"]
+family = "as3-http-policy-actions"
+context = "PolicyActionHttpHeaderInsert holds the name and value for a declared HTTP header insertion."
+effect_title = "Read the field that the rule inserts"
+effect = "Read name and value from the insert choice. Use its parent action's event to identify the message to which the rule applies."
+usage = "The example verifies a response header insertion with the declared value current."
+terms = ["Declaration", "AS3 endpoint policy", "HTTP header"]
+diagram = "python-as3-http-policy-actions"
+example = "as3-http-policy-actions-python-example"
+snippet = "read_insert"
+primary_properties = ["name", "value"]
+
+[entities."bigip_control.document.as3.PolicyActionHttpHeaderReplace"]
+family = "as3-http-policy-actions"
+context = "PolicyActionHttpHeaderReplace holds the name and replacement value for a declared HTTP header change."
+effect_title = "Read the specified field and replacement value"
+effect = "Read name and value from the replace choice. Use the complete policy definition and runtime response to verify when the replacement occurs."
+usage = "The example checks the separate archive rule that declares the replacement value archive."
+terms = ["Declaration", "AS3 endpoint policy", "HTTP header"]
+diagram = "python-as3-http-policy-actions"
+example = "as3-http-policy-actions-python-example"
+snippet = "read_replace"
+primary_properties = ["name", "value"]
+
+[entities."bigip_control.document.as3.PolicyActionHttpHeaderRemove"]
+family = "as3-http-policy-actions"
+context = "PolicyActionHttpHeaderRemove identifies the HTTP header field that a declared rule removes."
+effect_title = "Read the field name from the removal choice"
+effect = "Read name for the field selected for removal. Check the parent action's event to see which message the rule targets."
+usage = "The example verifies that the export rule selects X-Documentation for response-time removal."
+terms = ["Declaration", "AS3 endpoint policy", "HTTP header"]
+diagram = "python-as3-http-policy-actions"
+example = "as3-http-policy-actions-python-example"
+snippet = "read_remove"
+primary_properties = ["name"]
+
+[families.as3-persistence]
+title = "Read declared cookie persistence and source-address fallback"
+source = "bindings/python/examples/document/inspect_as3_persistence.py"
+expected = "Declared persistence: cookie; fallback source-address\nCookie: CHECKOUT_AFFINITY; method insert; duration 180 s\nCookie insert: TTL 60 s; Secure True; HttpOnly True\nSource-address: mask 255.255.255.0; duration 120 s"
+example_caption = "Parse declared persistence references and inspect the cookie and source-address settings separately"
+diagram_caption = "The service names its persistence methods and the fallback. Inspect the returned variant for its configured fields."
+diagram_alt = "The HTTP service refers to persistence blocks. The primary cookie profile supplies the cookie method and insert settings. The source-address fallback supplies its own address mask and duration."
+design_title = "Read the engine and typed-declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect the declared HTTP service", target = "bigip_control.document.as3.ServiceHttp" }, { action = "Inspect an observed native cookie profile", target = "bigip_control.model.ltm.PersistenceCookie" }, { action = "Inspect an observed native source-address profile", target = "bigip_control.model.ltm.PersistenceSourceAddr" }]
+
+[entities."bigip_control.document.as3.Persist"]
+family = "as3-persistence"
+context = "Persist is the common Python type for AS3 persistence declaration blocks."
+effect_title = "Identify the declared method before reading variant fields"
+effect = "Read persistence_method to select the applicable variant. A service can name other persistence choices as well as a fallback. Check which property supplied the reference before interpreting its role."
+usage = "The example compares the method on a local primary cookie profile with the method on the declared source-address fallback."
+terms = ["Declaration", "Session persistence"]
+diagram = "python-as3-persistence"
+example = "as3-persistence-python-example"
+snippet = "read_methods"
+primary_properties = ["persistence_method", "match_across_pools", "match_across_virtual_addresses", "match_across_virtual_ports"]
+
+[entities."bigip_control.document.as3.PersistCookie"]
+family = "as3-persistence"
+context = "PersistCookie is the common type for AS3 cookie persistence declarations."
+effect_title = "Read the declared cookie method, name and duration"
+effect = "Read cookie_method before inspecting fields specific to insert, hash, passive or rewrite. Read cookie_name and duration to inspect the configured name and duration."
+usage = "The example checks the configured insert method, names the cookie and reads its declared duration."
+terms = ["Declaration", "Session persistence", "Persistence cookie"]
+diagram = "python-as3-persistence"
+example = "as3-persistence-python-example"
+snippet = "read_cookie_profile"
+primary_properties = ["cookie_method", "cookie_name", "duration"]
+
+[entities."bigip_control.document.as3.PersistCookieInsert"]
+family = "as3-persistence"
+context = "PersistCookieInsert is the variant for an AS3 cookie persistence profile that declares the insert method."
+effect_title = "Read the declared TTL and cookie flags"
+effect = "Read ttl in seconds and inspect the secure and http_only flags on the insert variant. Inspect a runtime response separately to verify an emitted cookie."
+usage = "The example verifies the declared 60-second TTL and both enabled flags."
+terms = ["Declaration", "Persistence cookie"]
+diagram = "python-as3-persistence"
+example = "as3-persistence-python-example"
+snippet = "read_cookie_insert"
+primary_properties = ["ttl", "secure", "http_only", "always_set"]
+
+[entities."bigip_control.document.as3.PersistSourceAddress"]
+family = "as3-persistence"
+context = "PersistSourceAddress represents the source-address persistence variant in an AS3 declaration."
+effect_title = "Read the declared source key mask and duration"
+effect = "Read address_mask for the configured mask and duration for the declared time in seconds. Use the service's reference to establish where it requests this profile."
+usage = "The example follows the service's fallback to read its configured mask and 120-second duration."
+terms = ["Declaration", "Session persistence", "Source address persistence"]
+diagram = "python-as3-persistence"
+example = "as3-persistence-python-example"
+snippet = "read_source_address"
+primary_properties = ["address_mask", "duration", "hash_algorithm"]
+
+[families.as3-monitor-variants]
+title = "Read declared HTTPS, TCP and UDP health monitor inputs"
+source = "bindings/python/examples/document/inspect_as3_monitors.py"
+expected = "Declared pool monitors: https, tcp, udp\nHTTPS port 8443: receive ready; TLS profile /Common/serverssl\nTCP port 9000: ping -> pong; interval 7 s, timeout 22 s\nUDP port 9001: status -> ready; interval 8 s, timeout 25 s"
+example_caption = "Parse declared pool references and inspect three monitor variants"
+diagram_caption = "The pool names monitor blocks in the declaration. Each variant gives settings for its transport and can name other configuration."
+diagram_alt = "The AS3 document has a pool whose monitors link to HTTPS, TCP and UDP monitor declarations. The HTTPS monitor can also reference an existing device SSL profile."
+design_title = "Read the engine and typed-declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect the declared monitor type", target = "bigip_control.document.as3.Monitor" }, { action = "Inspect the declared backend pool", target = "bigip_control.document.as3.Pool" }, { action = "Inspect an observed native TCP monitor", target = "bigip_control.model.ltm.MonitorTcp" }]
+
+[entities."bigip_control.document.as3.MonitorHttps"]
+family = "as3-monitor-variants"
+context = "MonitorHttps represents an HTTPS health monitor in a parsed AS3 declaration."
+effect_title = "Read the request, expected text and TLS profile reference"
+effect = "Read send and receive for the declared request and expected response text. Use target_port when the declaration supplies a separate destination port. Read client_tls to locate the declared TLS settings or an existing device profile reference."
+usage = "The example verifies the request text and expected ready text for port 8443 and reads the named server SSL profile from the DeviceLink."
+terms = ["Declaration", "Health monitor", "Probe"]
+diagram = "python-as3-monitor-variants"
+example = "as3-monitor-variants-python-example"
+snippet = "read_https"
+primary_properties = ["send", "receive", "target_port", "client_tls", "interval", "timeout"]
+
+[entities."bigip_control.document.as3.MonitorTcp"]
+family = "as3-monitor-variants"
+context = "MonitorTcp represents a TCP health monitor in a parsed AS3 declaration."
+effect_title = "Read the declared TCP target, messages and timing"
+effect = "Read target_port, interval and timeout to inspect the configured TCP probe. Read send and receive for the declared message and expected text. Check actual probe observations when you need the member's health."
+usage = "The example reads the 9000 target port, ping/pong inputs, seven-second interval and 22-second timeout from the document."
+terms = ["Declaration", "Health monitor", "Probe", "TCP"]
+diagram = "python-as3-monitor-variants"
+example = "as3-monitor-variants-python-example"
+snippet = "read_tcp"
+primary_properties = ["target_port", "send", "receive", "interval", "timeout"]
+
+[entities."bigip_control.document.as3.MonitorUdp"]
+family = "as3-monitor-variants"
+context = "MonitorUdp represents a UDP health monitor in a parsed AS3 declaration."
+effect_title = "Read the declared UDP message and expected response"
+effect = "Read send and receive for the declared datagram content and expected text. Read target_port and configured timings when comparing probe settings. Use operational evidence to distinguish the configured expectation from a received response."
+usage = "The example verifies the 9001 target port, status/ready inputs, eight-second interval and 25-second timeout."
+terms = ["Declaration", "Health monitor", "Probe", "UDP"]
+diagram = "python-as3-monitor-variants"
+example = "as3-monitor-variants-python-example"
+snippet = "read_udp"
+primary_properties = ["target_port", "send", "receive", "interval", "timeout"]
+
+[families.as3-snat]
+title = "Read declared and named AS3 source translation settings"
+source = "bindings/python/examples/document/inspect_as3_snat.py"
+expected = "Declared pool /edge/web/outbound: 192.0.2.40, 192.0.2.41\nExisting pool reference: /Common/approved-snat\nDeclared translation: 192.0.2.42; ARP True; connection limit 100"
+example_caption = "Parse declarations for a source translation pool and a separate translation, then distinguish a named device reference"
+diagram_caption = "A service's SNAT setting can refer to a declared address pool or to a named pool on the device. A separate translation declaration supplies settings for one address."
+diagram_alt = "The parsed AS3 document has a service SNAT setting and a separate translation object. A local SNAT setting links to the declared pool's address list. A device reference gives the path of a pool on the device."
+design_title = "Read the engine and typed-declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect native pool settings from a device view", target = "bigip_control.model.ltm.Snatpool" }, { action = "Inspect the native translation address", target = "bigip_control.model.ltm.SnatTranslation" }, { action = "Inspect the declared HTTP service", target = "bigip_control.document.as3.ServiceHttp" }]
+
+[entities."bigip_control.document.as3.SnatPool"]
+family = "as3-snat"
+context = "SnatPool represents an AS3 SNAT_Pool declaration referenced by a service."
+effect_title = "Read the declared source translation addresses"
+effect = "Read snat_addresses for the configured addresses in a local pool. Use node.used_by to find service references in the document. If a service supplies a DeviceLink, use its path to identify the separate device object."
+usage = "The example reads two local pool addresses from one service and verifies that another service supplies a named device pool reference."
+terms = ["Declaration", "SNAT"]
+diagram = "python-as3-snat"
+example = "as3-snat-python-example"
+snippet = "read_pool_references"
+primary_properties = ["snat_addresses"]
+
+[entities."bigip_control.document.as3.SnatTranslation"]
+family = "as3-snat"
+context = "SnatTranslation represents an AS3 SNAT_Translation declaration for one translation address."
+effect_title = "Read the address and its declared ARP and connection settings"
+effect = "Read address for the configured translation address. Use arp_enabled and max_connections to inspect the requested settings for that address. Obtain current traffic and address evidence separately to verify its use."
+usage = "The example reads a separate translation object and checks its address, ARP flag and connection limit."
+terms = ["Declaration", "SNAT", "ARP"]
+diagram = "python-as3-snat"
+example = "as3-snat-python-example"
+snippet = "read_translation"
+primary_properties = ["address", "arp_enabled", "max_connections", "ip_idle_timeout"]
+
+[families.udp-profile-draft]
+title = "Read a UDP profile and preview a timeout change"
+source = "bindings/python/examples/adaptor/inspect_udp_profile.py"
+expected = "Child: idle timeout 45; datagram balancing True\nParent: /Common/base-udp (not-loaded in child view); separate timeout 60\nProposed timeout: 45 -> 90; qualification bigip.qualify.capability\nFixture received only reads"
+example_caption = "Read child and parent settings in a fixture and check the cause of the refused write qualification"
+diagram_caption = "Read the child and its parent's name. Load the parent separately. An edit records a proposed timeout, and the fixture reports a capability blocker before submission."
+diagram_alt = "Device.load gives the UDP profile and an unloaded parent link. A second load supplies the parent timeout. Transaction.edit records the child timeout in a draft before preview and qualification."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Load and preview the edits"
+manual = "bindings/python/docs/adaptor.html#load-and-preview-the-edits"
+related = [{ action = "Inspect the declaration's separate UDP profile settings", target = "bigip_control.document.as3.UdpProfile" }, { action = "Inspect the local plan", target = "bigip_control.Transaction.preview" }, { action = "Check admission prerequisites", target = "bigip_control.Transaction.qualify" }]
+
+[entities."bigip_control.model.ltm.ProfileUdp"]
+family = "udp-profile-draft"
+context = "ProfileUdp represents a native ltm/profile/udp object in a view."
+effect_title = "Read the configured timeout and datagram mode"
+effect = "Read idle_timeout and datagram_load_balancing for the settings available in that view. Read links.defaults_from for the configured parent name when the source supplies it."
+usage = "The example checks the child's 45-second timeout and configured datagram balancing setting before it loads the parent separately."
+terms = ["UDP", "Observation", "View"]
+diagram = "python-udp-profile"
+example = "udp-profile-draft-python-example"
+snippet = "read_child"
+primary_properties = ["idle_timeout", "datagram_load_balancing", "defaults_from", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileUdpLinks"]
+family = "udp-profile-draft"
+context = "ProfileUdpLinks gives individual reference results for a native UDP profile."
+effect_title = "Read the parent reference before requesting its settings"
+effect = "Read defaults_from for the configured parent name and the link evidence. A link can retain a name with a not-loaded reason. Load the parent by that name to inspect its own settings."
+usage = "The example reads the link from the child, then uses a separate load to obtain the parent's 60-second timeout."
+terms = ["UDP", "Observation", "View"]
+diagram = "python-udp-profile"
+example = "udp-profile-draft-python-example"
+snippet = "read_parent"
+primary_properties = ["defaults_from"]
+
+[entities."bigip_control.model.ltm.ProfileUdpEdit"]
+family = "udp-profile-draft"
+context = "ProfileUdpEdit records intended changes to a native UDP profile in a transaction."
+effect_title = "Record a timeout locally and check qualification"
+effect = "Assign idle_timeout in the draft and load the transaction to compare it with the earlier value. Read preview for the planned operations and its blockers. A capability blocker is a refusal to qualify this change with the current operation records."
+usage = "The fixture proposes a 90-second child timeout, then verifies bigip.qualify.capability and the unchanged saved timeout."
+terms = ["UDP", "Draft", "Preview", "Qualification"]
+diagram = "python-udp-profile"
+example = "udp-profile-draft-python-example"
+snippet = "preview_timeout"
+primary_properties = ["idle_timeout", "clear_idle_timeout"]
+legacy_generated_effect = "set-or-clear-description"
+
+[families.native-https-udp-monitors]
+title = "Read saved HTTPS and UDP definitions and follow their links"
+source = "bindings/python/examples/adaptor/inspect_monitor_definitions.py"
+arguments = ["--secure-and-datagram"]
+expected = "HTTPS: GET /ready -> ready; interval 7 s, timeout 22 s\nHTTPS TLS profile: /Common/review-tls (not-loaded before follow); configured SNI backend.example.test\nUDP: *:9001 status -> ready; interval 8 s, timeout 25 s\nUDP parent: /Common/review-udp-parent (not-loaded before follow); interval 5 s"
+example_caption = "Read the saved probe settings, then follow the HTTPS SSL profile and the UDP monitor parent"
+diagram_caption = "The monitors have separate probe definitions. Follow the HTTPS monitor's SSL profile to inspect TLS settings, or the UDP monitor's parent to compare monitor settings."
+diagram_alt = "Device.load gives the native monitor objects. The HTTPS monitor's ssl-profile link can load a server SSL profile. The UDP monitor's defaults-from link can load a parent UDP monitor."
+design_title = "Read named links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the declared HTTPS monitor", target = "bigip_control.document.as3.MonitorHttps" }, { action = "Inspect the declared UDP monitor", target = "bigip_control.document.as3.MonitorUdp" }, { action = "Inspect the observed server SSL profile", target = "bigip_control.model.ltm.ProfileServerSsl" }]
+
+[entities."bigip_control.model.ltm.MonitorHttps"]
+family = "native-https-udp-monitors"
+context = "MonitorHttps represents a native ltm/monitor/https configuration object."
+effect_title = "Read the saved request, expected text and timing"
+effect = "Read send and recv for the configured request and expected response text. Read interval and timeout for the configured timing. Read the linked SSL profile when you need its settings. In-service monitor observations establish the probe result."
+usage = "The example checks the GET /ready request, expected ready response text, seven-second interval and 22-second timeout."
+terms = ["Health monitor", "Probe", "Observation", "View"]
+diagram = "python-native-https-udp-monitors"
+example = "native-https-udp-monitors-python-example"
+snippet = "inspect_https_probe"
+primary_properties = ["send", "recv", "interval", "timeout", "ssl_profile", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.MonitorHttpsLinks"]
+family = "native-https-udp-monitors"
+context = "MonitorHttpsLinks gives individual reference results for a native HTTPS monitor."
+effect_title = "Read the configured SSL profile name before following the reference"
+effect = "Read ssl_profile for the configured profile reference and the evidence in the view. A scoped load can retain the profile name with a not-loaded reason. Follow ssl-profile when you need its settings."
+usage = "The example follows the previously unloaded named profile to read its configured server name."
+terms = ["Health monitor", "SNI", "Observation", "View"]
+diagram = "python-native-https-udp-monitors"
+example = "native-https-udp-monitors-python-example"
+snippet = "inspect_https_tls"
+primary_properties = ["ssl_profile", "defaults_from"]
+
+[entities."bigip_control.model.ltm.MonitorUdp"]
+family = "native-https-udp-monitors"
+context = "MonitorUdp represents a native ltm/monitor/udp configuration object."
+effect_title = "Read the saved destination, messages and timing"
+effect = "Read destination for the configured target expression. Read send and recv for the datagram content and expected text. Read interval and timeout to compare the configured settings."
+usage = "The example checks the ``*:9001`` destination, status/ready messages, eight-second interval and 25-second timeout."
+terms = ["Health monitor", "Probe", "UDP", "Observation"]
+diagram = "python-native-https-udp-monitors"
+example = "native-https-udp-monitors-python-example"
+snippet = "inspect_udp_probe"
+primary_properties = ["destination", "send", "recv", "interval", "timeout", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.MonitorUdpLinks"]
+family = "native-https-udp-monitors"
+context = "MonitorUdpLinks gives individual reference results for a native UDP monitor."
+effect_title = "Find the defaults parent and read its own interval"
+effect = "Read defaults_from for the configured parent name and link evidence. Follow defaults-from in a load to obtain that monitor. Compare the parent and child values from the resulting view when the source reports them."
+usage = "The example reads the named link before following it to the monitor with a saved five-second interval."
+terms = ["Health monitor", "UDP", "Observation", "View"]
+diagram = "python-native-https-udp-monitors"
+example = "native-https-udp-monitors-python-example"
+snippet = "inspect_udp_parent"
+primary_properties = ["defaults_from"]

@@ -2,6 +2,7 @@
 
 """Inspect a pool's configured monitors in a local SCF."""
 
+import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -27,6 +28,36 @@ ltm monitor http /Common/http {
 }
 ltm pool /Common/checkout {
   monitor min 1 of { /Common/checkout-tcp /Common/checkout-http }
+}
+"""
+
+
+
+HTTPS_MONITOR = "/Common/review-https"
+UDP_MONITOR = "/Common/review-udp"
+SECURE_AND_DATAGRAM = r"""
+ltm monitor https /Common/review-https {
+    defaults-from /Common/https
+    interval 7
+    timeout 22
+    send "GET /ready HTTP/1.0\r\n\r\n"
+    recv ready
+    ssl-profile /Common/review-tls
+}
+ltm profile server-ssl /Common/review-tls {
+    server-name backend.example.test
+}
+ltm monitor udp /Common/review-udp {
+    defaults-from /Common/review-udp-parent
+    interval 8
+    timeout 25
+    destination *:9001
+    send "status"
+    recv ready
+}
+ltm monitor udp /Common/review-udp-parent {
+    interval 5
+    timeout 16
 }
 """
 
@@ -69,13 +100,72 @@ def inspect_http(device: Device, http: ltm.MonitorHttp) -> None:
     print(f"HTTP parent: {parent.name} loaded; configured intervals {child.interval}/{parent.get().interval} s")
 
 
+
+def inspect_https_probe(device: Device) -> ltm.MonitorHttps:
+    view = device.load(ltm.MonitorHttps, HTTPS_MONITOR, follow=[])
+    https = view.get(ltm.MonitorHttps, HTTPS_MONITOR)
+    assert isinstance(https, ltm.MonitorHttps)
+    assert https.send is not None and https.send.startswith("GET /ready HTTP/1.0")
+    assert https.recv == "ready" and (https.interval, https.timeout) == (7, 22)
+    print(f"HTTPS: GET /ready -> {https.recv}; interval {https.interval} s, timeout {https.timeout} s")
+    return https
+
+
+def inspect_https_tls(device: Device, https: ltm.MonitorHttps) -> None:
+    links = https.links
+    assert isinstance(links, ltm.MonitorHttpsLinks)
+    link = links.ssl_profile
+    assert link.name == "/Common/review-tls" and link.reason == "not-loaded"
+    followed = device.load(ltm.MonitorHttps, HTTPS_MONITOR, follow=["ssl-profile"])
+    loaded = followed.get(ltm.MonitorHttps, HTTPS_MONITOR)
+    assert loaded is not None
+    tls = loaded.ssl_profile
+    assert isinstance(tls, ltm.ProfileServerSsl)
+    assert tls.name == link.name and tls.server_name == "backend.example.test"
+    print(f"HTTPS TLS profile: {link.name} ({link.reason} before follow); configured SNI {tls.server_name}")
+
+
+def inspect_udp_probe(device: Device) -> ltm.MonitorUdp:
+    view = device.load(ltm.MonitorUdp, UDP_MONITOR, follow=[])
+    udp = view.get(ltm.MonitorUdp, UDP_MONITOR)
+    assert isinstance(udp, ltm.MonitorUdp)
+    assert udp.destination == "*:9001" and (udp.send, udp.recv) == ("status", "ready")
+    assert (udp.interval, udp.timeout) == (8, 25)
+    print(f"UDP: {udp.destination} {udp.send} -> {udp.recv}; interval {udp.interval} s, timeout {udp.timeout} s")
+    return udp
+
+
+def inspect_udp_parent(device: Device, udp: ltm.MonitorUdp) -> None:
+    links = udp.links
+    assert isinstance(links, ltm.MonitorUdpLinks)
+    link = links.defaults_from
+    assert link.name == "/Common/review-udp-parent" and link.reason == "not-loaded"
+    followed = device.load(ltm.MonitorUdp, UDP_MONITOR, follow=["defaults-from"])
+    loaded = followed.get(ltm.MonitorUdp, UDP_MONITOR)
+    assert loaded is not None
+    parent = loaded.defaults_from
+    assert isinstance(parent, ltm.MonitorUdp)
+    assert parent.name == link.name and parent.interval == 5
+    print(f"UDP parent: {parent.name} ({link.reason} before follow); interval {parent.interval} s")
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--secure-and-datagram", action="store_true", help="inspect saved HTTPS and UDP definitions")
+    args = parser.parse_args()
     with TemporaryDirectory() as directory:
         path = Path(directory) / "monitors.scf"
-        path.write_text(CONFIGURATION, encoding="utf-8")
+        data = SECURE_AND_DATAGRAM if args.secure_and_datagram else CONFIGURATION
+        path.write_text(data, encoding="utf-8")
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")
-            tcp, http = inspect_pool(device)
-            inspect_tcp(tcp)
-            inspect_http(device, http)
+            if args.secure_and_datagram:
+                https = inspect_https_probe(device)
+                inspect_https_tls(device, https)
+                udp = inspect_udp_probe(device)
+                inspect_udp_parent(device, udp)
+            else:
+                tcp, http = inspect_pool(device)
+                inspect_tcp(tcp)
+                inspect_http(device, http)
