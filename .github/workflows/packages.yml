@@ -247,7 +247,7 @@ jobs:
 
   pages:
     needs: manuals
-    if: github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && needs.manuals.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
