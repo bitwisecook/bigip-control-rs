@@ -53,6 +53,18 @@ class TestBindingManualPacks(unittest.TestCase):
             self.assertIn('href="bindings/kotlin/README.html"', archive.read("index.html").decode())
             self.assertNotIn("kotlin-api/index.html", archive.namelist())
 
+    def test_docc_explicit_index_preserves_the_native_directory_route(self):
+        html = ('<html><head><script src="/swift-api/js/index.js"></script></head>'
+                '<body><div id="app"></div></body></html>')
+        entry = self.stage("swift-api/documentation/index.html", html)
+        child = self.stage("swift-api/documentation/bigipadaptor/device/index.html", html)
+
+        route = builder["DOCC_DIRECTORY_ROUTE"]
+        for _ in range(2):
+            builder["normalise_docc_routes"](self.site / "swift-api")
+        for page in (entry, child):
+            self.assertEqual(page.read_text(), html.replace("<head>", f"<head>{route}"))
+
     def test_staged_swift_doc_rebases_only_the_pack(self):
         hosted = (
             '<link rel="icon" href="/bigip-control-rs/swift-api/favicon.ico">'
