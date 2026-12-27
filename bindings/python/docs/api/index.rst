@@ -1009,6 +1009,20 @@ Follow a saved attachment to inspect the configured OneConnect, FastL4, HTTP com
    bigip_control.model.ltm.ProfileHttpCompression
    bigip_control.model.ltm.ProfileWebsocket
 
+Read native telemetry profile settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read saved flow, log, counter and TCP analytics settings before inspecting traffic evidence.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileNetflow
+   bigip_control.model.ltm.ProfileRequestLog
+   bigip_control.model.ltm.ProfileStatistics
+   bigip_control.model.ltm.ProfileTcpAnalytics
+
 Inspect IP addresses and route domains
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

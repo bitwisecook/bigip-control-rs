@@ -8609,6 +8609,71 @@ example = "as3-snat-python-example"
 snippet = "read_translation"
 primary_properties = ["address", "arp_enabled", "max_connections", "ip_idle_timeout"]
 
+[families.native-telemetry-profiles]
+title = "Read saved configuration for four telemetry profiles"
+source = "bindings/python/examples/adaptor/inspect_native_telemetry_profiles.py"
+expected = "NetFlow: version-9, sampling rate 100\nRequest log: response default False, request logging errors True, response logging errors True\nStatistics field names: eligible_requests, completed_requests\nTCP analytics dimensions: country True, city False, next hop True"
+example_caption = "Inspect NetFlow, request logging, counter labels and TCP analytics in a local archive"
+diagram_caption = "One archive supplies four native profiles. Read the profile for configuration or use a separate runtime source for emitted records."
+diagram_alt = "Device.load reads saved profiles. ProfileNetflow gives flow settings, ProfileRequestLog gives logging settings, ProfileStatistics gives counter names and ProfileTcpAnalytics gives collection settings."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read an object in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Identify the virtual server attachment", target = "bigip_control.model.ltm.VirtualProfile" }, { action = "Load saved state into a view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.ProfileNetflow"]
+family = "native-telemetry-profiles"
+context = "ProfileNetflow represents saved NetFlow export settings."
+effect_title = "Check flow record format and sampling"
+effect = "Read :attr:`netflow_version <bigip_control.model.ltm.ProfileNetflow.netflow_version>` for the configured record format and :attr:`sampling_rate <bigip_control.model.ltm.ProfileNetflow.sampling_rate>` for the configured sampling value. Check records at the receiver to confirm their format and delivery."
+usage = "The archive example checks the configured version-9 format and sampling value before a collector comparison."
+terms = ["NetFlow", "Observation", "View"]
+diagram = "python-native-telemetry-profiles"
+example = "native-telemetry-profiles-python-example"
+snippet = "inspect_netflow"
+primary_properties = ["netflow_version", "sampling_rate"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileRequestLog"]
+family = "native-telemetry-profiles"
+context = "ProfileRequestLog represents saved request and response logging settings."
+effect_title = "Check default response logging and error reporting"
+effect = "Read :attr:`log_response_by_default <bigip_control.model.ltm.ProfileRequestLog.log_response_by_default>` for the configured default response logging choice. Read :attr:`log_request_logging_errors <bigip_control.model.ltm.ProfileRequestLog.log_request_logging_errors>` and :attr:`log_response_logging_errors <bigip_control.model.ltm.ProfileRequestLog.log_response_logging_errors>` for the separate error reporting controls. Use the actual log stream to check emitted entries."
+usage = "The archive example sets the response default to false and both logging-error controls to true."
+terms = ["Observation", "View"]
+diagram = "python-native-telemetry-profiles"
+example = "native-telemetry-profiles-python-example"
+snippet = "inspect_request_log"
+primary_properties = ["log_response_by_default", "log_request_logging_errors", "log_response_logging_errors"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileStatistics"]
+family = "native-telemetry-profiles"
+context = "ProfileStatistics represents a saved set of names for custom statistics fields."
+effect_title = "Identify the configured counter names"
+effect = "Read :attr:`field1 <bigip_control.model.ltm.ProfileStatistics.field1>` and :attr:`field2 <bigip_control.model.ltm.ProfileStatistics.field2>` to identify the two configured counter names. Read operational statistics for the counter values."
+usage = "The archive example retrieves the field names for eligible and completed requests."
+terms = ["Observation", "View"]
+diagram = "python-native-telemetry-profiles"
+example = "native-telemetry-profiles-python-example"
+snippet = "inspect_statistics"
+primary_properties = ["field1", "field2"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileTcpAnalytics"]
+family = "native-telemetry-profiles"
+context = "ProfileTcpAnalytics represents the saved configuration for TCP analytics collection."
+effect_title = "Check the selected TCP analytics dimensions"
+effect = "Read :attr:`collect_country <bigip_control.model.ltm.ProfileTcpAnalytics.collect_country>` and :attr:`collect_city <bigip_control.model.ltm.ProfileTcpAnalytics.collect_city>` to see which geographic dimensions the profile selects. Read :attr:`collect_nexthop <bigip_control.model.ltm.ProfileTcpAnalytics.collect_nexthop>` for the next-hop dimension. Inspect collected records for the values associated with a flow."
+usage = "The archive example selects the country and next-hop dimensions and leaves the city dimension disabled."
+terms = ["Observation", "View"]
+diagram = "python-native-telemetry-profiles"
+example = "native-telemetry-profiles-python-example"
+snippet = "inspect_tcp_analytics"
+primary_properties = ["collect_country", "collect_city", "collect_nexthop"]
+legacy_generated_effect = "read-description"
+
 [families.udp-profile-draft]
 title = "Read a UDP profile and preview a timeout change"
 source = "bindings/python/examples/adaptor/inspect_udp_profile.py"

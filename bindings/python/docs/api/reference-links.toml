@@ -3306,6 +3306,38 @@ translation = "document.as3.SnatTranslation"
 "translation.max_connections" = "document.as3.SnatTranslation#max_connections"
 
 
+[diagram.python-native-telemetry-profiles]
+load = "Device#load"
+netflow = "model.ltm.ProfileNetflow"
+logging = "model.ltm.ProfileRequestLog"
+counters = "model.ltm.ProfileStatistics"
+analytics = "model.ltm.ProfileTcpAnalytics"
+
+[family_examples.native-telemetry-profiles]
+"Device" = "Device"
+"device.key" = "Device#key"
+"device.load" = "Device#load"
+".get" = "View#get"
+"ArchiveDriver" = "ArchiveDriver"
+"Connection.file" = "Connection#file"
+"Adaptor.open" = "Adaptor#open"
+"adaptor.device" = "Adaptor#device"
+"ProfileNetflowNetflowVersion.VERSION_9" = "model.ltm.ProfileNetflowNetflowVersion#VERSION_9"
+"ltm.ProfileNetflow" = "model.ltm.ProfileNetflow"
+"profile.netflow_version" = "model.ltm.ProfileNetflow#netflow_version"
+"profile.sampling_rate" = "model.ltm.ProfileNetflow#sampling_rate"
+"ltm.ProfileRequestLog" = "model.ltm.ProfileRequestLog"
+"profile.log_response_by_default" = "model.ltm.ProfileRequestLog#log_response_by_default"
+"profile.log_request_logging_errors" = "model.ltm.ProfileRequestLog#log_request_logging_errors"
+"profile.log_response_logging_errors" = "model.ltm.ProfileRequestLog#log_response_logging_errors"
+"ltm.ProfileStatistics" = "model.ltm.ProfileStatistics"
+"profile.field1" = "model.ltm.ProfileStatistics#field1"
+"profile.field2" = "model.ltm.ProfileStatistics#field2"
+"ltm.ProfileTcpAnalytics" = "model.ltm.ProfileTcpAnalytics"
+"profile.collect_country" = "model.ltm.ProfileTcpAnalytics#collect_country"
+"profile.collect_city" = "model.ltm.ProfileTcpAnalytics#collect_city"
+"profile.collect_nexthop" = "model.ltm.ProfileTcpAnalytics#collect_nexthop"
+
 [diagram.python-udp-profile]
 view = "Device#load"
 child = "model.ltm.ProfileUdp"

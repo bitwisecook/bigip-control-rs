@@ -88,6 +88,10 @@ Glossary
       objects are involved, what should exist, and which objects depend on
       others.
 
+   NetFlow
+      A format for exporting records that describe network flows. A BIG-IP
+      NetFlow profile configures the record version and sampling.
+
    Observation
       A record of what one read established about an object. It can say that
       the object was present, that it was absent, or that the read could not
