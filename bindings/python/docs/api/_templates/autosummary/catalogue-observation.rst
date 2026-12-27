@@ -8,6 +8,10 @@
 Use ``{{ entry.name }}`` to inspect a ``{{ entry.kind }}`` :term:`observation`.
 This type holds data from a view. Catalogue access for this kind is
 ``{{ entry.access }}``.
+{% if entry.review is defined %}
+
+{{ entry.review.context }}
+{% endif %}
 
 .. autoclass:: {{ objname }}
    :members:
@@ -22,8 +26,22 @@ System context
    :caption: Find {{ entry.name }} and read ``{{ entry.property }}`` from a view.
    :alt: Device.load supplies a view. View.get selects the object by key. The field reads a value from that object.
 
-{{ ("Read ``" ~ entry.property ~ "``") | escape | underline }}
+{% if entry.previous_heading is defined %}
+.. raw:: html
 
+   <span id="{{ entry.previous_heading }}"></span>
+
+{% endif %}
+{% if entry.review is defined %}
+{{ ("Read " ~ entry.property) | escape | underline }}
+{% else %}
+{{ ("Read ``" ~ entry.property ~ "``") | escape | underline }}
+{% endif %}
+
+{% if entry.review is defined %}
+{{ entry.review.effect }}
+
+{% endif %}
 First load the object by key. Then get it from the view. A field uses the
 record already in the view. It does not get a fresh value from BIG-IP.
 A missing field can raise :exc:`~bigip_control.errors.NotLoadedError`.
@@ -36,6 +54,10 @@ with ``bigip.view.not-readable`` on typed access. Use another
 Worked example
 --------------
 
+{% if entry.review is defined %}
+{{ entry.review.usage }}
+
+{% endif %}
 Use this code after the view contains a ``{{ entry.kind }}`` key named
 ``{{ entry.path }}``. It reads ``{{ entry.field }}`` through the Python property
 ``{{ entry.property }}``.
