@@ -610,15 +610,22 @@ def validate_async_signatures(site, inventory):
         awaitable = {name for name, kind in item["members"].items() if kind == "awaitable"}
         if not item["indexed"] or not awaitable:
             continue
-        path = site / "api" / f"{entity}.html"
+        # Owning import pages link to the class reference. The reference owns
+        # both the original method signature and its owning-namespace anchor.
+        reference = item.get("alias", entity)
+        path = site / "api" / f"{reference}.html"
         if not path.is_file():
             failures.append(f"{entity}: async class reference is missing")
             continue
         text = path.read_text(encoding="utf-8")
-        for method in awaitable:
+        marked = []
+        for signature in re.findall(r"<dt\b[^>]*>.*?</dt>", text, re.S):
+            prefix = signature.split('<span class="sig-name', 1)[0]
+            if '<span class="k"><span class="pre">async</span></span>' in prefix:
+                marked.append(Rendered(signature).ids)
+        for method in sorted(awaitable):
             fragment = f"{entity}.{method}"
-            match = re.search(rf'id="{re.escape(fragment)}">(.*?)</dt>', text, re.S)
-            if not match or '<span class="pre">async</span>' not in match[1]:
+            if not any({fragment, f"{reference}.{method}"} <= anchors for anchors in marked):
                 failures.append(f"{fragment}: missing async signature marker")
     return failures
 
