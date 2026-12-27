@@ -255,6 +255,29 @@ Glossary
       Address Resolution Protocol. It finds the link-layer address for an
       IPv4 address on a local network.
 
+   NTP
+      Network Time Protocol. A protocol used to synchronise device clocks
+      with time sources on a network.
+
+   DNS resolver
+      A component that answers DNS queries by obtaining the requested
+      records. A resolver can use configured forwarders for some names.
+
+   DNS forwarding zone
+      A configured DNS name and its subordinate names for which a resolver
+      sends queries to selected nameservers.
+
+   Failover
+      Transfer of service ownership to another device that can continue to
+      provide the service. A fresh observation identifies the current owner.
+
+   Unicast
+      Network delivery addressed to one receiver.
+
+   Multicast
+      Network delivery addressed to a group of receivers that join the
+      selected group.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later

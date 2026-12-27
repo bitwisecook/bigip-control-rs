@@ -8185,3 +8185,201 @@ diagram = "python-native-https-udp-monitors"
 example = "native-https-udp-monitors-python-example"
 snippet = "inspect_udp_parent"
 primary_properties = ["defaults_from"]
+
+[families.onboarding-system-services]
+title = "Read onboarding system services and their native projections"
+source = "bindings/python/examples/document/inspect_onboarding_system_services.py"
+expected = "Projected hostname: review.example.test\nProjected updates: check disabled; phone-home disabled\nProjected management DNS: 192.0.2.53, 192.0.2.59; search svc.example.test\nProjected NTP: time.example.test, time2.example.test; zone UTC\nDeclared forward zone svc.example.test: 192.0.2.54, 192.0.2.55\nProjected resolver /Common/serviceResolver: route domain /Common/0 (not-loaded)"
+example_caption = "Parse a complete onboarding document and compare declared system services with the native model"
+diagram_caption = "System settings can project separate global and software update objects. Management DNS and NTP each project their own singleton. The resolver also has declared forwarding zones and a projected route-domain reference."
+diagram_alt = "The onboarding document gives a System block, management DNS and NTP blocks and a named DNS resolver. These project native global settings, software update settings, management singleton settings and a resolver route-domain reference."
+design_title = "Read the declaration and native projection boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect native management DNS settings", target = "bigip_control.model.sys.Dns" }, { action = "Inspect native time settings", target = "bigip_control.model.sys.Ntp" }, { action = "Inspect a named route domain", target = "bigip_control.model.net.RouteDomain" }]
+
+[entities."bigip_control.document.onboarding.System"]
+family = "onboarding-system-services"
+context = "System represents the device-wide System block in a complete onboarding declaration."
+effect_title = "Read the intended device hostname and update settings"
+effect = "Read hostname, auto_check and auto_phonehome for the declared values. In a whole document, object gives the native global settings projection, and native_objects also gives related settings such as the software update singleton."
+usage = "The example compares the declared hostname with the global projection and checks the disabled software update flags in the separate projection."
+terms = ["Declaration", "Observation"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_system"
+primary_properties = ["hostname", "auto_check", "auto_phonehome", "object", "native_objects"]
+
+[entities."bigip_control.document.onboarding.Dns"]
+family = "onboarding-system-services"
+context = "Dns represents the management DNS block in an onboarding declaration."
+effect_title = "Read declared nameservers and compare the native projection"
+effect = "Read name_servers and search to inspect the configured values in order. In a whole document, object gives the corresponding management DNS singleton. Inspect its actual view separately when you need the settings on a device."
+usage = "The example verifies the two addresses and search suffix in both the local declaration and the projected singleton."
+terms = ["Declaration", "DNS resolver", "Observation"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_name_service"
+primary_properties = ["name_servers", "search", "object"]
+
+[entities."bigip_control.document.onboarding.Ntp"]
+family = "onboarding-system-services"
+context = "Ntp represents the NTP and time zone block in an onboarding declaration."
+effect_title = "Read declared servers and time zone"
+effect = "Read servers and timezone for the desired management time configuration. The whole-document object projection gives the configured native values. Use operational time evidence to check whether a device is synchronised."
+usage = "The example verifies two named time servers in their configured order and the matching UTC time zone on the projection."
+terms = ["Declaration", "NTP", "Observation"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_time_service"
+primary_properties = ["servers", "timezone", "object"]
+
+[entities."bigip_control.document.onboarding.DnsResolver"]
+family = "onboarding-system-services"
+context = "DnsResolver represents a named DNS_Resolver block in the onboarding declaration."
+effect_title = "Read the declared forwarding zones and route domain"
+effect = "Read forward_zones for the declared per-zone entries and route_domain for the reference. Read object on a whole document to inspect native projected resolver fields and route-domain link evidence."
+usage = "The complete example reads the declared forwarding nameservers, then checks the named route domain in the native projection."
+terms = ["Declaration", "DNS resolver", "DNS forwarding zone", "Route domain"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_resolver_projection"
+primary_properties = ["forward_zones", "route_domain", "answer_default_zones", "object"]
+
+[entities."bigip_control.document.onboarding.DnsResolverForwardZones"]
+family = "onboarding-system-services"
+context = "DnsResolverForwardZones is one forwardZones entry in a declared DNS resolver."
+effect_title = "Read the zone name and declared forwarding nameservers"
+effect = "Read name and nameservers to find the declared forwarding rule for a zone. Use the complete declaration to identify its resolver and, where needed, inspect current DNS responses separately."
+usage = "The example verifies two nameserver addresses in the declared svc.example.test forwarding entry."
+terms = ["Declaration", "DNS forwarding zone", "DNS resolver"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_forward_zones"
+primary_properties = ["name", "nameservers"]
+
+[entities."bigip_control.model.sys.GlobalSettings"]
+family = "onboarding-system-services"
+context = "GlobalSettings represents the native device-wide global settings singleton."
+effect_title = "Read the hostname from the current source"
+effect = "Read hostname for the value that the view supplies. A whole onboarding declaration can project this object from its System block. Use a fresh device observation to read current native global settings."
+usage = "The example verifies the hostname in the local System projection."
+terms = ["Declaration", "Observation", "View"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_system"
+primary_properties = ["hostname", "description"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.SoftwareUpdate"]
+family = "onboarding-system-services"
+context = "SoftwareUpdate represents the native singleton that holds software update settings."
+effect_title = "Inspect the configured automatic check and phone-home settings"
+effect = "Read auto_check and auto_phonehome for the configured modes available in the view. A whole onboarding document can project this object separately from global settings. Check the actual device to establish current configuration."
+usage = "The example inspects the software update projection and verifies both declared flags result in the disabled values."
+terms = ["Declaration", "Observation", "View"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_system"
+primary_properties = ["auto_check", "auto_phonehome"]
+legacy_generated_effect = "read-auto-check"
+
+[entities."bigip_control.model.net.DnsResolver"]
+family = "onboarding-system-services"
+context = "DnsResolver represents a named native DNS resolver object."
+effect_title = "Inspect the resolver's native settings and route-domain reference"
+effect = "Read answer_default_zones for the setting that the source reports; use links.route_domain for the configured route domain evidence. In a document projection, read forwarding zones through the declaration's separate per-zone entries."
+usage = "The example checks the named resolver projection and the saved route domain reference."
+terms = ["DNS resolver", "Route domain", "Declaration", "Observation"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_resolver_projection"
+primary_properties = ["answer_default_zones", "route_domain", "links"]
+legacy_generated_effect = "read-description"
+inherited_members = "_Holder"
+
+[entities."bigip_control.model.net.DnsResolverLinks"]
+family = "onboarding-system-services"
+context = "DnsResolverLinks gives individual reference results for a native DNS resolver."
+effect_title = "Read the route domain name with its link evidence"
+effect = "Read route_domain to inspect the configured name and reason from the view. The whole-document projection can give a name while the linked target remains not-loaded."
+usage = "The example verifies the projected /Common/0 name and its not-loaded reason."
+terms = ["DNS resolver", "Route domain", "Observation", "View"]
+diagram = "python-onboarding-system-services"
+example = "onboarding-system-services-python-example"
+snippet = "read_resolver_projection"
+primary_properties = ["route_domain"]
+
+[families.onboarding-sync-failover]
+title = "Read declared group, ConfigSync and failover settings"
+source = "bindings/python/examples/document/inspect_onboarding_sync_failover.py"
+expected = "Declared group: sync-failover; owner review-a.example.test; members review-a.example.test, review-b.example.test\nProjected group /Common/group: network failover True; auto sync False\nDeclared ConfigSync: 192.0.2.10; projection bigip.document.device\nDeclared failover unicast: 192.0.2.20:1026; projection bigip.document.device\nDeclared failover multicast: 233.252.0.10:1026 on 1.1; projection bigip.document.device"
+example_caption = "Parse group and endpoint declarations and check which native projections require a device identity"
+diagram_caption = "A named group has a native group projection. Device-scoped ConfigSync and failover projections require the identity of the device they configure."
+diagram_alt = "onboarding.parse gives a named DeviceGroup and its local native projection. ConfigSync, FailoverUnicast and FailoverMulticast declare their settings. Each device-scoped projection requires a device identity. A unicast entry gives an address and port."
+design_title = "Read the sync group execution and convergence contract"
+design = "docs/design/layers.md#sync-groups"
+manual_title = "Change many devices through an estate transaction"
+manual = "bindings/python/docs/adaptor.html#change-many-devices-in-one-transaction"
+related = [{ action = "Inspect native group configuration separately", target = "bigip_control.model.cm.DeviceGroup" }, { action = "Inspect the native peer device configuration", target = "bigip_control.model.cm.DeviceObject" }, { action = "Inspect the document projection error", target = "bigip_control.errors.InvalidError" }]
+
+[entities."bigip_control.document.onboarding.DeviceGroup"]
+family = "onboarding-sync-failover"
+context = "DeviceGroup represents a named device group block in a complete onboarding declaration."
+effect_title = "Read the declared group type, owner and members"
+effect = "Read type, owner and members to inspect the requested group settings. Use object for the native group projection. Use current observations from the relevant peers to verify membership, ConfigSync convergence and failover ownership."
+usage = "The example compares declared sync-failover, owner and member names with the projected named group and its configured sync flags."
+terms = ["Declaration", "ConfigSync", "Failover"]
+diagram = "python-onboarding-sync-failover"
+example = "onboarding-sync-failover-python-example"
+snippet = "read_group"
+primary_properties = ["type", "owner", "members", "network_failover", "auto_sync", "object"]
+
+[entities."bigip_control.document.onboarding.ConfigSync"]
+family = "onboarding-sync-failover"
+context = "ConfigSync represents the synchronisation-address setting for a device in an onboarding declaration."
+effect_title = "Read the declared address and check projection scope"
+effect = "Read configsync_ip for the synchronisation address input. The device-scoped object projection requires the identity of the device that owns the setting. Use peer observations to establish whether synchronisation converged."
+usage = "The example reads 192.0.2.10 and checks the exact bigip.document.device refusal for the local native projection."
+terms = ["Declaration", "ConfigSync", "Observation"]
+diagram = "python-onboarding-sync-failover"
+example = "onboarding-sync-failover-python-example"
+snippet = "read_sync"
+primary_properties = ["configsync_ip", "object"]
+
+[entities."bigip_control.document.onboarding.FailoverUnicast"]
+family = "onboarding-sync-failover"
+context = "FailoverUnicast represents the unicast settings of a device's failover configuration."
+effect_title = "Read the declared unicast endpoints"
+effect = "Read address_ports for the configured list of endpoint entries when the declaration supplies it. Read address and port if the declaration uses the single-endpoint form. Use the device identity for the native object projection."
+usage = "The example checks one declared address and port and verifies that the local projection requires device identity."
+terms = ["Declaration", "Failover", "Unicast"]
+diagram = "python-onboarding-sync-failover"
+example = "onboarding-sync-failover-python-example"
+snippet = "read_unicast"
+primary_properties = ["address_ports", "address", "port", "object"]
+
+[entities."bigip_control.document.onboarding.FailoverUnicastAddressPorts"]
+family = "onboarding-sync-failover"
+context = "FailoverUnicastAddressPorts is one configured unicast endpoint in the declaration."
+effect_title = "Read the individual address and port"
+effect = "Read address and port to verify the configured endpoint in the parent's address_ports list. Use operational failover evidence to verify peer communication."
+usage = "The example reads the 192.0.2.20 address and the 1026 port from the configured entry."
+terms = ["Declaration", "Failover", "Unicast"]
+diagram = "python-onboarding-sync-failover"
+example = "onboarding-sync-failover-python-example"
+snippet = "read_unicast"
+primary_properties = ["address", "port"]
+
+[entities."bigip_control.document.onboarding.FailoverMulticast"]
+family = "onboarding-sync-failover"
+context = "FailoverMulticast represents multicast settings for a device's failover configuration."
+effect_title = "Read the multicast address, interface and port"
+effect = "Read address, interface and port for the configured multicast endpoint. A native projection must identify the device. Use peer observations to check live failover communication."
+usage = "The example verifies the named interface and configured endpoint and checks the exact refusal from a local projection without device identity."
+terms = ["Declaration", "Failover", "Multicast"]
+diagram = "python-onboarding-sync-failover"
+example = "onboarding-sync-failover-python-example"
+snippet = "read_multicast"
+primary_properties = ["address", "interface", "port", "object"]

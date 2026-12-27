@@ -1287,6 +1287,42 @@ monitor parent.
    bigip_control.model.ltm.MonitorUdp
    bigip_control.model.ltm.MonitorUdpLinks
 
+Onboarding system services and native projections
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read system, management name and time services, and application DNS resolver
+settings from a complete onboarding document.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.System
+   bigip_control.document.onboarding.Dns
+   bigip_control.document.onboarding.Ntp
+   bigip_control.document.onboarding.DnsResolver
+   bigip_control.document.onboarding.DnsResolverForwardZones
+   bigip_control.model.sys.GlobalSettings
+   bigip_control.model.sys.SoftwareUpdate
+   bigip_control.model.net.DnsResolver
+   bigip_control.model.net.DnsResolverLinks
+
+Onboarding ConfigSync and failover settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a named device group and the declared device-scoped sync and failover
+endpoints.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.DeviceGroup
+   bigip_control.document.onboarding.ConfigSync
+   bigip_control.document.onboarding.FailoverUnicast
+   bigip_control.document.onboarding.FailoverUnicastAddressPorts
+   bigip_control.document.onboarding.FailoverMulticast
+
 Generated model implementation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
