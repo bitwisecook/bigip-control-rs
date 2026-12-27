@@ -162,6 +162,16 @@ Glossary
       prefixes. A rule has a permit or deny action and can specify a prefix
       length range. Route map conditions can refer to the list.
 
+   Routing access list
+      A routing policy object with numbered rules that contain actions and
+      address conditions. A Declarative Onboarding routing access list can
+      give each rule source and destination values and an exact-match flag.
+
+   AS path
+      The Border Gateway Protocol (BGP) path attribute that carries autonomous
+      system numbers for a route. An AS-path filter contains pattern rules
+      that can be referenced from a route map.
+
    TCP
       Transmission Control Protocol. A transport protocol that delivers a
       reliable, ordered stream of bytes between endpoints.

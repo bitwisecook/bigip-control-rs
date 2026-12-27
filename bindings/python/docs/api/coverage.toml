@@ -10203,3 +10203,116 @@ diagram = "python-onboarding-route-match"
 example = "onboarding-route-match-python-example"
 snippet = "inspect_route_domain"
 primary_properties = ["route_domain", "app_service"]
+
+[families.onboarding-routing-filters]
+title = "Read declared routing access lists and AS-path filters"
+source = "bindings/python/examples/document/inspect_onboarding_routing_filters.py"
+expected = "Declared ACL 10: 192.0.2.0/24 to 198.51.100.0/24, permit, exact True\nProjected host ACL: 192.0.2.10 to 198.51.100.20, permit\nProjected prefix ACL: source and destination bigip.view.not-loaded\nDeclared AS path entry 10: ^64512$\nProjected AS path pattern: ^64512$; action bigip.view.not-provided"
+example_caption = "Compare native field availability for prefixes and host addresses, and follow an AS-path condition to its pattern"
+diagram_caption = "The declaration gives typed routing access lists and AS-path filters. Each list has a native projection and its own entry type."
+diagram_alt = "Parse a local declaration. Read routing access list conditions and actions, or follow a route map to a declared AS-path pattern. Each path gives a native projection with keyed entries."
+design_title = "Read how the device declaration relates to the native model"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read a declared route map", target = "bigip_control.document.onboarding.RouteMap" }, { action = "Read the route map's match block", target = "bigip_control.document.onboarding.RouteMapEntriesMatch" }, { action = "Parse the onboarding declaration", target = "bigip_control.document.onboarding.parse" }]
+
+[entities."bigip_control.document.onboarding.RoutingAccessList"]
+family = "onboarding-routing-filters"
+context = "RoutingAccessList is the typed Declarative Onboarding block for a named routing access list."
+effect_title = "Read the list comment and declared access rules"
+effect = "Read entries for the numbered rules and remark for the list comment. Use object to inspect the local native projection. Use the declaration entries to review the supplied network prefixes."
+usage = "The example parses one routing ACL with prefixes and a second ACL with host addresses, then compares their native projections."
+terms = ["Routing access list", "Network prefix", "Declaration"]
+diagram = "python-onboarding-routing-filters"
+example = "onboarding-routing-filters-python-example"
+snippet = "inspect_acl_inputs"
+primary_properties = ["entries", "remark", "object"]
+
+[entities."bigip_control.document.onboarding.RoutingAccessListEntries"]
+family = "onboarding-routing-filters"
+context = "RoutingAccessListEntries represents one numbered rule in a declared routing access list."
+effect_title = "Read the declared source, destination and action"
+effect = "Read source and destination to get the network values, including the prefix lengths when supplied. Read action for the permit or deny word and exact_match_enabled for the Boolean match flag."
+usage = "The example checks exact positive source and destination prefixes, a permit action and an explicit true flag."
+terms = ["Routing access list", "Network prefix"]
+diagram = "python-onboarding-routing-filters"
+example = "onboarding-routing-filters-python-example"
+snippet = "inspect_acl_inputs"
+primary_properties = ["name", "action", "source", "destination", "exact_match_enabled"]
+
+[entities."bigip_control.document.onboarding.RoutingAsPath"]
+family = "onboarding-routing-filters"
+context = "RoutingAsPath is the typed onboarding block for a named AS-path filter."
+effect_title = "Follow a route map condition to the AS-path filter"
+effect = "Read as_path from the match block on the route map entry to follow the local declaration reference. Read the resulting filter's entries to inspect its numbered patterns. Use object to inspect the native projection."
+usage = "The example follows the reference from the route map and checks the named filter's one pattern."
+terms = ["AS path", "Route map", "Declaration"]
+diagram = "python-onboarding-routing-filters"
+example = "onboarding-routing-filters-python-example"
+snippet = "inspect_as_path"
+primary_properties = ["entries", "object"]
+
+[entities."bigip_control.document.onboarding.RoutingAsPathEntries"]
+family = "onboarding-routing-filters"
+context = "RoutingAsPathEntries contains one numbered pattern in a declared AS-path filter."
+effect_title = "Read the sequence number and stored regular expression"
+effect = "Read name for the integer sequence and regex for the declared pattern text. These accessors inspect the declaration."
+usage = "The example checks that entry 10 carries the exact pattern text from the local document."
+terms = ["AS path", "Declaration"]
+diagram = "python-onboarding-routing-filters"
+example = "onboarding-routing-filters-python-example"
+snippet = "inspect_as_path"
+primary_properties = ["name", "regex"]
+
+[entities."bigip_control.model.net.RoutingAccessList"]
+family = "onboarding-routing-filters"
+context = "RoutingAccessList represents a native routing access list and its keyed entries."
+effect_title = "Read the description and select a native entry by sequence"
+effect = "Read description for the native comment. Read entries and use a string key to locate a rule. The availability of the address fields in that rule can differ from the original declaration values."
+usage = "The example projects both a host ACL and a prefix ACL, selects sequence 10 in each, and compares available fields."
+terms = ["Routing access list", "Observation", "Network prefix"]
+diagram = "python-onboarding-routing-filters"
+example = "onboarding-routing-filters-python-example"
+snippet = "inspect_acl_projection"
+primary_properties = ["description", "entries"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RoutingAccessListEntry"]
+family = "onboarding-routing-filters"
+context = "RoutingAccessListEntry represents one native rule in the parent routing access list."
+effect_title = "Check address availability on the selected native entry"
+effect = "Read action and exact_match for the recorded rule settings. In the example, both projected address properties return values for bare host addresses. With the declared network prefixes, the same native getters raise NotLoadedError with code bigip.view.not-loaded. Read the typed declaration entry to inspect the supplied prefix lengths."
+usage = "The complete example parses both rules with zero findings and checks both getter outcomes independently."
+terms = ["Routing access list", "Observation", "Network prefix"]
+diagram = "python-onboarding-routing-filters"
+example = "onboarding-routing-filters-python-example"
+snippet = "inspect_acl_projection"
+primary_properties = ["action", "exact_match", "source", "destination"]
+legacy_generated_effect = "read-action"
+
+[entities."bigip_control.model.net.RoutingAsPath"]
+family = "onboarding-routing-filters"
+context = "RoutingAsPath represents a native AS-path list and its keyed entries."
+effect_title = "Select the projected AS-path entry by its sequence text"
+effect = "Read entries and look up a rule by its sequence as a string key. Read that rule's regex property to inspect the pattern supplied in the projection."
+usage = "The example selects the native entry that corresponds to its numbered declaration rule."
+terms = ["AS path", "Observation"]
+diagram = "python-onboarding-routing-filters"
+example = "onboarding-routing-filters-python-example"
+snippet = "inspect_as_path_projection"
+primary_properties = ["entries"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RoutingAsPathEntry"]
+family = "onboarding-routing-filters"
+context = "RoutingAsPathEntry represents one native entry in the AS-path list."
+effect_title = "Read the pattern and check optional action availability"
+effect = "Read regex for the pattern text. The local onboarding projection in the example provides the pattern. Its direct action getter raises UnsupportedError with code bigip.view.not-provided because the fixture supplies no action."
+usage = "The example checks the exact projected pattern and handles the unavailable action separately."
+terms = ["AS path", "Observation"]
+diagram = "python-onboarding-routing-filters"
+example = "onboarding-routing-filters-python-example"
+snippet = "inspect_as_path_projection"
+primary_properties = ["regex", "action"]
+legacy_generated_effect = "read-action"

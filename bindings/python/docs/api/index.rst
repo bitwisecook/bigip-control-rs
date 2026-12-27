@@ -1670,6 +1670,24 @@ Read numbered entries and follow their prefix matches before inspecting the nati
    bigip_control.model.net.RoutingRouteMapEntry
    bigip_control.model.net.RoutingRouteMapLinks
 
+Read declared routing access lists and AS-path filters
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare the declared rules with the values available in the local native projections.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.RoutingAccessList
+   bigip_control.document.onboarding.RoutingAccessListEntries
+   bigip_control.document.onboarding.RoutingAsPath
+   bigip_control.document.onboarding.RoutingAsPathEntries
+   bigip_control.model.net.RoutingAccessList
+   bigip_control.model.net.RoutingAccessListEntry
+   bigip_control.model.net.RoutingAsPath
+   bigip_control.model.net.RoutingAsPathEntry
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
