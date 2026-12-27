@@ -9038,3 +9038,68 @@ diagram = "python-route-links"
 example = "route-links-python-example"
 snippet = "inspect_group_members"
 primary_properties = ["members"]
+
+[families.vxlan-tunnel]
+title = "Read a saved tunnel and follow its VXLAN profile"
+source = "bindings/python/examples/adaptor/inspect_vxlan_tunnel.py"
+expected = "Tunnel /Common/service-overlay: 192.0.2.10 to 192.0.2.11; key 230, MTU 1450\nProfile /Common/vxlan-example: vxlan, port 8472, multipoint\nVXLAN parent /Common/vxlan-parent: port 4789; child port 8472"
+example_caption = "Read the configured tunnel endpoints, then follow the VXLAN profile and its defaults parent"
+diagram_caption = "The tunnel contains endpoint settings and names a profile. The profile supplies encapsulation settings and can name a defaults parent."
+diagram_alt = "Device.load reads the tunnel. TunnelsTunnelLinks gives the named profile reference. Following it gives a TunnelsVxlan profile with configured encapsulation, port and flooding mode. Follow that profile's defaults-from link separately to read its parent."
+design_title = "Read named links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read a native route's attachment references", target = "bigip_control.model.net.RouteLinks" }, { action = "Read the evidence behind a link", target = "bigip_control.model.objects.LinkState" }, { action = "Load a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.net.TunnelsTunnel"]
+family = "vxlan-tunnel"
+context = "TunnelsTunnel represents the native configuration for one network tunnel."
+effect_title = "Read the saved endpoints and tunnel settings"
+effect = "Read local_address and remote_address for the configured endpoints. Read key for the configured tunnel key and mtu for the maximum transmission unit setting. Follow profile for the encapsulation settings. Use separate operational evidence to check traffic across the tunnel."
+usage = "The example checks two configured endpoint addresses, key 230 and saved MTU 1450."
+terms = ["Tunnel", "Observation", "View"]
+diagram = "python-vxlan-tunnel"
+example = "vxlan-tunnel-python-example"
+snippet = "inspect_tunnel"
+primary_properties = ["local_address", "remote_address", "key", "mtu", "profile", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.TunnelsTunnelLinks"]
+family = "vxlan-tunnel"
+context = "TunnelsTunnelLinks describes the individual references present in the tunnel's view."
+effect_title = "Identify and follow the tunnel's profile"
+effect = "Read profile for the named profile link and its current evidence. Follow profile in a load to obtain the target object. Check its concrete profile type before reading type-specific fields."
+usage = "The example follows the previously unloaded named profile to a TunnelsVxlan object."
+terms = ["Tunnel", "VXLAN", "View"]
+diagram = "python-vxlan-tunnel"
+example = "vxlan-tunnel-python-example"
+snippet = "inspect_profile"
+primary_properties = ["profile", "traffic_group"]
+
+[entities."bigip_control.model.net.TunnelsVxlan"]
+family = "vxlan-tunnel"
+context = "TunnelsVxlan represents the native VXLAN profile configuration used by a tunnel."
+effect_title = "Read the saved encapsulation, port and flooding mode"
+effect = "After obtaining the typed profile, read encapsulation_type, port and flooding_type to see its configured settings. Follow the defaults parent when you need to compare the two profile configurations."
+usage = "The example verifies the configured VXLAN encapsulation, port 8472 and multipoint flooding."
+terms = ["VXLAN", "Tunnel", "Observation"]
+diagram = "python-vxlan-tunnel"
+example = "vxlan-tunnel-python-example"
+snippet = "inspect_profile"
+primary_properties = ["encapsulation_type", "port", "flooding_type", "defaults_from", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.TunnelsVxlanLinks"]
+family = "vxlan-tunnel"
+context = "TunnelsVxlanLinks gives named native object references for a VXLAN profile."
+effect_title = "Follow the named defaults parent"
+effect = "Read defaults_from for the configured parent name and link evidence. Follow defaults-from in a load to inspect the parent's saved settings. Compare them with the loaded child's fields."
+usage = "The example follows the previously unloaded parent, checks its port 4789 and verifies that the saved child has port 8472."
+terms = ["VXLAN", "View", "Observation"]
+diagram = "python-vxlan-tunnel"
+example = "vxlan-tunnel-python-example"
+snippet = "inspect_parent"
+primary_properties = ["defaults_from"]
