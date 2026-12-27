@@ -70,18 +70,18 @@ def format_generated_defaults(_app, _what, name, _obj, _options, lines):
             lines[index] = line.replace("Default: ````.", "Default: an empty string.")
 
 
-def glossary_definitions(app):
+def collect_glossary_definitions(_app, env):
+    """Read the glossary once after Sphinx has read the source documents."""
     definitions = {}
-    glossary = app.env.get_doctree("glossary")
+    glossary = env.get_doctree("glossary")
     for item in glossary.findall(nodes.definition_list_item):
         definition = item.next_node(nodes.definition)
         if definition is not None:
             summary = next(iter(definition.findall(nodes.paragraph)), definition)
+            text = " ".join(summary.astext().split())
             for term in item.findall(nodes.term):
-                definitions.update(
-                    (anchor, " ".join(summary.astext().split())) for anchor in term["ids"]
-                )
-    return definitions
+                definitions.update((anchor, text) for anchor in term["ids"])
+    env.bigip_glossary_definitions = definitions
 
 
 def link_published_designs(app, document, page):
@@ -103,22 +103,17 @@ def link_published_designs(app, document, page):
 
 
 def add_glossary_hover(app, document, _page):
-    links = []
+    definitions = app.env.bigip_glossary_definitions
     for link in document.findall(nodes.reference):
         path, _, anchor = link.get("refuri", "").partition("#")
-        if path.endswith("glossary.html") and anchor.startswith("term-"):
-            links.append((link, anchor))
-    if links:
-        definitions = glossary_definitions(app)
-        for link, anchor in links:
-            if anchor in definitions:
-                link["reftitle"] = definitions[anchor]
+        if path.endswith("glossary.html") and anchor.startswith("term-") and anchor in definitions:
+            link["reftitle"] = definitions[anchor]
 
 
 def export_glossary_definitions(app, exception):
     if exception is None and app.builder.format == "html":
         path = Path(app.outdir) / "_static" / "glossary-definitions.json"
-        path.write_text(json.dumps(glossary_definitions(app), ensure_ascii=False, sort_keys=True),
+        path.write_text(json.dumps(app.env.bigip_glossary_definitions, ensure_ascii=False, sort_keys=True),
                         encoding="utf-8")
 
 
@@ -276,6 +271,7 @@ def setup(app):
     # Filter after Sphinx collects the navigation tree from the document.
     app.connect("doctree-read", keep_examples_in_page, priority=800)
     app.connect("doctree-resolved", link_published_designs)
+    app.connect("env-updated", collect_glossary_definitions)
     app.connect("doctree-resolved", add_glossary_hover)
     app.connect("html-page-context", link_reference_examples)
     app.connect("build-finished", export_glossary_definitions)
