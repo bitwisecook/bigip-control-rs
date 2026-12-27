@@ -397,6 +397,125 @@ context = "Inspect a virtual server entry in a Service Binding (SVCB) pool when 
 effect = "Load the SVCB pool and select the member from its members mapping. The ratio gives its relative weight when the pool uses ratio mode. This partial source gives bigip.view.not-loaded when it omits the field."
 usage = "The synthetic source supplies a member weight of three. The example reads it without publishing a Service Binding record."
 
+[projection_reviews."bigip_control.model.net.CosMapDscp"]
+property = "value"
+sample = 46
+context = "Inspect the Class of Service mapping for an IP Differentiated Services Code Point (DSCP)."
+effect = "The value is the DSCP that the mapping matches. Follow traffic_priority to find the configured egress priority for that match. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a match value of 46. The example reads it without classifying a packet."
+
+[projection_reviews."bigip_control.model.net.CosMap8021p"]
+property = "value"
+sample = 5
+context = "Inspect the Class of Service mapping for an IEEE 802.1p priority value on a VLAN tag."
+effect = "The value is the link-layer priority that the mapping matches. Follow traffic_priority to identify the configured egress priority. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a match value of five. The example reads it without sending a frame."
+
+[projection_reviews."bigip_control.model.net.CosTrafficPriority"]
+property = "weight"
+sample = 4
+context = "Inspect the egress traffic-priority object reached from a Class of Service mapping."
+effect = "The value is the relative egress buffer weight. Compare it with the weights of other egress priorities to review the configured scheduling policy. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a weight of four. The example reads it without measuring queue service."
+
+[projection_reviews."bigip_control.model.net.BwcPolicy"]
+property = "max_user_rate_pps"
+sample = 3000
+context = "Inspect the per-user packet limiter in a dynamic bandwidth control policy."
+effect = "The value gives the limit in packets per second. Zero leaves this packet limiter disabled. If a bandwidth limit also applies, traffic must meet both limits. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a limit of 3000 packets per second. The example reads it without applying a limiter."
+
+[projection_reviews."bigip_control.model.net.BwcPriorityGroupPriorityClass"]
+property = "weight_percentage"
+sample = 40
+context = "Inspect one traffic class within a bandwidth control priority group."
+effect = "The value gives the percentage of maximum bandwidth allowed for the class during congestion. Load the priority group with its entries and select the class from priority_classes by name. This partial source gives bigip.view.not-provided when it omits the field."
+usage = "The synthetic source supplies a class weight of 40 percent. The example reads it without causing congestion."
+
+[projection_reviews."bigip_control.model.net.RateShapingClass"]
+property = "rate"
+sample = 10000000
+context = "Inspect a rate class when reviewing the guaranteed throughput configured for its traffic."
+effect = "The value gives the configured guaranteed rate in bits per second. Use interface or flow statistics to check actual throughput. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies 10000000 bits per second. The example reads it without sending traffic."
+
+[projection_reviews."bigip_control.model.net.RateShapingShapingPolicy"]
+property = "ceiling_percentage"
+sample = 75
+context = "Inspect a shaping policy that derives its ceiling from the parent rate class."
+effect = "The value gives the percentage of the parent ceiling that the policy specifies. Read the parent rate class to determine its configured ceiling. This partial source gives bigip.view.not-loaded when it omits the percentage."
+usage = "The synthetic source supplies 75 percent. The example reads it without evaluating live throughput."
+
+[projection_reviews."bigip_control.model.net.RateShapingColorPolicer"]
+property = "committed_burst_size"
+sample = 16000
+context = "Inspect the colour policer when reviewing how much traffic can burst above the committed information rate."
+effect = "The committed burst size gives the configured volume in bytes below which a burst can remain green when the committed rate is exceeded. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a burst size of 16000 bytes. The example reads it without marking packets."
+
+[projection_reviews."bigip_control.model.net.RateShapingDropPolicy"]
+property = "max_threshold"
+sample = 128
+context = "Inspect the drop policy when reviewing the upper queue threshold for discarding packets."
+effect = "The value gives the queue length above which the drop policy discards packets. Use queue and drop statistics when diagnosing an actual loss. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies an upper threshold of 128. The example reads it without causing a drop."
+
+[projection_reviews."bigip_control.model.net.RateShapingQueue"]
+property = "pfifo_max_size"
+sample = 65536
+context = "Inspect the capacity setting for a packet first-in, first-out (PFIFO) queue."
+effect = "The value gives the configured maximum capacity for the PFIFO queue type. Use queue statistics to determine current occupancy. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a maximum of 65536 bytes. The example reads it without filling the queue."
+
+[projection_reviews."bigip_control.model.ltm.ProfileMrRatelimit"]
+property = "ingress_msg_rate_threshold_per_conn"
+sample = 200
+context = "Inspect the message-routing rate-limit profile when reviewing thresholds on inbound connections."
+effect = "The value gives the reference message-rate threshold for one ingress connection. The profile action settings determine what happens when traffic reaches a configured fraction of that threshold. This partial source gives bigip.view.not-provided when it omits the field."
+usage = "The synthetic source supplies a threshold of 200. The example reads it without routing messages or applying a rate limit."
+
+[projection_reviews."bigip_control.model.ltm.ProfileMblb"]
+property = "ingress_high"
+sample = 64
+context = "Inspect the message-based load-balancing profile when reviewing buffering on ingress."
+effect = "The value gives the high-water mark for the ingress message queue. Use queue observations to check occupancy and whether the system reached this limit. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a high-water mark of 64. The example reads it without enqueueing a message."
+
+[projection_reviews."bigip_control.model.sys.SflowGlobalSettingsHttp"]
+property = "sampling_rate"
+sample = 2000
+context = "Inspect the default sFlow sampling setting for HTTP data sources."
+effect = "The value is the sampling denominator. A larger value produces samples less frequently for the same amount of observed traffic. Use receiver data to check which samples arrive. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a denominator of 2000. The example reads it without generating a sample."
+
+[projection_reviews."bigip_control.model.sys.SflowGlobalSettingsVlan"]
+property = "sampling_rate"
+sample = 4000
+context = "Inspect the default sFlow sampling setting when reviewing coverage for monitored VLAN traffic."
+effect = "The value is the packet sampling denominator. A value of 4000 represents a target rate of one sample per 4000 observed packets. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a denominator of 4000. The example reads it without observing VLAN traffic."
+
+[projection_reviews."bigip_control.model.sys.SflowGlobalSettingsInterface"]
+property = "poll_interval"
+sample = 15
+context = "Inspect the sFlow polling setting when checking the configured cadence for monitored interface counters."
+effect = "The value gives the maximum time in seconds between polls of interface data sources. Use exported counter samples to check actual polling and delivery. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies 15 seconds. The example reads it without polling an interface."
+
+[projection_reviews."bigip_control.model.sys.SflowGlobalSettingsSystem"]
+property = "poll_interval"
+sample = 20
+context = "Inspect the sFlow polling setting for system-level counters."
+effect = "The value gives the maximum time in seconds between polls of system data sources. Use received samples to check when the counters were collected. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a 20-second interval. The example reads it without polling the system."
+
+[projection_reviews."bigip_control.model.sys.SflowReceiver"]
+property = "max_datagram_size"
+sample = 1300
+context = "Inspect the sFlow receiver configuration when reviewing the size limit for exported telemetry datagrams."
+effect = "The value gives the maximum accepted UDP datagram size in bytes for the receiver. Check received traffic to determine actual datagram sizes and delivery. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a limit of 1300 bytes. The example reads it without exporting telemetry."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
