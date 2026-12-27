@@ -18,9 +18,9 @@ Open the manual for the language and runtime that your program uses. These pages
 | Python | [Errors and recovery](../../bindings/python/docs/errors.md) |
 | Go | [Errors and recovery](../../bindings/go/docs/errors-and-recovery.md) |
 | C and C++ | [C errors and recovery](../../bindings/c/docs/errors-and-recovery.md) · [C++ errors and recovery](../../bindings/cpp/docs/errors-and-recovery.md) |
-| Tcl and Ruby | [Tcl errors and recovery](../../bindings/tcl/docs/errors.md) · [Ruby binding errors](../../bindings/ruby/docs/binding-error.md) |
+| Tcl and Ruby | [Tcl errors and recovery](../../bindings/tcl/docs/errors.md) · [Ruby errors and recovery](../../bindings/ruby/docs/checked-execution.md) |
 | Java and Kotlin | [Java errors and recovery](../../bindings/java/docs/errors.md) · [Kotlin errors and recovery](../../bindings/kotlin/docs/errors-and-recovery.md) |
-| JavaScript and TypeScript in Node.js | [JavaScript error handling](../../bindings/js/README.md#errors) · [TypeScript call forms](../../bindings/js/typescript.md) |
+| JavaScript and TypeScript in Node.js | [JavaScript recovery](../../bindings/js/docs/javascript/checked-execution.md) · [TypeScript error narrowing](../../bindings/js/docs/typescript/checked-execution.md) |
 | WebAssembly in a browser | [Inspect and recover a browser fixture](../../bindings/wasm/docs/checked-execution.md) |
 | Swift | [Errors and recovery](../../bindings/swift/docs/errors-and-recovery.md) |
 
