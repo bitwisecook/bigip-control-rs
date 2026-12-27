@@ -16,27 +16,35 @@ require_relative "run"
 require_relative "fixture"
 
 module BigIP
-  # The front door, in the native module of the gem:
+  # Opens the drivers for one or more authorities and gives access to their
+  # devices and recorded runs. Pass an authority-to-driver map to Adaptor.open.
+  # Adaptor#device selects an {authority}[link:../python-api/glossary.html#term-Authority]
+  # without a read. Device#load reads through the selected driver's connection.
   #
-  #   https = BigIP::Connection.https("bigip.example:443", "admin")
-  #   providers = BigIP::Providers.in_memory(credentials: ->(_authority, account) { ENV.fetch("BIGIP_PASSWORD") })
-  #   adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(https) }, providers: providers)
-  #   device = adaptor.device("east-a")
-  #   pool = device.key("ltm/pool", "/Common/checkout")
-  #   view = device.load(keys: [pool])
-  #   tx = device.transaction(request_id: "change-1")
-  #   tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5)
-  #   outcome = tx.commit(timeout: 30)
+  # A call that does I/O waits on the caller thread and releases the GVL. A
+  # +timeout:+ is in seconds. If the timeout ends a wait after admission, the
+  # run can still finish. For recovery across processes, configure a durable
+  # journal with Providers.journal and reopen the run with Adaptor#run.
+  # Exchange, resolver and credential callbacks run in Ruby threads managed
+  # by the binding.
   #
-  # A wait takes +timeout:+ in seconds, which is the limit of its call. The limit ends the wait and
-  # raises WaitTimeoutError, and never ends the run: tx.run then gives the run, and run.outcome
-  # waits again. Each wait releases the GVL, so other Ruby threads run. Thread#raise,
-  # Thread#kill, Timeout.timeout and Ctrl-C end a wait promptly with their own exception, and the
-  # run continues in the same way. An exchange, a resolver and a credentials function always
-  # run in a Ruby thread of the binding with the name "bigip-callbacks". Each call has its own
-  # thread, so they must be safe in threads. The end of a wait does not stop such a call.
-
-  # An open adaptor. Adaptor.open gives it.
+  # == Adaptor and drivers
+  #
+  # {rdoc-image:../../docs/guides/control-layers.svg:Adaptor, driver and transport}[link:../docs/design/layers.html#control-layer-diagram]
+  #
+  # {Adaptor architecture}[link:../docs/design/layers.html#the-adaptor] ·
+  # {Ruby adaptor guide}[link:../bindings/ruby/docs/adaptor.html]
+  #
+  # == Open a saved source
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/archive_evidence.rb</tt> with the gem installed.
+  #
+  # Expect <tt>snapshot present /Tenant/App/backend</tt>. The archive driver reads the saved SCF.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/archive_evidence.rb]
+  #
+  #   :include: adaptor/archive_evidence.rb
   class Adaptor
     # Opens an adaptor. The drivers are a Hash from each authority to a configuration driver,
     # an ArchiveDriver, or an Array of live drivers in order. A configuration read uses the next driver only when

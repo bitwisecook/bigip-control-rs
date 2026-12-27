@@ -293,7 +293,35 @@ export function editsOf(tx: DraftHandle, device: DeviceHandle): Edits {
 
 export let transactionOf: (raw: RawDraft, device: DeviceHandle) => Transaction;
 
-/** A draft of edits to objects. An edit does no I/O. */
+/**
+ * Drafts and applies one checked change against the observations of a device.
+ *
+ * @remarks
+ * Start from `device.transaction` and add a local edit with {@link Transaction.set}.
+ * Await {@link Transaction.load} to read its baseline and use {@link Transaction.preview}
+ * to inspect the proposed change and blockers. The preview is local.
+ * {@link Transaction.commit} qualifies and admits the change, then waits for the outcome.
+ * After admission, stopping the caller wait does not stop the run. Use {@link Transaction.run}
+ * to retain its identity and inspect its state before you submit any other request.
+ *
+ * <a id="transaction-execution-diagram"></a>
+ *
+ * [![A run records an admitted attempt before the caller can recover it.](../../../docs/guides/execution-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#checked-execution-diagram)
+ *
+ * [Preview](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Preview) ·
+ * [Run admission and caller waits](https://bitwisecook.github.io/bigip-control-rs/docs/design/async-calls.html#run-admission-and-caller-waits) ·
+ * [Checked execution guide](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html)
+ *
+ * <a id="example"></a>
+ *
+ * ### Preview, commit and revert a fixture member change
+ * Run `node bindings/js/examples/adaptor/checked-pool-edit.mts`.
+ * Expect `true committed 5 2`. The code checks that the preview leaves the original ratio in place.
+ *
+ * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/checked-pool-edit.mts).
+ *
+ * {@includeCode ../examples/adaptor/checked-pool-edit.mts}
+ */
 export class Transaction extends Draft implements Edits {
   readonly #edits: Edits;
 

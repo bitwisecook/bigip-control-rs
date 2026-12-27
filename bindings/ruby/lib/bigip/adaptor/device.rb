@@ -29,7 +29,30 @@ module BigIP
     end
   end
 
-  # One device of an adaptor. Adaptor#device gives it.
+  # Selects the authority of an adaptor. Adaptor#device gives this handle.
+  # Device#key builds an object key without a read. Device#load reads one key,
+  # a kind, or the objects reached by the given link paths. It returns a View
+  # with the evidence from that call. Device#transaction creates a local
+  # draft for this authority.
+  #
+  # == Device and load
+  #
+  # {rdoc-image:../../docs/guides/observation-flow.svg:An explicit load returns evidence for one view}[link:../docs/design/object-model.html#observation-flow-diagram]
+  #
+  # {Observation}[link:../python-api/glossary.html#term-Observation] ·
+  # {Load semantics}[link:../docs/design/layers.html#load] ·
+  # {Ruby device and view guide}[link:../bindings/ruby/docs/adaptor.html#device-and-view]
+  #
+  # == Load a listener and its default pool
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/archive_evidence.rb</tt> with the gem installed.
+  #
+  # Expect <tt>snapshot present /Tenant/App/backend</tt>. The two lookups use the loaded view.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/archive_evidence.rb]
+  #
+  #   :include: adaptor/archive_evidence.rb
   class Device
     attr_reader :authority
 

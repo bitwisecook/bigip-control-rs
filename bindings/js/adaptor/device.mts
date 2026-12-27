@@ -104,7 +104,34 @@ export const restored = (device: DeviceHandle, stored: StoredPreview | string): 
 
 export let deviceOf: (handle: DeviceHandle, authority: string) => Device;
 
-/** A device of an adaptor. */
+/**
+ * Selects the configured authority that supplies observations or receives a checked change.
+ *
+ * @remarks
+ * Get a device with {@link Adaptor.device}. Create a key with {@link Device.key} without a read.
+ * Await {@link Device.load} to load one key or a kind. Add `follow` to include linked objects such
+ * as a listener's default pool. The returned {@link View} keeps the evidence from that load.
+ * Use a loaded view as the `expected` baseline for {@link Device.adopt}.
+ * {@link Device.transaction} creates a local draft; it makes no request.
+ *
+ * <a id="device-observation-diagram"></a>
+ *
+ * [![A device load returns evidence that the view retains.](../../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/archive-observation.html#typed-archive-observation-diagram)
+ *
+ * [Observation](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation) ·
+ * [Load semantics](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#load) ·
+ * [Typed archive guide](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/archive-observation.html)
+ *
+ * <a id="example"></a>
+ *
+ * ### Load one listener and follow its default pool
+ * Run `node bindings/js/examples/adaptor/archive-evidence.mts`.
+ * Expect `snapshot present /Tenant/App/backend`.
+ *
+ * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/archive-evidence.mts).
+ *
+ * {@includeCode ../examples/adaptor/archive-evidence.mts}
+ */
 export class Device {
   readonly #handle: DeviceHandle;
   readonly authority: string;

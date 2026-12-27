@@ -29,7 +29,32 @@ module BigIP
     end
   end
 
-  # A durable run. Adaptor#run finds it from its ID, also in another process.
+  # Identifies a change after admission. Transaction#run gives the run
+  # when it is available. Adaptor#run reopens the same record by ID from its
+  # journal, including from another process when the journal is durable.
+  #
+  # Run#status reads the journal. Run#outcome can continue the run to a result
+  # or an in-doubt state. Use the same ID and journal after a lost reply. In
+  # a checked fixture, the result records whether that run committed.
+  #
+  # == Admission and recovery
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:A run retains its identity through recovery}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Journal}[link:../python-api/glossary.html#term-Journal] ·
+  # {Recover an admitted run}[link:../docs/design/async-calls.html#recovering-an-admitted-run] ·
+  # {Ruby checked execution}[link:../bindings/ruby/docs/checked-execution.html]
+  #
+  # == Reopen the run of one fixture change
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/checked_pool_edit.rb</tt> with the gem installed.
+  #
+  # Expect <tt>true committed 5 2</tt>. The code reopens the existing run to read its status.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/checked_pool_edit.rb]
+  #
+  #   :include: adaptor/checked_pool_edit.rb
   class Run
     attr_reader :id
 

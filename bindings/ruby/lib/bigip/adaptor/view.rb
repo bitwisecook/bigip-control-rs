@@ -45,7 +45,34 @@ module BigIP
     end
   end
 
-  # The facts about one object from one source.
+  # Records the evidence for one object in a View. Use View#observation to
+  # find it by key. The observation records its key, source, presence, revision
+  # when available, fields and parts. Reading these values uses saved evidence
+  # from the load.
+  #
+  # Check Observation#presence before you use an object's fields. For example,
+  # +:present+ establishes a matching object. +:unknown+ leaves presence
+  # unresolved. Observation#field returns a Field or +nil+ if the source did not
+  # give it. Test the field state before using its value.
+  #
+  # == Observation and source
+  #
+  # {rdoc-image:../../docs/guides/observation-flow.svg:An observation stays with its loaded view}[link:../docs/design/object-model.html#observation-flow-diagram]
+  #
+  # {Observation}[link:../python-api/glossary.html#term-Observation] ·
+  # {Evidence and provenance}[link:../docs/design/object-model.html#read-evidence-and-draft-changes] ·
+  # {Read a saved topology}[link:../bindings/ruby/docs/archive-observation.html]
+  #
+  # == Read the saved presence
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/archive_evidence.rb</tt> with the gem installed.
+  #
+  # Expect <tt>snapshot present /Tenant/App/backend</tt>. The output describes the saved archive.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/archive_evidence.rb]
+  #
+  #   :include: adaptor/archive_evidence.rb
   class Observation
     # The Key.
     attr_reader :key

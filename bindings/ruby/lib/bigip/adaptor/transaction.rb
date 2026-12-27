@@ -27,8 +27,33 @@ module BigIP
     end
   end
 
-  # A transaction: edits bound to a device and its journal. Device#transaction gives it. Each
-  # edit does no I/O and returns the transaction. A wait takes +timeout:+ in seconds.
+  # Drafts changes for one device and its journal. Create a draft with
+  # Device#transaction and add local edits with Transaction#set or Transaction#edit.
+  # Call Transaction#load to read the baseline. Transaction#preview uses that
+  # evidence and the edits to describe the change and blockers.
+  #
+  # Transaction#commit qualifies and admits the change, then waits for the
+  # outcome. Use Transaction#run to retain the identity of an admitted run
+  # if the caller wait ends. A wait takes +timeout:+ in seconds.
+  #
+  # == Draft, preview and execution
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:An admitted attempt stays in the run record}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Preview}[link:../python-api/glossary.html#term-Preview] ·
+  # {Run admission and caller waits}[link:../docs/design/async-calls.html#run-admission-and-caller-waits] ·
+  # {Ruby checked execution}[link:../bindings/ruby/docs/checked-execution.html]
+  #
+  # == Preview, commit and revert a fixture member change
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/checked_pool_edit.rb</tt> with the gem installed.
+  #
+  # Expect <tt>true committed 5 2</tt>. The fixture ratio stays at 2 during preview, changes to 5 at commit, and returns to 2 on revert.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/checked_pool_edit.rb]
+  #
+  #   :include: adaptor/checked_pool_edit.rb
   class Transaction
     attr_reader :request_id
 
