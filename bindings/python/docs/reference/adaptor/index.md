@@ -20,6 +20,40 @@ The [adaptor](../../../../../docs/glossary.rst#term-Adaptor) provides the typed 
 - [SCF, UCS and QKView](archive.md)
 - [Managed object reference](../../../../../reference/python/objects/index.html)
 
+## Inspect an onboarding declaration before connecting
+
+Use [onboarding.parse](../../../../../python-api/api/bigip_control.document.onboarding.parse.html#bigip_control.document.onboarding.parse)
+to inspect the declaration in memory. It returns a
+[Document](../../../../../python-api/api/bigip_control.document.Document.html).
+Read its [findings](../../../../../python-api/api/bigip_control.document.Document.html#bigip_control.document.Document.findings)
+before using the generated object projections in a review.
+
+<a id="python-onboarding-inspection-example"></a>
+
+With the Python package installed, run the
+[complete parser example](../../../examples/document/read_onboarding.py)
+from the source root or unpacked manual. The example uses its own synthetic input.
+
+```sh
+python bindings/python/examples/document/read_onboarding.py
+```
+
+```text
+/Common/internal-self uses VLAN 230
+error: /Common/internal/tag (type)
+```
+
+The first declaration resolves the self IP's `internal` VLAN in the same
+input. Its traffic group is a
+[DeviceLink](../../../../../python-api/api/bigip_control.document.DeviceLink.html)
+to a native object outside the input. The projected view has no observation
+of that object. The example checks this with `NotLoadedError`. The second
+declaration uses an invalid tag. Its error finding gives the field path and
+rule. Neither parse reads or changes a device.
+
+Follow [the onboarding design](../../../../../docs/design/device-onboarding.md#follow-the-declaration-into-native-objects)
+and review the connected prerequisites before drafting an onboarding change.
+
 ## Plan onboarding and workloads
 
 `device.first_contact_password(current, replacement, request_id)` drafts an expired management

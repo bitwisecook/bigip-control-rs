@@ -143,7 +143,7 @@ into native objects. Follow the self IP's VLAN link within the document.
 Treat a reference to an external object as a link to inspect on the target.
 The projection does not prove that the linked object is loaded or exists.
 
-[Python parser example](../../bindings/python/examples/document/read_onboarding.py) ·
+[Python inspection and runnable example](../../bindings/python/docs/reference/adaptor/index.md#inspect-an-onboarding-declaration-before-connecting) ·
 [JavaScript parser example](../../bindings/js/examples/document/onboarding.mjs) ·
 [TypeScript parser example](../../bindings/js/examples/document/onboarding.mts)
 
