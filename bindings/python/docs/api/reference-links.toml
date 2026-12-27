@@ -2755,6 +2755,37 @@ outcome = "Transaction#commit"
 "outcome.revert" = "CommitOutcome#revert"
 
 
+[diagram.python-native-acceleration-profiles]
+load = "Device#load"
+fasthttp = "model.ltm.ProfileFasthttp"
+acceleration = "model.ltm.ProfileTrafficAcceleration"
+fast_parent = "model.ltm.ProfileFasthttpLinks#defaults_from"
+acceleration_parent = "model.ltm.ProfileTrafficAccelerationLinks#defaults_from"
+
+[family_examples.native-acceleration-profiles]
+"Device" = "Device"
+"device.key" = "Device#key"
+"device.load" = "Device#load"
+".get" = "View#get"
+"ArchiveDriver" = "ArchiveDriver"
+"Connection.file" = "Connection#file"
+"Adaptor.open" = "Adaptor#open"
+"adaptor.device" = "Adaptor#device"
+"ltm.ProfileFasthttp" = "model.ltm.ProfileFasthttp"
+"ltm.ProfileTrafficAcceleration" = "model.ltm.ProfileTrafficAcceleration"
+"fast.links" = "model.ltm.ProfileFasthttp#links"
+"fast_links.defaults_from" = "model.ltm.ProfileFasthttpLinks#defaults_from"
+"acceleration.links" = "model.ltm.ProfileTrafficAcceleration#links"
+"acceleration_links.defaults_from" = "model.ltm.ProfileTrafficAccelerationLinks#defaults_from"
+"parent.connpool_max_size" = "model.ltm.ProfileFasthttp#connpool_max_size"
+"parent.tcp_handshake_timeout" = "model.ltm.ProfileTrafficAcceleration#tcp_handshake_timeout"
+"profile.connpool_min_size" = "model.ltm.ProfileFasthttp#connpool_min_size"
+"profile.connpool_max_size" = "model.ltm.ProfileFasthttp#connpool_max_size"
+"profile.connpool_max_reuse" = "model.ltm.ProfileFasthttp#connpool_max_reuse"
+"profile.tcp_handshake_timeout" = "model.ltm.ProfileTrafficAcceleration#tcp_handshake_timeout"
+"profile.idle_timeout" = "model.ltm.ProfileTrafficAcceleration#idle_timeout"
+"profile.time_wait_timeout" = "model.ltm.ProfileTrafficAcceleration#time_wait_timeout"
+
 [diagram.python-tcp-profile]
 view = "Device#load"
 child = "model.ltm.ProfileTcp"

@@ -1316,6 +1316,20 @@ declared translation address.
    bigip_control.document.as3.SnatPool
    bigip_control.document.as3.SnatTranslation
 
+Read native acceleration profile settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read FastHTTP connection pool limits and traffic acceleration timers with their parent links.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileFasthttp
+   bigip_control.model.ltm.ProfileFasthttpLinks
+   bigip_control.model.ltm.ProfileTrafficAcceleration
+   bigip_control.model.ltm.ProfileTrafficAccelerationLinks
+
 UDP profile settings and timeout drafts
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -7465,6 +7465,73 @@ snippet = "draft_firewall_rule"
 primary_properties = ["source_address_lists", "clear_source_address_lists"]
 legacy_generated_effect = "set-or-clear-description"
 
+[families.native-acceleration-profiles]
+title = "Read saved FastHTTP connection pool settings and traffic acceleration timers"
+source = "bindings/python/examples/adaptor/inspect_native_acceleration_profiles.py"
+expected = "FastHTTP pool: minimum 8, maximum 256, reuse limit 32\nTraffic acceleration timers: handshake 4000, idle 120000, TIME-WAIT 1500\nFastHTTP parent /Common/reviewFastHttpBase: not-loaded before follow, pool maximum 128\nTraffic acceleration parent /Common/reviewAccelerationBase: not-loaded before follow, handshake 5000"
+example_caption = "Read saved acceleration settings and compare each profile with its named parent"
+diagram_caption = "Read the pool limits and timers on the child profiles. Follow each parent link to compare the separate saved record."
+diagram_alt = "Device.load reads the saved profile records. ProfileFasthttp has connection pool limits and ProfileTrafficAcceleration has TCP timers. Each profile links to its own named parent."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the virtual server attachment", target = "bigip_control.model.ltm.VirtualProfile" }, { action = "Read OneConnect reuse settings", target = "bigip_control.model.ltm.ProfileOneConnect" }, { action = "Follow profile parents into a new view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.ProfileFasthttp"]
+family = "native-acceleration-profiles"
+context = "ProfileFasthttp represents a saved FastHTTP profile."
+effect_title = "Read configured connection pool limits"
+effect = "Read :attr:`connpool_min_size <bigip_control.model.ltm.ProfileFasthttp.connpool_min_size>` and :attr:`connpool_max_size <bigip_control.model.ltm.ProfileFasthttp.connpool_max_size>` for the configured pool size limits. :attr:`connpool_max_reuse <bigip_control.model.ltm.ProfileFasthttp.connpool_max_reuse>` gives the separate reuse limit. Use connection records to measure reuse or pool occupancy."
+usage = "The archive example checks the two capacity values and the reuse limit on one profile."
+terms = ["FastHTTP profile", "Observation", "View"]
+diagram = "python-native-acceleration-profiles"
+example = "native-acceleration-profiles-python-example"
+snippet = "inspect_fast_http"
+primary_properties = ["connpool_min_size", "connpool_max_size", "connpool_max_reuse"]
+legacy_generated_effect = "read-description"
+inherited_members = "_Holder"
+
+[entities."bigip_control.model.ltm.ProfileFasthttpLinks"]
+family = "native-acceleration-profiles"
+context = "ProfileFasthttpLinks gives the link evidence for one FastHTTP profile."
+effect_title = "Check the FastHTTP parent profile"
+effect = "Read :attr:`defaults_from <bigip_control.model.ltm.ProfileFasthttpLinks.defaults_from>` to obtain the configured name of the parent. A reason of ``not-loaded`` says the current view lacks the target object. Follow ``defaults-from`` in a new load to examine the saved parent."
+usage = "The archive example compares the configured connection pool maximum of the child and its parent."
+terms = ["FastHTTP profile", "Observation", "View"]
+diagram = "python-native-acceleration-profiles"
+example = "native-acceleration-profiles-python-example"
+snippet = "inspect_fast_http_parent"
+primary_properties = ["defaults_from"]
+linked_members = ["defaults_from"]
+
+[entities."bigip_control.model.ltm.ProfileTrafficAcceleration"]
+family = "native-acceleration-profiles"
+context = "ProfileTrafficAcceleration represents saved TCP timer settings for the native traffic acceleration profile."
+effect_title = "Read the handshake, idle and TIME-WAIT timers"
+effect = "Read :attr:`tcp_handshake_timeout <bigip_control.model.ltm.ProfileTrafficAcceleration.tcp_handshake_timeout>` for the handshake limit. Read :attr:`idle_timeout <bigip_control.model.ltm.ProfileTrafficAcceleration.idle_timeout>` for the idle limit and :attr:`time_wait_timeout <bigip_control.model.ltm.ProfileTrafficAcceleration.time_wait_timeout>` for the TIME-WAIT limit. Use connection evidence to verify timing on active traffic."
+usage = "The archive example checks separate saved values for the three connection phases."
+terms = ["TIME-WAIT", "Observation", "View"]
+diagram = "python-native-acceleration-profiles"
+example = "native-acceleration-profiles-python-example"
+snippet = "inspect_acceleration"
+primary_properties = ["tcp_handshake_timeout", "idle_timeout", "time_wait_timeout"]
+legacy_generated_effect = "read-description"
+inherited_members = "_Holder"
+
+[entities."bigip_control.model.ltm.ProfileTrafficAccelerationLinks"]
+family = "native-acceleration-profiles"
+context = "ProfileTrafficAccelerationLinks gives the link evidence for a traffic acceleration profile."
+effect_title = "Check the traffic acceleration parent"
+effect = "Read :attr:`defaults_from <bigip_control.model.ltm.ProfileTrafficAccelerationLinks.defaults_from>` to get the named parent. Follow ``defaults-from`` in a new view before reading timers from that parent."
+usage = "The archive example compares the child and parent handshake limits using their separate records."
+terms = ["TIME-WAIT", "Observation", "View"]
+diagram = "python-native-acceleration-profiles"
+example = "native-acceleration-profiles-python-example"
+snippet = "inspect_acceleration_parent"
+primary_properties = ["defaults_from"]
+linked_members = ["defaults_from"]
+
 [families.tcp-profile-parent]
 title = "Read a saved TCP profile and its named parent"
 source = "bindings/python/examples/adaptor/inspect_tcp_profile.py"

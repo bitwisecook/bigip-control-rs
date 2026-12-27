@@ -222,6 +222,14 @@ Glossary
       Encoding of HTTP message content to reduce transfer size. A BIG-IP HTTP
       compression profile can supply a minimum size and gzip level.
 
+   FastHTTP profile
+      A BIG-IP profile for FastHTTP processing. Its configuration includes
+      connection pool size and reuse settings.
+
+   TIME-WAIT
+      A TCP state after connection closure. It gives delayed segments time
+      to expire before a later connection can use the same endpoint pair.
+
    WebSocket
       A protocol for sending messages in both directions over one connection.
       Its opening handshake can negotiate extensions such as compression.
