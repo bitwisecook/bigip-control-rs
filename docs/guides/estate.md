@@ -120,3 +120,28 @@ and readers are settled.
 [Retirement reference](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/struct.Retirement.html)
 ·
 [Retire unused objects](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-estate-operations.md#retire-unused-objects)
+
+## IPAM and authentication providers
+
+Use `provider` to show where an external service is hosted and which parts of
+the estate use it. Use a device, group or role name in `-on` and `-used-by`.
+Use `-site` or `-endpoint` for a service outside the managed device inventory.
+
+```tcl
+estate shops
+site east
+device edge-a -site east
+device edge-b -site east
+device directory-a -site east -kind identity
+group edge -members {edge-a edge-b}
+
+provider addresses -kind ipam -site east -endpoint ipam.example.test -used-by {edge}
+provider directory -kind active-directory -on {directory-a} -used-by {edge}
+provider sign-in -kind oidc -endpoint https://login.example.test -used-by {edge}
+```
+
+Other provider kinds include OAuth, SAML, LDAP, RADIUS, TACACS and Kerberos.
+The snapshot checks site and device references. The declarations describe
+dependencies. They do not allocate addresses, configure a provider or
+authenticate a request. Keep credentials and client secrets in your configured
+secret provider.
