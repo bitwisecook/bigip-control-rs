@@ -1101,6 +1101,20 @@ Read the named certificate and key choices linked from a client-side listener.
    bigip_control.model.sys.FileSslCert
    bigip_control.model.sys.FileSslKey
 
+Read native routing filter entries
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read configured prefix and BGP community rules, and check which values the view can supply.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.RoutingPrefixList
+   bigip_control.model.net.RoutingPrefixListEntry
+   bigip_control.model.net.RoutingCommunityList
+   bigip_control.model.net.RoutingCommunityListEntry
+
 Firewall rule source references
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

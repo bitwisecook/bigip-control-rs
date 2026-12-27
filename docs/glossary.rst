@@ -166,6 +166,10 @@ Glossary
       prefixes. A rule has a permit or deny action and can specify a prefix
       length range. Route map conditions can refer to the list.
 
+   BGP community
+      A label carried with a BGP route. A routing policy can match the label
+      to decide how to handle the route.
+
    Routing access list
       A routing policy object with numbered rules that contain actions and
       address conditions. A Declarative Onboarding routing access list can

@@ -5490,6 +5490,71 @@ context = "Generated observation classes use this implementation base. Obtain a 
 public = "bigip_control.model.ltm.PoolEdit"
 context = "Generated draft classes use this implementation base. Obtain a public typed draft through Transaction.edit()."
 
+[families.native-route-filters]
+title = "Read saved routing filter rule fields and inspect typed prefix evidence"
+source = "bindings/python/examples/adaptor/inspect_native_route_filters.py"
+expected = "Saved prefix list /Common/reviewPrefixList: entries 10, 20\nPrefix entry 10: permit, range 24-28, opaque, bigip.view.not-loaded\nPrefix entry 20: typed address 198.51.100.0, range 24-32\nSaved community list /Common/reviewCommunityList: expanded, entries 10, 20\nCommunity entry 10: permit ^64512:100$; entry 20: deny ^64512:200$"
+example_caption = "Read two numbered rules per list and handle an opaque CIDR field"
+diagram_caption = "The archive holds two independent filter lists. Each list provides a mapping from configured names to saved rule entries."
+diagram_alt = "Device.load reads the prefix and community lists. A prefix entry gives action, range and field state. A community entry gives action and pattern text."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read objects into a scoped view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the native route map", target = "bigip_control.model.net.RoutingRouteMap" }, { action = "Read the separate native routing access list", target = "bigip_control.model.net.RoutingAccessList" }, { action = "Inspect the declared prefix list", target = "bigip_control.document.onboarding.RoutingPrefixList" }]
+
+[entities."bigip_control.model.net.RoutingPrefixList"]
+family = "native-route-filters"
+context = "RoutingPrefixList represents a saved native routing filter that matches route prefixes."
+effect_title = "Select a saved prefix list rule"
+effect = "Read :attr:`entries <bigip_control.model.net.RoutingPrefixList.entries>` to obtain the mapping from configured rule names to typed entries. Read each entry's action, prefix and range evidence before you use it in a comparison."
+usage = "The archive example selects two saved rule names in the same list."
+terms = ["Routing prefix list", "Observation", "View"]
+diagram = "python-native-route-filters"
+example = "native-route-filters-python-example"
+snippet = "inspect_prefix_list"
+primary_properties = ["entries"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RoutingPrefixListEntry"]
+family = "native-route-filters"
+context = "RoutingPrefixListEntry represents one named rule within a saved prefix list."
+effect_title = "Check the action, range and typed prefix evidence"
+effect = "Read :attr:`action <bigip_control.model.net.RoutingPrefixListEntry.action>` and :attr:`prefix_len_range <bigip_control.model.net.RoutingPrefixListEntry.prefix_len_range>` as saved text. The native archive reader records the example's CIDR field as opaque. Reading :attr:`prefix <bigip_control.model.net.RoutingPrefixListEntry.prefix>` on that entry raises :class:`NotLoadedError <bigip_control.errors.NotLoadedError>` with code ``bigip.view.not-loaded``. The other entry gives a typed bare address. Use the field state to distinguish these results."
+usage = "The example compares the CIDR refusal and bare-address case without inferring an effective prefix or routing outcome."
+terms = ["Routing prefix list", "Network prefix", "View"]
+diagram = "python-native-route-filters"
+example = "native-route-filters-python-example"
+snippet = "inspect_prefix_fields"
+primary_properties = ["action", "prefix", "prefix_len_range"]
+legacy_generated_effect = "read-action"
+
+[entities."bigip_control.model.net.RoutingCommunityList"]
+family = "native-route-filters"
+context = "RoutingCommunityList represents a saved native filter for BGP community labels."
+effect_title = "Read the configured list type and rule names"
+effect = "Read :attr:`type <bigip_control.model.net.RoutingCommunityList.type>` for the configured list type. Read :attr:`entries <bigip_control.model.net.RoutingCommunityList.entries>` to select a named rule before you inspect the pattern."
+usage = "The archive example checks that the saved list has an expanded type and two numbered rules."
+terms = ["BGP community", "Observation", "View"]
+diagram = "python-native-route-filters"
+example = "native-route-filters-python-example"
+snippet = "inspect_community_list"
+primary_properties = ["type", "entries"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RoutingCommunityListEntry"]
+family = "native-route-filters"
+context = "RoutingCommunityListEntry represents one named rule inside a saved community list."
+effect_title = "Read the configured action and pattern"
+effect = "Read :attr:`action <bigip_control.model.net.RoutingCommunityListEntry.action>` and :attr:`regex <bigip_control.model.net.RoutingCommunityListEntry.regex>` to obtain the saved action and pattern text. An operational route inspection can establish how the active routing process handles a route."
+usage = "The archive example compares two rules with separate permit and deny actions."
+terms = ["BGP community", "Observation", "View"]
+diagram = "python-native-route-filters"
+example = "native-route-filters-python-example"
+snippet = "inspect_community_fields"
+primary_properties = ["action", "regex"]
+legacy_generated_effect = "read-action"
+
 [families.client-ssl-certificate-path]
 title = "Follow a Client SSL profile to its certificate and key"
 source = "bindings/python/examples/adaptor/certificate_path.py"
