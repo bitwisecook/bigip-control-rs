@@ -49,15 +49,15 @@ and inspect the [preview and preparation gates](../design/checkout-workload.md#p
 
 <a id="rehearse-native-checkout-publication-refusal"></a>
 
-From the repository root, use `jq` and the installed
-[offline protocol bridge](../../bindings/protocol/docs/README.md) to
-rehearse a refusal of the Wide IP publication. This fixture uses the
+From the repository root, use `jq` and the
+[Rust offline protocol example](../../bindings/protocol/examples/requests.rs)
+to rehearse a refusal of the Wide IP publication. This fixture uses the
 explicit native checkout graph.
 
 ```sh
 jq '. + {reject: .manifest.publication} | {version: 1, operation: "estate_rehearse", input: .}' \
   fixtures/estate/checkout-rehearsal.json |
-  bigip-control-bridge binding |
+  cargo run --quiet --locked -p bigip-control-protocol --example requests -- /dev/stdin |
   jq -e '.result | select(.mode == "rolled_back" and .pending == []) | {mode, pending}'
 ```
 

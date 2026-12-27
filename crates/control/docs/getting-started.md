@@ -82,8 +82,8 @@ See the [error handling example](errors-and-recovery.md) and the
 
 ## Rehearse checkout publication and rollback
 
-Use the installed [offline bridge](../../../bindings/protocol/docs/README.md) and `jq` with the shared
-[rehearsal input](../../../fixtures/estate/checkout-rehearsal.json).
+From the source checkout, use the [Rust offline protocol example](../../../bindings/protocol/examples/requests.rs)
+and `jq` with the shared [rehearsal input](../../../fixtures/estate/checkout-rehearsal.json).
 This command exercises Rust's offline protocol rehearsal. Use the
 [native Rust estate API](../../../rustdoc/bigip_control/estate/index.html)
 for application code.
@@ -91,7 +91,7 @@ for application code.
 ```sh
 jq '{version: 1, operation: "estate_rehearse", input: .}' \
   fixtures/estate/checkout-rehearsal.json |
-  bigip-control-bridge binding |
+  cargo run --quiet --locked -p bigip-control-protocol --example requests -- /dev/stdin |
   jq -e '.result | select(.mode == "complete") | {mode, pending}'
 ```
 

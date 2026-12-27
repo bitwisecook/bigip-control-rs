@@ -24,7 +24,7 @@ A BIG-IP monitor expression as a JSON string. Each monitor has its full path.
 
 ```sh
 printf '%s' '{"version":1,"operation":"monitor_policy","input":"min 1 of { /Common/tcp /Common/https }"}' |
-  bigip-control-bridge binding
+  cargo run --quiet --locked -p bigip-control-protocol --example requests -- /dev/stdin
 ```
 
 ```json

@@ -55,7 +55,7 @@ jobs:
           cargo fmt --manifest-path bindings/python/Cargo.toml --check
           cargo fmt --manifest-path bindings/wasm/Cargo.toml --check
           cargo clippy --locked --all-targets -- -D warnings
-          cargo build --locked --bin bigip-control-bridge
+          cargo build --locked -p bigip-control-protocol --example requests
           cargo clippy --locked -p bigip-control-protocol --features ssh --example tmsh_fixture -- -D warnings
           cargo build --locked -p bigip-control-protocol --features ssh --example tmsh_fixture
           cargo build --locked -p bigip-control-c

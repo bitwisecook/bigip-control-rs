@@ -9,15 +9,11 @@
 
 These clients share version 1 of the offline BIG-IP API.
 
-- Rust, Python, Ruby, Tcl, JavaScript, TypeScript, C and C++ run the operations
-  in their own process. The typed API of Java also runs in process.
-- The browser runs them in WebAssembly.
-- The raw Java client starts
-  `bigip-control-bridge binding`. This program reads one UTF-8 JSON request from
-  stdin and writes one JSON response.
-  [Build the bridge](../docs/build-bindings.md#build-from-source) for these clients.
-- Go calls the [linked native module](../docs/build-bindings.md#native-modules-for-your-own-driver)
-  through cgo for local and connected operations.
+- Rust, Python, Ruby, Tcl, JavaScript and TypeScript run the operations in their
+  own process.
+- C and C++ link the native C SDK. Go links it through cgo. Java loads the
+  matching native library through JNI.
+- The browser runs the operations in WebAssembly.
 
 Start with the [SDK examples by layer and language](examples.md), which you can
 run. Each manual links to its public reference. The
@@ -85,8 +81,7 @@ and the [release fixture](../fixtures/estate/checkout-two-site-release.json).
 Disassembly accepts the same document as `f5-query profile disassemble`.
 Counters are decimal strings, because JSON numbers cannot hold large counts.
 
-The bridge runs only the operations that need no device. A connected operation runs
-in the native library, on a driver of the program.
+These operations use local input. A connected operation uses a driver of the program.
 
 ## Rust dependency source
 

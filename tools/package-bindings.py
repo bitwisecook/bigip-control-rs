@@ -2,7 +2,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Build the management bridge and installable binding packages."""
+"""Build installable BIG-IP binding packages."""
 
 import argparse
 import json
@@ -129,7 +129,8 @@ def check_cargo_sources(packed, installed, env):
     root = installed / NAME
     # A target folder of its own: a shared one can hold paths of the repository.
     env = dict(env, CARGO_TARGET_DIR=str(installed / "target"), CARGO_PROFILE_DEV_DEBUG="0")
-    run("cargo", "build", "--locked", "--manifest-path", "bigip-control-rs/Cargo.toml", cwd=root, env=env)
+    run("cargo", "build", "--locked", "--workspace", "--lib",
+        "--manifest-path", "bigip-control-rs/Cargo.toml", cwd=root, env=env)
     # These bindings are workspaces of their own.
     for name in ("python", "wasm"):
         run("cargo", "metadata", "--locked", "--format-version", "1",
@@ -356,7 +357,9 @@ def go_package(package, scratch, env):
                       env=installed_env)
     run("go", "mod", "download", GO_MODULE, cwd=consumer, env=installed_env)
     run("go", "test", f"{GO_MODULE}/adaptor/native", cwd=consumer, env=installed_env)
-    assert_response(run("go", "run", ".", request_file(scratch), cwd=consumer, env=go_env, capture=True))
+    client = scratch / "go-sdk-smoke"
+    run("go", "build", "-o", client, ".", cwd=consumer, env=go_env)
+    assert_response(run(client, request_file(scratch), cwd=consumer, env=dict(go_env, PATH=""), capture=True))
     run("go", "build", "-o", scratch / "go-driver", "./driver", cwd=consumer, env=go_env)
     run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", scratch / "go-driver", env=env)
     pack_tar(package / f"{NAME}-go-proxy.tar.gz", [(proxy, "go-proxy")])
@@ -374,10 +377,14 @@ def java_package(package, scratch, env):
     example.mkdir()
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", jar, "-d", example,
         BINDING / "java/examples/BigipLayers.java", BINDING / "java/test/client/ClientTest.java")
-    client = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea",
+    java_executable = shutil.which("java", path=env["PATH"])
+    if java_executable is None:
+        raise RuntimeError("The Java SDK requires a Java runtime")
+    client = (Path(java_executable).resolve(), "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea",
               f"-Djava.library.path={package}", "-cp", f"{jar}{os.pathsep}{example}")
-    assert_response(run(*client, "BigipLayers", request_file(scratch), env=env, capture=True))
-    run(*client, "ClientTest", env=env)
+    offline_env = dict(env, PATH="")
+    assert_response(run(*client, "BigipLayers", request_file(scratch), env=offline_env, capture=True))
+    run(*client, "ClientTest", env=offline_env)
     output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
                  BINDING / "java/examples/model/BigipEndpoint.java", env=env, capture=True)
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
@@ -845,12 +852,6 @@ def bundle(out, strict):
         package = stage / "packages"
         package.mkdir(parents=True)
         shutil.copy(ROOT / "LICENSE", stage)
-        if any(name in available for name in ("go", "java", "javascript")):
-            run("cargo", "build", "--locked", "--release", "-p", "bigip-control-bridge", env=env)
-            binary = stage / "bin"
-            binary.mkdir()
-            shutil.copy2(TARGET / "release/bigip-control-bridge", binary)
-            env["PATH"] = str(binary) + os.pathsep + env["PATH"]
         if any(name in available for name in ("c-cpp", "go", "java", "javascript", "kotlin", "ruby", "swift")):
             run("cargo", "build", "--locked", "--release", "-p", "bigip-control-c", env=env)
         builders = {

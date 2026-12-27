@@ -33,8 +33,7 @@ python bindings/python/examples/adaptor/durable_run.py
 | Host | Available functions |
 | --- | --- |
 | Rust | Native APIs for every layer. The orchestration of changes uses fixtures. |
-| `bigip-control-bridge` | Native read commands, offline estate and application plans, saved trace replay, bytecode disassembly, and the `binding` JSON entry point. |
-| Go, C, C++ and Java | Clients for the versioned offline operations through the local `bigip-control-bridge` process. Each manual describes the ownership of results and the host diagnostics. |
+| Go, C, C++ and Java | Versioned offline operations and native device APIs in the process of your program. |
 | Python, Ruby, Tcl, JavaScript and TypeScript | Loaded views, checked transactions and the versioned offline operations in the process of your program. |
 | Browser WebAssembly | Versioned offline operations in memory through the generated module. The host supplies files or captured data. |
 | VS Code | Read-only profiler views and CLI integration for configured BIG-IP access. Source links and the marks on edited ranges refer to the captured revision. |

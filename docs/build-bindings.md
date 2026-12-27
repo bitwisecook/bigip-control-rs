@@ -50,8 +50,8 @@ rustup target add wasm32-unknown-unknown
 cargo install --locked wasm-bindgen-cli --version 0.2.130
 ```
 
-To build only the Rust workspace and the bridge, run `make setup`. Then run
-`cargo build --locked --release --workspace --all-features`.
+To build the Rust libraries, run `make setup`. Then run
+`cargo build --locked --release --workspace --lib --all-features`.
 
 ## Native modules for your own driver
 
@@ -109,8 +109,7 @@ lappend auto_path [file normalize dist/tcl]
 package require bigip::binding 2.0
 ```
 
-The packaged TclOO clients use the native extension automatically. To use the
-subprocess JSON protocol instead, give an executable to `::bigip::Bridge new`.
+The packaged TclOO clients load the native extension automatically.
 
 ## Install from a bundle
 
@@ -120,16 +119,16 @@ You can also use a successful
 [binding build](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
 that contains packages. Some of those builds contain only the manuals.
 
-Extract the tarball and use the packages in `packages/`. For the process
-bindings, put the `bin` directory of the tarball on `PATH`.
+Extract the tarball and install the matching libraries and bindings from
+`packages/`.
 
 | Language | Package and installation |
 | --- | --- |
-| Rust | Extract the Cargo source archive. From the directory that contains the extracted sibling repositories, run `cargo build --locked --manifest-path bigip-control-rs/Cargo.toml`. Use the Rust crate through a Cargo path dependency. |
+| Rust | Extract the Cargo source archive. From the directory that contains the extracted sibling repositories, run `cargo build --locked --workspace --lib --manifest-path bigip-control-rs/Cargo.toml`. Use the Rust crate through a Cargo path dependency. |
 | Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.11+ and uses the native extension. The Linux wheel targets the glibc ABI of the build host. |
 | Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. The gem is for the platform of the bundle. |
 | Tcl | Install Tcl 8.6, 9.0 or 9.1 and Tcllib. Extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`. Then run `package require bigip::binding`. |
-| Java | Add the JAR to your classpath. For all classes except `Client`, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
+| Java | Add the JAR to your classpath. For typed APIs and `Client`, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
 | Kotlin | Install the Java package. Then add `bigip-control-*-kotlin.jar`, `kotlin-stdlib` and `kotlinx-coroutines-core-jvm` to your classpath. |
 | Swift | Extract the `bigip-control-*-swift.tar.gz` archive. In your `Package.swift`, add `.package(name: "BigipControl", path: "/path/to/bigip-control-swift/swift")`. The archive contains the C headers and the static library. SwiftPM does not accept its linker flag from a dependency by URL. |
 | C and C++ | Extract the headers and the static library. Add the `include` directory to the search path of your compiler. Link `lib/libbigip-control.a` with `-lpthread -ldl -lm` on Linux. On macOS add `-framework Security -framework CoreFoundation -framework SystemConfiguration`. The typed API and offline JSON protocol run in your process. |
@@ -141,15 +140,9 @@ A native library and its binding must come from the same bundle. Each binding
 checks the version of the ABI when it loads the library, and an old library gives
 the error `bigip.abi.version`.
 
-The bundle contains one shared native bridge. The bindings use the Rust code
-in three ways:
-
-- **Versioned requests.** The current Go module calls the native library through cgo. The legacy C, C++ and Java request clients use the bridge.
-- **Native module.** Go uses the Rust library in the same process for a driver that you
-  write.
-- **In process.** Python, Ruby, Tcl, JavaScript, TypeScript and WebAssembly use the Rust
-  library in the same process. The typed C, C++ and Java endpoint APIs use the Rust value parser
-  in the same process. Their archive readers also run in the same process.
+The SDKs run in their host process. C and C++ link the native library.
+Go links it through cgo. Java and Kotlin use the JNI library. Browser
+WebAssembly loads its generated module in the browser.
 
 ## Build the manuals
 
