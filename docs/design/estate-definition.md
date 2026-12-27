@@ -48,6 +48,34 @@ python bindings/python/examples/estate/observed_object.py
 
 Use the [checkout estate walkthrough](checkout-workload.md#estate-placement) to map the edge and DNS authorities to their writers and native objects. Its [timeline](checkout-workload.md#checkout-timeline) follows prepare, publication and recovery.
 
+## Map DNS publication to the HA listener
+
+The [shared checkout topology](../guides/estate-topology.svg) follows the
+client. The client looks up `checkout.example.net`, then connects to the
+LTM listener. The planner follows the dependencies in deployment order.
+It prepares the LTM resources first and permits DNS publication only
+after the listener is ready.
+
+In the [checkout manifest](../../fixtures/estate/checkout-rehearsal.json),
+`sites[].listener` identifies `east:ltm/virtual:/Common/checkout`.
+`sites[].dns_member` identifies the server virtual entry
+`dns:gtm/server/virtual-servers:/Common/checkout-east`. Its `requires`
+list points to the LTM listener. The A pool requires that DNS entry,
+and `publication` identifies the Wide IP that requires the A pool.
+
+In an HA deployment, give the LTM pair one configuration authority, with
+a designated writer and the other member as its ConfigSync peer. Keep the
+DNS member tied to the service listener address that the traffic group
+serves. The writer's management address identifies where to send the
+change. The traffic group determines which LTM member serves the listener.
+Use the [sync-group readiness checks](layers.md#sync-groups) before changing
+DNS publication on its own authority.
+
+The diagram shows the intended HTTPS path. The fixture has one LTM member
+and a TCP listener at `192.0.2.10:443`. It checks dependency order and
+compensation. Peer convergence, TLS and client traffic need separate
+[connected evidence](checkout-workload.md#add-an-ha-pair).
+
 ## Small and large estates
 
 An HA pair is three items. A site, a role, a link or a network is not necessary.
