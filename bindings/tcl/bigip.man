@@ -209,8 +209,8 @@ Returns the stored form of the preview, as JSON text with no secret.
 Reads the footprint again, checks it, and returns the preview.
 [call [arg tx] [method submit] [opt {-timeout ms}]]
 [call [arg tx] [method commit] [opt {-timeout ms}]]
-[method submit] admits the transaction and returns its run without a wait.
-[method commit] submits and returns the outcome.
+[method submit] waits for admission and returns the run. [method commit] also
+waits for the outcome. Both calls are synchronous.
 [call [arg tx] [method prepare] [opt {-timeout ms}]]
 [call [arg tx] [method set_hold_limit] [arg seconds]]
 [method prepare] locks, runs each step before the switch, and stops before it. It returns
@@ -261,12 +261,16 @@ Returns true if the same call can run again, from the options of a caught error.
 Throws the error of a record, such as the record of an error in another process.
 [list_end]
 [para]
-A wait takes [option -timeout] [arg ms], and 0 has no limit. The limit ends the wait,
-never the run. Then the error code is [const bigip.wait.timeout], the type is CANCELLED,
-and the fields have the run if it was admitted. [cmd {interp cancel}] also ends a wait,
-with the error of the cancel. A Tcl exchange, resolver or credentials command runs only on
-the thread of its interpreter: during the wait of its command, or later in the event loop or in the next
-wait. A callback cannot call the library during its wait.
+On supported calls, [option -timeout] limits the caller's wait in milliseconds.
+Zero gives no limit. A limit gives [const {BIGIP CANCELLED bigip.wait.timeout}].
+After [uri ../python-api/glossary.html#term-Admission admission] the run can
+continue. [cmd {interp cancel}] gives Tcl's cancellation error.
+[para]
+The Tcl command returns a value or an error before your script continues.
+Exchange, resolver and credentials callbacks run on the interpreter thread.
+A timeout does not interrupt a blocking callback. A later SDK wait or the
+Tcl event loop can service callbacks for a run that continues.
+See [sectref {Continue a run after a Tcl timeout}].
 [para]
 An error has the error code [const {BIGIP TYPE code fields}]. TYPE is the class in
 capitals, such as INVALID or STALE, or IN-DOUBT or PARTIAL. [arg fields] is a dictionary
@@ -788,4 +792,19 @@ try {
     $lab destroy
 }
 }]
+[subsection {Continue a run after a Tcl timeout}]
+The [uri ../bindings/tcl/examples/adaptor/continue_after_timeout.tcl {complete Tcl fixture}]
+holds the first write in an exchange callback. The first wait ends after the
+adaptor admits the change. The script reopens the run from the error's
+[const run] field and waits for the outcome on that same run.
+[para]
+Run [cmd {tclsh bindings/tcl/examples/adaptor/continue_after_timeout.tcl}]
+with the native package on Tcl's package path. The fixture prints
+[const {Commit wait: bigip.wait.timeout}], [const {Recovered: committed}]
+and [const {Commit requests: 1}]. It uses a device in memory.
+[para]
+[uri ../docs/design/execution-timelines.html#checked-execution-sequence {Shared execution sequence}] ·
+[uri ../python-api/glossary.html#term-Synchronous-call {Synchronous call}] ·
+[uri ../python-api/glossary.html#term-Cancellation {Cancellation}].
+[comment {example adaptor/continue_after_timeout.tcl}]
 [manpage_end]

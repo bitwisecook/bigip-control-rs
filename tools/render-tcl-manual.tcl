@@ -123,6 +123,23 @@ Ordinary loads, transaction baselines, qualification, readback and recovery use 
 [uri ../docs/design/api/adapter.html#caches {Shared cache rules}].
 }
         }
+        Run {
+            append page {[para]
+Use [uri #status {status}] to read the recorded state. Use [uri #outcome {outcome}]
+to get the result or continue the same attempt. This synchronous call can contact
+the device. [uri #stop {Stop}] requests a safe stop. Use the outcome to check the
+effect of a change that reached the device.
+[para]
+A transaction owns the run it returns. The adaptor owns a run reopened through
+[uri Adaptor.html#run {adaptor run}]. Save the ID from [uri #id {id}] as a string.
+With a durable [uri ../python-api/glossary.html#term-Journal {journal}], reopen
+that ID after a process restart. The run owns the outcome it returns.
+[para]
+[uri ../bindings/tcl/examples/adaptor/continue_after_timeout.tcl {Run the timeout fixture}] ·
+[uri ../docs/design/async-calls.html#recovering-an-admitted-run {Same-run recovery}] ·
+[uri ../docs/design/execution-timelines.html#checked-execution-sequence {Shared execution sequence}].
+}
+        }
         Transaction {
             append page {[para]
 Create a draft with [uri Device.html#transaction {device transaction}]. Edits change the draft.
@@ -136,13 +153,17 @@ configuration write and admits no run. [uri #submit {Submit}] qualifies and admi
 then returns a [uri Run.html {run}] before waiting for its outcome. [uri #commit {Commit}]
 qualifies and admits the change, then waits for its outcome.
 [para]
-With [option -timeout] in milliseconds, a wait can end with
-[const {BIGIP CANCELLED bigip.wait.timeout}] in [option -errorcode]. An admitted run can
-continue. Keep the transaction while admission settles. Use [uri #run {transaction run}]
-or pass the run ID from the error fields to [uri Adaptor.html#run {adaptor run}].
+If [uri #commit {commit}] gives [const {BIGIP CANCELLED bigip.wait.timeout}],
+read the [const run] field from its error. If the field is absent, keep the
+transaction and check [uri #run {transaction run}] while admission settles.
+Use [uri Adaptor.html#run {adaptor run}] with the saved ID to open that run.
 [uri Run.html#status {Run status}] reads the journal. [uri Run.html#outcome {Run outcome}]
-can continue the same attempt. The [uri ../bindings/tcl/docs/errors.html#continue-after-a-tcl-timeout {timeout example}]
-shows both lookup paths.
+can continue the same attempt. Each wait has its own [option -timeout].
+[para]
+The [uri ../bindings/tcl/examples/adaptor/continue_after_timeout.tcl {complete Tcl fixture}]
+holds the first write, catches the timeout and recovers the original run.
+The [uri ../bindings/tcl/docs/errors.html#continue-after-a-tcl-timeout {timeout guide}]
+shows both run lookup paths.
 [para]
 The device owns the transaction. The transaction owns the run and outcome commands it
 returns. Keep their owners alive while you use the commands. The preview dictionary
