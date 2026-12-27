@@ -70,5 +70,6 @@ Use the [checkout placement](../../../docs/design/checkout-workload.md#estate-pl
 to map the workload to an LTM writer, its HA peer and a separate DNS authority.
 Check serving readiness and peer convergence before DNS publication.
 [Plan the release and preview the estate](application-and-estate.md) from
-Kotlin. Use a binding with a grouped estate executor for the
-[deployment rehearsal](../../../docs/guides/estate-deployment.md).
+Kotlin. [Prepare checked stages](estate-stages.md) for direct device
+participants. Use a binding with ConfigSync and DNS traffic stages for the
+[HA and DNS rehearsal](../../../docs/guides/estate-deployment.md).

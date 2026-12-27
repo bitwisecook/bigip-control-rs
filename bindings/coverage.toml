@@ -5712,8 +5712,17 @@ source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
 fixture = "bindings/swift/Tests/BigipEstateTests/CheckedEstateTests.swift"
 manual = "swift-api/documentation/bigipestate/checkedestate/index.html"
 
-[parity_contract.open]
-kotlin = "Expose durable stage execution and recovery."
+[parity_contract.bindings.java]
+symbol = "CheckedEstate.Stage.prepare"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/CheckedEstate.java"
+fixture = "bindings/java/test/adaptor/EstateStageTest.java"
+manual = "bindings/java/docs/estate-stages.html#preview-and-prepare"
+
+[parity_contract.bindings.kotlin]
+symbol = "CheckedEstate.Stage.prepare"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CheckedEstate.kt"
+fixture = "bindings/kotlin/test/adaptor/EstateStageTest.kt"
+manual = "bindings/kotlin/docs/estate-stages.html#preview-and-prepare"
 
 [[parity_contract]]
 id = "onboarding.preview"
