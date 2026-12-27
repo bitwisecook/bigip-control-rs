@@ -207,6 +207,13 @@ func (stage *WorkloadStage) Preview(ctx context.Context) ([]byte, error) {
 		})
 }
 
+// PreviewTyped returns the same checked preview as [WorkloadStage.Preview]
+// with typed participants, a traffic guarantee and optional group evidence.
+func (stage *WorkloadStage) PreviewTyped(ctx context.Context) (EstateStagePreview, error) {
+	body, err := stage.Preview(ctx)
+	return decodeEstateStagePreview(stage.ID(), body, err)
+}
+
 // PreviewConfigSync reads the prior group evidence keyed by writer.
 func (stage *WorkloadStage) PreviewConfigSync(ctx context.Context) (map[string]ConfigSyncEvidence, error) {
 	data, err := stage.execute(ctx,
@@ -230,6 +237,13 @@ func (stage *WorkloadStage) Commit(ctx context.Context) ([]byte, error) {
 		})
 }
 
+// CommitTyped prepares and switches the stage once and returns the typed
+// outcomes. Use the original stage ID and journal after an uncertain result.
+func (stage *WorkloadStage) CommitTyped(ctx context.Context) ([]EstateParticipantOutcome, error) {
+	body, err := stage.Commit(ctx)
+	return decodeEstateStageCommit(stage.ID(), body, err)
+}
+
 // CommitApproved prepares and switches the stage only when its participant
 // previews still match the digest returned by Preview.
 func (stage *WorkloadStage) CommitApproved(ctx context.Context, approval string) ([]byte, error) {
@@ -239,6 +253,13 @@ func (stage *WorkloadStage) CommitApproved(ctx context.Context, approval string)
 		func(ptr *C.bigip_estate_tx, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_estate_transaction_commit_approved_workload(ptr, reviewed, call, out, problem)
 		})
+}
+
+// CommitApprovedTyped checks the approval before switching the stage once and
+// returns typed participant outcomes.
+func (stage *WorkloadStage) CommitApprovedTyped(ctx context.Context, approval string) ([]EstateParticipantOutcome, error) {
+	body, err := stage.CommitApproved(ctx, approval)
+	return decodeEstateStageCommit(stage.ID(), body, err)
 }
 
 // Recover resolves only this stage after checking its intent and scope.

@@ -111,8 +111,9 @@ func TestEstateStageStopsBeforeDecisionOrCommits(t *testing.T) {
 			t.Fatal(err)
 		}
 		preview, err := stage.Preview(ctx)
-		if err != nil || !bytes.Contains(preview, []byte("east-a")) {
-			t.Fatalf("stage preview %s: %v", preview, err)
+		if err != nil || preview.Guarantee.Kind != native.EstateMixedVersions || len(preview.Participants) != 1 ||
+			preview.Participants[0].Name != "east-a" || len(preview.Participants[0].Preview.Blockers) != 0 {
+			t.Fatalf("stage preview %+v: %v", preview, err)
 		}
 		prepared, err := stage.Prepare(ctx)
 		if err != nil {
@@ -130,8 +131,9 @@ func TestEstateStageStopsBeforeDecisionOrCommits(t *testing.T) {
 			}
 		} else {
 			outcomes, err := prepared.Commit(ctx)
-			if err != nil || !bytes.Contains(outcomes, []byte(`"committed":true`)) || device.Commits() != 1 {
-				t.Fatalf("stage outcomes %s: %v", outcomes, err)
+			if err != nil || len(outcomes) != 1 || outcomes[0].Name != "east-a" || outcomes[0].Run == "" ||
+				!outcomes[0].Committed || device.Commits() != 1 {
+				t.Fatalf("stage outcomes %+v: %v", outcomes, err)
 			}
 		}
 	}
@@ -174,8 +176,8 @@ func TestWorkloadStageRecoversOnlyItsMatchingIntent(t *testing.T) {
 	if err := json.Unmarshal(preview, &review); err != nil || review.Approval == "" {
 		t.Fatalf("the stage has no approval: %v", err)
 	}
-	if _, err := stage.CommitApproved(ctx, review.Approval); err == nil {
-		t.Fatal("expected a lost reply")
+	if result, err := stage.CommitApprovedTyped(ctx, review.Approval); result != nil || err == nil {
+		t.Fatalf("expected a lost reply, got %+v: %v", result, err)
 	}
 	eastCount, westCount := east.Commits(), west.Commits()
 

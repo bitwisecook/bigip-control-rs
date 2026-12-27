@@ -81,9 +81,9 @@ func (stage *EstateStage) UseDraft(draft *Transaction) error {
 	return nil
 }
 
-// Preview reads the participants and returns the checked plans and traffic guarantee as JSON.
-func (stage *EstateStage) Preview(ctx context.Context) ([]byte, error) {
-	return stage.native.Preview(ctx)
+// Preview reads the participants and returns the checked plans and traffic guarantee.
+func (stage *EstateStage) Preview(ctx context.Context) (EstateStagePreview, error) {
+	return stage.native.PreviewTyped(ctx)
 }
 
 // Prepare prepares each participant and stops before the durable decision.
@@ -105,9 +105,10 @@ func (stage *EstateStage) Prepare(ctx context.Context) (*PreparedEstateStage, er
 	return prepared, nil
 }
 
-// Commit prepares and switches the participants. It returns their outcomes as JSON.
-func (stage *EstateStage) Commit(ctx context.Context) ([]byte, error) {
-	return stage.native.Commit(ctx)
+// Commit prepares the stage, records the decision and switches the participants.
+// After an uncertain result, check the original stage ID in the journal.
+func (stage *EstateStage) Commit(ctx context.Context) ([]EstateParticipantOutcome, error) {
+	return stage.native.CommitTyped(ctx)
 }
 
 // PreparedEstateStage is a stage that is ready to commit or stop.
@@ -149,13 +150,14 @@ func (prepared *PreparedEstateStage) execute(ctx context.Context,
 	return []byte(goText(body)), nil
 }
 
-// Commit records the decision then switches the participants. It returns their
-// outcomes as JSON. If the wait ends, use the same journal to check the stage.
-func (prepared *PreparedEstateStage) Commit(ctx context.Context) ([]byte, error) {
-	return prepared.execute(ctx,
+// Commit records the decision and switches the participants. If the wait
+// ends, use the original stage ID and journal to check the stage.
+func (prepared *PreparedEstateStage) Commit(ctx context.Context) ([]EstateParticipantOutcome, error) {
+	body, err := prepared.execute(ctx,
 		func(ptr *C.bigip_prepared_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_prepared_estate_commit(ptr, call, out, problem)
 		})
+	return decodeEstateStageCommit(prepared.ID(), body, err)
 }
 
 // Stop aborts before the durable decision and returns the journal status.
