@@ -2,6 +2,7 @@
 
 [Build and install the binding packages](../docs/build-bindings.md) ·
 [API and driver coverage](coverage.md) ·
+[Architecture diagrams and timelines](../docs/guides/README.md#find-a-diagram-by-task) ·
 [Architecture and design](../docs/design/layers.md) ·
 [Device onboarding](../docs/design/device-onboarding.md) ·
 [Project plan](../docs/plan.md)

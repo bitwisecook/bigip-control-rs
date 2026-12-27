@@ -18,6 +18,7 @@ own these device settings.
 <figcaption>Verify native settings and operation-specific readiness before the estate handoff. Keep the scope on hold while the original run remains in doubt.</figcaption>
 </figure>
 
+[Play or step through onboarding](diagrams/onboarding-timeline.html) ·
 [Open the linked diagram](diagrams/device-onboarding-flow.svg) · [Diagram source](diagrams/device-onboarding-flow.dot) ·
 [Verify the handoff evidence](#verify-the-evidence-for-handoff) ·
 [Preview and qualification](execution-timelines.md#preview-and-qualification) ·

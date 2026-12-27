@@ -42,6 +42,16 @@ An adaptor gives an observation for one authority. An estate orders checks and c
 
 [Read a device](managed-appliance.md) · [Plan a rollout](application.md) · [Select a Python API](../../bindings/python/docs/layers.md) · [Diagram source](control-layers.dot)
 
+## Find a diagram by task
+
+| Task | Diagram | Step through the flow |
+| --- | --- | --- |
+| Identify a layer and its owner | [Management stack blocks](#management-stack-diagram) and [request flow](#guide-readme-flow-diagram) | |
+| Connect an application, an estate and the device objects | [Checkout object mapping](../design/checkout-workload.md#object-mapping) and [HA and DNS topology](../design/estate-definition.md#map-dns-publication-to-the-ha-listener) | [Checkout timeline](../design/checkout-workload.md#checkout-timeline) |
+| Compare the five workload forms | [Workload inputs and ownership](../design/checkout-workload.md#choose-a-workload-form) | [Workload timeline](../design/diagrams/workload-timeline.html) |
+| Locate a refusal, a change or an uncertain reply | [Call sequence](../design/execution-timelines.md#checked-execution-sequence) and [run states](../design/execution-timelines.md#checked-execution-state) | [Checked execution timeline](../design/diagrams/execution-timeline.html) |
+| Set up a device and hand it to the estate | [Native and DO onboarding flow](../design/device-onboarding.md#follow-onboarding-to-estate-readiness) | [Onboarding timeline](../design/diagrams/onboarding-timeline.html) |
+
 ## Which execution paths are available?
 
 | Task | Path |

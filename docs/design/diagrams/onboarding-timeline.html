@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Device onboarding timeline</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="stylesheet" href="deployment-timeline.css">
+  <script defer src="checkout-timeline.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Device onboarding timeline</h1>
+    <p>Compare native configuration and Declarative Onboarding (DO) from first contact to estate handoff.</p>
+    <p><a href="../device-onboarding.html#follow-onboarding-to-estate-readiness">Open the static diagram and guide</a></p>
+    <nav aria-label="Device onboarding timeline phases">
+      <ol>
+        <li><a href="#connect">Connect</a></li>
+        <li><a href="#review">Review</a></li>
+        <li><a href="#apply">Apply</a></li>
+        <li><a href="#verify">Verify</a></li>
+        <li><a href="#handoff">Hand off</a></li>
+      </ol>
+    </nav>
+    <div id="timeline-controls" hidden>
+      <button type="button" id="previous">Previous</button>
+      <button type="button" id="next">Next</button>
+      <button type="button" id="play">Play</button>
+      <button type="button" id="pause">Pause</button>
+      <button type="button" id="show-all" aria-pressed="false">Show all phases</button>
+      <p id="phase-status" role="status"></p>
+    </div>
+    <section id="connect" class="phase">
+      <h2>1. Establish device identity</h2>
+      <p>Verify trust before supplying credentials. Confirm the physical member and running software. Assign a management endpoint to each HA member and use a durable journal for changes.</p>
+      <p><a href="../device-onboarding.html#establish-first-contact">First-contact requirements</a></p>
+    </section>
+    <section id="review" class="phase">
+      <h2>2. Review the configuration path</h2>
+      <p>For native operations, inspect licence, readiness, software and module levels. For DO, verify the installed extension version and schema. Compare the full declaration with the baseline, including settings that omission can remove or reset.</p>
+      <p><a href="../device-onboarding.html#configure-the-device-with-declarative-onboarding">Review the DO declaration</a></p>
+    </section>
+    <section id="apply" class="phase">
+      <h2>3. Submit a qualified change</h2>
+      <p>For native operations, qualify the exact change against the device and submit it. For DO, retain the original run and record the returned task ID. A proposed change or advisory result gives no evidence that the device changed.</p>
+      <p><a href="../device-onboarding.html#configure-the-device-with-native-operations">Native configuration steps</a></p>
+    </section>
+    <section id="verify" class="phase">
+      <h2>4. Verify the settings and services</h2>
+      <p>For provisioning, check the module level, MCP running state, and configuration and provisioning readiness. For DO, check the named task and read the affected native settings. Keep the original run held if the task and effects remain unknown.</p>
+      <p><a href="../device-onboarding.html#verify-the-evidence-for-handoff">Verify the handoff evidence</a></p>
+    </section>
+    <section id="handoff" class="phase">
+      <h2>5. Supply current evidence to the estate</h2>
+      <p>Record the management authorities, roles and topology. Verify the readiness evidence for the workload that will use the member. Refresh the evidence before an operation that relies on it.</p>
+      <p><a href="../device-onboarding.html#hand-a-ready-device-to-the-estate">Hand a ready device to the estate</a></p>
+    </section>
+  </main>
+</body>
+</html>

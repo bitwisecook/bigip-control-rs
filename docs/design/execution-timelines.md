@@ -14,7 +14,7 @@ records its decision before switching its participants.
 
 ![Three sequences show preview and qualification, journalled commit, and resolution of an uncertain result. Each sequence identifies the owner and evidence returned.](diagrams/error-execution-sequence.svg)
 
-[Sequence source](diagrams/error-execution-sequence.dot)
+[Play or step through checked execution](diagrams/execution-timeline.html) · [Sequence source](diagrams/error-execution-sequence.dot)
 
 ## Preview and qualification
 

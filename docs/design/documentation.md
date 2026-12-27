@@ -175,6 +175,19 @@ Use British English and [ASD-STE100 guidance](https://www.asd-ste100.org/assets/
 Use short sentences and consistent terms. Keep the names and literal values
 that appear in the software.
 
+## Share material across languages
+
+Keep language-independent contracts, definitions and diagram sources in
+the shared architecture and design guides. Link to the section that explains
+the behaviour. Adapt the node labels and links for each native reference when
+a diagram uses public API names. Use the same diagram directly when its
+labels describe system roles.
+
+Keep the signature, call style, resource lifetime, exceptions and runnable
+examples in the native manual. Explain differences where they affect the
+caller. Include the shared guides, glossary and diagram assets in each
+downloadable manual.
+
 ## Review a page
 
 Check the page as a reader enters it from search or from a direct fragment.
@@ -185,5 +198,13 @@ Check the page as a reader enters it from search or from a direct fragment.
 4. Follow the highlighted symbols, diagram links and glossary links.
 5. Check the same paths in the unpacked manual without a network connection.
 
-Record which pages and generated families pass these checks. Use that record
+Check diagram labels, lines, links and focus in both colour schemes.
+For a timeline, also check its direct phase links, keyboard controls and
+static view with scripts disabled.
+
+Record coverage against the public entities in each language. An entry
+counts when its applicable template sections, native example and rendered
+links pass review. Give an alias or generated entry credit through the
+canonical page only when the link resolves and that page identifies the
+same behaviour. Use the review record
 with the [delivery plan](../plan.md#acceptance-and-release).

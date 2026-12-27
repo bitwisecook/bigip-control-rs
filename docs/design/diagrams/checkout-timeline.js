@@ -6,26 +6,31 @@ const previous = document.querySelector("#previous");
 const next = document.querySelector("#next");
 const play = document.querySelector("#play");
 const pause = document.querySelector("#pause");
+const showAll = document.querySelector("#show-all");
 const status = document.querySelector("#phase-status");
 let timer = null;
 let current = 0;
+let overview = false;
 
 function show(index) {
     current = Math.max(0, Math.min(index, phases.length - 1));
     phases.forEach((phase, position) => {
-        phase.hidden = position !== current;
-        phase.toggleAttribute("data-current", position === current);
+        phase.hidden = !overview && position !== current;
+        phase.toggleAttribute("data-current", !overview && position === current);
     });
     links.forEach((link, position) => {
-        if (position === current) {
+        if (!overview && position === current) {
             link.setAttribute("aria-current", "step");
         } else {
             link.removeAttribute("aria-current");
         }
     });
-    status.textContent = `Phase ${current + 1} of ${phases.length}`;
-    previous.disabled = current === 0;
-    next.disabled = current === phases.length - 1;
+    status.textContent = overview
+        ? `All ${phases.length} phases`
+        : `Phase ${current + 1} of ${phases.length}`;
+    showAll.setAttribute("aria-pressed", String(overview));
+    previous.disabled = overview || current === 0;
+    next.disabled = overview || current === phases.length - 1;
     play.disabled = timer !== null || next.disabled;
     pause.disabled = timer === null;
 }
@@ -42,6 +47,7 @@ function showFragment() {
 }
 
 function advance(index) {
+    overview = false;
     show(index);
     const fragment = `#${phases[current].id}`;
     try {
@@ -64,6 +70,10 @@ play.addEventListener("click", () => {
     show(current);
 });
 pause.addEventListener("click", stop);
+showAll.addEventListener("click", () => {
+    overview = !overview;
+    stop();
+});
 links.forEach((link, index) => link.addEventListener("click", event => {
     event.preventDefault();
     stop();
