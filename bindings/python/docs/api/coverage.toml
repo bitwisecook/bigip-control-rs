@@ -153,6 +153,7 @@ manual_title = "Plan and commit a typed change"
 manual = "bindings/python/docs/adaptor.html"
 
 [entities."bigip_control.model.ltm.Pool"]
+inherited_members = "_Holder"
 family = "pool-member"
 context = ":class:`Pool` is a typed :term:`observation` of an ``ltm/pool``. A view can include the pool's members and links from the same read. Use the observation to inspect configuration before you draft a change."
 effect_title = "Read the observed members"
@@ -164,6 +165,7 @@ snippet = "read_member"
 terms = ["Observation", "Backend pool"]
 
 [entities."bigip_control.model.ltm.PoolMember"]
+inherited_members = "_Holder"
 family = "pool-member"
 context = ":class:`PoolMember` is one observed endpoint in an LTM pool. Read its ratio to check the member's configured weight. The ratio does not report current traffic."
 effect_title = "Read the configured ratio"
@@ -1885,6 +1887,7 @@ terms = ["Observation", "View"]
 
 
 [entities."bigip_control.model.ltm.Node"]
+inherited_members = "_Holder"
 family = "virtual-topology"
 context = "Node describes a backend host that can be referenced by an LTM pool member."
 effect_title = "Inspect the backend address"
@@ -6943,3 +6946,838 @@ diagram = "python-tcp-profile"
 example = "tcp-profile-parent-python-example"
 snippet = "inspect_child"
 primary_properties = ["defaults_from"]
+
+[families.local-traffic-policy]
+title = "Read a saved local traffic policy and its match strategy"
+source = "bindings/python/examples/adaptor/inspect_local_traffic_policy.py"
+expected = "Required feature: http; strategy link: /Common/checkout-match (not-loaded)\nRule 1: images (Image paths)\nRule 2: account (Account paths)\nLoaded strategy: /Common/checkout-match (first-match)"
+example_caption = "Read two rule ordinals and load the strategy from the saved policy's named link"
+diagram_caption = "The policy holds named rules. Each saved ordinal describes a rule's position. The match strategy is a separate linked object."
+diagram_alt = "Device.load gives the policy view. The policy's rules contain named entries with ordinals. Its strategy link gives a configured name. A followed load gives the strategy object."
+design_title = "LTM policy rules, strategy and release"
+design = "docs/design/policy-content.md#ltm-policies"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the listener that uses a policy", target = "bigip_control.model.ltm.Virtual" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.Policy"]
+family = "local-traffic-policy"
+context = "Policy represents the read-only Python model of a native ltm/policy object. A local traffic policy defines rules for traffic handling."
+effect_title = "Read named rules and the policy's configured requirements"
+effect = "Read rules to select an entry by name and requires to inspect the configured feature list. Read links.strategy for the selected match strategy's name. Review the attachment separately to find which virtual server uses the policy."
+usage = "The example reads the saved http requirement and a named strategy before loading the strategy object."
+terms = ["LTM", "Observation", "View"]
+diagram = "python-local-traffic-policy"
+example = "local-traffic-policy-python-example"
+snippet = "inspect_policy"
+primary_properties = ["rules", "requires", "strategy", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.PolicyLinks"]
+family = "local-traffic-policy"
+context = "PolicyLinks gives the individual reference results for a native local traffic policy."
+effect_title = "Read the strategy name with its link evidence"
+effect = "Read strategy for the configured strategy reference. A name with a not-loaded reason lets you identify the target before you request its fields."
+usage = "The first load produces the strategy name and its not-loaded reason. The complete script follows the same link."
+terms = ["LTM", "Observation", "View"]
+diagram = "python-local-traffic-policy"
+example = "local-traffic-policy-python-example"
+snippet = "inspect_policy"
+primary_properties = ["strategy", "draft_copy", "published_copy"]
+
+[entities."bigip_control.model.ltm.PolicyRule"]
+family = "local-traffic-policy"
+context = "PolicyRule is a named entry in the local traffic policy's rules mapping."
+effect_title = "Read a rule's saved position"
+effect = "Use the mapping key to select a rule. Read ordinal for its position when the source reports it. Check ordinals explicitly when the order matters to your code."
+usage = "The example prints two descriptions in their saved ordinal order. The mapping iteration itself supplies the two entries in a different order."
+terms = ["LTM", "Observation", "View"]
+diagram = "python-local-traffic-policy"
+example = "local-traffic-policy-python-example"
+snippet = "inspect_rules"
+primary_properties = ["ordinal", "description", "actions", "conditions"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.PolicyStrategy"]
+family = "local-traffic-policy"
+context = "PolicyStrategy represents the match strategy object that a local traffic policy names."
+effect_title = "Inspect the match strategy after following the reference"
+effect = "Read strategy on the loaded object to see the configured strategy mode. Inspect the rule entries, attachment and traffic evidence when assessing the policy's behaviour."
+usage = "The example follows the selected strategy link and verifies the stored first-match setting."
+terms = ["LTM", "Observation", "View"]
+diagram = "python-local-traffic-policy"
+example = "local-traffic-policy-python-example"
+snippet = "inspect_strategy"
+primary_properties = ["strategy", "operands"]
+legacy_generated_effect = "read-strategy"
+
+[families.dns-service-records]
+title = "Read configured MX, SRV and NAPTR pool and member placement"
+source = "bindings/python/examples/adaptor/inspect_dns_pool_order.py"
+arguments = ["--service-records"]
+expected = "MX /Common/checkout.example.test: pool /Common/checkout-mail, order 0, ratio 3\nMX member 0: /Common/mail.example.test, ratio 2; TTL 60 s\nSRV /Common/_checkout._tcp.example.test: pool /Common/checkout-service, order 0, ratio 2\nSRV member 0: /Common/service.example.test, ratio 5; TTL 30 s\nNAPTR /Common/checkout.example.test: pool /Common/checkout-discovery, order 0, ratio 1\nNAPTR member 0: /Common/discovery.example.test, ratio 4; TTL 90 s"
+example_caption = "Read three record-type-specific placements and each named pool from a saved SCF"
+diagram_caption = "Each Wide IP uses the pool and member types for its DNS record type. Read the Wide IP placement before loading the named pool."
+diagram_alt = "Device.load reads one of the MX, SRV or NAPTR Wide IPs. Each gives its own type of named pool placement. Loading that pool gives its configured member entries."
+design_title = "Read the DNS serving path and traffic commit point"
+design = "docs/design/layers.md#the-traffic-commit-point"
+manual_title = "Plan a DNS traffic change"
+manual = "bindings/python/docs/estate-deployment.html#plan-a-bluegreen-or-canary-release"
+related = [{ action = "Read a scoped view", target = "bigip_control.Device.load" }, { action = "Inspect the serving path", target = "bigip_control.ServingPath" }]
+
+[entities."bigip_control.model.gtm.WideipMx"]
+family = "dns-service-records"
+context = "Use WideipMx to read the configured Wide IP for the domain's mail exchange records."
+effect_title = "Read saved MX pool selection"
+effect = "Load this kind using the qualified owner name. Read pool_lb_mode for the configured pool-selection mode and pools for its named placements. Use a DNS query to check the records actually returned."
+usage = "The example loads /Common/checkout.example.test, checks ratio mode and selects the /Common/checkout-mail placement."
+terms = ["MX record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_mx_entry"
+link_map = "dns-service-records-mx"
+primary_properties = ["pools", "pool_lb_mode", "last_resort_pool"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipMxPool"]
+family = "dns-service-records"
+context = "WideipMxPool is one named pool placement on a Wide IP for MX records."
+effect_title = "Read the pool's configured order and ratio"
+effect = "Read order and ratio on the named placement in WideipMx.pools. Load PoolMx by the placement's qualified name to inspect its separate member configuration."
+usage = "The example checks order 0 and ratio 3 for /Common/checkout-mail, then loads the pool by that name."
+terms = ["MX record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_mx_entry"
+link_map = "dns-service-records-mx"
+primary_properties = ["order", "ratio"]
+legacy_generated_effect = "read-order"
+
+[entities."bigip_control.model.gtm.PoolMx"]
+family = "dns-service-records"
+context = "PoolMx represents the settings and members of a BIG-IP DNS MX pool."
+effect_title = "Read the answer lifetime and find the configured members"
+effect = "Read ttl in seconds and members for named entries in the selected MX pool. Compare this saved lifetime with a DNS response if you need to verify an advertised TTL."
+usage = "The example loads /Common/checkout-mail separately from the Wide IP and verifies the saved 60-second TTL."
+terms = ["MX record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_mx_pool"
+link_map = "dns-service-records-mx"
+primary_properties = ["ttl", "members", "load_balancing_mode"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.PoolMxMember"]
+family = "dns-service-records"
+context = "PoolMxMember represents a configured entry in a BIG-IP DNS MX pool."
+effect_title = "Inspect the member's saved placement and weight"
+effect = "Read member_order for the configured position and ratio for the weight that the pool configuration gives the member. Inspect MX preference in a DNS reply when you need the order of the advertised mail exchangers."
+usage = "The example reads /Common/mail.example.test at member order 0 with ratio 2."
+terms = ["MX record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_mx_pool"
+link_map = "dns-service-records-mx"
+primary_properties = ["member_order", "ratio", "enabled"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipSrv"]
+family = "dns-service-records"
+context = "Use WideipSrv to read the configured Wide IP for the named service and transport."
+effect_title = "Read saved SRV pool selection"
+effect = "Load this kind using the qualified owner name. Read pool_lb_mode for the configured pool-selection mode and pools for its named placements. Use a DNS query to check the records actually returned."
+usage = "The example loads /Common/_checkout._tcp.example.test, checks ratio mode and selects the /Common/checkout-service placement."
+terms = ["SRV record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_srv_entry"
+link_map = "dns-service-records-srv"
+primary_properties = ["pools", "pool_lb_mode", "last_resort_pool"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipSrvPool"]
+family = "dns-service-records"
+context = "WideipSrvPool is one named pool placement on a Wide IP for SRV records."
+effect_title = "Read the pool's configured order and ratio"
+effect = "Read order and ratio on the named placement in WideipSrv.pools. Load PoolSrv by the placement's qualified name to inspect its separate member configuration."
+usage = "The example checks order 0 and ratio 2 for /Common/checkout-service, then loads the pool by that name."
+terms = ["SRV record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_srv_entry"
+link_map = "dns-service-records-srv"
+primary_properties = ["order", "ratio"]
+legacy_generated_effect = "read-order"
+
+[entities."bigip_control.model.gtm.PoolSrv"]
+family = "dns-service-records"
+context = "PoolSrv represents the settings and members of a BIG-IP DNS SRV pool."
+effect_title = "Read the answer lifetime and find the configured members"
+effect = "Read ttl in seconds and members for named entries in the selected SRV pool. Compare this saved lifetime with a DNS response if you need to verify an advertised TTL."
+usage = "The example loads /Common/checkout-service separately from the Wide IP and verifies the saved 30-second TTL."
+terms = ["SRV record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_srv_pool"
+link_map = "dns-service-records-srv"
+primary_properties = ["ttl", "members", "load_balancing_mode"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.PoolSrvMember"]
+family = "dns-service-records"
+context = "PoolSrvMember represents a configured entry in a BIG-IP DNS SRV pool."
+effect_title = "Inspect the member's saved placement and weight"
+effect = "Read member_order for the configured position and ratio for the weight that the pool configuration gives the member. Inspect SRV priority and weight in a DNS reply when you need the values the client receives."
+usage = "The example reads /Common/service.example.test at member order 0 with ratio 5."
+terms = ["SRV record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_srv_pool"
+link_map = "dns-service-records-srv"
+primary_properties = ["member_order", "ratio", "enabled"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipNaptr"]
+family = "dns-service-records"
+context = "Use WideipNaptr to read the configured Wide IP for the domain's service-discovery rewrite records."
+effect_title = "Read saved NAPTR pool selection"
+effect = "Load this kind using the qualified owner name. Read pool_lb_mode for the configured pool-selection mode and pools for its named placements. Use a DNS query to check the records actually returned."
+usage = "The example loads /Common/checkout.example.test, checks ratio mode and selects the /Common/checkout-discovery placement."
+terms = ["NAPTR record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_naptr_entry"
+link_map = "dns-service-records-naptr"
+primary_properties = ["pools", "pool_lb_mode", "last_resort_pool"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipNaptrPool"]
+family = "dns-service-records"
+context = "WideipNaptrPool is one named pool placement on a Wide IP for NAPTR records."
+effect_title = "Read the pool's configured order and ratio"
+effect = "Read order and ratio on the named placement in WideipNaptr.pools. Load PoolNaptr by the placement's qualified name to inspect its separate member configuration."
+usage = "The example checks order 0 and ratio 1 for /Common/checkout-discovery, then loads the pool by that name."
+terms = ["NAPTR record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_naptr_entry"
+link_map = "dns-service-records-naptr"
+primary_properties = ["order", "ratio"]
+legacy_generated_effect = "read-order"
+
+[entities."bigip_control.model.gtm.PoolNaptr"]
+family = "dns-service-records"
+context = "PoolNaptr represents the settings and members of a BIG-IP DNS NAPTR pool."
+effect_title = "Read the answer lifetime and find the configured members"
+effect = "Read ttl in seconds and members for named entries in the selected NAPTR pool. Compare this saved lifetime with a DNS response if you need to verify an advertised TTL."
+usage = "The example loads /Common/checkout-discovery separately from the Wide IP and verifies the saved 90-second TTL."
+terms = ["NAPTR record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_naptr_pool"
+link_map = "dns-service-records-naptr"
+primary_properties = ["ttl", "members", "load_balancing_mode"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.PoolNaptrMember"]
+family = "dns-service-records"
+context = "PoolNaptrMember represents a configured entry in a BIG-IP DNS NAPTR pool."
+effect_title = "Inspect the member's saved placement and weight"
+effect = "Read member_order for the configured position and ratio for the weight that the pool configuration gives the member. Inspect NAPTR order and preference in a DNS reply when you need to compare the advertised rewrite rules."
+usage = "The example reads /Common/discovery.example.test at member order 0 with ratio 4."
+terms = ["NAPTR record", "Wide IP", "DNS pool"]
+diagram = "python-dns-service-records"
+example = "dns-service-records-python-example"
+snippet = "inspect_naptr_pool"
+link_map = "dns-service-records-naptr"
+primary_properties = ["member_order", "ratio", "enabled"]
+legacy_generated_effect = "read-description"
+
+[families.dns-server-topology]
+title = "Read a saved DNS server, device addresses and service endpoint"
+source = "bindings/python/examples/adaptor/inspect_dns_server.py"
+expected = "DNS server /Common/edge: data centre /Common/west (not-loaded)\nDevice edge-one: 192.0.2.101 192.0.2.102\nDevice edge-two: addresses unread\nVirtual server /Common/checkout: 192.0.2.80:443; link /Common/edge-link (not-loaded)\nLoaded data centre /Common/west: West"
+example_caption = "Read the saved server relationships and field evidence, then follow the data centre reference"
+diagram_caption = "The DNS server holds device and virtual server entries. The data centre and explicit link are named references to other objects."
+diagram_alt = "Device.load gives the DNS server view. Read the device address evidence and the virtual server destination. The virtual server link supplies its configured name. A separate followed load resolves the server's data centre."
+design_title = "Read the DNS serving path and traffic commit point"
+design = "docs/design/layers.md#the-traffic-commit-point"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the DNS pool's member placement", target = "bigip_control.model.gtm.PoolAMember" }, { action = "Inspect the data centre's named prober pool", target = "bigip_control.model.gtm.ProberPool" }, { action = "Inspect destination addresses and ports", target = "bigip_control.model.addresses.Destination" }, { action = "Inspect field evidence", target = "bigip_control.FieldState" }]
+
+[entities."bigip_control.model.gtm.Server"]
+family = "dns-server-topology"
+context = "Server represents a native gtm/server configuration object."
+effect_title = "Select the device and virtual server whose settings you need"
+effect = "Read devices and virtual_servers as maps of configured entries. Read links.datacenter for the configured data centre reference. Use operational evidence to check a device or virtual server's current availability."
+usage = "The example loads a named DNS server and reads the data centre link before it inspects the two device entries and the virtual server."
+terms = ["BIG-IP DNS server object", "DNS data centre", "Observation", "View"]
+diagram = "python-dns-server"
+example = "dns-server-topology-python-example"
+snippet = "inspect_server"
+primary_properties = ["devices", "virtual_servers", "datacenter", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.ServerLinks"]
+family = "dns-server-topology"
+context = "ServerLinks gives individual reference results for a native DNS server object."
+effect_title = "Read the configured data centre before following it"
+effect = "Read datacenter for the name and evidence of the server's configured data centre. The name can be available while the target reports not-loaded. Ask for the datacenter follow path when you need the target's settings."
+usage = "The initial read checks the name of the data centre and the not-loaded reason. The complete script follows it in a separate load."
+terms = ["BIG-IP DNS server object", "DNS data centre", "View"]
+diagram = "python-dns-server"
+example = "dns-server-topology-python-example"
+snippet = "inspect_server"
+primary_properties = ["datacenter", "prober_pool"]
+
+[entities."bigip_control.model.gtm.ServerDevice"]
+family = "dns-server-topology"
+context = "ServerDevice is one device entry in the DNS server configuration."
+effect_title = "Check address evidence before reading the address list"
+effect = "Use field_state to check addresses. Plain addresses can be available as space-separated text. An address block with translation can leave the addresses field unread. Preserve the unread state when reporting what the source supplies."
+usage = "The example reads two known plain addresses from one entry and checks unread on the entry that has a translated address."
+terms = ["BIG-IP DNS server object", "Observation", "View"]
+diagram = "python-dns-server"
+example = "dns-server-topology-python-example"
+snippet = "inspect_devices"
+primary_properties = ["addresses", "description"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.ServerVirtualServer"]
+family = "dns-server-topology"
+context = "ServerVirtualServer represents a DNS server's named virtual server entry."
+effect_title = "Read the saved service destination"
+effect = "Read destination for the configured address and port. Use links.explicit_link_name to inspect the configured explicit link when the entry supplies it. Check operational evidence to establish whether the destination currently serves traffic."
+usage = "The example selects /Common/checkout and reads the saved 192.0.2.80:443 destination and configured link."
+terms = ["BIG-IP DNS server object", "Observation", "View"]
+diagram = "python-dns-server"
+example = "dns-server-topology-python-example"
+snippet = "inspect_virtual_server"
+primary_properties = ["destination", "explicit_link_name", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.ServerVirtualServerLinks"]
+family = "dns-server-topology"
+context = "ServerVirtualServerLinks gives individual reference results for an entry in a DNS server's virtual server map."
+effect_title = "Read the configured explicit link and its evidence"
+effect = "Read explicit_link_name for the named DNS link object. A scoped view can retain the configured name with a not-loaded reason. Use the link name for a separate read when you need its settings."
+usage = "The example verifies the qualified /Common/edge-link reference and its not-loaded state alongside the saved destination."
+terms = ["BIG-IP DNS server object", "Observation", "View"]
+diagram = "python-dns-server"
+example = "dns-server-topology-python-example"
+snippet = "inspect_virtual_server"
+primary_properties = ["explicit_link_name"]
+
+[entities."bigip_control.model.gtm.Datacenter"]
+family = "dns-server-topology"
+context = "Datacenter represents the configuration of a BIG-IP DNS data centre."
+effect_title = "Read the linked site's configured settings"
+effect = "Load the named data centre directly, or follow datacenter from a server. Read location for the saved site description and prober_preference for the configured preference when the source reports it."
+usage = "The example follows the server's data centre link and verifies the location on the resulting object."
+terms = ["BIG-IP DNS server object", "DNS data centre", "Observation", "View"]
+diagram = "python-dns-server"
+example = "dns-server-topology-python-example"
+snippet = "inspect_data_centre"
+primary_properties = ["location", "description", "prober_preference", "prober_pool", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[families.dns-listener]
+title = "Read a saved DNS listener and its attached DNS profile"
+source = "bindings/python/examples/adaptor/inspect_dns_listener.py"
+expected = "Listener: 192.0.2.53:53 udp; VLAN /Common/dns-clients\nForwarding pool: /Common/forward-resolvers (not-loaded); VLAN target: not-loaded\nProfile attachments: /Common/review-dns-profile all; /Common/udp clientside\nDNS profile: GTM enabled; unhandled query action allow\nDNS profile parent: /Common/dns-base (not-loaded)"
+example_caption = "Read the saved UDP endpoint, scoped links and attachments, then load the named DNS profile"
+diagram_caption = "The listener sets the receiving endpoint. Each profile attachment names a separate object. Load the DNS profile to inspect DNS processing settings."
+diagram_alt = "Device.load gives the DNS listener. Separate paths inspect its forwarding pool and VLAN links or its named profile attachments. A second load supplies the DNS profile, which has its own parent link."
+design_title = "DNS traffic switching and operational evidence"
+design = "docs/design/layers.md#the-traffic-commit-point"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the VLAN configuration", target = "bigip_control.model.net.Vlan" }, { action = "Read the local traffic forwarding pool", target = "bigip_control.model.ltm.Pool" }, { action = "Read a Wide IP's DNS pool placement", target = "bigip_control.model.gtm.WideipA" }]
+
+[entities."bigip_control.model.gtm.Listener"]
+family = "dns-listener"
+context = "Listener represents a native gtm/listener configuration object for DNS traffic."
+effect_title = "Read the saved endpoint, protocol and VLAN restriction"
+effect = "Read address, port and ip_protocol for the configured receiving endpoint. Use vlans_enabled and vlans to check which VLAN names the configuration selects. Use profiles to identify the named attachment whose settings you need."
+usage = "The example reads the saved 192.0.2.53 UDP port 53 endpoint and its restricted VLAN before inspecting its profile attachments."
+terms = ["DNS listener", "DNS profile", "VLAN", "Observation"]
+diagram = "python-dns-listener"
+example = "dns-listener-python-example"
+snippet = "inspect_listener"
+primary_properties = ["address", "port", "ip_protocol", "vlans_enabled", "vlans", "profiles", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.ListenerLinks"]
+family = "dns-listener"
+context = "ListenerLinks gives individual reference results for a native DNS listener."
+effect_title = "Read the configured VLAN and forwarding pool names"
+effect = "Read pool for the configured local traffic forwarding pool and vlans for the network links. Each result can retain its configured name while the target remains not-loaded. Load the relevant named object separately to inspect its settings."
+usage = "The example checks the named LTM pool and VLAN link with their not-loaded reasons."
+terms = ["DNS listener", "VLAN", "LTM", "View"]
+diagram = "python-dns-listener"
+example = "dns-listener-python-example"
+snippet = "inspect_listener"
+primary_properties = ["pool", "vlans", "rules"]
+
+[entities."bigip_control.model.gtm.ListenerProfile"]
+family = "dns-listener"
+context = "ListenerProfile represents one named profile attachment on a native DNS listener."
+effect_title = "Read the context of a profile attachment"
+effect = "Read the attachment's context and its name from the profiles mapping. Use the name and the type of the profile in a separate load to inspect the profile itself."
+usage = "The example checks the all context of its DNS profile attachment and the clientside context of its UDP profile attachment."
+terms = ["DNS listener", "DNS profile", "View"]
+diagram = "python-dns-listener"
+example = "dns-listener-python-example"
+snippet = "inspect_attachments"
+primary_properties = ["context"]
+legacy_generated_effect = "read-context"
+
+[entities."bigip_control.model.ltm.ProfileDns"]
+family = "dns-listener"
+context = "ProfileDns represents the native ltm/profile/dns configuration that a listener can name as an attachment."
+effect_title = "Read the configured DNS processing settings"
+effect = "Read enable_gtm to inspect the setting for BIG-IP DNS load balancing and unhandled_query_action to inspect the configured action for queries that other processing did not handle. Check a scoped DNS response to establish the behaviour of the active listener."
+usage = "The example uses the attachment name to load the separate profile and verifies the saved GTM enabled and allow settings."
+terms = ["DNS listener", "DNS profile", "Observation", "View"]
+diagram = "python-dns-listener"
+example = "dns-listener-python-example"
+snippet = "inspect_profile"
+primary_properties = ["enable_gtm", "unhandled_query_action", "defaults_from", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileDnsLinks"]
+family = "dns-listener"
+context = "ProfileDnsLinks gives individual reference results for a native DNS profile."
+effect_title = "Find the configured parent of a loaded DNS profile"
+effect = "Read defaults_from for the parent name and link evidence. If the result has a not-loaded reason, ask for a followed view before reading the parent's fields."
+usage = "The example checks the configured /Common/dns-base parent link and its not-loaded reason during a scoped profile read."
+terms = ["DNS profile", "Observation", "View"]
+diagram = "python-dns-listener"
+example = "dns-listener-python-example"
+snippet = "inspect_profile"
+primary_properties = ["defaults_from", "cache", "log_profile", "dns_security"]
+
+[families.as3-transports]
+title = "Read declared TCP and UDP services and their shared address"
+source = "bindings/python/examples/document/trace_as3_transports.py"
+expected = "Declared services: tcp:53 and udp:53\nShared declared address: 192.0.2.53; 2 references\nTCP ingress: /edge/dns/ingressTcp, Nagle auto; existing egress: /Common/tcp\nUDP profile: /edge/dns/datagram, idle timeout 45 s; datagram balancing enabled"
+example_caption = "Parse a local declaration, inspect its two transport services and follow their declared references"
+diagram_caption = "Two transport services can refer to the same declared address. TCP profile settings can refer to a local block on one side and a named device profile on the other."
+diagram_alt = "The parsed AS3 document gives TCP and UDP service declarations, both pointing to the same service address. The TCP profile pair points to a local ingress profile and existing egress profile. The UDP service points to a local UDP profile."
+design_title = "Read the engine and typed-declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect the native TCP profile", target = "bigip_control.model.ltm.ProfileTcp" }, { action = "Read a device reference", target = "bigip_control.document.DeviceLink" }, { action = "Find references to a declaration block", target = "bigip_control.document.DocumentNode" }]
+
+[entities."bigip_control.document.as3.ServiceTcp"]
+family = "as3-transports"
+context = "ServiceTcp is the typed representation of a Service_TCP block in a parsed AS3 document."
+effect_title = "Read the declared listening address, port and TCP profile settings"
+effect = "Read virtual_addresses and virtual_port for the declared endpoint. Use profile_tcp to inspect the TCP profile choice or separate ingress and egress settings when the document supplies them. The parser gives local settings and reference results."
+usage = "The example compares the declared TCP port with the UDP service, traces their common address and then inspects the two TCP profile settings."
+terms = ["Declaration", "TCP", "AS3 service address"]
+diagram = "python-as3-transports"
+example = "as3-transports-python-example"
+snippet = "read_services"
+primary_properties = ["layer4", "virtual_addresses", "virtual_port", "profile_tcp", "pool"]
+
+[entities."bigip_control.document.as3.ServiceTcpProfileTcp"]
+family = "as3-transports"
+context = "ServiceTcpProfileTcp represents the structured profileTCP choice of a declared TCP service."
+effect_title = "Distinguish ingress and egress profile references"
+effect = "Read ingress and egress separately when the document supplies a profile for each side. Check each result for a local TcpProfile, a DeviceLink or a named value before using it. Read use or bigip when the choice supplies one reference for the TCP profile."
+usage = "The example reads a local ingress block and a DeviceLink that names the existing /Common/tcp egress profile."
+terms = ["Declaration", "TCP"]
+diagram = "python-as3-transports"
+example = "as3-transports-python-example"
+snippet = "read_tcp_profiles"
+primary_properties = ["ingress", "egress", "use", "bigip"]
+
+[entities."bigip_control.document.as3.ServiceUdp"]
+family = "as3-transports"
+context = "ServiceUdp is the typed representation of a Service_UDP block in a parsed AS3 document."
+effect_title = "Read the declared UDP endpoint and datagram profile"
+effect = "Read virtual_addresses, virtual_port and layer4 to inspect the declared UDP endpoint. Read profile_udp to inspect the chosen profile. A local UdpProfile supplies declared fields and a DeviceLink supplies the path of a device object."
+usage = "The example reads the UDP and TCP services on the same declared address and port and follows only the UDP service to the datagram profile."
+terms = ["Declaration", "UDP", "AS3 service address"]
+diagram = "python-as3-transports"
+example = "as3-transports-python-example"
+snippet = "read_services"
+primary_properties = ["layer4", "virtual_addresses", "virtual_port", "profile_udp", "pool"]
+
+[entities."bigip_control.document.as3.TcpProfile"]
+family = "as3-transports"
+context = "TcpProfile represents an AS3 TCP_Profile block referenced by a service declaration."
+effect_title = "Read the declared TCP processing fields"
+effect = "Read nagle and delayed_acks for the selected Nagle mode and delayed acknowledgement setting. Use the block's document path to identify which declared service profile you inspected. Obtain runtime evidence separately when you need connection behaviour."
+usage = "The example follows the local ingress profile and verifies its Nagle mode and delayed acknowledgement setting."
+terms = ["Declaration", "TCP", "Nagle algorithm"]
+diagram = "python-as3-transports"
+example = "as3-transports-python-example"
+snippet = "read_tcp_profiles"
+primary_properties = ["nagle", "delayed_acks", "idle_timeout"]
+
+[entities."bigip_control.document.as3.UdpProfile"]
+family = "as3-transports"
+context = "UdpProfile represents an AS3 UDP_Profile block referenced by a service declaration."
+effect_title = "Read the declared timeout and datagram balancing settings"
+effect = "Read idle_timeout in seconds and datagram_load_balancing for the declared datagram setting. Read the profile node's path to locate its declaration before comparing it with an observed device profile."
+usage = "The example follows the UDP service to its local profile and verifies a 45-second idle timeout with datagram balancing enabled."
+terms = ["Declaration", "UDP"]
+diagram = "python-as3-transports"
+example = "as3-transports-python-example"
+snippet = "read_udp_profile"
+primary_properties = ["idle_timeout", "datagram_load_balancing"]
+
+[entities."bigip_control.document.as3.ServiceAddress"]
+family = "as3-transports"
+context = "ServiceAddress represents an AS3 Service_Address block that other blocks can refer to."
+effect_title = "Identify services that share a declared address object"
+effect = "Read virtual_address for the declared address. Use node.used_by to find each source location that refers to this object in the document. Check those locations before changing settings on an address that more than one declaration uses."
+usage = "The example finds both a TCP and a UDP declaration that refer to the same local address."
+terms = ["Declaration", "AS3 service address", "TCP", "UDP"]
+diagram = "python-as3-transports"
+example = "as3-transports-python-example"
+snippet = "read_address"
+primary_properties = ["virtual_address", "traffic_group", "route_advertisement"]
+
+[families.as3-endpoint-policy]
+title = "Read a declared hostname match and two forwarding targets"
+source = "bindings/python/examples/document/trace_as3_endpoint_policy.py"
+expected = "Policy: first-match; ordered rules: images, default\nimages: request host equals images.example.test\nDeclared pool: /edge/web/imagesPool; existing pool: /Common/fallback"
+example_caption = "Parse a first-match policy, inspect the host comparison and follow both forwarding targets"
+diagram_caption = "The service points to a policy and its ordered rules. Each rule has conditions and actions. A forwarding selection can name a pool declared in the document or one on a device."
+diagram_alt = "ServiceHttp links to the endpoint policy and a rule. The condition branch has a host condition and comparison settings. The action branch has a forwarding action and the selected pool."
+design_title = "LTM policy rules, strategy and release"
+design = "docs/design/policy-content.md#ltm-policies"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect the service declaration", target = "bigip_control.document.as3.ServiceHttp" }, { action = "Inspect an observed native policy", target = "bigip_control.model.ltm.Policy" }, { action = "Read a device reference", target = "bigip_control.document.DeviceLink" }]
+
+[entities."bigip_control.document.as3.EndpointPolicy"]
+family = "as3-endpoint-policy"
+context = "EndpointPolicy represents an AS3 Endpoint_Policy declaration that a service can reference."
+effect_title = "Read the strategy and the ordered rule list"
+effect = "Read strategy to identify the declared match strategy. Read rules in the order that the document supplies. Before a change, check which services refer to the policy."
+usage = "The example follows an HTTP service to its endpoint policy and verifies first-match with the images rule before the default rule."
+terms = ["Declaration", "AS3 endpoint policy"]
+diagram = "python-as3-endpoint-policy"
+example = "as3-endpoint-policy-python-example"
+snippet = "read_policy"
+primary_properties = ["strategy", "rules", "custom_strategy"]
+
+[entities."bigip_control.document.as3.EndpointPolicyRule"]
+family = "as3-endpoint-policy"
+context = "EndpointPolicyRule is a named rule in an AS3 endpoint policy."
+effect_title = "Inspect the conditions and actions of one named rule"
+effect = "Read name to identify the rule. Use conditions to inspect its declared match inputs and actions to inspect the requested steps. Preserve their order when reporting the policy."
+usage = "The example identifies a named host rule and the later rule with an empty condition list."
+terms = ["Declaration", "AS3 endpoint policy"]
+diagram = "python-as3-endpoint-policy"
+example = "as3-endpoint-policy-python-example"
+snippet = "read_policy"
+primary_properties = ["name", "conditions", "actions"]
+
+[entities."bigip_control.document.as3.PolicyCondition"]
+family = "as3-endpoint-policy"
+context = "PolicyCondition is the common Python type for AS3 endpoint policy conditions."
+effect_title = "Identify the declared condition before reading its fields"
+effect = "Read type to identify the condition variant. Check the returned object's class before reading fields that apply only to that variant."
+usage = "The example finds httpHost and checks PolicyConditionHttpHost before reading the comparison."
+terms = ["Declaration", "AS3 endpoint policy"]
+diagram = "python-as3-endpoint-policy"
+example = "as3-endpoint-policy-python-example"
+snippet = "read_host_condition"
+primary_properties = ["type"]
+
+[entities."bigip_control.document.as3.PolicyConditionHttpHost"]
+family = "as3-endpoint-policy"
+context = "PolicyConditionHttpHost is the condition variant for a declared HTTP host match."
+effect_title = "Read the host comparison and its declared event"
+effect = "Read event to identify when the condition applies. Use host to inspect the comparison of the host component when the rule supplies that comparison."
+usage = "The example reads the request event and its host equals comparison for images.example.test."
+terms = ["Declaration", "AS3 endpoint policy"]
+diagram = "python-as3-endpoint-policy"
+example = "as3-endpoint-policy-python-example"
+snippet = "read_host_condition"
+primary_properties = ["event", "host", "all", "port"]
+
+[entities."bigip_control.document.as3.PolicyCompareString"]
+family = "as3-endpoint-policy"
+context = "PolicyCompareString represents the comparison settings for a declared string condition."
+effect_title = "Read the comparison operand and expected values"
+effect = "Read operand for the requested comparison, values for any explicit strings, and case_sensitive for the declared comparison mode. Inspect datagroup when the declaration supplies a data group reference in place of explicit values."
+usage = "The example verifies the equals comparison against one declared hostname."
+terms = ["Declaration", "AS3 endpoint policy", "Data group"]
+diagram = "python-as3-endpoint-policy"
+example = "as3-endpoint-policy-python-example"
+snippet = "read_host_condition"
+primary_properties = ["operand", "values", "case_sensitive", "datagroup"]
+
+[entities."bigip_control.document.as3.PolicyAction"]
+family = "as3-endpoint-policy"
+context = "PolicyAction is the common Python type for AS3 endpoint policy actions."
+effect_title = "Identify the action variant before following its references"
+effect = "Read type for the declared operation and check the returned class before reading variant fields. For a forward action, use the selection object to find the declared target."
+usage = "The example reads forward on both rules and checks PolicyActionForward before inspecting either target."
+terms = ["Declaration", "AS3 endpoint policy"]
+diagram = "python-as3-endpoint-policy"
+example = "as3-endpoint-policy-python-example"
+snippet = "read_forward_target"
+primary_properties = ["type"]
+
+[entities."bigip_control.document.as3.PolicyActionForward"]
+family = "as3-endpoint-policy"
+context = "PolicyActionForward is the action variant for the declared forward operation."
+effect_title = "Read when forwarding applies and which selection it uses"
+effect = "Read event for the declared processing event. Read select when the declaration gives a forwarding selection. Use observations from the active system to verify the result for a request."
+usage = "The example checks the request event and reads the declared selection for the matching and default rules."
+terms = ["Declaration", "AS3 endpoint policy"]
+diagram = "python-as3-endpoint-policy"
+example = "as3-endpoint-policy-python-example"
+snippet = "read_forward_target"
+primary_properties = ["event", "select"]
+
+[entities."bigip_control.document.as3.PolicyActionForwardSelect"]
+family = "as3-endpoint-policy"
+context = "PolicyActionForwardSelect represents the target choice of a declared forwarding action."
+effect_title = "Distinguish a declared pool from an existing device object"
+effect = "Read pool when the action selects a pool. A Pool supplies local declaration fields. A DeviceLink supplies the path of a device object that you can read separately. Read service when the selection refers to a service."
+usage = "The example returns the pool from each selection. The complete script verifies the local pool path for the host match and the existing device pool path for the default rule."
+terms = ["Declaration", "AS3 endpoint policy", "Backend pool"]
+diagram = "python-as3-endpoint-policy"
+example = "as3-endpoint-policy-python-example"
+snippet = "read_forward_target"
+primary_properties = ["pool", "service", "snat"]
+
+[families.dns-prober-pool]
+title = "Read the pool a saved DNS data centre names for probing"
+source = "bindings/python/examples/adaptor/inspect_dns_server.py"
+arguments = ["--probe-settings"]
+expected = "Data centre /Common/west: preference pool; pool /Common/west-probes (not-loaded)\nLoaded prober pool /Common/west-probes: mode round-robin\nProber member 0: /Common/probe-beta, configured enabled True\nProber member 1: /Common/probe-alpha, configured enabled False"
+example_caption = "Read the named prober pool, load it and inspect the order and enabled setting of its members"
+diagram_caption = "The data centre specifies a strategy and names the probe pool to use. The pool gives the configured prober selection mode and member entries."
+diagram_alt = "Device.load gives the data centre view and the link name for the prober pool. Follow the prober-pool link to read the pool's mode and its members' saved settings."
+design_title = "Read objects and links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the data centre configuration", target = "bigip_control.model.gtm.Datacenter" }, { action = "Inspect the DNS server configuration", target = "bigip_control.model.gtm.Server" }]
+
+[entities."bigip_control.model.gtm.DatacenterLinks"]
+family = "dns-prober-pool"
+context = "DatacenterLinks gives individual reference results for a native DNS data centre."
+effect_title = "Read the pool name alongside its link evidence"
+effect = "Read prober_pool for the configured pool reference. The reference can give a name with a not-loaded reason. Inspect the data centre's prober_preference separately to identify its configured preference."
+usage = "The example checks the configured pool preference and reads the /Common/west-probes link before it follows the target."
+terms = ["DNS data centre", "DNS prober pool", "View"]
+diagram = "python-dns-prober-pool"
+example = "dns-prober-pool-python-example"
+snippet = "inspect_probe_preference"
+primary_properties = ["prober_pool"]
+
+[entities."bigip_control.model.gtm.ProberPool"]
+family = "dns-prober-pool"
+context = "ProberPool represents a native gtm/prober-pool object for selecting the servers that perform probes."
+effect_title = "Read configured prober selection and members"
+effect = "Read load_balancing_mode for the configured member-selection method. Use members to inspect the named entries. Use operational evidence to establish which member actually performs a probe."
+usage = "The example follows the data centre's link and verifies the round-robin mode on the loaded pool."
+terms = ["DNS data centre", "DNS prober pool", "Observation", "View"]
+diagram = "python-dns-prober-pool"
+example = "dns-prober-pool-python-example"
+snippet = "inspect_prober_pool"
+primary_properties = ["load_balancing_mode", "members", "enabled"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.ProberPoolMember"]
+family = "dns-prober-pool"
+context = "ProberPoolMember represents one named entry in the prober pool."
+effect_title = "Inspect the member's saved order and enabled setting"
+effect = "Read order for the position that the source reports and enabled for the saved setting. Sort on order when displaying saved placement. Use separate observations to check current reachability and probe results."
+usage = "The example prints two entries in configured order and checks that one is configured enabled and the other disabled."
+terms = ["DNS prober pool", "Observation", "View"]
+diagram = "python-dns-prober-pool"
+example = "dns-prober-pool-python-example"
+snippet = "inspect_probe_members"
+primary_properties = ["order", "enabled"]
+legacy_generated_effect = "read-description"
+
+[families.as3-data-groups]
+title = "Read declared data group storage, key types and file reference"
+source = "bindings/python/examples/document/inspect_as3_data_groups.py"
+expected = "hosts: internal group; key type string\nsegments: internal group; key type ip\ncodes: internal group; key type integer\nfileBacked: external group; key type string\nString records: images.example.test -> images; shop.example.test has no declared value\nNetwork record: 192.0.2.0/24 -> review\nInteger record: 17 -> review\nDeclared file reference: /Common/checkout-file (sys/file/data-group)"
+example_caption = "Parse four local data group declarations and inspect the records or file reference supplied by each variant"
+diagram_caption = "Storage type distinguishes records inside the configuration from external storage. The key type determines which record objects an internal group provides."
+diagram_alt = "The parsed declaration supplies DataGroup objects. Internal variants contain string, integer or network key entries. The external variant can name a device data group file as a DeviceLink."
+design_title = "Read the engine and typed-declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect native internal records from a device view", target = "bigip_control.model.ltm.DataGroupInternal" }, { action = "Inspect native data group file metadata", target = "bigip_control.model.sys.FileDataGroup" }, { action = "Inspect a policy string comparison", target = "bigip_control.document.as3.PolicyCompareString" }]
+
+[entities."bigip_control.document.as3.DataGroup"]
+family = "as3-data-groups"
+context = "DataGroup is the common Python type for AS3 Data_Group declarations."
+effect_title = "Choose how to inspect a group from its storage and key types"
+effect = "Read storage_type and key_data_type to identify the declared variant. Check the returned class before reading records or a file reference."
+usage = "The example compares three internal groups and one external group, then reads the fields that apply to each returned class."
+terms = ["Declaration", "Data group"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_groups"
+primary_properties = ["storage_type", "key_data_type"]
+
+[entities."bigip_control.document.as3.DataGroupInternal"]
+family = "as3-data-groups"
+context = "DataGroupInternal is the common type for a data group whose records are in the AS3 declaration."
+effect_title = "Select the internal record type"
+effect = "Check key_data_type after identifying the internal storage variant. Use the resulting string, integer or IP class to read its typed records."
+usage = "The example matches the three internal groups before it reads the records from their more specific classes."
+terms = ["Declaration", "Data group"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_groups"
+primary_properties = ["storage_type", "key_data_type"]
+inherited_members = "DocumentObject"
+
+[entities."bigip_control.document.as3.DataGroupExternal"]
+family = "as3-data-groups"
+context = "DataGroupExternal represents an AS3 data group declaration that uses external storage."
+effect_title = "Read the declared file reference"
+effect = "Read data_group_file when the declaration references an existing device file. Use the returned DeviceLink to identify the path and declared kind. Read external_file_path when the declaration uses that input instead."
+usage = "The example verifies the qualified file path and sys/file/data-group kind without retrieving the referenced file."
+terms = ["Declaration", "Data group"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_file_reference"
+primary_properties = ["data_group_file", "external_file_path", "separator"]
+
+[entities."bigip_control.document.as3.DataGroupInternalString"]
+family = "as3-data-groups"
+context = "DataGroupInternalString is the internal variant for string keys."
+effect_title = "Read string-keyed records in declaration order"
+effect = "Read records to obtain the string keys and their optional values. Check the value of each entry before using it as text."
+usage = "The example reads two host names and verifies that the second entry has an omitted value."
+terms = ["Declaration", "Data group"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_strings"
+primary_properties = ["records"]
+
+[entities."bigip_control.document.as3.DataGroupInternalIp"]
+family = "as3-data-groups"
+context = "DataGroupInternalIp is the internal variant for address and network keys."
+effect_title = "Read network keys as typed address values"
+effect = "Read records for keys represented as Network objects and optional text values. Use the key's network representation when you need the address and prefix length."
+usage = "The example verifies one prefix and its declared review value."
+terms = ["Declaration", "Data group", "Network prefix"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_networks"
+primary_properties = ["records"]
+
+[entities."bigip_control.document.as3.DataGroupInternalInteger"]
+family = "as3-data-groups"
+context = "DataGroupInternalInteger is the internal variant for numeric keys."
+effect_title = "Read integer keys and their optional text values"
+effect = "Read records to inspect the integer keys and their optional values. Keep the key as an integer if your program compares keys numerically."
+usage = "The example verifies that the record key is the integer 17 and checks the associated review text."
+terms = ["Declaration", "Data group"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_integers"
+primary_properties = ["records"]
+
+[entities."bigip_control.document.as3.DataGroupRecordsStringRecords"]
+family = "as3-data-groups"
+context = "DataGroupRecordsStringRecords represents one string-key record in the declaration."
+effect_title = "Read the string key and check whether it has a value"
+effect = "Read key for the declared string. Read value for the associated text or None when the declaration omits it."
+usage = "The example verifies one host-to-label pair and one host with an omitted value."
+terms = ["Declaration", "Data group"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_strings"
+primary_properties = ["key", "value"]
+
+[entities."bigip_control.document.as3.DataGroupRecordsIpRecords"]
+family = "as3-data-groups"
+context = "DataGroupRecordsIpRecords represents one IP-key record in the declaration."
+effect_title = "Read the prefix that the key represents"
+effect = "Read key to obtain the network value. Use value for the associated text when the declaration supplies it."
+usage = "The example reads the 192.0.2.0/24 prefix and the declared review text."
+terms = ["Declaration", "Data group", "Network prefix"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_networks"
+primary_properties = ["key", "value"]
+
+[entities."bigip_control.document.as3.DataGroupRecordsIntegerRecords"]
+family = "as3-data-groups"
+context = "DataGroupRecordsIntegerRecords represents one integer-key record in the declaration."
+effect_title = "Read the integer key without converting it to text"
+effect = "Read key as an integer and value as optional text. Keep these different types when you inspect or compare declarations."
+usage = "The example extracts the configured code 17 and checks the associated review value."
+terms = ["Declaration", "Data group"]
+diagram = "python-as3-data-groups"
+example = "as3-data-groups-python-example"
+snippet = "read_integers"
+primary_properties = ["key", "value"]
+
+[families.pool-link-evidence]
+title = "Read saved pool, member and node link evidence"
+source = "bindings/python/examples/adaptor/inspect_pool_links.py"
+expected = "Pool failsafe device: /Common/edge-peer (not-loaded)\nMember node: /Common/review-node (not-loaded)\nLoaded node: /Common/review-node, address 192.0.2.90\nNode application service: opaque (bigip.view.not-loaded)"
+example_caption = "Read two named links, follow the member node and check evidence before interpreting an application-service link"
+diagram_caption = "The pool and its member have separate link results. A followed read supplies the node object and its own link evidence."
+diagram_alt = "Device.load gives a pool whose links include a saved failsafe device name. A selected member gives a named node reference. Following it supplies the node address and application service field evidence."
+design_title = "Read objects and links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the pool and members", target = "bigip_control.model.ltm.Pool" }, { action = "Inspect field evidence", target = "bigip_control.FieldState" }, { action = "Inspect a field loading error", target = "bigip_control.errors.NotLoadedError" }]
+
+[entities."bigip_control.model.ltm.PoolLinks"]
+family = "pool-link-evidence"
+context = "PoolLinks gives individual reference results for a native backend pool."
+effect_title = "Read the name of the configured failsafe device"
+effect = "Read gateway_failsafe_device for the pool's configured device reference. The link can report a name and a not-loaded reason. Use an operational observation to establish current failover behaviour."
+usage = "The example reads the saved /Common/edge-peer name without loading that device."
+terms = ["Backend pool", "Observation", "View"]
+diagram = "python-pool-links"
+example = "pool-link-evidence-python-example"
+snippet = "inspect_pool_link"
+primary_properties = ["gateway_failsafe_device", "app_service", "tm_partition"]
+
+[entities."bigip_control.model.ltm.PoolMemberLinks"]
+family = "pool-link-evidence"
+context = "PoolMemberLinks gives individual reference results for a member of a native backend pool."
+effect_title = "Choose whether to follow the node reference"
+effect = "Read node for the configured backend node path and the reason if the target is outside the view. Follow members.node from the pool to request the node object and its fields."
+usage = "The example observes the member's named node with a not-loaded reason, then follows it and reads its address."
+terms = ["Backend pool", "Observation", "View"]
+diagram = "python-pool-links"
+example = "pool-link-evidence-python-example"
+snippet = "inspect_member_link"
+primary_properties = ["node", "app_service", "profiles"]
+
+[entities."bigip_control.model.ltm.NodeLinks"]
+family = "pool-link-evidence"
+context = "NodeLinks gives individual reference results for a loaded native backend node."
+effect_title = "Check source evidence before reading an application-service link"
+effect = "Read app_service when the observation supplies link evidence. If the getter raises NotLoadedError, check the node's field_state and request another source when you need the assignment."
+usage = "The saved example provides an opaque application-service field and verifies the exact loading error. The previously followed member node remains available in the same view."
+terms = ["Backend pool", "Opaque field", "Observation", "View"]
+diagram = "python-pool-links"
+example = "pool-link-evidence-python-example"
+snippet = "inspect_node_links"
+primary_properties = ["app_service", "tm_partition"]

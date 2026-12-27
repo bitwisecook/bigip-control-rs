@@ -77,6 +77,68 @@ gtm pool cname /Common/checkout-alias {
 }
 """
 
+
+SERVICE_RECORDS = """
+gtm wideip mx /Common/checkout.example.test {
+    pool-lb-mode ratio
+    pools {
+        /Common/checkout-mail {
+            order 0
+            ratio 3
+        }
+    }
+}
+gtm pool mx /Common/checkout-mail {
+    ttl 60
+    load-balancing-mode round-robin
+    members {
+        mail.example.test {
+            member-order 0
+            ratio 2
+        }
+    }
+}
+gtm wideip srv /Common/_checkout._tcp.example.test {
+    pool-lb-mode ratio
+    pools {
+        /Common/checkout-service {
+            order 0
+            ratio 2
+        }
+    }
+}
+gtm pool srv /Common/checkout-service {
+    ttl 30
+    load-balancing-mode round-robin
+    members {
+        service.example.test {
+            member-order 0
+            ratio 5
+        }
+    }
+}
+gtm wideip naptr /Common/checkout.example.test {
+    pool-lb-mode ratio
+    pools {
+        /Common/checkout-discovery {
+            order 0
+            ratio 1
+        }
+    }
+}
+gtm pool naptr /Common/checkout-discovery {
+    ttl 90
+    load-balancing-mode round-robin
+    members {
+        discovery.example.test {
+            member-order 0
+            ratio 4
+        }
+    }
+}
+"""
+
+
 WIDE_IP = "/Common/checkout.example.test"
 POOL = "/Common/checkout-dns"
 
@@ -166,18 +228,94 @@ def inspect_alias_pool(device: Device, pool_name: str) -> None:
     )
 
 
+
+def inspect_mx_entry(device: Device) -> gtm.WideipMxPool:
+    view = device.load(gtm.WideipMx, WIDE_IP)
+    wide_ip = view.get(gtm.WideipMx, WIDE_IP)
+    assert wide_ip is not None and wide_ip.pool_lb_mode == gtm.WideipMxPoolLbMode.RATIO
+    entry, = wide_ip.pools.values()
+    assert isinstance(entry, gtm.WideipMxPool)
+    assert (entry.name, entry.order, entry.ratio) == ("/Common/checkout-mail", 0, 3)
+    print(f"MX {wide_ip.name}: pool {entry.name}, order {entry.order}, ratio {entry.ratio}")
+    return entry
+
+
+def inspect_mx_pool(device: Device, pool_name: str) -> None:
+    view = device.load(gtm.PoolMx, pool_name)
+    pool = view.get(gtm.PoolMx, pool_name)
+    assert pool is not None and pool.ttl == 60
+    member, = pool.members.values()
+    assert isinstance(member, gtm.PoolMxMember)
+    assert (member.name, member.member_order, member.ratio) == ("/Common/mail.example.test", 0, 2)
+    print(f"MX member {member.member_order}: {member.name}, ratio {member.ratio}; TTL {pool.ttl} s")
+
+
+def inspect_srv_entry(device: Device) -> gtm.WideipSrvPool:
+    key = "/Common/_checkout._tcp.example.test"
+    view = device.load(gtm.WideipSrv, key)
+    wide_ip = view.get(gtm.WideipSrv, key)
+    assert wide_ip is not None and wide_ip.pool_lb_mode == gtm.WideipSrvPoolLbMode.RATIO
+    entry, = wide_ip.pools.values()
+    assert isinstance(entry, gtm.WideipSrvPool)
+    assert (entry.name, entry.order, entry.ratio) == ("/Common/checkout-service", 0, 2)
+    print(f"SRV {wide_ip.name}: pool {entry.name}, order {entry.order}, ratio {entry.ratio}")
+    return entry
+
+
+def inspect_srv_pool(device: Device, pool_name: str) -> None:
+    view = device.load(gtm.PoolSrv, pool_name)
+    pool = view.get(gtm.PoolSrv, pool_name)
+    assert pool is not None and pool.ttl == 30
+    member, = pool.members.values()
+    assert isinstance(member, gtm.PoolSrvMember)
+    assert (member.name, member.member_order, member.ratio) == ("/Common/service.example.test", 0, 5)
+    print(f"SRV member {member.member_order}: {member.name}, ratio {member.ratio}; TTL {pool.ttl} s")
+
+
+def inspect_naptr_entry(device: Device) -> gtm.WideipNaptrPool:
+    view = device.load(gtm.WideipNaptr, WIDE_IP)
+    wide_ip = view.get(gtm.WideipNaptr, WIDE_IP)
+    assert wide_ip is not None and wide_ip.pool_lb_mode == gtm.WideipNaptrPoolLbMode.RATIO
+    entry, = wide_ip.pools.values()
+    assert isinstance(entry, gtm.WideipNaptrPool)
+    assert (entry.name, entry.order, entry.ratio) == ("/Common/checkout-discovery", 0, 1)
+    print(f"NAPTR {wide_ip.name}: pool {entry.name}, order {entry.order}, ratio {entry.ratio}")
+    return entry
+
+
+def inspect_naptr_pool(device: Device, pool_name: str) -> None:
+    view = device.load(gtm.PoolNaptr, pool_name)
+    pool = view.get(gtm.PoolNaptr, pool_name)
+    assert pool is not None and pool.ttl == 90
+    member, = pool.members.values()
+    assert isinstance(member, gtm.PoolNaptrMember)
+    assert (member.name, member.member_order, member.ratio) == ("/Common/discovery.example.test", 0, 4)
+    print(f"NAPTR member {member.member_order}: {member.name}, ratio {member.ratio}; TTL {pool.ttl} s")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--record-types", action="store_true", help="compare saved A, AAAA and CNAME entries")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--record-types", action="store_true", help="compare saved A, AAAA and CNAME entries")
+    modes.add_argument("--service-records", action="store_true", help="compare saved MX, SRV and NAPTR entries")
     args = parser.parse_args()
     with TemporaryDirectory() as directory:
         path = Path(directory) / "dns.scf"
         configuration = CONFIGURATION + RECORD_TYPES if args.record_types else CONFIGURATION
+        if args.service_records:
+            configuration = SERVICE_RECORDS
         path.write_text(configuration, encoding="utf-8")
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")
-            if args.record_types:
+            if args.service_records:
+                mx_entry = inspect_mx_entry(device)
+                inspect_mx_pool(device, mx_entry.name)
+                srv_entry = inspect_srv_entry(device)
+                inspect_srv_pool(device, srv_entry.name)
+                naptr_entry = inspect_naptr_entry(device)
+                inspect_naptr_pool(device, naptr_entry.name)
+            elif args.record_types:
                 ipv6_entry = inspect_ipv6_entry(device)
                 inspect_ipv6_pool(device, ipv6_entry.name)
                 alias_entry = inspect_alias_entry(device)

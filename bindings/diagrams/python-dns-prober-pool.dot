@@ -1,0 +1,13 @@
+digraph python_dns_prober_pool {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad a scoped view from the SCF"];
+    centre [label="Datacenter\nConfigured prober preference"];
+    link [label="DatacenterLinks.prober_pool\nNamed pool and link evidence"];
+    pool [label="ProberPool\nConfigured member selection mode"];
+    member [label="ProberPoolMember\nSaved order and enabled setting"];
+    view -> centre;
+    centre -> link [label="links"];
+    link -> pool [label="follow prober-pool"];
+    pool -> member [label="members"];
+}

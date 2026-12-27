@@ -160,6 +160,64 @@ Glossary
       A TCP algorithm that holds some small sends while earlier sent data
       remains unacknowledged, so TCP can send more data together.
 
+   LTM
+      Local Traffic Manager. The BIG-IP module that manages how virtual servers
+      accept and route traffic to backends. Its configuration includes
+      listeners, pools, profiles and local traffic policies.
+
+   MX record
+      Mail Exchange record. A DNS resource record that names a mail exchanger
+      for a domain and gives its preference relative to other exchangers.
+
+   SRV record
+      Service record. A DNS resource record that names a host and port for a
+      service and gives its priority and weight.
+
+   NAPTR record
+      Naming Authority Pointer record. A DNS resource record that carries a
+      name rewrite rule for locating a service or other resource.
+
+   BIG-IP DNS server object
+      A BIG-IP DNS configuration object that groups device addresses and the
+      virtual servers available for DNS load balancing. The server object can
+      name the data centre to which it belongs.
+
+   DNS data centre
+      A BIG-IP DNS configuration object that groups server objects by site
+      and can supply probe preferences for those servers.
+
+   DNS listener
+      A BIG-IP configuration object that defines the address, port and
+      transport for receiving DNS queries. Its profile and VLAN settings
+      specify how to process queries and which network segments can use it.
+
+   DNS profile
+      A BIG-IP configuration object that defines the DNS processing
+      features and actions for a listener that uses it.
+
+   UDP
+      User Datagram Protocol. A transport protocol that sends separate
+      datagrams between endpoints without a connection.
+
+   AS3 service address
+      A Service_Address declaration object. It defines an address and
+      address-level settings such as route advertisement. Several declared
+      services can refer to the same address object.
+
+   AS3 endpoint policy
+      An Endpoint_Policy declaration object. A service can use it to specify
+      a match strategy and an ordered set of rules, each with conditions
+      and actions.
+
+   DNS prober pool
+      A BIG-IP DNS configuration object that lists servers eligible to
+      perform probes and specifies how to select a member.
+
+   Opaque field
+      A field whose source value the model retains as raw evidence because
+      it cannot interpret the value in that view. A typed getter can refuse
+      to return a value for that field.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later
