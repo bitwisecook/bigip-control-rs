@@ -1,6 +1,14 @@
 # Estate examples in each language
 
-This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
+These examples describe the estate definition design. They specify placement
+callbacks, rules and the saved text format. Some examples include interfaces
+that the installed bindings do not expose.
+
+For runnable examples, start with the [language manuals](../../bindings/README.md).
+Use the [checkout walkthrough](checkout-workload.md#rehearse-and-interpret-results)
+to see the current planner's inputs, publication order and rollback result.
+Swift and Kotlin have checkout planning guides. Use a binding with an estate
+executor for the grouped rehearsal.
 
 [Estate definition](estate-definition.md) · [Estates and releases](planning.md) · [Native types](native-types.md)
 
@@ -54,7 +62,7 @@ python bindings/python/examples/estate/observed_object.py
 
 ## The text
 
-All languages write the same text for the same definition. This is the text of the first example:
+The design specifies one text format for the same definition in each language. This is the text of the first example.
 
 ```tcl
 estate lookups
