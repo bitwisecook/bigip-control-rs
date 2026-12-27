@@ -7,7 +7,36 @@ import BigipTransport
 import CBigip
 import Foundation
 
-/// A device of an adaptor.
+/// A handle for one authority configured on an ``Adaptor``.
+///
+/// Use `BigipAdaptor.Device` to read objects or draft a change for that
+/// authority. ``Adaptor/device(_:)`` selects the authority synchronously.
+/// It does not read the appliance or archive.
+///
+/// ## Read an observation
+///
+/// Await ``load(kinds:keys:follow:whole:partial:)`` to read through the
+/// configured driver. The returned ``View`` holds evidence from that call.
+/// Reading the view does not refresh the source. Call `load` again when
+/// the next decision requires current evidence.
+///
+/// ```swift
+/// import BigipAdaptor
+///
+/// let device: BigipAdaptor.Device = try adaptor.device("east-a")
+/// let key = try device.key(kind: "ltm/pool", path: "/P/checkout")
+/// let view = try await device.load(keys: [key])
+/// ```
+///
+/// ## Draft a checked change
+///
+/// ``transaction(requestID:owner:)`` creates a local ``Transaction``.
+/// Drafting does not change the device. Load and qualify the draft before
+/// admission. If the wait ends after admission, retain the original
+/// ``Run`` and inspect its outcome before starting another operation.
+///
+/// [Read and change a pool in the supplied Swift example](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html).
+/// [Follow the shared execution sequence](https://bitwisecook.github.io/bigip-control-rs/docs/design/execution-timelines.html#checked-execution-sequence).
 public final class Device: Sendable {
     let handle: Handle
 
@@ -15,6 +44,7 @@ public final class Device: Sendable {
         self.handle = handle
     }
 
+    /// The authority name that the caller supplied to the adaptor. Reading it does no I/O.
     public var authority: String { text(bigip_device_authority(handle.pointer)) ?? "" }
 
     /// The key of an object of a catalogue kind, such as `ltm/pool`. No I/O.

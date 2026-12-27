@@ -6,7 +6,27 @@ import BigipErrors
 import BigipTransport
 import CBigip
 
-/// An open adaptor. Close it by dropping the last reference.
+/// Selects a driver and a journal context for each authority.
+///
+/// Import `BigipAdaptor` to open the adaptor, get a ``Device`` or recover
+/// an admitted ``Run``. Import `BigipDriver` to select the native driver
+/// and `BigipTransport` to create its connection.
+///
+/// ## Select a device
+///
+/// Await ``open(_:providers:)`` to open the adaptor. Call
+/// ``device(_:)`` to select one authority. Selection is synchronous.
+/// Call the device's async load to read through its driver.
+///
+/// ## Recover a request
+///
+/// Set up a durable journal when you need to recover across processes.
+/// Keep the run ID after admission. Use ``run(_:)`` with that ID and
+/// read its outcome before you plan another change. Dropping the last
+/// adaptor reference closes the adaptor.
+///
+/// [Run the complete Swift fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html).
+/// [See where the adaptor fits in the management stack](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#the-adaptor).
 public final class Adaptor: Sendable {
     let handle: Handle
 
