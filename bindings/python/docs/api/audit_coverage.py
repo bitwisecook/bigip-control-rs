@@ -584,7 +584,7 @@ def validate_generated_model(site, entity, entry):
         issues.append("missing expected example result")
     if review := entry.get("review"):
         for key in ("context", "effect", "usage"):
-            if " ".join(review[key].split()) not in body:
+            if " ".join(visible_rst(review[key]).split()) not in body:
                 issues.append(f"missing reviewed {key}")
         if not any(
             link.get("title") and urlsplit(link["href"]).fragment == "term-Observation"
