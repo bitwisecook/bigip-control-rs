@@ -9559,3 +9559,42 @@ example = "onboarding-management-rules-python-example"
 snippet = "inspect_native"
 primary_properties = ["action", "ip_protocol", "log", "status"]
 legacy_generated_effect = "read-description"
+
+[families.saved-management-services]
+title = "Read saved SSH and HTTPS management settings"
+source = "bindings/python/examples/adaptor/inspect_management_services.py"
+expected = "SSH: 198.51.100.0/24, inactivity timeout 300 seconds, port 22, log info\nHTTPS: 192.0.2.0/24, PAM idle timeout 600 seconds, client certificate require"
+example_caption = "Compare the saved network scope and session settings of two management services"
+diagram_caption = "Select each device-wide object by kind, then read the settings from a saved archive."
+diagram_alt = "Device.key selects each singleton with an empty path. Device.load reads Sshd for SSH settings and Httpd for HTTPS settings from an archive."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Read saved objects into a scoped view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read separately configured management IP firewall rules", target = "bigip_control.model.security.FirewallManagementIpRules" }, { action = "Read a native object by key", target = "bigip_control.Device.load" }, { action = "Inspect the evidence behind the loaded object", target = "bigip_control.View" }]
+
+[entities."bigip_control.model.sys.Sshd"]
+family = "saved-management-services"
+context = "Sshd represents the native settings for the Secure Shell (SSH) management service."
+effect_title = "Read the configured network scope and session timeout"
+effect = "Use an empty path with the Sshd kind to select the singleton. Read allow for the configured address entries and inactivity_timeout for the timeout in seconds. Use port and log_level for the configured listener port and logging level. An archive supplies saved settings and cannot confirm the state of the listening service or whether it would accept a connection."
+usage = "The archive example reads the SSH settings and checks a network prefix, inactivity timeout, port and logging level."
+terms = ["Singleton", "Network prefix", "Observation"]
+diagram = "python-saved-management-services"
+example = "saved-management-services-python-example"
+snippet = "inspect_ssh"
+primary_properties = ["allow", "inactivity_timeout", "port", "log_level"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.Httpd"]
+family = "saved-management-services"
+context = "Httpd represents native settings for the HTTPS management web service."
+effect_title = "Read the configured address scope and client certificate mode"
+effect = "Use an empty path with the Httpd kind to select the singleton. Read allow for configured address entries. Read auth_pam_idle_timeout for the Pluggable Authentication Modules (PAM) idle timeout in seconds. Read ssl_verify_client for the configured client certificate verification mode. An archive supplies saved settings and cannot confirm a handshake result or whether a particular client can reach the service."
+usage = "The archive example checks a different network prefix and timeout from SSH. It reads the saved require value for client certificate verification without contacting the service."
+terms = ["Singleton", "Network prefix", "Observation"]
+diagram = "python-saved-management-services"
+example = "saved-management-services-python-example"
+snippet = "inspect_https"
+primary_properties = ["allow", "auth_pam_idle_timeout", "ssl_verify_client"]
+legacy_generated_effect = "read-description"

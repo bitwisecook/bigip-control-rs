@@ -1384,6 +1384,18 @@ Read image metadata and select separate boot volumes by name.
    bigip_control.model.sys.SoftwareImage
    bigip_control.model.sys.SoftwareVolume
 
+Read saved SSH and HTTPS management settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read each device-wide settings object by kind with an empty path.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.sys.Sshd
+   bigip_control.model.sys.Httpd
+
 Follow saved network attachment references
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
