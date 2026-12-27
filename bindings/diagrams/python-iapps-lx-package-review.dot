@@ -1,0 +1,21 @@
+digraph python_iapps_lx_package_review {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    block [label="Block\nRead a supplied block document"];
+    package [label="BlockSourcePackage\nRead the package label"];
+    audit [label="BlockAudit\nRead policy and interval"];
+    children [label="BlockSubBlocks\nSeparate the two child lists"];
+    link [label="DeviceLink\nIdentify the referenced block"];
+    string [label="PropertyString\nRead the supplied text"];
+    hints [label="PropertyMetaDataUiHints\nFind optional list metadata"];
+    choices [label="PropertyMetaDataUiHintsList\nRead the presented choices"];
+    nested [label="PropertyProperties\nRead typed child inputs"];
+    block -> package [label="source_package"];
+    block -> audit [label="audit"];
+    block -> children [label="sub_blocks"];
+    children -> link [label="initial_blocks and blocks"];
+    block -> string [label="STRING input"];
+    block -> nested [label="PROPERTIES input"];
+    string -> hints [label="meta_data.ui_hints"];
+    hints -> choices [label="list"];
+}

@@ -741,6 +741,24 @@ Declarative API application. Use a separate operation to apply it.
    bigip_control.document.declarative_api.Application
    bigip_control.document.declarative_api.Resource
 
+iApps LX package and input review
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect a supplied block package, audit settings, child references and
+structured inputs before preparing a checked action.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.iapps_lx.BlockSourcePackage
+   bigip_control.document.iapps_lx.BlockAudit
+   bigip_control.document.iapps_lx.BlockSubBlocks
+   bigip_control.document.iapps_lx.PropertyString
+   bigip_control.document.iapps_lx.PropertyMetaDataUiHints
+   bigip_control.document.iapps_lx.PropertyMetaDataUiHintsList
+   bigip_control.document.iapps_lx.PropertyProperties
+
 Plan a declared application
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

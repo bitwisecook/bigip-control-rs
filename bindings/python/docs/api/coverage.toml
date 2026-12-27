@@ -1338,6 +1338,108 @@ manual_title = "Read the Python estate deployment guide"
 manual = "bindings/python/docs/estate-deployment.html"
 related = [{ action = "Interpret a reference to a device object", target = "bigip_control.document.DeviceLink" }, { action = "Prepare a checked action for an existing block", target = "bigip_control.Device.iapps_lx_lifecycle" }]
 
+[families.iapps-lx-package-review]
+title = "Read an iApps LX package, child links and input shape"
+source = "bindings/python/examples/document/inspect_iapps_lx_package.py"
+example_caption = "Read a block document for a checkout workload before preparing a checked action"
+diagram_caption = "Separate package, audit and child references from typed input and presentation metadata."
+diagram_alt = "A block supplies a package label and an optional audit policy. Its initial and supplied child lists hold device links. STRING metadata can supply UI choices and PROPERTIES can supply typed nested inputs."
+design_title = "Review the iApps LX workload boundary"
+design = "docs/design/checkout-workload.md#iapps-lx"
+manual_title = "Plan a checked workload in the Python manual"
+manual = "bindings/python/docs/reference/adaptor/index.html#plan-onboarding-and-workloads"
+related = [{ action = "Read local block input and state", target = "bigip_control.document.iapps_lx.Block" }, { action = "Interpret a native reference", target = "bigip_control.document.DeviceLink" }, { action = "Prepare a checked action on the existing block", target = "bigip_control.Device.iapps_lx_lifecycle" }]
+expected = "Package label: checkout-template; block ID None, generation None\nAudit settings: NOTIFY_ONLY every 120 s\nChild references: initial 12345678-9abc-4def-8123-456789abcdef; supplied blocks abc12345-1234-4abc-8123-456789abcdef\nString input: delivery = canary; label Delivery mode\nUI hints: list present; required metadata True\nUI list: select; choices blue, canary\nNested input: limits.connections = 20"
+
+[entities."bigip_control.document.iapps_lx.BlockSourcePackage"]
+family = "iapps-lx-package-review"
+context = "BlockSourcePackage holds the package label supplied in an iApps LX block document."
+effect_title = "Read the package label before reviewing the installed template"
+effect = "Read package_name to identify what the block document says about its source package. The package label alone gives neither the installed template UUID nor its generation. Use a checked template observation to verify both before creating a block."
+usage = "The example supplies checkout-template and verifies that the local block has no ID or generation."
+terms = ["Declaration", "Fixture"]
+diagram = "python-iapps-lx-package-review"
+example = "iapps-lx-package-review-python-example"
+snippet = "read_package"
+primary_properties = ["package_name"]
+linked_members = ["package_name"]
+
+[entities."bigip_control.document.iapps_lx.BlockAudit"]
+family = "iapps-lx-package-review"
+context = "BlockAudit carries the audit policy and interval supplied for a block."
+effect_title = "Read the declared audit mode and interval separately"
+effect = "Read policy for the supplied audit mode and interval_seconds for the configured interval in seconds. Use engine evidence to see whether a processor ran an audit. An omitted audit block gives None."
+usage = "The example reads NOTIFY_ONLY at a 120-second interval from the local block."
+terms = ["Declaration", "Fixture"]
+diagram = "python-iapps-lx-package-review"
+example = "iapps-lx-package-review-python-example"
+snippet = "read_audit"
+primary_properties = ["policy", "interval_seconds"]
+linked_members = ["policy"]
+
+[entities."bigip_control.document.iapps_lx.BlockSubBlocks"]
+family = "iapps-lx-package-review"
+context = "BlockSubBlocks holds the initial and supplied child reference lists of a block document."
+effect_title = "Read each child list and preserve the block references"
+effect = "Read initial_blocks and blocks separately. Each DeviceLink preserves a block ID, kind and address from the supplied reference. These references identify which children to inspect and carry no child state or generation."
+usage = "The example reads distinct initial and supplied child IDs, and verifies the native block kind and supplied REST address."
+terms = ["Declaration", "Fixture"]
+diagram = "python-iapps-lx-package-review"
+example = "iapps-lx-package-review-python-example"
+snippet = "read_children"
+primary_properties = ["initial_blocks", "blocks"]
+linked_members = ["initial_blocks"]
+
+[entities."bigip_control.document.iapps_lx.PropertyString"]
+family = "iapps-lx-package-review"
+context = "PropertyString is the typed form of an iApps LX input whose type is STRING."
+effect_title = "Read the supplied string independently of metadata"
+effect = "Read the inherited :attr:`value <bigip_control.document.iapps_lx.Property.value>` for the text. An omitted value gives None. An explicitly empty string remains a string. Read the metadata separately to identify its display label."
+usage = "The example reads canary as the delivery input and Delivery mode as its display label."
+terms = ["Declaration", "Fixture"]
+diagram = "python-iapps-lx-package-review"
+example = "iapps-lx-package-review-python-example"
+snippet = "read_string"
+primary_properties = []
+
+[entities."bigip_control.document.iapps_lx.PropertyMetaDataUiHints"]
+family = "iapps-lx-package-review"
+context = "PropertyMetaDataUiHints represents optional UI settings attached to a property."
+effect_title = "Find the list metadata for a property"
+effect = "Read list to get any supplied list hint. The hint is metadata for presentation. Use the parent property to read the input value and its own required setting."
+usage = "The example follows the input metadata to a list hint and verifies the supplied required flag on the parent metadata."
+terms = ["Declaration", "Fixture"]
+diagram = "python-iapps-lx-package-review"
+example = "iapps-lx-package-review-python-example"
+snippet = "read_hints"
+primary_properties = ["list"]
+linked_members = ["list"]
+
+[entities."bigip_control.document.iapps_lx.PropertyMetaDataUiHintsList"]
+family = "iapps-lx-package-review"
+context = "PropertyMetaDataUiHintsList describes choices that a UI can present."
+effect_title = "Read the UI type and the supplied list options"
+effect = "Read ui_type and data_list separately from the input value. The local parser accepts a correctly typed string outside the supplied options. Use the configuration processor contract to check which values the workload accepts."
+usage = "The example reads a select hint listing blue and canary."
+terms = ["Declaration", "Fixture"]
+diagram = "python-iapps-lx-package-review"
+example = "iapps-lx-package-review-python-example"
+snippet = "read_choices"
+primary_properties = ["ui_type", "data_list"]
+linked_members = ["data_list"]
+
+[entities."bigip_control.document.iapps_lx.PropertyProperties"]
+family = "iapps-lx-package-review"
+context = "PropertyProperties is the iApps LX variant for a nested input property list."
+effect_title = "Read the typed children of a structured input"
+effect = "Read the inherited :attr:`value <bigip_control.document.iapps_lx.Property.value>` and inspect the type of each child before using its value. A malformed nested value can give a finding at the child path and a type error on access."
+usage = "The example reads a typed NUMBER child named connections from the limits input and verifies its value of 20."
+terms = ["Declaration", "Fixture"]
+diagram = "python-iapps-lx-package-review"
+example = "iapps-lx-package-review-python-example"
+snippet = "read_nested_limits"
+primary_properties = []
+
 [entities."bigip_control.document.iapps_lx.parse"]
 family = "iapps-lx-document"
 context = "Use iapps_lx.parse to inspect a supplied block document and its typed input properties."
