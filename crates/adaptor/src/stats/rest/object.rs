@@ -3,7 +3,7 @@
 
 //! Named application statistics from the verified REST member.
 
-use std::{str::FromStr, time::SystemTime};
+use std::{num::NonZeroUsize, str::FromStr, time::SystemTime};
 
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_driver_rest::routes::{EndpointPath, bind_catalogued};
@@ -11,8 +11,10 @@ use bigip_object::{Kind, Value};
 use bigip_transport::HttpExchange;
 use serde_json::Value as Json;
 
-use super::RestSamples;
-use crate::stats::{Driver, NativeRow, Role, Sort, StatId, rest_rows, statistics, value};
+use super::{DecodeLimit, RestSamples};
+use crate::stats::{
+    Driver, NativeRow, Role, Sort, StatId, Statistic, rest_rows, statistics, value,
+};
 
 const VIRTUAL_KIND: &str = "ltm/virtual";
 const VIRTUAL_STATS: &str = "/mgmt/tm/ltm/virtual/{resource-id}/stats";
@@ -28,23 +30,75 @@ impl FromStr for VirtualTarget {
     type Err = Problem;
 
     fn from_str(name: &str) -> Result<Self, Problem> {
-        let invalid = || {
-            Problem::new(
-                Class::Invalid,
-                "bigip.transport.request",
-                "named statistics require a full, unambiguous virtual-server path",
-            )
-            .delivered(Delivery::NotSent)
-        };
-        if !name
-            .strip_prefix('/')
-            .is_some_and(|path| path.contains('/'))
-            || name.contains('~')
-        {
-            return Err(invalid());
-        }
-        let endpoint = bind_catalogued(VIRTUAL_STATS, &[name]).map_err(|_| invalid())?;
+        let endpoint = named_endpoint(VIRTUAL_STATS, name)?;
         Ok(Self {
+            name: name.into(),
+            endpoint,
+        })
+    }
+}
+
+fn named_endpoint(template: &str, name: &str) -> Result<EndpointPath, Problem> {
+    let invalid = || {
+        Problem::new(
+            Class::Invalid,
+            "bigip.transport.request",
+            "named statistics require a full, unambiguous object path",
+        )
+        .delivered(Delivery::NotSent)
+    };
+    if !name
+        .strip_prefix('/')
+        .is_some_and(|path| path.contains('/'))
+        || name.contains('~')
+    {
+        return Err(invalid());
+    }
+    bind_catalogued(template, &[name]).map_err(|_| invalid())
+}
+
+/// The kind and attachment side of a configured SSL profile.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TlsProfileKind {
+    /// Client-side SSL profile statistics.
+    ClientSsl,
+    /// Server-side SSL profile statistics.
+    ServerSsl,
+}
+
+impl TlsProfileKind {
+    fn native(self) -> (&'static str, &'static str, &'static str) {
+        match self {
+            Self::ClientSsl => (
+                "ltm/profile/client-ssl",
+                "/mgmt/tm/ltm/profile/client-ssl/{resource-id}/stats",
+                "tm:ltm:profile:client-ssl:client-sslstats",
+            ),
+            Self::ServerSsl => (
+                "ltm/profile/server-ssl",
+                "/mgmt/tm/ltm/profile/server-ssl/{resource-id}/stats",
+                "tm:ltm:profile:server-ssl:server-sslstats",
+            ),
+        }
+    }
+}
+
+/// One full SSL profile path and its named statistics route.
+#[derive(Clone, Debug)]
+pub struct TlsProfileTarget {
+    kind: TlsProfileKind,
+    name: String,
+    endpoint: EndpointPath,
+}
+
+impl TlsProfileTarget {
+    /// Binds the exact profile kind and full path.
+    /// # Errors
+    /// The path must be a full, unambiguous object path.
+    pub fn new(kind: TlsProfileKind, name: &str) -> Result<Self, Problem> {
+        let endpoint = named_endpoint(kind.native().1, name)?;
+        Ok(Self {
+            kind,
             name: name.into(),
             endpoint,
         })
@@ -53,7 +107,7 @@ impl FromStr for VirtualTarget {
 
 /// One reported statistic, normalised by the same catalogue as the view facet.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct VirtualStatistic {
+pub struct ObjectStatistic {
     /// Stable statistic identity. Client and server IDs are distinct.
     pub id: StatId,
     /// Catalogue unit, for example bytes, packets or connections.
@@ -62,6 +116,33 @@ pub struct VirtualStatistic {
     pub sort: Sort,
     /// The normalised native value.
     pub value: Value,
+}
+
+/// A virtual-server measurement from the statistics catalogue.
+pub type VirtualStatistic = ObjectStatistic;
+
+/// Statistics for one SSL profile on a verified member.
+///
+/// A profile can serve more than one virtual server. This sample describes
+/// the profile's totals. It gives no per-listener allocation or reset epoch.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TlsProfileStatistics {
+    /// The responding member and running build.
+    pub device: DeviceIdentity,
+    /// The verified full profile path.
+    pub profile: String,
+    /// The SSL profile kind.
+    pub kind: TlsProfileKind,
+    /// The exact relative REST statistics route.
+    pub route: String,
+    /// The host time after receipt and identity verification.
+    pub received_at: SystemTime,
+    /// Reported measurements with catalogue-defined semantics.
+    pub values: Vec<ObjectStatistic>,
+    /// Returned fields that the catalogue normaliser could not interpret.
+    pub refused: Vec<StatId>,
+    /// The API status warning if the device supplied one.
+    pub warning: Option<String>,
 }
 
 /// Statistics for one virtual server on a verified member.
@@ -98,59 +179,17 @@ impl<E: HttpExchange> RestSamples<E> {
         call: &Call,
         target: &VirtualTarget,
     ) -> Result<VirtualStatistics, Problem> {
-        let kind = Kind::new(VIRTUAL_KIND);
-        let catalogue = statistics();
-        let name_key = catalogue
-            .rows_of(&kind)
-            .and_then(|rows| rows.keys.get(&Driver::Rest))
-            .and_then(|keys| match keys.as_slice() {
-                [key] if key.role == Role::Name => Some(key),
-                _ => None,
-            })
-            .ok_or_else(|| {
-                crate::stats::unsupported(
-                    "the virtual-server REST statistics have no exact native identity".into(),
-                )
-                .delivered(Delivery::NotSent)
-            })?;
-
         let route = target.endpoint.as_str();
-        let (values, refused, warning) = self.read(call, route, None, |body, warning| {
-            let rows = self.checked_stats_rows(body, route)?;
-            let [row] = rows.as_slice() else {
-                return None;
-            };
-            let name = name_key.names.iter().find_map(|field| row.get(field))?;
-            if name.as_ref() != target.name {
-                return None;
-            }
-
-            let mut values = Vec::new();
-            let mut refused = Vec::new();
-            for statistic in catalogue.of(&kind).filter(|statistic| {
-                matches!(statistic.sort, Sort::Counter | Sort::Gauge | Sort::Maximum)
-                    || matches!(
-                        statistic.id.name(),
-                        "status.availability" | "status.enabled" | "status.reason"
-                    )
-            }) {
-                let Some(form) = statistic.forms.get(&Driver::Rest) else {
-                    continue;
-                };
-                let Some(text) = row.get(&form.name) else {
-                    continue;
-                };
-                match value(statistic, form, text) {
-                    Some(value) => values.push(VirtualStatistic {
-                        id: statistic.id.clone(),
-                        unit: statistic.unit.clone(),
-                        sort: statistic.sort,
-                        value,
-                    }),
-                    None => refused.push(statistic.id.clone()),
-                }
-            }
-            Some((values, refused, warning))
+        let StatsFields {
+            values,
+            refused,
+            warning,
+        } = self.named_stats(call, VIRTUAL_KIND, route, &target.name, None, |statistic| {
+            matches!(statistic.sort, Sort::Counter | Sort::Gauge | Sort::Maximum)
+                || matches!(
+                    statistic.id.name(),
+                    "status.availability" | "status.enabled" | "status.reason"
+                )
         })?;
         Ok(VirtualStatistics {
             device: self.identity.clone(),
@@ -162,6 +201,119 @@ impl<E: HttpExchange> RestSamples<E> {
             warning,
         })
     }
+    /// Reads statistics for one named Client SSL or Server SSL profile.
+    /// Preserves unknown counter semantics as unclassified numbers.
+    /// # Errors
+    /// The problem of the named REST read, a changed member or build, or an
+    /// unverified reply origin, kind or profile name.
+    pub fn tls_profile_statistics(
+        &self,
+        call: &Call,
+        target: &TlsProfileTarget,
+    ) -> Result<TlsProfileStatistics, Problem> {
+        let (kind, _, reply_kind) = target.kind.native();
+        let route = target.endpoint.as_str();
+        let StatsFields {
+            values,
+            refused,
+            warning,
+        } = self.named_stats(
+            call,
+            kind,
+            route,
+            &target.name,
+            Some(reply_kind),
+            |statistic| {
+                matches!(
+                    statistic.sort,
+                    Sort::Counter | Sort::Gauge | Sort::Maximum | Sort::Number
+                )
+            },
+        )?;
+        Ok(TlsProfileStatistics {
+            device: self.identity.clone(),
+            profile: target.name.clone(),
+            kind: target.kind,
+            route: route.into(),
+            received_at: SystemTime::now(),
+            values,
+            refused,
+            warning,
+        })
+    }
+
+    fn named_stats(
+        &self,
+        call: &Call,
+        kind: &str,
+        route: &str,
+        target_name: &str,
+        reply_kind: Option<&str>,
+        accepts: impl Fn(&Statistic) -> bool,
+    ) -> Result<StatsFields, Problem> {
+        let kind = Kind::new(kind);
+        let catalogue = statistics();
+        let name_key = catalogue
+            .rows_of(&kind)
+            .and_then(|rows| rows.keys.get(&Driver::Rest))
+            .and_then(|keys| match keys.as_slice() {
+                [key] if key.role == Role::Name => Some(key),
+                _ => None,
+            })
+            .ok_or_else(|| {
+                crate::stats::unsupported(format!(
+                    "the named REST statistics of {kind} have no exact native identity"
+                ))
+                .delivered(Delivery::NotSent)
+            })?;
+
+        let limit = DecodeLimit {
+            bytes: NonZeroUsize::new(64 * 1024).expect("named statistics limit is positive"),
+            code: "bigip.stats.reply-limit",
+        };
+        self.read(call, route, Some(limit), |body, warning| {
+            if let Some(expected) = reply_kind {
+                body.get("kind")?
+                    .as_str()
+                    .filter(|actual| *actual == expected)?;
+                body.get("selfLink")?.as_str()?;
+            }
+            let rows = self.checked_stats_rows(body, route)?;
+            let [row] = rows.as_slice() else {
+                return None;
+            };
+            let name = name_key.names.iter().find_map(|field| row.get(field))?;
+            if name.as_ref() != target_name {
+                return None;
+            }
+
+            let mut values = Vec::new();
+            let mut refused = Vec::new();
+            for statistic in catalogue.of(&kind).filter(|statistic| accepts(statistic)) {
+                let Some(form) = statistic.forms.get(&Driver::Rest) else {
+                    continue;
+                };
+                let Some(text) = row.get(&form.name) else {
+                    continue;
+                };
+                match value(statistic, form, text) {
+                    Some(value) => values.push(ObjectStatistic {
+                        id: statistic.id.clone(),
+                        unit: statistic.unit.clone(),
+                        sort: statistic.sort,
+                        value,
+                    }),
+                    None => refused.push(statistic.id.clone()),
+                }
+            }
+            Some(StatsFields {
+                values,
+                refused,
+                warning,
+            })
+        })
+    }
+
     pub(super) fn checked_stats_rows(&self, body: &Json, path: &str) -> Option<Vec<NativeRow>> {
         if let Some(link) = body.get("selfLink") {
             let returned = self.driver.exchange().page_path(link.as_str()?)?;
@@ -190,6 +342,12 @@ impl<E: HttpExchange> RestSamples<E> {
         });
         (rows.len() == expected && consistent_total).then_some(rows)
     }
+}
+
+struct StatsFields {
+    values: Vec<ObjectStatistic>,
+    refused: Vec<StatId>,
+    warning: Option<String>,
 }
 
 #[cfg(test)]

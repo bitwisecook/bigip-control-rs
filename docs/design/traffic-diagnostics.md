@@ -272,11 +272,12 @@ fn collect(device: &Device) -> Result<(), Error> {
 }
 ```
 
-The route inventory also includes named SSL profile statistics GETs.
-A named SSL route does not establish field semantics or attribution to
-one listener. Keep a shared profile total attached to one profile and
-link all affected listeners to it. Do not copy the total onto each
-listener.
+Use `tls_profile_statistics` with a `TlsProfileTarget` and an explicit
+Client SSL or Server SSL kind. BIG-IP 21.1.0.4 build 0.0.3 returned named
+rows with handshake, failure and session-reuse measurements on both
+routes. The SDK checks the exact profile name and kind. It keeps values
+whose counter semantics are unknown as numbers. Shared totals belong to
+the profile. Link each affected listener to the same profile observation.
 
 Return each value with its stable statistic ID, unit, value type, native
 scope, time window, member and source. Mark counters, gauges and maxima

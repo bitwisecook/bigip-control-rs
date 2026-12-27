@@ -14,6 +14,7 @@ const ROUTE: &str = "/mgmt/tm/ltm/virtual/~P~apps~site/stats";
 struct Exchange {
     reply: Mutex<Option<Json>>,
     change_member: bool,
+    route: String,
 }
 
 impl Exchange {
@@ -21,6 +22,7 @@ impl Exchange {
         Self {
             reply: Mutex::new(Some(reply)),
             change_member: false,
+            route: ROUTE.into(),
         }
     }
 }
@@ -40,7 +42,9 @@ impl HttpExchange for Exchange {
                 };
                 json!({"items": [{"selfDevice": true, "machineId": member}]})
             }
-            ROUTE => self.reply.lock().unwrap().take().expect("one named read"),
+            path if path == self.route => {
+                self.reply.lock().unwrap().take().expect("one named read")
+            }
             path => panic!("unexpected REST path {path}"),
         };
         Ok(HttpReply {
@@ -141,5 +145,56 @@ fn refuses_a_changed_member_and_an_ambiguous_path() {
         let problem = name.parse::<VirtualTarget>().unwrap_err();
         assert_eq!(problem.code, "bigip.transport.request");
         assert_eq!(problem.delivery, Delivery::NotSent);
+    }
+}
+
+#[test]
+fn tls_statistics_keep_kind_scope_and_unclassified_native_numbers() {
+    let call = Call::new();
+    for kind in [TlsProfileKind::ClientSsl, TlsProfileKind::ServerSsl] {
+        let target = TlsProfileTarget::new(kind, "/P/shared-tls").unwrap();
+        let route = target.endpoint.as_str();
+        let (stat_kind, _, native_kind) = kind.native();
+        let body = json!({
+            "kind": native_kind,
+            "selfLink": format!("https://localhost{route}?ver=21.1.0.4"),
+            "entries": { "one": { "nestedStats": { "entries": {
+                "tmName": { "description": "/P/shared-tls" },
+                "common.handshakeFailures": { "value": 0 },
+                "common.totalHandshakesSoftware": { "value": 127 },
+                "common.totalHandshakesOffload": { "description": "malformed value" }
+            }}}}
+        });
+        let mut source = Exchange::new(body.clone());
+        source.route = route.into();
+        let sampler = RestSamples::connect(&call, &source).unwrap();
+        let result = sampler.tls_profile_statistics(&call, &target).unwrap();
+        assert_eq!(result.profile, "/P/shared-tls");
+        assert_eq!(result.kind, kind);
+        assert!(source.reply.lock().unwrap().is_none());
+        let failures = result
+            .values
+            .iter()
+            .find(|statistic| statistic.id == StatId::new(stat_kind, "common.handshake-failures"))
+            .unwrap();
+        assert_eq!(failures.value, Value::Integer(0));
+        assert_eq!(failures.sort, Sort::Number);
+        assert_eq!(
+            result.refused,
+            [StatId::new(stat_kind, "common.total-handshakes-offload")]
+        );
+
+        let mut wrong_kind = body;
+        wrong_kind["kind"] = json!("tm:ltm:profile:other");
+        let mut source = Exchange::new(wrong_kind);
+        source.route = route.into();
+        let sampler = RestSamples::connect(&call, source).unwrap();
+        assert_eq!(
+            sampler
+                .tls_profile_statistics(&call, &target)
+                .unwrap_err()
+                .code,
+            "bigip.rest.reply"
+        );
     }
 }
