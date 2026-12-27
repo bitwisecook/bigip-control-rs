@@ -384,6 +384,48 @@ currently lists no qualified native build, so an RRD request refuses before
 provider or device access. Device aggregates stay separate from per-object
 history.
 
+### Qualify a stock appliance reader
+
+The stock transports do not currently qualify raw RRD or portable export.
+The SSH file carrier gets path metadata before a separate open and can fall
+back to shell reads by pathname. A shell read can reuse an authenticated
+login. Its reply limit applies after data reaches the carrier, and the
+file-transfer grant applies to the catalogue's existing file areas. These
+interfaces do not establish an RRD-specific grant, a no-follow open or a
+stable view of bytes that `statsd` updates.
+
+Start with one reviewed member on 21.1.0.4 build 0.0.3. Use the fixed
+`connections` and `throughput` sources in the observed physical directory
+`/shared/rrd.1.2`. That directory is specific to the reviewed appliance
+layout. Qualify it separately before using it on another member or build.
+
+1. Establish the exact management peer, member, build and boot instance on
+   the connection that reads the data. Verify the account's permission for
+   this named history operation on that connection. A separate connection
+   or the general file-transfer grant cannot supply that evidence.
+2. Resolve the typed source within the fixed directory. Reject symlinks in
+   the directory path and at the final name. Open the regular file read-only,
+   check its identity, header and size through that handle, and use that same
+   object for the read. For raw export, refuse an over-limit file before
+   transferring bytes. Never use the `/var/rrd` symlink or reopen the path
+   after the checks.
+3. Identify the installed reader and writer, including the `statsd` or
+   `rrdshim` implementation. Verify that the reader and every active writer
+   honour the same lock on the opened file for the full read, or use a
+   documented consistent snapshot. Exercise the qualified mechanism during
+   normal updates. A readable header, matching sizes or a digest of the
+   returned bytes does not establish a consistent snapshot. [Upstream RRDtool
+   fetch uses a reader lock](https://github.com/oetiker/rrdtool-1.x/blob/master/src/rrd_fetch.c).
+4. For portable output, bound the selected columns, interval, row count and
+   encoded bytes on the appliance before transfer. Use the actual returned
+   step, preserve unknowns and reject a wider time window. Verify cancellation,
+   insufficient output budget and a lost connection without an export
+   receipt. Keep cache flushes and service changes out of the reader.
+   [RRDtool documents resolution selection and daemon flushing](https://oss.oetiker.ch/rrdtool/doc/rrdfetch.en.html).
+
+Keep the stock route closed until those checks pass. Use the existing
+`HistoryProvider` contract for a separately qualified provider.
+
 ## Read logs now and resume them later
 
 Start with bounded LTM and audit reads per member. A log cursor must name
