@@ -1,0 +1,23 @@
+digraph python_network_attachments {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    self_ip [label="SelfLinks.vlan
+Follow the self IP attachment"];
+    vlan [label="Vlan
+Read the tag and linked identities"];
+    vlan_links [label="VlanLinks
+Read partition and application references"];
+    partition [label="Partition
+Read the default route-domain number"];
+    service [label="ApplicationService
+Identify the referenced service"];
+    trunk [label="TrunkLinks.interfaces
+Follow ordered member references"];
+    interface [label="Interface
+Read the saved interface index"];
+    { rank=same; self_ip; trunk; }
+    self_ip -> vlan -> vlan_links;
+    vlan_links -> partition;
+    vlan_links -> service;
+    trunk -> interface;
+}

@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from bigip_control import Adaptor, ArchiveDriver, Connection, Device
-from bigip_control.model import ltm
+from bigip_control.model import ltm, sys
 
 CONFIGURATION = r"""
 ltm monitor tcp /Common/checkout-tcp {
@@ -76,6 +76,25 @@ ltm monitor dns /Common/verify-dns {
     timeout 46
     accept-rcode no-error
     answer-contains query-type
+}
+"""
+
+EXTERNAL_MONITOR = "/Common/checkExternal"
+EXTERNAL = """
+sys file ssl-cert /Common/monitor-ca.crt {
+    revision 5
+}
+sys file external-monitor /Common/check-record {
+    source-path file:/var/tmp/check-record.sh
+    revision 3
+    ca-file /Common/monitor-ca.crt
+    certificate-verification true
+}
+ltm monitor external /Common/checkExternal {
+    run /Common/check-record
+    args "review-only"
+    interval 12
+    timeout 37
 }
 """
 
@@ -193,6 +212,48 @@ def inspect_dns_parent(device: Device, dns: ltm.MonitorDns) -> None:
     print(f"DNS parent: {parent.name} ({parent.reason} before follow); query type {parent_object.qtype}")
 
 
+def inspect_external_monitor(device: Device) -> ltm.MonitorExternal:
+    view = device.load(ltm.MonitorExternal, EXTERNAL_MONITOR)
+    external = view.get(ltm.MonitorExternal, EXTERNAL_MONITOR)
+    assert isinstance(external, ltm.MonitorExternal)
+    assert external.args == "review-only" and (external.interval, external.timeout) == (12, 37)
+    print(f"External monitor: args {external.args}, interval {external.interval} s, timeout {external.timeout} s")
+    return external
+
+
+def inspect_external_file(device: Device, external: ltm.MonitorExternal) -> sys.FileExternalMonitor:
+    links = external.links
+    assert isinstance(links, ltm.MonitorExternalLinks)
+    run = links.run
+    assert run.name == "/Common/check-record" and run.reason == "not-loaded"
+    view = device.load(ltm.MonitorExternal, EXTERNAL_MONITOR, follow=["run"])
+    loaded = view.get(ltm.MonitorExternal, EXTERNAL_MONITOR)
+    assert isinstance(loaded, ltm.MonitorExternal)
+    script = loaded.run
+    assert isinstance(script, sys.FileExternalMonitor)
+    assert script.name == run.name and script.revision == 3
+    assert script.source_path == "file:/var/tmp/check-record.sh"
+    print(f"External monitor file: {script.name}; revision {script.revision}; source {script.source_path}")
+    return script
+
+
+def inspect_external_ca(device: Device, script: sys.FileExternalMonitor) -> None:
+    shallow = device.load(sys.FileExternalMonitor, script.name, follow=[])
+    saved = shallow.get(sys.FileExternalMonitor, script.name)
+    assert isinstance(saved, sys.FileExternalMonitor) and saved.certificate_verification is True
+    links = saved.links
+    assert isinstance(links, sys.FileExternalMonitorLinks)
+    ca = links.ca_file
+    assert ca.name == "/Common/monitor-ca.crt" and ca.reason == "not-loaded"
+    view = device.load(sys.FileExternalMonitor, script.name, follow=["ca-file"])
+    followed = view.get(sys.FileExternalMonitor, script.name)
+    assert isinstance(followed, sys.FileExternalMonitor)
+    certificate = followed.ca_file
+    assert isinstance(certificate, sys.FileSslCert) and certificate.name == ca.name
+    assert certificate.revision == 5
+    print(f"External monitor CA: {ca.name} ({ca.reason} before follow); revision {certificate.revision}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -204,16 +265,27 @@ if __name__ == "__main__":
         "--dns", dest="scenario", action="store_const", const="dns",
         help="inspect a saved DNS query monitor",
     )
+    mode.add_argument(
+        "--external", dest="scenario", action="store_const", const="external",
+        help="inspect a saved external monitor and its file references",
+    )
     parser.set_defaults(scenario="pool")
     args = parser.parse_args()
-    configurations = {"pool": CONFIGURATION, "secure-and-datagram": SECURE_AND_DATAGRAM, "dns": DNS}
+    configurations = {
+        "pool": CONFIGURATION, "secure-and-datagram": SECURE_AND_DATAGRAM,
+        "dns": DNS, "external": EXTERNAL,
+    }
     with TemporaryDirectory() as directory:
         path = Path(directory) / "monitors.scf"
         path.write_text(configurations[args.scenario], encoding="utf-8")
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")
-            if args.scenario == "dns":
+            if args.scenario == "external":
+                external = inspect_external_monitor(device)
+                script = inspect_external_file(device, external)
+                inspect_external_ca(device, script)
+            elif args.scenario == "dns":
                 dns = inspect_dns_query(device)
                 inspect_dns_parent(device, dns)
             elif args.scenario == "secure-and-datagram":
