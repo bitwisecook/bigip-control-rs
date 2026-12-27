@@ -10503,7 +10503,7 @@ design_title = "Read the device declaration boundary"
 design = "docs/design/layers.md#engines"
 manual_title = "Plan a declared application in the Python manual"
 manual = "bindings/python/docs/index.html#plan-a-declared-application"
-related = [{ action = "Read the route map used by redistribution", target = "bigip_control.document.onboarding.RouteMap" }, { action = "Read a native route domain", target = "bigip_control.model.net.RouteDomain" }, { action = "Read native objects through a device view", target = "bigip_control.Device.load" }]
+related = [{ action = "Read a declared neighbour and its peer group", target = "bigip_control.document.onboarding.RoutingBgpNeighbors" }, { action = "Read the route map used by redistribution", target = "bigip_control.document.onboarding.RouteMap" }, { action = "Read a native route domain", target = "bigip_control.model.net.RouteDomain" }, { action = "Read native objects through a device view", target = "bigip_control.Device.load" }]
 
 [entities."bigip_control.document.onboarding.RoutingBgp"]
 family = "onboarding-bgp"
@@ -10578,3 +10578,102 @@ diagram = "python-onboarding-bgp"
 example = "onboarding-bgp-python-example"
 snippet = "inspect_domain"
 primary_properties = ["route_domain", "profile", "app_service"]
+
+[families.onboarding-bgp-peers]
+title = "Follow a declared BGP neighbour to its peer group"
+source = "bindings/python/examples/document/inspect_onboarding_bgp_peers.py"
+expected = "Declared neighbour 198.51.100.40: group reviewPeers, multihop 3\nNeighbour family ipv4: AS override True\nPeer group reviewPeers: remote AS 64513, ipv4 inbound reconfiguration True\nRoute map entries: inbound 10, outbound 20\nProjected neighbour 198.51.100.40: group reviewPeers, multihop 3\nProjected group reviewPeers: remote AS 64513"
+example_caption = "Follow the declared peer group, read two route maps and compare keyed native records"
+diagram_caption = "The declaration links a neighbour to a peer group and route maps. The native projection gives separate keyed neighbour and group records."
+diagram_alt = "A BGP declaration contains neighbour address-family settings and names a peer group. The group has family settings and directional route maps. The native projection gives a neighbour keyed by address and a peer group keyed by name."
+design_title = "Read the device declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read all BGP settings in the declaration", target = "bigip_control.document.onboarding.RoutingBgp" }, { action = "Inspect a declared route map", target = "bigip_control.document.onboarding.RouteMap" }, { action = "Read native BGP router settings", target = "bigip_control.model.net.RoutingBgp" }]
+
+[entities."bigip_control.document.onboarding.RoutingBgpNeighbors"]
+family = "onboarding-bgp-peers"
+context = "RoutingBgpNeighbors represents one neighbour in a declared BGP router block."
+effect_title = "Read the requested address and follow the peer group"
+effect = "Read address and ebgp_multihop for the requested neighbour values. Read peer_group to follow the named group within the declaration. Check the returned type before reading group settings. Use address_families for per-family values on the neighbour."
+usage = "The example checks the neighbour address, selected peer group and explicit multihop value."
+terms = ["BGP", "BGP peer group", "Declaration"]
+diagram = "python-onboarding-bgp-peers"
+example = "onboarding-bgp-peers-python-example"
+snippet = "inspect_neighbor"
+primary_properties = ["address", "peer_group", "ebgp_multihop", "address_families"]
+
+[entities."bigip_control.document.onboarding.RoutingBgpNeighborsAddressFamilies"]
+family = "onboarding-bgp-peers"
+context = "RoutingBgpNeighborsAddressFamilies represents settings for one address family on a declared neighbour."
+effect_title = "Read the address family and requested AS override setting"
+effect = "Read internet_protocol for the family selector and as_override_enabled for the Boolean in that family. Read each family separately when the declaration contains more than one."
+usage = "The example selects the neighbour IPv4 family and confirms the override flag is set."
+terms = ["BGP", "BGP peer group", "Declaration"]
+diagram = "python-onboarding-bgp-peers"
+example = "onboarding-bgp-peers-python-example"
+snippet = "inspect_neighbor_family"
+primary_properties = ["internet_protocol", "as_override_enabled"]
+
+[entities."bigip_control.document.onboarding.RoutingBgpPeerGroups"]
+family = "onboarding-bgp-peers"
+context = "RoutingBgpPeerGroups is one named peer group inside a declared router block."
+effect_title = "Read shared settings for the selected group"
+effect = "Follow the neighbour peer_group property and check for this type to inspect the local group. Read name and remote_as for the requested group identity and remote autonomous system number. Read address_families for the separate family settings."
+usage = "The example follows the requested group and checks the group name and the remote AS number."
+terms = ["BGP", "BGP peer group", "Declaration"]
+diagram = "python-onboarding-bgp-peers"
+example = "onboarding-bgp-peers-python-example"
+snippet = "inspect_peer_family"
+primary_properties = ["name", "remote_as", "address_families"]
+
+[entities."bigip_control.document.onboarding.RoutingBgpPeerGroupsAddressFamilies"]
+family = "onboarding-bgp-peers"
+context = "RoutingBgpPeerGroupsAddressFamilies defines the group settings for one IP address family."
+effect_title = "Read the inbound option and the directional route-map block"
+effect = "Read internet_protocol to identify the family. Read soft_reconfiguration_inbound_enabled for the configured inbound option. Use route_map to inspect the optional directional references inside that family."
+usage = "The example selects the shared IPv4 entry and verifies the inbound option before inspecting its route maps."
+terms = ["BGP", "BGP peer group", "Route map"]
+diagram = "python-onboarding-bgp-peers"
+example = "onboarding-bgp-peers-python-example"
+snippet = "inspect_peer_family"
+primary_properties = ["internet_protocol", "soft_reconfiguration_inbound_enabled", "route_map"]
+
+[entities."bigip_control.document.onboarding.RoutingBgpPeerGroupsAddressFamiliesRouteMap"]
+family = "onboarding-bgp-peers"
+context = "RoutingBgpPeerGroupsAddressFamiliesRouteMap contains the optional directional route-map references for a family."
+effect_title = "Follow the inbound and outbound maps separately"
+effect = "Read :attr:`in_ <bigip_control.document.onboarding.RoutingBgpPeerGroupsAddressFamiliesRouteMap.in_>` for the inbound direction and :attr:`out <bigip_control.document.onboarding.RoutingBgpPeerGroupsAddressFamiliesRouteMap.out>` for the outbound direction. A supplied reference can return its typed RouteMap from the local declaration."
+usage = "The example follows two distinct references and checks that their entry numbers differ."
+terms = ["BGP", "BGP peer group", "Route map"]
+diagram = "python-onboarding-bgp-peers"
+example = "onboarding-bgp-peers-python-example"
+snippet = "inspect_route_maps"
+primary_properties = ["in_", "out"]
+
+[entities."bigip_control.model.net.RoutingBgpNeighbor"]
+family = "onboarding-bgp-peers"
+context = "RoutingBgpNeighbor represents one native neighbour record under a BGP router."
+effect_title = "Read the native neighbour and its stored group name"
+effect = "Select the record from RoutingBgp.neighbor using the address key. Read ebgp_multihop for the configured hop limit. Read peer_group for the stored group name, then select that group by name from RoutingBgp.peer_group when needed."
+usage = "The local projection contains both keyed records. The example uses the stored neighbour group name to check the selected group."
+terms = ["BGP", "BGP peer group", "Observation"]
+diagram = "python-onboarding-bgp-peers"
+example = "onboarding-bgp-peers-python-example"
+snippet = "inspect_projection"
+primary_properties = ["peer_group", "ebgp_multihop"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RoutingBgpPeerGroup"]
+family = "onboarding-bgp-peers"
+context = "RoutingBgpPeerGroup is the native record for one named BGP peer group."
+effect_title = "Select the group by name and read the configured remote AS"
+effect = "Select the record from RoutingBgp.peer_group using the group name. Read remote_as to inspect the configured remote autonomous system number. Use a separate fresh observation to check peering state."
+usage = "The example selects the projected group by name and checks the supplied remote AS number."
+terms = ["BGP", "BGP peer group", "Observation"]
+diagram = "python-onboarding-bgp-peers"
+example = "onboarding-bgp-peers-python-example"
+snippet = "inspect_projection"
+primary_properties = ["remote_as"]
+legacy_generated_effect = "read-description"

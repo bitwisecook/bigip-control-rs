@@ -1746,6 +1746,23 @@ Read the requested router settings, address families, redistributed routes and r
    bigip_control.model.net.RoutingBgp
    bigip_control.model.net.RoutingBgpLinks
 
+Read declared and projected BGP peer settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Follow a declared neighbour to its peer group and inspect the native records.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.RoutingBgpNeighbors
+   bigip_control.document.onboarding.RoutingBgpNeighborsAddressFamilies
+   bigip_control.document.onboarding.RoutingBgpPeerGroups
+   bigip_control.document.onboarding.RoutingBgpPeerGroupsAddressFamilies
+   bigip_control.document.onboarding.RoutingBgpPeerGroupsAddressFamiliesRouteMap
+   bigip_control.model.net.RoutingBgpNeighbor
+   bigip_control.model.net.RoutingBgpPeerGroup
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

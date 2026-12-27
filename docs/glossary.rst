@@ -187,6 +187,11 @@ Glossary
       a restart. The restart and stale-path timers define different parts of
       that behaviour. An operational observation shows actual peer state.
 
+   BGP peer group
+      A named BGP configuration that groups shared settings for neighbours.
+      A Declarative Onboarding neighbour can name the group, whose address
+      family settings can refer to inbound and outbound route maps.
+
    TCP
       Transmission Control Protocol. A transport protocol that delivers a
       reliable, ordered stream of bytes between endpoints.
