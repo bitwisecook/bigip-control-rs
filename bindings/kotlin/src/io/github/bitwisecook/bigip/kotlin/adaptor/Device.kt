@@ -18,7 +18,45 @@ import kotlinx.coroutines.future.await
 import java.util.Optional
 import kotlin.reflect.KClass
 
-/** A device of an adaptor. More than one coroutine can use it. */
+/**
+ * Access to one authority through its configured driver or driver list. More than one coroutine
+ * can use the device.
+ *
+ * [Adaptor.device] selects the authority without reading it. [load] suspends while it reads
+ * through the driver. The returned view keeps the observations from that load. Looking up
+ * an object or following a link in the view is synchronous and does no I/O.
+ *
+ * <a id="kotlin-device-observation-flow"></a>
+ *
+ * <a href="../../../../docs/guides/swift-kotlin-getting-started.html#swift-kotlin-observation-flow"><img src="../../../../docs/guides/observation-flow.svg" alt="The device reads through a driver and returns a view with observations."/></a>
+ *
+ * <a id="kotlin-device-load-archive"></a>
+ *
+ * ## Load the listener configuration from an archive
+ *
+ * In the full example, `driver` reads the supplied UCS and `name` is `/Shop/checkout`.
+ * The example uses `runBlocking` at the command-line boundary. In a coroutine, call [load]
+ * directly. The `use` block closes the adaptor when it returns. The returned view remains
+ * usable after that block.
+ *
+ * ```kotlin
+ * val view = Adaptor.open(mapOf("backup" to driver)).use { adaptor ->
+ *     runBlocking {
+ *         adaptor.device("backup").load(
+ *             Virtual::class,
+ *             follow = listOf("profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"),
+ *         )
+ *     }
+ * }
+ * val server = view.get<Virtual>(name)
+ * ```
+ *
+ * The full example follows the loaded links to the saved certificate and key. The supplied
+ * archive gives `the pair matches`.
+ *
+ * <a href="../../../../docs/guides/swift-kotlin-getting-started.html#swift-kotlin-observation-flow">Run the full archive example</a> ·
+ * <a href="../../../../python-api/glossary.html#term-Observation">Observation glossary entry</a>
+ */
 class Device internal constructor(private val device: AsyncDevice) {
     /** The authority. */
     val authority: String get() = device.authority()
