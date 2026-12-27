@@ -143,7 +143,7 @@
     }}
     TrafficGroup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        auto_failback_enabled {auto-failback-enabled words 1 {} {enabled disabled false} 0 {}}
+        auto_failback_enabled {auto-failback-enabled words 1 {} {enabled disabled false true} 0 {}}
         auto_failback_time {auto-failback-time integer 1 {} {} 0 {}}
         default_device {default-device text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}

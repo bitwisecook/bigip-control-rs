@@ -1332,6 +1332,7 @@ words! {
         Enabled = "enabled",
         Disabled = "disabled",
         False = "false",
+        True = "true",
     }
 }
 
