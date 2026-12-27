@@ -16,18 +16,18 @@ require_relative "run"
 require_relative "fixture"
 
 module BigIP
-  # Use Adaptor.open to give each named authority its drivers. Adaptor#device
-  # selects an {authority}[link:../python-api/glossary.html#term-Authority]
-  # without a read. Device#load reads through the selected driver's connection.
-  # A Device keeps a reference to its Adaptor. Ruby releases their native
-  # handles when it collects the objects.
+  # Use Adaptor.open to register one driver for each named
+  # {authority}[link:../python-api/glossary.html#term-Authority]. Use ListDriver
+  # to compose routes and CachedDriver to keep eligible observations.
+  # Adaptor#device selects the authority without a read. Device#load reads fresh
+  # through its registered driver. A Device retains the adaptor and its native state.
   #
-  # A call that does I/O waits on the caller thread and releases the GVL. A
-  # +timeout:+ is in seconds. If the timeout ends a wait after admission, the
-  # run can still finish. For recovery across processes, configure a durable
-  # journal with Providers.journal and reopen the run with Adaptor#run.
-  # Exchange, resolver and credential callbacks run in Ruby threads managed
-  # by the binding.
+  # A blocking SDK call waits on the caller thread. Other Ruby threads can run
+  # while it waits. Exchange, resolver and credential callbacks run in Ruby
+  # threads managed by the binding. A +timeout:+ is in seconds. If the wait ends
+  # after admission, the run can still finish.
+  #
+  # {Find the admitted run after a wait ends}[link:../bindings/ruby/docs/checked-execution.html#find-the-admitted-run-after-a-wait-ends]
   #
   # == Select an authority and inspect its run
   #
@@ -144,15 +144,18 @@ module BigIP
       native_device(authority.to_s)
     end
 
-    # Finds an existing Run by its ID. To reopen a run from another process,
-    # configure the same durable journal and device authorities.
+    # Looks up one Run by its run ID. It waits for the journal and makes no
+    # device request. To reopen it from another process, configure the same
+    # durable journal and device authorities. Run#outcome can continue this run.
     #
     # {Recover the original run}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run]
     def run(id)
       native_run(id.to_s)
     end
 
-    # Continues each run of the journal that has no final outcome. Returns each RunStatus.
+    # Continues unfinished runs across this adaptor's writable devices.
+    # This can contact BIG-IP. Returns the resulting RunStatus records.
+    # Use Adaptor#run and Run#outcome for one known run.
     def recover
       native_recover
     end

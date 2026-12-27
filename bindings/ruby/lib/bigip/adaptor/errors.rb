@@ -10,8 +10,9 @@ module BigIP
   # Rescue a specific subtype for a condition your program can handle. Use
   # <tt>rescue BigIP::Error</tt> to catch the shared taxonomy. Read #code for a
   # stable diagnostic, #delivery for what the exchange established, and
-  # #retryable? before repeating the same request. For InDoubtError, save #run_id
-  # and recover the original run.
+  # #retryable? before repeating the same request. Delivery evidence belongs to
+  # that invocation. Use the journal to inspect whether an admitted change took effect.
+  # For InDoubtError, save #run_id and recover the original run.
   #
   # {Interpret a refused or uncertain result}[link:../bindings/ruby/docs/checked-execution.html#interpret-a-refused-or-uncertain-result]
   module Error
@@ -192,12 +193,18 @@ module BigIP
   # Use Error#run or save Error#run_id when available. The taxonomy class is
   # "cancelled" and the code is "bigip.wait.timeout".
   #
-  # {Recover after a stopped wait}[link:../bindings/ruby/docs/checked-execution.html#interpret-a-refused-or-uncertain-result]
+  # If the error carries no run, keep the original transaction and check
+  # Transaction#run after admission settles.
+  #
+  # {Recover after a stopped wait}[link:../bindings/ruby/docs/checked-execution.html#interpret-a-refused-or-uncertain-result] ·
+  # {Run the held-write fixture}[link:../bindings/ruby/docs/checked-execution.html#find-the-admitted-run-after-a-wait-ends]
   class WaitTimeoutError < Timeout::Error; include Error; end
 
   # A change may have taken effect. Save Error#run_id and use Adaptor#run with the same
   # journal. Run#status reads the journal and Run#outcome can resolve the existing attempt.
   # Error#run gives the same handle when the error has an adaptor attached.
+  # The last attempt's delivery describes that invocation. Check the existing
+  # run for readback evidence. InDoubtError#retryable? is false.
   #
   # {Recover the run after a lost reply}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run] ·
   # {Restart with a saved run}[link:../docs/design/async-calls.html#recovering-an-admitted-run]

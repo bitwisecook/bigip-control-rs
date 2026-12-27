@@ -33,9 +33,14 @@ module BigIP
   # Call Transaction#load to read the baseline. Transaction#preview uses that
   # evidence and the edits to describe the change and blockers.
   #
-  # Transaction#commit qualifies and admits the change, then waits for the
-  # outcome. Use Transaction#run to retain the identity of an admitted run
-  # if the caller wait ends. A wait takes +timeout:+ in seconds.
+  # Transaction#submit qualifies and waits for admission. Transaction#commit
+  # also waits for the outcome. Both calls block the caller while other Ruby
+  # threads can run. Set +timeout:+ in seconds to limit a wait.
+  #
+  # If a wait ends before admission, the request can stop without a write.
+  # After admission, retain the original Run. Use Transaction#run to look it up.
+  # If the handle is still missing, keep the request ID and journal. Wait for
+  # admission to settle before replacing the request.
   #
   # == Draft, preview and execution
   #
@@ -173,12 +178,19 @@ module BigIP
       native_qualify(AdaptorNative.milliseconds(timeout))
     end
 
-    # Qualifies, admits with the request ID, and gives the Run without a wait for its outcome.
+    # Blocks while it qualifies and admits the change with the request ID.
+    # It returns the admitted Run. Run#outcome can wait for the result separately.
+    #
+    # {Separate admission from the outcome wait}[link:../bindings/ruby/docs/checked-execution.html#find-the-admitted-run-after-a-wait-ends]
     def submit(timeout: nil)
       native_submit(AdaptorNative.milliseconds(timeout))
     end
 
-    # Submits, then waits for the Outcome.
+    # Submits and waits for the Outcome. A WaitTimeoutError can carry the
+    # admitted Run as Error#run. Keep this transaction and check Transaction#run
+    # if the error gives no run. Use the same run to inspect or continue the change.
+    #
+    # {Run the held-write fixture}[link:../bindings/ruby/docs/checked-execution.html#find-the-admitted-run-after-a-wait-ends]
     def commit(timeout: nil)
       native_commit(AdaptorNative.milliseconds(timeout))
     end

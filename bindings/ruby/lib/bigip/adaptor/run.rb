@@ -70,7 +70,9 @@ module BigIP
 
     # Returns the recorded Outcome or continues the same unfinished run.
     # This can contact BIG-IP to resolve uncertainty. The outcome can still
-    # be in doubt. The +timeout:+ bounds the caller's wait.
+    # be in doubt. The +timeout:+ bounds this blocking wait in seconds.
+    # If the wait ends, keep this run and use Run#status before waiting again.
+    # Use Run#stop to request a safe stop.
     #
     # {Continue the same run in the lost-reply fixture}[link:../bindings/ruby/docs/checked-execution.html#replay-the-fixture-cases]
     def outcome(timeout: nil)

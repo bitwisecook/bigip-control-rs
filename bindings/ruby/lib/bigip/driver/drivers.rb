@@ -45,13 +45,18 @@ module BigIP
   # Composes drivers of one authority in the supplied order. Use +rule: :ordered+.
   # A primary read tries the next driver after a failure that proves the request
   # did not send. A later driver can supply fields missing from the first answer.
-  # A checked write uses the first driver that can carry the full change where
-  # possible. A driver or cache can also contain a list.
+  # The adaptor first checks whether one route can carry the full change.
+  # If it proposes ordered groups, review Preview#groups before calling
+  # Transaction#accept_ordered. A list retains its children. Register the list
+  # with Adaptor.open or wrap it with CachedDriver.
   #
   #   driver = BigIP::ListDriver.new([rest, tmsh], rule: :ordered)
   #   adaptor = BigIP::Adaptor.open({ "east" => driver })
   #
-  # {Driver routing contract}[link:../docs/design/layers.html#connections-and-drivers]
+  # {rdoc-image:../../docs/design/diagrams/driver-composition.svg:One authority has a driver tree and optional cache}[link:../docs/design/api/adapter.html#driver-composition-diagram]
+  #
+  # {Driver routing contract}[link:../docs/design/layers.html#connections-and-drivers] ·
+  # {Compose drivers on a fixture}[link:../bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness]
   class ListDriver
     attr_reader :children, :rule
 
@@ -73,7 +78,8 @@ module BigIP
 
   # Keeps configuration observations for a query that can use older evidence.
   # Wrap a driver or a list. Device#load_kept applies the shorter of the
-  # cache age limit and the per-read limit. Device#load reads fresh.
+  # cache age limit and the per-read limit. Device#load, qualification and
+  # checked recovery use fresh evidence.
   #
   #   driver = BigIP::CachedDriver.new(rest, max_age: 60)
   #   device = BigIP::Adaptor.open({ "east" => driver }).device("east")
@@ -112,9 +118,14 @@ module BigIP
   #   providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
   #   response = driver.route("/mgmt/tm/sys/version", providers: providers).get
   #
-  # Each such method takes the Providers whose credentials function gives the password of the
-  # account, and +timeout:+, the limit of the wait in seconds. It raises BindingError if a request
-  # fails or the device changes during the read. After the limit it raises WaitTimeoutError.
+  # A route read returns the HTTP status, headers and body in RestResponse.
+  # This is evidence for one invocation. A checked change and its run use Adaptor and Transaction.
+  #
+  # Use +providers:+ for a credential callback and +timeout:+ for the wait in
+  # seconds. Protocol failures can raise BindingError. A wait limit can raise WaitTimeoutError.
+  #
+  # {Read a canned REST reply}[link:../bindings/ruby/docs/drivers.html#read-a-canned-rest-reply] ·
+  # {Check and recover a change}[link:../bindings/ruby/docs/checked-execution.html#read-the-preview-before-admission]
   class RestDriver
     attr_reader :connection, :tmui
 
