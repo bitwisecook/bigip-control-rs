@@ -160,8 +160,20 @@ const hasBrand = (value: unknown, symbol: symbol): boolean =>
 
 export interface BigipError extends BigipErrorFields {}
 /**
- * The base of every error of the library. `instanceof BigipError` is true for each class, also for a class that
- * extends a built-in type, and for an error of another copy of the package.
+ * The base of the library's structured errors. `instanceof BigipError` also
+ * recognises library errors that extend a built-in type or come from another
+ * copy of this package. Read `kind`, `code` and `delivery` before choosing
+ * what to do next.
+ *
+ * The typed browser helpers raise structured JavaScript errors. Native Wasm
+ * fixture classes throw JSON strings. To recover a fixture run, keep its
+ * original adaptor and Wasm instance. Another adaptor has its own in-memory
+ * journal even when it shares the fixture. A fresh Wasm instance cannot
+ * access the original journal.
+ *
+ * [Interpret a Node.js error](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#interpret-a-refused-or-uncertain-result) ·
+ * [Narrow a TypeScript error](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
+ * [Read a browser fixture error record](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/checked-execution.html#read-the-error-record)
  */
 export class BigipError extends Error {
   protected constructor(record: ErrorRecord, options?: ErrorOptions) {

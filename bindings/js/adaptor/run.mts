@@ -137,12 +137,24 @@ export class Run {
     Object.freeze(this);
   }
 
-  /** The status. It reads only the journal. */
+  /**
+   * Reads a snapshot of the recorded run status. This reads the journal
+   * without contacting BIG-IP.
+   *
+   * [Inspect an admitted Node.js run](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#inspect-an-admitted-run) ·
+   * [Inspect the same run in TypeScript](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result)
+   */
   async status(options?: WaitOptions): Promise<RunStatus> {
     return wait(options, (sync, call) => native().runStatus(sync, call, this.#handle), statusOf);
   }
 
-  /** Continues the run until it has an outcome or is in doubt. An abort ends the wait only. */
+  /**
+   * Reads the recorded outcome or continues this run. An unfinished run can
+   * contact BIG-IP and can remain in doubt. An abort ends the caller's wait.
+   *
+   * [Recover the same run in Node.js](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#recover-the-same-run) ·
+   * [Recover the same run in TypeScript](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result)
+   */
   async outcome(options?: WaitOptions): Promise<Outcome> {
     return wait(options, (sync, call) => native().runOutcome(sync, call, this.#handle), outcomeOf);
   }
