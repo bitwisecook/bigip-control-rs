@@ -66,7 +66,7 @@ mod traffic;
 
 pub use allocation::Allocations;
 pub use bigip_adaptor::cache::{CacheOptions, CacheStatus};
-pub use drivers::Driver;
+pub use drivers::{Driver, ListDriver, ListRule};
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
@@ -268,9 +268,20 @@ impl std::fmt::Debug for Adaptor {
 }
 
 impl Adaptor {
-    /// Opens an adaptor for the driver of each authority: a real driver, a
-    /// cache, or a list, nested in any order. It puts the credentials provider
-    /// in each connection that has none. No I/O.
+    /// Opens an adaptor with one driver per authority. Use a [`ListDriver`]
+    /// for an authority that needs several drivers. The adaptor supplies the
+    /// credentials provider to each connection that has none. No I/O.
+    ///
+    /// ```
+    /// use bigip_control::blocking::{Adaptor, Driver, ListDriver, ListRule, Providers};
+    ///
+    /// # fn open(rest: Driver, tmsh: Driver) -> Result<Adaptor, bigip_control::Error> {
+    /// let driver = ListDriver::new([rest, tmsh], ListRule::Ordered);
+    /// Adaptor::open([("east", driver)], Providers::in_memory())
+    /// # }
+    /// ```
+    ///
+    /// Existing driver arrays and vectors convert to a list with [`ListRule::Ordered`].
     ///
     /// # Errors
     /// `invalid`, code `bigip.adaptor.duplicate`, for an authority that has

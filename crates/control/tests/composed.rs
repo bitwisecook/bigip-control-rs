@@ -9,7 +9,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use bigip_control::blocking::{Adaptor, CacheOptions, Device, Driver, Providers};
+use bigip_control::blocking::{
+    Adaptor, CacheOptions, Device, Driver, ListDriver, ListRule, Providers,
+};
 use bigip_control::driver::archive::{ArchiveDriver, Format};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmctl::TmctlDriver;
@@ -41,6 +43,25 @@ fn trees(one: &Driver, two: &Driver) -> Vec<(&'static str, Driver)> {
     let of = |drivers: Vec<Driver>| Driver::list(drivers);
     vec![
         ("list", of(vec![a(), b()])),
+        (
+            "explicit ordered list",
+            ListDriver::new([a(), b()], ListRule::Ordered).into(),
+        ),
+        ("compatibility array", [a(), b()].into()),
+        ("compatibility vector", vec![a(), b()].into()),
+        (
+            "cache of explicit nested lists",
+            kept(
+                ListDriver::new(
+                    [
+                        ListDriver::new([a()], ListRule::Ordered),
+                        ListDriver::new([b()], ListRule::Ordered),
+                    ],
+                    ListRule::Ordered,
+                )
+                .into(),
+            ),
+        ),
         ("cache of a list", kept(of(vec![a(), b()]))),
         ("list of a cache first", of(vec![kept(a()), b()])),
         ("list of a cache last", of(vec![a(), kept(b())])),
@@ -658,8 +679,11 @@ fn a_tree_that_cannot_work_is_refused_when_it_opens() {
 #[test]
 fn a_list_of_one_driver_is_that_driver() -> Result<(), Error> {
     let fixture = checkout();
-    let device = open(Driver::list([tmsh(&fixture)]), Providers::in_memory())?;
-    device.load(&Call::new(), vec![pool(POOL)])?;
+    let driver = ListDriver::new([tmsh(&fixture)], ListRule::Ordered);
+    let adaptor = Adaptor::open([("east", driver)], Providers::in_memory())?;
+    adaptor
+        .device("east")?
+        .load(&Call::new(), vec![pool(POOL)])?;
     let asked = |text: &str| fixture.state().log.iter().any(|(_, c)| c.contains(text));
     assert!(asked("ltm pool") && !asked("cm device"));
     Ok(())

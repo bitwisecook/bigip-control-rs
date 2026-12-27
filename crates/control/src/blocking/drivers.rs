@@ -36,7 +36,7 @@ use crate::connection::{Carries, Connection};
 ///
 /// Make a real driver from one of [`crate::driver`] over a [`Connection`]:
 /// `Driver::from(TmshDriver::new(ssh)).with_shell(ssh)`. Make a cache with
-/// [`Self::cached`], and a list with [`Self::list`] or from an array.
+/// [`Self::cached`]. Use [`ListDriver`] to compose drivers with a [`ListRule`].
 ///
 /// Each real driver keeps the account of its connection. The first account
 /// reads the roles of the session.
@@ -47,11 +47,35 @@ pub struct Driver {
     misplaced: Option<&'static str>,
 }
 
+/// A driver that composes other drivers of the same device.
+///
+/// Give it to [`super::Adaptor::open`] as the driver for one authority, or
+/// convert it to [`Driver`] to put a cache around it. Each child may be a
+/// leaf, a cached driver or another list driver.
+#[derive(Clone, Debug)]
+pub struct ListDriver {
+    drivers: Vec<Driver>,
+    rule: ListRule,
+}
+
+/// How a [`ListDriver`] uses its children.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ListRule {
+    /// Use the children in order. A primary read tries the next driver only
+    /// after a failure that proves the request was not sent. Later drivers can
+    /// supply fields or objects the first answer did not give. For writes, use
+    /// the first driver that can carry the whole change, or plan ordered groups
+    /// that require explicit acceptance before admission. A statistics-only
+    /// driver supplies statistics alongside a configuration driver.
+    Ordered,
+}
+
 #[derive(Clone, Debug)]
 enum Node {
     Leaf(Box<Leaf>),
     Cached(Box<Driver>, CacheOptions),
-    List(Vec<Driver>),
+    List(ListDriver),
 }
 
 /// One real driver, with the carriers that it needs beside its own.
@@ -170,16 +194,11 @@ impl Driver {
         Self::of(Node::Cached(Box::new(self), options))
     }
 
-    /// A list of drivers of one device, in order, such as REST and then tmsh. A
-    /// read uses the first driver that answers, and the next driver only after a
-    /// failure with `NotSent`. A field that a driver does not give comes from
-    /// the next driver that gives it. A write goes through the first driver that
-    /// can carry it; a change that one driver cannot carry runs as ordered
-    /// groups, each with its readback. A tmctl driver in the list gives only
-    /// statistics.
+    /// Composes drivers with [`ListRule::Ordered`]. Use [`ListDriver::new`]
+    /// to name the rule when building a driver tree.
     #[must_use]
     pub fn list(drivers: impl IntoIterator<Item = impl Into<Self>>) -> Self {
-        Self::of(Node::List(drivers.into_iter().map(Into::into).collect()))
+        ListDriver::new(drivers, ListRule::Ordered).into()
     }
 
     /// The list of the driver of each connection, in the order of the
@@ -285,7 +304,7 @@ impl Driver {
         match &self.node {
             Node::Leaf(leaf) => vec![leaf],
             Node::Cached(driver, _) => driver.leaves(),
-            Node::List(drivers) => drivers.iter().flat_map(Self::leaves).collect(),
+            Node::List(list) => list.drivers.iter().flat_map(Self::leaves).collect(),
         }
     }
 
@@ -406,16 +425,34 @@ impl Driver {
                     Ok(Part::Configuration(reads, writes))
                 }
             },
-            Node::List(drivers) => match drivers.as_slice() {
-                [] => Err(invalid(format!("no driver for {authority}"))),
-                [one] => one.bind(tree),
-                many => bind_list(many, tree),
+            Node::List(list) => list.bind(tree),
+        }
+    }
+}
+
+impl ListDriver {
+    /// Builds a composition for one authority. The adaptor validates the
+    /// children when it opens the driver. A single child runs as-is.
+    #[must_use]
+    pub fn new(drivers: impl IntoIterator<Item = impl Into<Driver>>, rule: ListRule) -> Self {
+        Self {
+            drivers: drivers.into_iter().map(Into::into).collect(),
+            rule,
+        }
+    }
+
+    fn bind(&self, tree: &mut Tree<'_>) -> Result<Part, Error> {
+        match self.drivers.as_slice() {
+            [] => Err(invalid(format!("no driver for {}", tree.authority))),
+            [one] => one.bind(tree),
+            many => match self.rule {
+                ListRule::Ordered => bind_ordered(many, tree),
             },
         }
     }
 }
 
-fn bind_list(many: &[Driver], tree: &mut Tree<'_>) -> Result<Part, Error> {
+fn bind_ordered(many: &[Driver], tree: &mut Tree<'_>) -> Result<Part, Error> {
     let authority = tree.authority;
     let mut drivers = Vec::new();
     let mut statistics = Vec::new();
@@ -709,6 +746,12 @@ impl From<ArchiveDriver<Connection>> for Driver {
     /// The archive driver: read-only, with an offline authority.
     fn from(driver: ArchiveDriver<Connection>) -> Self {
         Self::archive(&driver, None, None)
+    }
+}
+
+impl From<ListDriver> for Driver {
+    fn from(driver: ListDriver) -> Self {
+        Self::of(Node::List(driver))
     }
 }
 
