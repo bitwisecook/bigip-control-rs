@@ -27,15 +27,20 @@ run() {
 }
 
 if (( $# == 0 )); then
-    set -- sync-only hold full
+    set -- sync-only hold full as3
 fi
 for mode in "$@"; do
     case $mode in
         sync-only) run "$mode" CONFIG_SYNC ;;
         hold) run "$mode" CONFIG_SYNC DEFERRED_SWITCH DEFERRED_INVERSE ;;
         full) run "$mode" CONFIG_SYNC DEFERRED_SWITCH DEFERRED_INVERSE INDEPENDENT_INVERSE DO ;;
+        as3)
+            BIGIP_PRIVATE_CATALOGUE="$root/fixtures/overlays/as3" \
+                cargo test --locked -p bigip-control --features document-types \
+                --test as3_workload -- --ignored
+            ;;
         *)
-            echo "Unknown mode $mode: use sync-only, hold or full" >&2
+            echo "Unknown mode $mode: use sync-only, hold, full or as3" >&2
             exit 2
             ;;
     esac
