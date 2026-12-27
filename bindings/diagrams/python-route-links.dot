@@ -5,10 +5,10 @@ digraph python_route_links {
 Follow the configured attachment"];
     group [label="VlanGroup
 Read its saved mode"];
-    member_links [label="VlanGroupLinks.members
-Read the named member references"];
+    member_links [label="VlanGroupLinks.member_targets
+Follow the named member references"];
     vlan [label="Vlan
-Read a separately loaded member"];
+Read a followed VLAN member"];
     to_pool [label="RouteLinks.pool
 Follow the configured gateway pool"];
     pool [label="Pool

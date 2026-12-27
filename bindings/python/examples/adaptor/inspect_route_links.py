@@ -6,7 +6,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from bigip_control import Adaptor, ArchiveDriver, Connection, Device
-from bigip_control.errors import NotLoadedError
 from bigip_control.model import ltm, net
 
 CONFIGURATION = """
@@ -53,26 +52,28 @@ def inspect_group_route(device: Device) -> net.VlanGroup:
 
 def inspect_group_members(device: Device, group: net.VlanGroup) -> None:
     key = device.key(net.VlanGroup, group.name)
-    observed = device.load(keys=[key], follow=["members"]).get(key)
+    observed = device.load(keys=[key]).get(key)
     assert isinstance(observed, net.VlanGroup)
-    links = observed.links
-    assert isinstance(links, net.VlanGroupLinks)
-    member_links = links.members
-    assert tuple(member.name for member in member_links) == ("/Common/application", "/Common/edge")
-    tags = []
-    for member in member_links:
-        try:
-            member.get()
-        except NotLoadedError as error:
-            assert error.code == "bigip.view.not-loaded"
-        else:
-            raise AssertionError("Expected the fixture's named member link to be unloaded")
-        key = device.key(net.Vlan, member.name)
-        vlan = device.load(keys=[key]).get(key)
-        assert isinstance(vlan, net.Vlan)
-        tags.append(vlan.tag)
-    assert tags == [230, 231]
-    print(f"Group members: {member_links[0].name} and {member_links[1].name}; separately loaded tags {tags[0]}, {tags[1]}")
+    shallow_links = observed.links
+    assert isinstance(shallow_links, net.VlanGroupLinks)
+    configured = shallow_links.member_targets
+    assert tuple(member.name for member in configured) == ("/Common/application", "/Common/edge")
+    assert all(member.reason == "not-loaded" for member in configured)
+
+    followed = device.load(keys=[key], follow=["members"]).get(key)
+    assert isinstance(followed, net.VlanGroup)
+    followed_links = followed.links
+    assert isinstance(followed_links, net.VlanGroupLinks)
+    resolved = followed_links.member_targets
+    assert tuple(member.name for member in resolved) == tuple(member.name for member in configured)
+    assert all(member.reason is None for member in resolved)
+    vlans = tuple(member.get() for member in resolved)
+    assert all(isinstance(vlan, net.Vlan) for vlan in vlans)
+    assert tuple(vlan.tag for vlan in vlans) == (230, 231)
+    assert tuple((vlan.name, vlan.tag) for vlan in followed.member_targets) == tuple(
+        (vlan.name, vlan.tag) for vlan in vlans
+    )
+    print(f"Group members: {vlans[0].name} and {vlans[1].name}; followed VLAN tags {vlans[0].tag}, {vlans[1].tag}")
 
 
 def inspect_pool_route(device: Device) -> None:

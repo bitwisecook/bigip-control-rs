@@ -8991,10 +8991,10 @@ legacy_generated_effect = "read-state"
 [families.route-links]
 title = "Follow saved static route attachment and gateway pool references"
 source = "bindings/python/examples/adaptor/inspect_route_links.py"
-expected = "Route 203.0.113.0/24 via /Common/paired; VLAN group mode transparent\nGroup members: /Common/application and /Common/edge; separately loaded tags 230, 231\nRoute 192.0.2.0/24 via gateway pool /Common/gateways"
-example_caption = "Follow a route to a VLAN group, read its recorded member names, and follow a second route to a gateway pool"
+expected = "Route 203.0.113.0/24 via /Common/paired; VLAN group mode transparent\nGroup members: /Common/application and /Common/edge; followed VLAN tags 230, 231\nRoute 192.0.2.0/24 via gateway pool /Common/gateways"
+example_caption = "Follow a route to a VLAN group, follow its named VLAN member targets, and follow a second route to a gateway pool"
 diagram_caption = "Routes can name different next-hop targets. The example follows one interface reference to a VLAN group and one pool reference to an LTM pool."
-diagram_alt = "One loaded native route has an interface link to a VLAN group, which records two member names. The example loads the named VLANs separately. A second route has a pool link to a native gateway pool."
+diagram_alt = "One loaded native route has an interface link to a VLAN group, which records two member names. A second load follows the members relation and exposes typed VLAN objects through member_targets. A separate route has a pool link to a native gateway pool."
 design_title = "Read named links in a view"
 design = "docs/design/layers.md#links"
 manual_title = "Read objects and follow their links"
@@ -9017,27 +9017,28 @@ primary_properties = ["interface", "pool", "tm_interface"]
 family = "route-links"
 context = "VlanGroup represents the native settings of a group of VLAN attachments."
 effect_title = "Read the saved VLAN group mode"
-effect = "Read mode for the group's configured mode. Read a scoped view to check its member references and the evidence for each target. Verify forwarding separately if you need an operational result."
+effect = "Read mode for the group's configured mode. Follow members in a load, then read member_targets for the loaded VLAN or tunnel objects. The members property remains the tunnel-only interface. Check each target type before reading its fields. Verify forwarding separately if you need an operational result."
 usage = "The example follows a saved route reference to the group and verifies that the configuration uses transparent mode."
 terms = ["VLAN group", "View", "Observation"]
 diagram = "python-route-links"
 example = "route-links-python-example"
 snippet = "inspect_group_route"
-primary_properties = ["mode", "bridge_traffic", "members", "links"]
+primary_properties = ["mode", "bridge_traffic", "member_targets", "members", "links"]
 inherited_members = "_Holder"
 legacy_generated_effect = "read-description"
 
 [entities."bigip_control.model.net.VlanGroupLinks"]
 family = "route-links"
 context = "VlanGroupLinks gives the individual reference results for a native VLAN group."
-effect_title = "Use the saved member names when the view lacks their objects"
-effect = "Read members for the recorded names and check each link result. This archive can give a VLAN member name with not-loaded even when follow includes members. If you have evidence that the target is a VLAN, load it separately with the native Vlan type."
-usage = "The example checks the two unavailable member links, then loads each named VLAN to read its own saved tag."
+effect_title = "Follow member links to their typed VLAN or tunnel objects"
+legacy_generated_effect = "use-the-saved-member-names-when-the-view-lacks-their-objects"
+effect = "Read member_targets for the recorded VLAN or tunnel links and their evidence. A load that does not follow the relation can retain their names with the not-loaded reason. Follow members in a load, then get each loaded member target. The members property remains the tunnel-only interface."
+usage = "The example checks the two named links before and after follow. It verifies the loaded VLAN objects and tags through both the individual links and the group member_targets property."
 terms = ["VLAN group", "VLAN", "View", "Observation"]
 diagram = "python-route-links"
 example = "route-links-python-example"
 snippet = "inspect_group_members"
-primary_properties = ["members"]
+primary_properties = ["member_targets", "members"]
 
 [families.vxlan-tunnel]
 title = "Read a saved tunnel and follow its VXLAN profile"
