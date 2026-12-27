@@ -9570,7 +9570,7 @@ design_title = "Read the device baseline responsibilities"
 design = "docs/design/layers.md#baseline"
 manual_title = "Read saved objects into a scoped view"
 manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
-related = [{ action = "Read separately configured management IP firewall rules", target = "bigip_control.model.security.FirewallManagementIpRules" }, { action = "Read a native object by key", target = "bigip_control.Device.load" }, { action = "Inspect the evidence behind the loaded object", target = "bigip_control.View" }]
+related = [{ action = "Read requested SSH settings in an onboarding declaration", target = "bigip_control.document.onboarding.Sshd" }, { action = "Read requested HTTPS settings in an onboarding declaration", target = "bigip_control.document.onboarding.Httpd" }, { action = "Read separately configured management IP firewall rules", target = "bigip_control.model.security.FirewallManagementIpRules" }, { action = "Read a native object by key", target = "bigip_control.Device.load" }, { action = "Inspect the evidence behind the loaded object", target = "bigip_control.View" }]
 
 [entities."bigip_control.model.sys.Sshd"]
 family = "saved-management-services"
@@ -9597,3 +9597,40 @@ example = "saved-management-services-python-example"
 snippet = "inspect_https"
 primary_properties = ["allow", "auth_pam_idle_timeout", "ssl_verify_client"]
 legacy_generated_effect = "read-description"
+
+[families.onboarding-management-services]
+title = "Compare declared management service settings and their native projections"
+source = "bindings/python/examples/document/inspect_onboarding_management_services.py"
+expected = "SSHD: 198.51.100.0/24, inactivity timeout 300 seconds, banner carried as text\nHTTPD: 192.0.2.0/24, PAM idle timeout 600 seconds, max clients 16\nDeclaration defaults: SSH idle 0, HTTPS idle 1200; projection bigip.view.not-provided"
+example_caption = "Read explicit SSH and HTTPS properties, then compare omitted settings with declaration defaults"
+diagram_caption = "Read two typed declaration blocks. Each block projects explicit settings into the native type for its service."
+diagram_alt = "onboarding.parse gives typed Sshd and Httpd blocks. Their object properties give separate native management service objects. Declaration-only defaults do not fill omitted native fields in these projections."
+design_title = "Read how declarations map to native objects"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read a saved SSH settings singleton", target = "bigip_control.model.sys.Sshd" }, { action = "Read a saved HTTPS settings singleton", target = "bigip_control.model.sys.Httpd" }, { action = "Parse the complete onboarding declaration", target = "bigip_control.document.onboarding.parse" }]
+
+[entities."bigip_control.document.onboarding.Sshd"]
+family = "onboarding-management-services"
+context = "Sshd is the typed view of an SSHD block in a Declarative Onboarding document."
+effect_title = "Read the requested SSH network scope and banner"
+effect = "Read allow for the declared entries and inactivity_timeout for the timeout in seconds. The declaration keeps explicitly listed address entries as text. The object property supplies a native projection and can interpret an address entry as a Network. The declared banner maps to native banner_text. An omitted timeout reads as zero on the declaration accessor."
+usage = "The complete local example checks an explicit network prefix and banner in both forms before reading defaults from a second declaration."
+terms = ["Declaration", "Network prefix", "Singleton"]
+diagram = "python-onboarding-management-services"
+example = "onboarding-management-services-python-example"
+snippet = "inspect_ssh"
+primary_properties = ["allow", "inactivity_timeout", "banner", "object"]
+
+[entities."bigip_control.document.onboarding.Httpd"]
+family = "onboarding-management-services"
+context = "Httpd is the typed view of an HTTPD block in a Declarative Onboarding document."
+effect_title = "Read explicit HTTPS values and distinguish declaration defaults"
+effect = "Read allow, auth_pam_idle_timeout and max_clients to inspect requested HTTPS settings. The declaration accessors supply defaults of all, 1200 seconds and 10 respectively when these inputs are omitted. Use object for the explicit native projection. With the timeout omitted in the example, reading that property from the native projection raises UnsupportedError with code bigip.view.not-provided."
+usage = "The inline snippet compares three explicit values. inspect_defaults in the complete example shows the default timeout on the declaration and the unavailable value on its native projection."
+terms = ["Declaration", "Network prefix", "Singleton"]
+diagram = "python-onboarding-management-services"
+example = "onboarding-management-services-python-example"
+snippet = "inspect_https"
+primary_properties = ["allow", "auth_pam_idle_timeout", "max_clients", "object"]
