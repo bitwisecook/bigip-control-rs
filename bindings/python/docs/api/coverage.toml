@@ -6483,6 +6483,7 @@ diagram = "python-virtual-address"
 example = "virtual-address-python-example"
 snippet = "follow_traffic_group"
 primary_properties = ["auto_failback_enabled", "failover_method", "is_floating"]
+inherited_members = "_Holder"
 legacy_generated_effect = "read-description"
 
 [families.management-settings]
@@ -9337,3 +9338,64 @@ diagram = "python-mirroring-settings"
 example = "mirroring-settings-python-example"
 snippet = "inspect_saved"
 primary_properties = ["state", "addr", "peer_addr", "secondary_addr", "secondary_peer_addr"]
+
+[families.onboarding-traffic-groups]
+title = "Read declared traffic group failback and MAC source settings"
+source = "bindings/python/examples/document/inspect_onboarding_traffic_groups.py"
+expected = "Traffic group: /Common/edgeTraffic, ha-order, failback delay 120\nDeclared order: /Common/site-a.example.test, /Common/site-b.example.test; projected flag true known False\nMAC source: interface 1.1, target /Common/traffic-group-1; projected MAC bigip.view.not-provided\nDefault link: /Common/traffic-group-1; projection bigip.document.name"
+example_caption = "Read declared failback settings, preserve named peer references and compare explicit and default MAC targets"
+diagram_caption = "The traffic group block gives failback settings and peer references. The MAC block gives its source interface and target traffic group."
+diagram_alt = "onboarding.parse returns a TrafficGroup declaration with a native group projection and named device references. A MAC_Masquerade declaration gives a source interface and a target traffic-group link. An explicitly named target can project an identity even when the local driver cannot supply a resolved MAC address."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Change many devices through an estate transaction"
+manual = "bindings/python/docs/adaptor.html#change-many-devices-in-one-transaction"
+related = [{ action = "Read native traffic-group configuration separately", target = "bigip_control.model.cm.TrafficGroup" }, { action = "Inspect an unresolved device reference", target = "bigip_control.document.DeviceLink" }, { action = "Inspect a projection's unavailable field", target = "bigip_control.errors.UnsupportedError" }]
+
+[entities."bigip_control.document.onboarding.TrafficGroup"]
+family = "onboarding-traffic-groups"
+context = "TrafficGroup represents a named traffic group and its requested failover settings in an onboarding declaration."
+effect_title = "Read the declared failback settings and peer order"
+effect = "Read auto_failback_enabled, auto_failback_time and failover_method for the requested behavior. Read ha_order for the configured device references. The object property supplies a native projection and can retain an unrecognised word. Read a fresh observation when you need the native setting or current ownership."
+usage = "The example checks the declared peer order and delay. The exact projection retains true as an unrecognised native word while preserving the ordered device names."
+terms = ["Traffic group", "Failover", "Automatic failback", "Declaration"]
+diagram = "python-onboarding-traffic-groups"
+example = "onboarding-traffic-groups-python-example"
+snippet = "inspect_traffic_group"
+primary_properties = ["failover_method", "auto_failback_enabled", "auto_failback_time", "ha_order", "object"]
+
+[entities."bigip_control.document.onboarding.MacMasquerade"]
+family = "onboarding-traffic-groups"
+context = "MacMasquerade gives the MAC source and target traffic group requested in an onboarding declaration."
+effect_title = "Read the configured traffic group link and projection evidence"
+effect = "Read traffic_group for the named or default target. Read source for its configured interface. With an explicit target, object can give the native traffic-group identity while mac remains unavailable. In this example the default link is readable but object needs an explicit target name."
+usage = "The excerpt checks the explicit group link and the exact missing-MAC refusal. The full script also checks the missing-name refusal with the default link."
+terms = ["MAC masquerade", "Traffic group", "Declaration"]
+diagram = "python-onboarding-traffic-groups"
+example = "onboarding-traffic-groups-python-example"
+snippet = "inspect_mac_source"
+primary_properties = ["traffic_group", "source", "object"]
+
+[entities."bigip_control.document.onboarding.MacMasqueradeSource"]
+family = "onboarding-traffic-groups"
+context = "MacMasqueradeSource specifies the interface whose MAC address the declaration requests for its target traffic group."
+effect_title = "Read the interface name from the declared source"
+effect = "Read interface for the explicit source interface name. Use an appropriate device observation to obtain the interface's address. The local declaration stores the name."
+usage = "The example inspects declared interface 1.1 and confirms that the local group projection cannot provide a MAC address."
+terms = ["MAC masquerade", "Traffic group", "Declaration"]
+diagram = "python-onboarding-traffic-groups"
+example = "onboarding-traffic-groups-python-example"
+snippet = "inspect_mac_source"
+primary_properties = ["interface"]
+
+[entities."bigip_control.model.cm.TrafficGroupLinks"]
+family = "onboarding-traffic-groups"
+context = "TrafficGroupLinks gives the individual references carried by a native traffic group."
+effect_title = "Read the ordered peer link names and their evidence"
+effect = "Read ha_order for the device links in configured order. Read each link's evidence before asking for its target object. A local projection can carry the names with not-loaded as the reason. Use a fresh view for observed device relationships or current ownership."
+usage = "The example compares projected peer names with the declared order and checks that every projected peer link is unloaded."
+terms = ["Traffic group", "View", "Observation"]
+diagram = "python-onboarding-traffic-groups"
+example = "onboarding-traffic-groups-python-example"
+snippet = "inspect_traffic_group"
+primary_properties = ["ha_order", "ha_group"]
