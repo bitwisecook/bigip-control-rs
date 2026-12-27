@@ -69,6 +69,11 @@ ERROR_EXAMPLES = (
     "bindings/tests/test_errors.py", "bindings/tests/errors.json",
 )
 TLS_PATH_FIXTURES = ("fixtures/tls-path/backup.ucs", "fixtures/tls-path/bigip.conf")
+NODE_CALL_FIXTURE = (
+    "bindings/js/test/adaptor/call.test.mjs",
+    "bindings/js/test/adaptor/lab.mjs",
+    "bindings/js/test/adaptor/worker.fixture.mjs",
+)
 
 EXAMPLE_FILES = {
     "swift": (*TLS_PATH_FIXTURES, "bindings/swift/Examples/Consumer/Package.swift",
@@ -133,7 +138,7 @@ EXAMPLE_FILES = {
              "bindings/wasm/examples/driver/declared.mjs", "bindings/wasm/examples/secret/secrets.mjs", "bindings/wasm/examples/transport/drivers.mjs", "bindings/wasm/examples/driver/rest-target.mjs",
              "bindings/wasm/examples/profile/timing.mjs", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
-    "javascript": ("bindings/js/examples/adaptor/archive-evidence.mts",
+    "javascript": (*NODE_CALL_FIXTURE, "bindings/js/examples/adaptor/archive-evidence.mts",
                    "bindings/js/examples/adaptor/checked-pool-edit.mts",
                    "bindings/js/examples/adaptor/certificate_path.mts",
                    "bindings/js/examples/estate/estate.mts",
@@ -151,7 +156,7 @@ EXAMPLE_FILES = {
                    "bindings/js/examples/adaptor/monitor_timing.mjs",
                    "bindings/js/examples/adaptor/virtual_configuration.mjs",
                    "fixtures/archive-objects.scf"),
-    "typescript": ("bindings/js/examples/adaptor/archive-evidence.mts",
+    "typescript": (*NODE_CALL_FIXTURE, "bindings/js/examples/adaptor/archive-evidence.mts",
                    "bindings/js/examples/adaptor/checked-pool-edit.mts",
                    "fixtures/tls-path/backup.ucs",
                    "bindings/js/test/adaptor/error-matrix.fixture.mjs", "bindings/js/test/adaptor/errors.fixture.mjs", *ERROR_EXAMPLES, "fixtures/profiler/branch-trace.txt", "fixtures/profiler/branch-rule.jsonl", "bindings/js/examples/model/endpoint.mts", "bindings/js/examples/document/as3.mts", "bindings/js/examples/document/onboarding.mts",

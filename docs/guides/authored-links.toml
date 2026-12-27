@@ -485,3 +485,8 @@ matches = "java-api/io/github/bitwisecook/bigip/model/sys/FileSslCert.html#match
 run = "tcl-api/Adaptor.html#run"
 outcome = "tcl-api/Run.html#outcome"
 committed = "tcl-api/Outcome.html#committed"
+
+[example.node-admission-boundary]
+commit = "typescript-api/classes/Transaction.html#commit"
+run = "typescript-api/classes/Transaction.html#run"
+outcome = "typescript-api/classes/Run.html#outcome"
