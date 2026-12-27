@@ -18,6 +18,10 @@ use crate::{
     files::{Area, Digest, Fetched, FileName, artefact::ArtefactRef},
 };
 
+const F5_FILE_INFO_OFFSET: usize = 12;
+const F5_FILE_INFO_MARKER: &[u8] = b"\x05\xffF5-Pseudo-pkt\0";
+const F5_MIN_SNAPSHOT: u32 = 28;
+
 /// The member and boot selected by the caller.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CaptureMember {
@@ -54,6 +58,18 @@ pub enum CaptureFilter {
     },
 }
 
+/// The expected structure of the closed PCAP file.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum CaptureFormat {
+    /// Classic PCAP 2.4. Every record counts as a packet.
+    Classic,
+    /// Ethernet PCAP 2.4 with up to one complete F5 file-information record
+    /// at the start. That record takes space in the file but does not count
+    /// as captured traffic.
+    F5FileInfo,
+}
+
 /// Per-request limits for one classic PCAP 2.4 file.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct CaptureLimits {
@@ -72,6 +88,7 @@ pub struct CaptureRequest {
     interface: Box<str>,
     filter: CaptureFilter,
     limits: CaptureLimits,
+    format: CaptureFormat,
 }
 
 impl CaptureRequest {
@@ -121,6 +138,7 @@ impl CaptureRequest {
             interface: interface.into(),
             filter,
             limits,
+            format: CaptureFormat::Classic,
         })
     }
 
@@ -148,10 +166,35 @@ impl CaptureRequest {
         self.limits
     }
 
-    /// The largest valid file for the packet and snapshot limits.
+    /// Selects the format that the carrier must produce. Classic is the default.
+    ///
+    /// # Errors
+    /// F5 file information needs at least 28 captured bytes for its frame marker.
+    pub fn with_format(mut self, format: CaptureFormat) -> Result<Self, Problem> {
+        if format == CaptureFormat::F5FileInfo && self.limits.snapshot < F5_MIN_SNAPSHOT {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.capture.request",
+                "F5 file information requires a snapshot of at least 28 bytes",
+            ));
+        }
+        self.format = format;
+        Ok(self)
+    }
+
+    /// The expected format for the carrier and fetched files.
+    #[must_use]
+    pub const fn format(&self) -> CaptureFormat {
+        self.format
+    }
+
+    /// The largest valid file for the selected format and limits. F5 file
+    /// information reserves one additional record within the snapshot limit.
     #[must_use]
     pub fn file_bytes(&self) -> u64 {
-        24 + u64::from(self.limits.packets) * (16 + u64::from(self.limits.snapshot))
+        let records =
+            u64::from(self.limits.packets) + u64::from(self.format == CaptureFormat::F5FileInfo);
+        24 + records * (16 + u64::from(self.limits.snapshot))
     }
 }
 
@@ -192,7 +235,8 @@ pub enum CaptureRemoval {
 /// pathname checks and an ordinary unlink.
 pub trait CaptureCarrier {
     /// Starts once after exclusive output reservation. Enforces all device
-    /// limits, including the time limit on an idle interface. Returns only
+    /// limits, including the time limit on an idle interface, and uses the
+    /// requested format. Returns only
     /// after the owned process has exited and closed the output.
     ///
     /// # Errors
@@ -275,7 +319,12 @@ impl CompletedCapture<'_> {
         call.check()?;
         let bytes = self.carrier.fetch(call, &self.receipt, artefact.size)?;
         if u64::try_from(bytes.len()) != Ok(artefact.size)
-            || !valid_pcap(&bytes, self.request.limits, self.receipt.ended)
+            || !valid_pcap(
+                &bytes,
+                self.request.limits,
+                self.request.format,
+                self.receipt.ended,
+            )
             || Digest::of(&bytes) != artefact.digest
         {
             return Err(Problem::new(
@@ -356,7 +405,12 @@ pub(crate) fn capture<'a>(
     })
 }
 
-fn valid_pcap(bytes: &[u8], limits: CaptureLimits, ended: CaptureEnd) -> bool {
+fn valid_pcap(
+    bytes: &[u8],
+    limits: CaptureLimits,
+    format: CaptureFormat,
+    ended: CaptureEnd,
+) -> bool {
     let Some((header, mut packets)) = bytes.split_first_chunk::<24>() else {
         return false;
     };
@@ -379,20 +433,41 @@ fn valid_pcap(bytes: &[u8], limits: CaptureLimits, ended: CaptureEnd) -> bool {
     if header[4..8] != version || !(1..=limits.snapshot).contains(&wire_snapshot) {
         return false;
     }
+    let f5 = format == CaptureFormat::F5FileInfo;
+    // LINKTYPE_ETHERNET is required for the native file-information frame.
+    if f5
+        && (wire_snapshot < F5_MIN_SNAPSHOT
+            || number(header[20..24].try_into().expect("fixed PCAP header")) != 1)
+    {
+        return false;
+    }
     let mut count = 0;
+    let mut first = true;
     while !packets.is_empty() {
         let Some((header, data)) = packets.split_first_chunk::<16>() else {
             return false;
         };
         let captured = number(header[8..12].try_into().expect("fixed packet header"));
         let original = number(header[12..16].try_into().expect("fixed packet header"));
-        count += 1;
-        if captured > wire_snapshot || captured > original || count > limits.packets {
+        if captured > wire_snapshot || captured > original {
             return false;
         }
-        let Some(next) = data.get(captured as usize..) else {
+        let Some((frame, next)) = data.split_at_checked(captured as usize) else {
             return false;
         };
+        let type_and_payload = frame.get(F5_FILE_INFO_OFFSET..).unwrap_or_default();
+        if f5 && type_and_payload.starts_with(b"\x05\xff") {
+            if !first || captured != original || !type_and_payload.starts_with(F5_FILE_INFO_MARKER)
+            {
+                return false;
+            }
+        } else {
+            count += 1;
+            if count > limits.packets {
+                return false;
+            }
+        }
+        first = false;
         packets = next;
     }
     ended == CaptureEnd::TimeLimit || count == limits.packets
@@ -440,6 +515,31 @@ mod tests {
         bytes[36] = 4;
         bytes[40..].copy_from_slice(b"test");
         bytes
+    }
+
+    fn ethernet_capture() -> Vec<u8> {
+        let mut bytes = pcap();
+        bytes.resize(24 + 16 + 64, 0);
+        bytes[32] = 64;
+        bytes[36] = 64;
+        bytes[40..54].copy_from_slice(b"\x02\0\0\0\0\x01\x02\0\0\0\0\x02\x08\0");
+        bytes
+    }
+
+    fn file_info_record() -> Vec<u8> {
+        let mut bytes = vec![0; 16 + 64];
+        bytes[8..12].copy_from_slice(&64_u32.to_le_bytes());
+        bytes[12..16].copy_from_slice(&64_u32.to_le_bytes());
+        bytes[28..44].copy_from_slice(b"\x05\xffF5-Pseudo-pkt\0");
+        bytes
+    }
+
+    fn f5_capture(records: &[&[u8]], ended: CaptureEnd) -> bool {
+        let mut bytes = pcap()[..24].to_vec();
+        for record in records {
+            bytes.extend_from_slice(record);
+        }
+        valid_pcap(&bytes, LIMITS, CaptureFormat::F5FileInfo, ended)
     }
 
     struct Fixture {
@@ -615,13 +715,163 @@ mod tests {
     #[test]
     fn pcap_checks_packet_boundaries_even_if_the_digest_agrees() {
         let bytes = pcap();
-        assert!(valid_pcap(&bytes, LIMITS, CaptureEnd::PacketLimit));
-        assert!(valid_pcap(&bytes[..24], LIMITS, CaptureEnd::TimeLimit));
-        assert!(!valid_pcap(&bytes[..24], LIMITS, CaptureEnd::PacketLimit));
-        assert!(!valid_pcap(&bytes[..43], LIMITS, CaptureEnd::TimeLimit));
+        assert!(valid_pcap(
+            &bytes,
+            LIMITS,
+            CaptureFormat::Classic,
+            CaptureEnd::PacketLimit
+        ));
+        assert!(valid_pcap(
+            &bytes[..24],
+            LIMITS,
+            CaptureFormat::Classic,
+            CaptureEnd::TimeLimit
+        ));
+        assert!(!valid_pcap(
+            &bytes[..24],
+            LIMITS,
+            CaptureFormat::Classic,
+            CaptureEnd::PacketLimit
+        ));
+        assert!(!valid_pcap(
+            &bytes[..43],
+            LIMITS,
+            CaptureFormat::Classic,
+            CaptureEnd::TimeLimit
+        ));
         let mut too_many = bytes.clone();
         too_many.extend_from_slice(&bytes[24..]);
-        assert!(!valid_pcap(&too_many, LIMITS, CaptureEnd::TimeLimit));
+        assert!(!valid_pcap(
+            &too_many,
+            LIMITS,
+            CaptureFormat::Classic,
+            CaptureEnd::TimeLimit
+        ));
+    }
+
+    #[test]
+    fn f5_file_info_does_not_count_as_captured_traffic() {
+        let info = file_info_record();
+        let ordinary = ethernet_capture();
+        let packet = &ordinary[24..];
+        assert!(f5_capture(&[&info, packet], CaptureEnd::PacketLimit));
+        assert!(f5_capture(&[&info], CaptureEnd::TimeLimit));
+        assert!(f5_capture(&[packet], CaptureEnd::PacketLimit));
+        assert!(!f5_capture(&[&info], CaptureEnd::PacketLimit));
+        assert!(!f5_capture(&[&info, packet, packet], CaptureEnd::TimeLimit));
+
+        let mut bytes = ordinary[..24].to_vec();
+        bytes.extend_from_slice(&info);
+        bytes.extend_from_slice(packet);
+        assert!(!valid_pcap(
+            &bytes,
+            LIMITS,
+            CaptureFormat::Classic,
+            CaptureEnd::PacketLimit
+        ));
+        bytes[20] = 113; // LINKTYPE_LINUX_SLL, where an Ethernet offset is meaningless.
+        assert!(!valid_pcap(
+            &bytes,
+            LIMITS,
+            CaptureFormat::F5FileInfo,
+            CaptureEnd::PacketLimit
+        ));
+    }
+
+    #[test]
+    fn f5_file_info_must_be_first_complete_and_exact() {
+        let info = file_info_record();
+        let ordinary = ethernet_capture();
+        let packet = &ordinary[24..];
+        assert!(!f5_capture(&[packet, &info], CaptureEnd::TimeLimit));
+        assert!(!f5_capture(&[&info, &info], CaptureEnd::TimeLimit));
+        assert!(!f5_capture(&[&info[..79]], CaptureEnd::TimeLimit));
+        let mut truncated = info.clone();
+        truncated[12] = 65;
+        assert!(!f5_capture(&[&truncated], CaptureEnd::TimeLimit));
+        let mut lookalike = info.clone();
+        lookalike[43] = b'!';
+        assert!(!f5_capture(&[&lookalike], CaptureEnd::TimeLimit));
+        let mut over_snapshot = info;
+        over_snapshot[8] = 65;
+        over_snapshot[12] = 65;
+        over_snapshot.push(0);
+        assert!(!f5_capture(&[&over_snapshot], CaptureEnd::TimeLimit));
+    }
+
+    #[test]
+    fn f5_quiet_capture_shape_and_minimum_snapshot() {
+        let limits = CaptureLimits {
+            snapshot: 96,
+            ..LIMITS
+        };
+        let mut bytes = pcap()[..24].to_vec();
+        bytes[16] = 96;
+        let mut info = file_info_record();
+        info[8] = 96;
+        info[12] = 96;
+        info.resize(16 + 96, 0);
+        bytes.extend_from_slice(&info);
+        assert_eq!(bytes.len(), 136);
+        assert!(valid_pcap(
+            &bytes,
+            limits,
+            CaptureFormat::F5FileInfo,
+            CaptureEnd::TimeLimit
+        ));
+        assert!(!valid_pcap(
+            &bytes,
+            limits,
+            CaptureFormat::F5FileInfo,
+            CaptureEnd::PacketLimit
+        ));
+
+        let request = CaptureRequest::new(
+            FileName::new(NAME).unwrap(),
+            "lo",
+            CaptureFilter::Host(HOST),
+            CaptureLimits {
+                snapshot: 27,
+                ..LIMITS
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            request
+                .with_format(CaptureFormat::F5FileInfo)
+                .unwrap_err()
+                .code,
+            "bigip.capture.request"
+        );
+    }
+
+    #[test]
+    fn f5_fetch_keeps_the_frame_and_applies_both_file_limits() {
+        let call = Call::new();
+        let runner = Fixture::new();
+        let request = request();
+        assert_eq!(request.format(), CaptureFormat::Classic);
+        assert_eq!(request.file_bytes(), 104);
+        let request = request.with_format(CaptureFormat::F5FileInfo).unwrap();
+        assert_eq!(request.format(), CaptureFormat::F5FileInfo);
+        assert_eq!(request.file_bytes(), 184);
+        let mut bytes = ethernet_capture();
+        bytes.splice(24..24, file_info_record());
+        let size = u64::try_from(bytes.len()).unwrap();
+        runner.bytes.replace(bytes.clone());
+        let run = capture("east", &call, &member(), request.clone(), Some(&runner)).unwrap();
+        assert_eq!(
+            run.fetch(&call, size - 1).unwrap_err().code,
+            "bigip.capture.limit"
+        );
+        assert_eq!(&*runner.calls.borrow(), &["capture"]);
+        assert_eq!(run.fetch(&call, size).unwrap().bytes, bytes);
+
+        let runner = Fixture::new();
+        runner.bytes.replace(vec![0; 185]);
+        let error = capture("east", &call, &member(), request, Some(&runner)).unwrap_err();
+        assert_eq!(error.code, "bigip.capture.receipt");
+        assert_eq!(&*runner.calls.borrow(), &["capture"]);
     }
 
     #[test]

@@ -303,6 +303,18 @@ checks the byte limit, digest and classic PCAP packet boundaries.
 Discard can remove only the generation that the carrier recorded.
 A stock device without this carrier refuses before it sends a command.
 
+The default `CaptureFormat::Classic` counts every record as a packet.
+Select `request.with_format(CaptureFormat::F5FileInfo)` with a qualified
+BIG-IP carrier that emits Ethernet PCAP 2.4. Set a snapshot of at least
+28 bytes to make the frame marker visible. The SDK allows one complete
+file-information frame at the start and preserves all its bytes. This
+frame uses byte budget without consuming the traffic packet count. The
+request reserves up to one snapshot and one record header for it. A
+later, repeated or truncated file-information frame fails validation.
+The frame can contain the command, software version and hostname. Apply
+the same access and retention rules as for captured traffic.
+[F5 Wireshark capture guide](https://clouddocs.f5.com/training/community/adc/html/class4/module1/lab06.html)
+
 The legacy `Device::make_artefact` capture path uses `tcpdump` and
 gives an `ArtefactRef` after completion. `Device::fetch_artefact`
 checks its byte limit and digest. A legacy reference carries no
