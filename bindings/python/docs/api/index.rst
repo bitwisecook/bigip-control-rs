@@ -1479,6 +1479,18 @@ local fixture.
    bigip_control.model.gtm.MonitorFirepass
    bigip_control.model.gtm.MonitorRealServer
 
+Read native DNS logging settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a DNS profile's logging selection, then inspect the saved record options and publisher.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileDnsLogging
+   bigip_control.model.ltm.ProfileDnsLoggingLinks
+
 Read a saved DNS query monitor
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

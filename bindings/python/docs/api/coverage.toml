@@ -7989,6 +7989,46 @@ example = "dns-listener-python-example"
 snippet = "inspect_profile"
 primary_properties = ["defaults_from", "cache", "log_profile", "dns_security"]
 
+[families.native-dns-logging]
+title = "Read saved DNS logging controls and the configured publisher"
+source = "bindings/python/examples/adaptor/inspect_native_dns_logging.py"
+expected = "DNS profile /Common/reviewDns: logging enabled, /Common/reviewDnsLogging was not-loaded\nDNS log settings: queries True, responses False, query ID True, source False\nDNS log publisher /Common/reviewDnsPublisher: not-loaded before follow, Synthetic DNS log publisher"
+example_caption = "Read the DNS profile's selected logging settings and load the separate publisher"
+diagram_caption = "The DNS profile selects a logging profile. That profile controls what to include and names the publisher."
+diagram_alt = "ProfileDns configures the logging switch and gives a link to ProfileDnsLogging. The logging profile gives query and response settings and a link to LogConfigPublisher."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the saved DNS processing profile", target = "bigip_control.model.ltm.ProfileDns" }, { action = "Read the separate native log publisher", target = "bigip_control.model.sys.LogConfigPublisher" }, { action = "Load linked records into a view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.ProfileDnsLogging"]
+family = "native-dns-logging"
+context = "ProfileDnsLogging represents the saved query and response logging configuration that a DNS profile can select."
+effect_title = "Check which DNS records the profile configures"
+effect = "Read :attr:`enable_query_logging <bigip_control.model.ltm.ProfileDnsLogging.enable_query_logging>` and :attr:`enable_response_logging <bigip_control.model.ltm.ProfileDnsLogging.enable_response_logging>` for the two separate controls. :attr:`include_query_id <bigip_control.model.ltm.ProfileDnsLogging.include_query_id>` and :attr:`include_source <bigip_control.model.ltm.ProfileDnsLogging.include_source>` describe fields selected for records. Check the DNS profile's logging switch and check the receiving log to confirm delivery."
+usage = "The archive example follows the selected logging profile, then checks query logging and query IDs with response logging and source fields disabled."
+terms = ["DNS profile", "Log publisher", "Observation", "View"]
+diagram = "python-native-dns-logging"
+example = "native-dns-logging-python-example"
+snippet = "inspect_dns_log_settings"
+primary_properties = ["enable_query_logging", "enable_response_logging", "include_query_id", "include_source", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileDnsLoggingLinks"]
+family = "native-dns-logging"
+context = "ProfileDnsLoggingLinks gives the link evidence for the saved DNS logging profile."
+effect_title = "Find the configured publisher"
+effect = "Read :attr:`log_publisher <bigip_control.model.ltm.ProfileDnsLoggingLinks.log_publisher>` for the publisher name and current link result. A reason of ``not-loaded`` says the current view lacks the publisher. Follow ``log-publisher`` from the logging profile in a new load to inspect the separate saved routing object."
+usage = "The archive example loads the logging profile first, then follows its named publisher and verifies the typed record."
+terms = ["DNS profile", "Log publisher", "Observation", "View"]
+diagram = "python-native-dns-logging"
+example = "native-dns-logging-python-example"
+snippet = "inspect_dns_log_publisher"
+primary_properties = ["log_publisher"]
+linked_members = ["log_publisher"]
+
 [families.as3-transports]
 title = "Read declared TCP and UDP services and their shared address"
 source = "bindings/python/examples/document/trace_as3_transports.py"
