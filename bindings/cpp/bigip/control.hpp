@@ -192,7 +192,12 @@ public:
     const std::string &delivery() const noexcept { return record_->delivery; }
     /** The one retry question: true if the same call can run again. */
     bool retryable() const noexcept { return record_->retryable; }
-    /** Run of an error in doubt, or of a wait that stopped after the admission. */
+    /**
+     * The run ID from an uncertain result or a wait that stopped after admission,
+     * or an empty optional when the error has no ID. Copy the ID before the error
+     * is destroyed if you need to keep it. Reopen it in the same journal with
+     * @ref bigip::Adaptor::run "Adaptor::run()". See @ref cpp_checked_run_lookup "the checked-run example".
+     */
     const std::optional<std::string> &run_id() const noexcept { return record_->run; }
     /** Attempt of an error in doubt. */
     const std::optional<std::string> &attempt() const noexcept { return record_->attempt; }
