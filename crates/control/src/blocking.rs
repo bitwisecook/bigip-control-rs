@@ -55,6 +55,7 @@ use bigip_secrets::SecretResolver;
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
+use crate::diagnostics::{self, DevicePlane, ProbeOrigin, ProbeReceipt, ProbeRequest, ProbeRunner};
 use crate::transport::Connection;
 
 mod allocation;
@@ -822,6 +823,33 @@ impl Device {
     #[must_use]
     pub fn authority(&self) -> &str {
         &self.authority
+    }
+
+    /// Runs one targeted diagnostic from the selected device plane.
+    ///
+    /// The supplied runner must implement that plane. This method does not
+    /// open a management connection or record a configuration run.
+    ///
+    /// # Errors
+    ///
+    /// Returns a problem for an invalid origin, cancellation, deadline, runner
+    /// failure or invalid evidence.
+    pub fn probe(
+        &self,
+        call: &Call,
+        runner: &dyn ProbeRunner,
+        plane: DevicePlane,
+        request: ProbeRequest,
+    ) -> Result<ProbeReceipt, Error> {
+        Ok(diagnostics::execute(
+            call,
+            runner,
+            ProbeOrigin::Device {
+                authority: self.authority().into(),
+                plane,
+            },
+            request,
+        )?)
     }
 
     /// The place where the core can call the reads of this device.
@@ -4189,6 +4217,27 @@ impl Estate {
     #[must_use]
     pub fn adaptor(&self) -> &Adaptor {
         &self.adaptor
+    }
+
+    /// Runs one diagnostic from one named device in this estate's adaptor.
+    ///
+    /// Looks up the authority before invoking the runner. Does not select a
+    /// device by role or run a probe on any other participant.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the authority is unknown or the probe fails.
+    pub fn probe(
+        &self,
+        call: &Call,
+        runner: &dyn ProbeRunner,
+        authority: &str,
+        plane: DevicePlane,
+        request: ProbeRequest,
+    ) -> Result<ProbeReceipt, Error> {
+        self.adaptor()
+            .device(authority)?
+            .probe(call, runner, plane, request)
     }
 
     /// Audits one expected `ConfigSync` commit against every named peer.

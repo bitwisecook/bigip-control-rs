@@ -34,6 +34,7 @@
 mod adaptor;
 pub mod blocking;
 mod connection;
+pub mod diagnostics;
 pub mod model;
 mod pool;
 pub mod record;
