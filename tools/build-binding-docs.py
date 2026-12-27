@@ -905,6 +905,8 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
     swift_base = urlsplit(SITE).path + "swift-api/"
     dokka_loader = site / "kotlin-api/scripts/navigation-loader.js"
     dokka_navigation = site / "kotlin-api/navigation.html"
+    glossary = site / PYTHON_MANUAL / "glossary.html"
+    hosted_glossary = urlsplit(SITE + glossary.relative_to(site).as_posix())
     for language, entries in MANUALS.items():
         native = {"python": (PYTHON_MANUAL, python_docs), "tcl": (TCL_MANUAL, tcl_docs), "go": (GO_MANUAL, go_docs)}
         directory, enabled = native.get(language, ("", False))
@@ -977,6 +979,10 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
 
                 def cross_manual_link(attr, raw):
                     url = urlsplit(raw)
+                    if (attr == "href" and glossary in paths
+                            and url._replace(query="", fragment="") == hosted_glossary):
+                        link = quote(relative(glossary, path.parent))
+                        return urlunsplit(("", "", link, url.query, url.fragment))
                     if url.scheme or url.netloc or not url.path:
                         return None
                     if swift_page and url.path.startswith(swift_base):

@@ -91,6 +91,29 @@ class TestBindingManualPacks(unittest.TestCase):
             self.assertEqual(archive.read("kotlin-api/scripts/main.js"), b"fixture script")
 
 
+    def test_hosted_glossary_link_is_local_only_when_the_pack_contains_the_glossary(self):
+        glossary = "python-api/glossary.html"
+        hosted = f"{builder['SITE']}{glossary}?from=go#term-Journal"
+        partner = f"https://example.org/{glossary}#term-Journal"
+        html = (f'<a href="{hosted}" title="Journal definition">Journal</a>'
+                f'<a href="{partner}">External glossary</a>')
+        entry = "go-api/adaptor/native/index.html"
+        source = self.stage(entry, html)
+        self.stage(glossary, '<dt id="term-Journal">Journal</dt>')
+        manuals = builder["MANUALS"]
+
+        for include in (False, True):
+            with self.subTest(include=include):
+                output = self.root / str(include)
+                with patch.dict(manuals, {"go": manuals["go"]}, clear=True):
+                    builder["pack_manuals"](self.site, output, include, False, True)
+                package = output / f"bigip-control-manuals-go-{builder['VERSION']}.zip"
+                with zipfile.ZipFile(package) as archive:
+                    self.assertEqual(glossary in archive.namelist(), include)
+                    link = f"../../../{glossary}?from=go#term-Journal" if include else hosted
+                    self.assertEqual(archive.read(entry).decode(), html.replace(hosted, link))
+                self.assertEqual(source.read_text(), html)
+
     def test_kotlin_dokka_uses_one_navigation_payload_without_fetch(self):
         landing = '<script src="scripts/navigation-loader.js"></script><div id="sideMenu"></div>'
         nested = '<script src="../scripts/navigation-loader.js"></script><div id="sideMenu"></div>'
