@@ -2482,6 +2482,28 @@ blocked = "Preview#blockers"
 "blocker.code" = "errors.BigipError#code"
 
 
+[diagram.python-native-proxy-profiles]
+load = "Device#load"
+connect = "model.ltm.ProfileHttpProxyConnect"
+socks = "model.ltm.ProfileSocks"
+
+[family_examples.native-proxy-profiles]
+"Device" = "Device"
+"device.key" = "Device#key"
+"device.load" = "Device#load"
+"view.get" = "View#get"
+"ArchiveDriver" = "ArchiveDriver"
+"Connection.file" = "Connection#file"
+"Adaptor.open" = "Adaptor#open"
+"adaptor.device" = "Adaptor#device"
+"ltm.ProfileHttpProxyConnect" = "model.ltm.ProfileHttpProxyConnect"
+"connect.default_state" = "model.ltm.ProfileHttpProxyConnect#default_state"
+"ltm.ProfileSocks" = "model.ltm.ProfileSocks"
+"socks.default_connect_handling" = "model.ltm.ProfileSocks#default_connect_handling"
+"socks.protocol_versions" = "model.ltm.ProfileSocks#protocol_versions"
+"ProfileSocksDefaultConnectHandling.DENY" = "model.ltm.ProfileSocksDefaultConnectHandling#DENY"
+"ProfileSocksProtocolVersions.SOCKS5" = "model.ltm.ProfileSocksProtocolVersions#SOCKS5"
+
 [diagram.python-virtual-profile-attachment]
 view = "model.ltm.VirtualLinks#profiles"
 attached = "model.ltm.VirtualProfile"

@@ -358,6 +358,13 @@ Glossary
       Network Time Protocol. A protocol used to synchronise device clocks
       with time sources on a network.
 
+   HTTP CONNECT
+      An HTTP method that asks a proxy to form a tunnel to a named host and port.
+
+   SOCKS
+      A protocol for sending connection requests through a proxy. The saved
+      profile specifies the accepted protocol versions and default handling.
+
    DNS resolver
       A component that answers DNS queries by obtaining the requested
       records. A resolver can use configured forwarders for some names.

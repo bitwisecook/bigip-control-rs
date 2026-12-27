@@ -995,6 +995,18 @@ configuration as text.
    bigip_control.model.addresses.IPv4Destination
    bigip_control.model.addresses.IPv6Destination
 
+Read native proxy profile settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read configured HTTP CONNECT and SOCKS policy values from loaded profile objects.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileHttpProxyConnect
+   bigip_control.model.ltm.ProfileSocks
+
 Read attached LTM profile settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

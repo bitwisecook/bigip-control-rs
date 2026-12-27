@@ -6841,6 +6841,45 @@ snippet = "preview_http2"
 primary_properties = ["concurrent_streams_per_connection", "activation_modes"]
 legacy_generated_effect = "set-or-clear-description"
 
+[families.native-proxy-profiles]
+title = "Read the saved default settings on HTTP CONNECT and SOCKS profiles"
+source = "bindings/python/examples/adaptor/inspect_native_proxy_profiles.py"
+expected = "HTTP CONNECT profile: default state False\nSOCKS profile: default connect handling deny, versions socks5"
+example_caption = "Read the disabled CONNECT default and SOCKS 5 deny policy from a local archive"
+diagram_caption = "The archive view contains two separate native profiles for different proxy protocols."
+diagram_alt = "Device.load reads the local saved configuration. ProfileHttpProxyConnect gives the configured default state. ProfileSocks gives the default connect handling and supported protocol versions."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read objects into a scoped view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the virtual server profile attachment", target = "bigip_control.model.ltm.VirtualProfile" }, { action = "Load saved state into a view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.ltm.ProfileHttpProxyConnect"]
+family = "native-proxy-profiles"
+context = "ProfileHttpProxyConnect represents the saved profile for HTTP CONNECT processing."
+effect_title = "Read the configured CONNECT default"
+effect = "Read :attr:`default_state <bigip_control.model.ltm.ProfileHttpProxyConnect.default_state>` for the configured default state. Use the virtual server's attachment to identify the profile that applies to that listener. Read traffic evidence to check a particular CONNECT result."
+usage = "The archive example reads a profile whose saved default state is disabled. The typed property gives ``False``."
+terms = ["HTTP CONNECT", "Observation", "View"]
+diagram = "python-native-proxy-profiles"
+example = "native-proxy-profiles-python-example"
+snippet = "inspect_http_connect"
+primary_properties = ["default_state"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileSocks"]
+family = "native-proxy-profiles"
+context = "ProfileSocks represents the saved connection handling settings for SOCKS proxy requests."
+effect_title = "Check SOCKS versions and default handling"
+effect = "Read :attr:`protocol_versions <bigip_control.model.ltm.ProfileSocks.protocol_versions>` for the configured protocol versions and :attr:`default_connect_handling <bigip_control.model.ltm.ProfileSocks.default_connect_handling>` for the configured default handling of a connect request. Check the response from the active listener to establish the result of a particular request."
+usage = "The archive example checks that exactly SOCKS 5 is configured and that the default connect handling is deny."
+terms = ["SOCKS", "Observation", "View"]
+diagram = "python-native-proxy-profiles"
+example = "native-proxy-profiles-python-example"
+snippet = "inspect_socks"
+primary_properties = ["protocol_versions", "default_connect_handling"]
+legacy_generated_effect = "read-description"
+
 [families.virtual-profile-attachment]
 title = "Read attachment context separately from the profile target"
 source = "bindings/python/examples/adaptor/inspect_http_profile_path.py"
