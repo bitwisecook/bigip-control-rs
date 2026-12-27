@@ -61,7 +61,7 @@ public final class Device: Sendable {
         return try body(c)
     }
 
-    /// Loads objects into a view: every object of some kinds, or the keys, or both, and each
+    /// Loads fresh observations into a view: every object of some kinds, or the keys, or both, and each
     /// object that a link path reaches. `BigipModel` adds a load of its structs.
     /// - Parameter kinds: Catalogue kinds, such as `ltm/pool`.
     /// - Parameter keys: The keys of individual objects to read.
@@ -71,6 +71,26 @@ public final class Device: Sendable {
     ///   `View.refused` has it.
     public func load(
         kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false, partial: Bool = false
+    ) async throws -> View {
+        try await load(kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial, maxAgeMilliseconds: nil)
+    }
+
+    /// Loads a view and permits recent observations if the driver has a cache.
+    ///
+    /// The observed state can be older than this call. Both the driver's limit
+    /// and `maxAgeMilliseconds` must allow an answer. Use ``load(kinds:keys:follow:whole:partial:)``
+    /// for fresh observations. Transaction baselines and readback use fresh evidence.
+    public func loadKept(
+        kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false,
+        partial: Bool = false, maxAgeMilliseconds: UInt64
+    ) async throws -> View {
+        try await load(
+            kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial,
+            maxAgeMilliseconds: maxAgeMilliseconds)
+    }
+
+    private func load(
+        kinds: [String], keys: [Key], follow: [String], whole: Bool, partial: Bool, maxAgeMilliseconds: UInt64?
     ) async throws -> View {
         let handle = self.handle
         let keyHandles = try keyHandles(keys)
@@ -88,7 +108,10 @@ public final class Device: Sendable {
             options.partial = partial
             options.call = call
             let view = try withExtendedLifetime((arena, keyHandles)) { () throws(BigipError) in
-                try make { bigip_device_load(handle.pointer, &options, $0, $1) }
+                if let maxAgeMilliseconds {
+                    return try make { bigip_device_load_kept(handle.pointer, &options, maxAgeMilliseconds, $0, $1) }
+                }
+                return try make { bigip_device_load(handle.pointer, &options, $0, $1) }
             }
             return View(taking: view)
         }

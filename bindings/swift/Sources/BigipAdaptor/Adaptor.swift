@@ -14,7 +14,7 @@ import CBigip
 ///
 /// ## Select a device
 ///
-/// Await ``open(_:providers:)`` to open the adaptor. Call
+/// Await ``open(drivers:providers:)`` to open the adaptor. Call
 /// ``device(_:)`` to select one authority. Selection is synchronous.
 /// Call the device's async load to read through its driver.
 ///
@@ -34,32 +34,44 @@ public final class Adaptor: Sendable {
         self.handle = handle
     }
 
-    /// Opens an adaptor for the drivers, keyed by authority: one driver, or a list in order.
+    /// Opens one driver per authority. Use a `ListDriver` to try multiple drivers in order.
     ///
     /// ```swift
     /// let lab = try Connection.fixture(device)
-    /// let adaptor = try await Adaptor.open(["east-a": [try TmshDriver(lab), try RestDriver(lab)]])
+    /// let ordered = try ListDriver([TmshDriver(lab), RestDriver(lab)])
+    /// let adaptor = try await Adaptor.open(drivers: ["east-a": ordered])
     /// ```
-    public static func open(_ drivers: [String: any DriverOrder], providers: Providers = .inMemory)
+    public static func open(drivers: [String: AdaptorDriver], providers: Providers = .inMemory)
         async throws -> Adaptor
     {
         try await offThePool { call in
             let driverHandle = Handle(bigip_drivers_new(), free: bigip_drivers_free)
-            for authority in drivers.keys.sorted() {
-                let order = drivers[authority]!.drivers
-                guard !order.isEmpty else {
-                    throw BigipError.argument("\(authority) has no driver")
-                }
-                for driver in order {
-                    try withExtendedLifetime(driver) { () throws(BigipError) in
-                        try attempt { bigip_drivers_add(driverHandle.pointer, authority, driver.handle.pointer, $0) }
-                    }
+            for (authority, driver) in drivers.sorted(by: { $0.key < $1.key }) {
+                try withExtendedLifetime(driver) { () throws(BigipError) in
+                    try attempt { bigip_drivers_add(driverHandle.pointer, authority, driver.handle.pointer, $0) }
                 }
             }
             let providerHandle = try cProviders(providers)
             let adaptor = try make { bigip_adaptor_open(driverHandle.pointer, providerHandle.pointer, call, $0, $1) }
             return Adaptor(handle: Handle(adaptor, free: bigip_adaptor_free))
         }
+    }
+
+    /// Opens an adaptor with the original leaf lists. Each list uses ordered composition.
+    public static func open(_ drivers: [String: any DriverOrder], providers: Providers = .inMemory)
+        async throws -> Adaptor
+    {
+        var composed: [String: AdaptorDriver] = [:]
+        for (authority, order) in drivers.sorted(by: { $0.key < $1.key }) {
+            let leaves = order.drivers
+            if leaves.count == 1, let leaf = leaves.first {
+                composed[authority] = leaf
+            } else {
+                guard !leaves.isEmpty else { throw BigipError.argument("\(authority) has no driver") }
+                composed[authority] = try ListDriver(leaves)
+            }
+        }
+        return try await open(drivers: composed, providers: providers)
     }
 
     /// The device of an authority. No I/O.

@@ -588,6 +588,36 @@ final class Counter: Sendable {
         outcome.acceptOrdered()
     }
 
+    @Test func aComposedCacheOnlyAnswersExplicitKeptLoads() async throws {
+        let lab = try fixture()
+        let exchange = ForwardingExchange(device: lab)
+        let adaptor: Adaptor
+        do {
+            let rest = try RestDriver(.exchange(exchange))
+            let list = try ListDriver([rest])
+            let cache = try CachedDriver(list, maxAgeMilliseconds: 300_000)
+            adaptor = try await Adaptor.open(drivers: ["east-a": cache])
+        }
+
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let first = try await device.loadKept(keys: [key], maxAgeMilliseconds: 300_000)
+        #expect(first[key]?.part(web1)?.field("ratio")?.value == .integer(2))
+        let requests = exchange.calls.value.load(ordering: .relaxed)
+        #expect(requests > 0)
+
+        let kept = try await device.loadKept(keys: [key], maxAgeMilliseconds: 300_000)
+        #expect(kept[key]?.part(web1)?.field("ratio")?.value == .integer(2))
+        #expect(exchange.calls.value.load(ordering: .relaxed) == requests)
+
+        _ = try await device.load(keys: [key])
+        let fresh = exchange.calls.value.load(ordering: .relaxed)
+        #expect(fresh > requests)
+        _ = try await device.loadKept(keys: [key], maxAgeMilliseconds: 0)
+        #expect(exchange.calls.value.load(ordering: .relaxed) > fresh)
+        #expect(exchange.writes.value.load(ordering: .relaxed) == 0)
+    }
+
     @Test func anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() async throws {
         let configured = ProcessInfo.processInfo.environment["BIGIP_ARCHIVE_FIXTURES"]
         let fixtures = configured.map { URL(fileURLWithPath: $0) }
