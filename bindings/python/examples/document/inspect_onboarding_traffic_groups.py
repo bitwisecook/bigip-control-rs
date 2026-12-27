@@ -39,7 +39,7 @@ def inspect_traffic_group(document: Document) -> None:
     assert tuple(link.name for link in native.links.ha_order) == paths
     assert all(link.reason == "not-loaded" for link in native.links.ha_order)
     flag = native.auto_failback_enabled
-    assert flag is not None and str(flag) == "true" and not flag.is_known
+    assert flag is not None and str(flag) == "true" and flag.is_known
     print(f"Traffic group: {native.name}, {group.failover_method}, failback delay {group.auto_failback_time}")
     print(f"Declared order: {', '.join(paths)}; projected flag {flag} known {flag.is_known}")
 

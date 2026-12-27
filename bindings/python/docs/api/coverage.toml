@@ -9422,7 +9422,7 @@ primary_properties = ["state", "addr", "peer_addr", "secondary_addr", "secondary
 [families.onboarding-traffic-groups]
 title = "Read declared traffic group failback and MAC source settings"
 source = "bindings/python/examples/document/inspect_onboarding_traffic_groups.py"
-expected = "Traffic group: /Common/edgeTraffic, ha-order, failback delay 120\nDeclared order: /Common/site-a.example.test, /Common/site-b.example.test; projected flag true known False\nMAC source: interface 1.1, target /Common/traffic-group-1; projected MAC bigip.view.not-provided\nDefault link: /Common/traffic-group-1; projection bigip.document.name"
+expected = "Traffic group: /Common/edgeTraffic, ha-order, failback delay 120\nDeclared order: /Common/site-a.example.test, /Common/site-b.example.test; projected flag true known True\nMAC source: interface 1.1, target /Common/traffic-group-1; projected MAC bigip.view.not-provided\nDefault link: /Common/traffic-group-1; projection bigip.document.name"
 example_caption = "Read declared failback settings, preserve named peer references and compare explicit and default MAC targets"
 diagram_caption = "The traffic group block gives failback settings and peer references. The MAC block gives its source interface and target traffic group."
 diagram_alt = "onboarding.parse returns a TrafficGroup declaration with a native group projection and named device references. A MAC_Masquerade declaration gives a source interface and a target traffic-group link. An explicitly named target can project an identity even when the local driver cannot supply a resolved MAC address."
@@ -9436,7 +9436,7 @@ related = [{ action = "Read native traffic-group configuration separately", targ
 family = "onboarding-traffic-groups"
 context = "TrafficGroup represents a named traffic group and its requested failover settings in an onboarding declaration."
 effect_title = "Read the declared failback settings and peer order"
-effect = "Read auto_failback_enabled, auto_failback_time and failover_method for the requested behavior. Read ha_order for the configured device references. The object property supplies a native projection and can retain an unrecognised word. Read a fresh observation when you need the native setting or current ownership."
+effect = "Read auto_failback_enabled, auto_failback_time and failover_method for the requested behavior. Read ha_order for the configured device references. The object property projects the declaration Boolean to the matching native word, true or false. Read a fresh observation when you need the native setting or current ownership."
 usage = "The example checks the declared peer order and delay. The exact projection retains true as an unrecognised native word while preserving the ordered device names."
 terms = ["Traffic group", "Failover", "Automatic failback", "Declaration"]
 diagram = "python-onboarding-traffic-groups"
