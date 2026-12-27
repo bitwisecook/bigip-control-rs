@@ -1,0 +1,20 @@
+digraph python_as3_transports {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="as3.parse\nRead the declaration into a document"];
+    tcp [label="ServiceTcp\nTCP service declaration"];
+    udp [label="ServiceUdp\nUDP service declaration"];
+    address [label="ServiceAddress\nA common declared address"];
+    pair [label="ServiceTcpProfileTcp\nIngress and egress configuration"];
+    ingress [label="TcpProfile\nLocal ingress profile"];
+    egress [label="DeviceLink\nName of existing egress profile"];
+    datagram [label="UdpProfile\nLocal datagram profile"];
+    document -> tcp;
+    document -> udp;
+    tcp -> address [label="virtual_addresses"];
+    udp -> address [label="virtual_addresses"];
+    tcp -> pair [label="profile_tcp"];
+    pair -> ingress [label="ingress"];
+    pair -> egress [label="egress"];
+    udp -> datagram [label="profile_udp"];
+}

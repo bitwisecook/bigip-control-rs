@@ -1032,6 +1032,161 @@ values reported on the child.
    bigip_control.model.ltm.ProfileTcp
    bigip_control.model.ltm.ProfileTcpLinks
 
+Local traffic policy rules and strategy
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a saved local traffic policy, inspect the ordinals of its rules and follow
+its link to the match strategy.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.Policy
+   bigip_control.model.ltm.PolicyLinks
+   bigip_control.model.ltm.PolicyRule
+   bigip_control.model.ltm.PolicyStrategy
+
+DNS pools for mail and service records
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read saved MX, SRV and NAPTR Wide IP placements, DNS pools and configured
+member entries for each record type.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.WideipMx
+   bigip_control.model.gtm.WideipMxPool
+   bigip_control.model.gtm.PoolMx
+   bigip_control.model.gtm.PoolMxMember
+   bigip_control.model.gtm.WideipSrv
+   bigip_control.model.gtm.WideipSrvPool
+   bigip_control.model.gtm.PoolSrv
+   bigip_control.model.gtm.PoolSrvMember
+   bigip_control.model.gtm.WideipNaptr
+   bigip_control.model.gtm.WideipNaptrPool
+   bigip_control.model.gtm.PoolNaptr
+   bigip_control.model.gtm.PoolNaptrMember
+
+DNS servers and data centres
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the devices, service endpoints and data centre associated with a saved
+BIG-IP DNS server object.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.Server
+   bigip_control.model.gtm.ServerLinks
+   bigip_control.model.gtm.ServerDevice
+   bigip_control.model.gtm.ServerVirtualServer
+   bigip_control.model.gtm.ServerVirtualServerLinks
+   bigip_control.model.gtm.Datacenter
+
+DNS listeners and their profiles
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the saved receiving endpoint, configured VLANs and forwarding pool, and
+load the named DNS profile by its attachment name.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.Listener
+   bigip_control.model.gtm.ListenerLinks
+   bigip_control.model.gtm.ListenerProfile
+   bigip_control.model.ltm.ProfileDns
+   bigip_control.model.ltm.ProfileDnsLinks
+
+AS3 transport services and address references
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read declared TCP and UDP endpoints, identify address reuse and follow each
+service's profile references.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.ServiceTcp
+   bigip_control.document.as3.ServiceTcpProfileTcp
+   bigip_control.document.as3.ServiceUdp
+   bigip_control.document.as3.TcpProfile
+   bigip_control.document.as3.UdpProfile
+   bigip_control.document.as3.ServiceAddress
+
+AS3 endpoint policy conditions and actions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect a declared hostname rule and follow each forwarding target to a
+local declaration block or a named device object.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.EndpointPolicy
+   bigip_control.document.as3.EndpointPolicyRule
+   bigip_control.document.as3.PolicyCondition
+   bigip_control.document.as3.PolicyConditionHttpHost
+   bigip_control.document.as3.PolicyCompareString
+   bigip_control.document.as3.PolicyAction
+   bigip_control.document.as3.PolicyActionForward
+   bigip_control.document.as3.PolicyActionForwardSelect
+
+DNS prober pool selection
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Follow the pool selected by a DNS data centre and read its saved member
+selection settings.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.DatacenterLinks
+   bigip_control.model.gtm.ProberPool
+   bigip_control.model.gtm.ProberPoolMember
+
+AS3 data group records and file references
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the storage and key types of each declaration, then inspect its typed
+records or device file reference.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.DataGroup
+   bigip_control.document.as3.DataGroupInternal
+   bigip_control.document.as3.DataGroupExternal
+   bigip_control.document.as3.DataGroupInternalString
+   bigip_control.document.as3.DataGroupRecordsStringRecords
+   bigip_control.document.as3.DataGroupInternalIp
+   bigip_control.document.as3.DataGroupRecordsIpRecords
+   bigip_control.document.as3.DataGroupInternalInteger
+   bigip_control.document.as3.DataGroupRecordsIntegerRecords
+
+LTM pool, member and node link evidence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare named but unloaded targets, a followed node and a field that the saved
+source supplies as opaque evidence.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.PoolLinks
+   bigip_control.model.ltm.PoolMemberLinks
+   bigip_control.model.ltm.NodeLinks
+
 Generated model implementation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

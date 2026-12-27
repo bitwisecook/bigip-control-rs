@@ -1,0 +1,20 @@
+digraph python_dns_service_records {
+    graph [rankdir=LR, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad one configured DNS type"];
+    mx_wide [label="WideipMx\nMX owner name"];
+    mx_entry [label="WideipMxPool\nPool placement"];
+    mx_pool [label="PoolMx\nPool settings"];
+    mx_member [label="PoolMxMember\nMember placement"];
+    view -> mx_wide -> mx_entry -> mx_pool -> mx_member;
+    srv_wide [label="WideipSrv\nSRV owner name"];
+    srv_entry [label="WideipSrvPool\nPool placement"];
+    srv_pool [label="PoolSrv\nPool settings"];
+    srv_member [label="PoolSrvMember\nMember placement"];
+    view -> srv_wide -> srv_entry -> srv_pool -> srv_member;
+    naptr_wide [label="WideipNaptr\nNAPTR owner name"];
+    naptr_entry [label="WideipNaptrPool\nPool placement"];
+    naptr_pool [label="PoolNaptr\nPool settings"];
+    naptr_member [label="PoolNaptrMember\nMember placement"];
+    view -> naptr_wide -> naptr_entry -> naptr_pool -> naptr_member;
+}
