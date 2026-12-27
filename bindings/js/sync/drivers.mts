@@ -6,6 +6,7 @@
 import { blockSteps } from "../adaptor/call.mjs";
 import { blockDriver } from "../adaptor/drivers.mjs";
 import type { Credential, DriverSettings } from "../adaptor/drivers.mjs";
+import type { DriverTree } from "../driver/composition.mjs";
 import type { FixtureAnswer } from "../adaptor/fixture.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
@@ -194,9 +195,9 @@ export class TmshDriver extends ConnectedDriver {
 }
 
 /** A driver over a `Connection`, for `Adaptor.open`. */
-export type AdaptorDriver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver;
+export type AdaptorDriver = DriverTree<RestDriver | TmshDriver | TmctlDriver | ArchiveDriver>;
 
-/** Drivers by authority, in order. A live list can include tmctl alongside REST and tmsh. */
+/** One driver per authority. Legacy arrays use the ordered list rule. */
 export type Drivers =
   | Readonly<Record<string, AdaptorDriver | readonly AdaptorDriver[]>>
   | ReadonlyMap<string, AdaptorDriver | readonly AdaptorDriver[]>;

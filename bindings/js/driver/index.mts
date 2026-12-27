@@ -3,6 +3,9 @@
 
 import "../adaptor/native.mjs";
 
+export { CachedDriver, ListDriver } from "./composition.mjs";
+export type { CacheOptions, DriverTree } from "./composition.mjs";
+
 export { RestResponse, Route } from "./rest.mjs";
 export type { Query } from "./rest.mjs";
 export { TmshWriter } from "./tmsh.mjs";

@@ -35,7 +35,8 @@ export class Adaptor implements Disposable {
   }
 
   /**
-   * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority.
+   * Opens an adaptor with one driver per authority. Use `ListDriver` to compose them in order.
+   * A legacy array uses the same ordered rule.
    * @throws `UnsupportedError` with the code `bigip.call.async-in-sync` for an async exchange, resolver or credentials
    * function.
    */

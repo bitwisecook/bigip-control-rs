@@ -3,6 +3,8 @@
 
 // The drivers of Adaptor.open: their types, their form for the native module, and the raw operations of a driver.
 
+import { CachedDriver, ListDriver } from "../driver/composition.mjs";
+import type { DriverTree } from "../driver/composition.mjs";
 import { connectionOf } from "../transport/options.mjs";
 import type { ConnectedDriver, TmctlDriver } from "../transport/options.mjs";
 import { specOf } from "../transport/connection.mjs";
@@ -12,19 +14,14 @@ import type { SecretSource, SecretValue } from "../secret/index.mjs";
 import { asyncInSync, block, envelope, host, isAsyncFunction, native, openEnvelope, wait } from "./call.mjs";
 import type { Finish, Start } from "./call.mjs";
 import { argumentError, localError } from "./errors.mjs";
-import type { HostFunction, RawConnection, RawDriver } from "./host.mjs";
+import type { HostFunction, RawConnection, RawDriver, RawLeafDriver } from "./host.mjs";
 import { fixtureHandle } from "./fixture.mjs";
 import type { DriverOptions, SyncOptions } from "./run.mjs";
 
-/** A driver over a `Connection`, for `Adaptor.open`. */
-export type AdaptorDriver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver;
+/** One driver tree for an authority opened by the asynchronous adaptor. */
+export type AdaptorDriver = DriverTree<RestDriver | TmshDriver | TmctlDriver | ArchiveDriver>;
 
-/**
- * Drivers keyed by authority: one driver, or a list in order. A read uses the next driver only when the one before it
- * did not send. A write goes through the first driver that carries the whole change; when none does, it runs as
- * ordered groups, which need `tx.acceptOrdered()`. A live list may include REST and tmsh drivers and tmctl for
- * statistics.
- */
+/** One driver per authority. Legacy arrays use the ordered list rule. */
 export type Drivers =
   | Readonly<Record<string, AdaptorDriver | readonly AdaptorDriver[]>>
   | ReadonlyMap<string, AdaptorDriver | readonly AdaptorDriver[]>;
@@ -64,7 +61,7 @@ function nativeConnection(connection: Connection, sync: boolean): RawConnection 
   }
 }
 
-function nativeDriver(driver: ConnectedDriver, sync: boolean): RawDriver {
+function nativeDriver(driver: ConnectedDriver, sync: boolean): RawLeafDriver {
   const over = connectionOf(driver);
   if (over === undefined) throw argumentError("a driver is a RestDriver, TmshDriver, TmctlDriver or ArchiveDriver");
   if (over.kind === "tmui") throw argumentError("a TmuiDriver is the tmui option of a RestDriver or a TmshDriver");
@@ -97,21 +94,37 @@ export function nativeSettings(
   ];
 }
 
-/** Drivers by authority, of either entry. */
-export type DriversBy<D extends ConnectedDriver> =
-  | Readonly<Record<string, D | readonly D[]>> | ReadonlyMap<string, D | readonly D[]>;
+type ByAuthority<D> = Readonly<Record<string, D>> | ReadonlyMap<string, D>;
 
-/** The drivers of `Adaptor.open`: `[authority, driver]` for each driver, in order. */
-export function nativeDrivers(
-  drivers: DriversBy<ConnectedDriver>, sync: boolean,
+type DriversBy<D> = ByAuthority<D | readonly D[]>;
+
+function entriesOf<D>(drivers: ByAuthority<D>): Iterable<readonly [string, D]> {
+  return drivers instanceof Map ? drivers : Object.entries(drivers ?? {});
+}
+
+function composedDriver(driver: DriverTree<ConnectedDriver>, sync: boolean): RawDriver {
+  if (driver instanceof ListDriver) {
+    return ["list", driver.rule, driver.children.map(child => composedDriver(child, sync))];
+  }
+  if (driver instanceof CachedDriver) {
+    return ["cached", composedDriver(driver.driver, sync), driver.maxAgeMilliseconds, driver.maxBytes];
+  }
+  return nativeDriver(driver, sync);
+}
+
+/** Serialises one driver tree per authority. */
+export function nativeDrivers<D extends ConnectedDriver>(
+  drivers: DriversBy<DriverTree<D>>, sync: boolean,
 ): readonly (readonly [string, RawDriver])[] {
-  const entries: Iterable<[string, ConnectedDriver | readonly ConnectedDriver[]]> =
-    drivers instanceof Map ? drivers : Object.entries(drivers ?? {});
-  return [...entries].flatMap(([authority, value]) => {
-    const list = Array.isArray(value) ? value as readonly ConnectedDriver[] : [value as ConnectedDriver];
-    if (list.length === 0) throw localError("invalid", "bigip.adaptor.drivers", `${authority} has no driver`);
-    return list.map(driver => [String(authority), nativeDriver(driver, sync)] as const);
+  return [...entriesOf(drivers)].map(([authority, value]) => {
+    const driver = Array.isArray(value) ? legacyList(String(authority), value) : value as DriverTree<D>;
+    return [String(authority), composedDriver(driver, sync)];
   });
+}
+
+function legacyList<D extends ConnectedDriver>(authority: string, children: readonly DriverTree<D>[]): DriverTree<D> {
+  if (children.length === 0) throw localError("invalid", "bigip.adaptor.drivers", `${authority} has no driver`);
+  return children.length === 1 ? children[0]! : new ListDriver(children, "ordered");
 }
 
 /** Starts one raw operation on the connection of a driver. */
@@ -124,9 +137,10 @@ export function overDriver(
 
 /** Starts one operation of a connected estate, with one driver for each authority. */
 export function overDrivers(
-  drivers: DriversBy<ConnectedDriver>, operation: string, input: unknown, options: DriverSettings,
+  drivers: ByAuthority<ConnectedDriver>, operation: string, input: unknown, options: DriverSettings,
 ): Start<string> {
-  return (sync, call) => native().driversInvoke(sync, call, nativeDrivers(drivers, sync),
+  return (sync, call) => native().driversInvoke(sync, call,
+    [...entriesOf(drivers)].map(([authority, driver]) => [String(authority), nativeDriver(driver, sync)]),
     ...nativeSettings(options, sync), envelope(operation, input));
 }
 

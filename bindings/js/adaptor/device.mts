@@ -5,6 +5,7 @@
 
 import { baselineOf } from "../baseline/baseline.mjs";
 import type { Baseline } from "../baseline/baseline.mjs";
+import { nonNegativeInteger } from "../driver/composition.mjs";
 import { made, onlyLibrary, optionsOf } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
 import { workloadsOf } from "../workload/workload.mjs";
@@ -39,6 +40,12 @@ export type LoadOptions = LoadScope & (
   | { keys: Iterable<Key>; kind?: undefined }
 );
 
+/** Selects objects for a read and permits an answer up to the stated age. */
+export type KeptLoadOptions = LoadOptions & {
+  /** Maximum age in milliseconds. Use zero for a fresh read. */
+  readonly maxAgeMilliseconds: number;
+};
+
 /** The handle of a View from a load. `what` names the argument for the error. */
 function handleOf(view: unknown, what: string): ViewHandle {
   const handle = view instanceof View ? nativeView(view) : null;
@@ -48,11 +55,12 @@ function handleOf(view: unknown, what: string): ViewHandle {
 
 /** The calls of a device, which each entry waits for in its form. */
 export const calls = {
-  load(device: DeviceHandle, options: LoadOptions): Start<RawView> {
+  load(device: DeviceHandle, options: LoadOptions, maxAgeMilliseconds?: number): Start<RawView> {
     const { kind, keys, follow, whole } = options ?? {};
-    const names = keysOf(keys ?? []);
-    return (sync, call) =>
-      native().deviceLoad(sync, call, device, kind ?? null, names, path(follow ?? []), whole === true);
+    const selection = [device, kind ?? null, keysOf(keys ?? []), path(follow ?? []), whole === true] as const;
+    return maxAgeMilliseconds === undefined
+      ? (sync, call) => native().deviceLoad(sync, call, ...selection)
+      : (sync, call) => native().deviceLoadKept(sync, call, ...selection, maxAgeMilliseconds);
   },
   statistics(device: DeviceHandle, view: View, kind: KindName): Start<string> {
     const handle = handleOf(view, "statistics takes");
@@ -79,6 +87,7 @@ export const calls = {
 /** The names of the options of each call. */
 export const names = {
   load: ["kind", "keys", "follow", "whole"],
+  loadKept: ["kind", "keys", "follow", "whole", "maxAgeMilliseconds"],
   adopt: ["owner", "actor", "approval", "managed", "expected"],
   relinquish: ["owner", "actor", "approval"],
 };
@@ -172,6 +181,15 @@ export class Device {
    */
   async load(options: LoadOptions & WaitOptions): Promise<View> {
     return wait(options, calls.load(this.#handle, options), viewOf, names.load);
+  }
+
+  /**
+   * Awaits a view allowing kept answers within both age limits. Use {@link Device.load}
+   * for a fresh read. This method does not change the evidence required for a write.
+   */
+  async loadKept(options: KeptLoadOptions & WaitOptions): Promise<View> {
+    const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
+    return wait(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
   }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */

@@ -15,6 +15,11 @@ bundler. The declarations come from the [TypeScript source](index.mts). Install
 `@types/node` also, because the declarations use the types of Node.js. From version 22.18,
 Node.js runs the `.mts` examples without a build.
 
+The [driver composition example](README.md#compose-drivers-and-choose-read-freshness)
+also runs as TypeScript. `load()` and `loadKept()` return `Promise<View>` from
+the main entry and `View` from the sync entry. In both entries, a kept load
+requires `maxAgeMilliseconds`.
+
 ## Getting Started
 
 [Run the same Node.js exercises](docs/getting-started.md) to inspect an archive

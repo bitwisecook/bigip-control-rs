@@ -7,7 +7,7 @@ import { block, blockJournal } from "../adaptor/call.mjs";
 import { claimsOf, heldOf } from "../adaptor/claim.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
 import { calls, keyOn, names, newTransaction, restored } from "../adaptor/device.mjs";
-import type { LoadOptions } from "../adaptor/device.mjs";
+import type { KeptLoadOptions, LoadOptions } from "../adaptor/device.mjs";
 import { draftsOn } from "../adaptor/draft.mjs";
 import type { DeviceHandle } from "../adaptor/host.mjs";
 import type { Key } from "../adaptor/key.mjs";
@@ -23,6 +23,7 @@ import type {
   FirstContact, LicenseStatus, NetworkService, NetworkSettingsOf, OnboardingDocument, OnboardingExtension,
   OnboardingChanges, OnboardingPreview, OnboardingTask, Readiness, SoftwareInventory,
 } from "../baseline/baseline.mjs";
+import { nonNegativeInteger } from "../driver/composition.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
 import type { SecretToken } from "../secret/index.mjs";
@@ -142,6 +143,15 @@ export class Device {
   /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
   load(options: LoadOptions & SyncOptions): View {
     return block(options, calls.load(this.#handle, options), viewOf, names.load);
+  }
+
+  /**
+   * Reads a view allowing kept answers within both age limits. This call blocks.
+   * Use {@link Device.load} for a fresh read.
+   */
+  loadKept(options: KeptLoadOptions & SyncOptions): View {
+    const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
+    return block(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
   }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */

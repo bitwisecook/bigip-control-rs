@@ -86,8 +86,8 @@ export class Adaptor implements AsyncDisposable {
   }
 
   /**
-   * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority: a read uses
-   * the next driver only when the one before it did not send.
+   * Opens an adaptor with one driver per authority. Use a `ListDriver` to compose drivers in order.
+   * A legacy array uses the same ordered rule.
    */
   static async open(drivers: Drivers, options?: AdaptorOptions): Promise<Adaptor> {
     const list = nativeDrivers(drivers, false);

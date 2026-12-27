@@ -57,6 +57,7 @@ typedef struct {
     char *request;
     /* OP_LOAD */
     bigip_load_options load;
+    uint64_t max_age_ms;
     const char *kind;
     bigip_key **keys;
     size_t key_count;
@@ -149,7 +150,8 @@ static void execute(job *self) {
         break;
     }
     case OP_LOAD:
-        self->result = bigip_device_load(subject, &self->load, (bigip_view **)&self->out, error);
+        self->result = bigip_device_load_kept(subject, &self->load, self->max_age_ms,
+                                              (bigip_view **)&self->out, error);
         break;
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,

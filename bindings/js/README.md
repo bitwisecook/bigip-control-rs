@@ -720,6 +720,52 @@ An error has the same classes as an [error of the front door](#errors). If your
 exchange failed, its error is the `cause`. The sync entry has the same operations with
 `{ ...settings, timeout }`.
 
+### Compose drivers and choose read freshness
+
+Give the adaptor one driver tree per authority. Use
+`ListDriver([rest, tmsh], "ordered")` when the same appliance has both
+carriers. After a successful read, another driver can supply missing fields.
+A read failure permits fallback only when the request did not send.
+Existing arrays use the same order.
+
+Use `CachedDriver` for queries that can accept older configuration
+observations. `loadKept()` applies the shorter of the driver and call age
+limits in milliseconds. Use `load()` for a fresh observation. Qualification,
+readback and recovery use fresh evidence.
+
+This example reads a pool from an in-memory fixture. Run it in a Node
+project with the matching native package. It reports `present` twice
+and makes no writes.
+
+```js
+import { Adaptor, Connection, FixtureDevice, RestDriver } from "bigip-control";
+import { CachedDriver, ListDriver } from "bigip-control/driver";
+
+const path = "/P/web";
+const fixture = FixtureDevice.withPool(path, [["/P/node:80", 2]]);
+const rest = new RestDriver(Connection.fixture(fixture));
+const tree = new CachedDriver(new ListDriver([rest], "ordered"), {
+  maxAgeMilliseconds: 60_000,
+});
+
+const adaptor = await Adaptor.open({ east: tree });
+try {
+  const device = adaptor.device("east");
+  const key = device.key("ltm/pool", path);
+  const fresh = await device.load({ keys: [key] });
+  const kept = await device.loadKept({ keys: [key], maxAgeMilliseconds: 10_000 });
+  console.log(fresh.get(key)?.presence, kept.get(key)?.presence);
+} finally {
+  await adaptor.close();
+}
+```
+
+With `bigip-control/sync`, import the same composition classes from the
+sync entry. Open, load and close without `await`.
+
+[Driver routing](../../docs/design/layers.md#connections-and-drivers) ·
+[Observation glossary](../../python-api/glossary.html#term-Observation)
+
 ## Modules by layer
 
 `bigip-control` exports all of the binding. Each layer also has a module in a
