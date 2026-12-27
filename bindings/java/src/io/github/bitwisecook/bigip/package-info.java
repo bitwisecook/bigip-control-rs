@@ -21,16 +21,15 @@
  * <p>{@link io.github.bitwisecook.bigip.driver.TmshDriver#read} reads any component of tmsh, and
  * {@link io.github.bitwisecook.bigip.driver.TmshWriter} changes a device through it.
  *
- * <p>{@link io.github.bitwisecook.bigip.Client} sends requests of the binding protocol
- * to the bigip-control-bridge program.
+ * <p>{@link io.github.bitwisecook.bigip.Client} runs local JSON requests through the native library.
  *
  * <pre>{@code
- * var client = new io.github.bitwisecook.bigip.Client("bigip-control-bridge");
+ * var client = new io.github.bitwisecook.bigip.Client();
  * var response = client.invoke(
  *     "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}");
  * }</pre>
  *
  * <p>Use a JSON library to make the request and to read the reply. The reply contains a
- * result or an error. If the process fails, the client throws an exception.
+ * result or a protocol error. If the native call fails, the client throws an exception.
  */
 package io.github.bitwisecook.bigip;

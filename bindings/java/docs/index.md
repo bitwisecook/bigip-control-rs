@@ -10,11 +10,9 @@
 
 [Manual index](../../README.md) · [Source](../src/io/github/bitwisecook/bigip/package-info.java)
 
-The Java binding has two parts. `Client` sends requests to the bigip-control-bridge program.
-All the other classes use a native library in your process.
-Put the bridge on PATH when you use `Client`. The binding needs Java 21 or newer,
-because the front door uses virtual threads. To make the manual, use JDK 21
-or newer. From the binding folder, run
+The Java binding uses the native library in your JVM. Use [`Client`](client.md) for
+local JSON requests and `Adaptor` for operations attached to a device. Use Java 21
+or newer. From the binding folder, build the manual with
 `javadoc --snippet-path examples -d api $(find src -name '*.java')`.
 
 ```java
@@ -22,9 +20,9 @@ import io.github.bitwisecook.bigip.Client;
 
 public class Monitor {
     public static void main(String[] args) throws Exception {
-        // Send one request to the bridge, and show its reply. This step does not connect to a device.
-        var client = new Client("bigip-control-bridge");
-        System.out.println(client.invoke(
+        // Parse a monitor policy locally and print its reply.
+        var client = new Client();
+        System.out.print(client.invoke(
             "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}"));
     }
 }
@@ -37,7 +35,7 @@ folders with the same names.
 
 | Package | Contents |
 |---|---|
-| `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
+| `io.github.bitwisecook.bigip` | [`Client`](client.md), for local JSON requests through JNI |
 | `io.github.bitwisecook.bigip.transport` | `Connection`, the transport to one authority. `Exchange`, `AsyncExchange`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
 | `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` with `ArchiveFormat`, and `TmuiDriver`. Also `RestMethod`, `Tmsh`, `TmshWriter` and `Declared` |
 | `io.github.bitwisecook.bigip.model` | `Endpoint`, `MonitorPolicy`, `ObjectIdentity` and `ObjectPath`, the types of the values and of the links, such as `Address`, `Network`, `Link`, `Links` and `Ref`, and the base of the classes of the objects |

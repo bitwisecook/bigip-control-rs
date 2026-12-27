@@ -230,7 +230,12 @@ for language in "$@"; do
                     java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                     -cp "$scratch/java" TmshTest /Tenant/App/checkout >&2
             fi
-            java -cp "$scratch/java" BigipLayers "${requests[@]}"
+            javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
+                bindings/java/test/client/ClientTest.java
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java" ClientTest >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java" BigipLayers "${requests[@]}"
             ;;
         js)
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2

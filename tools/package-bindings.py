@@ -372,9 +372,12 @@ def java_package(package, scratch, env):
     shutil.copytree(BINDING / "java/examples", package.parent / "java/examples")
     example = scratch / "java-example"
     example.mkdir()
-    run("javac", "-cp", jar, "-d", example, BINDING / "java/examples/BigipLayers.java")
-    assert_response(run("java", "-cp", f"{jar}{os.pathsep}{example}",
-                        "BigipLayers", request_file(scratch), env=env, capture=True))
+    run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", jar, "-d", example,
+        BINDING / "java/examples/BigipLayers.java", BINDING / "java/test/client/ClientTest.java")
+    client = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea",
+              f"-Djava.library.path={package}", "-cp", f"{jar}{os.pathsep}{example}")
+    assert_response(run(*client, "BigipLayers", request_file(scratch), env=env, capture=True))
+    run(*client, "ClientTest", env=env)
     output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
                  BINDING / "java/examples/model/BigipEndpoint.java", env=env, capture=True)
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
