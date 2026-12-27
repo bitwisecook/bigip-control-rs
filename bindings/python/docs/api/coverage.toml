@@ -11083,3 +11083,41 @@ diagram = "python-onboarding-envelope"
 example = "onboarding-envelope-python-example"
 snippet = "inspect_result"
 primary_properties = ["code", "message"]
+
+[families.onboarding-traffic-control]
+title = "Compare declared traffic controls, their native projection and saved settings"
+source = "bindings/python/examples/document/inspect_onboarding_traffic_control.py"
+expected = "Declared traffic control: IP options False, ICMP rate 120, minimum Path MTU 576\nProjected singleton: ICMP rate 120, minimum Path MTU 576\nSaved singleton: ICMP rate 80, minimum Path MTU 512"
+example_caption = "Read the requested values and compare them with the values from a separate saved archive"
+diagram_caption = "The declaration supplies requested settings and a local native projection. An archive load provides another native observation of the same kind."
+diagram_alt = "Parse a TrafficControl declaration and inspect its native projection. In a separate path, Device.load reads an archive and gives the same native singleton type with its own saved values."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Read saved objects into a scoped view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read a native object from a scoped device view", target = "bigip_control.Device.load" }, { action = "Parse a local onboarding declaration", target = "bigip_control.document.onboarding.parse" }, { action = "Read the source behind a native observation", target = "bigip_control.View" }]
+
+[entities."bigip_control.document.onboarding.TrafficControl"]
+family = "onboarding-traffic-control"
+context = "TrafficControl is the Declarative Onboarding block for device-wide traffic controls."
+effect_title = "Read the requested flags, ICMP rate and Path MTU options"
+effect = "Read accept_ip_options, accept_ip_source_route and allow_ip_source_route for the separate declared flags. Read max_icmp_rate, path_mtu_discovery and min_path_mtu for the other requested values. Use object for a local native projection."
+usage = "The example checks the requested flags, rate and minimum Path MTU against the corresponding projected fields."
+terms = ["Declaration", "ICMP", "Path MTU discovery", "Singleton"]
+diagram = "python-onboarding-traffic-control"
+example = "onboarding-traffic-control-python-example"
+snippet = "inspect_declaration"
+primary_properties = ["accept_ip_options", "accept_ip_source_route", "allow_ip_source_route", "max_icmp_rate", "path_mtu_discovery", "min_path_mtu", "object"]
+
+[entities."bigip_control.model.ltm.GlobalSettingsTrafficControl"]
+family = "onboarding-traffic-control"
+context = "GlobalSettingsTrafficControl represents the native traffic control settings singleton."
+effect_title = "Read saved controls from a scoped singleton view"
+effect = "Use the native kind and an empty path to select the singleton. Read max_icmp_rate, path_mtu_discovery and min_path_mtu from that observation. The source of the object establishes whether the values come from saved data, a local projection or a device read."
+usage = "The example reads the archived values 80 and 512 independently of the declaration projection."
+terms = ["Observation", "View", "Singleton", "ICMP", "Path MTU discovery"]
+diagram = "python-onboarding-traffic-control"
+example = "onboarding-traffic-control-python-example"
+snippet = "inspect_saved_settings"
+primary_properties = ["max_icmp_rate", "path_mtu_discovery", "min_path_mtu", "accept_ip_options"]
+legacy_generated_effect = "read-max-icmp-rate"

@@ -1850,6 +1850,18 @@ Inspect request fields, a local projection and the typed result in a separate re
    bigip_control.document.onboarding.DeviceControls
    bigip_control.document.onboarding.DeviceResult
 
+Read declared and saved traffic controls
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare requested values with a native projection and a separate saved archive.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.TrafficControl
+   bigip_control.model.ltm.GlobalSettingsTrafficControl
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
