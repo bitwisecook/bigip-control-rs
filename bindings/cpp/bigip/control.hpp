@@ -2560,7 +2560,34 @@ struct Raw {
 }
 
 /**
- * An open adaptor. A Device, a Transaction or a Run that it gave stays usable after it is destroyed.
+ * Opens one entry point for the drivers of each authority and the journal of their changes.
+ *
+ * Add one or more drivers to @ref bigip::Drivers for each named authority. Open the adaptor,
+ * then call @ref bigip::Adaptor::device "device()" to select the authority for reads and changes.
+ * The lookup does no I/O. It throws @ref bigip::error with code `bigip.adaptor.authority` if
+ * the authority is unknown. Use @ref bigip::Device::load "Device::load()" to read objects.
+ *
+ * The adaptor owns its native handle. You can move it. A @ref bigip::Device,
+ * @ref bigip::Transaction or @ref bigip::Run stays usable after the adaptor is destroyed.
+ * Opening the adaptor waits synchronously. An optional @ref bigip::Call can limit the wait.
+ * The default journal is in memory. Use @ref bigip::Providers::journal with the same authority
+ * setup when another process must reopen a run.
+ *
+ * @anchor cpp_adaptor_flow
+ * <a href="../docs/design/api/adapter.html#adapter-flow-diagram">
+ * <img src="../docs/guides/projection-flow.svg" alt="The adaptor reads through a driver and projects the result into a typed view">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Authority">Authority</a> ·
+ * <a href="../python-api/glossary.html#term-Journal">Journal</a> ·
+ * <a href="../docs/design/api/adapter.html">Adaptor design</a>
+ *
+ * @anchor cpp_adaptor_fixture_open
+ * The fixture registers a REST driver for `east-a` and selects that device. The device lookup
+ * sends no request. The <a href="../bindings/cpp/docs/check-a-change.html#run-the-checked-change">
+ * complete C++ example</a> then loads and checks a pool change.
+ *
+ * @snippet adaptor/checked_change.cpp open-adaptor
  */
 class Adaptor {
 public:

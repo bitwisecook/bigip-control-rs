@@ -17,14 +17,16 @@ int main() {
         const std::string pool_name = "/P/checkout";
         const std::string first = "/P/web1:8443";
         const std::string second = "/P/web2:8443";
+        // [open-adaptor]
         const auto fixture = bigip::FixtureDevice::pool(pool_name, {{first, 2}, {second, 1}});
         bigip::Drivers drivers;
         drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::fixture(fixture)));
-        const auto adaptor = bigip::Adaptor::open(drivers);
-        const auto device = adaptor.device("east-a");
-        const auto pool = device.key("ltm/pool", pool_name);
+        const bigip::Adaptor adaptor = bigip::Adaptor::open(drivers);
+        const auto selected = adaptor.device("east-a");
+        // [open-adaptor]
+        const auto pool = selected.key("ltm/pool", pool_name);
 
-        auto tx = device.transaction("checkout-member-ratio");
+        auto tx = selected.transaction("checkout-member-ratio");
         tx.set(pool, {"members", first, "ratio"}, bigip::Value(5));
         tx.load();
         const auto preview = tx.preview();
