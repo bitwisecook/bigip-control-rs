@@ -330,7 +330,7 @@ If a write was possibly delivered, never retry it on another route. An alternati
 
 ## Caches
 
-A `Cached` takes a `Source` and is one. It can thus stand in front of the ordered drivers, behind them, or in front of another cache. It is for a program that can use data that is some minutes old, such as a query. The program decides that for each load.
+A [configuration cache](../../glossary.rst#term-Configuration-cache) takes a `Source` and is one. It can thus stand in front of the ordered drivers, behind them, or in front of another cache. It is for a program that can use data that is some minutes old, such as a query. The program decides that for each load.
 
 - Only `load_kept` and `names_kept` can give a kept answer. Every other read takes `Call::accept_kept` off its call and goes past each cache, also if the program put it there. A baseline, a qualification, a readback and a recovery are such reads, so an old answer never protects a write.
 - The time in `load_kept` limits the age. A cache gives the time that is permitted to the source behind it, so two caches never add their ages. `View::read_at` is the start of the oldest read that the view uses.
@@ -345,8 +345,8 @@ The cache does not see a change by another program.
 ## Trees of drivers
 
 `Adaptor::open` takes one `Driver` for each device. A `Driver` can be a single native driver, a cache around a driver, or a
-list of drivers with a selection rule. Compose the driver before giving it to
-the adaptor. The adaptor binds the tree from its leaves up without I/O. A leaf gives a `Source`, its `Transactions` and its statistics route. `Cached` and `Ordered` take such parts and are such parts, so no code above them knows the form of the tree.
+[composed driver](../../glossary.rst#term-Composed-driver) with a selection rule.
+Compose the driver before giving it to the adaptor. The adaptor binds the tree from its leaves up without I/O. A leaf gives a `Source`, its `Transactions` and its statistics route. `Cached` and `Ordered` take such parts and are such parts, so no code above them knows the form of the tree.
 
 <a id="driver-composition-diagram"></a>
 

@@ -680,7 +680,7 @@ A draft records its baseline, the paths that you changed and the clears that you
 ### Select an authority
 
 The adaptor binds a driver and a journal context to each named authority.
-Select a device handle from the adaptor before you read objects or draft
+Select a [device handle](../glossary.rst#term-Device-handle) from the adaptor before you read objects or draft
 a change for that authority. Selecting the handle does no I/O. The device
 uses the driver that the adaptor bound to it.
 

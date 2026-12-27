@@ -580,10 +580,25 @@ Glossary
       A mutable description of intended changes. A draft can use a view as
       starting evidence and add, edit or remove desired objects in memory.
 
+   Device handle
+      The SDK object that selects one named :term:`Authority` on an
+      :term:`Adaptor`. Use the handle to read observations or draft changes
+      through the authority's driver. Selecting the handle does no I/O.
+
    Driver
-      An implementation of one native protocol or format, such as iControl
-      REST, tmsh or an archive. An adaptor gives its observations and
-      operations a common semantic representation.
+      The component an :term:`Adaptor` uses to read or change one authority.
+      A native driver implements one protocol or format, such as iControl
+      REST, tmsh or an archive. A composed driver can use several drivers.
+
+   Composed driver
+      One :term:`Driver` that selects between child drivers for the same
+      authority. Its rule specifies when a child can provide an answer or
+      carry a change. The adaptor sees one driver for that authority.
+
+   Configuration cache
+      A driver wrapper that retains eligible configuration reads for a
+      limited time. The caller must allow a retained answer. A fresh read,
+      qualification, write readback and recovery bypass the cache.
 
    Fence
       An execution check that protects a change against a competing or stale
