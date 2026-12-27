@@ -1,4 +1,5 @@
 """Check the staged native reference paths in portable manuals."""
+import json
 from pathlib import Path
 import runpy
 import sys
@@ -86,6 +87,36 @@ class TestBindingManualPacks(unittest.TestCase):
             self.assertEqual(archive.read("kotlin-api/index.html").decode(), kotlin)
             self.assertEqual(archive.read("kotlin-api/scripts/main.js"), b"fixture script")
 
+
+    def test_kotlin_dokka_uses_one_navigation_payload_without_fetch(self):
+        landing = '<script src="scripts/navigation-loader.js"></script><div id="sideMenu"></div>'
+        nested = '<script src="../scripts/navigation-loader.js"></script><div id="sideMenu"></div>'
+        self.stage("kotlin-api/index.html", landing)
+        self.stage("kotlin-api/module/member.html", nested)
+        html = '<a class="toc--link" href="/module/member.html">Méthode "status"</a>'
+        navigation = self.stage("kotlin-api/navigation.html", html)
+        loader_source = (
+            "fetch(pathToRoot + 'navigation.html')\n"
+            "      .then((response) => response.text())\n"
+            "      .then((tocHTML) => { renderToc(tocHTML); initTocLinks(); });"
+        )
+        loader = self.stage("kotlin-api/scripts/navigation-loader.js", loader_source)
+
+        pack = self.packs()["kotlin"]
+        with zipfile.ZipFile(pack) as archive:
+            document = archive.read("index.html").decode()
+            self.assertIn('href="bindings/kotlin/README.html"', document)
+            self.assertEqual(archive.read("kotlin-api/index.html").decode(), landing)
+            self.assertEqual(archive.read("kotlin-api/module/member.html").decode(), nested)
+            script = archive.read("kotlin-api/scripts/navigation-loader.js").decode()
+            self.assertEqual(
+                script,
+                f"Promise.resolve({json.dumps(html)})\n"
+                "      .then((tocHTML) => { renderToc(tocHTML); initTocLinks(); });",
+            )
+            self.assertNotIn("kotlin-api/navigation.html", archive.namelist())
+        self.assertEqual(loader.read_text(), loader_source)
+        self.assertEqual(navigation.read_text(), html)
 
 if __name__ == "__main__":
     unittest.main()

@@ -903,6 +903,8 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
     links = []
     swift_root = site / "swift-api"
     swift_base = urlsplit(SITE).path + "swift-api/"
+    dokka_loader = site / "kotlin-api/scripts/navigation-loader.js"
+    dokka_navigation = site / "kotlin-api/navigation.html"
     for language, entries in MANUALS.items():
         native = {"python": (PYTHON_MANUAL, python_docs), "tcl": (TCL_MANUAL, tcl_docs), "go": (GO_MANUAL, go_docs)}
         directory, enabled = native.get(language, ("", False))
@@ -944,6 +946,16 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
         if language == "python":
             reference = site / "reference/python"
             paths.difference_update(reference / alias for alias in render_tcl_reference.python_tmsh_aliases(ROOT))
+        portable_dokka_loader = None
+        if language == "kotlin" and {dokka_loader, dokka_navigation} <= paths:
+            loader = dokka_loader.read_text(encoding="utf-8")
+            fetch = "fetch(pathToRoot + 'navigation.html')\n      .then((response) => response.text())"
+            if loader.count(fetch) == 1:
+                # A browser can load a local script even when it refuses a file URL fetch.
+                # Keep Dokka's existing sidebar and link rebasing code in that script.
+                navigation = json.dumps(dokka_navigation.read_text(encoding="utf-8"))
+                portable_dokka_loader = loader.replace(fetch, f"Promise.resolve({navigation})", 1)
+                paths.remove(dokka_navigation)
         filename = f"bigip-control-manuals-{language}-{VERSION}.zip"
         with zipfile.ZipFile(out / filename, "w", zipfile.ZIP_DEFLATED) as archive:
             document = PAGE.format(title=f"BIG-IP {language} manual",
@@ -952,6 +964,9 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
             archive.writestr("index.html", document)
             for path in sorted(paths):
                 name = path.relative_to(site).as_posix()
+                if path == dokka_loader and portable_dokka_loader is not None:
+                    archive.writestr(name, portable_dokka_loader)
+                    continue
                 if path.suffix != ".html":
                     archive.write(path, name)
                     continue
