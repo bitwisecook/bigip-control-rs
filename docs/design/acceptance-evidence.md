@@ -563,3 +563,18 @@ kept the original run for recovery and sent no second remove.
 Live checked removal remains open. A separate lab reconciliation
 confirmed exact named absence after native cleanup of the checked
 install. The original native delete acknowledgement remains unresolved.
+
+### Protected key operation fixtures
+
+A simulated install obtained synthetic data from one scoped in-memory
+resolver and used the protected shell input. The fixture joined intent,
+stage retirement, exact key metadata and the acknowledged SDK attempt.
+The retained captures passed the material scan.
+
+A separate checked removal fixture used the matching named metadata.
+It sent one remove, joined both closures and verified absence after
+reopening the committed run. Already absent, stale and wrong-scope
+cases stopped before the remove. The in-use response refused the change.
+Uncertain command or forward closure kept the same attempt in doubt.
+
+The joined lifecycle and the live private-key operations remain open.
