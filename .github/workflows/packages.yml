@@ -125,12 +125,55 @@ jobs:
           git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
           git fetch --no-tags origin "$GITHUB_REF"
           git checkout --detach "$GITHUB_SHA"
+      - name: Identify the Swift reference inputs
+        id: swift-inputs
+        run: |
+          set -o pipefail
+          fingerprint=$(
+            {
+              set -e
+              git rev-parse HEAD:bindings/swift HEAD:bindings/c/bigip.h HEAD:bindings/c/bigip \
+                HEAD:tools/build-swift-reference.py
+              uname -m
+              sw_vers -buildVersion
+              xcodebuild -version
+              xcrun --show-sdk-build-version
+              xcrun --find docc
+              swift --version 2>&1
+            } | shasum -a 256
+          )
+          printf 'key=swift-native-docc-v1-%s\n' "${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+      - name: Restore the Swift native archive
+        id: swift-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/swift-api.tar.gz
+          key: ${{ steps.swift-inputs.outputs.key }}
+      - name: Validate the restored Swift native archive
+        id: swift-restored
+        if: steps.swift-cache.outputs.cache-hit == 'true'
+        run: |
+          if python3 tools/build-swift-reference.py --check-archive "$RUNNER_TEMP/swift-api.tar.gz"; then
+            echo 'usable=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning::Swift reference cache archive is incomplete. Rendering it again.'
+          fi
       - name: Render the Swift native reference
+        if: steps.swift-restored.outputs.usable != 'true'
         run: python3 tools/build-swift-reference.py "$RUNNER_TEMP/swift-api"
       # DocC symbol paths contain colons. Transfer the tree as one archive to
       # retain the native routes without passing them through artifact names.
       - name: Archive the Swift native reference
-        run: COPYFILE_DISABLE=1 tar -czf "$RUNNER_TEMP/swift-api.tar.gz" -C "$RUNNER_TEMP/swift-api" .
+        if: steps.swift-restored.outputs.usable != 'true'
+        run: |
+          COPYFILE_DISABLE=1 tar -czf "$RUNNER_TEMP/swift-api.tar.gz" -C "$RUNNER_TEMP/swift-api" .
+          python3 tools/build-swift-reference.py --check-archive "$RUNNER_TEMP/swift-api.tar.gz"
+      - name: Cache the verified Swift native archive
+        if: github.ref == 'refs/heads/main' && steps.swift-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/swift-api.tar.gz
+          key: ${{ steps.swift-inputs.outputs.key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: swift-native-reference

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import runpy
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -117,6 +118,43 @@ class TestBindingManualPacks(unittest.TestCase):
             self.assertNotIn("kotlin-api/navigation.html", archive.namelist())
         self.assertEqual(loader.read_text(), loader_source)
         self.assertEqual(navigation.read_text(), html)
+
+    def test_swift_archive_requires_native_assets(self):
+        swift = runpy.run_path(str(TOOLS / "build-swift-reference.py"))
+        html = (
+            '<script src="/manual/swift-api/js/index.js"></script>'
+            '<link rel="stylesheet" href="/manual/swift-api/css/index.css">'
+        )
+        files = {
+            "documentation/index.html": html,
+            "data/documentation.json": "{}",
+            "index/index.json": "{}",
+            "js/index.js": "void 0;",
+            "css/index.css": "body {}",
+        }
+        for module in swift["MODULES"]:
+            name = module.lower()
+            files[f"documentation/{name}/index.html"] = html
+            files[f"data/documentation/{name}.json"] = "{}"
+        for name, contents in files.items():
+            self.stage(name, contents)
+        packed = self.root / "swift-api.tar.gz"
+        for excluded in ("index/index.json", "js/index.js", None):
+            with self.subTest(excluded=excluded):
+                with tarfile.open(packed, "w:gz") as archive:
+                    for path in sorted(files.keys() - {excluded}):
+                        archive.add(self.site / path, arcname=f"./{path}")
+                if excluded is None:
+                    swift["verify_archive"](packed, "manual/swift-api")
+                else:
+                    with self.assertRaises(ValueError) as error:
+                        swift["verify_archive"](packed, "manual/swift-api")
+                    self.assertIn(excluded, str(error.exception))
+        packed.write_bytes(packed.read_bytes()[:-8])
+        with self.assertRaises(EOFError):
+            swift["verify_archive"](packed, "manual/swift-api")
+
+
 
 if __name__ == "__main__":
     unittest.main()
