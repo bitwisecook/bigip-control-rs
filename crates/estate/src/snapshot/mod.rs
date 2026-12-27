@@ -143,17 +143,20 @@ impl Snapshot {
     /// The declaration is retained for its title and other metadata. These are
     /// configured paths, independent of any observation of current traffic.
     pub fn configured_links(&self) -> impl Iterator<Item = (&Link, &str, &str)> {
-        self.links.iter().enumerate().flat_map(move |(index, link)| {
-            let from = &self.names[&link.from];
-            let to = &self.names[&link.to];
-            from.iter().flat_map(move |device| {
-                let one = [device].into_iter().collect();
-                self.link_reach(index, link, &one, to)
-                    .iter()
-                    .map(|target| (link, self.name(device), self.name(target)))
-                    .collect::<Vec<_>>()
+        self.links
+            .iter()
+            .enumerate()
+            .flat_map(move |(index, link)| {
+                let from = &self.names[&link.from];
+                let to = &self.names[&link.to];
+                from.iter().flat_map(move |device| {
+                    let one = [device].into_iter().collect();
+                    self.link_reach(index, link, &one, to)
+                        .iter()
+                        .map(|target| (link, self.name(device), self.name(target)))
+                        .collect::<Vec<_>>()
+                })
             })
-        })
     }
 
     /// Declared IPAM and authentication providers.
