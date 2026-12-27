@@ -2,19 +2,44 @@
 
 [Ruby manual](index.md#api-reference)
 
-A `RestDriver` or a `TmshDriver` also works without an `Adaptor`. Its raw operations read
-a catalogue route, a tmsh component, a sample or a declared application, and `writer` sends
-tmsh changes. They have no plan, no journal and no revert. To change an object that the
-catalogue has, use a [transaction](adaptor.md#transaction).
+A [RestDriver](../../../ruby-api/BigIP/RestDriver.html) or a
+[TmshDriver](../../../ruby-api/BigIP/TmshDriver.html) can issue a direct
+request. The returned status describes that request. It does not create
+a checked transaction or a run record. For a managed change with
+qualification and inverse, use a [transaction](adaptor.md#transaction).
+
+<a id="ruby-raw-driver-layers"></a>
+
+<!-- diagram: linked control-layers -->
+
+![A direct request uses the driver and transport. A checked change also uses the adaptor and journal.](../../../docs/guides/control-layers.svg)
+
+## Read one route on a fixture
+
+Create a `RestRoute` with the catalogue path. `request_target` encodes
+the path locally. `get` sends the request to the transport. This
+complete example keeps the transport in the Ruby process:
+
+<a id="read-a-canned-rest-reply"></a>
+
+<!-- example-links: dynamic-ruby-raw-route -->
 
 ```ruby
 require "bigip"
 
-driver = BigIP::RestDriver.new(BigIP::Connection.https("bigip.example:443", "admin"))
-providers = BigIP::Providers.in_memory(credentials: ->(_authority, account) { vault.password(account) })
-response = driver.route("/mgmt/tm/ltm/pool/{resource-id}", "/Common/web", providers: providers).get
-puts response.status, response.json
+fixture = BigIP::FixtureDevice.with_pool("/Common/web", [["/Common/node:80", 2]])
+driver = BigIP::RestDriver.new(BigIP::Connection.fixture(fixture))
+route = driver.route("/mgmt/tm/ltm/pool/{resource-id}", "/Common/web")
+puts route.request_target
+response = route.get
+body = response.json
+puts response.status, body.fetch("fullPath")
 ```
+
+Save the snippet as `read-route.rb` and run `ruby read-route.rb` with
+the gem installed. Expect `/mgmt/tm/ltm/pool/~Common~web`, `200` and `/Common/web`.
+Use the [complete route encoding example](../examples/driver/rest_target.rb)
+to check names with a folder, a route domain or query text.
 
 Each operation takes `providers:`, whose credentials function gives the password of the
 account, and `timeout:`, the limit of the wait in seconds. A driver over an exchange needs

@@ -382,3 +382,62 @@ run = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-trans
 run = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-adaptor/run.html"
 status = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/status.html"
 outcome = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/outcome.html"
+
+[example.dynamic-ruby-observation]
+ArchiveDriver = "ruby-api/BigIP/ArchiveDriver.html"
+".file" = "ruby-api/BigIP/Connection.html#method-c-file"
+".load" = "ruby-api/BigIP/Device.html#method-i-load"
+".observation" = "ruby-api/BigIP/View.html#method-i-observation"
+".presence" = "ruby-api/BigIP/Observation.html#attribute-i-presence"
+
+[example.dynamic-ruby-raw-route]
+RestDriver = "ruby-api/BigIP/RestDriver.html"
+".route" = "ruby-api/BigIP/RestDriver.html#method-i-route"
+".request_target" = "ruby-api/BigIP/RestRoute.html#method-i-request_target"
+".get" = "ruby-api/BigIP/RestRoute.html#method-i-get"
+".json" = "ruby-api/BigIP/RestResponse.html#method-i-json"
+
+[example.dynamic-ruby-protocol-refusal]
+BindingError = "ruby-api/BigIP/BindingError.html"
+".code" = "ruby-api/BigIP/BindingError.html#attribute-i-code"
+".record" = "ruby-api/BigIP/BindingError.html#attribute-i-record"
+
+[example.dynamic-browser-protocol-invoke]
+invoke = "bindings/wasm/docs/invoke.md"
+
+[diagram.dynamic-browser-wire-protocol-flow]
+source = "bindings/diagrams/wire-protocol-flow.dot"
+
+[diagram.dynamic-browser-wire-protocol-flow.nodes]
+request = "bindings/protocol/docs/README.md"
+invoke = "bindings/wasm/docs/invoke.md"
+envelope = "bindings/wasm/docs/invoke.md#interpret-the-envelope"
+
+[diagram.dynamic-node-wire-protocol-flow]
+source = "bindings/diagrams/wire-protocol-flow.dot"
+
+[diagram.dynamic-node-wire-protocol-flow.nodes]
+request = "bindings/protocol/docs/README.md"
+invoke = "bindings/js/docs/javascript/protocol.md#invokeoperation-input"
+envelope = "bindings/js/docs/javascript/protocol.md#respondrequest"
+
+[diagram.dynamic-typescript-wire-protocol-flow]
+source = "bindings/diagrams/wire-protocol-flow.dot"
+
+[diagram.dynamic-typescript-wire-protocol-flow.nodes]
+request = "bindings/protocol/docs/README.md"
+invoke = "bindings/js/docs/typescript/protocol.md#invoke"
+envelope = "bindings/js/docs/typescript/protocol.md#respond"
+
+[example.dynamic-javascript-protocol-invoke]
+invoke = "bindings/js/docs/javascript/protocol.md#invokeoperation-input"
+mode = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"
+minimum = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"
+
+[example.dynamic-javascript-protocol-respond]
+respond = "bindings/js/docs/javascript/protocol.md#respondrequest"
+
+[example.dynamic-typescript-protocol-invoke]
+BigipError = "typescript-api/classes/BigipError.html"
+invoke = "bindings/js/docs/typescript/protocol.md#invoke"
+mode = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"

@@ -1,9 +1,20 @@
 # BigIP::Adaptor
 
 [Ruby manual](index.md#api-reference)
+· [BigIP::Adaptor](../../../ruby-api/BigIP/Adaptor.html)
+· [The adaptor layer](../../../docs/design/layers.md#the-adaptor)
 
-The front door. It needs the native module of the gem. Without it, `Adaptor.open`
-raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
+Use an adaptor to load device observations, draft checked changes and
+recover admitted runs. Give it a driver for each authority and providers
+for the journal, credentials or secret resolution where required.
+`Adaptor.open` needs the native module of the gem. A wait takes `timeout:`
+in seconds. `nil` gives no caller wait limit.
+
+<a id="ruby-adaptor-layers"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The Ruby adaptor uses a driver and transport for device requests, and a journal for admitted runs.](../../../docs/guides/control-layers.svg)
 
 ## Waits
 
@@ -88,6 +99,36 @@ field with different values, the view keeps the value of the first driver.
 
 ## Device and View
 
+`device.load` reads the requested objects. With the archive driver it
+reads saved bytes. The view and its typed getters use the resulting
+[observations](../../../docs/glossary.rst#term-Observation) without refreshing
+the source. Request a new view to get newer evidence. Inspect
+`view.refused` after a partial load.
+
+[Device#load](../../../ruby-api/BigIP/Device.html#method-i-load)
+· [View#observation](../../../ruby-api/BigIP/View.html#method-i-observation)
+· [Read and interpret a saved topology](archive-observation.md)
+
+<a id="read-one-ruby-observation"></a>
+
+<!-- example-links: dynamic-ruby-observation -->
+
+```ruby
+require "bigip"
+
+connection = BigIP::Connection.file("fixtures/archive-objects.scf")
+adaptor = BigIP::Adaptor.open({ "snapshot" => BigIP::ArchiveDriver.new(connection, format: :scf) })
+device = adaptor.device("snapshot")
+key = device.key("ltm/virtual", "/Tenant/App/checkout")
+view = device.load(key)
+observation = view.observation(key)
+puts observation.presence
+```
+
+With the [complete archive fixture](archive-observation.md#run-the-complete-example),
+the excerpt prints `present`. That is evidence about the named object in
+the saved configuration.
+
 | Call | Result |
 |---|---|
 | `device.authority` | The authority |
@@ -102,7 +143,7 @@ field with different values, the view keeps the value of the first driver.
 | `device.claims(keys)` | The `Claim` of each key, or `nil`. Reads the journal only. |
 | `device.relinquish(keys, owner:, actor:, approval:)` | Ends the claims, and gives them. No claim raises `NotFoundError` with `bigip.ownership.none`. |
 | `claim.key`, `.owner`, `.managed`, `.revision`, `.digest`, `.actor`, `.approval`, `.at` | `managed` is empty for the full object. `revision` can be `nil`. |
-| `view.all(Ltm::Pool)` | A frozen `Hash` from each full name to its object. An empty one is a proof that the device has none. |
+| `view.all(Ltm::Pool)` | A frozen `Hash` from each full name to its object. An empty result describes the loaded kind in the available scope. |
 | `view[Ltm::Pool, name]`, `view[key]` | The object, or `nil` if the device does not have it. `NotLoadedError` if the view cannot tell |
 | `view.fetch(Ltm::Pool, name)`, `view.fetch(key)` | The object, or `NotFoundError`, or the value of the block |
 | `view.each`, `view.size` | `View` is `Enumerable` over its objects |
