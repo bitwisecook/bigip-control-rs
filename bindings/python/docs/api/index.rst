@@ -1558,6 +1558,18 @@ Read declared rules, follow local list references and inspect their native proje
    bigip_control.model.security.FirewallManagementIpRules
    bigip_control.model.security.FirewallManagementIpRulesRules
 
+Read declared SSH and HTTPS management settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare explicit declaration values with defaults and the native projection.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.Sshd
+   bigip_control.document.onboarding.Httpd
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
