@@ -449,3 +449,8 @@ committed = "tcl-api/Outcome.html#committed"
 status = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#status()"
 outcome = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#outcome()"
 committed = "java-api/io/github/bitwisecook/bigip/adaptor/Outcome.html#committed()"
+[example.node-getting-started-preview]
+load = "typescript-api/classes/Transaction.html#load"
+preview = "typescript-api/classes/Transaction.html#preview"
+ready = "typescript-api/interfaces/ReadyPreview.html#ready"
+blockers = "typescript-api/interfaces/BlockedPreview.html#blockers"

@@ -47,6 +47,8 @@ DOC_IMAGES = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", "swift-api", "kotlin-api", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
+NODE_GETTING_STARTED = "bindings/js/docs/getting-started.html"
+
 MANUALS = {
     "rust": ("crates/control/docs/index.html", "crates/control/docs", "reference/rust", "rustdoc"),
     "python": ("bindings/python/docs/index.html", "bindings/python/docs", "reference/python", PYTHON_MANUAL),
@@ -56,8 +58,8 @@ MANUALS = {
     "tcl": ("bindings/tcl/docs/index.html", "bindings/tcl/docs", "reference/tcl", TCL_MANUAL),
     "ruby": ("bindings/ruby/docs/index.html", "bindings/ruby/docs", "reference/ruby"),
     "java": ("bindings/java/docs/index.html", "bindings/java/docs", "reference/java"),
-    "javascript": ("bindings/js/README.html", "bindings/js/docs/javascript", "reference/javascript"),
-    "typescript": ("bindings/js/typescript.html", "bindings/js/docs/typescript", "reference/typescript"),
+    "javascript": ("bindings/js/README.html", "bindings/js/docs/javascript", "reference/javascript", NODE_GETTING_STARTED),
+    "typescript": ("bindings/js/typescript.html", "bindings/js/docs/typescript", "reference/typescript", NODE_GETTING_STARTED),
     "wasm": ("bindings/wasm/README.html", "bindings/wasm/docs", "reference/wasm"),
     "swift": ("bindings/swift/README.html", "bindings/swift/docs"),
     "kotlin": ("bindings/kotlin/README.html", "bindings/kotlin/docs", "kotlin-api"),
@@ -124,6 +126,9 @@ EXAMPLE_FILES = {
              "fixtures/archive-objects.scf"),
     "javascript": ("bindings/js/examples/adaptor/archive-evidence.mts",
                    "bindings/js/examples/adaptor/checked-pool-edit.mts",
+                   "bindings/js/examples/adaptor/certificate_path.mts",
+                   "bindings/js/examples/estate/estate.mts",
+                   "fixtures/tls-path/backup.ucs",
                    "bindings/js/test/adaptor/error-matrix.fixture.mjs", "bindings/js/test/adaptor/errors.fixture.mjs", *ERROR_EXAMPLES, "bindings/js/examples/model/endpoint.mjs", "bindings/js/examples/document/as3.mjs", "bindings/js/examples/document/onboarding.mjs",
                    "bindings/js/examples/adaptor/monitor_policy.mjs",
                    "bindings/js/examples/estate/estate.mjs", "bindings/js/examples/javascript-estate.svg",
@@ -139,6 +144,7 @@ EXAMPLE_FILES = {
                    "fixtures/archive-objects.scf"),
     "typescript": ("bindings/js/examples/adaptor/archive-evidence.mts",
                    "bindings/js/examples/adaptor/checked-pool-edit.mts",
+                   "fixtures/tls-path/backup.ucs",
                    "bindings/js/test/adaptor/error-matrix.fixture.mjs", "bindings/js/test/adaptor/errors.fixture.mjs", *ERROR_EXAMPLES, "fixtures/profiler/branch-trace.txt", "fixtures/profiler/branch-rule.jsonl", "bindings/js/examples/model/endpoint.mts", "bindings/js/examples/document/as3.mts", "bindings/js/examples/document/onboarding.mts",
                    "bindings/js/examples/adaptor/monitor_policy.mts",
                    "bindings/js/examples/estate/estate.mts", "bindings/js/examples/typescript-estate.svg",
