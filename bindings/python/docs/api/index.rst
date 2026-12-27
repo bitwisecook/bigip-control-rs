@@ -1489,6 +1489,18 @@ endpoints.
    bigip_control.document.onboarding.FailoverUnicastAddressPorts
    bigip_control.document.onboarding.FailoverMulticast
 
+Read declared and saved mirroring settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read declared addresses and compare them with a separate saved observation.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.MirrorIp
+   bigip_control.model.sys.StateMirroring
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
