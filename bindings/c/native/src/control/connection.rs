@@ -427,9 +427,10 @@ pub unsafe extern "C" fn bigip_driver_list(
         let children = unsafe { std::slice::from_raw_parts(children, count) };
         let children = children
             .iter()
-            // SAFETY: the caller supplies valid or null pointers for each child.
             .map(|&child| {
-                adaptor_driver(unsafe { child.as_ref() }).map(|(driver, _)| driver.clone())
+                // SAFETY: the caller supplies valid or null pointers for each child.
+                let child = unsafe { child.as_ref() };
+                adaptor_driver(child).map(|(driver, _)| driver.clone())
             })
             .collect::<Outcome<Vec<_>>>()?;
         Ok(DriverHandle::Adaptor(
