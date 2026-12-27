@@ -9398,3 +9398,64 @@ diagram = "python-onboarding-traffic-groups"
 example = "onboarding-traffic-groups-python-example"
 snippet = "inspect_traffic_group"
 primary_properties = ["ha_order", "ha_group"]
+
+[families.onboarding-network-attachments]
+title = "Read declared trunk and tunnel inputs and their local projections"
+source = "bindings/python/examples/document/inspect_onboarding_network_attachments.py"
+expected = "Trunk uplink: LACP active; declared interfaces 1.1, 1.2\nvxlan: 192.0.2.10 to 192.0.2.11; key 230, MTU 1450; profile bigip.view.not-provided\ngre: 192.0.2.10 to 192.0.2.12; key 9, MTU 1476; profile bigip.view.not-provided"
+example_caption = "Read a declared LACP trunk and two typed tunnel variants, then compare their native projections"
+diagram_caption = "The onboarding declaration gives a trunk block and separately typed tunnel blocks. Each can project a native object with the fields the document provides."
+diagram_alt = "onboarding.parse returns a Trunk with interface references and TunnelVxlan and TunnelGre blocks with endpoints. The trunk projects a native Trunk object. Both tunnel blocks project native TunnelsTunnel objects."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Read objects into a scoped view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the native trunk interface links", target = "bigip_control.model.net.TrunkLinks" }, { action = "Follow a profile from a separately loaded native tunnel", target = "bigip_control.model.net.TunnelsTunnelLinks" }, { action = "Inspect an unavailable projection field", target = "bigip_control.errors.UnsupportedError" }]
+
+[entities."bigip_control.document.onboarding.Trunk"]
+family = "onboarding-network-attachments"
+context = "Trunk represents the requested interface membership and aggregation settings in an onboarding declaration."
+effect_title = "Read the declared LACP mode and interface references"
+effect = "Read lacp_enabled, lacp_mode and interfaces from the local block. The interface entries name external device objects. The object property produces the local native trunk projection. Obtain a separate observation to check effective link membership or operation."
+usage = "The example checks active LACP, the two interface names and the native projection's unresolved links."
+terms = ["Trunk", "LACP", "Declaration", "Observation"]
+diagram = "python-onboarding-network-attachments"
+example = "onboarding-network-attachments-python-example"
+snippet = "inspect_trunk"
+primary_properties = ["lacp_enabled", "lacp_mode", "distribution_hash", "interfaces", "object"]
+
+[entities."bigip_control.document.onboarding.Tunnel"]
+family = "onboarding-network-attachments"
+context = "Tunnel is the common type of a tunnel block in a complete onboarding declaration."
+effect_title = "Read the selected tunnel type, endpoints and key"
+effect = "Read tunnel_type to identify the declared variant. Read local_address, remote_address, key and mtu for the shared inputs. Access object to read the values supplied in the native projection. Use a separate device view when you need the resolved native profile."
+usage = "The complete example parses both VXLAN and GRE and compares the endpoints, key and MTU with the native projections."
+terms = ["Tunnel", "Declaration", "Observation"]
+diagram = "python-onboarding-network-attachments"
+example = "onboarding-network-attachments-python-example"
+snippet = "inspect_tunnel_projection"
+primary_properties = ["tunnel_type", "local_address", "remote_address", "key", "mtu", "object"]
+
+[entities."bigip_control.document.onboarding.TunnelVxlan"]
+family = "onboarding-network-attachments"
+context = "TunnelVxlan is the onboarding tunnel variant selected by tunnelType vxlan."
+effect_title = "Identify the VXLAN variant and inspect its native projection"
+effect = "Check for TunnelVxlan before treating the block as VXLAN input. Read the common endpoint and tunnel settings from the parsed block. The native object is a local TunnelsTunnel projection. Its profile field can be unprovided."
+usage = "The example narrows the overlay block to the VXLAN type and checks the projected endpoints and tunnel key."
+terms = ["Tunnel", "VXLAN", "Declaration"]
+diagram = "python-onboarding-network-attachments"
+example = "onboarding-network-attachments-python-example"
+snippet = "inspect_tunnels"
+primary_properties = ["object"]
+
+[entities."bigip_control.document.onboarding.TunnelGre"]
+family = "onboarding-network-attachments"
+context = "TunnelGre is the onboarding tunnel variant selected by tunnelType gre."
+effect_title = "Identify the GRE variant and inspect its native projection"
+effect = "Check for TunnelGre before treating the block as GRE input. Read the common endpoint and tunnel settings. The local object projection carries those settings. Read the configured GRE profile separately when you need its encapsulation fields."
+usage = "The example narrows the transport block to the GRE type and checks the projected endpoint and MTU settings."
+terms = ["Tunnel", "GRE", "Declaration"]
+diagram = "python-onboarding-network-attachments"
+example = "onboarding-network-attachments-python-example"
+snippet = "inspect_tunnels"
+primary_properties = ["object"]

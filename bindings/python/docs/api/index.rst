@@ -1515,6 +1515,20 @@ Read configured peer order, failback delay and a MAC source interface.
    bigip_control.document.onboarding.MacMasqueradeSource
    bigip_control.model.cm.TrafficGroupLinks
 
+Read declared trunk and tunnel attachments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read declared network attachments and the fields supplied in their native projections.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.Trunk
+   bigip_control.document.onboarding.Tunnel
+   bigip_control.document.onboarding.TunnelVxlan
+   bigip_control.document.onboarding.TunnelGre
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
