@@ -3,6 +3,9 @@
 
 //! iRule timing, connection samples and the LTM log from one verified REST appliance.
 
+pub mod pool;
+
+
 use std::{
     net::IpAddr,
     num::NonZeroUsize,
