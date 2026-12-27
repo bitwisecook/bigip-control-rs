@@ -177,6 +177,8 @@ Use the preceding map for the native checkout. The other rows below refer
 to their own checked fixtures. A template, processor or declaration may
 produce different objects from the native graph.
 
+[Compare the five workloads through each deployment phase](diagrams/workload-timeline.html#define).
+
 | Workload form | Input you control | Ownership boundary and evidence |
 | --- | --- | --- |
 | [Native](#native-typed-workload) | Versioned document, typed components and role placement | Native object keys and properties, plus explicitly qualified entries |

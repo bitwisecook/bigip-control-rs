@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Workload deployment timeline</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="stylesheet" href="deployment-timeline.css">
+  <script defer src="checkout-timeline.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Workload deployment timeline</h1>
+    <p>Compare the input, ownership and evidence for the five workload forms. Play advances the explanation.</p>
+    <nav aria-label="Workload deployment phases">
+      <ol>
+        <li><a href="#define">Define</a></li>
+        <li><a href="#baseline">Read</a></li>
+        <li><a href="#qualify">Qualify</a></li>
+        <li><a href="#readback">Verify</a></li>
+        <li><a href="#recover">Recover</a></li>
+      </ol>
+    </nav>
+    <div id="timeline-controls" hidden>
+      <button type="button" id="previous">Previous</button>
+      <button type="button" id="next">Next</button>
+      <button type="button" id="play">Play</button>
+      <button type="button" id="pause">Pause</button>
+      <p id="phase-status" role="status"></p>
+    </div>
+    <section id="define" class="phase">
+      <h2>1. Define the desired workload</h2>
+      <dl>
+        <dt><a href="../checkout-workload.html#native-typed-workload">Native</a></dt>
+        <dd>Give the typed document, the placement and a request ID.</dd>
+        <dt><a href="../checkout-workload.html#classic-iapps">Classic iApps</a></dt>
+        <dd>Give the service name, template generation and protected parameters.</dd>
+        <dt><a href="../checkout-workload.html#iapps-lx">iApps LX</a></dt>
+        <dd>Give the template UUID and generation and a protected input mapping.</dd>
+        <dt><a href="../checkout-workload.html#built-in-declarative-api">Built-in Declarative API</a></dt>
+        <dd>Give the application name, partition and native resource declarations.</dd>
+        <dt><a href="../checkout-workload.html#as3">AS3</a></dt>
+        <dd>Give the declaration and select the tenant. Review the installed extension version.</dd>
+      </dl>
+    </section>
+    <section id="baseline" class="phase">
+      <h2>2. Read the baseline at the ownership boundary</h2>
+      <dl>
+        <dt>Native</dt><dd>Read the selected writer, object keys and dependencies.</dd>
+        <dt>Classic iApps</dt><dd>Check the reviewed template revision and the service and folder evidence.</dd>
+        <dt>iApps LX</dt><dd>Check template evidence before creation. For an existing block, read its UUID, revision and lifecycle state.</dd>
+        <dt>Built-in Declarative API</dt><dd>Read the application to decide between create and replace.</dd>
+        <dt>AS3</dt><dd>Compare the selected tenant and review the native changes, including proposed deletes.</dd>
+      </dl>
+      <p><a href="../layers.html#engines">Read the engine and ownership rules</a></p>
+    </section>
+    <section id="qualify" class="phase">
+      <h2>3. Qualify the exact operation</h2>
+      <p>Check the preview and resolve unread evidence. Qualify the operation for the selected writer, carrier, build and role before submission.</p>
+      <dl>
+        <dt>Native</dt><dd>Qualify the native operations and dependencies in the plan.</dd>
+        <dt>Classic iApps</dt><dd>Review the service change and the template effects. Reconfiguration reruns the template.</dd>
+        <dt>iApps LX</dt><dd>Check the generation and lifecycle prerequisites for the selected step.</dd>
+        <dt>Built-in Declarative API</dt><dd>Check the selected application operation and its scope.</dd>
+        <dt>AS3</dt><dd>Review the tenant comparison. The public fixture stops at a capability refusal for AS3 3.56.0-10.</dd>
+      </dl>
+      <p><a href="../checkout-workload.html#preview-and-prepare">Review and qualify the plan</a></p>
+    </section>
+    <section id="readback" class="phase">
+      <h2>4. Inspect the result of an admitted operation</h2>
+      <dl>
+        <dt>Native</dt><dd>Read each changed key and its relevant properties on the writer.</dd>
+        <dt>Classic iApps</dt><dd>Read the service and folder. Inspect the native outputs separately.</dd>
+        <dt>iApps LX</dt><dd>Read the acknowledged block UUID and lifecycle state. A block receipt gives no evidence about the processor's individual outputs.</dd>
+        <dt>Built-in Declarative API</dt><dd>Read the application footprint and the resources the service confirms.</dd>
+        <dt>AS3</dt><dd>Compare the named tenant and native effects. Parsing the declaration supplies input evidence only.</dd>
+      </dl>
+      <p><a href="../execution-contracts.html#delivery-and-recovery">Read the result and delivery contract</a></p>
+    </section>
+    <section id="recover" class="phase">
+      <h2>5. Recover the original run</h2>
+      <p>Use the original request and journal. Reconcile delivery, readback and ownership before an inverse.</p>
+      <dl>
+        <dt>Native</dt><dd>Check the original run and each affected object's current state.</dd>
+        <dt>Classic iApps</dt><dd>Attribute the observed service before treating it as the result of a lost reply. Retirement can be irreversible.</dd>
+        <dt>iApps LX</dt><dd>Claim the recorded UUID and read its lifecycle state. The deletion fixture requires an unbound block.</dd>
+        <dt>Built-in Declarative API</dt><dd>A matching application can settle as <code>satisfied</code>. An inverse needs separate evidence of ownership.</dd>
+        <dt>AS3</dt><dd>Compare the same tenant again. The checked fixture stops a revert if the tenant has changed.</dd>
+      </dl>
+      <p><a href="../async-calls.html#recovering-an-admitted-run">Recover an admitted run</a></p>
+    </section>
+  </main>
+</body>
+</html>

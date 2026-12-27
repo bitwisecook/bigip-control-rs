@@ -7,17 +7,7 @@
   <title>Checkout deployment timeline</title>
   <link rel="stylesheet" href="../../../style.css">
   <script defer src="checkout-timeline.js"></script>
-  <style>
-    body { margin-block: 0.75rem; }
-    nav ol { display: flex; flex-wrap: wrap; column-gap: 1.6rem; padding-left: 1.5rem; }
-    nav a[aria-current="step"] { font-weight: bold; }
-    button { font: inherit; margin: 0.2rem; }
-    section { border-inline-start: 0.2rem solid var(--manual-border); padding-inline-start: 1rem; }
-    @media (prefers-reduced-motion: no-preference) {
-      section[data-current] { animation: appear 180ms ease-out; }
-      @keyframes appear { from { opacity: 0.6; } to { opacity: 1; } }
-    }
-  </style>
+  <link rel="stylesheet" href="deployment-timeline.css">
 </head>
 <body>
   <main>

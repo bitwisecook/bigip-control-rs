@@ -666,9 +666,9 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         for directory in ("bindings/diagrams", "docs/guides"):
             for path in (ROOT / directory).rglob("*.dot"):
                 assets[path] = out / path.relative_to(ROOT)
-        for path in (ROOT / DESIGN_FOLDER / "diagrams").rglob("*"):
-            if path.is_file():
-                assets[path] = out / path.relative_to(ROOT)
+    for path in (ROOT / DESIGN_FOLDER / "diagrams").rglob("*"):
+        if path.is_file():
+            assets[path] = out / path.relative_to(ROOT)
     for entry in (*WORKFLOW_INPUTS, *ESTATE_FIXTURES, *(entry for paths in EXAMPLE_FILES.values() for entry in paths)):
         if (ROOT / entry).is_file():
             assets[ROOT / entry] = out / entry
