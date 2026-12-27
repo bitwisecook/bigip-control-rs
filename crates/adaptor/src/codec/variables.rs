@@ -82,28 +82,51 @@ struct Entry<'t> {
     comment: String,
 }
 
+/// A line recognised before either reader applies its admission rules.
+enum Line<'t> {
+    Comment(&'t str),
+    Heading(&'t str),
+    Setting(&'t str, &'t str),
+    Blank,
+    Other,
+}
+
+fn lex(line: &str) -> Line<'_> {
+    if let Some(comment) = line.strip_prefix('#') {
+        Line::Comment(comment.trim())
+    } else if let Some(heading) = line.trim_end().strip_prefix('[') {
+        Line::Heading(heading)
+    } else if let Some((key, value)) = line.split_once('=') {
+        Line::Setting(key.trim(), value)
+    } else if line.trim().is_empty() {
+        Line::Blank
+    } else {
+        Line::Other
+    }
+}
+
 fn entries(text: &str) -> Vec<Entry<'_>> {
     let mut entries: Vec<Entry<'_>> = vec![];
     let mut comment: Vec<&str> = vec![];
     let mut ended = false;
     for line in text.lines() {
-        if let Some(line) = line.strip_prefix('#') {
-            let line = line.trim();
+        let line = lex(line);
+        if let Line::Comment(line) = line {
             // A blank line or a rule ends the comment about something else.
             if ended || line.starts_with("---") {
                 comment.clear();
             }
             ended = false;
             comment.extend((!line.is_empty() && !line.starts_with("---")).then_some(line));
-        } else if let Some(name) = line.trim_end().strip_prefix('[') {
+        } else if let Line::Heading(name) = line {
             entries.push(Entry {
                 name: name.trim_end_matches(']').to_lowercase(),
                 settings: BTreeMap::new(),
                 comment: std::mem::take(&mut comment).join(" "),
             });
-        } else if let Some((name, value)) = line.split_once('=') {
+        } else if let Line::Setting(name, value) = line {
             if let Some(entry) = entries.last_mut() {
-                entry.settings.insert(name.trim(), value);
+                entry.settings.insert(name, value);
             }
         } else {
             ended = true;
@@ -161,10 +184,43 @@ mod tests {
         assert_eq!(range(&found[1].settings).as_deref(), Some("a b"));
         assert_eq!(range(&found[2].settings), None);
     }
+
+    #[test]
+    fn shared_spelling_keeps_each_readers_admission_rules() {
+        let text = concat!(
+            "# heading = not a setting\r\n",
+            "[Lab.Legacy]] \t\r\n",
+            "type=string\r\n",
+            " default =raw=value \t\r\n",
+            "[Lab.Duplicate]\r\n",
+            "type=integer\r\n",
+            "default=1\r\n",
+            "default=2\r\n",
+            "[Lab.Redacted]\r\n",
+            "type=string\r\n",
+            "default=synthetic-redacted=sentinel\r\n",
+        );
+        let legacy = entries(text);
+        assert_eq!(legacy[0].name, "lab.legacy");
+        assert_eq!(legacy[0].comment, "heading = not a setting");
+        assert_eq!(legacy[0].settings["default"], "raw=value \t");
+        assert_eq!(legacy[1].settings["default"], "2");
+
+        let strict = definitions(text.as_bytes());
+        assert!(!strict.entries.contains_key("lab.legacy"));
+        assert!(
+            strict
+                .issues
+                .iter()
+                .any(|issue| issue.line == 2 && issue.kind == Issue::Syntax)
+        );
+        assert_eq!(strict.entries["lab.duplicate"].default, Field::Invalid);
+        assert_eq!(strict.entries["lab.redacted"].default, Field::Protected);
+        assert!(!format!("{strict:?}").contains("synthetic-redacted=sentinel"));
+    }
 }
 
-// The metadata parser has separate, strict admission rules. Keep the legacy
-// description and archive projections above unchanged until migration is proved.
+// Definition admission stays separate from the legacy archive projection.
 const METADATA_LIMIT: usize = 8 * 1024 * 1024;
 const ENTRY_LIMIT: usize = 16_384;
 const LINE_LIMIT: usize = 64 * 1024;
@@ -216,8 +272,8 @@ pub(crate) fn definitions(bytes: &[u8]) -> VariableDefinitions {
             current = None;
             continue;
         }
-        if let Some(content) = line.strip_prefix('#') {
-            let content = content.trim();
+        let line = lex(line);
+        if let Line::Comment(content) = line {
             if ended || content.starts_with("---") {
                 comment = false;
             }
@@ -225,8 +281,7 @@ pub(crate) fn definitions(bytes: &[u8]) -> VariableDefinitions {
             comment |= !content.is_empty() && !content.starts_with("---");
             continue;
         }
-        let trimmed = line.trim_end();
-        if trimmed.starts_with('[') {
+        if let Line::Heading(heading) = line {
             if let Some(entry) = current.take() {
                 finish(&entry, &mut report);
             }
@@ -235,9 +290,7 @@ pub(crate) fn definitions(bytes: &[u8]) -> VariableDefinitions {
                 issue(&mut report, number, Issue::Limit);
                 break;
             }
-            let name = trimmed
-                .strip_prefix('[')
-                .and_then(|line| line.strip_suffix(']'));
+            let name = heading.strip_suffix(']');
             if let Some(name) = name.filter(|name| valid_definition_name(name)) {
                 let key = name.to_ascii_lowercase();
                 // Count every valid heading, even when its body is malformed.
@@ -259,10 +312,9 @@ pub(crate) fn definitions(bytes: &[u8]) -> VariableDefinitions {
                 issue(&mut report, number, Issue::Syntax);
             }
             comment = false;
-        } else if line.trim().is_empty() {
+        } else if let Line::Blank = line {
             ended = true;
-        } else if let Some((key, value)) = line.split_once('=') {
-            let key = key.trim();
+        } else if let Line::Setting(key, value) = line {
             let Some(entry) = &mut current else {
                 issue(&mut report, number, Issue::Syntax);
                 continue;
