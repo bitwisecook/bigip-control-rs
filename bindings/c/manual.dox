@@ -1,14 +1,15 @@
 /**
  * @mainpage BIG-IP C binding
  *
- * Build the POSIX transport from the parent binding folder:
+ * Use the SDK headers and link the native C library. On Linux, build
+ * the complete offline JSON example from the source checkout:
  * @code{.sh}
- * cc -std=c11 -c c/bigip.c -o bigip.o
- * doxygen c/Doxyfile
+ * cc -std=c11 -I"$BIGIP_SDK/include" bindings/c/examples/layers.c \
+ *   "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-c
  * @endcode
  *
- * Link bigip.o into your C application. Put bigip-control-bridge on PATH, or give its
- * path to bigip_invoke(). Free the reply with bigip_free().
+ * @ref bigip_invoke "bigip_invoke()" runs the protocol in your process.
+ * Pass NULL for its legacy executable argument. Free the reply with bigip_free().
  *
  * @code{.c}
  * char *response;
@@ -26,7 +27,7 @@
  * For checked changes, see <a href="../bindings/c/docs/errors-and-recovery.html">
  * errors and recovery</a>, @ref c_checked_run_example and @ref c_estate_example.
  *
- * The typed API does not use the bridge program. See @ref c_endpoint_example,
+ * For the typed API, see @ref c_endpoint_example,
  * @ref c_archive_example and @ref c_tmsh_example. For iControl REST, see
  * @ref c_rest_example and @ref c_rest_target_example.
  *

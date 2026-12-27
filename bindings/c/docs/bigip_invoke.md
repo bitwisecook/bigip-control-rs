@@ -1,9 +1,9 @@
-# Invoke one bridge operation in C
+# Invoke one offline operation in C
 
 <a id="bigip_invoke"></a>
 
-Use `bigip_invoke()` for a JSON binding protocol request. It starts one
-local bridge process and waits for its reply. For a typed adaptor
+Use `bigip_invoke()` to run a JSON binding protocol request in your
+process. For a typed adaptor
 transaction, use the [native C API](check-a-change.md).
 
 [Native function](../../../c-family-api/bigip_8h.html#afaeecb9b232846e82912ee6e02336253) ·
@@ -20,8 +20,8 @@ bigip_status bigip_invoke(const char *executable, const char *request, char **re
 
 | Parameter | Meaning |
 | --- | --- |
-| `executable` | Path or name of `bigip-control-bridge`. Use `NULL` to search PATH. |
-| `request` | NUL-terminated UTF-8 JSON request for protocol version 1. The bridge limit is 16 MiB. |
+| `executable` | Pass `NULL` or an empty string. A non-empty value returns `BIGIP_INVALID_ARGUMENT`. The library never uses it to run a program. |
+| `request` | NUL-terminated UTF-8 JSON request for protocol version 1. The protocol limit is 16 MiB. |
 | `response` | Address of the output pointer. On success it holds an owned NUL-terminated JSON reply. On failure it is set to `NULL`. |
 
 On `BIGIP_OK`, decode the envelope and inspect its `result` or `error`.
@@ -30,5 +30,5 @@ Release the reply with [`bigip_free()`](bigip_free.md).
 ## Run a monitor request
 
 The [complete C example](index.md#run-one-bridge-request) runs an offline
-monitor request and prints an envelope with a `result` field. Build it
-against the POSIX bridge source, then put the bridge executable on PATH.
+monitor request and prints an envelope with a `result` field. Link the native C SDK
+library.

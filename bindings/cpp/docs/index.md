@@ -10,13 +10,17 @@
 
 [Manual index](../../README.md) · [Source](../manual.dox)
 
-The C++ binding has two parts. The typed API reads configuration and devices in
-your process through the static C library. `bigip::invoke` sends requests of the
-binding protocol to the bigip-control-bridge program.
+The typed C++ API and `bigip::invoke` run in your process through
+the native C SDK library. From the source checkout, set `BIGIP_SDK`
+to the extracted SDK directory. On Linux, run
 
-Build bigip.o with a C11 compiler, as the [C manual](../../c/docs/index.md)
-shows. Include cpp/bigip.hpp and link bigip.o into your POSIX C++17 application.
-Put bigip-control-bridge on PATH, or give its path as the second argument.
+```sh
+c++ -std=c++17 -I"$BIGIP_SDK/include" bindings/cpp/examples/layers.cpp \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-cpp
+```
+
+See [build and install](../../../docs/build-bindings.md#install-from-a-bundle)
+for platform linker options.
 
 cpp/bigip.hpp includes all the headers of the typed API. Each layer has its own
 header in the folder [bigip](../bigip), with the same names as the
@@ -24,14 +28,16 @@ header in the folder [bigip](../bigip), with the same names as the
 includes the C header of its layer. The examples and the tests are in folders
 with the same names as the layers.
 
-## Run one bridge request
+<a id="run-one-bridge-request"></a>
+
+## Run one offline request
 
 ```cpp
 #include "cpp/bigip.hpp"
 #include <iostream>
 
 int main() {
-    // Send one request to the bridge program. The reply is JSON.
+    // Run an offline request. The native library returns JSON.
     const auto response = bigip::invoke(
         R"({"version":1,"operation":"monitor_policy","input":"/Common/tcp"})");
     std::cout << response << '\n';
@@ -39,8 +45,8 @@ int main() {
 ```
 
 bigip::invoke returns the JSON reply as a std::string. Use a JSON library to
-read the result or the error. If the process fails, the function throws
-std::runtime_error. If the request contains a NUL byte, it throws
+read the result or the error. If the library cannot return a reply, the
+function throws std::runtime_error. If the request contains a NUL byte, it throws
 std::invalid_argument.
 
 Run doxygen c/Doxyfile from the binding folder to make the Doxygen manual.
@@ -489,7 +495,7 @@ rollback did not put back.
 
 [Build and run the complete
 program](../../../c-family-api/cpp_rollout_example.html) with the checkout
-release fixture. The planner does not use the bridge program. It returns the
+release fixture. The planner returns the
 stages, the object changes in dependency order and the traffic weights.
 
 <!-- example: source bindings/cpp/examples/orchestrator/rollout.cpp -->

@@ -9,10 +9,10 @@
 
 These clients share version 1 of the offline BIG-IP API.
 
-- Rust, Python, Ruby, Tcl, JavaScript and TypeScript run the operations in their own
-  process. The typed API of C, C++ and Java also runs in process.
+- Rust, Python, Ruby, Tcl, JavaScript, TypeScript, C and C++ run the operations
+  in their own process. The typed API of Java also runs in process.
 - The browser runs them in WebAssembly.
-- The raw clients of C, C++ and Java start
+- The raw Java client starts
   `bigip-control-bridge binding`. This program reads one UTF-8 JSON request from
   stdin and writes one JSON response.
   [Build the bridge](../docs/build-bindings.md#build-from-source) for these clients.

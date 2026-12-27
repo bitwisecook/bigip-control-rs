@@ -10,21 +10,22 @@
 
 [Manual index](../../README.md) · [Source](../manual.dox)
 
-The C binding has two parts. The static library contains the typed API, which
-reads configuration and devices in your process. The POSIX transport, `bigip.c`,
-sends requests of the binding protocol to the bigip-control-bridge program.
-
-Build the transport from the parent binding folder:
+The typed C API and the offline JSON protocol run in your process.
+Use the C headers and link the native C SDK archive. From the source
+checkout, set `BIGIP_SDK` to the extracted SDK directory. On Linux, run
 
 ```sh
-cc -std=c11 -c c/bigip.c -o bigip.o
-doxygen c/Doxyfile
+cc -std=c11 -I"$BIGIP_SDK/include" bindings/c/examples/layers.c \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-c
 ```
 
-Link `bigip.o` into your C application. Put bigip-control-bridge on `PATH`, or
-give its path to `bigip_invoke`. Free the reply with `bigip_free`.
+See [build and install](../../../docs/build-bindings.md#install-from-a-bundle)
+for the native library and platform linker options. Free an owned JSON reply
+with [`bigip_free`](bigip_free.md).
 
-## Run one bridge request
+<a id="run-one-bridge-request"></a>
+
+## Run one offline request
 
 ```c
 #include "c/bigip.h"
@@ -32,12 +33,12 @@ give its path to `bigip_invoke`. Free the reply with `bigip_free`.
 #include <stdlib.h>
 
 int main(void) {
-    // Send one request to the bridge program. It does not connect to a device.
+    // Run an offline request through the native library.
     char *response = NULL;
     if (bigip_invoke(NULL,
             "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}",
             &response) != BIGIP_OK) {
-        fputs("BIG-IP bridge invocation failed\n", stderr);
+        fputs("BIG-IP protocol invocation failed\n", stderr);
         return EXIT_FAILURE;
     }
     // Show the reply. It is JSON, with a result or with an error.
@@ -661,7 +662,7 @@ rollback did not put back.
 
 [Build and run the complete
 program](../../../c-family-api/c_rollout_example.html) with the checkout release
-fixture. The planner does not use the bridge program. It returns the stages, the
+fixture. The planner returns the stages, the
 object changes in dependency order and the traffic weights.
 
 <!-- example: source bindings/c/examples/orchestrator/rollout.c -->

@@ -349,6 +349,17 @@ bigip_result bigip_driver_invoke(const bigip_driver *driver, const bigip_provide
                                  const char *request, const bigip_call *call, char **reply,
                                  bigip_error **error);
 /**
+ * Runs one offline protocol request in this process, without a driver or transport.
+ * @param request Readable bytes. NULL is permitted when length is zero.
+ * @param length The number of bytes, with no terminator. The protocol limits a request to 16 MiB.
+ * @param reply JSON result or error envelope. Free it with @ref bigip_text_free "bigip_text_free()".
+ * @param error Optional error for a bad input pointer or failure to produce a reply.
+ * @return BIGIP_SUCCEEDED also for a rejected protocol request. Inspect the JSON reply.
+ */
+bigip_result bigip_protocol_invoke(const uint8_t *request, size_t length, char **reply,
+                                   bigip_error **error);
+
+/**
  * Runs the request `estate_preview_drivers` of the binding protocol, as bigip_driver_invoke() does.
  * Each authority has one REST, tmsh or archive driver in the set. The request only reads. After the
  * end of the call, a read that started can continue until its own limit.

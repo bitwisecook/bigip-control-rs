@@ -21,7 +21,7 @@ use bigip_control::{Call, Class, Problem};
 use bigip_control_protocol::ConnectedDriver;
 
 use crate::driver::Driver as ProgramDriver;
-use crate::ffi::{Bytes, Out};
+use crate::ffi::{Bytes, Out, array};
 use crate::resolver::{Answer, Resolver};
 use crate::secrets::TokenInput;
 
@@ -812,6 +812,25 @@ pub unsafe extern "C" fn bigip_driver_invoke(
             )
             .map_err(|error| encode(&error))
         })
+    })
+}
+
+/// Runs one device-free request of the binding protocol on a byte slice.
+///
+/// # Safety
+/// The request points to `length` readable bytes. NULL is valid at length zero.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_protocol_invoke(
+    request: *const u8,
+    length: usize,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    text_out(out, error, || {
+        // SAFETY: the caller promises a readable request slice.
+        let request = unsafe { array(request, length, "invalid protocol request bytes") }
+            .map_err(|error| invalid(error.to_string()))?;
+        bigip_control_protocol::invoke_bytes(request).map_err(|error| encode(&error))
     })
 }
 

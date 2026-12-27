@@ -1,4 +1,4 @@
-# Release a C bridge reply
+# Release a C protocol reply
 
 <a id="bigip_free"></a>
 
@@ -8,7 +8,7 @@ Borrowed strings from a native view have the lifetime of that
 [view](read-a-snapshot.md#read-a-listener-and-its-pool).
 
 [Native function](../../../c-family-api/bigip_8h.html#acb4fee9d744d39e4cd8e897262eef09d) ·
-[Bridge reply](../../protocol/docs/README.md#response)
+[Protocol reply](../../protocol/docs/README.md#response)
 
 ## Release the owned buffer
 

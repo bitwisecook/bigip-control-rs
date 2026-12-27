@@ -1,9 +1,14 @@
 /**
  * @page cpp_binding BIG-IP C++ binding
  *
- * Build bigip.o with a C11 compiler, as the C manual shows. Include cpp/bigip.hpp and
- * link bigip.o into your POSIX C++17 application. Put bigip-control-bridge on PATH, or
- * give its path as the second argument.
+ * Include cpp/bigip.hpp and link the native C SDK library. On Linux, build
+ * the complete offline JSON example from the source checkout:
+ * @code{.sh}
+ * c++ -std=c++17 -I"$BIGIP_SDK/include" bindings/cpp/examples/layers.cpp \
+ *   "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-cpp
+ * @endcode
+ *
+ * @ref bigip::invoke "bigip::invoke()" runs the protocol in your process.
  *
  * @code{.cpp}
  * #include "cpp/bigip.hpp"
@@ -17,7 +22,7 @@
  * @endcode
  *
  * bigip::invoke returns the JSON reply as a std::string. Use a JSON library to read the
- * result or the error. If the process fails, the function throws std::runtime_error. If
+ * result or the error. If the library cannot return a reply, it throws std::runtime_error. If
  * the request contains a NUL byte, it throws std::invalid_argument.
  *
  * Run doxygen c/Doxyfile from the binding folder to make this manual.
@@ -25,7 +30,7 @@
  * For checked changes, see <a href="../bindings/cpp/docs/errors-and-recovery.html">
  * errors and recovery</a>, @ref cpp_checked_run_example and @ref cpp_estate_example.
  *
- * The typed API does not use the bridge program. See @ref cpp_endpoint_example,
+ * For the typed API, see @ref cpp_endpoint_example,
  * @ref cpp_archive_example and @ref cpp_tmsh_example. For iControl REST, see
  * @ref cpp_rest_example and @ref cpp_rest_target_example.
  *

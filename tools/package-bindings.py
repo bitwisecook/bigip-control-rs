@@ -78,7 +78,7 @@ def requirements():
             result["go"].append("Go 1.26+ toolchain")
     if platform.system() not in ("Linux", "Darwin"):
         for name in result.keys() - {"cargo", "python", "wasm"}:
-            result[name].append("Linux or macOS bridge host")
+            result[name].append("Linux or macOS native SDK host")
     if not result["wasm"]:
         targets = run("rustup", "target", "list", "--installed", capture=True)
         if "wasm32-unknown-unknown" not in targets.splitlines():
@@ -186,40 +186,48 @@ def c_package(package, scratch, env):
     run("cc", "-std=c11", "-O2", "-fPIC", "-c", BINDING / "c/bigip.c", "-o", obj)
     shutil.copyfile(C_LIBRARY, library)
     run("ar", "rcs", library, obj)
+    native_links = ["-lpthread", "-ldl", "-lm"]
+    if sys.platform == "darwin":
+        native_links += ["-framework", "Security", "-framework", "CoreFoundation",
+                         "-framework", "SystemConfiguration"]
     binary = scratch / "c-sdk-smoke"
+    offline_env = dict(env, PATH="")
     for compiler, source in (("cc", "layers.c"), ("c++", "layers.cpp")):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-o", binary)
-        assert_response(run(binary, request_file(scratch), capture=True, env=env))
+            "-I", native / "include", example, library, *native_links, "-o", binary)
+        assert_response(run(binary, request_file(scratch), capture=True, env=offline_env))
+    run("cc", "-std=c11", "-I", native / "include", BINDING / "c/tests/protocol_test.c",
+        library, *native_links, "-o", binary)
+    run(binary, env=offline_env)
     for compiler, source, expected in (
         ("cc", "model/endpoint.c", "2001:db8::1 domain=0 port=0 folder=/Common/apps"),
         ("c++", "model/endpoint.cpp", "IPv6, 16 bytes domain=0 port=0 folder=/Common/apps"),
     ):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, *native_links, "-o", binary)
         assert run(binary, capture=True, env=env).strip() == expected
     run("cc", "-std=c11", "-I", native / "include",
-        BINDING / "c/tests/model/pool_member_endpoint_test.c", library, "-lpthread", "-ldl", "-lm",
+        BINDING / "c/tests/model/pool_member_endpoint_test.c", library, *native_links,
         "-o", binary)
     run(binary, env=env)
     archive_fixtures = ROOT.parent / "bigip-archive-rs" / "fixtures"
     run("cc", "-std=c11", "-I", native / "include",
-        BINDING / "c/tests/model/archive_options_test.c", library, "-lpthread", "-ldl", "-lm",
+        BINDING / "c/tests/model/archive_options_test.c", library, *native_links,
         "-o", binary)
     run(binary, archive_fixtures / "sample.ucs", archive_fixtures / "sample-encrypted.ucs",
         archive_fixtures / "sample.passphrase", env=env)
     for compiler, source in (("cc", "adaptor/archive.c"), ("c++", "adaptor/archive.cpp")):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, *native_links, "-o", binary)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", binary, env=env)
     for compiler, source in (("cc", "adaptor/tmsh.c"), ("c++", "adaptor/tmsh.cpp"),
                              ("cc", "driver/rest.c"), ("c++", "driver/rest.cpp")):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, *native_links, "-o", binary)
     for compiler, source, check, *options in (
         ("cc", "estate/estate.c", "test_native_estate.py"),
         ("cc", "estate/estate_readers.c", "test_estate_readers.py"),
@@ -244,7 +252,7 @@ def c_package(package, scratch, env):
     ):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, *native_links, "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, *options, "--", binary, env=env)
     for compiler, source, check in (
         ("cc", "secret/write_secret.c", "test_write_secret.py"),
@@ -254,17 +262,17 @@ def c_package(package, scratch, env):
     ):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lcurl", "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, "-lcurl", *native_links, "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, "--", binary, env=env)
     check_c_abi(native / "include", library)
     client = BINDING / "cpp/tests/adaptor/abi_test.cpp"
     check_old_library(native / "include", "c/bigip/call.h", "sh", "-c", 'c++ -std=c++17 -I. "$@" -o client && ./client',
-                      "sh", client, library, "-lpthread", "-ldl", "-lm", env=env)
+                      "sh", client, library, *native_links, env=env)
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     for compiler, folder, extension in (("cc", "c", "c"), ("c++", "cpp", "cpp")):
         def build(source, folder=folder, compiler=compiler):
             run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17", "-I", native / "include",
-                BINDING / folder / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+                BINDING / folder / source, library, *native_links, "-o", binary)
 
         for test in ("adaptor/adaptor_test", "model/kinds_test", "secret/secrets_test", "transport/driver_test"):
             build(f"tests/{test}.{extension}")
@@ -834,7 +842,7 @@ def bundle(out, strict):
         package = stage / "packages"
         package.mkdir(parents=True)
         shutil.copy(ROOT / "LICENSE", stage)
-        if any(name in available for name in ("c-cpp", "go", "java", "javascript")):
+        if any(name in available for name in ("go", "java", "javascript")):
             run("cargo", "build", "--locked", "--release", "-p", "bigip-control-bridge", env=env)
             binary = stage / "bin"
             binary.mkdir()
