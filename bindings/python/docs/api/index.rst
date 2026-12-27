@@ -1501,6 +1501,20 @@ Read declared addresses and compare them with a separate saved observation.
    bigip_control.document.onboarding.MirrorIp
    bigip_control.model.sys.StateMirroring
 
+Read declared traffic group failback and MAC source
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read configured peer order, failback delay and a MAC source interface.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.TrafficGroup
+   bigip_control.document.onboarding.MacMasquerade
+   bigip_control.document.onboarding.MacMasqueradeSource
+   bigip_control.model.cm.TrafficGroupLinks
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

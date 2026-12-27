@@ -369,6 +369,14 @@ Glossary
       Copying selected connection state to a peer. This lets that peer
       continue the mirrored connections after failover.
 
+   Automatic failback
+      Automatic transfer of service back to its preferred device when it
+      becomes eligible again.
+
+   MAC masquerade
+      Use of a configured MAC address that can move with a floating traffic
+      group during failover.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later
