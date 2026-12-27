@@ -27,6 +27,10 @@ try {
     set tx [$device transaction]
     $tx set [$device ref ltm/pool $pool] [list members $member ratio] 5
     $tx load
+    set preview [$tx preview]
+    if {![dict get $preview ready] || [$tx run] ne {} || [$fixture ratio $pool $member] != 2} {
+        error "Expected one ready draft and an unchanged fixture before admission"
+    }
 
     try {
         $tx commit

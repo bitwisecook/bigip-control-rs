@@ -80,8 +80,9 @@ foreach class [lsort -command {apply {{a b} {string compare [namespace tail $a] 
 [description]
 [uri index.html {TclOO manual and examples}]
 } $name $class]
-    if {$name eq "Device"} {
-        append page {[para]
+    switch -- $name {
+        Device {
+            append page {[para]
 Select an authority with [uri Adaptor.html#device {adaptor device}]. The lookup does no I/O.
 Use [uri #load {device load}] to read the selected source. It waits on the Tcl command
 and returns a [uri View.html {view}] without changing configuration. Use [option -timeout]
@@ -101,6 +102,37 @@ to inspect the source, presence and field states. If you request [option -partia
 [uri ../python-api/glossary.html#term-View {View}] ·
 [uri ../python-api/glossary.html#term-Observation {Observation}].
 }
+        }
+        Transaction {
+            append page {[para]
+Create a draft with [uri Device.html#transaction {device transaction}]. Edits change the draft.
+Use [uri #load {load}] to read the baseline and [uri #preview {preview}] to inspect a Tcl
+dictionary with [const ready], [const changes] and [const blockers]. Preview sends no request
+and admits no run. An unread baseline can give [const ready] 0 with no blockers. The
+[const json] entry then describes the objects that the load needs to read.
+[para]
+[uri #qualify {qualify}] can read fresh evidence before it accepts the proposal. It sends no
+configuration write and admits no run. [uri #submit {Submit}] qualifies and admits the change,
+then returns a [uri Run.html {run}] before waiting for its outcome. [uri #commit {Commit}]
+qualifies and admits the change, then waits for its outcome.
+[para]
+With [option -timeout] in milliseconds, a wait can end with
+[const {BIGIP CANCELLED bigip.wait.timeout}] in [option -errorcode]. An admitted run can
+continue. Keep the transaction while admission settles. Use [uri #run {transaction run}]
+or pass the run ID from the error fields to [uri Adaptor.html#run {adaptor run}].
+[uri Run.html#status {Run status}] reads the journal. [uri Run.html#outcome {Run outcome}]
+can continue the same attempt. The [uri ../bindings/tcl/docs/errors.html#continue-after-a-tcl-timeout {timeout example}]
+shows both lookup paths.
+[para]
+The device owns the transaction. The transaction owns the run and outcome commands it
+returns. Keep their owners alive while you use the commands. The preview dictionary
+stays available after the transaction is destroyed.
+[para]
+[uri ../docs/design/execution-timelines.html#preview-and-qualification {Preview and qualification}] ·
+[uri ../bindings/tcl/docs/errors.html#tcl-execution-flow {Shared execution and recovery diagram}] ·
+[uri ../python-api/glossary.html#term-Admission {Admission}].
+}
+        }
     }
     append page {[section Methods]
 [list_begin definitions]
@@ -117,8 +149,9 @@ to inspect the source, presence and field states. If you request [option -partia
     }
     append page {[list_end]
 }
-    if {$name eq "Device"} {
-        append page {[section {Read a listener from saved configuration}]
+    switch -- $name {
+        Device {
+            append page {[section {Read a listener from saved configuration}]
 The [uri ../bindings/tcl/examples/adaptor/archive.tcl {complete Tcl example}] opens an
 SCF as an authority. This excerpt uses [uri #load {device load}] to include the linked
 pools, monitors and rules. [uri View.html#get {view get}] then reads the listener from the view.
@@ -130,6 +163,24 @@ The saved listener has destination [const 2001:db8::10%0.443] and default pool
 [const /Tenant/App/backend]. See [uri ../bindings/tcl/docs/getting-started.html#read-a-saved-listener-and-tls-association {the run command and fixture}]
 and the [uri ../docs/design/object-model.html#observation-flow-diagram {shared observation diagram}].
 }
+        }
+        Transaction {
+            append page {[section {Review a pool change before admission}]
+The [uri ../bindings/tcl/examples/adaptor/recover_reply.tcl {complete Tcl fixture}] stages a
+pool-member ratio change to 5. This excerpt loads the baseline and verifies that the ready
+preview leaves the fixture ratio at 2 and leaves the transaction without a run.
+[example {
+$tx load
+set preview [$tx preview]
+if {![dict get $preview ready] || [$tx run] ne {} || [$fixture ratio $pool $member] != 2} {
+    error "Expected one ready draft and an unchanged fixture before admission"
+}
+}]
+The fixture then drops one commit reply after the write. It reopens the original run and
+prints [const {Recovered: committed}] and [const {Commit requests: 1}]. See the
+[uri ../bindings/tcl/docs/getting-started.html#resolve-an-uncertain-pool-change {run command and expected output}].
+}
+        }
     }
     append page {[manpage_end]
 }
