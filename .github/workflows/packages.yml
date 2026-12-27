@@ -127,11 +127,16 @@ jobs:
           git checkout --detach "$GITHUB_SHA"
       - name: Render the Swift native reference
         run: python3 tools/build-swift-reference.py "$RUNNER_TEMP/swift-api"
+      # DocC symbol paths contain colons. Transfer the tree as one archive to
+      # retain the native routes without passing them through artifact names.
+      - name: Archive the Swift native reference
+        run: COPYFILE_DISABLE=1 tar -czf "$RUNNER_TEMP/swift-api.tar.gz" -C "$RUNNER_TEMP/swift-api" .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: swift-native-reference
-          path: ${{ runner.temp }}/swift-api
+          path: ${{ runner.temp }}/swift-api.tar.gz
           if-no-files-found: error
+          compression-level: 0
 
   kotlin-manual:
     if: github.ref == 'refs/heads/main' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
@@ -196,7 +201,13 @@ jobs:
         if: needs.swift-manual.result == 'success'
         with:
           name: swift-native-reference
-          path: dist/pages/swift-api
+          path: ${{ runner.temp }}/swift-native-reference
+      - name: Unpack the Swift native reference
+        if: needs.swift-manual.result == 'success'
+        run: |
+          mkdir -p dist/pages/swift-api
+          tar -xzf "$RUNNER_TEMP/swift-native-reference/swift-api.tar.gz" -C dist/pages/swift-api
+          test -s dist/pages/swift-api/documentation/index.html
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         if: needs.kotlin-manual.result == 'success'
         with:
