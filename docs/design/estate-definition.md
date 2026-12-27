@@ -4,7 +4,16 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 [Examples in each language](estate-languages.md) · [Estates and releases](planning.md) · [Application schema](application-schema.md) · [Native types](native-types.md) · [Workspace](workspace.md)
 
-A user defines an estate in the language of their project. The definition is a set of ordinary objects. The estate planner, the application planner and bigip-report all use the same definition.
+An estate definition is a set of objects that describes topology and placement.
+The estate planner, the application planner and bigip-report share this model.
+
+The builder, callback and rule examples on this page describe the design.
+Check the installed binding before using them. Java can
+[preview a manifest with readers for each authority](../../bindings/java/docs/getting-started.md#compare-a-checkout-manifest-with-saved-configuration)
+and [rehearse grouped changes in memory](../../bindings/java/docs/getting-started.md#rehearse-checkout-publication-and-rollback).
+The Swift package and the Kotlin facade expose
+[transactions for one authority at a time](../guides/swift-kotlin-getting-started.md#plan-a-deployment-across-ha-and-dns).
+A connected deployment that coordinates HA and DNS requires a binding with a grouped estate executor.
 
 Three things are separate:
 
@@ -432,6 +441,10 @@ estate.add(Rule("common", change=shared))
 A change contains the action, the unit, and the type and path of the object. It also contains the objects that it uses, its address and its pool members. The rule also gets the application, the role, the space and the folder. Each pool member contains its space and its smallest network. A rule can thus refuse a management address or a private address.
 
 ### The error
+
+The names of the rule error record and its accessors below describe the design.
+Use the [language manuals](../../bindings/README.md) for the error types and
+fields available in an installed binding.
 
 A rule returns a message for each fault. The library collects the messages of all rules and raises one error of the [taxonomy](errors.md#one-taxonomy): `InvalidError`, with the code `bigip.estate.rule-violated` and the structured field `violations`. Each violation has the rule ID, the message, the subject (an application, a unit or an object), the path and the origin in the source. The estate has no error type of its own.
 
