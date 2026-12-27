@@ -439,7 +439,12 @@ impl Connection {
     /// authority of its drivers.
     ///
     /// # Errors
-    /// As [`Self::https`] and [`Self::ssh`].
+    /// With the `ssh` feature, returns `bigip.connection.authority` if the new
+    /// authority is invalid for an SSH connection.
+    #[cfg_attr(
+        all(not(target_family = "wasm"), feature = "ssh"),
+        doc = "See [`Self::ssh`] for the authority format."
+    )]
     pub fn with_authority(self, authority: &str) -> Result<Self, Error> {
         self.change(|inner| inner.authority = Some(authority.into()))
     }
