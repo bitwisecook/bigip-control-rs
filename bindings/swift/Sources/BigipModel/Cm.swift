@@ -1181,6 +1181,8 @@ extension Cm {
             case disabled
             /// `false`
             case false_
+            /// `true`
+            case true_
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -1189,6 +1191,7 @@ extension Cm {
                 case "enabled": self = .enabled
                 case "disabled": self = .disabled
                 case "false": self = .false_
+                case "true": self = .true_
                 default: self = .unrecognised(text)
                 }
             }
@@ -1198,6 +1201,7 @@ extension Cm {
                 case .enabled: "enabled"
                 case .disabled: "disabled"
                 case .false_: "false"
+                case .true_: "true"
                 case .unrecognised(let text): text
                 }
             }
