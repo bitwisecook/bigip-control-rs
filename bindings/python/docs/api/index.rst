@@ -1385,6 +1385,7 @@ contains.
 
    bigip_control.model.gtm.MonitorHttp
    bigip_control.model.gtm.MonitorHttps
+   bigip_control.model.gtm.MonitorHttpsLinks
    bigip_control.model.gtm.MonitorTcp
    bigip_control.model.gtm.MonitorTcpHalfOpen
    bigip_control.model.gtm.MonitorUdp
