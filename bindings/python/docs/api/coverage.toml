@@ -18,6 +18,27 @@ context = "Use this HTTP compression profile observation to inspect its configur
 effect = "The minimum size comes from the loaded profile. Use response evidence to check whether traffic was compressed."
 usage = "The fixture supplies only the minimum size field and reads the value through the typed property."
 
+[projection_reviews."bigip_control.model.ltm.ProfileRequestAdapt"]
+property = "preview_size"
+sample = 2048
+context = "Use this profile observation to find the preview size configured for HTTP request adaptation."
+effect = "The value comes from the request adaptation profile in this view. Read the response adaptation profile separately to compare the two directions."
+usage = "The fixture supplies only the request preview size. The example reads that value from the typed request profile."
+
+[projection_reviews."bigip_control.model.ltm.ProfileResponseAdapt"]
+property = "preview_size"
+sample = 4096
+context = "Use this profile observation to find the preview size configured for HTTP response adaptation."
+effect = "The value comes from the response adaptation profile in this view. Use response capture evidence to check how an individual response was processed."
+usage = "The fixture supplies only the response preview size. The example reads that value from the typed response profile."
+
+[projection_reviews."bigip_control.model.ltm.ProfileIcap"]
+property = "preview_length"
+sample = 512
+context = "Use this ICAP profile observation to inspect the configured preview length."
+effect = "The preview length belongs to the loaded ICAP profile. The HTTP request and response adaptation profiles have their own preview size settings."
+usage = "The fixture supplies only the ICAP preview length. The example reads it from the view through the typed property."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
