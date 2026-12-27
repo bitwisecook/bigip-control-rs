@@ -16,7 +16,45 @@ import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.secret.SecretToken
 import kotlinx.coroutines.future.await
 
-/** A transaction: a draft bound to a device and its journal. The edits do no I/O. */
+/**
+ * Drafts a checked change for one device and its journal.
+ *
+ * [Device.transaction] creates the draft synchronously. An edit such as [set] changes
+ * the draft locally. [load] suspends while it reads the baseline. [preview] is
+ * synchronous and uses the evidence already loaded. [qualify] can read the footprint
+ * again before admission.
+ *
+ * [submit] suspends until the change is qualified and admitted. [commit] also waits
+ * for its outcome. Cancelling either wait before admission ends the request. After
+ * admission, the run continues. Read [run] synchronously for its handle or `null`.
+ * Continue an admitted run from an active coroutine.
+ *
+ * <a id="kotlin-transaction-execution"></a>
+ *
+ * <a href="../../../../bindings/kotlin/docs/errors-and-recovery.html#run-recovery-flow"><img src="../../../../docs/guides/execution-flow.svg" alt="The transaction uses evidence to preview a change, then admits a run."/></a>
+ *
+ * <a href="../../../../python-api/glossary.html#term-Preview">Preview</a> ·
+ * <a href="../../../../docs/design/async-calls.html#run-admission-and-caller-waits">Admission and caller waits</a>
+ *
+ * <a id="kotlin-transaction-commit-example"></a>
+ *
+ * ## Load and commit a fixture edit
+ *
+ * Use the transaction and pool key from the <a href="../../../../bindings/kotlin/docs/core-workflow.html#run-the-fixture">complete sample</a>.
+ * The ready preview has no admitted run. Commit then checks and admits the change.
+ *
+ * ```kotlin
+ * tx.set(key, listOf("members", "/P/web1:8443", "ratio"), 5L)
+ * tx.load()
+ * val proposal = tx.preview()
+ * check(proposal.ready() && tx.run == null)
+ * val outcome = tx.commit()
+ * println(outcome.committed)
+ * ```
+ *
+ * Expect `true`. The complete fixture verifies the changed ratio and restores it
+ * with the outcome's suspending [Outcome.revert].
+ */
 class Transaction internal constructor(private val tx: AsyncTransaction) : AutoCloseable {
     /** The request ID. */
     val requestId: String get() = tx.requestId()

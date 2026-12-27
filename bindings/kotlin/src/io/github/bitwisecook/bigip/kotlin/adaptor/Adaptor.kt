@@ -14,24 +14,39 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.future.await
 
 /**
- * The front door for Kotlin: each call that does I/O is a `suspend fun`. A cancellation of the
- * coroutine ends that wait. Before the admission, it also ends the request: the core sends no
- * change, and there is no run. After the admission, the run continues, and [Transaction.run] has
- * it. A failure is an unchecked [BigipException].
+ * Opens a driver or driver list for each authority and gives access to its device and runs.
+ *
+ * [Adaptor.open] and [device] are synchronous. [device] selects an
+ * <a href="../../../../python-api/glossary.html#term-Authority">authority</a> without reading it.
+ * [Device.load] suspends while it loads a view. [run] suspends while it finds a named
+ * run in the journal. [recover] suspends while it continues unsettled runs in that journal.
+ *
+ * <a id="kotlin-adaptor-layers"></a>
+ *
+ * <a href="../../../../docs/design/layers.html#control-layer-diagram"><img src="../../../../docs/guides/control-layers.svg" alt="The adaptor connects the model to its driver and transport."/></a>
+ *
+ * <a href="../../../../docs/design/layers.html#the-adaptor">Adaptor architecture</a> ·
+ * <a href="../../../../docs/design/async-calls.html#kotlin">Kotlin waits</a> ·
+ * <a href="../../../../bindings/kotlin/README.html">Kotlin manual</a>
+ *
+ * <a id="kotlin-load-pool-example"></a>
+ *
+ * ## Open a fixture and load one pool
+ *
+ * In an active coroutine, give the adaptor an in-memory `fixture` with the checkout
+ * pool. The call to `load` suspends. Reading the observation uses that view.
  *
  * ```kotlin
- * val https = Connection.https("bigip.example:443", "admin")
- * val providers = Providers.inMemory().credentials { _, account -> vault.password(account) }
- * Adaptor.open(mapOf("east-a" to RestDriver(https)), providers).use { adaptor ->
+ * Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(fixture)))).use { adaptor ->
  *     val device = adaptor.device("east-a")
- *     val pool = device.key("ltm/pool", "/Common/web")
- *     device.transaction {
- *         set(pool, listOf("members", "/Common/web1:80", "ratio"), 5)
- *         load()
- *         commit()
- *     }
+ *     val key = device.key("ltm/pool", "/P/checkout")
+ *     val view = device.load(key)
+ *     println(view.observation(key).orElseThrow().presence())
  * }
  * ```
+ *
+ * Expect `PRESENT`. Run the <a href="../../../../bindings/kotlin/docs/core-workflow.html#run-the-fixture">complete Kotlin pool fixture</a>
+ * to read, change and restore the member.
  */
 class Adaptor private constructor(private val adaptor: AsyncAdaptor) : AutoCloseable {
     /** Returns the device of an authority. No I/O. */
