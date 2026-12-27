@@ -7,8 +7,8 @@
  * <p>Each layer has a package, such as {@code io.github.bitwisecook.bigip.adaptor}. This package
  * has the client of the bridge program.
  *
- * <p>{@link io.github.bitwisecook.bigip.adaptor.Adaptor} is the front door: it loads views of a
- * device and changes it through a transaction. It needs Java 21.
+ * <p>Start with the {@link io.github.bitwisecook.bigip.adaptor native adaptor package} to load a
+ * saved listener or prepare a checked change. It needs Java 21 or newer.
  *
  * <p>{@link io.github.bitwisecook.bigip.model.Endpoint} parses addresses, and
  * {@link io.github.bitwisecook.bigip.driver.ArchiveDriver} reads saved configuration. These classes
