@@ -1,6 +1,6 @@
 # BIG-IP Java binding
 
-[Getting started](getting-started.md) · [Errors and recovery](errors.md) · [Declarative Onboarding](onboarding.md)
+[Getting started](getting-started.md) · [Errors and recovery](errors.md) · [Declarative Onboarding](onboarding.md) · [Checked estate stages](estate-stages.md)
 
 [Read-only archive drivers](../../../reference/java/archive/index.html)
 

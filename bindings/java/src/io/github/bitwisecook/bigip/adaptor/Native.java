@@ -34,6 +34,20 @@ final class Native {
     static native long adaptorRun(long adaptor, byte[] id, long call);
     static native Object[] adaptorRecover(long adaptor, long call);
 
+    static native long estateOpen(long adaptor);
+    static native void estateFree(long estate);
+    static native long estateStage(long estate, byte[] release, byte[] name, byte[][] authorities, byte[] policy);
+    static native void estateStageFree(long stage);
+    static native byte[] estateStageId(long stage);
+    static native void estateStageUseDraft(long stage, long draft);
+    static native byte[] estateStagePreview(long stage, long call);
+    static native long estateStagePrepare(long stage, long call);
+    static native void estatePreparedFree(long prepared);
+    static native byte[] estatePreparedCommit(long prepared, long call);
+    static native byte[] estatePreparedStop(long prepared, long call);
+    static native byte[] estateStatus(long estate, byte[] id, long call);
+    static native byte[] estateRecover(long estate, long call);
+
     static native void deviceFree(long device);
     static native byte[][] deviceKey(long device, byte[][] key);
     static native Object[] deviceLoad(long device, byte[][] kinds, byte[][][] keys,

@@ -407,6 +407,7 @@ def java_package(package, scratch, env):
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
+        BINDING / "java/test/adaptor/EstateStageTest.java",
         BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
         BINDING / "java/test/errors/ErrorsTest.java", BINDING / "java/test/driver/ErrorMatrix.java")
     java = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
@@ -418,6 +419,7 @@ def java_package(package, scratch, env):
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
     run(*java, "OnboardingTest", env=env)
+    run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
     run(*java, "LinksTest", ROOT / "fixtures/tls-path/backup.ucs", env=env)
     run(*java, "VariablesTest", ROOT / "fixtures/variables/backup.ucs", env=env)
@@ -507,6 +509,7 @@ def kotlin_package(package, scratch, env):
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
     run(*java, "OnboardingTestKt", env=env)
+    run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
     run(*java, "LinksTestKt", ROOT / "fixtures/tls-path/backup.ucs", env=env)
     run(*java, "VariablesTestKt", ROOT / "fixtures/variables/backup.ucs", env=env)
