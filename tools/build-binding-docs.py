@@ -550,7 +550,6 @@ def build_tcl_manual(out):
         check=True,
     )
     html = target.read_text(encoding="utf-8")
-    html = html_rewrite.replace(html, "pre", "doctools_example", lambda code: highlighted_code("Tcl", code))
     html = html.replace('<body><div class="doctools">', '<body><div class="doctools">'
                         '<p><a href="../index.html">All manuals</a> · '
                         '<a href="../bindings/tcl/docs/index.html">Tcl guide and catalogues</a></p>', 1)
@@ -560,6 +559,7 @@ def build_tcl_manual(out):
             text = html
         else:
             text = html_rewrite.add_id(page.read_text(encoding="utf-8"), "dt", method_id)
+        text = html_rewrite.replace(text, "pre", "doctools_example", lambda code: highlighted_code("Tcl", code))
         themed = text.replace("</head>", theme + "</head>", 1)
         page.write_text(glossary_hovers(themed, out), encoding="utf-8")
 
