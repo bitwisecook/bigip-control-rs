@@ -1409,6 +1409,19 @@ Inspect RADIUS, RADIUS Accounting, WAP and WMI monitor settings with the local f
    bigip_control.model.gtm.MonitorWap
    bigip_control.model.gtm.MonitorWmi
 
+Read configured FirePass and RealServer monitors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect the configured FirePass limits and RealServer agent fields with the
+local fixture.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.MonitorFirepass
+   bigip_control.model.gtm.MonitorRealServer
+
 Read a saved DNS query monitor
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -261,6 +261,24 @@ def inspect_wmi(view: View, name: str) -> None:
     print(f"WMI: URL {wmi.url}; post text {wmi.post}; probe timeout {wmi.probe_timeout}")
 
 
+def inspect_firepass(view: View, name: str) -> None:
+    firepass = view.get(gtm.MonitorFirepass, name)
+    assert firepass is not None
+    assert (firepass.concurrency_limit, firepass.max_load_average) == (12, "2.5")
+    assert firepass.probe_timeout == 8
+    print(f"Firepass: concurrency limit {firepass.concurrency_limit}; "
+          f"max load average {firepass.max_load_average}; probe timeout {firepass.probe_timeout}")
+
+
+def inspect_real_server(view: View, name: str) -> None:
+    real_server = view.get(gtm.MonitorRealServer, name)
+    assert real_server is not None
+    assert (real_server.agent, real_server.metrics) == ("agent.example.test", "health")
+    assert real_server.destination == "192.0.2.75:80"
+    print(f"RealServer: agent {real_server.agent}; metrics {real_server.metrics}; "
+          f"destination {real_server.destination}")
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--application-probes", action="store_true",
@@ -306,6 +324,8 @@ def main() -> None:
         (gtm.MonitorRadiusAccounting, inspect_radius_accounting),
         (gtm.MonitorWap, inspect_wap),
         (gtm.MonitorWmi, inspect_wmi),
+        (gtm.MonitorFirepass, inspect_firepass),
+        (gtm.MonitorRealServer, inspect_real_server),
     )
     example = application if args.application_probes else original
     if args.monitor:

@@ -6534,6 +6534,47 @@ snippet = "inspect_wmi"
 linked_members = ["url", "post", "probe_timeout"]
 legacy_generated_effect = "read-description"
 
+[families.gtm-firepass-real-server-fields]
+title = "Read configured FirePass and RealServer monitors"
+source = "bindings/python/examples/adaptor/inspect_gtm_monitor_fields.py"
+inputs = ["bindings/python/examples/adaptor/gtm-monitor-fields.json"]
+arguments = ["firepass", "real-server"]
+expected = "Firepass: concurrency limit 12; max load average 2.5; probe timeout 8\nRealServer: agent agent.example.test; metrics health; destination 192.0.2.75:80\nDevice requests: 0"
+example_caption = "Read the stored settings from the offline fixture"
+diagram_caption = "Select the monitor by its native kind and read the named configuration fields."
+diagram_alt = "Device.load supplies a view. View.get selects a FirePass or RealServer monitor. Each monitor gives access to the named fields it reports."
+design_title = "Read the design for views and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Use typed classes in the Python manual"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Load the keys for a new view", target = "bigip_control.Device.load" }, { action = "Select a typed object from the view", target = "bigip_control.View.get" }]
+
+[entities."bigip_control.model.gtm.MonitorFirepass"]
+family = "gtm-firepass-real-server-fields"
+context = "Read the configured limits and probe timeout of a BIG-IP DNS FirePass monitor."
+effect_title = "Read the FirePass limits"
+effect = "Read :attr:`concurrency_limit <bigip_control.model.gtm.MonitorFirepass.concurrency_limit>` as an integer and :attr:`max_load_average <bigip_control.model.gtm.MonitorFirepass.max_load_average>` as configured text. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorFirepass.probe_timeout>` for the configured probe timeout. Use separate runtime evidence for the current load."
+usage = "The fixture gives concurrency limit ``12``, maximum load average text ``2.5`` and probe timeout ``8``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-firepass-real-server"
+example = "gtm-firepass-real-server-fields-python-example"
+snippet = "inspect_firepass"
+linked_members = ["concurrency_limit", "max_load_average", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorRealServer"]
+family = "gtm-firepass-real-server-fields"
+context = "Read the configured agent, metrics and destination of a BIG-IP DNS RealServer monitor."
+effect_title = "Read the RealServer agent and metrics settings"
+effect = "Read :attr:`agent <bigip_control.model.gtm.MonitorRealServer.agent>` and :attr:`metrics <bigip_control.model.gtm.MonitorRealServer.metrics>` as separate configured text fields. Read :attr:`destination <bigip_control.model.gtm.MonitorRealServer.destination>` for the configured target text. Use separate runtime evidence to inspect metrics returned by an agent."
+usage = "The fixture gives agent text ``agent.example.test``, metrics text ``health`` and destination ``192.0.2.75:80``. The read opens no connection to that target."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-firepass-real-server"
+example = "gtm-firepass-real-server-fields-python-example"
+snippet = "inspect_real_server"
+linked_members = ["agent", "metrics", "destination"]
+legacy_generated_effect = "read-description"
+
 [families.dns-pool-order]
 title = "Read configured Wide IP A pool and member placement"
 source = "bindings/python/examples/adaptor/inspect_dns_pool_order.py"

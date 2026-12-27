@@ -2342,6 +2342,29 @@ wmi_probe_timeout = "model.gtm.MonitorWmi#probe_timeout"
 "wmi.post" = "model.gtm.MonitorWmi#post"
 "wmi.probe_timeout" = "model.gtm.MonitorWmi#probe_timeout"
 
+[diagram.gtm-monitor-firepass-real-server]
+load = "Device#load"
+get = "View#get"
+firepass = "model.gtm.MonitorFirepass"
+firepass_concurrency = "model.gtm.MonitorFirepass#concurrency_limit"
+firepass_load = "model.gtm.MonitorFirepass#max_load_average"
+firepass_timeout = "model.gtm.MonitorFirepass#probe_timeout"
+real_server = "model.gtm.MonitorRealServer"
+real_agent = "model.gtm.MonitorRealServer#agent"
+real_metrics = "model.gtm.MonitorRealServer#metrics"
+real_destination = "model.gtm.MonitorRealServer#destination"
+
+[family_examples.gtm-firepass-real-server-fields]
+"view.get" = "View#get"
+"gtm.MonitorFirepass" = "model.gtm.MonitorFirepass"
+"gtm.MonitorRealServer" = "model.gtm.MonitorRealServer"
+"firepass.concurrency_limit" = "model.gtm.MonitorFirepass#concurrency_limit"
+"firepass.max_load_average" = "model.gtm.MonitorFirepass#max_load_average"
+"firepass.probe_timeout" = "model.gtm.MonitorFirepass#probe_timeout"
+"real_server.agent" = "model.gtm.MonitorRealServer#agent"
+"real_server.metrics" = "model.gtm.MonitorRealServer#metrics"
+"real_server.destination" = "model.gtm.MonitorRealServer#destination"
+
 [diagram.python-dns-pool-order]
 view = "Device#load"
 wide_ip = "model.gtm.WideipA"

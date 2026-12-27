@@ -115,5 +115,13 @@
   "gtm/monitor/wmi": {
     "name": "/Common/example-wmi",
     "fields": {"url": "https://metrics.example.test/check", "post": "site=example", "probe-timeout": 13}
+  },
+  "gtm/monitor/firepass": {
+    "name": "/Common/example-firepass",
+    "fields": {"concurrency-limit": 12, "max-load-average": "2.5", "probe-timeout": 8}
+  },
+  "gtm/monitor/real-server": {
+    "name": "/Common/example-real-server",
+    "fields": {"agent": "agent.example.test", "metrics": "health", "destination": "192.0.2.75:80"}
   }
 }
