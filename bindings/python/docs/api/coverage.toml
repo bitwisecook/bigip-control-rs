@@ -5605,7 +5605,7 @@ design_title = "Read the certificate and key model and carrier evidence"
 design = "docs/design/layers.md#certificates-and-keys"
 manual_title = "Follow typed certificate links in the Python manual"
 manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
-related = [{ action = "Read the listener and profile links", target = "bigip_control.model.ltm.Virtual" }, { action = "Open the saved source", target = "bigip_control.ArchiveDriver" }]
+related = [{ action = "Inspect saved TLS file metadata and its issuer link", target = "bigip_control.model.sys.FileSslCertLinks" }, { action = "Read the listener and profile links", target = "bigip_control.model.ltm.Virtual" }, { action = "Open the saved source", target = "bigip_control.ArchiveDriver" }]
 
 [entities."bigip_control.model.ltm.ProfileClientSsl"]
 family = "client-ssl-certificate-path"
@@ -5642,14 +5642,14 @@ legacy_generated_effect = "read-passphrase"
 family = "client-ssl-certificate-path"
 context = "FileSslCert is the observed certificate file and its reported X.509 fields, such as the subject, serial number and validity dates."
 effect_title = "Check whether the recorded key belongs to the certificate"
-effect = "Call matches() with FileSslKey to compare the public-key evidence already in the view. It returns True or False when both inputs have the required evidence. Missing evidence can raise a typed error. This does not verify a certificate chain or check a live TLS connection."
+effect = "Read :attr:`subject <bigip_control.model.sys.FileSslCert.subject>`, :attr:`serial_number <bigip_control.model.sys.FileSslCert.serial_number>` and :attr:`not_after <bigip_control.model.sys.FileSslCert.not_after>` for certificate fields reported by the loaded source. Call matches() with FileSslKey to compare the public-key evidence already in the view. It returns True or False when both inputs have the required evidence. Missing evidence can raise a typed error. This does not verify a certificate chain or check a live TLS connection."
 usage = "The fixture shows a matching pair, a pair with different public keys and an encrypted key with unavailable public-key evidence. It prints a different result for each case."
 diagram = "python-client-ssl-certificate-path"
 example = "client-ssl-certificate-path-python-example"
 snippet = "check_fixture"
 terms = ["Observation", "Revision", "Fixture", "Certificate and key chain entry"]
-primary_properties = ["serial_number", "subject", "not_after", "public_key"]
-inherited_members = "Object"
+primary_properties = ["serial_number", "subject", "not_after", "public_key", "links"]
+inherited_members = "_Holder"
 calls = [{ method = "matches", effect = "Compares the public-key identities held in the view and can raise an error when the evidence is unavailable." }]
 legacy_generated_effect = "read-key-type"
 
@@ -5658,7 +5658,7 @@ legacy_generated_effect = "read-key-type"
 family = "client-ssl-certificate-path"
 context = "FileSslKey is a read-only observation of the key file and its metadata. A certificate chain entry can link to it."
 effect_title = "Use the public-key evidence when the source provides it"
-effect = "Read the key object from the chain entry. public_key gives the digest of the public key when the source can report it. The certificate match check can refuse an encrypted key when its public-key evidence was unavailable."
+effect = "Read :attr:`key_size <bigip_control.model.sys.FileSslKey.key_size>` for the recorded size in bits. public_key gives the digest of the public key when the source can report it. The certificate match check can refuse an encrypted key when its public-key evidence was unavailable."
 usage = "The fixture verifies the configured key paths, then distinguishes the accessible key from an encrypted key for which the archive gives no match decision."
 diagram = "python-client-ssl-certificate-path"
 example = "client-ssl-certificate-path-python-example"
@@ -5667,6 +5667,32 @@ terms = ["Observation", "Object path", "Fixture", "Certificate and key chain ent
 primary_properties = ["public_key", "key_type", "key_size", "revision"]
 legacy_generated_effect = "read-key-type"
 
+
+[families.saved-ssl-file-metadata]
+title = "Read saved TLS file metadata and follow the configured issuer certificate"
+source = "bindings/python/examples/adaptor/inspect_ssl_file_metadata.py"
+expected = "Certificate metadata: CN=review-leaf.example.test, serial 42, revision 3\nReported expiry: 2031-01-01T00:00:00+00:00\nKey file metadata: recorded size 3072 bits\nIssuer metadata: /Common/reviewIssuer.crt, not-loaded before follow, CN=review-issuer.example.test"
+example_caption = "Read certificate metadata, recorded key size and issuer link from a synthetic SCF"
+diagram_caption = "A view can carry saved certificate and key file records. Follow the configured issuer into a new view to inspect its separate certificate record."
+diagram_alt = "Device.load reads two saved records. FileSslCert gives certificate metadata and a link to a named issuer. FileSslKey gives the recorded key size."
+design_title = "Read the certificate and key evidence design"
+design = "docs/design/layers.md#certificates-and-keys"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read reported certificate fields and comparisons", target = "bigip_control.model.sys.FileSslCert" }, { action = "Inspect recorded key file metadata", target = "bigip_control.model.sys.FileSslKey" }, { action = "Read a client SSL chain entry", target = "bigip_control.model.ltm.ProfileClientSslCertKeyChain" }]
+
+[entities."bigip_control.model.sys.FileSslCertLinks"]
+family = "saved-ssl-file-metadata"
+context = "FileSslCertLinks gives the individual reference results for an observed certificate file."
+effect_title = "Find the configured issuer certificate"
+effect = "Read :attr:`issuer_cert <bigip_control.model.sys.FileSslCertLinks.issuer_cert>` for the issuer name and link evidence in the loaded view. If the result has reason ``not-loaded``, follow ``issuer-cert`` in a new load before using the target. For chain trust and active TLS behaviour, use separate validation evidence."
+usage = "The complete example reads subject, serial, expiry, revision and recorded key size, then follows the named issuer from separate saved metadata. Its SCF has no certificate or key file contents."
+terms = ["Observation", "Fixture", "Certificate and key chain entry"]
+diagram = "python-saved-ssl-file-metadata"
+example = "saved-ssl-file-metadata-python-example"
+snippet = "read_issuer"
+primary_properties = ["issuer_cert"]
+linked_members = ["issuer_cert"]
 
 [families.client-ssl-link-states]
 title = "Distinguish configured, loaded and unconfigured SSL links"

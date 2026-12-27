@@ -1893,6 +1893,25 @@ SourceDifference = "SourceDifference"
 "difference.source" = "SourceDifference#source"
 "difference.others" = "SourceDifference#others"
 
+[diagram.python-saved-ssl-file-metadata]
+load = "Device#load"
+certificate = "model.sys.FileSslCert"
+record = "model.sys.FileSslKey#key_size"
+issuer = "model.sys.FileSslCertLinks#issuer_cert"
+
+[family_examples.saved-ssl-file-metadata]
+Device = "Device"
+"device.key" = "Device#key"
+"device.load" = "Device#load"
+"view.get" = "View#get"
+"followed_view.get" = "View#get"
+"result.get" = "model._kinds.Link#get"
+"sys.FileSslCert" = "model.sys.FileSslCert"
+"cert.links" = "model.sys.FileSslCert#links"
+"sys.FileSslCertLinks" = "model.sys.FileSslCertLinks"
+"links.issuer_cert" = "model.sys.FileSslCertLinks#issuer_cert"
+"issuer.subject" = "model.sys.FileSslCert#subject"
+
 [diagram.python-client-ssl-certificate-path]
 virtual = "model.ltm.Virtual#profiles"
 profile = "model.ltm.ProfileClientSsl#cert_key_chain"

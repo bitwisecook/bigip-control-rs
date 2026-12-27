@@ -1116,6 +1116,7 @@ Read the named certificate and key choices linked from a client-side listener.
    bigip_control.model.ltm.ProfileClientSslEdit
    bigip_control.model.ltm.ProfileServerSslEdit
    bigip_control.model.sys.FileSslCert
+   bigip_control.model.sys.FileSslCertLinks
    bigip_control.model.sys.FileSslKey
 
 Read native routing filter entries
