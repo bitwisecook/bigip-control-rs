@@ -16,6 +16,12 @@ The discriminator is `kind`. A run can be in doubt with a class such as
 blockers synchronously from that evidence. `await tx.commit()` can admit a
 change before its caller finishes waiting.
 
+An aborted wait rejects with `signal.reason`, which may be outside the
+`BigipError` union. An admitted run can continue after that rejection.
+Inspect `tx.run`. If it holds a run, call `outcome()` with a fresh signal or
+with no signal. The [shared Node.js cancellation test](../javascript/checked-execution.md#stop-a-wait-at-the-admission-boundary)
+shows both sides of admission.
+
 <a id="narrow-a-checked-result"></a>
 
 <!-- example-links: dynamic-typescript-recover -->
