@@ -52,6 +52,8 @@ impl Run {
     /// Dropping the future does not stop work already queued on the worker.
     /// If the call ends before an outcome, use a fresh [Call] with this run.
     ///
+    /// See [recover the run after a lost reply](../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
+    ///
     /// # Errors
     /// As [`blocking::Run::outcome`].
     pub async fn outcome(&self, call: &Call) -> Result<blocking::CommitOutcome, Error> {

@@ -3364,6 +3364,8 @@ impl Transaction {
     /// [`Self::run`] to check for the run, then use a fresh [Call] with
     /// [`Run::outcome`] to continue it. Use [`Run::stop`] to request a safe stop.
     ///
+    /// See [recover the run after a lost reply](../../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
+    ///
     /// # Errors
     /// The error of the outcome: `InDoubt` with the run, `Conflict` for a lost
     /// race, `Stale`, `Refused`, or the problem of the submit.
@@ -3635,6 +3637,8 @@ impl Run {
     /// Continues the same run until it has an outcome or is in doubt.
     /// If this wait ends before either result, use a fresh [Call] with
     /// the same run.
+    ///
+    /// See [recover the run after a lost reply](../../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
     ///
     /// # Errors
     /// As [`Transaction::commit`].

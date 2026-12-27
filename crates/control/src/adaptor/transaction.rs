@@ -176,6 +176,8 @@ impl Transaction {
     /// completed, [`Self::run`] returns the handle for the same run. Use a
     /// fresh call to obtain its outcome.
     ///
+    /// See [recover the run after a lost reply](../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
+    ///
     /// # Errors
     /// As [`blocking::Transaction::commit`].
     pub async fn commit(&self, call: &Call) -> Result<blocking::CommitOutcome, Error> {
