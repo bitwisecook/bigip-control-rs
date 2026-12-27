@@ -14,6 +14,17 @@ each input visible.
 | Captured bytecode that matches | The instruction list, operands, branch targets and half-open source byte ranges. A path that replays in only one way supplies instruction counts and branch percentages. |
 | Request or packet observations with independent times | Request, response and leg latency, when the correlation and the clock uncertainty are known. Timing must have event or packet timestamps, or instrumented clocks. |
 
+## Compare profile configuration with observed events
+
+A virtual server lists the profiles attached to each side of the connection.
+The event trace records which handlers ran for the captured request. Use
+both when you investigate a difference between two virtual servers. The
+[traffic-map HTTPS observations](https://github.com/bitwisecook/bigip-traffic-map/blob/7c3e8494cdb112b413f45801376494491c4caf23f20660163c87c8c765f378fd/observations/trafficmap-lab-019.md)
+show two requests on the same BIG-IP build. Both used frontend TLS. Only the
+case with backend TLS recorded `SERVERSSL_HANDSHAKE` after
+`SERVER_CONNECTED` and before `HTTP_RESPONSE`. Use the recorded build,
+profile contexts and request conditions when comparing other traces.
+
 ## Match the source to the diagnostic
 
 Use a timing response for counters. Use a capture for replay. Use a bytecode export for disassembly. Start with a saved response when you need to test the parser.
