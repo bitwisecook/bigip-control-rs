@@ -88,6 +88,21 @@ In Python, load the archive through a device, and build the typed view with
 `View.from_observations`. A link to an object that the view does not contain keeps its
 path and has a `reason`.
 
+### Pool entry settings on an HTTPS or SVCB Wide IP
+
+A ratio on a Wide IP's pool entry belongs to that Wide IP. The same pool
+can have a different ratio in another Wide IP.
+
+In a REST fixture, an inline pool entry with its identity and ratio supplies
+a typed child in the view. The SCF fixture keeps the pool names but omits
+the typed entry settings. Check the names and the source before treating
+an empty typed pool mapping as absence.
+
+The custom observation source rejects the same nested entry with
+`bigip.observation.invalid` in the fixture. The underlying [registry](../../catalogue/types/gtm.toml)
+describes the parent field as a list of links, and the REST adaptor projects
+the entry settings into child observations.
+
 ## Queries, reports and source positions
 
 The query engine and report generator of the CLI use structured configuration
