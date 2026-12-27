@@ -7,7 +7,16 @@ use crate::blocking::{self, RunStatus};
 use crate::pool;
 use bigip_call::{Call, Error};
 
-/// The handle of a run, in the async form.
+/// A cloneable handle to an admitted run for async callers.
+///
+/// [`id`](Self::id) is synchronous. Await [`status`](Self::status) to read
+/// the journal or [`outcome`](Self::outcome) to continue the run. Store the ID
+/// to reopen it with [`crate::Adaptor::run`]. A new process needs the same
+/// persistent journal and authority setup.
+///
+/// See the [recovery sequence](../../docs/design/execution-timelines.html#recover-an-uncertain-result)
+/// and the [Rust recovery guide](../../crates/control/docs/errors-and-recovery.html).
+/// For synchronous callers, see [`blocking::Run`].
 #[derive(Clone, Debug)]
 pub struct Run(pub(super) blocking::Run);
 
@@ -18,7 +27,8 @@ impl Run {
         self.0.id()
     }
 
-    /// The status.
+    /// Reads the state, attempt count and cause from the journal on a
+    /// worker. It makes no device requests. The status owns its data.
     ///
     /// # Errors
     /// As [`blocking::Run::status`].
@@ -38,7 +48,9 @@ impl Run {
         pool::run(move || run.temporary_files()).await
     }
 
-    /// Continues the run until it has an outcome or is in doubt.
+    /// Uses a worker to continue the same run or obtain its recorded outcome.
+    /// Dropping the future does not stop work already queued on the worker.
+    /// If the call ends before an outcome, use a fresh [Call] with this run.
     ///
     /// # Errors
     /// As [`blocking::Run::outcome`].
@@ -47,7 +59,8 @@ impl Run {
         pool::run(move || run.outcome(&call)).await
     }
 
-    /// Stops the run at the next safe point.
+    /// Requests a stop at the next safe point. After a possible submission,
+    /// this returns the existing status for recovery.
     ///
     /// # Errors
     /// As [`blocking::Run::stop`].
