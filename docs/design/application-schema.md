@@ -36,7 +36,18 @@ Follow [checkout from application input to deployed objects](checkout-workload.m
 
 ## Application document
 
-This example uses five modules at more than one site. Its LTM pack has a registered [customer split mechanism](#how-a-split-becomes-device-changes).
+Start with the [native checkout YAML](diagrams/checkout-workload.yaml).
+The [native parser](../../crates/application/src/native.rs) accepts YAML or
+JSON with `version`, `application`, `owner` and `components`. Add `packs`
+for composite kinds and `dimensions` for repeated components. Compile the
+parsed document with a role binding to its authority. Follow the [checkout
+preview and deployment walkthrough](checkout-workload.md#preview-and-prepare)
+to see where a draft enters checked execution.
+
+The following design sketch shows five modules at more than one site. Its
+LTM pack has a registered [customer split mechanism](#how-a-split-becomes-device-changes).
+Use the checkout YAML above as executable input. The current native parser
+rejects top-level `labels`, `imports` and `release` from this sketch.
 
 ```yaml
 version: 1
@@ -120,7 +131,8 @@ release:
     - {waf-mode: blocking}
 ```
 
-No module, tier or DNS name is mandatory. For one listener on a single HA pair, change the example as follows:
+The design does not require a separate tier or DNS name. To adapt the
+sketch for one listener on a single HA pair, change the following items.
 
 1. Remove `public-name` and `answers`.
 2. Bind `site` to the site of the pair.
@@ -142,7 +154,9 @@ In a release stage, `where` limits the change to the selected dimension values. 
 | `covers` | The default is `object`. `listed` limits the component to the [fields and entries that it lists](#fields-left-out). |
 | `labels`, `requires`, `constraints` | Selection keys, capabilities other than those that the kind implies, and placement limits |
 
-You can also [build a document in code](shared-catalogue.md#how-to-make-changes) with typed classes in each binding language. The result is the same document, with the same validation and digest.
+Use the [native component definition](../../crates/application/src/native.rs)
+for the fields accepted by the current parser. The table also includes
+fields from the wider design. See [typed forms in the language bindings](shared-catalogue.md#how-to-make-changes).
 
 ### References and slots
 
