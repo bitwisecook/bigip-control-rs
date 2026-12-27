@@ -111,19 +111,43 @@ to resolve that same run with a fresh context.
 
 ### Rehearse a lost commit reply
 
-Use the installed native Go SDK. From the repository root, send one case
-to the [existing error fixture](../internal/test/errormatrix/main.go).
+Use Go 1.26 or later, a C compiler and the native Go SDK for the same
+platform and release as the manual. The [build guide](../../../docs/build-bindings.md)
+explains the cgo requirement. If you have the release's Go proxy archive,
+unpack it and extract the versioned module ZIP from its `@v` directory.
+Set `BIGIP_GO_SDK` to the SDK module directory that contains `go.mod` and
+`adaptor/native/libbigip-control.a`. The SDK includes the native headers.
 
 <a id="go-lost-commit-reply-fixture"></a>
 
+From the repository or unpacked manual root, run the fixture in that SDK
+module. The command uses the available local Go toolchain and module files.
+
 ```sh
+fixture="$PWD/bindings/go/internal/test/errormatrix/main.go"
 printf 'rest-transaction/lost-after-apply\tapply\t0\t\n' |
-  (cd bindings/go && go run ./internal/test/errormatrix)
+  CGO_ENABLED=1 GOWORK=off GOPROXY=off GOTOOLCHAIN=local \
+    go -C "$BIGIP_GO_SDK" run "$fixture"
 ```
 
-The fixture applies the write and drops the reply. The result includes
-`state=in-doubt`, `recovered=committed`, `recovered_state=committed`
-and `sends=1` for the targeted commit request.
+The fixture applies the write and drops the reply. Check for
+`maybe-delivered`, `applied=true`, `state=in-doubt`, `recovered=committed`,
+`recovered_state=committed` and `sends=1`. The send count covers the target
+commit request. Recovery verifies the change without sending it again.
+No device or credentials are required.
+
+[Download the recovery fixture](../internal/test/errormatrix/main.go) ·
+[Resolve an uncertain result](../../../docs/design/execution-timelines.md#recover-an-uncertain-result) ·
+[In doubt](../../../docs/glossary.rst#term-In-doubt)
+
+<a id="go-complete-recovery-fixture"></a>
+
+<details>
+<summary>Complete Go recovery fixture</summary>
+
+<!-- example: source bindings/go/internal/test/errormatrix/main.go -->
+
+</details>
 
 ## Rehearse a refused publication
 
