@@ -19,7 +19,7 @@ import sys
 from tempfile import TemporaryDirectory
 import tomllib
 import zipfile
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 from manual_examples import example_styles, highlighted_code
 import html_rewrite
@@ -899,6 +899,8 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
     downloads = site / "downloads"
     downloads.mkdir(exist_ok=True)
     links = []
+    swift_root = site / "swift-api"
+    swift_base = urlsplit(SITE).path + "swift-api/"
     for language, entries in MANUALS.items():
         native = {"python": (PYTHON_MANUAL, python_docs), "tcl": (TCL_MANUAL, tcl_docs), "go": (GO_MANUAL, go_docs)}
         directory, enabled = native.get(language, ("", False))
@@ -909,6 +911,17 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
             directory, index = native_binding_docs.NATIVE[language]
             entries = (*entries, directory)
             first = f"{directory}/{index}"
+        swift_docc = language == "swift" and (swift_root / "documentation/index.html").is_file()
+        body = f'<p><a href="{first}">Open the {language} manual</a></p>'
+        if swift_docc:
+            entries = (*entries, "swift-api")
+            body += (
+                '<p>The native Swift reference loads its data over HTTP. From the extracted manual '
+                'directory, start a local server:</p>'
+                '<pre><code>python3 -m http.server 8000 --bind 127.0.0.1</code></pre>'
+                '<p>Open <a href="http://127.0.0.1:8000/">the local manual</a>. '
+                'Then select <a href="swift-api/documentation/">Native Swift API reference (DocC)</a>.</p>'
+            )
         paths = {site / "style.css"}
         examples = EXAMPLE_FILES.get(language, ())
         fixtures = ESTATE_FIXTURES if examples else ()
@@ -932,7 +945,7 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
         filename = f"bigip-control-manuals-{language}-{VERSION}.zip"
         with zipfile.ZipFile(out / filename, "w", zipfile.ZIP_DEFLATED) as archive:
             document = PAGE.format(title=f"BIG-IP {language} manual",
-                                   body=f'<p><a href="{first}">Open the {language} manual</a></p>',
+                                   body=body,
                                    css="style.css", home=SITE)
             archive.writestr("index.html", document)
             for path in sorted(paths):
@@ -941,10 +954,18 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
                     archive.write(path, name)
                     continue
 
+                swift_page = swift_docc and path.is_relative_to(swift_root)
+
                 def cross_manual_link(attr, raw):
                     url = urlsplit(raw)
                     if url.scheme or url.netloc or not url.path:
                         return None
+                    if swift_page and url.path.startswith(swift_base):
+                        target = swift_root / unquote(url.path.removeprefix(swift_base))
+                        link = quote(relative(target, path.parent))
+                        if url.path.endswith("/"):
+                            link += "/"
+                        return urlunsplit(("", "", link, url.query, url.fragment))
                     target = (path.parent / unquote(url.path)).resolve()
                     if not target.is_relative_to(site) or target in paths or target == site / "index.html":
                         return None
@@ -955,7 +976,13 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
                         absolute += "#" + url.fragment
                     return absolute
 
-                archive.writestr(name, html_rewrite.links(path.read_text(), cross_manual_link))
+                page = path.read_text()
+                if swift_page:
+                    # DocC uses the same base for its router, JSON and lazy JavaScript assets.
+                    base = json.dumps(relative(swift_root, path.parent) + "/")
+                    page = page.replace(f"var baseUrl = {json.dumps(swift_base)}",
+                                        f"var baseUrl = new URL({base}, window.location.href).pathname")
+                archive.writestr(name, html_rewrite.links(page, cross_manual_link))
         shutil.copyfile(out / filename, downloads / filename)
         links.append(f'<li><a href="downloads/{filename}">{language}</a></li>')
     index = site / "index.html"

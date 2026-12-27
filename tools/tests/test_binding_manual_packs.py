@@ -1,0 +1,88 @@
+"""Check the staged native reference paths in portable manuals."""
+from pathlib import Path
+import runpy
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+TOOLS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOLS))
+builder = runpy.run_path(str(TOOLS / "build-binding-docs.py"))
+
+
+class TestBindingManualPacks(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.site = self.root / "site"
+        self.stage("index.html", "<main></main>")
+        self.stage("style.css", "body {}")
+        self.stage("bindings/swift/README.html", "Swift manual")
+        self.stage("bindings/kotlin/README.html", "Kotlin manual")
+
+    def stage(self, name, content):
+        path = self.site / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+        return path
+
+    def packs(self):
+        output = self.root / "packs"
+        manuals = builder["MANUALS"]
+        with patch.dict(manuals, {language: manuals[language] for language in ("swift", "kotlin")}, clear=True):
+            builder["pack_manuals"](self.site, output, False, False, False)
+        return {language: output / f"bigip-control-manuals-{language}-{builder['VERSION']}.zip"
+                for language in ("swift", "kotlin")}
+
+    def test_authored_fallback_when_swift_entry_is_missing(self):
+        self.stage("swift-api/js/index.js", "unreferenced")
+        packs = self.packs()
+        with zipfile.ZipFile(packs["swift"]) as archive:
+            document = archive.read("index.html").decode()
+            self.assertIn('href="bindings/swift/README.html"', document)
+            self.assertNotIn("127.0.0.1", document)
+            self.assertFalse(any(name.startswith("swift-api/") for name in archive.namelist()))
+        with zipfile.ZipFile(packs["kotlin"]) as archive:
+            self.assertIn('href="bindings/kotlin/README.html"', archive.read("index.html").decode())
+            self.assertNotIn("kotlin-api/index.html", archive.namelist())
+
+    def test_staged_swift_doc_rebases_only_the_pack(self):
+        hosted = (
+            '<script>var baseUrl = "/bigip-control-rs/swift-api/"</script>'
+            '<script src="/bigip-control-rs/swift-api/js/index.js?v=1"></script>'
+            '<a href="/bigip-control-rs/swift-api/documentation/#overview">Overview</a>'
+        )
+        self.stage("swift-api/documentation/index.html", hosted)
+        child = self.stage("swift-api/documentation/module/index.html", hosted)
+        self.stage("swift-api/js/index.js", "fixture script")
+        self.stage("swift-api/data/documentation.json", '{"title":"Modules"}')
+        kotlin = '<script src="scripts/main.js"></script>'
+        self.stage("kotlin-api/index.html", kotlin)
+        self.stage("kotlin-api/scripts/main.js", "fixture script")
+
+        packs = self.packs()
+        with zipfile.ZipFile(packs["swift"]) as archive:
+            document = archive.read("index.html").decode()
+            self.assertIn('href="bindings/swift/README.html"', document)
+            self.assertIn("python3 -m http.server 8000 --bind 127.0.0.1", document)
+            self.assertIn('href="swift-api/documentation/"', document)
+            self.assertEqual(archive.read("swift-api/data/documentation.json"), b'{"title":"Modules"}')
+            self.assertEqual(archive.read("swift-api/js/index.js"), b"fixture script")
+            for name, prefix, overview in (("documentation/index.html", "../", "./"),
+                                           ("documentation/module/index.html", "../../", "../")):
+                entry = archive.read(f"swift-api/{name}").decode()
+                self.assertIn(f'var baseUrl = new URL("{prefix}", window.location.href).pathname', entry)
+                self.assertIn(f'src="{prefix}js/index.js?v=1"', entry)
+                self.assertIn(f'href="{overview}#overview"', entry)
+        self.assertEqual(child.read_text(), hosted)
+        with zipfile.ZipFile(packs["kotlin"]) as archive:
+            self.assertIn('href="bindings/kotlin/README.html"', archive.read("index.html").decode())
+            self.assertEqual(archive.read("kotlin-api/index.html").decode(), kotlin)
+            self.assertEqual(archive.read("kotlin-api/scripts/main.js"), b"fixture script")
+
+
+if __name__ == "__main__":
+    unittest.main()
