@@ -2380,6 +2380,40 @@ public:
     /** The tmui driver over an HTTPS connection. Give it to with_tmui(). */
     static Driver tmui(const transport::Connection &connection) { return make(bigip_driver_tmui, connection); }
 
+    /**
+     * Composes drivers of one device with the ordered selection rule.
+     *
+     * The result owns a copy of each child. Set leaf options before
+     * composing. Use the result as one driver in Drivers::add().
+     * A primary read tries the next driver after a failure that proves the
+     * request was not sent. A later driver can supplement a successful read.
+     * A write prefers a driver that can carry the whole change. Ordered
+     * write groups require Transaction::accept_ordered().
+     */
+    static Driver ordered(const std::vector<Driver> &children) {
+        detail::check_abi();
+        std::vector<const bigip_driver *> handles;
+        handles.reserve(children.size());
+        for (const auto &child : children) handles.push_back(child.driver_.get());
+        bigip_driver *driver = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_list(handles.data(), handles.size(), BIGIP_LIST_ORDERED, &driver, error);
+        });
+        return Driver(driver);
+    }
+
+    /** Wraps a copy of this driver in a configuration cache. No I/O. */
+    Driver cached(std::chrono::milliseconds max_age, std::size_t max_bytes) const {
+        detail::check_abi();
+        if (max_age.count() < 0) detail::throw_argument("The cache age is less than zero");
+        const bigip_cache_options options{static_cast<std::uint64_t>(max_age.count()), max_bytes};
+        bigip_driver *driver = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_cached(driver_.get(), &options, &driver, error);
+        });
+        return Driver(driver);
+    }
+
     /** Gives a REST or tmsh driver the tmui driver of the same device. */
     Driver &with_tmui(const Driver &tmui) {
         detail::control_call([&](bigip_error **error) {
@@ -2462,12 +2496,13 @@ private:
 };
 
 /**
- * The drivers of an adaptor: for each authority, one driver or more in order. A read uses the next
- * driver only when the one before it did not send. A write goes through the first driver that
- * carries the whole change. When no driver carries it, it runs as ordered groups, which need
- * Transaction::accept_ordered(). When two drivers give a field differently, the first driver wins,
- * and View::differences() lists the difference. A live list may contain REST and tmsh drivers and
- * tmctl for statistics. An adaptor takes a copy, so you can use the drivers again.
+ * The drivers of an adaptor. Give each named authority one driver.
+ * Use Driver::ordered() to combine REST, tmsh and statistics for one
+ * authority. Optional caching belongs to the driver, including when it
+ * wraps the full composition.
+ *
+ * The adaptor takes copies. Repeated add() calls for one authority use
+ * the same ordered rule as Driver::ordered().
  */
 class Drivers {
 public:

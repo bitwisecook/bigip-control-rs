@@ -82,6 +82,25 @@ static Error expect(Call call, const std::string &code) {
     std::abort();
 }
 
+static void a_composition_owns_its_drivers() {
+    const auto lab = fixture();
+    const auto composed = [&] {
+        const auto connection = bigip::transport::Connection::fixture(lab);
+        const auto rest = bigip::Driver::rest(connection);
+        const auto tmsh = bigip::Driver::tmsh(connection);
+        return bigip::Driver::ordered({rest, tmsh}).cached(1s, 1024 * 1024);
+    }();
+    bigip::Drivers drivers;
+    drivers.add("east-a", composed);
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+    const auto view = device.load(pool);
+    assert(view.at(pool).presence() == bigip::Presence::present);
+    expect<bigip::invalid_error>([] { (void)bigip::Driver::ordered({}); }, "bigip.c.argument");
+    expect<bigip::invalid_error>([&] { (void)composed.cached(-1ms, 1); }, "bigip.c.argument");
+}
+
 static void a_load_gives_a_typed_view() {
     const auto lab = fixture();
     const auto adaptor = open_fixture(lab);
@@ -734,6 +753,7 @@ static void an_exchange_can_load_from_the_device_that_calls_it() {
 }
 
 int main() {
+    a_composition_owns_its_drivers();
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
