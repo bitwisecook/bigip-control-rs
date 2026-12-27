@@ -134,6 +134,37 @@ and verify the serving path and peer convergence before switching DNS.
 [Checkout placement](../../../docs/design/checkout-workload.md#estate-placement) ·
 [Readiness for estate handoff](../../../docs/design/device-onboarding.md#hand-a-ready-device-to-the-estate)
 
+## Preview an estate from authority readers
+
+Use [`BigIP::Estate.preview`](../../../ruby-api/BigIP/Estate.html#method-c-preview)
+with a manifest and one primary REST, tmsh or archive driver per authority.
+The [complete Ruby example](../examples/estate/connected_preview.rb) opens the
+saved SCF for the `east` authority. It uses the manifest from the same
+checkout fixture as the rehearsal.
+
+```sh
+ruby bindings/ruby/examples/estate/connected_preview.rb \
+  fixtures/estate/checkout-rehearsal.json fixtures/estate/checkout.scf
+```
+
+The example shows the `already_satisfied` steps from the archive and
+`blocked` steps for authorities without a reader. Each failed read gives
+the object's identity, error code and delivery.
+
+```ruby
+archive = BigIP::ArchiveDriver.new(
+  BigIP::Connection.file("fixtures/estate/checkout.scf"), format: :scf
+)
+preview = BigIP::Estate.preview(manifest, drivers: { "east" => archive }, timeout: 5)
+preview.diagnostics.each { |read| puts "#{read.object.authority} #{read.code}" }
+```
+
+For a connected authority, pass a primary `RestDriver` or `TmshDriver` and
+the `providers:` for its account. The preview reads observations in
+dependency order and returns without admitting a run. The timeout
+bounds the caller's wait. A read can still finish after that wait.
+[Estate placement and evidence](../../../docs/design/estate-definition.md#use-one-estate-definition-across-planning-and-reporting).
+
 ## Rehearse checkout publication and rollback
 
 The [checkout program](../examples/estate/estate.rb) uses the
@@ -172,7 +203,7 @@ restore east /Common/checkout-tcp true
 | Connected goal | Current Ruby exercise and API | Remaining live evidence |
 | --- | --- | --- |
 | Custom TLS and HTTPS listener | The UCS exercise reads the saved client SSL association. The Ruby `Device` API has no checked certificate and key file installation or removal operation. | Use a qualified native path to install the protected pair, attach it to the client SSL profile and virtual server, and observe HTTPS. Verify the update and the ordered removal of listener, profile and unreferenced assets. Capture client, Configuration utility and exported SCF evidence from the same run. |
-| Grouped LTM and BIG-IP DNS | `EstateFixture` checks dependency order and reverses the fixture changes. Ruby exposes the fixture and release planner. Grouped execution and ConfigSync require a supported native host. | Verify the explicit writer, peer convergence to its revision, and the expected serving state. Then verify GTM publication and its answer. Capture the inverse or retirement after a refusal. |
+| Grouped LTM and BIG-IP DNS | `EstateFixture` checks dependency order and reverses the fixture changes. Ruby exposes the fixture, release planner and read-only estate preview. Grouped execution and ConfigSync require a supported native host. | Verify the explicit writer, peer convergence to its revision, and the expected serving state. Then verify GTM publication and its answer. Capture the inverse or retirement after a refusal. |
 
 [Connected estate contracts](../../../docs/design/layers.md#estate-transactions) ·
 [Acceptance evidence](../../../docs/design/acceptance-evidence.md)

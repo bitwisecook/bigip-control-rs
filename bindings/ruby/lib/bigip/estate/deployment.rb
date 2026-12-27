@@ -65,6 +65,41 @@ module BigIP
   # The result of a transaction. pending lists the objects that the rollback did not restore.
   DeploymentOutcome = Struct.new(:mode, :failure, :writes, :pending, :observed, keyword_init: true)
 
+  # One read that failed while preparing an estate preview. The object identifies
+  # its authority. The code, classification and delivery come from the reader.
+  EstateReadDiagnostic = Struct.new(:object, :code, :message, :classification, :delivery, keyword_init: true)
+
+  # The planned steps in dependency order and the reads that could not supply evidence.
+  EstatePreview = Struct.new(:steps, :diagnostics, keyword_init: true)
+
+  # Preview an estate through one primary REST, tmsh or archive driver per
+  # named authority. See the {connected estate guide}[link:../bindings/ruby/docs/getting-started.html#preview-an-estate-from-authority-readers].
+  module Estate
+    # Reads the selected authorities and returns an EstatePreview. A failed
+    # or missing reader leaves its objects blocked. Differing or absent objects
+    # require ownership or absence evidence from checked execution.
+    # This read admits no run.
+    # +timeout:+ limits the wait in seconds. A read can still finish after
+    # the caller's wait ends.
+    def self.preview(manifest, drivers:, providers: nil, timeout: nil)
+      raise TypeError, "the estate manifest is a Hash" unless manifest.is_a?(Hash)
+      raise TypeError, "the estate drivers are a Hash by authority" unless drivers.is_a?(Hash)
+
+      entries = DriverSpec.entries(drivers) { |driver| DriverSpec.estate_reader(driver) }
+      result = Protocol.invoke("estate_preview_drivers", { manifest: manifest },
+                               drivers: entries, providers: providers, timeout: timeout)
+      steps = result.fetch("steps").map { |step| PlanStep.from_projection(step) }
+      diagnostics = result.fetch("diagnostics").map do |diagnostic|
+        EstateReadDiagnostic.new(
+          object: ObjectIdentity.from_projection(diagnostic.fetch("id")),
+          code: diagnostic.fetch("code"), message: diagnostic.fetch("message"),
+          classification: diagnostic.fetch("class").to_sym, delivery: diagnostic.fetch("delivery").to_sym
+        )
+      end
+      EstatePreview.new(steps: steps, diagnostics: diagnostics)
+    end
+  end
+
   # Runs estate transactions on the observations in a JSON file. Opens no connection. With
   # reject_publication, the fixture refuses the publication and the transaction rolls back. The
   # agents are a Hash from each authority to the SecretMap of its agent. With them, the fixture

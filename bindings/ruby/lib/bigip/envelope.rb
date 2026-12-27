@@ -9,14 +9,22 @@ module BigIP
   module Protocol # :nodoc:
     # Runs one operation on the connection of a driver, or with no device. The last exception of a
     # callback, such as an exchange, is the cause of the error.
-    def self.invoke(operation, input, driver: nil, providers: nil, timeout: nil)
+    def self.invoke(operation, input, driver: nil, drivers: nil, providers: nil, timeout: nil)
       unless providers.nil? || providers.is_a?(Providers)
         raise TypeError, "expected BigIP::Providers, not #{providers.class}"
       end
 
       AdaptorNative.load_native
-      reply, cause = AdaptorNative.native_invoke(driver&.to_native, providers&.to_native, request(operation, input),
-                                                 AdaptorNative.milliseconds(timeout))
+      prepared = request(operation, input)
+      limit = AdaptorNative.milliseconds(timeout)
+      provider_spec = providers&.to_native
+      reply, cause = if drivers
+                       # A reader preview uses credential and secret callbacks without opening a journal.
+                       provider_spec[0] = nil if provider_spec
+                       AdaptorNative.native_invoke_drivers(drivers, provider_spec, prepared, limit)
+                     else
+                       AdaptorNative.native_invoke(driver&.to_native, provider_spec, prepared, limit)
+                     end
       begin
         result(reply)
       rescue BindingError => error

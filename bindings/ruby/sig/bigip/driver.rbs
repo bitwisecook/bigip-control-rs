@@ -279,6 +279,42 @@ module BigIP
     def plan: () -> untyped
   end
 
+  class ObjectIdentity
+    attr_accessor authority: String
+    attr_accessor kind: String
+    attr_accessor name: String
+    def path: () -> ObjectPath?
+    def partition: () -> String?
+  end
+
+  class PlanStep
+    attr_accessor id: ObjectIdentity
+    attr_accessor requires: Array[ObjectIdentity]
+    attr_accessor activation: bool
+    attr_accessor action: Symbol?
+    attr_accessor reason: String?
+    def activation?: () -> bool
+  end
+
+  class EstateReadDiagnostic
+    attr_accessor object: ObjectIdentity
+    attr_accessor code: String
+    attr_accessor message: String
+    attr_accessor classification: Symbol
+    attr_accessor delivery: Symbol
+  end
+
+  class EstatePreview
+    attr_accessor steps: Array[PlanStep]
+    attr_accessor diagnostics: Array[EstateReadDiagnostic]
+  end
+
+  module Estate
+    def self.preview: (Hash[String, untyped] manifest,
+                       drivers: Hash[String | Symbol, RestDriver | TmshDriver | ArchiveDriver],
+                       ?providers: Providers?, ?timeout: Numeric?) -> EstatePreview
+  end
+
   class EstateFixture
     def self.secrets: (Hash[String, untyped] manifest) -> Hash[String, Array[SecretToken]]
     def initialize: (String path, ?reject_publication: bool, ?agents: Hash[String, SecretMap]?) -> void

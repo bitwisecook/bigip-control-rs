@@ -461,13 +461,9 @@ refuse(bigip_error *error, VALUE message)
     rb_raise(rb_eArgError, "%" PRIsVALUE, message);
 }
 
-/* Adaptor.native_open([[authority, driver], ...], [journal, resolver, credentials] or nil) */
-static VALUE
-adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
+static void
+check_drivers(arena *memory, VALUE entries)
 {
-    (void) klass;
-    arena *memory;
-    VALUE holder = arena_new(&memory);
     Check_Type(entries, T_ARRAY);
     /* Each text is copied first, so a conversion cannot raise after an allocation. */
     for (long i = 0; i < RARRAY_LEN(entries); ++i) {
@@ -476,11 +472,11 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
         arena_text(memory, rb_ary_entry(entry, 0), "an authority");
         check_tree(memory, rb_ary_entry(entry, 1));
     }
-    check_providers(memory, providers_spec);
-    group *waits;
-    VALUE waits_holder = group_new(&waits);
-    ensure_dispatcher();
+}
 
+static bigip_drivers *
+make_drivers(arena *memory, VALUE entries, group *waits)
+{
     bigip_error *error = NULL;
     bigip_drivers *drivers = bigip_drivers_new();
     if (drivers == NULL) {
@@ -502,6 +498,24 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
             refuse(error, message);
         }
     }
+    return drivers;
+}
+
+/* Adaptor.native_open([[authority, driver], ...], [journal, resolver, credentials] or nil) */
+static VALUE
+adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
+{
+    (void) klass;
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    check_drivers(memory, entries);
+    check_providers(memory, providers_spec);
+    group *waits;
+    VALUE waits_holder = group_new(&waits);
+    ensure_dispatcher();
+
+    bigip_drivers *drivers = make_drivers(memory, entries, waits);
+    bigip_error *error = NULL;
     bigip_providers *providers = NULL;
     VALUE message = Qnil;
     if (!make_providers(memory, providers_spec, waits, &providers, &error, &message)) {
@@ -530,6 +544,18 @@ clear_request(VALUE request)
 {
     overwrite(request);
     return Qnil;
+}
+
+/* Both protocol waits return the reply and the Ruby callback cause, if any. */
+static VALUE
+invoke_reply(wait_call *call, VALUE request)
+{
+    char *reply = (char *) rb_ensure(invoke_wait, (VALUE) call, clear_request, request);
+    VALUE result = rb_utf8_str_new_cstr(reply);
+    bigip_text_free(reply);
+    throw_to_catch(call->cause);
+    RB_GC_GUARD(request);
+    return rb_assoc_new(result, call->cause);
 }
 
 /* AdaptorNative.native_invoke(driver, providers, request, limit): runs one request of the binding
@@ -570,14 +596,43 @@ native_invoke(VALUE module, VALUE driver_spec, VALUE providers_spec, VALUE reque
     /* The wait frees the driver and the providers. */
     wait_call call = {.op = OP_INVOKE, .a = driver, .b = providers, .subject = (void *) text,
                       .limit = milliseconds, .group = waits, .cause = Qnil};
-    char *reply = (char *) rb_ensure(invoke_wait, (VALUE) &call, clear_request, request);
-    VALUE result = rb_utf8_str_new_cstr(reply);
-    bigip_text_free(reply);
-    throw_to_catch(call.cause);
-    RB_GC_GUARD(request);
+    VALUE result = invoke_reply(&call, request);
     RB_GC_GUARD(holder);
     RB_GC_GUARD(waits_holder);
-    return rb_assoc_new(result, call.cause);
+    return result;
+}
+
+/* A connected estate preview uses borrowed Ruby driver specifications and owns
+ * its native driver set only for this wait. */
+static VALUE
+native_invoke_drivers(VALUE module, VALUE entries, VALUE providers_spec, VALUE request, VALUE limit)
+{
+    (void) module;
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    check_drivers(memory, entries);
+    check_providers(memory, providers_spec);
+    const uint32_t milliseconds = limit_ms(limit);
+    rb_str_modify(request);
+    const char *text = StringValueCStr(request);
+    group *waits;
+    VALUE waits_holder = group_new(&waits);
+    ensure_dispatcher();
+
+    bigip_drivers *drivers = make_drivers(memory, entries, waits);
+    bigip_providers *providers = NULL;
+    bigip_error *error = NULL;
+    VALUE message = Qnil;
+    if (!make_providers(memory, providers_spec, waits, &providers, &error, &message)) {
+        bigip_drivers_free(drivers);
+        refuse(error, message);
+    }
+    wait_call call = {.op = OP_INVOKE_DRIVERS, .a = drivers, .b = providers, .subject = (void *) text,
+                      .limit = milliseconds, .group = waits, .cause = Qnil};
+    VALUE result = invoke_reply(&call, request);
+    RB_GC_GUARD(holder);
+    RB_GC_GUARD(waits_holder);
+    return result;
 }
 
 static VALUE
@@ -677,6 +732,7 @@ bigip_adaptor_init(void)
 
     rb_define_module_function(mAdaptorNative, "native_check", native_check, 2);
     rb_define_module_function(mAdaptorNative, "native_invoke", native_invoke, 4);
+    rb_define_module_function(mAdaptorNative, "native_invoke_drivers", native_invoke_drivers, 4);
     rb_define_private_method(rb_singleton_class(cAdaptor), "native_open", adaptor_open, 2);
     rb_define_private_method(cAdaptor, "native_device", adaptor_device, 1);
     rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);

@@ -811,6 +811,8 @@ def ruby_package(package, scratch, env):
         BINDING / "ruby/test/adaptor/archive_fixture_test.rb", env=installed)
     run("ruby", BINDING / "ruby/test/estate/estate_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
+    run("ruby", BINDING / "ruby/test/estate/connected_preview_test.rb",
+        ROOT / "fixtures/estate/checkout-rehearsal.json", ROOT / "fixtures/estate/checkout.scf", env=installed)
     run("ruby", BINDING / "ruby/test/application/application_test.rb",
         ROOT / "fixtures/estate/checkout-two-site-release.json", env=installed)
 
