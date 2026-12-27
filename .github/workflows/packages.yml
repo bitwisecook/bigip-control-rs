@@ -268,6 +268,8 @@ jobs:
           python tools/tests/test_binding_manual_packs.py
           make setup
           maturin develop --locked --manifest-path bindings/python/Cargo.toml
+          mkdir -p dist/pages
+          printf '%s\n' "$GITHUB_SHA" > dist/pages/source-revision.txt
           make docs-native SOURCE_REF="$GITHUB_SHA"
           for page in index.html docs/guides/README.html docs/design/layers.html \
             docs/design/device-onboarding.html docs/plan.html python-api/glossary.html; do
@@ -291,7 +293,6 @@ jobs:
             grep -Fq 'href="manual-native-dark.css"' "dist/pages/$reference/index.html"
             grep -Fq 'prefers-color-scheme: dark' "dist/pages/$reference/manual-native-dark.css"
           done
-          printf '%s\n' "$GITHUB_SHA" > dist/pages/source-revision.txt
           tar -czf "dist/bigip-control-manuals-$(python3 tools/package-bindings.py --version).tar.gz" -C dist/pages .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

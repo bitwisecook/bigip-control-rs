@@ -927,6 +927,8 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
                 'Then select <a href="swift-api/documentation/">Native Swift API reference (DocC)</a>.</p>'
             )
         paths = {site / "style.css"}
+        if (revision := site / "source-revision.txt").is_file():
+            paths.add(revision)
         examples = EXAMPLE_FILES.get(language, ())
         fixtures = ESTATE_FIXTURES if examples else ()
         shared_docs = (

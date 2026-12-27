@@ -22,6 +22,7 @@ class TestBindingManualPacks(unittest.TestCase):
         self.site = self.root / "site"
         self.stage("index.html", "<main></main>")
         self.stage("style.css", "body {}")
+        self.stage("source-revision.txt", "a" * 64 + "\n")
         self.stage("bindings/swift/README.html", "Swift manual")
         self.stage("bindings/kotlin/README.html", "Kotlin manual")
 
@@ -46,6 +47,7 @@ class TestBindingManualPacks(unittest.TestCase):
             document = archive.read("index.html").decode()
             self.assertIn('href="bindings/swift/README.html"', document)
             self.assertNotIn("127.0.0.1", document)
+            self.assertEqual(archive.read("source-revision.txt").decode(), "a" * 64 + "\n")
             self.assertFalse(any(name.startswith("swift-api/") for name in archive.namelist()))
         with zipfile.ZipFile(packs["kotlin"]) as archive:
             self.assertIn('href="bindings/kotlin/README.html"', archive.read("index.html").decode())
