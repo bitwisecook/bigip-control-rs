@@ -5,7 +5,6 @@
 
 pub mod pool;
 
-
 use std::{
     net::IpAddr,
     num::NonZeroUsize,

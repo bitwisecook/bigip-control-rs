@@ -139,7 +139,7 @@ impl<E: HttpExchange> RestSamples<E> {
     /// reply whose origin, pool identity or rows could not be verified.
     pub fn pool_health(&self, call: &Call, target: &PoolTarget) -> Result<PoolHealth, Problem> {
         let pool_path = target.pool.as_str();
-        let (status, pool_warning) = self.read(call, pool_path, |body, warning| {
+        let (status, pool_warning) = self.read(call, pool_path, None, |body, warning| {
             let rows = self.pool_rows(body, pool_path)?;
             let [row] = rows.as_slice() else {
                 return None;
@@ -151,7 +151,7 @@ impl<E: HttpExchange> RestSamples<E> {
         })?;
 
         let members_path = target.members.as_str();
-        let (members, members_warning) = self.read(call, members_path, |body, warning| {
+        let (members, members_warning) = self.read(call, members_path, None, |body, warning| {
             let rows = self.pool_rows(body, members_path)?;
             let members = rows
                 .iter()
