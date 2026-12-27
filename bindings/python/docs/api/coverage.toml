@@ -61,6 +61,20 @@ context = "Inspect the response age policy of the OCSP certificate validator."
 effect = "The field gives the configured limit for the lag of thisUpdate in an OCSP response. Use a response to check its timestamp against the policy. When this partial synthetic source omits the field, typed access reports bigip.view.not-loaded."
 usage = "The fixture supplies an explicit status-age of 180. It reads the typed validator field without checking a certificate."
 
+[projection_reviews."bigip_control.model.ltm.ProfileRtsp"]
+property = "idle_timeout"
+sample = 300
+context = "Inspect the RTSP profile when checking how long an idle connection can remain open."
+effect = "The value gives the configured idle period in seconds. After that period, the connection can be removed. Use connection evidence to check when it closes. If this partial source omits the field, typed access reports bigip.view.not-loaded."
+usage = "The synthetic source supplies an idle period of 300 seconds. The example reads it without opening an RTSP connection."
+
+[projection_reviews."bigip_control.model.ltm.ProfileSip"]
+property = "dialog_establishment_timeout"
+sample = 30
+context = "Inspect the SIP profile when checking the time allowed to establish a dialog."
+effect = "The value gives the configured dialog setup limit in seconds. Use SIP message timing to check how long a specific dialog takes to establish. If this partial source omits the field, typed access reports bigip.view.not-loaded."
+usage = "The synthetic source supplies a dialog setup limit of 30 seconds. The example reads it without sending SIP messages."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
