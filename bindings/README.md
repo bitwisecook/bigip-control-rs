@@ -13,6 +13,9 @@ The SDK runs in your program and shares version 1 of the offline protocol.
 - Python, Ruby and Tcl load native extensions. Java and Kotlin use JNI. JavaScript and TypeScript in Node.js use the Node-API addon.
 - The browser loads the WebAssembly module.
 
+For shell scripts, use [`f5ctl` and the shell libraries](https://github.com/bitwisecook/f5-cli/blob/main/shell/README.md).
+The [f5-cli repository](https://github.com/bitwisecook/f5-cli) also provides the BIG-IP agent skills and MCP server.
+
 Start with the [SDK examples by layer and language](examples.md), which you can
 run. Each manual links to its public reference. The
 [native documentation builds](../docs/native-tools.md) page gives the tools for
