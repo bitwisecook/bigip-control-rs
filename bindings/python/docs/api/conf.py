@@ -9,6 +9,7 @@ import re
 import runpy
 import shlex
 import tomllib
+from urllib.parse import urlsplit, urlunsplit
 
 from docutils import nodes
 from sphinx.ext.autodoc import MethodDocumenter
@@ -79,6 +80,24 @@ def glossary_definitions(app):
                     (anchor, " ".join(definition.astext().split())) for anchor in term["ids"]
                 )
     return definitions
+
+
+def link_published_designs(app, document, page):
+    """Use the matching rendered design when a manual links to its source."""
+    source = "https://github.com/bitwisecook/bigip-control-rs/blob/main/"
+    root = app.config.bigip_manual_root
+    if not urlsplit(root).scheme:
+        depth = app.builder.get_target_uri(page).count("/")
+        root = "../" * depth + root
+    for link in document.findall(nodes.reference):
+        target = link.get("refuri", "")
+        if not target.startswith(source):
+            continue
+        url = urlsplit(target.removeprefix(source))
+        if not url.path.startswith(("docs/design/", "docs/guides/")) or not url.path.endswith(".md"):
+            continue
+        rendered = root + url.path.removesuffix(".md") + ".html"
+        link["refuri"] = urlunsplit(("", "", rendered, url.query, url.fragment))
 
 
 def add_glossary_hover(app, document, _page):
@@ -254,6 +273,7 @@ def setup(app):
     app.connect("autodoc-process-docstring", format_generated_defaults)
     # Filter after Sphinx collects the navigation tree from the document.
     app.connect("doctree-read", keep_examples_in_page, priority=800)
+    app.connect("doctree-resolved", link_published_designs)
     app.connect("doctree-resolved", add_glossary_hover)
     app.connect("html-page-context", link_reference_examples)
     app.connect("build-finished", export_glossary_definitions)
