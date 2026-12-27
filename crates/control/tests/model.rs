@@ -73,7 +73,7 @@ fn a_vlan_group_keeps_typed_tunnel_members_and_exposes_mixed_targets() -> Result
         .try_into()
         .unwrap();
     assert_eq!(vlan.name(), Some("/Common/application"));
-    assert_eq!(vlan.tag()?.and_then(|tag| tag.value()), Some(230));
+    assert_eq!(vlan.tag()?.and_then(model::OrKeyword::value), Some(230));
     assert_eq!(
         mixed.names().map(String::from).collect::<Vec<_>>(),
         ["/Common/application", "/Common/offline-vxlan"]
