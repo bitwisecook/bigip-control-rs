@@ -194,14 +194,29 @@ export interface OutcomeActions {
   forbidIrreversible(): void;
   /** Accepts a revert that runs as ordered groups. */
   acceptOrdered(): void;
-  /** A new transaction that restores the values before the run, and its outcome. */
+  /**
+   * Starts a checked inverse transaction with its own run and request ID.
+   * A satisfied run owns no change and rejects with `bigip.revert.not-owned`.
+   * The returned {@link OutcomeActions.run | run} belongs to the inverse.
+   * If the wait fails with an inverse run ID, reopen that run.
+   */
   revert(options?: WaitOptions): Promise<Outcome>;
 }
 
 /**
- * The outcome of a run. The device has the values of the change: a failure is always an error, and not an outcome.
- * `committed` is false if no evidence shows that this run made the change. The device had the values before, or a
- * declaration was sent and its answer was lost. The `state` is then `satisfied`, and there is nothing to revert.
+ * The result of a run that reached the requested values.
+ *
+ * With `state: "committed"`, the `attempt` names the write that this run owns.
+ * With `state: "satisfied"`, the run found the desired values but has no proof
+ * that it wrote them. That result has `committed: false` and `attempt: null`.
+ * An unfinished or failed run can reject while you wait for its outcome.
+ *
+ * Read {@link OutcomeActions.run | run} and the result fields locally.
+ * Await {@link OutcomeActions.revert | revert()} to restore the values through
+ * a new checked transaction. Save the new run ID separately.
+ *
+ * [Run the prepare, commit and revert fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/prepared-switch.mts) ·
+ * [Shared execution sequence](https://bitwisecook.github.io/bigip-control-rs/docs/design/execution-timelines.html#checked-execution-sequence)
  */
 export type Outcome = OutcomeActions & (
   | { readonly state: "committed"; readonly committed: true; readonly attempt: string }

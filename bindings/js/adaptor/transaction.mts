@@ -65,14 +65,39 @@ function plain(value: FieldInput | Value | null): RawValue {
 export let preparedOf: (raw: RawPrepared) => Prepared;
 
 /**
- * A transaction that ran each step before its switch, and holds its locks. The handle renews the locks until
- * `commit`, `stop`, `close` or the hold limit. A commit or a stop uses the handle up. A second use gives
- * `bigip.prepare.done`, a `ConflictError`. `await using` closes it.
+ * An admitted transaction that has staged the steps before its switch.
+ *
+ * Await {@link Draft.prepare} to get this handle. It can write drafts and hold locks.
+ * Read {@link Prepared.preview} or {@link Prepared.run} locally. Await
+ * {@link Prepared.commit} to send the switch or {@link Prepared.stop} to end
+ * the preparation before it sends. When either method enters native execution,
+ * it consumes the handle. A second use rejects with `bigip.prepare.done`.
+ *
+ * Use `await using` to release the handle. To end the preparation immediately,
+ * call `stop()` while you still have it. The `bigip-control/sync` entry returns
+ * these results on the caller's thread and uses `timeout` in milliseconds.
+ * The main entry returns promises and takes an `AbortSignal` in {@link WaitOptions}.
+ * Use only synchronous exchange, credentials and resolver callbacks with the
+ * sync entry. Async callbacks need the event loop while a sync call holds it.
+ *
+ * <a id="prepared-switch-example"></a>
+ *
+ * Run the [complete fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/prepared-switch.mts)
+ * with Node.js 24 or later. It prepares a pool-member change, commits the same
+ * run, then reverts it in a separate run. A second preparation stops through
+ * the sync entry and releases its locks. Expect `prepared 2n`, `committed 5n`,
+ * `reverted 2n` and `stopped 2n`.
+ *
+ * {@includeCode ../examples/adaptor/prepared-switch.mts}
+ *
+ * [Shared execution sequence](https://bitwisecook.github.io/bigip-control-rs/docs/design/execution-timelines.html#checked-execution-sequence) ·
+ * [Admission](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Admission) ·
+ * [Callback contract](https://bitwisecook.github.io/bigip-control-rs/docs/design/async-calls.html#the-callback-abi)
  */
 export class Prepared implements AsyncDisposable {
   readonly #handle: PreparedHandle;
   #closed = false;
-  /** The run. Its state is `prepared` until a commit or a stop. */
+  /** The admitted run. Await {@link Run.status} to read its recorded state. */
   readonly run: Run;
   /** The qualified preview that the run prepared. */
   readonly preview: Preview;
@@ -87,17 +112,28 @@ export class Prepared implements AsyncDisposable {
     Object.freeze(this);
   }
 
-  /** Sends the switch, then waits for the outcome. An abort ends the wait only. */
+  /**
+   * Sends the switch and waits for the {@link Outcome}. An abort ends the wait.
+   * If the switch may have reached BIG-IP, retain {@link Prepared.run} and call
+   * {@link Run.outcome} to resolve that attempt.
+   */
   async commit(options?: WaitOptions): Promise<Outcome> {
     return wait(options, (sync, call) => native().preparedCommit(sync, call, this.#handle), outcomeOf);
   }
 
-  /** Aborts before the switch and gives up the locks. */
+  /**
+   * Ends preparation before the switch and releases its locks. It removes
+   * staged drafts and copies. An earlier in-place store can remain.
+   */
   async stop(options?: WaitOptions): Promise<RunStatus> {
     return wait(options, (sync, call) => native().preparedStop(sync, call, this.#handle), statusOf);
   }
 
-  /** Frees the handle. Without a commit or a stop, the locks expire, and the hold limit aborts the run. */
+  /**
+   * Releases the handle and stops renewing its locks. The locks expire. At
+   * the next recovery, the hold limit can abort the run. Use {@link Prepared.stop}
+   * to end a preparation explicitly.
+   */
   async close(): Promise<void> {
     if (this.#closed) return;
     this.#closed = true;
@@ -221,8 +257,9 @@ export class Draft extends DraftFacts implements AsyncDisposable {
   }
 
   /**
-   * Locks, runs each step before the switch, and stops before it. The `Prepared` renews the locks until its commit,
-   * its stop, its close or the hold limit.
+   * Acquires locks and runs the steps that precede the switch. It returns a
+   * {@link Prepared} handle with an admitted run and holds the switch for your
+   * decision. The handle renews the locks until commit, stop, release or the hold limit.
    */
   async prepare(options?: WaitOptions): Promise<Prepared> {
     return wait(options, (sync, call) => native().txPrepare(sync, call, this.#handle), preparedOf);
