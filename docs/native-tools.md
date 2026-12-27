@@ -47,6 +47,34 @@ close $source
 manual destroy
 ```
 
+## Swift
+
+Use Xcode with SwiftPM and DocC. To generate the native reference and stage
+it in the Pages directory, run:
+
+```sh
+python3 tools/build-swift-reference.py dist/pages/swift-api
+```
+
+The build extracts the [SwiftPM symbol graphs](https://docs.swift.org/main/documentation/packagemanagerdocs/packagedumpsymbolgraph/).
+DocC builds one archive for each public Swift module and joins the archives
+under the Swift API index. Pages publishes the result at
+`swift-api/documentation/index.html`. The portable Swift manual contains the
+authored guide and links to the hosted reference.
+
+## Kotlin
+
+Use Java 21 and Gradle 9.5.1 to build the native HTML reference:
+
+```sh
+python3 tools/build-kotlin-reference.py dist/pages/kotlin-api
+```
+
+The build compiles the Java binding from the same checkout so Dokka can link
+the types that Kotlin reuses. The [Dokka HTML generator](https://kotlinlang.org/docs/dokka-html.html)
+writes the Kotlin reference. Pages publishes it at `kotlin-api/index.html`.
+The portable Kotlin manual includes the native Kotlin pages.
+
 ## Build the Rust API reference
 
 This command builds the full Pages manual. It includes Rustdoc, the Python

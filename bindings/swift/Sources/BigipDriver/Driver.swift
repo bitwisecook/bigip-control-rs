@@ -36,6 +36,7 @@ public class Driver: DriverOrder, @unchecked Sendable {
 
 /// The iControl REST driver, for reads and writes.
 public final class RestDriver: Driver, @unchecked Sendable {
+    /// - Parameter connection: The iControl REST connection to the device.
     /// - Parameter tmui: The tmui driver of the same device, for the items that only the
     ///   Configuration utility writes.
     public init(_ connection: Connection, tmui: TmuiDriver? = nil) throws(BigipError) {
@@ -47,6 +48,7 @@ public final class RestDriver: Driver, @unchecked Sendable {
 /// The tmsh driver, for reads and writes.
 public final class TmshDriver: Driver, @unchecked Sendable {
     /// - Parameters:
+    ///   - connection: The connection that carries tmsh commands to the device.
     ///   - tmui: The tmui driver of the same device, for the items that only the Configuration
     ///     utility writes.
     ///   - asm: A carrier of the `/mgmt/tm/asm` routes, such as `Connection.asmShell(_:)`.
@@ -80,6 +82,7 @@ public enum ArchiveFormat: String, Sendable, CaseIterable {
 /// The archive driver (UCS, SCF or QKView), over a file or bytes: read-only.
 public final class ArchiveDriver: Driver, @unchecked Sendable {
     /// - Parameters:
+    ///   - connection: The file or byte source for the saved configuration.
     ///   - format: The expected format. Nil infers it.
     ///   - passphrase: The passphrase of an encrypted UCS. The resolver of the providers gives its
     ///     value when the first read opens the file.

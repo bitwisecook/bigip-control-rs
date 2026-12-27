@@ -136,6 +136,8 @@ extension Catalogue {
 
 extension BigipAdaptor.Device {
     /// Loads every object of some kinds, such as `load(Ltm.Virtual.self, follow: ["pool"])`.
+    /// - Parameter type: The first generated object type to read.
+    /// - Parameter more: Additional object types to read in the same load.
     /// - Parameter follow: Paths of links with the catalogue names of the fields. The view then also
     ///   has the objects at their ends.
     /// - Parameter whole: The account sees every partition, so a missing object is absent.

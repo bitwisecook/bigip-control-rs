@@ -34,6 +34,7 @@ public final class Device: Sendable {
     /// Loads objects into a view: every object of some kinds, or the keys, or both, and each
     /// object that a link path reaches. `BigipModel` adds a load of its structs.
     /// - Parameter kinds: Catalogue kinds, such as `ltm/pool`.
+    /// - Parameter keys: The keys of individual objects to read.
     /// - Parameter follow: Paths of links, such as `profiles.cert-key-chain.cert`.
     /// - Parameter whole: The account sees every partition, so a missing object is absent.
     /// - Parameter partial: A kind that the device refuses does not fail the load, and
@@ -123,7 +124,13 @@ public final class Device: Sendable {
     /// Records an ownership claim of each object in the journal, with no change to its fields.
     /// With `expected`, each object must be as that view read it: otherwise `bigip.adopt.changed`.
     /// All claims are written, or none.
-    /// - Parameter managed: The managed fields. None is the full object.
+    /// - Parameters:
+    ///   - keys: The objects to record in the journal.
+    ///   - owner: The application or controller that will manage these objects.
+    ///   - managed: The fields the owner can change. An empty list covers every field.
+    ///   - actor: The identity that requests adoption.
+    ///   - approval: The approval reference to retain in the journal.
+    ///   - expected: The reviewed view, when the objects must still have those revisions.
     public func adopt(
         _ keys: [Key], owner: String, managed: [String] = [], actor: String, approval: String,
         expected: View? = nil

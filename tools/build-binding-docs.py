@@ -45,7 +45,7 @@ MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides", DESIGN_FOLDE
                   "docs/lab-results", "docs/reviews")
 DOC_IMAGES = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
-SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
+SITE_FOLDERS = {"coverage", "reference", "rustdoc", "swift-api", "kotlin-api", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
 MANUALS = {
     "rust": ("crates/control/docs/index.html", "crates/control/docs", "reference/rust", "rustdoc"),
@@ -60,7 +60,7 @@ MANUALS = {
     "typescript": ("bindings/js/typescript.html", "bindings/js/docs/typescript", "reference/typescript"),
     "wasm": ("bindings/wasm/README.html", "bindings/wasm/docs", "reference/wasm"),
     "swift": ("bindings/swift/README.html", "bindings/swift/docs"),
-    "kotlin": ("bindings/kotlin/README.html", "bindings/kotlin/docs"),
+    "kotlin": ("bindings/kotlin/README.html", "bindings/kotlin/docs", "kotlin-api"),
 }
 ERROR_EXAMPLES = (
     "bindings/tests/test_error_matrix.py", "fixtures/errors/matrix.json",
@@ -77,15 +77,15 @@ EXAMPLE_FILES = {
              "bindings/java/examples/estate/BigipEstate.java", "bindings/java/examples/estate.svg", "bindings/java/examples/orchestrator/BigipRollout.java", "bindings/java/examples/canary.svg", "bindings/java/examples/adaptor/BigipArchive.java", "bindings/java/examples/adaptor/BigipCertificatePath.java", "bindings/java/examples/driver/BigipTmsh.java", "bindings/java/examples/driver/BigipRest.java", "bindings/java/examples/driver/BigipInspectRest.java", "bindings/java/examples/driver/BigipRestTarget.java",
              "bindings/java/examples/profile/BigipRuleTiming.java", "bindings/java/examples/profile/BigipSampleTiming.java", "bindings/java/examples/profile/BigipSampleConnections.java", "bindings/java/examples/driver/BigipDeclared.java", "bindings/java/examples/secret/BigipSecrets.java", "bindings/java/examples/secret/BigipWriteSecret.java", "bindings/java/examples/driver/BigipTmshChange.java", "bindings/java/examples/transport/BigipDriver.java", "bindings/java/examples/adaptor/BigipPoolMembers.java", "bindings/java/examples/adaptor/BigipMonitorTiming.java", "bindings/java/examples/adaptor/BigipVirtualConfiguration.java", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
-    "c": ("bindings/c/examples/connect.h", "bindings/c/examples/estate/estate_readers.c", "bindings/c/examples/estate/estate-readers.svg",
+    "c": ("bindings/c/examples/adaptor/checked_change.c", "bindings/c/examples/connect.h", "bindings/c/examples/estate/estate_readers.c", "bindings/c/examples/estate/estate-readers.svg",
             "bindings/c/examples/estate/estate.c", "bindings/c/examples/estate.svg",
             "bindings/c/examples/orchestrator/rollout.c", "bindings/c/examples/canary.svg", "bindings/c/examples/adaptor/archive.c", "bindings/c/examples/adaptor/tmsh.c", "bindings/c/examples/driver/rest.c", "bindings/c/examples/driver/inspect_rest.c", "bindings/c/examples/driver/rest_target.c", "fixtures/archive-objects.scf",
           "bindings/c/examples/profile/rule_timing.c", "bindings/c/examples/profile/sample_timing.c", "bindings/c/examples/profile/sample_connections.c", "bindings/c/examples/driver/declared.c", "bindings/c/examples/secret/secrets.c", "bindings/c/examples/secret/write_secret.c", "bindings/c/examples/driver/tmsh_change.c", "bindings/c/examples/transport/driver.c", "bindings/c/examples/adaptor/pool_members.c", "bindings/c/examples/adaptor/monitor_timing.c", "bindings/c/examples/adaptor/virtual_configuration.c", "fixtures/profiler/rule-timing.json"),
-    "cpp": ("bindings/cpp/examples/connect.hpp", "bindings/cpp/examples/estate/estate_readers.cpp", "bindings/cpp/examples/estate/estate-readers.svg",
+    "cpp": ("bindings/cpp/examples/adaptor/checked_change.cpp", "bindings/cpp/examples/connect.hpp", "bindings/cpp/examples/estate/estate_readers.cpp", "bindings/cpp/examples/estate/estate-readers.svg",
             "bindings/cpp/examples/estate/estate.cpp", "bindings/cpp/examples/estate.svg",
             "bindings/cpp/examples/orchestrator/rollout.cpp", "bindings/cpp/examples/canary.svg", "bindings/cpp/examples/adaptor/archive.cpp", "bindings/cpp/examples/adaptor/tmsh.cpp", "bindings/cpp/examples/driver/rest.cpp", "bindings/cpp/examples/driver/inspect_rest.cpp", "bindings/cpp/examples/driver/rest_target.cpp", "fixtures/archive-objects.scf",
             "bindings/cpp/examples/profile/rule_timing.cpp", "bindings/cpp/examples/profile/sample_timing.cpp", "bindings/cpp/examples/profile/sample_connections.cpp", "bindings/cpp/examples/driver/declared.cpp", "bindings/cpp/examples/secret/secrets.cpp", "bindings/cpp/examples/secret/write_secret.cpp", "bindings/cpp/examples/driver/tmsh_change.cpp", "bindings/cpp/examples/transport/driver.cpp", "bindings/cpp/examples/adaptor/certificate_path.cpp", "bindings/cpp/examples/adaptor/pool_members.cpp", "bindings/cpp/examples/adaptor/monitor_timing.cpp", "bindings/cpp/examples/adaptor/virtual_configuration.cpp", "fixtures/profiler/rule-timing.json"),
-    "rust": ("crates/control/examples/inspect_rest.rs", "crates/control/examples/route_catalogue.rs",
+    "rust": ("crates/control/examples/checked_change.rs", "crates/control/examples/inspect_rest.rs", "crates/control/examples/route_catalogue.rs",
              "crates/control/examples/destination.rs", "crates/control/examples/layers.rs",
              "fixtures/profiler/branch-trace.txt", "fixtures/profiler/opcode-probe.jsonl",
              "fixtures/rest-stats.jsonl",
@@ -157,7 +157,7 @@ EXAMPLE_FILES = {
             "bindings/tcl/examples/estate/estate.tcl", "bindings/tcl/examples/estate/plan.tcl",
             "bindings/tcl/examples/orchestrator/rollout.tcl", "bindings/tcl/examples/adaptor/monitor_policy.tcl",
             "bindings/tcl/examples/estate.svg", "bindings/tcl/examples/canary.svg"),
-    "go": ("bindings/go/examples/connect/connect.go", "bindings/go/examples/adaptor/certificate-path/main.go", "bindings/go/examples/adaptor/object/main.go",
+    "go": ("bindings/go/examples/adaptor/checked-change/main.go", "bindings/go/examples/connect/connect.go", "bindings/go/examples/adaptor/certificate-path/main.go", "bindings/go/examples/adaptor/object/main.go",
         "bindings/go/examples/driver/inspect-rest/main.go", "bindings/go/examples/adaptor/archive/main.go", "bindings/go/examples/driver/rest-target/main.go", "fixtures/archive-objects.scf",
         "bindings/go/examples/profile/timing/main.go", "fixtures/profiler/rule-timing.json",
         "bindings/go/examples/profile/sample-timing/main.go",
@@ -570,6 +570,15 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the binding manuals (make docs)")
     out.mkdir(parents=True, exist_ok=True)
+    staged_references = {
+        language: (out / entry, label)
+        for language, entry, label in (
+            ("swift", "swift-api/documentation/index.html", "Native Swift API reference (DocC)"),
+            ("kotlin", "kotlin-api/index.html", "Native Kotlin API reference (Dokka)"),
+        ) if (out / entry).is_file()
+    }
+    for entry, _ in staged_references.values():
+        native_binding_docs.declare_colour_schemes(out / entry.relative_to(out).parts[0])
     sources = sorted(path for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.md"))
     sources += [ROOT / "docs/build-bindings.md", ROOT / "docs/native-tools.md", ROOT / "docs/plan.md"]
     pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
@@ -645,6 +654,10 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         if api_inventory and path == ROOT / "bindings/coverage.md":
             inventory = relative(out / "coverage/index.html", dest.parent)
             html = html.replace("</h1>", f'</h1><p><a href="{inventory}">Full API inventory</a></p>', 1)
+        for language, (entry, label) in staged_references.items():
+            if dest in {out / MANUALS[language][0], out / "index.html"}:
+                href = relative(entry, dest.parent)
+                html += f'<p><a href="{href}">{label}</a></p>'
         if rustdoc and dest == out / MANUALS["rust"][0]:
             api = relative(out / "rustdoc/bigip_control/index.html", dest.parent)
             html += f'<p><a href="{api}">Generated Rust API documentation</a></p>'
