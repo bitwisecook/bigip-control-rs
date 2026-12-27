@@ -32,6 +32,43 @@ Glossary
       A group of targets for one DNS record type, with the settings that
       control how BIG-IP DNS chooses candidate answers.
 
+   Time to live
+      The number of seconds a resolver can retain a DNS record in its cache.
+      The remaining TTL decreases while the record is cached.
+
+   Negative caching
+      A resolver stores a negative DNS result for later queries. For a name
+      or record type that does not exist, the authority section's
+      :term:`SOA` carries the cache time. See `RFC 2308, section 5
+      <https://www.rfc-editor.org/rfc/rfc2308.html#section-5>`__.
+
+   SOA
+      Start of Authority. A DNS record with information about a zone.
+      In a negative answer it also supplies the :term:`time to live <Time to live>` for
+      that result.
+
+   SVCB
+      Service Binding. A DNS record type that can identify alternative
+      endpoints and their connection parameters. See `RFC 9460, section 2
+      <https://www.rfc-editor.org/rfc/rfc9460.html#section-2>`__.
+
+   HTTPS record
+      A :term:`SVCB`-compatible DNS record type for an HTTPS origin. It can
+      give the client an alternative endpoint and parameters such as an
+      application protocol or port. See `RFC 9460, section 9
+      <https://www.rfc-editor.org/rfc/rfc9460.html#section-9>`__.
+
+   PCP
+      Port Control Protocol. A client uses it to request or manage a port
+      mapping at an upstream device such as a NAT or firewall.
+      See `RFC 6887, section 1 <https://www.rfc-editor.org/rfc/rfc6887.html#section-1>`__.
+
+   MAP-T
+      Mapping of Address and Port using Translation. It uses configured
+      mapping rules to carry IPv4 traffic across an IPv6 network by
+      translating packet headers. See `RFC 7599, section 5
+      <https://www.rfc-editor.org/rfc/rfc7599.html#section-5>`__.
+
    Backend pool
       The group of servers that receives application traffic from a BIG-IP
       listener. In the example, these servers run the checkout application.

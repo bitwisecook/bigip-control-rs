@@ -92,43 +92,43 @@ usage = "The synthetic source supplies a fallback of 7200 seconds. The example r
 [projection_reviews."bigip_control.model.ltm.ProfilePcp"]
 property = "max_mapping_lifetime"
 sample = 1800
-context = "Inspect the Port Control Protocol profile before comparing allowed mapping lifetimes."
+context = "Inspect the :term:`Port Control Protocol <PCP>` profile before comparing allowed mapping lifetimes."
 effect = "The value gives the maximum permitted mapping lifetime in seconds. Use the actual mapping or its protocol response to find the granted lifetime. If this partial source omits the profile field, typed access reports bigip.view.not-loaded."
 usage = "The synthetic source supplies a ceiling of 1800 seconds. The example reads it without creating or renewing a mapping."
 
 [projection_reviews."bigip_control.model.ltm.ProfileMapT"]
 property = "port_offset"
 sample = 4
-context = "Inspect the MAP-T profile when checking the configured port-set rule for IPv4 and IPv6 translation."
+context = "Inspect the :term:`MAP-T` profile when checking the configured port-set rule for IPv4 and IPv6 translation."
 effect = "The value gives the length of the port offset in bits. Use the full mapping rule to determine a port set. If this partial source omits the profile field, typed access reports bigip.view.not-loaded."
 usage = "The synthetic source supplies a port offset length of 4 bits. The example reads it without translating a packet."
 
 [projection_reviews."bigip_control.model.gtm.PoolHttps"]
 property = "ttl"
 sample = 45
-context = "Inspect the HTTPS record pool to review successful DNS answer caching."
-effect = "The value gives the configured time to live in seconds for an answer from this pool. Inspect the DNS reply to find the TTL sent to a resolver. If this partial source omits the field, typed access reports bigip.view.not-provided."
+context = "Inspect the :term:`HTTPS record` pool to review successful DNS answer caching."
+effect = "The value gives the configured :term:`time to live <Time to live>` in seconds for an answer from this pool. Inspect the DNS reply to find the TTL sent to a resolver. If this partial source omits the field, typed access reports bigip.view.not-provided."
 usage = "The synthetic source supplies an answer TTL of 45 seconds. The example reads it without sending a DNS query."
 
 [projection_reviews."bigip_control.model.gtm.PoolSvcb"]
 property = "ttl"
 sample = 75
-context = "Inspect the Service Binding (SVCB) record pool when reviewing how long resolvers can retain its answers."
+context = "Inspect the :term:`Service Binding (SVCB) <SVCB>` record pool when reviewing how long resolvers can retain its answers."
 effect = "The value gives the configured answer TTL in seconds. Use a DNS reply to find the TTL for a specific answer. If this partial source omits the field, typed access reports bigip.view.not-provided."
 usage = "The synthetic source supplies an answer TTL of 75 seconds. The example reads it without publishing a Service Binding record."
 
 [projection_reviews."bigip_control.model.gtm.WideipHttps"]
 property = "failure_rcode_ttl"
 sample = 0
-context = "Inspect the HTTPS Wide IP when reviewing cache policy for its configured failure response."
-effect = "The value gives the negative-cache TTL in seconds for the Start of Authority (SOA) record of that response. Zero omits that SOA record. If this partial source omits the field, typed access reports bigip.view.not-provided."
+context = "Inspect the HTTPS :term:`Wide IP` when reviewing :term:`negative caching` for its failure response."
+effect = "The value gives the negative-cache TTL in seconds for the :term:`Start of Authority (SOA) <SOA>` record of that response. Zero omits that SOA record. If this partial source omits the field, typed access reports bigip.view.not-provided."
 usage = "The synthetic source explicitly supplies zero. The example reads that value without generating a DNS failure response."
 
 [projection_reviews."bigip_control.model.gtm.WideipSvcb"]
 property = "failure_rcode_ttl"
 sample = 120
-context = "Inspect the SVCB Wide IP when comparing negative caching policies for service discovery."
-effect = "The value gives the negative-cache TTL in seconds for the Start of Authority (SOA) record of its configured failure response. Inspect a DNS reply to check the records actually sent to a resolver. If this partial source omits the field, typed access reports bigip.view.not-provided."
+context = "Inspect the :term:`SVCB` :term:`Wide IP` when comparing :term:`negative caching` policies for service discovery."
+effect = "The value gives the negative-cache TTL in seconds for the :term:`Start of Authority (SOA) <SOA>` record of its configured failure response. Inspect a DNS reply to check the records actually sent to a resolver. If this partial source omits the field, typed access reports bigip.view.not-provided."
 usage = "The synthetic source supplies a negative-cache TTL of 120 seconds. The example reads the policy without publishing or caching a DNS response."
 
 [families.object-identity]
