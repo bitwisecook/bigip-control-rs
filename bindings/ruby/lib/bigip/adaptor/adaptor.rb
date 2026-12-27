@@ -16,10 +16,11 @@ require_relative "run"
 require_relative "fixture"
 
 module BigIP
-  # Opens the drivers for one or more authorities and gives access to their
-  # devices and recorded runs. Pass an authority-to-driver map to Adaptor.open.
-  # Adaptor#device selects an {authority}[link:../python-api/glossary.html#term-Authority]
+  # Use Adaptor.open to give each named authority its drivers. Adaptor#device
+  # selects an {authority}[link:../python-api/glossary.html#term-Authority]
   # without a read. Device#load reads through the selected driver's connection.
+  # A Device keeps a reference to its Adaptor. Ruby releases their native
+  # handles when it collects the objects.
   #
   # A call that does I/O waits on the caller thread and releases the GVL. A
   # +timeout:+ is in seconds. If the timeout ends a wait after admission, the
@@ -37,14 +38,20 @@ module BigIP
   #
   # == Open a saved source
   #
-  # From the source tree or unpacked manual, use
-  # <tt>ruby bindings/ruby/examples/adaptor/archive_evidence.rb</tt> with the gem installed.
+  # Use Connection.file and ArchiveDriver.new for the saved SCF. Adaptor.open
+  # associates that driver with +snapshot+. Adaptor#device returns its Device.
+  # A Device#load in the complete example reads the file and follows the pool link.
   #
-  # Expect <tt>snapshot present /Tenant/App/backend</tt>. The archive driver reads the saved SCF.
+  #   source = BigIP::Connection.file("fixtures/archive-objects.scf")
+  #   adaptor = BigIP::Adaptor.open({ "snapshot" => BigIP::ArchiveDriver.new(source, format: :scf) })
+  #   device = adaptor.device("snapshot")
   #
-  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/archive_evidence.rb]
-  #
-  #   :include: adaptor/archive_evidence.rb
+  # With the gem installed, run the
+  # {complete example}[link:../bindings/ruby/examples/adaptor/archive_evidence.rb]
+  # from the source tree or unpacked manual. Expect
+  # <tt>snapshot present /Tenant/App/backend</tt>. See
+  # {Read a saved listener}[link:../bindings/ruby/docs/getting-started.html#read-a-saved-listener-and-tls-association]
+  # for the command and fixture.
   class Adaptor
     # Opens an adaptor. The drivers are a Hash from each authority to a configuration driver,
     # an ArchiveDriver, or an Array of live drivers in order. A configuration read uses the next driver only when
@@ -92,7 +99,9 @@ module BigIP
     end
     private_class_method :native_driver
 
-    # The Device of an authority. No I/O.
+    # Returns the Device for a registered authority without reading the source.
+    # An unknown authority raises NotFoundError with code +bigip.adaptor.authority+.
+    # Use Error#code to read the stable code.
     def device(authority)
       native_device(authority.to_s)
     end
