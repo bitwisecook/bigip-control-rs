@@ -763,6 +763,9 @@ static void workload_constructors_return_unadmitted_drafts() {
     const bigip::SecretToken inputs{"inputs", std::nullopt, "v1"};
     const auto classic = device.iapp_creation("/P/shop", "/P/web", 5, inputs, "payments", "classic");
     assert(classic.request_id() == "classic" && !classic.run());
+    const auto lx = device.iapps_lx_creation("shop", "91f50c46-cbc2-45cc-a086-e9ef9383eb3e", 6,
+                                            inputs, "payments", "lx");
+    assert(lx.request_id() == "lx" && !lx.run());
     const auto native = device.workload(
         R"({"version":1,"application":"shop","owner":"payments","components":{"web":{"kind":"ltm/pool","role":"east","name":"/P/web"}}})",
         R"({"east":"east-a"})", "native");

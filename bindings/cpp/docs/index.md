@@ -514,6 +514,18 @@ To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 
 <!-- example: source bindings/cpp/examples/adaptor/virtual_configuration.cpp -->
 
+## Draft workloads
+
+`Device::workload()` compiles a native workload with a role-to-authority
+map. Use `declared_workload()` for the built-in Declarative API. Use
+`iapp_creation()` or `iapps_lx_creation()` to draft those workload types
+with reviewed templates and protected input tokens. These methods return a
+device transaction. Load and review its preview before you admit a run.
+Use `workload_status()` to read device-reported state for a native workload.
+
+[Workload engine design](../../../docs/design/layers.md#engines)
+· [Draft fixture](../tests/adaptor/adaptor_test.cpp)
+
 ## Review Declarative Onboarding
 
 Use `Device::onboarding_extension()` to read the installed extension.
