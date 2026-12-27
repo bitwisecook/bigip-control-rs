@@ -4,7 +4,7 @@ digraph driver_composition {
   edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
 
   adaptor [label="Adaptor\nOne driver per authority"];
-  cache [label="Optional configuration cache", fillcolor="#e8f4ec"];
+  cache [label="Optional configuration cache", fillcolor="#dcf4e3"];
   rule [label="Composable driver\nOrdered selection rule", fillcolor="#f5f2e8"];
   rest [label="REST driver"];
   tmsh [label="tmsh driver"];
