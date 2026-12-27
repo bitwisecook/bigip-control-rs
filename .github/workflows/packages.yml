@@ -271,6 +271,7 @@ jobs:
           mkdir -p dist/pages
           printf '%s\n' "$GITHUB_SHA" > dist/pages/source-revision.txt
           make docs-native SOURCE_REF="$GITHUB_SHA"
+          python bindings/python/docs/api/audit_coverage.py --html dist/pages/python-api
           for page in index.html docs/guides/README.html docs/design/layers.html \
             docs/design/device-onboarding.html docs/plan.html python-api/glossary.html; do
             test -s "dist/pages/$page"
