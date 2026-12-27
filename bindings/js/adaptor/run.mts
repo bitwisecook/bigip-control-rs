@@ -60,8 +60,9 @@ export interface RunDecision {
 }
 
 /**
- * The options of each async call. An abort rejects the promise with `signal.reason` at once. Before the admission, it
- * also ends the request: nothing is sent, and there is no run. After the admission, it stops only the wait.
+ * The options of each async call. An abort rejects the promise with `signal.reason`.
+ * Before admission it ends the request with no recorded run or native write.
+ * After admission it ends the caller's wait and the run can continue.
  */
 export interface WaitOptions {
   signal?: AbortSignal | undefined;
@@ -119,7 +120,8 @@ export let runOf: (raw: RawRun) => Run;
  * `outcome()` can continue the same operation and resolve an uncertain attempt.
  * Reopen it by ID from another process with the same durable journal.
  *
- * [Recover an admitted run](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
+ * [Node.js recovery](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#recover-the-same-run) ·
+ * [TypeScript recovery](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
  * [Run admission and caller waits](https://bitwisecook.github.io/bigip-control-rs/docs/design/async-calls.html#run-admission-and-caller-waits)
  */
 export class Run {

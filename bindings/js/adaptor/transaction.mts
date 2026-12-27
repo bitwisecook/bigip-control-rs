@@ -203,12 +203,19 @@ export class Draft extends DraftFacts implements AsyncDisposable {
       raw => (raw === null ? null : runOf(raw)));
   }
 
-  /** Qualifies, admits with the request ID, and gives the run without a wait. */
+  /** Qualifies and admits the change with the request ID. Returns its run before waiting for the outcome. */
   async submit(options?: WaitOptions): Promise<Run> {
     return wait(options, (sync, call) => native().txSubmit(sync, call, this.#handle), runOf);
   }
 
-  /** Submits, then waits for the outcome. An abort ends the wait; the run continues in `tx.run`. */
+  /**
+   * Qualifies and admits the change, then waits for the outcome. An abort
+   * rejects with the caller's `signal.reason`. Before admission, the request
+   * ends with no recorded run and no native write. After admission, the run
+   * can continue. Read its handle from `tx.run` and inspect its outcome.
+   *
+   * [Run the cancellation cases](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#stop-a-wait-at-the-admission-boundary)
+   */
   async commit(options?: WaitOptions): Promise<Outcome> {
     return wait(options, (sync, call) => native().txCommit(sync, call, this.#handle), outcomeOf);
   }

@@ -45,7 +45,7 @@ admission does not create a deployment result.
 
 `await tx.commit()` asks the adaptor to admit the change, then waits for its
 result. The main entry point uses promises. The
-[`bigip-control/sync` entry](../../README.md#open-an-adaptor) blocks the caller.
+[`bigip-control/sync` entry](../../README.md#the-sync-entry) blocks the caller.
 It uses the same preview and journal contracts.
 
 | Evidence | Decision |
@@ -82,6 +82,53 @@ try {
 
 [Run](../../../../typescript-api/classes/Run.html) · [Error fields and delivery](../../../../docs/design/errors.md#structured-fields)
 · [Restart with a saved run](../../../../docs/design/async-calls.md#recovering-an-admitted-run)
+
+## Stop a wait at the admission boundary
+
+The promise rejects with `signal.reason` in both cases. If cancellation ends
+qualification before admission, the fixture records no run and no writes.
+Once the core admits the run, the caller can stop waiting and inspect the
+same run through `tx.run`. Call `outcome()` with a fresh signal or with no
+signal to wait for that run.
+
+<a id="inspect-an-admitted-run"></a>
+
+<!-- example-links: node-admission-boundary -->
+
+```javascript
+const committed = tx.commit({ signal: controller.signal });
+await driver.arrived;
+controller.abort(reason);
+await assert.rejects(committed, error => error === reason);
+const admitted = tx.run;
+assert.ok(admitted);
+driver.release();
+const receipt = await admitted.outcome();
+assert.equal(receipt.committed, true);
+```
+
+This excerpt uses the fixture driver to hold the first write after admission.
+It releases the write after the promise rejects. The complete test checks that
+the run commits once and its ID stays the same.
+
+With the installed Node.js package, run the
+[complete test](../../test/adaptor/call.test.mjs). Keep its
+[fixture helpers](../../test/adaptor/lab.mjs) and
+[worker fixture](../../test/adaptor/worker.fixture.mjs) in the same folder.
+All three files are in the source tree and the unpacked manual.
+
+```sh
+BIGIP_NATIVE_REQUIRED=1 node --test bindings/js/test/adaptor/call.test.mjs
+```
+
+Expect the cases to pass, including the held read before admission and held
+write after admission. The suite uses a memory fixture with no BIG-IP address
+or credentials. `BIGIP_NATIVE_REQUIRED=1` makes a missing native module fail
+the test.
+
+[Run admission and caller waits](../../../../docs/design/async-calls.md#run-admission-and-caller-waits) ·
+[Cancellation](../../../../docs/glossary.rst#term-Cancellation) ·
+[Transaction commit](../../../../typescript-api/classes/Transaction.html#commit)
 
 ## Replay the fixture cases
 

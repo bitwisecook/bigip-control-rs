@@ -101,7 +101,13 @@ export class Adaptor implements AsyncDisposable {
     return deviceOf(unwrap(native().adaptorDevice(this.#open.handle, String(authority))), String(authority));
   }
 
-  /** Finds a run by its ID, from this or another process. */
+  /**
+   * Reopens a run by ID in this adaptor's journal. Use the same durable journal
+   * to reopen it from another process. Call `status()` to inspect the record or
+   * `outcome()` to continue that run.
+   *
+   * [Reopen the run after a lost reply](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#recover-the-same-run)
+   */
   async run(id: string, options?: WaitOptions): Promise<Run> {
     const { handle } = this.#open;
     return wait(options, (sync, call) => native().adaptorRun(sync, call, handle, String(id)), runOf);

@@ -337,6 +337,7 @@ export interface InDoubtError {
  * run with `status()`, then use `outcome()` to resolve the existing attempt.
  * Keep the original operation and its run ID for recovery.
  *
+ * [Reopen the run after a lost reply](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#recover-the-same-run) ·
  * [Narrow a caught error and resolve the run](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
  * [Restart with a saved run](https://bitwisecook.github.io/bigip-control-rs/docs/design/async-calls.html#recovering-an-admitted-run)
  */

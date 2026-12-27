@@ -332,7 +332,7 @@ try {
   await tx.load();
   console.log(tx.preview().changes);
 
-  // Send the change, and wait for a maximum of 30 seconds. After an abort, tx.run finds the result.
+  // Wait up to 30 seconds. The run can continue if admission happened before the abort.
   const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
   console.log(outcome.state, tx.run?.id);
 } finally {
@@ -346,10 +346,11 @@ try {
   key of a part, for `tx.add` and `tx.delete`. `key.parent` is the key of its object.
 - Each call that does I/O gives a Promise, and takes `{ signal }`. An abort
   stops the wait, and the Promise rejects with `signal.reason`. An abort
-  before the admission also ends the request: nothing is sent, and there is
-  no run. A run that the device admitted continues. `tx.run` gives it, and
-  `run.outcome()` waits for its outcome. `adaptor.run(id)` finds it from
-  another process. After a crash, see [Continue after a crash](#continue-after-a-crash).
+  before admission ends the request with no recorded run or native write.
+  Qualification might already have read the device. After admission,
+  `tx.run` gives the run and `run.outcome()` waits for its outcome. See
+  [the cancellation fixture](docs/javascript/checked-execution.md#stop-a-wait-at-the-admission-boundary)
+  and [Continue after a crash](#continue-after-a-crash).
 - A call refuses an option that it does not have, with an `InvalidError` and
   the code `bigip.call.option`. Thus a misspelt `requestID` is an error, and
   the library does not make a random ID.

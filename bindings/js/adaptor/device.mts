@@ -116,11 +116,11 @@ export let deviceOf: (handle: DeviceHandle, authority: string) => Device;
  *
  * <a id="device-observation-diagram"></a>
  *
- * [![A device load returns evidence that the view retains.](../../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/archive-observation.html#typed-archive-observation-diagram)
+ * [![A device load returns evidence that the view retains.](../../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/getting-started.html#node-observation-flow)
  *
  * [Observation](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation) ·
  * [Load semantics](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#load) ·
- * [Typed archive guide](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/archive-observation.html)
+ * [Read a saved listener and TLS association](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/getting-started.html#read-a-saved-listener-and-tls-association)
  *
  * <a id="example"></a>
  *
