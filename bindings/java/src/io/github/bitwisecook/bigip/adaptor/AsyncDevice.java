@@ -53,10 +53,19 @@ public final class AsyncDevice {
     }
 
     /**
-     * Loads objects into a view.
+     * Starts the read and returns a future for the same snapshot as {@link Device#load(LoadOptions)}.
+     * The future completes with the view or reports a read failure. Use a dependent stage to inspect
+     * the view without blocking the caller. Reuse the load options from the
+     * <a href="Device.html#device-saved-listener-example">saved-listener example</a>.
      *
-     * @param options what to read
-     * @return the view
+     * {@snippet :
+     * var pending = asyncDevice.load(options); // @link substring="load" target="#load(LoadOptions)"
+     * var listener = pending.thenApply(view ->
+     *     view.get(Virtual.class, "/Tenant/App/checkout")); // @link substring="get" target="View#get(Class,String)"
+     * }
+     *
+     * @param options what to read and the links to follow
+     * @return a future for the view
      */
     public BigipFuture<View> load(LoadOptions options) {
         Objects.requireNonNull(options, "options");

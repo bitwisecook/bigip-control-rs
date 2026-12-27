@@ -9,7 +9,40 @@ import java.util.Optional;
 import io.github.bitwisecook.bigip.model.Target;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-/** A device of an adaptor. More than one thread can use it. */
+/**
+ * Reads and changes objects of one authority. Use {@link Adaptor#device(String)} to select it.
+ * More than one thread can use the device.
+ *
+ * <p>{@link #load(LoadOptions)} waits for the configured source and returns a {@link View}.
+ * {@link AsyncAdaptor#device(String)} gives an {@link AsyncDevice}, whose
+ * {@link AsyncDevice#load(LoadOptions) load} returns a {@link BigipFuture} for the same read.
+ * Use {@link LoadOptions#follow(String...)} to include the objects reached by named links.
+ * Neither load changes the device configuration.
+ *
+ * <p>A view captures the evidence of one load. Its lookups do not contact the source.
+ * {@link View#observation(Key)} can return empty when the view has no evidence for the key.
+ * When it returns an observation, {@link Observation#presence()} distinguishes
+ * {@link Presence#UNKNOWN} from {@link Presence#ABSENT}. A saved file can omit fields or objects.
+ * Use {@link Observation#field(String)} to inspect the available fields. A typed lookup can throw
+ * {@link io.github.bitwisecook.bigip.errors.NotLoadedException} when the view has insufficient evidence.
+ *
+ * <p id="device-observation-diagram">
+ * <a href="../../../../../../docs/design/object-model.html#observation-flow-diagram">
+ * <img src="../../../../../../docs/guides/observation-flow.svg" alt="A source read returns evidence in a view">
+ * </a></p>
+ *
+ * <p><a href="../../../../../../python-api/glossary.html#term-Observation">Observation</a> ·
+ * <a href="../../../../../../python-api/glossary.html#term-View">View</a> ·
+ * <a href="../../../../../../docs/design/api/adapter.html#follow-a-read-from-driver-to-typed-view">Adaptor and typed observations</a></p>
+ *
+ * <h2 id="device-saved-listener-example">Read a listener from saved configuration</h2>
+ * <p>This excerpt loads the virtual servers and follows their default pools, monitors and rules.
+ * The <a href="../../../../../../bindings/java/docs/getting-started.html#read-a-saved-listener-and-tls-association">complete Java example</a>
+ * uses the saved SCF. It shows the listener destination {@code 2001:db8::10%0.443} and default
+ * pool {@code /Tenant/App/backend}.</p>
+ *
+ * {@snippet file="adaptor/BigipArchive.java" region="loadSavedListener"}
+ */
 public final class Device {
     private final AsyncDevice device;
 
