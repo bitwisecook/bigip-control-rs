@@ -628,6 +628,20 @@ operation.
    bigip_control.document.as3.MonitorHttp
    bigip_control.document.as3.IRule
 
+Read declared HTTP settings for an HTTPS service
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the declared HTTP profile and follow the two HTTP/2 settings separately.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.HttpProfile
+   bigip_control.document.as3.HttpProfileReverse
+   bigip_control.document.as3.Http2Profile
+   bigip_control.document.as3.ServiceHttpsProfileHttp2
+
 Read an onboarding declaration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

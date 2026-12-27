@@ -5724,6 +5724,69 @@ snippet = "preview_profile_edits"
 primary_properties = ["authenticate_name", "server_name", "ca_file"]
 legacy_generated_effect = "set-or-clear-description"
 
+[families.as3-https-http-profiles]
+title = "Read declared HTTP and HTTP/2 profiles for an AS3 HTTPS service"
+source = "bindings/python/examples/document/trace_as3_http_profiles.py"
+inputs = ["fixtures/documents/as3.json"]
+arguments = ["fixtures/documents/as3.json"]
+expected = "HTTP: chunking preserve, max requests 64, server header example-gateway\nHTTP proxy mode: reverse, declared profile /shop/web/httpSettings\nHTTP/2 ingress: /shop/web/http2Settings; existing egress reference: /Common/http2\nHTTP/2: activation alpn, streams 32, idle timeout 120 s"
+example_caption = "Parse the local HTTPS fixture and inspect shared HTTP settings and the two HTTP/2 sides"
+diagram_caption = "The HTTPS service refers to an HTTP profile and a pair of HTTP/2 settings. One side uses a declaration block and the other names an existing device profile."
+diagram_alt = "ServiceHttps refers to HttpProfileReverse for HTTP settings. ServiceHttpsProfileHttp2 describes ingress as a local Http2Profile and egress as DeviceLink."
+design_title = "Read the engine and typed-declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read the HTTPS service and its TLS roles", target = "bigip_control.document.as3.ServiceHttps" }, { action = "Interpret a reference to an existing device profile", target = "bigip_control.document.DeviceLink" }, { action = "Read an observed native HTTP/2 profile", target = "bigip_control.model.ltm.ProfileHttp2" }]
+
+[entities."bigip_control.document.as3.HttpProfile"]
+family = "as3-https-http-profiles"
+context = "HttpProfile represents an AS3 HTTP_Profile block that an HTTPS service can select."
+effect_title = "Inspect the declared HTTP request handling"
+effect = "Read :attr:`request_chunking <bigip_control.document.as3.HttpProfile.request_chunking>` for the declared chunking mode, :attr:`max_requests <bigip_control.document.as3.HttpProfile.max_requests>` for the request limit and :attr:`server_header_value <bigip_control.document.as3.HttpProfile.server_header_value>` for the configured header text. The parsed block gives declaration values. Use traffic evidence to establish how a deployed service processes requests."
+usage = "The example reads the selected declared profile and checks preserve chunking, a request limit of 64 and explicit header text."
+terms = ["Declaration", "HTTP header"]
+diagram = "python-as3-http-profiles"
+example = "as3-http-profiles-python-example"
+snippet = "read_http_profile"
+primary_properties = ["request_chunking", "max_requests", "server_header_value"]
+
+[entities."bigip_control.document.as3.HttpProfileReverse"]
+family = "as3-https-http-profiles"
+context = "HttpProfileReverse is the typed form of an AS3 HTTP_Profile block with reverse proxy mode."
+effect_title = "Check the selected reverse proxy mode"
+effect = "Check this type when code handles the reverse variant. Its inherited :attr:`proxy_type <bigip_control.document.as3.HttpProfile.proxy_type>` carries the declared mode. The shared HTTP fields are on :class:`HttpProfile <bigip_control.document.as3.HttpProfile>`."
+usage = "The example checks the concrete reverse variant and the path of its declaration block."
+terms = ["Declaration", "HTTP header"]
+diagram = "python-as3-http-profiles"
+example = "as3-http-profiles-python-example"
+snippet = "read_reverse_profile"
+primary_properties = []
+
+[entities."bigip_control.document.as3.Http2Profile"]
+family = "as3-https-http-profiles"
+context = "Http2Profile represents an AS3 HTTP2_Profile block."
+effect_title = "Inspect activation mode and connection limits"
+effect = "Read :attr:`activation_mode <bigip_control.document.as3.Http2Profile.activation_mode>` for the activation choice, :attr:`concurrent_streams_per_connection <bigip_control.document.as3.Http2Profile.concurrent_streams_per_connection>` for the configured stream limit and :attr:`connection_idle_timeout <bigip_control.document.as3.Http2Profile.connection_idle_timeout>` for the idle limit in seconds. Use handshake and traffic evidence to establish the protocol and parameters in use."
+usage = "The example checks the ingress block's ALPN mode, limit of 32 streams and idle timeout of 120 seconds."
+terms = ["ALPN", "Declaration"]
+diagram = "python-as3-http-profiles"
+example = "as3-http-profiles-python-example"
+snippet = "read_http2_profile"
+primary_properties = ["activation_mode", "concurrent_streams_per_connection", "connection_idle_timeout"]
+
+[entities."bigip_control.document.as3.ServiceHttpsProfileHttp2"]
+family = "as3-https-http-profiles"
+context = "ServiceHttpsProfileHttp2 represents the ingress and egress form of an HTTPS service's profileHTTP2 field."
+effect_title = "Follow each HTTP/2 side independently"
+effect = "Read :attr:`ingress <bigip_control.document.as3.ServiceHttpsProfileHttp2.ingress>` for the client-facing side and :attr:`egress <bigip_control.document.as3.ServiceHttpsProfileHttp2.egress>` for the upstream side. Either can refer to a declared block or carry a :class:`DeviceLink <bigip_control.document.DeviceLink>` naming a candidate device profile."
+usage = "The example follows a local ingress block and reads the separate existing egress reference. Parsing establishes its declared name and kind."
+terms = ["ALPN", "Declaration"]
+diagram = "python-as3-http-profiles"
+example = "as3-http-profiles-python-example"
+snippet = "read_http2_pair"
+primary_properties = ["ingress", "egress"]
+
 [families.as3-https-tls]
 title = "Follow the two TLS sides of an AS3 HTTPS service"
 source = "bindings/python/examples/document/trace_as3_tls.py"
