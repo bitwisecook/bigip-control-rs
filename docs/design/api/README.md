@@ -31,6 +31,7 @@ Use the object model or planner for local work. Open [an adaptor](../../glossary
 | I want to | Entry point | What I supply |
 |---|---|---|
 | Inspect one object or compare two configurations | [Appliance](adapter.md) | Open reader or drivers over connections, authority, pack |
+| Follow live traffic through an estate | [Traffic diagnostics](../traffic-diagnostics.md) | Selective member filter or typed probe with a named origin |
 | Implement another device dialect | [Driver and codec](adapter.md#how-to-bind-a-driver) | Typed driver, mapping and equivalence cases |
 | Add resource semantics | [Resource semantics](adapter.md#one-meaning-for-each-field) | Pack and pure rules |
 | Render my own intent | [Intent sources and renderers](intent.md) | Customer records, components or a service graph |

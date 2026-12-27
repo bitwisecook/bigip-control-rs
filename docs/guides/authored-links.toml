@@ -618,3 +618,15 @@ rest = "docs/guides/rest-protocol.md#use-native-rest-at-the-driver-boundary"
 tmsh = "docs/guides/managed-appliance.md#use-any-tmsh-component"
 tmctl = "docs/design/layers.md#statistics"
 device = "docs/design/device-onboarding.md#establish-first-contact"
+
+[diagram.traffic-diagnostics]
+source = "docs/design/diagrams/traffic-diagnostics.dot"
+
+[diagram.traffic-diagnostics.nodes]
+support = "docs/design/traffic-diagnostics.md#traffic-diagnostics-flow"
+estate = "docs/design/traffic-diagnostics.md#put-evidence-in-estate-context"
+adaptor = "docs/design/traffic-diagnostics.md#filter-records-on-the-member"
+runner = "docs/design/traffic-diagnostics.md#run-a-probe-from-a-named-origin"
+member = "docs/design/api/adapter.md#follow-a-read-from-driver-to-typed-view"
+target = "docs/design/traffic-diagnostics.md#run-a-probe-from-a-named-origin"
+evidence = "docs/design/traffic-diagnostics.md#verify-the-support-path"

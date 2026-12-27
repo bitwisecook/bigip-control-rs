@@ -51,6 +51,7 @@ An adaptor gives an observation for one authority. An estate orders checks and c
 | Compose drivers and control cache freshness | [Driver tree](../design/api/adapter.md#driver-composition-diagram) | |
 | Compare the five workload forms | [Workload inputs and ownership](../design/checkout-workload.md#choose-a-workload-form) | [Workload timeline](../design/diagrams/workload-timeline.html) |
 | Locate a refusal, a change or an uncertain reply | [Call sequence](../design/execution-timelines.md#checked-execution-sequence) and [run states](../design/execution-timelines.md#checked-execution-state) | [Checked execution timeline](../design/diagrams/execution-timeline.html) |
+| Search live traffic or probe a path | [Member reads and named probe origins](../design/traffic-diagnostics.md#traffic-diagnostics-flow) | |
 | Set up a device and hand it to the estate | [Native and DO onboarding flow](../design/device-onboarding.md#follow-onboarding-to-estate-readiness) | [Onboarding timeline](../design/diagrams/onboarding-timeline.html) |
 
 ## Which execution paths are available?

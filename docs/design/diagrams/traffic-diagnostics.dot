@@ -1,0 +1,21 @@
+digraph traffic_diagnostics {
+  graph [rankdir=TB, bgcolor="transparent", pad=0.15, nodesep=0.35, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  support [label="Support request", fillcolor="#f5f2e8"];
+  estate [label="Estate\nSelect member or origin"];
+  adaptor [label="Adaptor device\nQualify filter and bounds"];
+  runner [label="Registered probe runner\nConfirm actual origin"];
+  member [label="BIG-IP member\nApply the native filter"];
+  target [label="Probe target\nOne bounded exchange"];
+  evidence [label="Evidence\nOrigin, time, coverage", fillcolor="#dcf4e3"];
+
+  support -> estate;
+  estate -> adaptor [label="passive table read"];
+  estate -> runner [label="separate probe"];
+  adaptor -> member;
+  runner -> target;
+  member -> evidence [label="filtered rows"];
+  target -> evidence [label="observed result"];
+}
