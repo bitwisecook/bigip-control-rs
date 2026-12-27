@@ -38,6 +38,8 @@ final class Native {
     static native byte[][] deviceKey(long device, byte[][] key);
     static native Object[] deviceLoad(long device, byte[][] kinds, byte[][][] keys,
                                       byte[][] follow, boolean whole, boolean partial, long call);
+    static native Object[] deviceLoadKept(long device, byte[][] kinds, byte[][][] keys, byte[][] follow,
+                                          boolean whole, boolean partial, long maxAgeMillis, long call);
     static native byte[] deviceIdentity(long device, long call);
     static native byte[] deviceAccess(long device, long call);
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);

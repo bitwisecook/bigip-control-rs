@@ -72,6 +72,16 @@ class Adaptor private constructor(private val adaptor: AsyncAdaptor) : AutoClose
 
     companion object {
         /**
+         * Opens an adaptor with one managed driver per authority. Use [Driver.ordered] to
+         * combine drivers, and [Driver.cached] to attach an observation cache.
+         *
+         * @param drivers one driver per authority
+         * @param providers the journal, secrets and credentials
+         */
+        fun openDrivers(drivers: Map<String, Driver>, providers: Providers = Providers.inMemory()): Adaptor =
+            open(drivers, providers)
+
+        /**
          * Opens an adaptor for one driver, or a list of drivers in order, for each authority, such as
          * `listOf(TmshDriver(ssh), RestDriver(https))`. A read uses the next driver only when the one
          * before it did not send. A write goes through the first driver that carries the whole

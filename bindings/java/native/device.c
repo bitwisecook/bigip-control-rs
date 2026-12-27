@@ -128,10 +128,9 @@ JNIEXPORT jobjectArray NATIVE(deviceKey)(JNIEnv *env, jclass type, jlong device,
     return parts;
 }
 
-JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device, jobjectArray kinds,
-                                          jobjectArray key_texts, jobjectArray follow,
-                                          jboolean whole, jboolean partial, jlong call) {
-    (void)type;
+static jobjectArray read_view(JNIEnv *env, jlong device, jobjectArray kinds,
+                              jobjectArray key_texts, jobjectArray follow,
+                              jboolean whole, jboolean partial, uint64_t max_age_ms, jlong call) {
     arena a = {0};
     jobject tree = NULL;
     const jsize key_count = key_texts == NULL ? 0 : (*env)->GetArrayLength(env, key_texts);
@@ -160,7 +159,10 @@ JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device
     bigip_view *view = NULL;
     bigip_error *error = NULL;
     jni_context c;
-    if (bigip_device_load(POINTER(bigip_device, device), &options, &view, &error) != BIGIP_SUCCEEDED) {
+    const bigip_result result = max_age_ms == 0
+        ? bigip_device_load(POINTER(bigip_device, device), &options, &view, &error)
+        : bigip_device_load_kept(POINTER(bigip_device, device), &options, max_age_ms, &view, &error);
+    if (result != BIGIP_SUCCEEDED) {
         throw_error(env, error);
     } else if (context_init(env, &c)) {
         tree = view_tree(&c, view);
@@ -173,6 +175,24 @@ done:
     for (jsize i = 0; keys != NULL && i < key_count; ++i) bigip_key_free(keys[i]);
     arena_free(&a);
     return tree;
+}
+
+JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device, jobjectArray kinds,
+                                          jobjectArray keys, jobjectArray follow,
+                                          jboolean whole, jboolean partial, jlong call) {
+    (void)type;
+    return read_view(env, device, kinds, keys, follow, whole, partial, 0, call);
+}
+
+JNIEXPORT jobjectArray NATIVE(deviceLoadKept)(JNIEnv *env, jclass type, jlong device, jobjectArray kinds,
+                                              jobjectArray keys, jobjectArray follow,
+                                              jboolean whole, jboolean partial, jlong age, jlong call) {
+    (void)type;
+    if (age < 0) {
+        jni_throw(env, "java/lang/IllegalArgumentException", "Maximum age cannot be negative");
+        return NULL;
+    }
+    return read_view(env, device, kinds, keys, follow, whole, partial, (uint64_t)age, call);
 }
 
 /* The JSON of a read of the device, or the exception of its error. */

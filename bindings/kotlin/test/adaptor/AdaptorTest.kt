@@ -6,6 +6,7 @@
 // wait after it, and a prepared transaction. Run it with -ea and -Xcheck:jni.
 
 import io.github.bitwisecook.bigip.adaptor.Desired
+import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.Presence
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
@@ -42,6 +43,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.minutes
 
 const val POOL = "/P/checkout"
 const val WEB1 = "/P/web1:8443"
@@ -523,11 +525,38 @@ suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
     }
 }
 
+suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
+    fixture().use { lab ->
+        val exchange = Forward(lab)
+        val age = 1.minutes
+        val leaves = listOf(RestDriver(Connection.exchange(exchange)), TmshDriver(Connection.fixture(lab)))
+        Driver.ordered(leaves).use { ordered ->
+            ordered.cached(age, 1_000_000).use { cache ->
+                Adaptor.openDrivers(mapOf("east-a" to cache)).use { adaptor ->
+                    // Closing the standalone handles does not close the registered driver.
+                    ordered.close()
+                    cache.close()
+                    val device = adaptor.device("east-a")
+                    val options = LoadOptions.keys(device.key("ltm/pool", POOL))
+                    val before = exchange.calls.get()
+                    check(device.loadKept(options, age).size() == 1)
+                    val first = exchange.calls.get()
+                    check(first > before)
+                    check(device.loadKept(options, age).size() == 1 && exchange.calls.get() == first)
+                    check(device.load(options).size() == 1 && exchange.calls.get() > first)
+                    check(lab.writes() == 0L)
+                }
+            }
+        }
+    }
+}
+
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
     aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()
     aListOfDriversReadsAndWritesThroughItsFirstDriver()
+    aComposedDriverKeepsEarlierReadsOnlyWhenAsked()
     statisticsUseTheViewAndTheConfiguredTmctlDriver()
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()

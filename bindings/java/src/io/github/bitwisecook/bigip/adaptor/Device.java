@@ -3,6 +3,7 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -68,6 +69,21 @@ public final class Device {
      * @return the view
      */
     public View load(LoadOptions options) { return NativeCall.await(device.load(options)); }
+
+    /**
+     * Waits for a read which may reuse an earlier observation. A
+     * {@link io.github.bitwisecook.bigip.driver.Driver#cached driver cache} can answer if
+     * the evidence is younger than both limits. Use {@link #load(LoadOptions)} for fresh
+     * evidence. Checked transaction reads stay fresh.
+     *
+     * @param options what to read
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @return a view of the selected objects
+     * @throws IllegalArgumentException if the maximum age is negative
+     */
+    public View loadKept(LoadOptions options, Duration maxAge) {
+        return NativeCall.await(device.loadKept(options, maxAge));
+    }
 
     /**
      * Loads every object of some classes.

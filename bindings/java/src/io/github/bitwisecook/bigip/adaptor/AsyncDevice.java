@@ -5,6 +5,7 @@ package io.github.bitwisecook.bigip.adaptor;
 
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -67,14 +68,33 @@ public final class AsyncDevice {
      * @param options what to read and the links to follow
      * @return a future for the view
      */
-    public BigipFuture<View> load(LoadOptions options) {
+    public BigipFuture<View> load(LoadOptions options) { return read(options, 0); }
+
+    /**
+     * Starts a read that may use earlier evidence from a cached driver. The future has the
+     * same wait and cancellation behaviour as {@link #load(LoadOptions)}.
+     * Use {@link #load(LoadOptions)} to require fresh evidence.
+     *
+     * @param options what to read
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @return a future for the view
+     * @throws IllegalArgumentException if the maximum age is negative
+     */
+    public BigipFuture<View> loadKept(LoadOptions options, Duration maxAge) {
+        if (maxAge.isNegative()) throw new IllegalArgumentException("Maximum age cannot be negative");
+        return read(options, maxAge.toMillis());
+    }
+
+    private BigipFuture<View> read(LoadOptions options, long maxAgeMillis) {
         Objects.requireNonNull(options, "options");
         var kinds = ToNative.texts(options.kinds(), "kind");
         var texts = ToNative.keys(options.keys());
         var follow = ToNative.texts(options.follow(), "link path");
         boolean whole = options.whole(), partial = options.partial();
         return NativeCall.start(executor, call -> FromNative.ownedView(
-            handle.use(pointer -> Native.deviceLoad(pointer, kinds, texts, follow, whole, partial, call))));
+            handle.use(pointer -> maxAgeMillis == 0
+                ? Native.deviceLoad(pointer, kinds, texts, follow, whole, partial, call)
+                : Native.deviceLoadKept(pointer, kinds, texts, follow, whole, partial, maxAgeMillis, call))));
     }
 
     /**

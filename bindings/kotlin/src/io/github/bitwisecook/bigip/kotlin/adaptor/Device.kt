@@ -17,6 +17,8 @@ import io.github.bitwisecook.bigip.model.TypedObject
 import kotlinx.coroutines.future.await
 import java.util.Optional
 import kotlin.reflect.KClass
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
 
 /**
  * Access to one authority through its configured driver or driver list. More than one coroutine
@@ -64,8 +66,21 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Returns the key of an object. No I/O. */
     fun key(kind: String, path: String): Key = device.key(kind, path)
 
-    /** Loads objects into a view. */
+    /** Loads fresh objects into a view. */
     suspend fun load(options: LoadOptions): View = device.load(options).await()
+
+    /**
+     * Suspends until a read returns. A [Driver][io.github.bitwisecook.bigip.kotlin.driver.Driver]
+     * cache can return an earlier observation if it is younger than both limits.
+     * Use [load] for fresh evidence. Checked transaction reads stay fresh.
+     *
+     * @param options the objects and links to read
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     */
+    suspend fun loadKept(options: LoadOptions, maxAge: Duration): View {
+        require(maxAge.isFinite() && !maxAge.isNegative()) { "Maximum age must be finite and non-negative" }
+        return device.loadKept(options, maxAge.toJavaDuration()).await()
+    }
 
     /**
      * Loads every object of some classes, such as `load(Virtual::class, follow = listOf("pool"))`.
