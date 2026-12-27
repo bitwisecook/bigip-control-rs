@@ -1380,6 +1380,35 @@ Inspect Gateway ICMP, GTP, SNMP and SNMP Link settings with the local fixture.
    bigip_control.model.gtm.MonitorSnmp
    bigip_control.model.gtm.MonitorSnmpLink
 
+Read configured BIG-IP and script monitors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect BIG-IP, BIG-IP Link, External and Scripted monitor settings with the local fixture.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.MonitorBigip
+   bigip_control.model.gtm.MonitorBigipLink
+   bigip_control.model.gtm.MonitorExternal
+   bigip_control.model.gtm.MonitorScripted
+
+
+Read configured BIG-IP DNS service monitors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect RADIUS, RADIUS Accounting, WAP and WMI monitor settings with the local fixture.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.MonitorRadius
+   bigip_control.model.gtm.MonitorRadiusAccounting
+   bigip_control.model.gtm.MonitorWap
+   bigip_control.model.gtm.MonitorWmi
+
 Read a saved DNS query monitor
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

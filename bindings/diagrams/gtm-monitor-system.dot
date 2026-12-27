@@ -1,0 +1,35 @@
+digraph gtm_monitor_system {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+
+    load [label="Device.load\nRead monitor definitions"];
+    get [label="View.get\nSelect the native kind"];
+
+    bigip [label="MonitorBigip"];
+    bigip_aggregate_dynamic_ratios [label="aggregate_dynamic_ratios"];
+    bigip_destination [label="destination"];
+    bigip_interval [label="interval"];
+
+    bigip_link [label="MonitorBigipLink"];
+    bigip_link_destination [label="destination"];
+    bigip_link_interval [label="interval"];
+    bigip_link_timeout [label="timeout"];
+
+    external [label="MonitorExternal"];
+    external_args [label="args"];
+    external_user_defined [label="user_defined"];
+    external_probe_timeout [label="probe_timeout"];
+
+    scripted [label="MonitorScripted"];
+    scripted_filename [label="filename"];
+    scripted_probe_timeout [label="probe_timeout"];
+    ratio_word [label="SUM_MEMBERS"];
+
+    load -> get;
+    get -> { bigip bigip_link external scripted };
+    bigip -> { bigip_aggregate_dynamic_ratios bigip_destination bigip_interval };
+    bigip_link -> { bigip_link_destination bigip_link_interval bigip_link_timeout };
+    external -> { external_args external_user_defined external_probe_timeout };
+    scripted -> { scripted_filename scripted_probe_timeout };
+    bigip_aggregate_dynamic_ratios -> ratio_word;
+}

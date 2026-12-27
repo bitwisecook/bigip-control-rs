@@ -198,6 +198,69 @@ def inspect_snmp_link(view: View, name: str) -> None:
           f"probe interval {snmp_link.probe_interval}")
 
 
+def inspect_bigip(view: View, name: str) -> None:
+    bigip = view.get(gtm.MonitorBigip, name)
+    assert bigip is not None
+    assert bigip.aggregate_dynamic_ratios is gtm.MonitorBigipAggregateDynamicRatios.SUM_MEMBERS
+    assert (bigip.destination, bigip.interval) == ("192.0.2.55:0", 8)
+    print(f"BIG-IP: policy {bigip.aggregate_dynamic_ratios}; destination {bigip.destination}; "
+          f"interval {bigip.interval}")
+
+
+def inspect_bigip_link(view: View, name: str) -> None:
+    bigip_link = view.get(gtm.MonitorBigipLink, name)
+    assert bigip_link is not None
+    assert (bigip_link.destination, bigip_link.interval, bigip_link.timeout) == ("192.0.2.56:0", 9, 27)
+    print(f"BIG-IP Link: destination {bigip_link.destination}; interval {bigip_link.interval}; "
+          f"timeout {bigip_link.timeout}")
+
+
+def inspect_external(view: View, name: str) -> None:
+    external = view.get(gtm.MonitorExternal, name)
+    assert external is not None
+    assert (external.args, external.user_defined, external.probe_timeout) == ("verify-only", "status=ready", 10)
+    print(f"External: arguments {external.args}; user-defined text {external.user_defined}; "
+          f"probe timeout {external.probe_timeout}")
+
+
+def inspect_scripted(view: View, name: str) -> None:
+    scripted = view.get(gtm.MonitorScripted, name)
+    assert scripted is not None
+    assert (scripted.filename, scripted.probe_timeout) == ("/checks/ready", 11)
+    print(f"Scripted: file {scripted.filename}; probe timeout {scripted.probe_timeout}")
+
+
+def inspect_radius(view: View, name: str) -> None:
+    radius = view.get(gtm.MonitorRadius, name)
+    assert radius is not None
+    assert (radius.destination, radius.probe_timeout) == ("192.0.2.60:1812", 12)
+    print(f"RADIUS: destination {radius.destination}; probe timeout {radius.probe_timeout}")
+
+
+def inspect_radius_accounting(view: View, name: str) -> None:
+    accounting = view.get(gtm.MonitorRadiusAccounting, name)
+    assert accounting is not None
+    assert accounting.check_until_up is True and accounting.time_until_up == 7
+    assert accounting.manual_resume is False
+    print(f"RADIUS Accounting: check until up {accounting.check_until_up}; "
+          f"time until up {accounting.time_until_up}; manual resume {accounting.manual_resume}")
+
+
+def inspect_wap(view: View, name: str) -> None:
+    wap = view.get(gtm.MonitorWap, name)
+    assert wap is not None
+    assert (wap.server_id, wap.session_id) == ("health-server", "health-session")
+    assert wap.accounting_node == "accounting.example.test"
+    print(f"WAP: server {wap.server_id}; session {wap.session_id}; accounting node {wap.accounting_node}")
+
+
+def inspect_wmi(view: View, name: str) -> None:
+    wmi = view.get(gtm.MonitorWmi, name)
+    assert wmi is not None
+    assert (wmi.url, wmi.post, wmi.probe_timeout) == ("https://metrics.example.test/check", "site=example", 13)
+    print(f"WMI: URL {wmi.url}; post text {wmi.post}; probe timeout {wmi.probe_timeout}")
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--application-probes", action="store_true",
@@ -226,7 +289,7 @@ def main() -> None:
         (gtm.MonitorSmtp, inspect_smtp),
         (gtm.MonitorSoap, inspect_soap),
     )
-    database_and_network = (
+    additional = (
         (gtm.MonitorMssql, inspect_mssql),
         (gtm.MonitorMysql, inspect_mysql),
         (gtm.MonitorOracle, inspect_oracle),
@@ -235,11 +298,19 @@ def main() -> None:
         (gtm.MonitorGtp, inspect_gtp),
         (gtm.MonitorSnmp, inspect_snmp),
         (gtm.MonitorSnmpLink, inspect_snmp_link),
+        (gtm.MonitorBigip, inspect_bigip),
+        (gtm.MonitorBigipLink, inspect_bigip_link),
+        (gtm.MonitorExternal, inspect_external),
+        (gtm.MonitorScripted, inspect_scripted),
+        (gtm.MonitorRadius, inspect_radius),
+        (gtm.MonitorRadiusAccounting, inspect_radius_accounting),
+        (gtm.MonitorWap, inspect_wap),
+        (gtm.MonitorWmi, inspect_wmi),
     )
     example = application if args.application_probes else original
     if args.monitor:
         by_name = {kind.KIND.rsplit("/", 1)[-1]: (kind, inspect)
-                   for kind, inspect in (*original, *application, *database_and_network)}
+                   for kind, inspect in (*original, *application, *additional)}
         try:
             example = tuple(by_name[name] for name in args.monitor)
         except KeyError as error:

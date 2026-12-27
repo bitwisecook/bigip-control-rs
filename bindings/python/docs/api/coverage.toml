@@ -6400,6 +6400,140 @@ snippet = "inspect_snmp_link"
 linked_members = ["destination", "probe_attempts", "probe_interval"]
 legacy_generated_effect = "read-description"
 
+[families.gtm-system-monitor-fields]
+title = "Read configured BIG-IP and script monitors"
+source = "bindings/python/examples/adaptor/inspect_gtm_monitor_fields.py"
+inputs = ["bindings/python/examples/adaptor/gtm-monitor-fields.json"]
+arguments = ["bigip", "bigip-link", "external", "scripted"]
+expected = "BIG-IP: policy sum-members; destination 192.0.2.55:0; interval 8\nBIG-IP Link: destination 192.0.2.56:0; interval 9; timeout 27\nExternal: arguments verify-only; user-defined text status=ready; probe timeout 10\nScripted: file /checks/ready; probe timeout 11\nDevice requests: 0"
+example_caption = "Read the stored settings from the offline fixture"
+diagram_caption = "Select the monitor by its native kind and read the named configuration fields."
+diagram_alt = "Device.load supplies a view. View.get selects a configured BIG-IP DNS system monitor. Each monitor gives access to the named fields it reports."
+design_title = "Read the design for views and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Use typed classes in the Python manual"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Load the keys for a new view", target = "bigip_control.Device.load" }, { action = "Select a typed object from the view", target = "bigip_control.View.get" }]
+
+[entities."bigip_control.model.gtm.MonitorBigip"]
+family = "gtm-system-monitor-fields"
+context = "Read the target and ratio policy of the BIG-IP monitor kind in BIG-IP DNS."
+effect_title = "Read the configured dynamic-ratio policy"
+effect = "Read :attr:`aggregate_dynamic_ratios <bigip_control.model.gtm.MonitorBigip.aggregate_dynamic_ratios>` for the configured ratio aggregation policy. Read :attr:`destination <bigip_control.model.gtm.MonitorBigip.destination>` and :attr:`interval <bigip_control.model.gtm.MonitorBigip.interval>` for the configured target and interval."
+usage = "The fixture gives policy ``sum-members``, target text ``192.0.2.55:0`` and interval ``8``. The policy reads as the known Python enum member ``SUM_MEMBERS``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-system"
+example = "gtm-system-monitor-fields-python-example"
+snippet = "inspect_bigip"
+linked_members = ["aggregate_dynamic_ratios", "destination", "interval"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorBigipLink"]
+family = "gtm-system-monitor-fields"
+context = "Read the target and timing of the BIG-IP Link monitor kind in BIG-IP DNS."
+effect_title = "Read the BIG-IP Link target and timing"
+effect = "Select this kind to read the configured :attr:`destination <bigip_control.model.gtm.MonitorBigipLink.destination>` of a BIG-IP Link monitor. Read :attr:`interval <bigip_control.model.gtm.MonitorBigipLink.interval>` and :attr:`timeout <bigip_control.model.gtm.MonitorBigipLink.timeout>` as separate settings."
+usage = "The fixture gives target text ``192.0.2.56:0``, interval ``9`` and timeout ``27``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-system"
+example = "gtm-system-monitor-fields-python-example"
+snippet = "inspect_bigip_link"
+linked_members = ["destination", "interval", "timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorExternal"]
+family = "gtm-system-monitor-fields"
+context = "Read the configured argument and user-defined text of a BIG-IP DNS external monitor."
+effect_title = "Read the external monitor's input settings"
+effect = "Read :attr:`args <bigip_control.model.gtm.MonitorExternal.args>` for the configured argument text. Read :attr:`user_defined <bigip_control.model.gtm.MonitorExternal.user_defined>` for the separate user-defined text and :attr:`probe_timeout <bigip_control.model.gtm.MonitorExternal.probe_timeout>` for the probe timeout."
+usage = "The fixture gives argument text ``verify-only``, user-defined text ``status=ready`` and probe timeout ``10``. Reading these fields runs no monitor program."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-system"
+example = "gtm-system-monitor-fields-python-example"
+snippet = "inspect_external"
+linked_members = ["args", "user_defined", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorScripted"]
+family = "gtm-system-monitor-fields"
+context = "Read the configured file name and probe timeout of a BIG-IP DNS scripted monitor."
+effect_title = "Read the script file name and probe timeout"
+effect = "Read :attr:`filename <bigip_control.model.gtm.MonitorScripted.filename>` for the file name stored in the monitor definition. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorScripted.probe_timeout>` for the configured probe timeout. Use separate evidence to inspect script contents or results."
+usage = "The fixture gives file name ``/checks/ready`` and probe timeout ``11``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-system"
+example = "gtm-system-monitor-fields-python-example"
+snippet = "inspect_scripted"
+linked_members = ["filename", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[families.gtm-service-monitor-fields]
+title = "Read configured BIG-IP DNS service monitors"
+source = "bindings/python/examples/adaptor/inspect_gtm_monitor_fields.py"
+inputs = ["bindings/python/examples/adaptor/gtm-monitor-fields.json"]
+arguments = ["radius", "radius-accounting", "wap", "wmi"]
+expected = "RADIUS: destination 192.0.2.60:1812; probe timeout 12\nRADIUS Accounting: check until up True; time until up 7; manual resume False\nWAP: server health-server; session health-session; accounting node accounting.example.test\nWMI: URL https://metrics.example.test/check; post text site=example; probe timeout 13\nDevice requests: 0"
+example_caption = "Read the stored settings from the offline fixture"
+diagram_caption = "Select the monitor by its native kind and read the named configuration fields."
+diagram_alt = "Device.load supplies a view. View.get selects a configured BIG-IP DNS service monitor. Each monitor gives access to the named fields it reports."
+design_title = "Read the design for views and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Use typed classes in the Python manual"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Load the keys for a new view", target = "bigip_control.Device.load" }, { action = "Select a typed object from the view", target = "bigip_control.View.get" }]
+
+[entities."bigip_control.model.gtm.MonitorRadius"]
+family = "gtm-service-monitor-fields"
+context = "Read the configured RADIUS probe destination and timeout of a BIG-IP DNS monitor."
+effect_title = "Read the RADIUS destination and probe timeout"
+effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorRadius.destination>` as the destination text stored for the probe. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorRadius.probe_timeout>` for the configured probe timeout."
+usage = "The fixture gives destination text ``192.0.2.60:1812`` and probe timeout ``12``. The fixture uses no shared secret."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-service"
+example = "gtm-service-monitor-fields-python-example"
+snippet = "inspect_radius"
+linked_members = ["destination", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorRadiusAccounting"]
+family = "gtm-service-monitor-fields"
+context = "Read the check and resume settings of a BIG-IP DNS RADIUS Accounting monitor."
+effect_title = "Read the configured check and resume options"
+effect = "Read :attr:`check_until_up <bigip_control.model.gtm.MonitorRadiusAccounting.check_until_up>` and :attr:`manual_resume <bigip_control.model.gtm.MonitorRadiusAccounting.manual_resume>` as Boolean settings. Read :attr:`time_until_up <bigip_control.model.gtm.MonitorRadiusAccounting.time_until_up>` for the configured time until up. Use runtime evidence to determine the current monitor state."
+usage = "The fixture gives ``enabled`` for check until up, time until up ``7`` and ``disabled`` for manual resume. The switches read as ``True`` and ``False`` in Python."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-service"
+example = "gtm-service-monitor-fields-python-example"
+snippet = "inspect_radius_accounting"
+linked_members = ["check_until_up", "time_until_up", "manual_resume"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorWap"]
+family = "gtm-service-monitor-fields"
+context = "Read the server, session and accounting identifiers of a BIG-IP DNS WAP monitor."
+effect_title = "Read the configured WAP identifiers"
+effect = "Read :attr:`server_id <bigip_control.model.gtm.MonitorWap.server_id>` and :attr:`session_id <bigip_control.model.gtm.MonitorWap.session_id>` as configured identifiers. Read :attr:`accounting_node <bigip_control.model.gtm.MonitorWap.accounting_node>` for the accounting node text."
+usage = "The fixture gives server ``health-server``, session ``health-session`` and accounting node ``accounting.example.test``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-service"
+example = "gtm-service-monitor-fields-python-example"
+snippet = "inspect_wap"
+linked_members = ["server_id", "session_id", "accounting_node"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorWmi"]
+family = "gtm-service-monitor-fields"
+context = "Read the probe URL, POST text and timeout of a BIG-IP DNS WMI monitor."
+effect_title = "Read the configured WMI request settings"
+effect = "Read :attr:`url <bigip_control.model.gtm.MonitorWmi.url>` for the configured probe URL. Read :attr:`post <bigip_control.model.gtm.MonitorWmi.post>` for the stored POST text and :attr:`probe_timeout <bigip_control.model.gtm.MonitorWmi.probe_timeout>` for the configured probe timeout."
+usage = "The fixture gives URL ``https://metrics.example.test/check``, POST text ``site=example`` and probe timeout ``13``. Reading the observation sends no request to that URL."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-service"
+example = "gtm-service-monitor-fields-python-example"
+snippet = "inspect_wmi"
+linked_members = ["url", "post", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
 [families.dns-pool-order]
 title = "Read configured Wide IP A pool and member placement"
 source = "bindings/python/examples/adaptor/inspect_dns_pool_order.py"

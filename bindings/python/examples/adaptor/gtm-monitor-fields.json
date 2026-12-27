@@ -83,5 +83,37 @@
   "gtm/monitor/snmp-link": {
     "name": "/Common/example-snmp-link",
     "fields": {"destination": "192.0.2.44:161", "probe-attempts": 4, "probe-interval": 6}
+  },
+  "gtm/monitor/bigip": {
+    "name": "/Common/example-bigip",
+    "fields": {"aggregate-dynamic-ratios": "sum-members", "destination": "192.0.2.55:0", "interval": 8}
+  },
+  "gtm/monitor/bigip-link": {
+    "name": "/Common/example-bigip-link",
+    "fields": {"destination": "192.0.2.56:0", "interval": 9, "timeout": 27}
+  },
+  "gtm/monitor/external": {
+    "name": "/Common/example-external",
+    "fields": {"args": "verify-only", "user-defined": "status=ready", "probe-timeout": 10}
+  },
+  "gtm/monitor/scripted": {
+    "name": "/Common/example-scripted",
+    "fields": {"filename": "/checks/ready", "probe-timeout": 11}
+  },
+  "gtm/monitor/radius": {
+    "name": "/Common/example-radius",
+    "fields": {"destination": "192.0.2.60:1812", "probe-timeout": 12}
+  },
+  "gtm/monitor/radius-accounting": {
+    "name": "/Common/example-radius-accounting",
+    "fields": {"check-until-up": "enabled", "time-until-up": 7, "manual-resume": "disabled"}
+  },
+  "gtm/monitor/wap": {
+    "name": "/Common/example-wap",
+    "fields": {"server-id": "health-server", "session-id": "health-session", "accounting-node": "accounting.example.test"}
+  },
+  "gtm/monitor/wmi": {
+    "name": "/Common/example-wmi",
+    "fields": {"url": "https://metrics.example.test/check", "post": "site=example", "probe-timeout": 13}
   }
 }
