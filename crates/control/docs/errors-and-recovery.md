@@ -38,12 +38,15 @@ and secret values out of routine logs.
 ## Inspect or continue a run
 
 Match `Error::Stale`, `Error::InDoubt` and `Error::Partial` explicitly. An
-in-doubt error has a run reference. A partial error gives each participant's
-outcome. Use `Transaction::run()` when a blocking call's wait ends after
-admission. For async calls, use the
-[`bigip_control::Adaptor`](../../../rustdoc/bigip_control/struct.Adaptor.html#method.run).
-Await its I/O methods. Dropping the future does not cancel an admitted
-run. Keep its ID so that another wait can continue it.
+in-doubt error has a [run reference](../../../rustdoc/bigip_call/enum.Error.html#method.run).
+Its [`problem()`](../../../rustdoc/bigip_call/enum.Error.html#method.problem)
+describes the last attempt. A partial error gives each participant's
+outcome. If the caller wait ends after admission, get the handle from
+[`blocking::Transaction::run`](../../../rustdoc/bigip_control/blocking/struct.Transaction.html#method.run)
+or [`Transaction::run`](../../../rustdoc/bigip_control/struct.Transaction.html#method.run).
+Keep the run ID and journal. On the async adaptor, await
+[`run(id)`](../../../rustdoc/bigip_control/struct.Adaptor.html#method.run)
+to reopen it. Dropping a future leaves queued worker activity in place.
 
 Reopen a blocking run with `Adaptor::run(id)`. Call `Run::status()` to read
 the journal. Call `Run::outcome(&call)` to continue or obtain its outcome.
@@ -60,6 +63,27 @@ let outcome = run.outcome(&call)?;
 
 [Blocking run](../../../rustdoc/bigip_control/blocking/struct.Run.html#method.status) ·
 [Async calls](../../../docs/design/async-calls.md)
+
+### Replay a lost REST commit reply
+
+Run the [complete error matrix test](../tests/error_matrix.rs) from the root of
+the pinned source checkout. The command needs the workspace test sources
+and dependencies. It runs with synthetic fixtures and needs no BIG-IP address
+or credentials.
+
+```sh
+cargo test --locked -p bigip-control --test error_matrix the_error_matrix_is_current
+```
+
+The `rest-transaction/lost-after-apply` case applies the fixture change and
+loses the reply. The test reopens the same run by ID and checks that recovery
+leaves the commit send count at one. It compares the result with the
+[recorded matrix](../../../fixtures/errors/matrix.json). This case moves from
+`in-doubt` with `maybe-delivered` to `committed`.
+
+[Blocking outcome](../../../rustdoc/bigip_control/blocking/struct.Run.html#method.outcome) ·
+[Async outcome](../../../rustdoc/bigip_control/struct.Run.html#method.outcome) ·
+[Recovery sequence](../../../docs/design/execution-timelines.md#recover-an-uncertain-result)
 
 ## Rehearse a refused promotion
 
