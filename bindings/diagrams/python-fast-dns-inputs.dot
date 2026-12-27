@@ -1,0 +1,23 @@
+digraph python_fast_dns_inputs {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    parser [label="fast.parse
+Read the named template input"];
+    definition [label="DNS definition
+Typed document root"];
+    dns [label="DnsParameters
+Requested listener, members and monitor"];
+    discovery [label="DnsParametersServiceDiscovery
+Configured discovery settings"];
+    member [label="DnsParametersPoolMembers
+Static member settings"];
+    query [label="monitor_query_type
+Requested monitor query"];
+    monitor [label="monitor_name
+Link to an existing monitor"];
+    parser -> definition -> dns;
+    dns -> discovery;
+    dns -> member;
+    dns -> query;
+    dns -> monitor;
+}

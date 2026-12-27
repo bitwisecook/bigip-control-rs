@@ -687,6 +687,20 @@ Compare a direct address list with a link to a configured node.
    bigip_control.document.fast.UdpParameters
    bigip_control.document.fast.UdpParametersExistingPoolMembers
 
+Read DNS discovery and monitor inputs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare a requested query monitor with a link to an existing monitor.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.fast.FastApplicationDefinitionBigipFastTemplatesDns
+   bigip_control.document.fast.DnsParameters
+   bigip_control.document.fast.DnsParametersServiceDiscovery
+   bigip_control.document.fast.DnsParametersPoolMembers
+
 Read iApps and Declarative API input
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -1302,6 +1316,18 @@ monitor parent.
    bigip_control.model.ltm.MonitorHttpsLinks
    bigip_control.model.ltm.MonitorUdp
    bigip_control.model.ltm.MonitorUdpLinks
+
+Read a saved DNS query monitor
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the configured query and answer criteria, then follow the parent.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.MonitorDns
+   bigip_control.model.ltm.MonitorDnsLinks
 
 Onboarding system services and native projections
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
