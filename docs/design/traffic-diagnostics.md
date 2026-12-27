@@ -247,11 +247,36 @@ joins it to the view. A named view does not reduce this native request.
 | Client and server TLS profiles | Handshakes, failures, reuse and protocol counters where the native source supplies them. | Exact profile and scope. Use the attachment side where the source identifies it. |
 | HTTP, TCP and other profiles | Counts, timings or gauges defined for the profile kind and native source. | Exact profile and scope. A shared profile total belongs to the profile. |
 
-Add named reads for fast refreshes when the qualified driver supports them.
-The route inventory includes named virtual-server and SSL profile statistics
-GETs. A named SSL route does not establish field semantics or attribution to
-one listener. Keep a shared profile total attached to one profile and link
-all affected listeners to it. Do not copy the total onto each listener.
+For a fast refresh of one virtual server, use
+`Device::samples` and `virtual_statistics` with its exact full path.
+This sends a named statistics GET and verifies the row identity.
+`pool_health` uses the full pool path and checks each member's
+reported pool and endpoint. Both results preserve the member and build.
+
+```rust
+use bigip_control::{
+    Call, Error, blocking::Device,
+    stats::rest::{object::VirtualTarget, pool::PoolTarget},
+};
+
+fn collect(device: &Device) -> Result<(), Error> {
+    let call = Call::new();
+    let samples = device.samples(&call)?;
+    let target: VirtualTarget = "/Shop/checkout".parse()?;
+    let virtual_stats = samples.virtual_statistics(&call, &target)?;
+    let pool: PoolTarget = "/Shop/backend".parse()?;
+    let health = samples.pool_health(&call, &pool)?;
+    println!("{} fields for {}", virtual_stats.values.len(), virtual_stats.virtual_server);
+    println!("{} observed endpoints for {}", health.members.len(), health.pool);
+    Ok(())
+}
+```
+
+The route inventory also includes named SSL profile statistics GETs.
+A named SSL route does not establish field semantics or attribution to
+one listener. Keep a shared profile total attached to one profile and
+link all affected listeners to it. Do not copy the total onto each
+listener.
 
 Return each value with its stable statistic ID, unit, value type, native
 scope, time window, member and source. Mark counters, gauges and maxima
