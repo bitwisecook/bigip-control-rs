@@ -68,9 +68,11 @@ int main(void) {
     const bigip_data desired = {.type = BIGIP_DATA_INTEGER, .integer = 5};
     check(bigip_device_transaction(device, "checkout-member-ratio", &tx, &error), "transaction", &error);
     check(bigip_transaction_set(tx, pool, path, 3, &desired, &error), "draft ratio", &error);
+    // [preview-transaction]
     check(bigip_transaction_load(tx, NULL, &error), "load baseline", &error);
     check(bigip_transaction_preview(tx, &preview, &error), "preview", &error);
     require(bigip_preview_ready(preview) && bigip_preview_change_count(preview) == 1, "one ready change", NULL);
+    // [preview-transaction]
     require(ratio(fixture, pool_name, first) == 2 && !bigip_transaction_run(tx, &before),
           "no admission or effect from preview", NULL);
     puts("preview: ratio 2 -> 5");

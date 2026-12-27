@@ -26,11 +26,13 @@ int main() {
         // [open-adaptor]
         const auto pool = selected.key("ltm/pool", pool_name);
 
-        auto tx = selected.transaction("checkout-member-ratio");
+        bigip::Transaction tx = selected.transaction("checkout-member-ratio");
         tx.set(pool, {"members", first, "ratio"}, bigip::Value(5));
+        // [preview-transaction]
         tx.load();
-        const auto preview = tx.preview();
+        const bigip::Preview preview = tx.preview();
         check(preview.ready() && preview.changes().size() == 1, "one ready change");
+        // [preview-transaction]
         check(fixture.ratio(pool_name, first) == 2 && !tx.run(), "no admission or effect from preview");
         std::cout << "preview: ratio 2 -> 5\n";
 

@@ -1158,10 +1158,11 @@ public:
 
     /** Digest that a stored preview and an approval name. */
     std::string_view digest() const noexcept { return bigip_preview_digest(preview_.get()); }
-    /** True when nothing blocks the change. */
+    /** True when the baseline requirements are met and no blocker prevents the change. */
     bool ready() const noexcept { return bigip_preview_ready(preview_.get()); }
     /** The whole preview as JSON: changes, units, requirements and blockers. */
     std::string_view json() const noexcept { return bigip_preview_json(preview_.get()); }
+    /** Describes the proposed changes. The preview owns the borrowed data in each change. */
     std::vector<Change> changes() const {
         std::vector<Change> changes;
         const auto count = bigip_preview_change_count(preview_.get());
@@ -1490,6 +1491,29 @@ private:
  * A transaction: a draft bound to a device and its journal. The edits do no I/O. The destructor
  * discards a draft without a submit; a submitted run continues. One transaction has one user at a
  * time: a second concurrent call throws conflict_error with `bigip.transaction.busy`.
+ *
+ * Load the baseline with @ref bigip::Transaction::load "load()", then call
+ * @ref bigip::Transaction::preview "preview()" to inspect the proposed change. Both calls
+ * return synchronously. The load reads the configured source. The preview admits no run.
+ * A ready preview lets you proceed to @ref bigip::Transaction::qualify "qualify()", which can
+ * read fresh evidence or refuse a stale proposal before any configuration change.
+ *
+ * @anchor cpp_transaction_preview_flow
+ * <a href="../docs/design/execution-timelines.html#checked-execution-state">
+ * <img src="../docs/design/diagrams/error-execution-state.svg" alt="A draft and baseline produce a preview before qualification and run admission">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Baseline">Baseline</a> ·
+ * <a href="../python-api/glossary.html#term-Preview">Preview</a> ·
+ * <a href="../docs/design/execution-timelines.html#preview-and-qualification">Preview and qualification</a>
+ *
+ * @anchor cpp_transaction_preview_example
+ * Load the fixture baseline and check that the preview has one ready change. At this point
+ * the ratio is still 2 and there is no run. The
+ * <a href="../bindings/cpp/docs/check-a-change.html#run-the-checked-change">complete C++ example</a>
+ * then commits ratio 5 and verifies the inverse.
+ *
+ * @snippet adaptor/checked_change.cpp preview-transaction
  */
 class Transaction {
 public:
@@ -1617,7 +1641,13 @@ public:
     void load(const Call &call = Call::none()) {
         detail::control_call([&](bigip_error **error) { return bigip_transaction_load(tx_.get(), call.native(), error); });
     }
-    /** The pure preview. It does no I/O. */
+    /**
+     * Returns an owning @ref bigip::Preview of the current draft and baseline. No I/O.
+     * An unread baseline can give `ready() == false` with an empty blocker list. Read the
+     * requirements with @ref bigip::Preview::json "Preview::json()", load and preview again.
+     * Review @ref bigip::Preview::blockers "Preview::blockers()" for reasons that prevent the change.
+     * A call failure throws @ref bigip::error. Keep the preview alive while you use its borrowed text.
+     */
     Preview preview() const {
         bigip_preview *preview = nullptr;
         detail::control_call([&](bigip_error **error) { return bigip_transaction_preview(tx_.get(), &preview, error); });
@@ -1658,7 +1688,10 @@ public:
             return bigip_transaction_accept_ordered(tx_.get(), error);
         });
     }
-    /** Reads the footprint again and checks it. No effect. */
+    /**
+     * Checks the current evidence and can read the objects that the proposed change affects.
+     * Returns an owning preview or throws @ref bigip::error. Does not apply changes or admit a run.
+     */
     Preview qualify(const Call &call = Call::none()) {
         bigip_preview *preview = nullptr;
         detail::control_call([&](bigip_error **error) {

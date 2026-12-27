@@ -1083,8 +1083,37 @@ bigip_result bigip_transaction_stored(const bigip_transaction *transaction, char
 bigip_result bigip_transaction_load(bigip_transaction *transaction, const bigip_call *call,
                                     bigip_error **error);
 /**
- * Returns the current preview without device I/O. First load the baseline to inspect the
- * proposed change against it. Free the returned preview with bigip_preview_free().
+ * Previews a transaction against its current baseline without device I/O or run admission.
+ *
+ * Draft the change and use @ref bigip_transaction_load "bigip_transaction_load()" to read
+ * the baseline. `BIGIP_SUCCEEDED` means that the call returned an owned preview in `*preview`.
+ * Check @ref bigip_preview_ready "bigip_preview_ready()" before you proceed.
+ * An unread baseline can give `false` with an empty blocker list. Read the requirements in
+ * @ref bigip_preview_json "bigip_preview_json()", load the baseline and preview again.
+ * If the baseline is loaded, inspect the blockers with @ref bigip_preview_blocker_count
+ * and @ref bigip_preview_blocker_at, then correct the draft or its evidence.
+ *
+ * Free the preview with @ref bigip_preview_free "bigip_preview_free()". If the call returns
+ * `BIGIP_FAILED`, inspect the available error and free it with @ref bigip_error_free "bigip_error_free()".
+ * A ready preview lets you proceed to @ref bigip_transaction_qualify "bigip_transaction_qualify()",
+ * which waits synchronously, can read fresh device evidence and applies no configuration changes.
+ *
+ * @anchor c_transaction_preview_flow
+ * <a href="../docs/design/execution-timelines.html#checked-execution-state">
+ * <img src="../docs/design/diagrams/error-execution-state.svg" alt="A draft and baseline produce a preview before qualification and run admission">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Baseline">Baseline</a> ·
+ * <a href="../python-api/glossary.html#term-Preview">Preview</a> ·
+ * <a href="../docs/design/execution-timelines.html#preview-and-qualification">Preview and qualification</a>
+ *
+ * @anchor c_transaction_preview_example
+ * Load the fixture baseline and check that the preview has one ready change. At this point
+ * the ratio is still 2 and there is no run. The
+ * <a href="../bindings/c/docs/check-a-change.html#run-the-checked-change">complete C example</a>
+ * then commits ratio 5 and verifies the inverse.
+ *
+ * @snippet adaptor/checked_change.c preview-transaction
  */
 bigip_result bigip_transaction_preview(const bigip_transaction *transaction,
                                        bigip_preview **preview, bigip_error **error);
@@ -1107,7 +1136,11 @@ bigip_result bigip_transaction_accept_ordered(bigip_transaction *transaction,
 /** Refuses every step that has no inverse, also after an accept: bigip.call.irreversible. */
 bigip_result bigip_transaction_forbid_irreversible(bigip_transaction *transaction,
                                                    bigip_error **error);
-/** Reads the footprint again and checks it. No effect. */
+/**
+ * Checks the current evidence and can read the objects that the proposed change affects.
+ * On `BIGIP_SUCCEEDED`, free the returned preview with bigip_preview_free().
+ * This call can refuse a stale proposal before a run is admitted or a change is applied.
+ */
 bigip_result bigip_transaction_qualify(bigip_transaction *transaction, const bigip_call *call,
                                        bigip_preview **preview, bigip_error **error);
 /**
@@ -1340,17 +1373,21 @@ typedef struct {
     bigip_data value; /**< Value of the edit, or NONE. A secret has no value here. */
 } bigip_change;
 
+/** Releases the owned preview and invalidates its borrowed data. Accepts NULL. */
 void bigip_preview_free(bigip_preview *preview);
 /** Digest that a stored preview and an approval name. */
 const char *bigip_preview_digest(const bigip_preview *preview);
-/** True when nothing blocks the change. */
+/** True when the baseline requirements are met and no blocker prevents the change. */
 bool bigip_preview_ready(const bigip_preview *preview);
 /** Whole preview as JSON: changes, units, requirements and blockers. "requirements" is there only
  *  when a load must still read objects, and names each one. */
 const char *bigip_preview_json(const bigip_preview *preview);
+/** Number of changes described in the preview. */
 size_t bigip_preview_change_count(const bigip_preview *preview);
 const bigip_change *bigip_preview_change_at(const bigip_preview *preview, size_t index);
+/** Number of blockers described in the preview. */
 size_t bigip_preview_blocker_count(const bigip_preview *preview);
+/** A blocker lent by the preview. Keep the preview alive while you use the blocker. */
 const bigip_error *bigip_preview_blocker_at(const bigip_preview *preview, size_t index);
 /** Steps that have no inverse. The message of each gives the reason. */
 size_t bigip_preview_irreversible_count(const bigip_preview *preview);
