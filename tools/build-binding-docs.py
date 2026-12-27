@@ -6,7 +6,7 @@
 
 import argparse
 from collections import Counter
-from functools import cache
+from functools import cache, partial
 from html import escape
 import json
 import os
@@ -308,7 +308,14 @@ def build_extra_native_manuals(out, resources, ref):
             language: stage_readme(guide, Path(directory) / f"{language}.md")
             for language, guide in guides.items()
         }
-        native_binding_docs.build(out, readmes)
+        native_binding_docs.build(out, readmes, decorate=partial(glossary_hovers, out=out))
+
+    # TypeDoc copies the illustrations in native comments to its own media
+    # directory. Give those standalone SVGs the same palette as the guides.
+    theme_svg = runpy.run_path(str(PYTHON_SOURCE / "diagram_theme.py"))["apply_theme"]
+    for root in typedoc_roots:
+        for diagram in (out.joinpath(*root) / "media").glob("*.svg"):
+            theme_svg(diagram)
 
     for language in guides:
         directory, _ = native_binding_docs.NATIVE[language]
@@ -530,7 +537,8 @@ def build_tcl_manual(out):
             text = html
         else:
             text = html_rewrite.add_id(page.read_text(encoding="utf-8"), "dt", method_id)
-        page.write_text(text.replace("</head>", theme + "</head>", 1), encoding="utf-8")
+        themed = text.replace("</head>", theme + "</head>", 1)
+        page.write_text(glossary_hovers(themed, out), encoding="utf-8")
 
 
 def build_go_manual(out):
@@ -574,7 +582,8 @@ def build_go_manual(out):
             body += f'<h2 id="{label}">{label}</h2>' + format_entry(member)
         (location / f"{name}.html").parent.mkdir(parents=True, exist_ok=True)
         (location / f"{name}.html").write_text(
-            PAGE.format(title=title, body=body, css=f"{up}style.css", home=f"{up}index.html"), encoding="utf-8",
+            PAGE.format(title=title, body=glossary_hovers(body, out),
+                        css=f"{up}style.css", home=f"{up}index.html"), encoding="utf-8",
         )
 
 
@@ -590,8 +599,6 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
             ("kotlin", "kotlin-api/index.html", "Native Kotlin API reference (Dokka)"),
         ) if (out / entry).is_file()
     }
-    for entry, _ in staged_references.values():
-        native_binding_docs.declare_colour_schemes(out / entry.relative_to(out).parts[0])
     sources = sorted(path for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.md"))
     sources += [ROOT / "docs/build-bindings.md", ROOT / "docs/native-tools.md", ROOT / "docs/plan.md"]
     pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
@@ -626,6 +633,10 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         resources[ROOT / "docs/glossary.rst"] = out / PYTHON_MANUAL / "glossary.html"
     else:
         resources[PYTHON_SOURCE / "index.rst"] = pages[ROOT / "bindings/python/docs/index.md"]
+    for entry, _ in staged_references.values():
+        native_binding_docs.declare_colour_schemes(
+            out / entry.relative_to(out).parts[0], decorate=partial(glossary_hovers, out=out),
+        )
     if tcl_docs:
         build_tcl_manual(out)
         resources[TCL_SOURCE] = out / TCL_MANUAL / "index.html"
@@ -680,7 +691,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
-        native_binding_docs.declare_colour_schemes(out / "rustdoc")
+        native_binding_docs.declare_colour_schemes(out / "rustdoc", decorate=partial(glossary_hovers, out=out))
         # A re-exported package has no all.html. Its sidebar must link to the page of the package that exports it.
         for page in (out / "rustdoc").glob("bigip_*/*/index.html"):
             if not (page.parent / "all.html").exists():

@@ -222,6 +222,10 @@ jobs:
             dist/pages/python-api/api/bigip_control.Stage.html
           grep -Fq 'data-manual-diagram' dist/pages/docs/design/execution-timelines.html
           grep -Fq 'prefers-color-scheme: dark' dist/pages/docs/guides/control-layers.svg
+          for diagram in typescript-api/media/execution-flow.svg wasm-api/media/wire-protocol-flow.svg; do
+            grep -Fq 'data-manual-diagram-theme' "dist/pages/$diagram"
+            grep -Fq 'prefers-color-scheme: dark' "dist/pages/$diagram"
+          done
           for reference in java-api ruby-api; do
             grep -Fq '<meta name="color-scheme" content="light dark">' "dist/pages/$reference/index.html"
             grep -Fq 'href="manual-native-dark.css"' "dist/pages/$reference/index.html"

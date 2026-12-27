@@ -38,7 +38,7 @@ def node_docs(out, kind, readme):
     run(command, BINDING / "js")
 
 
-def declare_colour_schemes(directory, palette=None):
+def declare_colour_schemes(directory, palette=None, *, decorate=None):
     """Advertise native palettes and attach any generator-specific stylesheet."""
     overlay = directory / "manual-native-dark.css"
     if palette:
@@ -57,11 +57,13 @@ def declare_colour_schemes(directory, palette=None):
                 r"(?=</head>|<body(?:\s|>))", f'<link rel="stylesheet" href="{href}">\n',
                 themed, count=1, flags=re.IGNORECASE,
             )
+        if decorate is not None:
+            themed = decorate(themed)
         if themed != source:
             page.write_text(themed, encoding="utf-8")
 
 
-def build(out, node_readmes):
+def build(out, node_readmes, *, decorate=None):
     def target(kind):
         return out / NATIVE[kind][0]
     with TemporaryDirectory(prefix="bigip-doxygen-") as directory:
@@ -91,4 +93,4 @@ def build(out, node_readmes):
 
     palettes = {"java-api": "javadoc-dark.css", "ruby-api": "rdoc-dark.css"}
     for directory in sorted({directory for directory, _ in NATIVE.values()}):
-        declare_colour_schemes(out / directory, palettes.get(directory))
+        declare_colour_schemes(out / directory, palettes.get(directory), decorate=decorate)
