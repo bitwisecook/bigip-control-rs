@@ -328,12 +328,14 @@ result of the synchronous rehearsal is a
 
 <a id="check-the-typed-outcome"></a>
 
+<!-- example-links: dynamic-typescript-estate -->
+
 ```typescript
 import type { DeploymentOutcome, EstateFixture } from "bigip-control";
 
 function checkedRehearsal(estate: EstateFixture): DeploymentOutcome {
-  const check = estate.check();
-  if (!check.ready) throw new Error(check.blockers.map(item => item.reason).join("\n"));
+  const report = estate.check();
+  if (!report.ready) throw new Error(report.blockers.map(item => item.reason).join("\n"));
   const outcome = estate.rehearse();
   if (outcome.mode !== "rolled_back" || outcome.pending.length) {
     throw new Error("expected a completed rollback");

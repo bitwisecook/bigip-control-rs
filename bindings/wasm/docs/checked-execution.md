@@ -22,6 +22,8 @@ in-memory run record. `adaptor.recover()` resolves unsettled fixture attempts.
 
 <a id="read-the-error-record"></a>
 
+<!-- example-links: dynamic-browser-recover -->
+
 ```javascript
 try {
   transaction.commit();

@@ -16,6 +16,8 @@ The class lookup and field-state lookup read from the resulting view.
 
 <a id="check-the-listeners-rules"></a>
 
+<!-- example-links: dynamic-typescript-archive -->
+
 ```typescript
 import type { Device } from "bigip-control";
 import { Virtual } from "bigip-control/model/ltm";

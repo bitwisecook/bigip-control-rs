@@ -210,6 +210,8 @@ the rollback in memory:
 
 <a id="check-the-browser-outcome"></a>
 
+<!-- example-links: dynamic-browser-estate -->
+
 ```javascript
 const estate = new EstateFixture(fixture.manifest, {
   observed: fixture.observed,

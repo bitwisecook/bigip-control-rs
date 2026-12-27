@@ -17,6 +17,8 @@ It does not refresh the source.
 
 <a id="read-the-checkout-listener"></a>
 
+<!-- example-links: dynamic-ruby-archive -->
+
 ```ruby
 require "bigip"
 

@@ -18,6 +18,8 @@ handles after the helper has returned.
 
 <a id="detach-the-observation"></a>
 
+<!-- example-links: dynamic-browser-archive -->
+
 ```javascript
 const key = device.key("ltm/virtual", "/Tenant/App/checkout");
 const native = device.loadView(null, [key], '["default-pool.monitor","rules"]', false);

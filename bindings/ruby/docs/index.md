@@ -171,11 +171,14 @@ synchronously. You can inspect the preview before checking readiness.
 
 <a id="verify-the-ruby-rollback"></a>
 
+<!-- example-links: dynamic-ruby-estate -->
+
 ```ruby
 require "bigip"
 
 estate = BigIP::EstateFixture.new("fixtures/estate/checkout-rehearsal.json", reject_publication: true)
-abort "fixture has a blocker" unless estate.check.ready?
+report = estate.check
+abort "fixture has a blocker" unless report.ready?
 result = estate.rehearse
 abort "fixture did not finish" unless result.mode == :rolled_back && result.pending.empty?
 ```

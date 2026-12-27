@@ -15,12 +15,15 @@ preview describes the proposed change and blockers, using that evidence.
 
 <a id="preview-a-pool-change"></a>
 
+<!-- example-links: dynamic-ruby-preview -->
+
 ```ruby
 pool = device.key("ltm/pool", "/P/checkout")
 tx = device.transaction(request_id: "review-pool")
 tx.set(pool, ["members", "/P/web1:8443", "ratio"], 5)
 tx.load
-tx.preview.blockers.each { |blocker| puts blocker.code }
+report = tx.preview
+report.blockers.each { |blocker| puts blocker.code }
 ```
 
 [Transaction](../../../ruby-api/BigIP/Transaction.html) · [Preview](../../../ruby-api/BigIP/Preview.html)
@@ -54,13 +57,17 @@ before logging them.
 
 <a id="recover-the-same-run"></a>
 
+<!-- example-links: dynamic-ruby-recover -->
+
 ```ruby
 begin
   tx.commit
 rescue BigIP::InDoubtError => error
   run = adaptor.run(error.run.id)
-  puts run.status.state
-  puts run.outcome.committed?
+  status = run.status
+  outcome = run.outcome
+  puts status.state
+  puts outcome.committed?
 end
 ```
 

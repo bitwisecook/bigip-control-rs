@@ -17,6 +17,8 @@ Explicitly load a new view to inspect another source or capture.
 
 <a id="read-the-checkout-listener"></a>
 
+<!-- example-links: dynamic-javascript-archive -->
+
 ```javascript
 import { Adaptor, ArchiveDriver, Connection } from "bigip-control";
 import { Virtual } from "bigip-control/model/ltm";

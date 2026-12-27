@@ -17,13 +17,15 @@ uses that evidence to report changes and blockers.
 
 <a id="preview-a-pool-change"></a>
 
+<!-- example-links: dynamic-javascript-preview -->
+
 ```javascript
 const pool = device.key("ltm/pool", "/P/checkout");
 const tx = device.transaction({ requestId: "review-pool" });
 tx.set(pool, ["members", "/P/web1:8443", "ratio"], 5);
 await tx.load();
-const preview = tx.preview();
-for (const blocker of preview.blockers) console.log(blocker.code);
+const report = tx.preview();
+for (const blocker of report.blockers) console.log(blocker.code);
 ```
 
 [Preview](../../../../typescript-api/classes/Transaction.html#preview) returns
@@ -61,6 +63,8 @@ prefer `code`, `kind`, `delivery` and the run ID. Treat device replies and
 exception causes as potentially sensitive.
 
 <a id="recover-the-same-run"></a>
+
+<!-- example-links: dynamic-javascript-recover -->
 
 ```javascript
 import { InDoubtError } from "bigip-control";

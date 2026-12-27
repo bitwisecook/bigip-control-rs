@@ -18,6 +18,8 @@ change before its caller finishes waiting.
 
 <a id="narrow-a-checked-result"></a>
 
+<!-- example-links: dynamic-typescript-recover -->
+
 ```typescript
 import { isBigipError, type Adaptor, type Transaction } from "bigip-control";
 

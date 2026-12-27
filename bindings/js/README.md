@@ -756,9 +756,11 @@ the fixture, check readiness before you run it:
 
 <a id="check-and-run-the-checkout-fixture"></a>
 
+<!-- example-links: dynamic-javascript-estate -->
+
 ```javascript
-const check = estate.check();
-if (!check.ready) throw new Error(check.blockers.map(item => item.reason).join("\n"));
+const report = estate.check();
+if (!report.ready) throw new Error(report.blockers.map(item => item.reason).join("\n"));
 const outcome = estate.rehearse();
 console.log(outcome.mode, outcome.pending.length);
 ```
