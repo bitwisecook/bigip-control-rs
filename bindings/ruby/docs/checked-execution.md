@@ -75,6 +75,54 @@ end
 · [Error fields and delivery](../../../docs/design/errors.md#structured-fields)
 · [Restart with a saved run](../../../docs/design/async-calls.md#recovering-an-admitted-run)
 
+## Find the admitted run after a wait ends
+
+[`Transaction#submit`](../../../ruby-api/BigIP/Transaction.html#method-i-submit)
+returns a run after admission. Save its ID before calling
+[`Run#outcome`](../../../ruby-api/BigIP/Run.html#method-i-outcome)
+when your program must handle the wait separately. Both methods can wait.
+
+[`Transaction#commit`](../../../ruby-api/BigIP/Transaction.html#method-i-commit)
+combines admission and the wait for the outcome. Its `timeout:` is in seconds.
+If the wait expires, `BigIP::WaitTimeoutError` may carry the admitted run.
+Keep the transaction so you can also check
+[`Transaction#run`](../../../ruby-api/BigIP/Transaction.html#method-i-run).
+A missing handle at that point does not establish that the request had no effect.
+Preserve the request ID and journal for
+[recovery after interruption](../../../docs/design/async-calls.md#recovering-an-admitted-run).
+
+<a id="ruby-wait-timeout-example"></a>
+
+```ruby
+begin
+  outcome = tx.commit(timeout: 1)
+rescue BigIP::WaitTimeoutError => error
+  run = error.run || tx.run
+  raise if run.nil?
+
+  puts run.status.state
+  outcome = run.outcome(timeout: 30)
+end
+```
+
+`run.status` reads the [journal](../../../docs/glossary.rst#term-Journal).
+`run.outcome` can contact the device to continue the same run. Use
+[`Adaptor#run`](../../../ruby-api/BigIP/Adaptor.html#method-i-run)
+with the **run ID** and the original journal after a restart. To ask the engine
+to stop at a safe point, call
+[`Run#stop`](../../../ruby-api/BigIP/Run.html#method-i-stop)
+and inspect the returned status.
+
+The [complete wait fixture](../test/adaptor/wait_test.rb) holds the write in
+memory. It checks that the caller receives the same run and that the fixture
+applies the change once after the wait ends. From a source checkout with the
+binding and its test dependencies installed, run the focused case.
+
+```sh
+ruby bindings/ruby/test/adaptor/wait_test.rb \
+  --name test_a_limit_ends_a_held_wait_with_the_run
+```
+
 ## Replay the fixture cases
 
 Install the Ruby gem. Run these commands from the source tree or the

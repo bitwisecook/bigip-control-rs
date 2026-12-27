@@ -84,7 +84,8 @@ true committed 5 2
 ```
 
 [Transaction](../../../ruby-api/BigIP/Transaction.html) ·
-[Checked execution and recovery](checked-execution.md) ·
+[Checked execution and recovery](checked-execution.md)
+· [Continue the original run after a timeout](checked-execution.md#find-the-admitted-run-after-a-wait-ends) ·
 [Execution timeline](../../../docs/design/execution-timelines.md#admit-and-commit)
 
 ## Rehearse checkout publication and rollback
