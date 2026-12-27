@@ -736,6 +736,8 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                                     css=relative(out / "style.css", dest.parent),
                                     home=relative(out / "index.html", dest.parent)))
     link_staged_reference_guides(out, staged_references)
+    for language in staged_references:
+        native_binding_docs.declare_colour_schemes(out / f"{language}-api")
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
