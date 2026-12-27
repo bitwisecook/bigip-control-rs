@@ -69,10 +69,33 @@ Use `await` to load and commit. Draft the edit and inspect the preview synchrono
 Live HTTPS setup also requires checked certificate and key installation and
 removal. That lifecycle is outside the current Swift adaptor API.
 
-## Plan a deployment across HA and DNS
+<a id="estate-plan-and-preview"></a>
+
+## Plan and preview an estate
 
 Use the [checkout placement](../../../docs/design/checkout-workload.md#estate-placement)
-to map the workload to an LTM writer, its HA peer and a separate DNS authority.
-Check serving readiness and peer convergence before DNS publication. The
-Swift binding runs per-device operations. Use a binding with a grouped
-estate executor for the [deployment rehearsal](../../../docs/guides/estate-deployment.md).
+to map the workload to its LTM and DNS authorities. Create a
+[release plan](../../../swift-api/documentation/bigipapplication/releaseplan/index.html)
+synchronously from the release document. Await an
+[estate preview](../../../swift-api/documentation/bigipestate/estate/index.html)
+to compare the manifest with the drivers you give it.
+
+Run the shared fixtures from the repository root after installing the native SDK library.
+
+```bash
+fixtures="$PWD/fixtures/estate"
+swift run --package-path bindings/swift/Examples/Consumer EstatePlanning \
+  "$fixtures/checkout-two-site-release.json" "$fixtures/checkout-rehearsal.json" "$fixtures/checkout.scf"
+```
+
+[Complete Swift source](../Examples/Consumer/Sources/EstatePlanning/main.swift).
+
+The offline release plan has a canary stage and a promotion. The preview
+uses the saved LTM configuration for the east authority. Three LTM objects
+already match, and three DNS steps are blocked because the example gives no
+DNS driver. Each failed read gives the object, class, delivery and reason.
+
+The preview does not admit a run. Cancelling Swift's wait can leave reads
+to finish. For grouped writes, peer convergence and DNS publication, follow
+the [deployment rehearsal](../../../docs/guides/estate-deployment.md) in a
+binding with an estate executor.

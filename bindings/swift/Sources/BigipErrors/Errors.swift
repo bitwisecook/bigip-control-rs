@@ -267,11 +267,16 @@ private let abiMismatch: BigipError? = {
     }
 }()
 
+/// Checks the common ABI before a handle call with a legacy error output.
+package func requireABI() throws(BigipError) {
+    if let abiMismatch { throw abiMismatch }
+}
+
 /// Runs a call that gives a handle, and throws its error.
 package func make(
     _ body: (UnsafeMutablePointer<OpaquePointer?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
 ) throws(BigipError) -> OpaquePointer {
-    if let abiMismatch { throw abiMismatch }
+    try requireABI()
     var out: OpaquePointer?
     var error: OpaquePointer?
     if body(&out, &error) != 0 {

@@ -14,7 +14,11 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("BigipAdaptor", "BigipDriver", "BigipErrors", "BigipModel", "BigipSecret", "BigipTransport")
+MODULES = (
+    "BigipAdaptor", "BigipApplication", "BigipDriver", "BigipErrors",
+    "BigipEstate", "BigipModel", "BigipSecret", "BigipTransport",
+)
+SYMBOL_TARGETS = ("BigipModel", "BigipApplication", "BigipEstate")
 GUIDES = ("gettingstarted", "estate", "workloads", "onboarding")
 
 
@@ -23,16 +27,18 @@ def build(destination, hosting_base):
         work = Path(directory)
         symbols = work / "symbols"
         symbols.mkdir()
-        # Build the model and its public dependencies. SwiftPM's package-wide
-        # extraction can also try to load the generated test runner module.
-        subprocess.run(
-            ["swift", "build", "--package-path", str(ROOT / "bindings/swift"),
-             "--scratch-path", str(work / "build"), "--target", "BigipModel",
-             "-Xswiftc", "-emit-symbol-graph", "-Xswiftc", "-emit-symbol-graph-dir",
-             "-Xswiftc", str(symbols), "-Xswiftc", "-symbol-graph-minimum-access-level",
-             "-Xswiftc", "public"],
-            check=True,
-        )
+        # Build each top-level library and its dependencies. SwiftPM's
+        # package-wide extraction can also try to load the test runner.
+        package = ROOT / "bindings/swift"
+        for target in SYMBOL_TARGETS:
+            subprocess.run(
+                ["swift", "build", "--package-path", str(package),
+                 "--scratch-path", str(work / "build"), "--target", target,
+                 "-Xswiftc", "-emit-symbol-graph", "-Xswiftc", "-emit-symbol-graph-dir",
+                 "-Xswiftc", str(symbols), "-Xswiftc", "-symbol-graph-minimum-access-level",
+                 "-Xswiftc", "public"],
+                check=True,
+            )
         graphs = sorted(symbols.glob("*.symbols.json"))
         archives = []
         for module in MODULES:
@@ -45,8 +51,8 @@ def build(destination, hosting_base):
             for name, path in sources.items():
                 shutil.copyfile(path, inputs / name)
             archive = work / f"{module}.doccarchive"
-            catalogue = ROOT / "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc"
-            articles = [str(catalogue)] if module == "BigipAdaptor" else []
+            catalogue = package / "Sources" / module / f"{module}.docc"
+            articles = [str(catalogue)] if catalogue.is_dir() else []
             subprocess.run(["xcrun", "docc", "convert", *articles, "--additional-symbol-graph-dir", str(inputs),
                             "--no-transform-for-static-hosting", "--output-dir", str(archive)],
                            cwd=inputs, check=True)

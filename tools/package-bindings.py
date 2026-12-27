@@ -552,6 +552,13 @@ def swift_package(package, scratch, env):
     consumer = root / "swift/Examples/Consumer"
     output = run("swift", "run", "-q", "Consumer", cwd=consumer, env=swift_env, capture=True)
     assert "committed: true" in output and "reverted: true" in output, output
+    fixtures = ROOT / "fixtures/estate"
+    estate = run("swift", "run", "-q", "EstatePlanning",
+                 fixtures / "checkout-two-site-release.json",
+                 fixtures / "checkout-rehearsal.json", fixtures / "checkout.scf",
+                 cwd=consumer, env=swift_env, capture=True)
+    assert "Application checkout" in estate and "Stage 2 promotion" in estate, estate
+    assert "no driver for this authority" in estate, estate
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
     check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)

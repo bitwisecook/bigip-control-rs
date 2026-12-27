@@ -5656,8 +5656,11 @@ rust = "rust:application::Release::plan"
 scope = "Plan release stages and traffic allocation from an application release document."
 owner = "SDK application integration"
 
-[parity_contract.open]
-swift = "Expose a native release-plan object and its placement and rollout operations."
+[parity_contract.bindings.swift]
+symbol = "ReleasePlan.init(document:)"
+source = "bindings/swift/Sources/BigipApplication/ReleasePlan.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/EstateTests.swift"
+manual = "swift-api/documentation/bigipapplication/releaseplan/index.html"
 
 [parity_contract.bindings.kotlin]
 symbol = "Application.plan"
@@ -5672,8 +5675,11 @@ rust = "rust:estate::Plan::preview_readers"
 scope = "Read estate authorities through drivers and return the planned changes and read diagnostics."
 owner = "SDK estate integration"
 
-[parity_contract.open]
-swift = "Expose checked preview for a connected multi-authority estate."
+[parity_contract.bindings.swift]
+symbol = "Estate.preview(drivers:providers:)"
+source = "bindings/swift/Sources/BigipEstate/Estate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/EstateTests.swift"
+manual = "swift-api/documentation/bigipestate/estate/index.html"
 
 [parity_contract.bindings.kotlin]
 symbol = "Estate.preview"

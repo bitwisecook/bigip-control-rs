@@ -80,6 +80,7 @@ EXAMPLE_FILES = {
     "swift": (*TLS_PATH_FIXTURES, "bindings/swift/Examples/Consumer/Package.swift",
               "bindings/swift/Examples/Consumer/Sources/CertificatePath/main.swift",
               "bindings/swift/Examples/Consumer/Sources/Consumer/main.swift",
+              "bindings/swift/Examples/Consumer/Sources/EstatePlanning/main.swift",
               "bindings/swift/Tests/ErrorMatrix/Package.swift",
               "bindings/swift/Tests/ErrorMatrix/Sources/ErrorMatrix/main.swift", *ERROR_EXAMPLES),
     "kotlin": (*TLS_PATH_FIXTURES, "bindings/kotlin/examples/adaptor/BigipCertificatePath.kt",
