@@ -613,7 +613,42 @@ fn no_drivers(authority: &str) -> Problem {
 /// Samples and the LTM log of one device, over its REST driver.
 pub type Samples = bigip_adaptor::stats::rest::RestSamples<Arc<dyn HttpExchange>>;
 
-/// One device. Every verb for one device is on it.
+/// A handle to one authority and its configured driver or driver list.
+///
+/// Get a device with [`Adaptor::device`]. This lookup does no I/O. If the
+/// authority is not registered, it returns `bigip.adaptor.authority`.
+/// The device keeps a clone of the adaptor. Cloning the device shares that
+/// adaptor and its providers.
+///
+/// # Read a saved configuration
+///
+/// [`Self::load`] runs synchronously. The [`crate::Device`] form uses
+/// `.await` and normally runs the load on a worker. For a device configured
+/// with [`Place::Caller`], the async form calls the driver inline.
+///
+/// The archive example uses a device bound to a saved SCF. Load the listener
+/// and follow links to its default pool, monitors and rules.
+///
+/// ```no_run
+/// # use bigip_control::{Call, Error, Read, blocking::Device};
+/// # fn read_archive(device: &Device, call: Call) -> Result<(), Error> {
+/// let read = Read::kind("ltm/virtual")
+///     .follow("default-pool.monitor")
+///     .follow("rules");
+/// let view = device.load(&call, read)?;
+/// # let _ = view;
+/// # Ok(())
+/// # }
+/// ```
+///
+/// The view keeps evidence from the load. Its lookups do no I/O. A driver
+/// cache can supply evidence to `load`. Use [`Self::load_fresh`] to bypass
+/// cached results. To read changes to an open archive file, open a new
+/// archive-backed device.
+///
+/// The full example shows the pool `/Tenant/App/backend` and its saved
+/// members. [Run the full archive example](../../../crates/control/docs/read-a-snapshot.html#run-the-archive-example)
+/// or [follow the evidence in the observation diagram](../../../crates/control/docs/read-a-snapshot.html#observation-flow).
 #[derive(Clone, Debug)]
 pub struct Device {
     adaptor: Adaptor,
