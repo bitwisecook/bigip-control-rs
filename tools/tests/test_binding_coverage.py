@@ -21,7 +21,7 @@ REST = "rest:GET /mgmt/tm/ltm/virtual"
 OTHER_REST = "rest:GET /mgmt/tm/ltm/pool"
 TMSH = "tmsh:modules/ltm/ltm_virtual.html"
 INVENTORY = {
-    OPERATION: {"family": "Rust API"},
+    OPERATION: {"family": "Rust API", "kind": "function"},
     REST: {"family": "iControl REST"},
     OTHER_REST: {"family": "iControl REST"},
     TMSH: {"family": "tmsh"},
@@ -142,6 +142,78 @@ pub fn invoke_value(operation: &str) {
                 self.assertEqual(coverage.operations(), {
                     "connected_only", "monitor_policy", "endpoint_parse", "rest_bind",
                 })
+
+
+class RustOperationInventoryTest(unittest.TestCase):
+    def test_namespace_rules_preserve_unmatched_aliases_and_unclassified_paths(self):
+        symbols = (
+            "transport::HttpExchange::exchange", "application::as3::parse",
+            "blocking::ListDriver::new", "blocking::Device::diagnostic",
+            "blocking::Device::onboarding_preview", "diagnostic",
+            "blocking::Device::impl External::check",
+        )
+        items = {f"rust:{name}": {"family": "Rust API", "kind": "function"} for name in symbols}
+        items.update({
+            "rust:transport::HttpExchange": {"family": "Rust API", "kind": "trait"},
+            "rust:other": {"family": "Rust API", "kind": "external re-export"},
+            "operation:diagnostic": {"family": "Binding protocol"},
+            REST: {"family": "iControl REST"},
+        })
+        report = coverage.rust_operation_inventory(items, {
+            "onboarding.preview": {
+                "rust": "rust:blocking::Device::onboarding_preview", "layer": "Onboarding",
+            },
+            "archive.open": {"rust": "rust:driver::archive::open", "layer": "Driver"},
+        })
+        self.assertEqual((report["total"], report["matched"], report["unmatched"]), (6, 1, 5))
+        self.assertEqual(report["unresolved_reexports"], ["rust:other"])
+        self.assertEqual(report["excluded_trait_implementation_methods"], 1)
+        layers = report["by_layer"]
+        self.assertEqual(layers["Onboarding"]["matched"], 1)
+        self.assertEqual(layers["Transport"]["namespaces"]["transport::HttpExchange"]["unmatched"],
+                         ["rust:transport::HttpExchange::exchange"])
+        self.assertEqual(layers["Workload engine"]["namespaces"]["application::as3"]["unmatched"],
+                         ["rust:application::as3::parse"])
+        self.assertEqual(layers["Driver"]["namespaces"]["blocking::ListDriver"]["unmatched"],
+                         ["rust:blocking::ListDriver::new"])
+        self.assertEqual(layers["Unclassified"]["unmatched"], 2)
+        self.assertEqual(layers["Unclassified"]["namespaces"]["(root)"]["unmatched"], ["rust:diagnostic"])
+        self.assertEqual(layers["Unclassified"]["namespaces"]["blocking::Device"]["unmatched"],
+                         ["rust:blocking::Device::diagnostic"])
+
+    def test_one_export_with_two_reviewed_layers_counts_once_and_stays_unclassified(self):
+        item = "rust:application::plan"
+        items = {item: {"family": "Rust API", "kind": "function"}}
+        report = coverage.rust_operation_inventory(items, {
+            "application.plan": {"rust": item, "layer": "Application"},
+            "estate.plan": {"rust": item, "layer": "Estate"},
+        })
+        self.assertEqual(report["total"], 1)
+        self.assertEqual(report["matched"], 1)
+        self.assertEqual(set(report["by_layer"]), {"Unclassified"})
+        self.assertEqual(report["by_layer"]["Unclassified"]["namespaces"]["application"]["unmatched"], [])
+
+    def test_rustdoc_trait_members_participate_but_native_and_installed_proof_stay_open(self):
+        rustdoc = package("bigip_control", {
+            1: item("transport", "module", {"items": [2]}),
+            2: item("Carrier", "trait", {"items": [3]}),
+            3: item("exchange", "function", {}),
+        })
+        rustdoc["index"]["0"]["inner"]["module"]["items"] = [1]
+        rustdoc["format_version"] = 1
+        settings = {"languages": {"swift": "Swift"}, "archive_projections": {}}
+        with patch.object(coverage, "operations", return_value=set()), patch.object(
+            coverage, "rest_inventory", return_value={}
+        ), patch.object(coverage, "tmsh_topics", return_value=()):
+            report = coverage.audit(rustdoc, settings)
+        self.assertEqual(report["covered"], {"swift": {}})
+        self.assertEqual(report["summary"]["swift"]["Rust API"]["unrecorded"], 3)
+        denominator = report["parity"]["rust_operations"]
+        self.assertEqual((denominator["total"], denominator["matched"], denominator["unmatched"]), (1, 0, 1))
+        self.assertEqual(
+            denominator["by_layer"]["Transport"]["namespaces"]["transport::Carrier"]["unmatched"],
+            ["rust:transport::Carrier::exchange"],
+        )
 
 
 class ParityTest(unittest.TestCase):
@@ -280,10 +352,13 @@ class CoverageTest(unittest.TestCase):
     def test_completed_native_surface_accepts_documented_unavailability(self):
         report = self.audit([UNAVAILABLE, dict(UNAVAILABLE, family="tmsh", items=[TMSH])])
         self.assertEqual(report["unavailable"][1]["item_keys"], [TMSH])
+        self.assertEqual(report["parity"]["rust_operations"]["unmatched"], 1)
+        printed = StringIO()
         with patch.object(coverage, "load_inventory", return_value=report), patch(
             "sys.argv", ["binding_coverage.py", "rustdoc.json", "--require-complete"]
-        ), redirect_stdout(StringIO()):
+        ), redirect_stdout(printed):
             coverage.main()
+        self.assertIn("0 matched to parity contracts, 1 unmatched", printed.getvalue())
 
     def test_item_availability_can_coexist_with_native_sibling(self):
         report = self.audit([dict(UNAVAILABLE, items=[REST])], proof=dict(PROOF, items=[OPERATION, OTHER_REST]))

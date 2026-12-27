@@ -16,6 +16,46 @@ PROTOCOL = tuple(ROOT / "bindings/protocol/src" / name for name in ("lib.rs", "a
 SAFE_INSPECTION = {"GET", "HEAD", "OPTIONS"}
 
 
+# Stable exported namespaces provide an initial grouping. A reviewed contract
+# supplies the narrower layer. The blocking::Device facade spans several
+# layers, so its remaining methods need explicit review.
+RUST_LAYER_NAMESPACES = {
+    "transport": "Transport",
+    "driver": "Driver",
+    "blocking::Driver": "Driver",
+    "blocking::DriverRoute": "Driver",
+    "blocking::ListDriver": "Driver",
+    "blocking::CacheOptions": "Driver",
+    "model": "Model",
+    "field": "Model",
+    "projection": "Model",
+    "tls": "Model",
+    "variable": "Model",
+    "managed": "Adaptor",
+    "files": "Adaptor",
+    "stats": "Adaptor",
+    "blocking::Adaptor": "Adaptor",
+    "blocking::Transaction": "Execution",
+    "blocking::Prepared": "Execution",
+    "blocking::Run": "Execution",
+    "blocking::CommitOutcome": "Execution",
+    "journal": "Execution",
+    "record": "Execution",
+    "order": "Planner",
+    "application": "Application",
+    "application::as3": "Workload engine",
+    "application::declared": "Workload engine",
+    "application::fast": "Workload engine",
+    "application::iapps": "Workload engine",
+    "application::iapps_lx": "Workload engine",
+    "baseline::onboarding": "Onboarding",
+    "estate": "Estate",
+    "blocking::Estate": "Estate",
+    "blocking::EstateTransaction": "Orchestrator",
+    "blocking::PreparedEstate": "Orchestrator",
+}
+
+
 class Crate:
     """The rustdoc JSON of one package, with access to the packages that it re-exports."""
 
@@ -273,6 +313,64 @@ def coverage_summary(items, covered, unavailable):
     return summary
 
 
+def rust_operation_inventory(items, contracts):
+    """Count callable Rust export paths in the supplied Rustdoc inventory.
+
+    Aliases remain separate paths. Trait declarations count their callable
+    members; concrete implementations do not introduce separate contracts.
+    """
+    contract_layers = {}
+    for contract in contracts.values():
+        contract_layers.setdefault(contract["rust"], set()).add(contract["layer"])
+
+    def layer_of(key, parts):
+        if layers := contract_layers.get(key):
+            return next(iter(layers)) if len(layers) == 1 else "Unclassified"
+        for end in range(len(parts) - 1, 0, -1):
+            if layer := RUST_LAYER_NAMESPACES.get("::".join(parts[:end])):
+                return layer
+        return "Unclassified"
+
+    groups = {}
+    unresolved = []
+    implementation_methods = 0
+    for key, entry in sorted(items.items()):
+        if entry["family"] != "Rust API":
+            continue
+        if entry.get("kind") == "external re-export":
+            unresolved.append(key)
+        if entry.get("kind") != "function":
+            continue
+        parts = key.removeprefix("rust:").split("::")
+        if any(part.startswith("impl ") for part in parts):
+            implementation_methods += 1
+            continue
+        matched = key in contract_layers
+        layer = groups.setdefault(layer_of(key, parts), {})
+        namespace = "::".join(parts[:-1]) or "(root)"
+        group = layer.setdefault(namespace, {"total": 0, "matched": 0, "unmatched": []})
+        group["total"] += 1
+        group["matched"] += matched
+        if not matched:
+            group["unmatched"].append(key)
+
+    by_layer = {}
+    for layer, namespaces in sorted(groups.items()):
+        total = sum(group["total"] for group in namespaces.values())
+        matched = sum(group["matched"] for group in namespaces.values())
+        by_layer[layer] = {
+            "total": total, "matched": matched, "unmatched": total - matched,
+            "namespaces": dict(sorted(namespaces.items())),
+        }
+    return {
+        **{heading: sum(bucket[heading] for bucket in by_layer.values())
+           for heading in ("total", "matched", "unmatched")},
+        "by_layer": by_layer,
+        "unresolved_reexports": unresolved,
+        "excluded_trait_implementation_methods": implementation_methods,
+    }
+
+
 def parity_inventory(items, settings, site):
     """Report reviewed contracts without changing the existing coverage gate."""
     languages = settings["languages"]
@@ -337,7 +435,12 @@ def parity_inventory(items, settings, site):
             counts["fixture_source"] += bool(binding.get("fixture"))
             counts["manual_source"] += bool(binding.get("manual"))
         contracts[key] = report
-    return {"baseline_revision": baseline, "contracts": contracts, "summary_by_layer": summary}
+    return {
+        "baseline_revision": baseline,
+        "contracts": contracts,
+        "summary_by_layer": summary,
+        "rust_operations": rust_operation_inventory(items, contracts),
+    }
 
 
 def audit(rustdoc, settings, site=None, read=lambda _name: None):
@@ -512,8 +615,15 @@ def main():
         print(f"{language}: {covered} covered, {unavailable} documented unavailable, {unrecorded} unrecorded")
         incomplete |= unrecorded != 0
     parity = result.get("parity", {})
+    if operations := parity.get("rust_operations"):
+        print(f"Rust callable export paths: {operations['total']}, "
+              f"{operations['matched']} matched to parity contracts, {operations['unmatched']} unmatched")
+        for layer, counts in operations["by_layer"].items():
+            print(f"  {layer}: {counts['unmatched']} unmatched of {counts['total']}")
+        if unresolved := operations["unresolved_reexports"]:
+            print(f"Rust re-exports with no resolved item kind: {len(unresolved)}")
     for language, layers in parity.get("summary_by_layer", {}).items():
-        if language not in {"swift", "kotlin"} or not layers:
+        if not any(counts["public_api"] or counts["open_api"] for counts in layers.values()):
             continue
         print(f"{language} parity (reviewed contracts only):")
         for layer, counts in sorted(layers.items()):
