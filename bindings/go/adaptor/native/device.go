@@ -19,7 +19,31 @@ import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 )
 
-// Device is a device of an adaptor.
+// Device addresses one authority. Use [Adaptor.Device] to select it without a
+// read, then [Device.Load] to read objects. Use [Device.Key] to make a key
+// without contacting the source. Call [Device.Close] when you finish.
+//
+// # Read a saved listener and follow its default pool
+//
+// Use a Device opened with an [ArchiveDriver]. The load reads the saved
+// configuration. Later lookups use that view and do not read the file again.
+//
+//	view, err := device.Load(ctx, native.LoadOptions{
+//		Kinds:  []string{objects.KindLTMVirtual},
+//		Follow: []string{"default-pool.monitor", "rules"},
+//	})
+//	if err != nil {
+//		return err
+//	}
+//	defer view.Close()
+//
+// Run the [complete archive fixture] as shown in the [Go manual]. Its saved SCF
+// gives listener destination 2001:db8::10%0.443 and pool /Tenant/App/backend.
+// See the [read-to-view diagram] for the path from the source to the view.
+//
+// [complete archive fixture]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/examples/adaptor/archive/main.go
+// [Go manual]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/getting-started.html#read-a-saved-listener-and-tls-association
+// [read-to-view diagram]: https://bitwisecook.github.io/bigip-control-rs/docs/design/object-model.html#observation-flow-diagram
 type Device struct {
 	h         *handle
 	authority string
@@ -87,7 +111,19 @@ func cKey(args *memory, key Key) *C.bigip_key {
 	return made
 }
 
-// Load loads objects into a view.
+// Load waits for the configured source and returns a [View] of the evidence
+// from that read. It does not change configuration. [LoadOptions] selects
+// kinds, keys and link paths. Keep the view open while you follow links, then
+// call [View.Close].
+//
+// A deadline or cancellation in ctx can end the wait with a [WaitError]. Its
+// [WaitError.Unwrap] gives the context error. A failed load returns no view.
+// With a partial load, [View.Refused] gives errors for refused kinds.
+//
+// [View.Get] reports false if the view has no entry for the key. If it has an
+// entry, [Observation.Presence] distinguishes Present, Absent and
+// PresenceUnknown. A saved file can omit fields. [Observation.Field] reports
+// false when the source did not give that field.
 func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, error) {
 	ptr, ok := device.h.use()
 	if !ok {
