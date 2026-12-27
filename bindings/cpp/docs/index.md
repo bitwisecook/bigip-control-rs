@@ -51,6 +51,44 @@ std::invalid_argument.
 
 Run doxygen c/Doxyfile from the binding folder to make the Doxygen manual.
 
+## Compose drivers for one authority
+
+[Driver rules and cache limits](../../../docs/design/api/adapter.md#driver-composition-diagram)
+· [Driver declarations](../bigip/control.hpp)
+· [Complete fixture](../tests/adaptor/adaptor_test.cpp)
+
+<a id="cpp-driver-tree"></a>
+
+<!-- diagram: linked driver-composition -->
+
+![The adaptor receives one driver for an authority. An optional cache wraps the ordered children.](../../../docs/design/diagrams/driver-composition.svg)
+
+Get a `bigip::adaptor::Device` from its adaptor. Give the
+authority map one driver for each device. The ordered driver selects the
+route. The children must address the same device.
+
+<a id="cpp-compose-rest-and-tmsh"></a>
+
+The example uses a REST driver and a tmsh driver that you already created.
+
+```cpp
+using namespace std::chrono_literals;
+
+const auto ordered = bigip::Driver::ordered({rest, tmsh});
+const auto cached = ordered.cached(1s, 1024 * 1024);
+bigip::Drivers drivers;
+drivers.add("east-a", cached);
+const auto adaptor = bigip::adaptor::Adaptor::open(drivers);
+const auto device = adaptor.device("east-a");
+
+const auto fresh = device.load(selection);
+const auto recent = device.load_kept(selection, 1s);
+```
+
+Both reads are synchronous. The second can reuse an observation if its age
+is below both limits. Use a fresh view to check a change. The adaptor always
+uses fresh evidence for transaction baselines, readback and recovery.
+
 ## Open an adaptor and change a pool
 
 [`control.hpp`](../bigip/control.hpp) is the front door. Make a connection to
@@ -64,7 +102,7 @@ outcome.
 const auto connection = bigip::transport::Connection::exchange(std::make_shared<CurlDriver>());
 bigip::Drivers drivers;
 drivers.add("east-a", bigip::Driver::rest(connection));
-const auto adaptor = bigip::Adaptor::open(drivers);
+const auto adaptor = bigip::adaptor::Adaptor::open(drivers);
 const auto device = adaptor.device("east-a");
 
 // Change the ratio of a member in a draft. This step sends nothing.

@@ -69,6 +69,51 @@ newer, the call fails with the code `bigip.abi.version`. C++, Go and Swift do
 this check before the first connection. The other bindings do it when they load
 their native module.
 
+## Compose drivers for one authority
+
+[Driver rules and cache limits](../../../docs/design/api/adapter.md#driver-composition-diagram)
+· [Driver declarations](../bigip/control.h)
+· [Complete fixture](../tests/adaptor/adaptor_test.c)
+
+<a id="c-driver-tree"></a>
+
+<!-- diagram: linked driver-composition -->
+
+![The adaptor receives one driver for an authority. An optional cache wraps the ordered children.](../../../docs/design/diagrams/driver-composition.svg)
+
+The adaptor owns devices. Give its authority map one driver for each device.
+The ordered driver selects the route. Add a cache if callers need to reuse a
+recent observation. The children must address the same device.
+
+<a id="c-compose-rest-and-tmsh"></a>
+
+The example uses a REST driver and a tmsh driver that you already created. The
+`check` helper reports and frees the error, then stops the example on failure.
+
+```c
+const bigip_driver *children[] = {rest, tmsh};
+bigip_driver *ordered = NULL;
+bigip_driver *cached = NULL;
+bigip_error *error = NULL;
+bigip_cache_options cache = {.max_age_ms = 1000, .max_bytes = 1024 * 1024};
+
+bigip_result result = bigip_driver_list(children, 2, BIGIP_LIST_ORDERED, &ordered, &error);
+check(result, error);
+result = bigip_driver_cached(ordered, &cache, &cached, &error);
+check(result, error);
+bigip_driver_free(ordered);
+result = bigip_drivers_add(drivers, "east-a", cached, &error);
+check(result, error);
+bigip_driver_free(cached);
+```
+
+Open the adaptor with that map and get its device. Use `bigip_device_load`
+for a fresh view. Use `bigip_device_load_kept` with an age in milliseconds if
+a recent observation is sufficient. The call checks both its age limit and
+the driver's age limit. Transaction baselines, readback and recovery use
+fresh evidence. Both load functions return before the caller can use the
+view.
+
 ## Open an adaptor and change a pool
 
 [`control.h`](../bigip/control.h) is the front door. Make a connection to each

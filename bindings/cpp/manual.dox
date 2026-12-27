@@ -38,6 +38,17 @@
  * the folder cpp/bigip, with the same name as the C header of the layer. Each C++ header
  * includes the C header of its layer. The examples are in folders with the same names as
  * the layers.
+ *
+ * @section cpp_compose_drivers Compose drivers for one authority
+ *
+ * Give the adaptor one driver for each authority. The ordered driver selects the route.
+ * Use bigip::Driver::ordered() to group children and bigip::Driver::cached() to add a cache.
+ * Use bigip::Device::load() for a fresh observation. Use bigip::Device::load_kept() to allow reuse.
+ * The age must be below both limits. Transaction baselines, readback and recovery use fresh evidence.
+ *
+ * <img src="../docs/design/diagrams/driver-composition.svg" alt="The adaptor receives one driver for an authority, with an optional cache over the ordered children.">
+ *
+ * <a href="../bindings/cpp/docs/index.html#cpp-compose-rest-and-tmsh">C++ example and complete fixture</a>.
  */
 
 /**

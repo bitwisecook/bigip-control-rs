@@ -35,6 +35,17 @@
  * folder bigip: model.h, secret.h, transport.h, driver.h, control.h, profile.h,
  * application.h and estate.h. call.h has the types that all the layers use. The examples
  * are in folders with the same names as the layers.
+ *
+ * @section c_compose_drivers Compose drivers for one authority
+ *
+ * Give the adaptor one driver for each authority. The ordered driver selects the route.
+ * bigip_driver_list() retains its children. bigip_driver_cached() retains the driver it wraps.
+ * Use bigip_device_load() for a fresh observation. Use bigip_device_load_kept() to allow reuse.
+ * The age must be below both limits. Transaction baselines, readback and recovery use fresh evidence.
+ *
+ * <img src="../docs/design/diagrams/driver-composition.svg" alt="The adaptor receives one driver for an authority, with an optional cache over the ordered children.">
+ *
+ * <a href="../bindings/c/docs/index.html#c-compose-rest-and-tmsh">C example and complete fixture</a>.
  */
 
 /**
