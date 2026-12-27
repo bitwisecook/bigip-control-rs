@@ -756,6 +756,20 @@ static void an_exchange_can_load_from_the_device_that_calls_it() {
     assert(alive.use_count() == 1);
 }
 
+static void workload_constructors_return_unadmitted_drafts() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const bigip::SecretToken inputs{"inputs", std::nullopt, "v1"};
+    const auto classic = device.iapp_creation("/P/shop", "/P/web", 5, inputs, "payments", "classic");
+    assert(classic.request_id() == "classic" && !classic.run());
+    const auto native = device.workload(
+        R"({"version":1,"application":"shop","owner":"payments","components":{"web":{"kind":"ltm/pool","role":"east","name":"/P/web"}}})",
+        R"({"east":"east-a"})", "native");
+    assert(native.request_id() == "native" && !native.run());
+    assert(lab.writes() == 0);
+}
+
 static void onboarding_refuses_invalid_or_unavailable_inputs_without_writes() {
     const auto lab = fixture();
     const auto adaptor = open_fixture(lab);
@@ -812,6 +826,7 @@ static void an_estate_stage_prepares_stops_and_commits() {
 }
 
 int main() {
+    workload_constructors_return_unadmitted_drafts();
     onboarding_refuses_invalid_or_unavailable_inputs_without_writes();
     an_estate_stage_prepares_stops_and_commits();
     a_composition_owns_its_drivers();

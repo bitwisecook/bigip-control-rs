@@ -2031,6 +2031,72 @@ public:
         });
         return Transaction(tx);
     }
+    /** Drafts the retirement of a Declarative API application. No I/O. */
+    Transaction declared_retirement(std::string_view path, std::string_view owner,
+                                    std::optional<std::string_view> request_id = std::nullopt) const {
+        return named_workload(bigip_device_declared_retirement, path, owner, request_id);
+    }
+
+    /** Drafts creation of a classic iApp from a reviewed template. No I/O. */
+    Transaction iapp_creation(std::string_view name, std::string_view template_name, std::uint64_t generation,
+                              const SecretToken &parameters, std::string_view owner,
+                              std::optional<std::string_view> request_id = std::nullopt) const {
+        return from_template(bigip_device_iapp_creation, name, template_name, generation,
+                             parameters, owner, request_id);
+    }
+
+    /** Drafts reconfiguration of a classic iApp from a reviewed template. No I/O. */
+    Transaction iapp_reconfiguration(std::string_view name, std::string_view template_name,
+                                     std::uint64_t generation, const SecretToken &parameters,
+                                     std::string_view owner,
+                                     std::optional<std::string_view> request_id = std::nullopt) const {
+        return from_template(bigip_device_iapp_reconfiguration, name, template_name, generation,
+                             parameters, owner, request_id);
+    }
+
+    /** Drafts irreversible retirement of a classic iApp service. No I/O. */
+    Transaction iapp_retirement(std::string_view name, std::string_view owner,
+                                std::optional<std::string_view> request_id = std::nullopt) const {
+        return named_workload(bigip_device_iapp_retirement, name, owner, request_id);
+    }
+
+    /** Drafts creation of an unbound iApps LX block from a reviewed template. No I/O. */
+    Transaction iapps_lx_creation(std::string_view name, std::string_view template_id, std::uint64_t generation,
+                                  const SecretToken &inputs, std::string_view owner,
+                                  std::optional<std::string_view> request_id = std::nullopt) const {
+        return from_template(bigip_device_iapps_lx_creation, name, template_id, generation, inputs, owner, request_id);
+    }
+
+    /** Drafts an input replacement on an iApps LX block. No I/O. */
+    Transaction iapps_lx_input_update(std::string_view block_id, const SecretToken &inputs, std::string_view owner,
+                                      std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto block = detail::c_text(block_id);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        const detail::NativeSecretToken token(inputs);
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_iapps_lx_input_update(device_.get(), block.c_str(), token.get(), name.c_str(),
+                                                       request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+    /** Drafts activation, deactivation or deletion of an iApps LX block. No I/O. */
+    Transaction iapps_lx_lifecycle(std::string_view block_id, std::string_view action, std::string_view owner,
+                                   std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto block = detail::c_text(block_id);
+        const auto next = detail::c_text(action);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_iapps_lx_lifecycle(device_.get(), block.c_str(), next.c_str(), name.c_str(),
+                                                    request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
     /** A transaction from the stored form of a preview. Qualify reads again. */
     Transaction restore(std::string_view stored) const {
         const auto text = detail::c_text(stored);
@@ -2096,6 +2162,36 @@ private:
         detail::control_call([&](bigip_error **error) { return read(&result, error); });
         const detail::Owned<char, bigip_text_free> owned(result);
         return std::string(owned.get());
+    }
+
+    template<class Draft>
+    Transaction named_workload(Draft make, std::string_view object, std::string_view owner,
+                               std::optional<std::string_view> request_id) const {
+        const auto target = detail::c_text(object);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return make(device_.get(), target.c_str(), name.c_str(), request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+    template<class Draft>
+    Transaction from_template(Draft make, std::string_view object, std::string_view template_id,
+                              std::uint64_t generation, const SecretToken &input, std::string_view owner,
+                              std::optional<std::string_view> request_id) const {
+        const auto target = detail::c_text(object);
+        const auto model = detail::c_text(template_id);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        const detail::NativeSecretToken token(input);
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return make(device_.get(), target.c_str(), model.c_str(), generation, token.get(), name.c_str(),
+                        request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
     }
 
     static std::vector<const bigip_key *> key_handles(const std::vector<KeyView> &keys) {
