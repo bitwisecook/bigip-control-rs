@@ -243,6 +243,55 @@ context = "Inspect the SIP monitor when reviewing available response time for a 
 effect = "The timeout gives the permitted response time in seconds. Use monitor events to determine the status of an actual SIP target. This partial source gives bigip.view.not-loaded when it omits the field."
 usage = "The synthetic source supplies a timeout of 22 seconds. The example reads it without sending any SIP traffic."
 
+[projection_reviews."bigip_control.model.ltm.ProfileCertificateAuthority"]
+property = "authenticate_depth"
+sample = 4
+context = "Inspect the Certificate Authority profile when reviewing client certificate chain policy."
+effect = "The value is the maximum traversal depth for a client certificate chain. Use validation or handshake evidence to determine the outcome for a particular chain. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a depth of four. The example reads it without validating a certificate."
+
+[projection_reviews."bigip_control.model.ltm.AuthSslCrldp"]
+property = "connection_timeout"
+sample = 20
+context = "Inspect the CRL Distribution Point authentication profile when checking the connection limit for revocation lookups."
+effect = "The timeout gives the permitted connection time in seconds. Use request evidence to check an actual connection to a distribution point. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a timeout of 20 seconds. The example reads it without fetching a certificate revocation list."
+
+[projection_reviews."bigip_control.model.ltm.AuthSslCcLdap"]
+property = "cache_timeout"
+sample = 240
+context = "Inspect the TLS client certificate LDAP authentication profile when reviewing session reuse."
+effect = "The value gives the lifetime in seconds for cached SSL session IDs. After expiry, the client must negotiate a new session. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a lifetime of 240 seconds. The example reads it without contacting LDAP or opening a TLS session."
+
+[projection_reviews."bigip_control.model.ltm.PersistenceSsl"]
+property = "timeout"
+sample = 180
+context = "Inspect the SSL persistence profile when checking the lifetime of a load-balancing affinity entry."
+effect = "The value gives the persistence entry duration in seconds. Use runtime persistence evidence to check the entry for a particular client. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a duration of 180 seconds. The example reads it without creating a persistence entry."
+
+[projection_reviews."bigip_control.model.sys.CryptoCertOrderManager"]
+property = "validity_days"
+sample = 90
+context = "Inspect the certificate order manager to review the validity requested for a certificate order."
+effect = "The value gives the configured validity in days. Use the issued certificate fields to determine its actual validity period. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a requested validity of 90 days. The example reads it without ordering a certificate."
+
+[projection_reviews."bigip_control.model.sys.FileApacheSslCert"]
+property = "certificate_key_size"
+sample = 3072
+context = "Inspect an Apache SSL certificate file when reviewing the recorded certificate inventory."
+effect = "The value gives the length in bits of the key associated with this certificate. Use TLS handshake evidence to identify the certificate that a server presents. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a key length of 3072 bits. The example reads a metadata field without opening a TLS session or loading key material."
+
+[projection_reviews."bigip_control.model.sys.FileSslCertBundleCertificate"]
+property = "certificate_key_size"
+sample = 2048
+context = "Inspect one certificate entry in a bundle when reviewing the recorded key lengths."
+effect = "Load the SSL certificate file with its bundle entries. Use its bundle_certificates mapping to select the entry by name, then read the associated key length in bits. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a key length of 2048 bits for one entry. The example reads metadata without loading key material or validating trust."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
