@@ -3965,10 +3965,10 @@ https_native = "model.sys.Httpd"
 
 [diagram.python-onboarding-security-analytics]
 block = "document.onboarding.SecurityAnalytics"
-acl = "document.onboarding.SecurityAnalytics#acl_rules"
-dns = "document.onboarding.SecurityAnalytics#dns"
-dos = "document.onboarding.SecurityAnalytics#dos_l2_l4"
-errors = "document.onboarding.SecurityAnalytics#l3_l4_errors"
+acl = "document.onboarding.SecurityAnalyticsAclRules"
+dns = "document.onboarding.SecurityAnalyticsDns"
+dos = "document.onboarding.SecurityAnalyticsDosL2L4"
+errors = "document.onboarding.SecurityAnalyticsL3L4Errors"
 projection = "model.security.AnalyticsSettings"
 publisher = "model.security.AnalyticsSettingsLinks#publisher"
 

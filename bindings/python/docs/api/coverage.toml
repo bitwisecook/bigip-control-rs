@@ -9790,6 +9790,7 @@ snippet = "inspect_errors"
 primary_properties = ["collect_client_ip_enabled", "collect_destination_ip_enabled"]
 
 [entities."bigip_control.model.security.AnalyticsSettings"]
+inherited_members = "_Holder"
 family = "onboarding-security-analytics"
 context = "AnalyticsSettings represents the native analytics settings singleton."
 effect_title = "Read the projected collection mode and logging switch"
