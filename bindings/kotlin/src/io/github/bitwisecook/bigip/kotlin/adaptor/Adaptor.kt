@@ -55,7 +55,13 @@ class Adaptor private constructor(private val adaptor: AsyncAdaptor) : AutoClose
     /** Finds a run by its ID, from this or another process. */
     suspend fun run(id: String): Run = Run(adaptor.run(id).await())
 
-    /** Continues each run of the journal that has no final outcome, and gives their statuses. */
+    /**
+     * Suspends while continuing unfinished runs for this adaptor's writable devices.
+     * Recovery can also clear locks and fences left by finished runs.
+     * Use [run] and [Run.outcome] to continue one known run.
+     *
+     * <a href="../../../../bindings/kotlin/docs/errors-and-recovery.html#rehearse-a-lost-reply">Run the journal recovery fixture</a>.
+     */
     suspend fun recover(): List<RunStatus> = adaptor.recover().await()
 
     /**

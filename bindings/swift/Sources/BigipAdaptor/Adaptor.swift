@@ -56,7 +56,11 @@ public final class Adaptor: Sendable {
         }
     }
 
-    /// Continues each run of the journal that has no final outcome.
+    /// Await this call to continue unfinished runs for this adaptor's writable devices.
+    /// Recovery can also clear locks and fences left by finished runs.
+    /// For one known run, use ``run(_:)`` and ``Run/outcome()``.
+    ///
+    /// [Run the journal recovery fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/errors-and-recovery.html#rehearse-a-lost-reply).
     public func recover() async throws -> [RunStatus] {
         let handle = self.handle
         return try await offThePool { call in
