@@ -24,7 +24,7 @@ import kotlin.time.toJavaDuration
  *
  * <a id="kotlin-driver-composition"></a>
  *
- * <a href="../../../../docs/design/api/adapter.html#driver-composition-diagram"><img src="../../../../docs/design/diagrams/driver-composition.svg" alt="One authority has a driver tree with an optional cache."/></a>
+ * <a href="../../../../docs/design/api/adaptor.html#driver-composition-diagram"><img src="../../../../docs/design/diagrams/driver-composition.svg" alt="One authority has a driver tree with an optional cache."/></a>
  *
  * Keep the outer handle in a `use` block until you register it. The adaptor retains its
  * own reference. [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.device] selects the

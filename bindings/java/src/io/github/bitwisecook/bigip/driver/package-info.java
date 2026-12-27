@@ -8,7 +8,7 @@
  * Register one {@link Driver} per authority with the
  * {@link io.github.bitwisecook.bigip.adaptor.Adaptor adaptor}.
  *
- * <p><a href="../../../../../../docs/design/api/adapter.html#driver-composition-diagram">
+ * <p><a href="../../../../../../docs/design/api/adaptor.html#driver-composition-diagram">
  * <img src="../../../../../../docs/design/diagrams/driver-composition.svg" alt="One authority has a driver tree with an optional cache">
  * </a></p>
  *

@@ -42,7 +42,7 @@ import io.github.bitwisecook.bigip.transport.NativeHandle;
  * }
  * }
  *
- * <p><a href="../../../../../../docs/design/api/adapter.html#driver-composition-diagram">Ordered driver and cache diagram</a> ·
+ * <p><a href="../../../../../../docs/design/api/adaptor.html#driver-composition-diagram">Ordered driver and cache diagram</a> ·
  * <a href="../../../../../../bindings/java/docs/getting-started.html#read-a-saved-listener-and-tls-association">Run the saved listener exercise</a>
  */
 public abstract sealed class Driver implements Iterable<Driver> permits RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, Driver.Composed {

@@ -772,7 +772,7 @@ cache limit. Zero requires fresh evidence. Ordinary loads, transaction
 baselines, qualification, readback and recovery use fresh evidence.
 [list_end]
 [para]
-[uri ../docs/design/api/adapter.html#driver-composition-diagram {Linked driver composition diagram}] ·
+[uri ../docs/design/api/adaptor.html#driver-composition-diagram {Linked driver composition diagram}] ·
 [uri ListDriver.html {ListDriver reference}] · [uri CachedDriver.html {CachedDriver reference}].
 [example {
 set lab [::bigip::FixtureDevice new /P/checkout {/P/web1:8443 2}]

@@ -11,7 +11,7 @@ import CBigip
 /// A driver can be a connection-backed leaf, a ``ListDriver``, or a ``CachedDriver``.
 /// The native handle retains its inputs. Pass the driver to `Adaptor.open(drivers:providers:)`.
 ///
-/// [See how driver trees select routes](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#trees-of-drivers).
+/// [See how driver trees select routes](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#trees-of-drivers).
 public class AdaptorDriver: @unchecked Sendable {
     package let handle: Handle
 
@@ -139,7 +139,7 @@ public enum ListRule: Sendable {
 /// let cached = try CachedDriver(ordered, maxAgeMilliseconds: 1_000)
 /// ```
 ///
-/// [Explore the shared driver diagram](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#driver-composition-diagram).
+/// [Explore the shared driver diagram](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#driver-composition-diagram).
 public final class ListDriver: AdaptorDriver, @unchecked Sendable {
     /// Retains the children in order. Construction performs no I/O.
     public init(_ children: [AdaptorDriver], rule: ListRule = .ordered) throws(BigipError) {
@@ -159,7 +159,7 @@ public final class ListDriver: AdaptorDriver, @unchecked Sendable {
 /// limits. `Device.load`, transaction baselines, qualification, readback and
 /// recovery use fresh evidence.
 ///
-/// [See the shared cache rules](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#caches).
+/// [See the shared cache rules](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#caches).
 public final class CachedDriver: AdaptorDriver, @unchecked Sendable {
     /// Retains the driver and applies the supplied age and approximate size limits.
     ///

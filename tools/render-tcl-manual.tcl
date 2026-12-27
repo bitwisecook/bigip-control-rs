@@ -129,7 +129,7 @@ shell. Construction does no I/O. Register the driver with [uri Adaptor.html#open
 [para]
 [uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#compose-a-primary-driver-with-operation-routes {Route and carrier rules}] ·
 [uri ../bindings/tcl/examples/adaptor/routed_driver.tcl {Runnable example}] ·
-[uri ../docs/design/api/adapter.html#driver-composition-diagram {Linked driver composition diagram}].
+[uri ../docs/design/api/adaptor.html#driver-composition-diagram {Linked driver composition diagram}].
 }
         }
         ListDriver {
@@ -138,7 +138,7 @@ Retains an ordered list of drivers for one authority. A read falls back only
 after the previous driver did not send. The first driver that can carry the
 whole change writes it. Give the resulting driver to [uri Adaptor.html#open {adaptor open}].
 [para]
-[uri ../docs/design/api/adapter.html#driver-composition-diagram {Linked driver composition diagram}].
+[uri ../docs/design/api/adaptor.html#driver-composition-diagram {Linked driver composition diagram}].
 }
         }
         CachedDriver {
@@ -147,7 +147,7 @@ Retains a driver and limits the age and approximate size of kept observations.
 Use [uri Device.html#load_kept {device load_kept}] to permit an earlier observation.
 Ordinary loads, transaction baselines, qualification, readback and recovery use fresh evidence.
 [para]
-[uri ../docs/design/api/adapter.html#caches {Shared cache rules}].
+[uri ../docs/design/api/adaptor.html#caches {Shared cache rules}].
 }
         }
         Run {

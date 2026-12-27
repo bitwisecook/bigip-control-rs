@@ -2679,13 +2679,13 @@ struct Raw {
  * setup when another process must reopen a run.
  *
  * @anchor cpp_adaptor_flow
- * <a href="../docs/design/api/adapter.html#adapter-flow-diagram">
+ * <a href="../docs/design/api/adaptor.html#adaptor-flow-diagram">
  * <img src="../docs/guides/projection-flow.svg" alt="The adaptor reads through a driver and projects the result into a typed view">
  * </a>
  *
  * <a href="../python-api/glossary.html#term-Authority">Authority</a> ·
  * <a href="../python-api/glossary.html#term-Journal">Journal</a> ·
- * <a href="../docs/design/api/adapter.html">Adaptor design</a>
+ * <a href="../docs/design/api/adaptor.html">Adaptor design</a>
  *
  * @anchor cpp_adaptor_fixture_open
  * The fixture registers a REST driver for `east-a` and selects that device. The device lookup

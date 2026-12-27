@@ -26,7 +26,7 @@ import CBigip
 /// Wrap the list in `BigipDriver.CachedDriver` when readers can use recent
 /// observations.
 ///
-/// [Explore the shared driver diagram](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#driver-composition-diagram).
+/// [Explore the shared driver diagram](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#driver-composition-diagram).
 ///
 /// ## Recover a request
 ///

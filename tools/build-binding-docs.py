@@ -41,6 +41,8 @@ TCL_MANUAL = "tcl-api"
 GO_SOURCE = ROOT / "bindings/go/doc.go"
 GO_MANUAL = "go-api"
 DESIGN_FOLDER = "docs/design"
+ADAPTOR_DESIGN_SOURCE = ROOT / DESIGN_FOLDER / "api/adapter.md"
+ADAPTOR_DESIGN_PAGE = Path(DESIGN_FOLDER) / "api/adaptor.html"
 MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides", DESIGN_FOLDER,
                   "docs/lab-results", "docs/reviews")
 DOC_IMAGES = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
@@ -268,6 +270,22 @@ def method_id(tags):
 
 def relative(path, start):
     return Path(os.path.relpath(path, start)).as_posix()
+
+
+def authored_manual_pages(out, sources):
+    pages = {path: out / path.relative_to(ROOT).with_suffix(".html") for path in sources}
+    pages[ROOT / "bindings/README.md"] = out / "index.html"
+    pages[ADAPTOR_DESIGN_SOURCE] = out / ADAPTOR_DESIGN_PAGE
+    return pages
+
+
+def write_adaptor_design_alias(out):
+    """Keep the original design URL and fragments available offline."""
+    canonical = out / ADAPTOR_DESIGN_PAGE
+    legacy = canonical.with_name(ADAPTOR_DESIGN_SOURCE.with_suffix(".html").name)
+    html = canonical.read_text(encoding="utf-8")
+    link = f'<link rel="canonical" href="{canonical.name}">'
+    legacy.write_text(html.replace("</head>", f"{link}</head>", 1), encoding="utf-8")
 
 
 def example_blocks(path, source):
@@ -685,8 +703,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     }
     sources = sorted(path for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.md"))
     sources += [ROOT / "docs/build-bindings.md", ROOT / "docs/native-tools.md", ROOT / "docs/plan.md"]
-    pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
-    pages[ROOT / "bindings/README.md"] = out / "index.html"
+    pages = authored_manual_pages(out, sources)
     assets = {path: out / path.relative_to(ROOT)
               for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*")
               if path.is_file() and path.suffix.lower() in DOC_IMAGES}
@@ -772,6 +789,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         dest.write_text(PAGE.format(title=title, body=html,
                                     css=relative(out / "style.css", dest.parent),
                                     home=relative(out / "index.html", dest.parent)))
+    write_adaptor_design_alias(out)
     link_staged_reference_guides(out, staged_references)
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()

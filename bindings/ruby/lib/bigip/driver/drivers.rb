@@ -53,7 +53,7 @@ module BigIP
   #   driver = BigIP::ListDriver.new([rest, tmsh], rule: :ordered)
   #   adaptor = BigIP::Adaptor.open({ "east" => driver })
   #
-  # {rdoc-image:../../docs/design/diagrams/driver-composition.svg:One authority has a driver tree and optional cache}[link:../docs/design/api/adapter.html#driver-composition-diagram]
+  # {rdoc-image:../../docs/design/diagrams/driver-composition.svg:One authority has a driver tree and optional cache}[link:../docs/design/api/adaptor.html#driver-composition-diagram]
   #
   # {Driver routing contract}[link:../docs/design/layers.html#connections-and-drivers] ·
   # {Compose drivers on a fixture}[link:../bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness]

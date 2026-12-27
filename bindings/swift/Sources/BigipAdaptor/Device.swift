@@ -90,7 +90,7 @@ public final class Device: Sendable {
     /// let fresh = try await device.load(keys: [key])
     /// ```
     ///
-    /// [Find the driver and cache in the stack](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#driver-composition-diagram).
+    /// [Find the driver and cache in the stack](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#driver-composition-diagram).
     public func loadKept(
         kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false,
         partial: Bool = false, maxAgeMilliseconds: UInt64

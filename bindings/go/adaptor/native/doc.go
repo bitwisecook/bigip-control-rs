@@ -102,5 +102,5 @@
 //
 // [journal]: https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Journal
 // [recovery guide]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/errors-and-recovery.html#find-the-admitted-run
-// [The driver diagram]: https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#driver-composition-diagram
+// [The driver diagram]: https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#driver-composition-diagram
 package native
