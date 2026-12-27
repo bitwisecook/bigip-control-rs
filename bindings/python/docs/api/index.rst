@@ -1413,6 +1413,22 @@ Use separate drafts to compare set and clear against the same archive baseline.
 
    bigip_control.model.net.TunnelsTunnelEdit
 
+Compare saved tunnel profile settings and parents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a GENEVE, GRE or IP-in-IP profile and follow its named parent.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.TunnelsGeneve
+   bigip_control.model.net.TunnelsGeneveLinks
+   bigip_control.model.net.TunnelsGre
+   bigip_control.model.net.TunnelsGreLinks
+   bigip_control.model.net.TunnelsIpip
+   bigip_control.model.net.TunnelsIpipLinks
+
 Onboarding system services and native projections
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
