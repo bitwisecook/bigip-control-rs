@@ -88,6 +88,7 @@ func TestEstateStageStopsBeforeDecisionOrCommits(t *testing.T) {
 	}
 	defer estate.Close()
 	for _, name := range []string{"stop", "apply"} {
+		baselineRatio := ratio(t, device, web1)
 		stage, err := estate.Stage(native.EstateStageOptions{
 			Release: "checkout", Stage: name, Authorities: []string{"east-a"},
 		})
@@ -120,20 +121,27 @@ func TestEstateStageStopsBeforeDecisionOrCommits(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer prepared.Close()
+		preparedCommits := device.Commits()
+		if got := ratio(t, device, web1); got != baselineRatio {
+			t.Fatalf("prepare changed member ratio to %d, want %d", got, baselineRatio)
+		}
 		current, err := estate.StageStatus(ctx, prepared.ID())
 		if err != nil || current == nil || current.ID != stage.ID() || current.Decided || current.State != "prepared" {
 			t.Fatalf("prepared stage %+v: %v", current, err)
 		}
 		if name == "stop" {
 			stopped, err := prepared.Stop(ctx)
-			if err != nil || stopped.State != "aborted" || device.Commits() != 0 {
-				t.Fatalf("stopped stage %+v: %v", stopped, err)
+			gotRatio, locks := ratio(t, device, web1), device.Locks()
+			if err != nil || stopped.State != "aborted" || stopped.Decided || gotRatio != baselineRatio || locks != 0 {
+				t.Fatalf("stopped stage %+v: %v (ratio %d, want %d; locks %d)", stopped, err, gotRatio, baselineRatio, locks)
 			}
 		} else {
 			outcomes, err := prepared.Commit(ctx)
+			// Prepare and stop can commit lock bookkeeping without changing the pool.
+			gotRatio, commits, locks := ratio(t, device, web1), device.Commits()-preparedCommits, device.Locks()
 			if err != nil || len(outcomes) != 1 || outcomes[0].Name != "east-a" || outcomes[0].Run == "" ||
-				!outcomes[0].Committed || device.Commits() != 1 {
-				t.Fatalf("stage outcomes %+v: %v", outcomes, err)
+				!outcomes[0].Committed || commits != 1 || gotRatio != 6 || locks != 0 {
+				t.Fatalf("stage outcomes %+v: %v (ratio %d, commits after prepare %d, locks %d)", outcomes, err, gotRatio, commits, locks)
 			}
 		}
 	}
