@@ -59,7 +59,9 @@ jq '. + {reject: .manifest.publication} | {version: 1, operation: "estate_rehear
 
 The result has `mode: "rolled_back"` and `pending: []`. The rehearsal
 restores the five earlier writes. For the engine cases, follow the
-individual fixtures in the [workload walkthrough](../design/checkout-workload.md#choose-a-workload-form).
+individual fixtures in the [workload walkthrough](../design/checkout-workload.md#choose-a-workload-form). Use the
+[workload timeline](../design/diagrams/workload-timeline.html#define) to compare
+the input, evidence and recovery for each form.
 
 ## Recover after a lost reply
 
