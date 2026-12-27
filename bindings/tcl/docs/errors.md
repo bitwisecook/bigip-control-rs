@@ -8,12 +8,7 @@ conditions your program handles. The fourth item is a dictionary. Use its
 `delivery` value to check what the adaptor knows about the exchange. The
 `::bigip::retryable` command gives the retry decision for the caught options.
 
-<a id="tcl-execution-flow"></a>
-
-<!-- diagram: linked execution-flow -->
-
-![The journal records the admitted run and its attempt. Use the same ID to read its status or resolve its outcome.](../../../docs/guides/execution-flow.svg)
-
+[Admission](../../../docs/glossary.rst#term-Admission) ·
 [Delivery](../../../docs/glossary.rst#term-Delivery) ·
 [In doubt](../../../docs/glossary.rst#term-In-doubt) ·
 [Recover an admitted run](../../../docs/design/async-calls.md#recovering-an-admitted-run)
@@ -21,11 +16,18 @@ conditions your program handles. The fourth item is a dictionary. Use its
 ## Recover after a lost commit reply
 
 For `BIGIP IN-DOUBT`, save the run ID from the fields dictionary.
-Open it with `$adaptor run $run_id`. Read `$run status` for the journal
-state and use `$run outcome` to resolve that run. It can still report
-that the result is in doubt. Keep the same run ID and journal in that
-case. The adaptor's `recover` method acts on every unsettled run in
-its journal.
+Open it with `$adaptor run $run_id` using the same journal.
+`$run status` reads the recorded state without contacting BIG-IP.
+`$run outcome` can contact BIG-IP to continue that run. Keep the same ID and
+journal if the result stays in doubt. `$run stop` asks for a safe stop and
+cannot undo a change that reached BIG-IP. The adaptor's `recover` method
+can advance every unsettled run.
+
+<a id="tcl-execution-flow"></a>
+
+<!-- diagram: linked tcl-named-run-flow -->
+
+![After admission, the saved run ID finds one run. Status reads the journal, outcome can continue the run, and stop asks for a safe end.](../../diagrams/durable-run.svg)
 
 <a id="reopen-the-named-tcl-run"></a>
 
@@ -49,6 +51,11 @@ that must be reopened after the process ends.
 The [shared recovery scenario](../../../docs/guides/binding-workflows.md#recover-after-a-lost-reply)
 shows where the reply disappears. The fixture changes one pool member
 in memory and sends no device request.
+
+[Adaptor run](../../../tcl-api/Adaptor.html#run)
+· [Run status](../../../tcl-api/Run.html#status)
+· [Run outcome](../../../tcl-api/Run.html#outcome)
+· [Same-run recovery contract](../../../docs/design/async-calls.md#recovering-an-admitted-run)
 
 [Download the full Tcl example](../examples/adaptor/recover_reply.tcl).
 

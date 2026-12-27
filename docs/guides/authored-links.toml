@@ -481,6 +481,30 @@ respond = "bindings/js/docs/javascript/protocol.md#respondrequest"
 BigipError = "typescript-api/classes/BigipError.html"
 invoke = "bindings/js/docs/typescript/protocol.md#invoke"
 mode = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"
+[diagram.java-named-run-flow]
+source = "bindings/diagrams/durable-run.dot"
+
+[diagram.java-named-run-flow.nodes]
+identity = "java-api/io/github/bitwisecook/bigip/errors/BigipException.html#run()"
+lookup = "java-api/io/github/bitwisecook/bigip/adaptor/Adaptor.html#run(java.lang.String)"
+handle = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html"
+journal = "docs/design/async-calls.md#recovering-an-admitted-run"
+status = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#status()"
+outcome = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#outcome()"
+stop = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#stop()"
+
+[diagram.tcl-named-run-flow]
+source = "bindings/diagrams/durable-run.dot"
+
+[diagram.tcl-named-run-flow.nodes]
+identity = "bindings/tcl/docs/reference/adaptor/adaptor.md#errors"
+lookup = "tcl-api/Adaptor.html#run"
+handle = "tcl-api/Run.html"
+journal = "docs/design/async-calls.md#recovering-an-admitted-run"
+status = "tcl-api/Run.html#status"
+outcome = "tcl-api/Run.html#outcome"
+stop = "tcl-api/Run.html#stop"
+
 [example.tcl-named-run]
 status = "tcl-api/Run.html#status"
 outcome = "tcl-api/Run.html#outcome"

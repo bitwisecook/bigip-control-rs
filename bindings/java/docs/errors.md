@@ -8,12 +8,7 @@ for a binding error. Catch the subtype that your program can handle. Read
 `code()` for a stable diagnostic and `delivery()` to see what the adaptor knows
 about the exchange. Use `retryable()` before you repeat the same call.
 
-<a id="java-execution-flow"></a>
-
-<!-- diagram: linked execution-flow -->
-
-![An admitted attempt stays in the journal. Recover the result through its original run.](../../../docs/guides/execution-flow.svg)
-
+[Admission](../../../docs/glossary.rst#term-Admission) ·
 [Delivery](../../../docs/glossary.rst#term-Delivery) ·
 [In doubt](../../../docs/glossary.rst#term-In-doubt) ·
 [Journal](../../../docs/glossary.rst#term-Journal)
@@ -22,11 +17,18 @@ about the exchange. Use `retryable()` before you repeat the same call.
 
 An [InDoubtException](../../../java-api/io/github/bitwisecook/bigip/errors/InDoubtException.html)
 reports uncertainty after admission. Save the ID from `error.run()`.
-`Adaptor.run(id)` reopens the existing run in its journal. Call
-`Run.status()` to inspect the recorded state and `Run.outcome()` to
-resolve the named run. If it is still in doubt, keep the same ID and
-journal. `Adaptor.recover()` can advance every unsettled run in its
-journal. Use the named run when you need to inspect one attempt.
+`Adaptor.run(id)` reopens the existing run in the same journal.
+`Run.status()` reads the recorded state without contacting BIG-IP.
+`Run.outcome()` can contact BIG-IP to continue that run. If it is still in
+doubt, keep the ID and journal. `Run.stop()` asks for a safe stop and cannot
+undo a change that reached BIG-IP. `Adaptor.recover()` can advance every
+unsettled run. Use the named run to recover one change.
+
+<a id="java-execution-flow"></a>
+
+<!-- diagram: linked java-named-run-flow -->
+
+![After admission, the saved run ID finds one run. Status reads the journal, outcome can continue the run, and stop asks for a safe end.](../../diagrams/durable-run.svg)
 
 <a id="reopen-the-named-java-run"></a>
 
@@ -45,6 +47,7 @@ shows where the reply disappears. The complete Java program verifies
 one commit request inside the fixture.
 
 [Adaptor.run](../../../java-api/io/github/bitwisecook/bigip/adaptor/Adaptor.html#run(java.lang.String))
+· [Run.status](../../../java-api/io/github/bitwisecook/bigip/adaptor/Run.html#status())
 · [Run.outcome](../../../java-api/io/github/bitwisecook/bigip/adaptor/Run.html#outcome())
 · [Same-run recovery contract](../../../docs/design/async-calls.md#recovering-an-admitted-run)
 
