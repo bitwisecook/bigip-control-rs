@@ -10,12 +10,13 @@ use bigip_call::{Call, Error};
 /// A cloneable handle to an admitted run for async callers.
 ///
 /// [`id`](Self::id) is synchronous. Await [`status`](Self::status) to read
-/// the journal or [`outcome`](Self::outcome) to continue the run. Store the ID
+/// the journal, [`outcome`](Self::outcome) to continue the run, or
+/// [`stop`](Self::stop) to request a safe stop. Store the ID
 /// to reopen it with [`crate::Adaptor::run`]. A new process needs the same
 /// persistent journal and authority setup.
 ///
 /// See the [recovery sequence](../../docs/design/execution-timelines.html#recover-an-uncertain-result)
-/// and the [Rust recovery guide](../../crates/control/docs/errors-and-recovery.html).
+/// and the [Rust recovery guide](../../crates/control/docs/errors-and-recovery.html#inspect-or-continue-a-run).
 /// For synchronous callers, see [`blocking::Run`].
 #[derive(Clone, Debug)]
 pub struct Run(pub(super) blocking::Run);
@@ -27,8 +28,9 @@ impl Run {
         self.0.id()
     }
 
-    /// Reads the state, attempt count and cause from the journal on a
-    /// worker. It makes no device requests. The status owns its data.
+    /// Reads a journal snapshot on a worker. It makes no device requests.
+    /// Await it to obtain the state, attempt count and cause. The
+    /// [`RunStatus`] owns its data.
     ///
     /// # Errors
     /// As [`blocking::Run::status`].
@@ -48,9 +50,13 @@ impl Run {
         pool::run(move || run.temporary_files()).await
     }
 
-    /// Uses a worker to continue the same run or obtain its recorded outcome.
-    /// Dropping the future does not stop work already queued on the worker.
-    /// If the call ends before an outcome, use a fresh [Call] with this run.
+    /// Awaits the outcome of the same run. The worker returns a recorded
+    /// final outcome or continues the run, which can contact the device.
+    ///
+    /// A timeout or [`Call::cancel`] can end the wait. Dropping the future
+    /// leaves work already queued on the worker. Use a fresh [`Call`] with
+    /// the same run to wait again. To request a safe stop, use
+    /// [`Self::stop`]. See [admission and caller waits](../../docs/design/async-calls.html#run-admission-and-caller-waits).
     ///
     /// See [recover the run after a lost reply](../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
     ///
@@ -61,8 +67,10 @@ impl Run {
         pool::run(move || run.outcome(&call)).await
     }
 
-    /// Requests a stop at the next safe point. After a possible submission,
-    /// this returns the existing status for recovery.
+    /// Awaits a safe stop request on the same run. Stopping a prepared run
+    /// can contact the device to release staged work. After a possible
+    /// submission, inspect the returned [`RunStatus`] and use
+    /// [`Self::outcome`] to continue recovery as needed.
     ///
     /// # Errors
     /// As [`blocking::Run::stop`].
