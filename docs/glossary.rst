@@ -354,6 +354,14 @@ Glossary
       Address Resolution Protocol. It finds the link-layer address for an
       IPv4 address on a local network.
 
+   Neighbour Discovery
+      The IPv6 protocol that locates neighbours and routers on a local link.
+      It can find the link-layer address for a neighbour's IPv6 address.
+
+   Router advertisement
+      An IPv6 message that a router sends on its local link. It can tell
+      hosts about IPv6 prefixes and how long they are valid.
+
    NTP
       Network Time Protocol. A protocol used to synchronise device clocks
       with time sources on a network.

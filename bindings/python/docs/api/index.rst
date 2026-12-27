@@ -1054,6 +1054,20 @@ Inspect IP addresses and route domains
    bigip_control.model.addresses.PlainAddress
 
 
+Read native neighbour and router advertisement settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read saved address mappings, advertisement intervals and IPv6 prefix lifetimes.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.Arp
+   bigip_control.model.net.Ndp
+   bigip_control.model.net.RouterAdvertisement
+   bigip_control.model.net.RouterAdvertisementPrefix
+
 Inspect the Client SSL certificate path
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

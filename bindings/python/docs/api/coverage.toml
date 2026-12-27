@@ -7950,6 +7950,71 @@ primary_properties = ["location", "description", "prober_preference", "prober_po
 inherited_members = "_Holder"
 legacy_generated_effect = "read-description"
 
+[families.native-neighbours]
+title = "Read saved neighbour mappings and IPv6 router advertisement settings"
+source = "bindings/python/examples/adaptor/inspect_native_neighbours.py"
+expected = "Saved ARP mapping: 192.0.2.31 to 02:00:5e:10:00:31\nSaved NDP mapping: 2001:db8:20::31 to 02:00:5e:10:00:32\nSaved router advertisement: hop limit 64, interval bounds 30 to 90\nSaved prefix: 2001:db8:20::/64, preferred lifetime 1800, valid lifetime 3600"
+example_caption = "Read two static address mappings and the scoped advertisement prefix from a local archive"
+diagram_caption = "Read the two neighbour mappings directly. Read the IPv6 prefix and lifetimes within the advertisement object."
+diagram_alt = "Device.load reads the archive's neighbour entries and router advertisement. Arp and Ndp give different address mappings. RouterAdvertisement gives configured intervals and a mapping of prefix entries."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read objects into a scoped view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the saved VLAN object", target = "bigip_control.model.net.Vlan" }, { action = "Read addresses and route domains", target = "bigip_control.model.net.RouteDomain" }, { action = "Load saved state into a view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.net.Arp"]
+family = "native-neighbours"
+context = "Arp represents a saved IPv4 neighbour entry on BIG-IP."
+effect_title = "Read the configured IPv4 neighbour mapping"
+effect = "Read :attr:`ip_address <bigip_control.model.net.Arp.ip_address>` and :attr:`mac_address <bigip_control.model.net.Arp.mac_address>` to obtain the addresses in the saved mapping. Check the operational neighbour table to determine current resolution."
+usage = "The archive example reads the documentation IPv4 address and its configured MAC address."
+terms = ["ARP", "Observation", "View"]
+diagram = "python-native-neighbours"
+example = "native-neighbours-python-example"
+snippet = "inspect_arp"
+primary_properties = ["ip_address", "mac_address"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.Ndp"]
+family = "native-neighbours"
+context = "Ndp represents a saved IPv6 neighbour entry on BIG-IP."
+effect_title = "Read the configured IPv6 neighbour mapping"
+effect = "Read :attr:`ip_address <bigip_control.model.net.Ndp.ip_address>` and :attr:`mac_address <bigip_control.model.net.Ndp.mac_address>` to obtain the addresses in the saved mapping. Check the operational IPv6 neighbour table to determine current reachability."
+usage = "The archive example reads the documentation IPv6 address and its configured MAC address."
+terms = ["Neighbour Discovery", "Observation", "View"]
+diagram = "python-native-neighbours"
+example = "native-neighbours-python-example"
+snippet = "inspect_ndp"
+primary_properties = ["ip_address", "mac_address"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RouterAdvertisement"]
+family = "native-neighbours"
+context = "RouterAdvertisement represents a saved configuration for IPv6 router advertisements."
+effect_title = "Read the saved hop limit and interval bounds"
+effect = "Read :attr:`current_hop_limit <bigip_control.model.net.RouterAdvertisement.current_hop_limit>` for the value configured for the advertised Hop Limit. Read :attr:`min_interval <bigip_control.model.net.RouterAdvertisement.min_interval>` and :attr:`max_interval <bigip_control.model.net.RouterAdvertisement.max_interval>` for the configured limits between advertisements. Read :attr:`prefixes <bigip_control.model.net.RouterAdvertisement.prefixes>` to inspect each saved prefix entry. Inspect packet evidence to verify transmitted settings."
+usage = "The archive example checks the configured hop limit and both interval bounds."
+terms = ["Router advertisement", "IP time to live", "View"]
+diagram = "python-native-neighbours"
+example = "native-neighbours-python-example"
+snippet = "inspect_advertisement"
+primary_properties = ["current_hop_limit", "min_interval", "max_interval", "prefixes"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RouterAdvertisementPrefix"]
+family = "native-neighbours"
+context = "RouterAdvertisementPrefix represents one named prefix entry inside a saved router advertisement."
+effect_title = "Read the prefix and its configured lifetimes"
+effect = "Read :attr:`prefix <bigip_control.model.net.RouterAdvertisementPrefix.prefix>` with :attr:`prefix_length <bigip_control.model.net.RouterAdvertisementPrefix.prefix_length>` to identify the network. The :attr:`preferred_lifetime <bigip_control.model.net.RouterAdvertisementPrefix.preferred_lifetime>` and :attr:`valid_lifetime <bigip_control.model.net.RouterAdvertisementPrefix.valid_lifetime>` fields give the configured lifetimes. They describe the values to advertise, before any processing by a receiving host."
+usage = "The archive example selects one named prefix within the advertisement and checks both saved lifetimes."
+terms = ["Router advertisement", "Network prefix", "View"]
+diagram = "python-native-neighbours"
+example = "native-neighbours-python-example"
+snippet = "inspect_advertised_prefix"
+primary_properties = ["prefix", "prefix_length", "preferred_lifetime", "valid_lifetime"]
+legacy_generated_effect = "read-description"
+
 [families.dns-listener]
 title = "Read a saved DNS listener and its attached DNS profile"
 source = "bindings/python/examples/adaptor/inspect_dns_listener.py"
