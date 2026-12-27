@@ -547,3 +547,19 @@ The result qualifies this install for the tested build, role, carrier and
 fixture. Checked removal and the private-key and profile lifecycle remain
 open. The connected Getting Started walkthrough also requires verified
 client HTTPS and captures from that run.
+
+### Checked SDK certificate removal fixture
+
+A closed fixture exercised checked removal of one synthetic public
+certificate. The same saved attempt joined one possible-send record,
+one acknowledged remove and separate command and forward closures.
+Reopening the journal returned a committed run and exact named absence.
+
+An already absent target, changed checksum or different scope sent no
+remove. An in-use response refused the change. A lost reply or unknown
+forward closure left the attempt in doubt after one send. Both cases
+kept the original run for recovery and sent no second remove.
+
+Live checked removal remains open. A separate lab reconciliation
+confirmed exact named absence after native cleanup of the checked
+install. The original native delete acknowledgement remains unresolved.
