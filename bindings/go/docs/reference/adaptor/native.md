@@ -454,7 +454,9 @@ Go has no async form. Each call that does I/O blocks, and takes a
   work.
 - After admission, the run continues. `WaitError.Run` has its ID when it was
   known, and `tx.Run()` gives the run later. Call `run.Outcome(ctx)` to wait again.
-- `run.Stop(ctx)` is the one way to stop a run.
+- `run.Stop(ctx)` requests a safe stop. Check the
+  [returned status](../../errors-and-recovery.md#read-a-run-status) to see
+  if recovery is still needed.
 - A context that ended before the call starts no work. No run starts, and the
   library sends nothing.
 - Each wait has a call of the library. The deadline of the context is the limit

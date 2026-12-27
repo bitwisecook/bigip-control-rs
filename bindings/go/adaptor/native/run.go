@@ -74,8 +74,8 @@ func ownedStatus(found unsafe.Pointer) RunStatus {
 	return runStatus((*C.bigip_run_status)(found))
 }
 
-// Status reads the phase, attempt count and cause from the journal. Use
-// [Run.Outcome] when you need the native operation to continue.
+// Status reads a [RunStatus] from the journal without contacting the device.
+// Use [Run.Outcome] to continue the operation.
 func (run *Run) Status(ctx context.Context) (RunStatus, error) {
 	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_run_status_of(ptr, call, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)
@@ -100,7 +100,10 @@ func (run *Run) Outcome(ctx context.Context) (*Outcome, error) {
 	return newOutcome((*C.bigip_outcome)(found)), nil
 }
 
-// Stop asks the core to stop the run at the next safe point.
+// Stop requests a stop at a safe point and returns the recorded status.
+// After a possible submission, it can return the existing state, including
+// in-doubt. Use [Run.Outcome] to resolve an uncertain result. Use
+// [Outcome.Revert] for a checked inverse of a committed change.
 func (run *Run) Stop(ctx context.Context) (RunStatus, error) {
 	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_run_stop(ptr, call, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)

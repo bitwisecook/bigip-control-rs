@@ -91,10 +91,23 @@ defer outcome.Close()
 ```
 
 Use a fresh context for this wait.
-[Run.Status](../../../go-api/adaptor/native/Run.html#Status) reads the
-journal. [Run.Outcome](../../../go-api/adaptor/native/Run.html#Outcome)
-continues the same run or returns its outcome. For a safe stop, call
-[Run.Stop](../../../go-api/adaptor/native/Run.html#Stop) explicitly.
+
+### Read a run status
+
+[Run.Status](../../../go-api/adaptor/native/Run.html#Status) reads a
+[snapshot](../../../go-api/adaptor/native/RunStatus.html) of the journal.
+Keep its ID and inspect [State](../../../go-api/adaptor/native/RunStatus.html#State)
+with [Cause](../../../go-api/adaptor/native/RunStatus.html#Cause). A recorded
+`in-doubt` state needs recovery evidence from the original run.
+`committed` records a commit by this run. `satisfied` records that the
+desired values were already present. The
+[Attempts](../../../go-api/adaptor/native/RunStatus.html#Attempts)
+count describes the journal. Use the exchange log to count native sends.
+
+[Run.Stop](../../../go-api/adaptor/native/Run.html#Stop) requests a safe
+stop. Check the returned state. After possible submission it can still
+report `in-doubt`. Use [Run.Outcome](../../../go-api/adaptor/native/Run.html#Outcome)
+to resolve that same run with a fresh context.
 
 ### Rehearse a lost commit reply
 
