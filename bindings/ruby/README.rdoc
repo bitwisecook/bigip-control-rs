@@ -1,5 +1,15 @@
 = BIG-IP Ruby binding
 
+Start with the {estate design}[link:../docs/design/estate-definition.html]
+to map placement to authorities. Use BigIP::Adaptor.open to give each
+authority its drivers. BigIP::Adaptor#device selects one authority and returns
+a {BigIP::Adaptor::Device}[rdoc-ref:BigIP::Device]. Its load returns
+a {BigIP::Adaptor::View}[rdoc-ref:BigIP::View]. Use a
+{BigIP::Adaptor::Transaction}[rdoc-ref:BigIP::Transaction] for a checked change
+and a {BigIP::Adaptor::Run}[rdoc-ref:BigIP::Run] to inspect admitted execution.
+The earlier BigIP constants refer to the same classes.
+See {device and run handles}[rdoc-ref:BigIP::Adaptor@Select+an+authority+and+inspect+its+run].
+
 Install the gem. Its native module runs each operation in the process of your program,
 and is for one platform and one version of Ruby.
 
@@ -228,7 +238,7 @@ BIGIP_USERNAME and BIGIP_PASSWORD. Then run <tt>ruby declared.rb /Common/shop</t
 
 BigIP::Declaration.plan compares two declarations and opens no connection.
 BigIP::RestDriver#check_declared shows what prevents the plan on a device. Draft changes with
-BigIP::Device#declared_workload, load the baseline and review the preview before committing.
+{BigIP::Adaptor::Device#declared_workload}[rdoc-ref:BigIP::Device#declared_workload], load the baseline and review the preview before committing.
 
 BigIP::Declaration#compare compares it with a saved response.
 BigIP::DeclaredPlan#rehearse runs a plan on a device in memory. A
@@ -294,7 +304,7 @@ one version of Ruby.
 Install the gem. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then run
 <tt>ruby pool_members.rb /Tenant/Apps/backend</tt>.
 
-BigIP::Device#load reads the pool with its members. If the device does not give one clear
+{BigIP::Adaptor::Device#load}[rdoc-ref:BigIP::Device#load] reads the pool with its members. If the device does not give one clear
 list, the members are not known, and the script stops. With <tt>--with-monitor</tt>, the
 script also shows the monitor policy and the revision, from the same load.
 

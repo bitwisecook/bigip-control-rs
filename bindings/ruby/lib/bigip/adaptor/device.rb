@@ -29,11 +29,13 @@ module BigIP
     end
   end
 
-  # Selects the authority of an adaptor. Adaptor#device gives this handle.
+  # +BigIP::Adaptor::Device+ is a handle for one authority. Adaptor#device
+  # returns it. The BigIP::Device constant refers to the same class.
   # Device#key builds an object key without a read. Device#load reads one key,
-  # a kind, or the objects reached by the given link paths. It returns a View
-  # with the evidence from that call. Device#transaction creates a local
-  # draft for this authority.
+  # a kind, or the objects reached by the given link paths. It returns a
+  # {BigIP::Adaptor::View}[rdoc-ref:BigIP::View] with the evidence from that call.
+  # Device#transaction creates a {BigIP::Adaptor::Transaction}[rdoc-ref:BigIP::Transaction]
+  # for this authority.
   #
   # == Device and load
   #

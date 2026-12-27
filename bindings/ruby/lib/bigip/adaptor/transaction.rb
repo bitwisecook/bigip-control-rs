@@ -27,8 +27,9 @@ module BigIP
     end
   end
 
-  # Drafts changes for one device and its journal. Create a draft with
-  # Device#transaction and add local edits with Transaction#set or Transaction#edit.
+  # +BigIP::Adaptor::Transaction+ holds a draft for one device and its journal.
+  # Create it with Device#transaction and add local edits with Transaction#set
+  # or Transaction#edit.
   # Call Transaction#load to read the baseline. Transaction#preview uses that
   # evidence and the edits to describe the change and blockers.
   #

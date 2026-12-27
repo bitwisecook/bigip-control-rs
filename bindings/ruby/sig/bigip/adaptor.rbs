@@ -165,6 +165,17 @@ module BigIP
   end
 
   class Adaptor
+    class Device = ::BigIP::Device
+    class Key = ::BigIP::Key
+    class View = ::BigIP::View
+    class Observation = ::BigIP::Observation
+    class Transaction = ::BigIP::Transaction
+    class Preview = ::BigIP::Preview
+    class Prepared = ::BigIP::Prepared
+    class Run = ::BigIP::Run
+    class RunStatus = ::BigIP::RunStatus
+    class Outcome = ::BigIP::Outcome
+
     # A driver, or an Array of drivers in order, for each authority.
     def self.open: (Hash[String | Symbol, driver | Array[driver]] drivers, ?providers: Providers?) -> Adaptor
     def device: (String | Symbol authority) -> Device
@@ -185,13 +196,13 @@ module BigIP
   class Device
     attr_reader authority: String
 
-    def key: (String | singleton(Model::KindObject) kind, ?String name) -> Key
-    def load: (*(load_target | Array[load_target]) targets, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> View
+    def key: (String | singleton(Model::KindObject) kind, ?String name) -> Adaptor::Key
+    def load: (*(load_target | Array[load_target]) targets, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> Adaptor::View
     def identity: (?timeout: Numeric?) -> DeviceIdentity
     def access: (?timeout: Numeric?) -> AccountAccess?
     def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]
-    def transaction: (?request_id: String?, ?owner: String?) -> Transaction
-    def restore: (Hash[String, untyped] | String stored) -> Transaction
+    def transaction: (?request_id: String?, ?owner: String?) -> Adaptor::Transaction
+    def restore: (Hash[String, untyped] | String stored) -> Adaptor::Transaction
     def adopt: (Model::target | Array[Model::target] keys, owner: String, actor: String, approval: String, ?managed: Array[String], ?expected: View?, ?timeout: Numeric?) -> Array[Claim]
     def claims: (Model::target | Array[Model::target] keys) -> Array[Claim?]
     def relinquish: (Model::target | Array[Model::target] keys, owner: String, actor: String, approval: String) -> Array[Claim]
@@ -272,7 +283,7 @@ module BigIP
     def fetch: [T] (Model::_Kind[T] type, ?String name) -> T
              | (Model::target target) -> Model::KindObject
              | [T, U] (Model::_Kind[T] type, ?String name) { () -> U } -> (T | U)
-    def observation: (Model::target target) -> Observation?
+    def observation: (Model::target target) -> Adaptor::Observation?
     def refused: () -> Hash[String, Error]
     def each: () { (Model::KindObject object) -> void } -> self
             | () -> Enumerator[Model::KindObject, self]
@@ -346,7 +357,7 @@ module BigIP
   class Transaction
     attr_reader request_id: String
 
-    def run: () -> Run?
+    def run: () -> Adaptor::Run?
     def set: (Model::target key, Array[String] path, field_value value) -> self
     def clear: (Model::target key, Array[String] path) -> self
     def pending: (Model::target key, Array[String] path, String source) -> self
@@ -361,23 +372,23 @@ module BigIP
     def secret: (Model::target key, Array[String] path, SecretToken token) -> self
     def stored: () -> Hash[String, untyped]
     def load: (?timeout: Numeric?) -> self
-    def preview: () -> Preview
+    def preview: () -> Adaptor::Preview
     def check: () -> Array[Error]
     def accept_irreversible: () -> self
     def accept_ordered: () -> self
     def forbid_irreversible: () -> self
-    def qualify: (?timeout: Numeric?) -> Preview
-    def submit: (?timeout: Numeric?) -> Run
-    def commit: (?timeout: Numeric?) -> Outcome
-    def prepare: (?timeout: Numeric?) -> Prepared
+    def qualify: (?timeout: Numeric?) -> Adaptor::Preview
+    def submit: (?timeout: Numeric?) -> Adaptor::Run
+    def commit: (?timeout: Numeric?) -> Adaptor::Outcome
+    def prepare: (?timeout: Numeric?) -> Adaptor::Prepared
     def hold_limit=: (Numeric seconds) -> Numeric
   end
 
   class Prepared
-    def run: () -> Run
-    def preview: () -> Preview
-    def commit: (?timeout: Numeric?) -> Outcome
-    def stop: () -> RunStatus
+    def run: () -> Adaptor::Run
+    def preview: () -> Adaptor::Preview
+    def commit: (?timeout: Numeric?) -> Adaptor::Outcome
+    def stop: () -> Adaptor::RunStatus
   end
 
   class RunStatus
@@ -390,20 +401,20 @@ module BigIP
   class Run
     attr_reader id: String
 
-    def status: () -> RunStatus
-    def outcome: (?timeout: Numeric?) -> Outcome
-    def stop: () -> RunStatus
+    def status: () -> Adaptor::RunStatus
+    def outcome: (?timeout: Numeric?) -> Adaptor::Outcome
+    def stop: () -> Adaptor::RunStatus
   end
 
   class Outcome
     attr_reader attempt: String?
 
     def committed?: () -> bool
-    def run: () -> Run?
+    def run: () -> Adaptor::Run?
     def accept_irreversible: () -> self
     def accept_ordered: () -> self
     def forbid_irreversible: () -> self
-    def revert: (?timeout: Numeric?) -> Outcome
+    def revert: (?timeout: Numeric?) -> Adaptor::Outcome
   end
 
   class FixtureDevice
@@ -457,7 +468,7 @@ module BigIP
     attr_reader record: Hash[String, untyped]
 
     def retryable?: () -> bool
-    def run: () -> Run?
+    def run: () -> Adaptor::Run?
   end
 
   class InvalidError < ArgumentError

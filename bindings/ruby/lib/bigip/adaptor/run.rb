@@ -32,9 +32,9 @@ module BigIP
     end
   end
 
-  # Identifies a change after admission. Transaction#run gives the run
-  # when it is available. Adaptor#run reopens the same record by ID from its
-  # journal, including from another process when the journal is durable.
+  # +BigIP::Adaptor::Run+ identifies a change after admission. Transaction#run
+  # gives the run when it is available. Use Adaptor#run to reopen the same record
+  # by ID. With a durable journal, another process can reopen it.
   #
   # Run#status reads the journal. Run#outcome can continue the run to a result
   # or an in-doubt state. Use the same ID and journal after a lost reply. In

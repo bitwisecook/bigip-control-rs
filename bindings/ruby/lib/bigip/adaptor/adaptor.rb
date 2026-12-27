@@ -29,6 +29,26 @@ module BigIP
   # Exchange, resolver and credential callbacks run in Ruby threads managed
   # by the binding.
   #
+  # == Select an authority and inspect its run
+  #
+  # An {estate}[link:../docs/design/estate-definition.html#use-one-estate-definition-across-planning-and-reporting]
+  # describes placement across authorities. Open this adaptor with a driver for
+  # each authority you need. Use #device to select one authority.
+  # BigIP::EstateFixture rehearses an estate from saved inputs.
+  #
+  # * {BigIP::Adaptor::Device}[rdoc-ref:BigIP::Device] selects a source.
+  #   Its key identifies one object as a {BigIP::Adaptor::Key}[rdoc-ref:BigIP::Key].
+  # * {BigIP::Adaptor::View}[rdoc-ref:BigIP::View] and
+  #   {BigIP::Adaptor::Observation}[rdoc-ref:BigIP::Observation] hold the evidence from a load.
+  # * {BigIP::Adaptor::Transaction}[rdoc-ref:BigIP::Transaction],
+  #   {BigIP::Adaptor::Preview}[rdoc-ref:BigIP::Preview] and
+  #   {BigIP::Adaptor::Prepared}[rdoc-ref:BigIP::Prepared] cover the draft and its checked stages.
+  # * {BigIP::Adaptor::Run}[rdoc-ref:BigIP::Run],
+  #   {BigIP::Adaptor::RunStatus}[rdoc-ref:BigIP::RunStatus] and
+  #   {BigIP::Adaptor::Outcome}[rdoc-ref:BigIP::Outcome] cover admitted execution and recovery.
+  #
+  # The corresponding constants under BigIP refer to the same classes.
+  #
   # == Adaptor and drivers
   #
   # {rdoc-image:../../docs/guides/control-layers.svg:Adaptor, driver and transport}[link:../docs/design/layers.html#control-layer-diagram]
@@ -53,6 +73,36 @@ module BigIP
   # {Read a saved listener}[link:../bindings/ruby/docs/getting-started.html#read-a-saved-listener-and-tls-association]
   # for the command and fixture.
   class Adaptor
+    # BigIP::Device returned by #device.
+    Device = BigIP::Device
+
+    # BigIP::Key returned by Device#key.
+    Key = BigIP::Key
+
+    # BigIP::View returned by Device#load.
+    View = BigIP::View
+
+    # BigIP::Observation in a loaded view.
+    Observation = BigIP::Observation
+
+    # BigIP::Transaction returned by Device#transaction.
+    Transaction = BigIP::Transaction
+
+    # BigIP::Preview returned by Transaction#preview.
+    Preview = BigIP::Preview
+
+    # BigIP::Prepared returned by Transaction#prepare.
+    Prepared = BigIP::Prepared
+
+    # BigIP::Run returned by #run or Transaction#submit.
+    Run = BigIP::Run
+
+    # BigIP::RunStatus returned by Run#status.
+    RunStatus = BigIP::RunStatus
+
+    # BigIP::Outcome returned by Run#outcome or Transaction#commit.
+    Outcome = BigIP::Outcome
+
     # Opens an adaptor. The drivers are a Hash from each authority to a configuration driver,
     # an ArchiveDriver, or an Array of live drivers in order. A configuration read uses the next driver only when
     # the one before it did not send. A write goes through the first driver that carries the whole
@@ -99,7 +149,7 @@ module BigIP
     end
     private_class_method :native_driver
 
-    # Returns the Device for a registered authority without reading the source.
+    # Returns a {BigIP::Adaptor::Device}[rdoc-ref:BigIP::Device] without reading the source.
     # An unknown authority raises NotFoundError with code +bigip.adaptor.authority+.
     # Use Error#code to read the stable code.
     def device(authority)

@@ -163,8 +163,9 @@ module BigIP
     end
   end
 
-  # A loaded view. It never changes, and access does no I/O. It is Enumerable over its objects, in
-  # key order. Each object has the class of its kind, such as BigIP::Model::Ltm::Pool.
+  # +BigIP::Adaptor::View+ holds the evidence from one load. It never changes.
+  # Reading it does no I/O. Enumerate the objects in key order. Each object has
+  # the class of its kind, such as BigIP::Model::Ltm::Pool.
   class View
     include Enumerable
 
