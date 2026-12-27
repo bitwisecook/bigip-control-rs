@@ -5,6 +5,7 @@
 
 use std::{
     net::IpAddr,
+    num::NonZeroUsize,
     str::FromStr,
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -24,6 +25,7 @@ use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Serialize;
 
 const RULE_STATS: &str = "/mgmt/tm/ltm/rule/{resource-id}/stats";
+const CONNECTION_STATS: &str = "/mgmt/tm/sys/connection";
 const LOG_KIND: &str = "tm:sys:log:logstats";
 /// The start of the text of a 400 for a range without a record.
 const NO_RECORD: &str = "No log message found";
@@ -103,7 +105,7 @@ impl<E: HttpExchange> RestSamples<E> {
     /// A role or transport error, an invalid reply, or a change of identity.
     pub fn rule_timing(&self, call: &Call, rule: &Rule) -> Result<TimingSample, Problem> {
         let path = rule.endpoint.as_str();
-        let timing = self.read(call, path, |body, warning| {
+        let timing = self.read(call, path, None, |body, warning| {
             let link = body.get("selfLink")?.as_str()?;
             let target = self.driver.exchange().page_path(link)?;
             if target.split('?').next() != Some(path) {
@@ -125,25 +127,113 @@ impl<E: HttpExchange> RestSamples<E> {
         call: &Call,
         query: ConnectionQuery,
     ) -> Result<ConnectionSample, Problem> {
-        let port = query.listener_port;
-        let path = format!("/mgmt/tm/sys/connection?options=cs-server-port,{port},all-properties");
-        let table = self.read(call, &path, |body, warning| {
-            if body.get("kind")?.as_str()? != CONNECTION_STATS_KIND {
-                return None;
-            }
-            if no_connections(body) {
-                return Some(ConnectionTable {
+        let path = connection_path(query);
+        self.read_connections(call, query, &path, None)
+    }
+
+    /// Searches this member by client-side listener port. REST applies the
+    /// port selector. The SDK checks the returned body against the local
+    /// limits and refuses an oversized reply without returning partial rows.
+    ///
+    /// # Errors
+    /// Port zero and device-side row limits send no request. A local limit
+    /// violation, mismatched reply, role or transport error, or a change of
+    /// identity returns a problem. There is no unfiltered fallback.
+    pub fn search_connections(
+        &self,
+        call: &Call,
+        query: ConnectionQuery,
+        limit: ConnectionReadLimit,
+    ) -> Result<ConnectionSearchResult, Problem> {
+        let ConnectionReadLimit::Local(limits) = limit else {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.connection.device-limit",
+                "the REST connection table has no verified device-side row limit",
+            )
+            .delivered(Delivery::NotSent));
+        };
+        if query.listener_port == 0 {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.connection.listener-port",
+                "a filtered connection search requires a nonzero listener port",
+            ));
+        }
+        let path = connection_path(query);
+        let sample = self.read_connections(call, query, &path, Some(limits))?;
+        Ok(ConnectionSearchResult {
+            sample,
+            rest_path: path,
+            coverage: ConnectionCoverage::NativeReply,
+        })
+    }
+
+    fn read_connections(
+        &self,
+        call: &Call,
+        query: ConnectionQuery,
+        path: &str,
+        limits: Option<ConnectionLocalLimits>,
+    ) -> Result<ConnectionSample, Problem> {
+        let table = self.read(
+            call,
+            path,
+            limits.map(|limits| limits.max_decode_bytes),
+            |body, warning| {
+                if body.get("kind")?.as_str()? != CONNECTION_STATS_KIND {
+                    return None;
+                }
+                if limits.is_some() && !self.matches_connection_link(body, path) {
+                    return None;
+                }
+                if no_connections(body) {
+                    return Some(Ok(ConnectionTable {
+                        query,
+                        connections: Vec::new(),
+                        warning,
+                    }));
+                }
+                if let Some(limits) = limits {
+                    let row_count = body.get("entries")?.as_object()?.len();
+                    if row_count > limits.max_rows.get() {
+                        return Some(Err(connection_limit("rows", limits.max_rows)));
+                    }
+                }
+                connection_table(
                     query,
-                    connections: Vec::new(),
-                    warning,
-                });
-            }
-            connection_table(query, decode_connections(body, port, warning)?)
-        })?;
+                    decode_connections(body, query.listener_port, warning)?,
+                )
+                .map(Ok)
+            },
+        )??;
         Ok(ConnectionSample {
             device: self.identity.clone(),
             table,
         })
+    }
+
+    fn matches_connection_link(&self, body: &serde_json::Value, path: &str) -> bool {
+        let Some(link) = body
+            .get("selfLink")
+            .and_then(serde_json::Value::as_str)
+            .and_then(|link| self.driver.exchange().page_path(link))
+        else {
+            return false;
+        };
+        let Some((resource, parameters)) = link.split_once('?') else {
+            return false;
+        };
+        let mut options = form_urlencoded::parse(parameters.as_bytes())
+            .filter_map(|(key, value)| (key == "options").then_some(value));
+        let expected = path
+            .split_once('?')
+            .and_then(|(_, query)| query.strip_prefix("options="));
+        resource == CONNECTION_STATS
+            && options
+                .next()
+                .is_some_and(|value| expected == Some(value.as_ref()))
+            && options.next().is_none()
     }
 
     /// Reads the LTM log from a time to now, newest record first, as the
@@ -164,7 +254,7 @@ impl<E: HttpExchange> RestSamples<E> {
             .delivered(Delivery::NotSent)
         })?;
         let path = format!("/mgmt/tm/sys/log/ltm/stats?options=range,{since}");
-        let log = self.read(call, &path, |body, _| {
+        let log = self.read(call, &path, None, |body, _| {
             if body.get("kind")?.as_str()? != LOG_KIND {
                 return None;
             }
@@ -196,11 +286,17 @@ impl<E: HttpExchange> RestSamples<E> {
         &self,
         call: &Call,
         path: &str,
+        max_decode_bytes: Option<NonZeroUsize>,
         decode: impl FnOnce(&serde_json::Value, Option<String>) -> Option<T>,
     ) -> Result<T, Problem> {
         self.driver.verify_appliance(call, &self.identity, path)?;
         let request = HttpRequest::new("GET", path).header("Accept", "application/json");
         let reply = self.driver.send_raw(call, &request, steps::READ.class)?;
+        if let Some(limit) = max_decode_bytes
+            && reply.body.len() > limit.get()
+        {
+            return Err(connection_limit("decode bytes", limit));
+        }
         let warning = reply
             .headers
             .into_iter()
@@ -220,6 +316,22 @@ impl<E: HttpExchange> RestSamples<E> {
         self.driver.verify_appliance(call, &self.identity, path)?;
         Ok(value)
     }
+}
+
+fn connection_path(query: ConnectionQuery) -> String {
+    format!(
+        "{CONNECTION_STATS}?options=cs-server-port,{},all-properties",
+        query.listener_port
+    )
+}
+
+fn connection_limit(unit: &str, limit: NonZeroUsize) -> Problem {
+    Problem::new(
+        Class::Invalid,
+        "bigip.connection.local-limit",
+        format!("the REST reply exceeds the local limit of {limit} {unit}"),
+    )
+    .delivered(Delivery::Answered)
 }
 
 fn no_record(problem: &Problem) -> bool {
@@ -257,7 +369,7 @@ fn no_connections(body: &serde_json::Value) -> bool {
         return false;
     };
     let link = fields.get("selfLink").and_then(|link| link.as_str());
-    link.is_some_and(|link| link.contains("/mgmt/tm/sys/connection"))
+    link.is_some_and(|link| link.contains(CONNECTION_STATS))
         && fields.iter().all(|(key, value)| match key.as_str() {
             "kind" | "selfLink" => true,
             "apiRawValues" => *value == serde_json::json!({"apiAnonymous": "Sys::Connections\n"}),
@@ -269,6 +381,45 @@ fn no_connections(body: &serde_json::Value) -> bool {
 pub struct ConnectionQuery {
     /// The port to which the external client connected.
     pub listener_port: u16,
+}
+
+/// Where a connection search must enforce its resource limit.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ConnectionReadLimit {
+    /// Refuse a reply that exceeds the local decoder or row allowance.
+    Local(ConnectionLocalLimits),
+    /// Require the appliance itself to enforce the row limit.
+    Device { max_rows: NonZeroUsize },
+}
+
+/// Local limits for one REST connection response.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ConnectionLocalLimits {
+    /// Maximum bytes passed to the JSON decoder after the transport reads the reply.
+    pub max_decode_bytes: NonZeroUsize,
+    /// Maximum entries accepted before typed row projection.
+    pub max_rows: NonZeroUsize,
+}
+
+/// A checked search of one member's connection table.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct ConnectionSearchResult {
+    pub sample: ConnectionSample,
+    /// The filtered REST request path.
+    pub rest_path: String,
+    /// The extent of the evidence in the sample.
+    pub coverage: ConnectionCoverage,
+}
+
+/// Coverage of a connection search.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
+pub enum ConnectionCoverage {
+    /// Rows in this filtered native reply. The reply does not establish
+    /// table-wide completeness, coverage of other peers, or an atomic snapshot.
+    NativeReply,
 }
 
 /// A connection table, with the appliance that answered before and after the

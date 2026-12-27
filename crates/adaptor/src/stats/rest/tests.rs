@@ -24,6 +24,7 @@ fn evidence(kind: &str, index: usize) -> Value {
 
 struct Fixture {
     replies: Mutex<VecDeque<(&'static str, u16, Value)>>,
+    seen: Mutex<Vec<String>>,
     changes: bool,
 }
 
@@ -31,6 +32,7 @@ impl Fixture {
     fn new<const N: usize>(replies: [(&'static str, u16, Value); N]) -> Self {
         Self {
             replies: Mutex::new(replies.into()),
+            seen: Mutex::new(Vec::new()),
             changes: false,
         }
     }
@@ -39,6 +41,7 @@ impl Fixture {
 impl HttpExchange for Fixture {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         assert_eq!(request.method, "GET");
+        self.seen.lock().unwrap().push(request.path.clone());
         let (status, body) = match request.path.as_str() {
             "/mgmt/tm/sys/version" => (
                 200,
@@ -200,6 +203,122 @@ fn an_idle_listener_has_no_connections_and_a_broken_reply_is_an_error() {
             "{body}"
         );
     }
+}
+
+#[test]
+fn connection_search_checks_native_coverage_and_local_bounds() {
+    let body = evidence(CONNECTION_STATS_KIND, 0);
+    let mut two_rows = body.clone();
+    let rows = two_rows["entries"].as_object_mut().unwrap();
+    rows.insert("second".into(), rows.values().next().unwrap().clone());
+    let mut wrong_link = body.clone();
+    wrong_link["selfLink"] = json!("https://localhost/mgmt/tm/sys/connection");
+    let mut duplicate_options = body.clone();
+    duplicate_options["selfLink"] = json!(format!(
+        "https://localhost{CONNECTIONS}&options=cs-server-port,443,all-properties"
+    ));
+    let mut wrong_row = body.clone();
+    wrong_row["entries"]
+        .as_object_mut()
+        .unwrap()
+        .values_mut()
+        .next()
+        .unwrap()["nestedStats"]["entries"]["csServerPort"]["value"] = json!(443);
+    let reply_bytes = body.to_string().len();
+    let idle = json!({
+        "kind": CONNECTION_STATS_KIND,
+        "selfLink": format!("https://localhost{CONNECTIONS}"),
+        "apiRawValues": {"apiAnonymous": "Sys::Connections\n"},
+    });
+    let fixture = Fixture::new([
+        (CONNECTIONS, 200, body.clone()),
+        (CONNECTIONS, 200, body),
+        (CONNECTIONS, 200, two_rows),
+        (CONNECTIONS, 200, idle),
+        (CONNECTIONS, 200, wrong_link),
+        (CONNECTIONS, 200, duplicate_options),
+        (CONNECTIONS, 200, wrong_row),
+        (
+            CONNECTIONS,
+            401,
+            json!({"code": 401, "apiError": 1, "message": "user doesn't have access to show sys connection"}),
+        ),
+    ]);
+    let call = Call::new();
+    let samples = RestSamples::connect(&call, &fixture).unwrap();
+    let query = ConnectionQuery {
+        listener_port: 19_960,
+    };
+    let one_row = NonZeroUsize::new(1).unwrap();
+    fixture.seen.lock().unwrap().clear();
+    let device_limit = samples
+        .search_connections(
+            &call,
+            query,
+            ConnectionReadLimit::Device { max_rows: one_row },
+        )
+        .unwrap_err();
+    assert_eq!(device_limit.code, "bigip.connection.device-limit");
+    assert_eq!(device_limit.class, Class::Unsupported);
+    assert_eq!(device_limit.delivery, Delivery::NotSent);
+    let zero_port = samples
+        .search_connections(
+            &call,
+            ConnectionQuery { listener_port: 0 },
+            ConnectionReadLimit::Local(ConnectionLocalLimits {
+                max_decode_bytes: one_row,
+                max_rows: one_row,
+            }),
+        )
+        .unwrap_err();
+    assert_eq!(zero_port.code, "bigip.connection.listener-port");
+    assert_eq!(zero_port.delivery, Delivery::NotSent);
+    assert!(fixture.seen.lock().unwrap().is_empty());
+
+    let search = |max_decode_bytes| {
+        samples.search_connections(
+            &call,
+            query,
+            ConnectionReadLimit::Local(ConnectionLocalLimits {
+                max_decode_bytes: NonZeroUsize::new(max_decode_bytes).unwrap(),
+                max_rows: one_row,
+            }),
+        )
+    };
+    let result = search(reply_bytes).unwrap();
+    assert_eq!(result.sample.device.version, "21.1.0.4");
+    assert_eq!(result.sample.table.query, query);
+    assert_eq!(result.sample.table.connections.len(), 1);
+    assert_eq!(
+        result.sample.table.warning.as_deref(),
+        Some("fixture warning")
+    );
+    assert_eq!(result.rest_path, CONNECTIONS);
+    assert_eq!(result.coverage, ConnectionCoverage::NativeReply);
+    for (bytes, unit) in [(reply_bytes - 1, "decode bytes"), (usize::MAX, "rows")] {
+        let problem = search(bytes).unwrap_err();
+        assert_eq!(problem.code, "bigip.connection.local-limit");
+        assert_eq!(problem.delivery, Delivery::Answered);
+        assert!(problem.message.ends_with(unit));
+    }
+    let idle = search(usize::MAX).unwrap();
+    assert!(idle.sample.table.connections.is_empty());
+    assert_eq!(idle.coverage, ConnectionCoverage::NativeReply);
+    for _ in 0..3 {
+        assert_eq!(search(usize::MAX).unwrap_err().class, Class::Integrity);
+    }
+    assert_eq!(search(usize::MAX).unwrap_err().class, Class::Denied);
+    assert!(fixture.replies.lock().unwrap().is_empty());
+    assert_eq!(
+        fixture
+            .seen
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|path| path.as_str() == CONNECTIONS)
+            .count(),
+        8
+    );
 }
 
 #[test]

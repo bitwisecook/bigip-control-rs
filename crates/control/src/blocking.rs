@@ -687,6 +687,9 @@ impl Device {
     /// Opens a reader of iRule timing, connections and the LTM log. It uses
     /// the first REST driver of this device and its login, and each read
     /// checks that the same member with the same build answers.
+    /// Use [`Samples::search_connections`](bigip_adaptor::stats::rest::RestSamples::search_connections)
+    /// for a listener-port search with local reply limits and coverage of the
+    /// native reply.
     ///
     /// # Errors
     /// `unsupported`, code `bigip.connection.carrier`, for a device without a
