@@ -1449,7 +1449,8 @@ bigip_result bigip_estate_config_sync_apply(const bigip_estate *estate, const ch
 bigip_result bigip_estate_config_sync_status(const bigip_estate *estate, const char *request_id,
                                              const bigip_call *call, char **json, bigip_error **error);
 
-/** Reads the estate journal's status for an ID as JSON. Free with bigip_text_free(). */
+/** Reads the estate journal's status for an ID as JSON, or gives bigip.estate.not-found.
+ *  Free the JSON with bigip_text_free(). */
 bigip_result bigip_estate_status(const bigip_estate *estate, const char *id, const bigip_call *call,
                                  char **json, bigip_error **error);
 /** Continues unfinished estate stages from the journal after a coordinator stops.

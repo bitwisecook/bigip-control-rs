@@ -65,10 +65,8 @@ func TestEstateWithServingPathsOpensWithoutWrites(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer estate.Close()
-	status, err := estate.StageStatus(ctx, "unknown-stage")
-	if err != nil || status != nil {
-		t.Fatalf("unexpected stage status %+v: %v", status, err)
-	}
+	_, err = estate.StageStatus(ctx, "unknown-stage")
+	expectCode(t, err, "bigip.estate.not-found")
 	recovered, err := estate.Recover(ctx)
 	if err != nil || len(recovered) != 0 || device.Writes() != 0 {
 		t.Fatalf("empty recovery changed the device: %+v, %v", recovered, err)

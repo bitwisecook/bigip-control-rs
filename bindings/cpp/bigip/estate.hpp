@@ -280,7 +280,7 @@ public:
         });
     }
 
-    /** Reads the journalled status as JSON. Returns JSON null if the ID is unknown. */
+    /** Reads the journalled status as JSON. An unknown ID gives a not-found error. */
     std::string status(std::string_view id, const Call &call = Call::none()) const {
         const auto name = detail::c_text(id);
         return detail::estate_json([&](char **out, bigip_error **error) {

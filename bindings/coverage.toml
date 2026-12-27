@@ -5700,8 +5700,19 @@ source = "bindings/cpp/bigip/estate.hpp"
 fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
 manual = "bindings/cpp/docs/index.html#coordinate-an-estate-stage"
 
+[parity_contract.bindings.go]
+symbol = "EstateStage.Prepare"
+source = "bindings/go/adaptor/native/estate_stage.go"
+fixture = "bindings/go/adaptor/native/workload_stage_test.go"
+manual = "bindings/go/docs/estate-deployment.html#bind-dns-serving-paths-to-an-estate"
+
+[parity_contract.bindings.swift]
+symbol = "EstateStage.prepare()"
+source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/CheckedEstateTests.swift"
+manual = "swift-api/documentation/bigipestate/checkedestate/index.html"
+
 [parity_contract.open]
-swift = "Expose durable stage execution and recovery."
 kotlin = "Expose durable stage execution and recovery."
 
 [[parity_contract]]
@@ -5713,7 +5724,18 @@ owner = "SDK onboarding integration"
 
 [parity_contract.open]
 swift = "Expose the checked onboarding preview operation on a device."
-kotlin = "Expose the checked onboarding preview operation on a device."
+
+[parity_contract.bindings.java]
+symbol = "Device.onboardingPreview"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/OnboardingTest.java"
+manual = "bindings/java/docs/onboarding.html#read-the-device-and-review-the-scope"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.onboardingPreview"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/OnboardingTest.kt"
+manual = "bindings/kotlin/docs/onboarding.html#read-the-device-and-review-the-scope"
 
 [[parity_contract]]
 id = "engine.as3-workload"

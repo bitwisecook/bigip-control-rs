@@ -146,7 +146,7 @@ func (estate *Estate) Load(ctx context.Context, options LoadOptions) ([]DeviceVi
 	return results, nil
 }
 
-// StageStatus reads a journalled stage by ID. An unknown ID gives nil.
+// StageStatus reads a journalled stage by ID. An unknown ID gives a not-found error.
 func (estate *Estate) StageStatus(ctx context.Context, id string) (*WorkloadStageStatus, error) {
 	args := &memory{}
 	stage := args.text(id, "stage ID")

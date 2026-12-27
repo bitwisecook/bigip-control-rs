@@ -76,6 +76,8 @@ private struct Rehearsal {
         let estate = try CheckedEstate(adaptor: adaptor)
         let draft = try fixture.draft(adaptor, estate: estate, name: "stop", ratio: 8)
         let id = draft.id
+        let preview = try await draft.preview()
+        #expect(fixture.authorities.allSatisfy { preview.contains($0) })
         let prepared = try await draft.prepare()
         #expect(prepared.id == id)
         let status = try await estate.status(id)

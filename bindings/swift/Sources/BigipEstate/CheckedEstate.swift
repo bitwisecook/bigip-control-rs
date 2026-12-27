@@ -27,6 +27,8 @@ public final class CheckedEstate: Sendable {
         case revert
         /// Retain earlier changes for inspection and recovery.
         case hold
+        /// Prepare the refused participant again and switch it.
+        case retry
     }
 
     /// Drafts a stage in the supplied authority order. No device I/O.
@@ -77,6 +79,13 @@ public final class EstateStage: Sendable {
     /// Copies an unsubmitted device draft into the stage. No device I/O.
     public func use(_ draft: Transaction) throws(BigipError) {
         try attempt { bigip_estate_transaction_use_draft(handle.pointer, draft.handle.pointer, $0) }
+    }
+
+    /// Reads the participants and returns the checked plans and traffic guarantee as JSON.
+    public func preview() async throws -> String {
+        try await offThePool { call in
+            try stageText { bigip_estate_transaction_preview(self.handle.pointer, call, $0, $1) }
+        }
     }
 
     /// Prepares the participants and stops before the durable decision. Native
@@ -151,6 +160,15 @@ public struct EstateStageOutcome: Decodable, Equatable, Sendable {
 private func stageJSON<Value: Decodable>(
     _ body: (UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
 ) throws -> Value {
+    let source = try stageText(body)
+    let decoder = JSONDecoder()
+    decoder.keyDecodingStrategy = .convertFromSnakeCase
+    return try decoder.decode(Value.self, from: Data(source.utf8))
+}
+
+private func stageText(
+    _ body: (UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
+) throws -> String {
     var result: UnsafeMutablePointer<CChar>?
     try attempt { body(&result, $0) }
     guard let result else {
@@ -158,7 +176,5 @@ private func stageJSON<Value: Decodable>(
             code: "bigip.swift.no-stage-result", errorClass: "internal", message: "the estate call gave no result"))
     }
     defer { bigip_text_free(result) }
-    let decoder = JSONDecoder()
-    decoder.keyDecodingStrategy = .convertFromSnakeCase
-    return try decoder.decode(Value.self, from: Data(String(cString: result).utf8))
+    return String(cString: result)
 }
