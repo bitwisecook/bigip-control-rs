@@ -75,9 +75,10 @@ def glossary_definitions(app):
     for item in glossary.findall(nodes.definition_list_item):
         definition = item.next_node(nodes.definition)
         if definition is not None:
+            summary = next(iter(definition.findall(nodes.paragraph)), definition)
             for term in item.findall(nodes.term):
                 definitions.update(
-                    (anchor, " ".join(definition.astext().split())) for anchor in term["ids"]
+                    (anchor, " ".join(summary.astext().split())) for anchor in term["ids"]
                 )
     return definitions
 

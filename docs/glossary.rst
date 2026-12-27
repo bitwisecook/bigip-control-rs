@@ -87,8 +87,10 @@ Glossary
       A record of what one read established about an object. It can say that
       the object was present, that it was absent, or that the read could not
       tell. A fixture can supply the same kind of record without a live read.
-      The record does not refresh on its own. In Python, ``ABSENT`` is a
-      definite absence without a recorded revision. ``VERSIONED_ABSENT``
+      The record does not refresh on its own.
+
+      In Python, ``ABSENT`` is a definite absence without a recorded
+      revision. ``VERSIONED_ABSENT``
       includes a revision. ``PRESENT`` records existence and ``UNKNOWN``
       records insufficient evidence.
 
@@ -317,3 +319,22 @@ Glossary
       A BIG-IP routing namespace. For example, ``%7`` specifies route
       domain 7. An explicit ``%0`` specifies route domain 0. An address
       without a route domain can use the default of its partition.
+
+
+   Transaction
+      The request to apply changes under one checked execution scope.
+      The transaction keeps the desired changes and their starting evidence.
+      Admission records a run for that request.
+
+   Cancellation
+      A request to stop waiting or to stop work at a safe point, depending on
+      the method. After admission, use the recorded run to find the outcome.
+
+   Synchronous call
+      A call that returns its result before the caller can continue. A local
+      accessor can be synchronous without contacting the device.
+
+   Asynchronous call
+      A call whose result the caller can wait for separately. The binding
+      documents which operations can run while the caller waits, and which
+      cancellations affect the run.

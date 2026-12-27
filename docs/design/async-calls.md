@@ -6,6 +6,13 @@ This page is part of the [design](workspace.md). Its rules are decided, and the 
 
 ## Rules for every language
 
+Choose the wait form supported by the method. A
+[synchronous call](../glossary.rst#term-Synchronous-call) returns before its
+caller continues. An
+[asynchronous call](../glossary.rst#term-Asynchronous-call) lets the caller
+await the result. Check whether [cancellation](../glossary.rst#term-Cancellation)
+stops the caller's wait or requests a stop of the admitted run.
+
 1. **A property never does I/O.** A loaded view answers at once. `follow` walks a loaded view and does no I/O. A link that is not loaded raises [`NotLoadedError`](errors.md#one-taxonomy), with the one call that loads it: `device.extend(view, follow=[…])`, which is async.
 2. **Two forms only for the objects that do I/O.** `adaptor.device(authority)` and `device.transaction()` do no I/O, so they are sync in both forms, and give the object of their form. The objects with two forms are the adaptor, the appliance, the transaction, the prepared transaction, the run, the outcome, which can `revert`, and the estate snapshot. Views, objects, edit handles, previews and errors are the same in the sync and the async API.
 3. **Strict results, lenient inputs.** An async call always returns the one future type of its language. A function of the program that the library calls can be sync or async: a driver, an observation source, a secret resolver, an [estate function](estate-languages.md).
