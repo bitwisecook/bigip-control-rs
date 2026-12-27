@@ -79,7 +79,18 @@ public final class Device: Sendable {
     ///
     /// The observed state can be older than this call. Both the driver's limit
     /// and `maxAgeMilliseconds` must allow an answer. Use ``load(kinds:keys:follow:whole:partial:)``
-    /// for fresh observations. Transaction baselines and readback use fresh evidence.
+    /// for fresh observations. Transaction baselines, readback and recovery use fresh evidence.
+    ///
+    /// Await this method as you await a fresh read. When the driver can use its
+    /// cache, the view can contain an observation from before this call.
+    /// Use zero milliseconds to require fresh evidence.
+    ///
+    /// ```swift
+    /// let recent = try await device.loadKept(keys: [key], maxAgeMilliseconds: 1_000)
+    /// let fresh = try await device.load(keys: [key])
+    /// ```
+    ///
+    /// [Find the driver and cache in the stack](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#driver-composition-diagram).
     public func loadKept(
         kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false,
         partial: Bool = false, maxAgeMilliseconds: UInt64

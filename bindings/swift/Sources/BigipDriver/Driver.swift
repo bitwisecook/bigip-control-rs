@@ -129,6 +129,17 @@ public enum ListRule: Sendable {
 }
 
 /// An ordered composition of drivers for the same authority.
+///
+/// Create the leaves first. Give the list to the adaptor as one driver.
+/// See ``ListRule/ordered`` for fallback and the order of writes. Use
+/// ``CachedDriver`` if the caller can reuse earlier observations.
+///
+/// ```swift
+/// let ordered = try ListDriver([rest, tmsh], rule: .ordered)
+/// let cached = try CachedDriver(ordered, maxAgeMilliseconds: 1_000)
+/// ```
+///
+/// [Explore the shared driver diagram](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#driver-composition-diagram).
 public final class ListDriver: AdaptorDriver, @unchecked Sendable {
     /// Retains the children in order. Construction performs no I/O.
     public init(_ children: [AdaptorDriver], rule: ListRule = .ordered) throws(BigipError) {

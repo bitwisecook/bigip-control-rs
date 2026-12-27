@@ -18,6 +18,16 @@ import CBigip
 /// ``device(_:)`` to select one authority. Selection is synchronous.
 /// Call the device's async load to read through its driver.
 ///
+///
+/// ## Compose drivers
+///
+/// Give each authority one driver. Build a `BigipDriver.ListDriver` when you
+/// need more than one route to the same device. The list selects the route.
+/// Wrap the list in `BigipDriver.CachedDriver` when readers can use recent
+/// observations.
+///
+/// [Explore the shared driver diagram](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adapter.html#driver-composition-diagram).
+///
 /// ## Recover a request
 ///
 /// Set up a durable journal when you need to recover across processes.
