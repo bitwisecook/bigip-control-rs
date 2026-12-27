@@ -152,6 +152,16 @@ Glossary
       group. Use a fresh operational observation to identify its current
       owner.
 
+   Route map
+      A routing policy with numbered entries. An entry can permit or deny a
+      route and can include match conditions. A Declarative Onboarding route
+      map associates its entries with a route domain.
+
+   Routing prefix list
+      A named list of numbered rules for matching IPv4 or IPv6 network
+      prefixes. A rule has a permit or deny action and can specify a prefix
+      length range. Route map conditions can refer to the list.
+
    TCP
       Transmission Control Protocol. A transport protocol that delivers a
       reliable, ordered stream of bytes between endpoints.

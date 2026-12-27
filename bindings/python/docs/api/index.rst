@@ -1621,6 +1621,26 @@ Compare explicit declaration values with defaults and the native projection.
    bigip_control.document.onboarding.Sshd
    bigip_control.document.onboarding.Httpd
 
+Follow declared route map prefix matches
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read numbered entries and follow their prefix matches before inspecting the native projection.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.RouteMap
+   bigip_control.document.onboarding.RouteMapEntries
+   bigip_control.document.onboarding.RouteMapEntriesMatch
+   bigip_control.document.onboarding.RouteMapFamilyMatch
+   bigip_control.document.onboarding.RouteMapPrefixMatch
+   bigip_control.document.onboarding.RoutingPrefixList
+   bigip_control.document.onboarding.RoutingPrefixListEntries
+   bigip_control.model.net.RoutingRouteMap
+   bigip_control.model.net.RoutingRouteMapEntry
+   bigip_control.model.net.RoutingRouteMapLinks
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

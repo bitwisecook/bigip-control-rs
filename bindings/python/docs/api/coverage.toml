@@ -9933,3 +9933,139 @@ diagram = "python-onboarding-security-analytics"
 example = "onboarding-security-analytics-python-example"
 snippet = "inspect_publisher"
 primary_properties = ["publisher", "smtp_config", "tm_partition"]
+
+[families.onboarding-route-match]
+title = "Follow declared route map prefix matches and inspect the native projection"
+source = "bindings/python/examples/document/inspect_onboarding_route_map.py"
+expected = "Declared entries: 10 permit, 20 deny\nPrefix matches: IPv4 address 192.0.2.0/24, IPv6 next hop 2001:db8:20::/64\nProjected /Common/review: 10 permit, 20 deny\nRoute domain /Common/0: bigip.view.not-loaded"
+example_caption = "Read two route map entries, follow two kinds of prefix match and check the route-domain link"
+diagram_caption = "Declared entry matches refer to prefix lists in the document. The native projection gives keyed entries and a separate route-domain link."
+diagram_alt = "A DO RouteMap contains numbered entries and address-family matches. The match can follow a declared routing prefix list. The local native RoutingRouteMap gives projected entries and the route-domain link status."
+design_title = "Read the device declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read a native route domain", target = "bigip_control.model.net.RouteDomain" }, { action = "Read a device-scoped declaration", target = "bigip_control.document.onboarding.parse" }, { action = "Read native objects through a device view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.document.onboarding.RouteMap"]
+family = "onboarding-route-match"
+context = "RouteMap is the typed Declarative Onboarding block for a routing policy in a route domain."
+effect_title = "Read the named policy and its numbered entries"
+effect = "Read entries for the declared sequence numbers and actions. Use route_domain to inspect the requested domain. The object property produces a local native RoutingRouteMap with entries keyed by the sequence as text."
+usage = "The complete example parses a policy with permit and deny entries and compares their declared sequence numbers with the native entry keys."
+terms = ["Route map", "Route domain", "Declaration"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_entries"
+primary_properties = ["entries", "route_domain", "object"]
+
+[entities."bigip_control.document.onboarding.RouteMapEntries"]
+family = "onboarding-route-match"
+context = "RouteMapEntries represents one numbered entry in a declared route map."
+effect_title = "Read the sequence number, action and optional match block"
+effect = "Use name for the integer sequence and action for the permit or deny word. Use match to inspect the supplied match conditions. The example's deny entry omits the match block and its accessor returns None."
+usage = "The example checks both numbered entries and selects the entry with the prefix-list conditions."
+terms = ["Route map", "Declaration"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_entries"
+primary_properties = ["name", "action", "match"]
+
+[entities."bigip_control.document.onboarding.RouteMapEntriesMatch"]
+family = "onboarding-route-match"
+context = "RouteMapEntriesMatch contains the optional conditions for one declared route map entry."
+effect_title = "Select the conditions for the relevant address family"
+effect = "Read ipv4 or ipv6 for a family-specific match. Each supplied family block can name separate lists for the address and the next hop. The independent as_path property can refer to a declared AS path list."
+usage = "The example inspects both family blocks under the same route map entry."
+terms = ["Route map", "Routing prefix list"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_matches"
+primary_properties = ["ipv4", "ipv6", "as_path"]
+
+[entities."bigip_control.document.onboarding.RouteMapFamilyMatch"]
+family = "onboarding-route-match"
+context = "RouteMapFamilyMatch contains the address and next-hop conditions for one IP address family."
+effect_title = "Read the address or next-hop condition that the declaration supplies"
+effect = "Read address to inspect the route address match or next_hop to inspect the next-hop match. Each supplied condition has its own RouteMapPrefixMatch. The same class represents either the IPv4 or the IPv6 section."
+usage = "The example follows an IPv4 address condition and an IPv6 next-hop condition."
+terms = ["Route map", "Routing prefix list", "Network prefix"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_matches"
+primary_properties = ["address", "next_hop"]
+
+[entities."bigip_control.document.onboarding.RouteMapPrefixMatch"]
+family = "onboarding-route-match"
+context = "RouteMapPrefixMatch represents one prefix-list condition inside a route map family."
+effect_title = "Follow the condition to its declared prefix list"
+effect = "Read prefix_list to get the matching RoutingPrefixList declaration block when present. Its entries give the prefix rules for the local policy review."
+usage = "The same helper follows the named list for the IPv4 address and the separate list for the IPv6 next hop."
+terms = ["Route map", "Routing prefix list", "Network prefix"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_prefix"
+primary_properties = ["prefix_list"]
+
+[entities."bigip_control.document.onboarding.RoutingPrefixList"]
+family = "onboarding-route-match"
+context = "RoutingPrefixList is a named prefix list in the onboarding declaration."
+effect_title = "Read the rules selected by the route map condition"
+effect = "Follow the condition's prefix_list property, then read entries for the declared prefixes and actions. Use route_domain for the requested native domain. Use object for a local projection of this list as a native object."
+usage = "The example follows two named lists and checks the prefix and permit action of each selected rule."
+terms = ["Routing prefix list", "Route domain", "Declaration"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_prefix"
+primary_properties = ["entries", "route_domain", "object"]
+
+[entities."bigip_control.document.onboarding.RoutingPrefixListEntries"]
+family = "onboarding-route-match"
+context = "RoutingPrefixListEntries represents one numbered prefix rule in a declared list."
+effect_title = "Read the configured network prefix and rule action"
+effect = "Read prefix to get the network value and action to get the permit or deny word. Use name for the sequence number and prefix_length_range for the configured optional length constraint."
+usage = "The example reads one permit rule for each address family and checks the exact prefix text."
+terms = ["Routing prefix list", "Network prefix"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_prefix"
+primary_properties = ["name", "action", "prefix", "prefix_length_range"]
+
+[entities."bigip_control.model.net.RoutingRouteMap"]
+inherited_members = "_Holder"
+family = "onboarding-route-match"
+context = "RoutingRouteMap represents a native route map with keyed entries and a route-domain reference."
+effect_title = "Look up a projected entry by its sequence text"
+effect = "Read entries and use a string key such as '10' to select a native entry. Read links.route_domain to inspect the associated domain reference and its load state."
+usage = "The example uses a local projection and selects both '10' and '20' to read their action text."
+terms = ["Route map", "Route domain", "Observation"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_projection"
+primary_properties = ["entries", "route_domain", "links"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RoutingRouteMapEntry"]
+family = "onboarding-route-match"
+context = "RoutingRouteMapEntry is one native entry in the route map's keyed collection."
+effect_title = "Read the action from a specific native entry"
+effect = "Select the entry from RoutingRouteMap.entries by sequence text. Read action to obtain the value recorded for that entry."
+usage = "The example reads 'permit' from entry '10' and 'deny' from entry '20' in the local projection."
+terms = ["Route map", "Observation"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_projection"
+primary_properties = ["action"]
+legacy_generated_effect = "read-action"
+
+[entities."bigip_control.model.net.RoutingRouteMapLinks"]
+family = "onboarding-route-match"
+context = "RoutingRouteMapLinks gives the states of the native route map references."
+effect_title = "Check whether the linked route domain is loaded"
+effect = "Read route_domain to get the link name and reason. When the target is unloaded, the direct RoutingRouteMap.route_domain property raises NotLoadedError. Use a device view that follows the link when you need the native target object."
+usage = "The example checks the named '/Common/0' reference and observes bigip.view.not-loaded in the local projection."
+terms = ["Route map", "Route domain", "View"]
+diagram = "python-onboarding-route-match"
+example = "onboarding-route-match-python-example"
+snippet = "inspect_route_domain"
+primary_properties = ["route_domain", "app_service"]
