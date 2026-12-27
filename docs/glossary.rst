@@ -278,6 +278,21 @@ Glossary
       Network delivery addressed to a group of receivers that join the
       selected group.
 
+   Provisioning
+      Configuration of a BIG-IP module's resource allocation and enablement
+      level. A requested level does not report licence or service readiness.
+
+   Blackhole route
+      A route that discards traffic for the matching destination prefix.
+
+   Address discovery
+      Selection of addresses for a pool member. A declaration can supply
+      fixed addresses or configure a lookup that the device performs.
+
+   Fully qualified domain name
+      A complete DNS name with all its parent labels. A trailing dot can
+      show the DNS root explicitly.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later

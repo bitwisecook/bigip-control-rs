@@ -1,0 +1,19 @@
+digraph python_as3_named_discovery {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    pool [label="Pool.members
+Read the member entries"];
+    member [label="PoolMember.address_discovery
+Follow a named discovery block"];
+    discovery [label="AddressDiscovery
+Identify the returned selection mode"];
+    fixed [label="AddressDiscoveryStatic
+Read configured addresses"];
+    server [label="AddressDiscoveryStaticServers
+Read name and address"];
+    fqdn [label="AddressDiscoveryFqdn
+Read hostname and lookup settings"];
+    pool -> member -> discovery;
+    discovery -> fixed -> server;
+    discovery -> fqdn;
+}
