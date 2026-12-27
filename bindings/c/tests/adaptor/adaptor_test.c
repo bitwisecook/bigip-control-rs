@@ -891,11 +891,53 @@ static void an_owner_that_traffic_uses_changes_by_copy_or_in_place(void) {
     bigip_fixture_device_free(lab);
 }
 
-static void an_ordered_list_reads_and_writes_through_its_first_driver(void) {
+static void add_cached_ordered_driver(bigip_drivers *drivers, bigip_fixture_device *lab) {
+    bigip_connection *connection = fixture_connection(lab);
+    bigip_driver *tmsh = NULL, *rest = NULL, *list = NULL, *cached = NULL;
+    assert(bigip_driver_tmsh(connection, &tmsh, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_rest(connection, &rest, NULL) == BIGIP_SUCCEEDED);
+    bigip_connection_free(connection);
+
+    const bigip_driver *children[] = {tmsh, rest};
+    bigip_error *error = NULL;
+    assert(bigip_driver_list(children, 2, UINT32_MAX, &list, &error) == BIGIP_FAILED);
+    assert(list == NULL);
+    expect_code(error, "bigip.c.argument");
+    const bigip_driver *missing[] = {tmsh, NULL};
+    assert(bigip_driver_list(missing, 2, BIGIP_LIST_ORDERED, &list, &error) == BIGIP_FAILED);
+    assert(list == NULL);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_driver_list(children, 2, BIGIP_LIST_ORDERED, &list, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver_free(tmsh);
+    bigip_driver_free(rest);
+
+    assert(bigip_driver_cached(list, NULL, &cached, &error) == BIGIP_FAILED);
+    assert(cached == NULL);
+    expect_code(error, "bigip.c.argument");
+    const bigip_cache_options cache = {.max_age_ms = 300000, .max_bytes = 1048576};
+    assert(bigip_driver_cached(list, &cache, &cached, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver_free(list);
+
+    char *reply = NULL;
+    assert(bigip_driver_invoke(cached, NULL, "{}", NULL, &reply, &error) == BIGIP_FAILED);
+    assert(reply == NULL);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_drivers_add(drivers, "east-a", cached, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver_free(cached);
+    assert(bigip_drivers_invoke(drivers, NULL, "{}", NULL, &reply, &error) == BIGIP_FAILED);
+    assert(reply == NULL);
+    expect_code(error, "bigip.c.argument");
+}
+
+static void an_ordered_list_reads_and_writes_through_its_first_driver(bool explicit_composition) {
     bigip_fixture_device *lab = fixture();
     bigip_drivers *drivers = bigip_drivers_new();
-    add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_tmsh);
-    add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_rest);
+    if (explicit_composition) {
+        add_cached_ordered_driver(drivers, lab);
+    } else {
+        add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_tmsh);
+        add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_rest);
+    }
     bigip_error *error = NULL;
     bigip_driver *none = NULL;
     assert(bigip_driver_rest(NULL, &none, &error) == BIGIP_FAILED && none == NULL);
@@ -914,6 +956,10 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver(void) {
     assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
     const bigip_observation *observation = bigip_view_get(view, pool);
     assert(strcmp(bigip_observation_source(observation), "tmsh") == 0);
+    const bigip_observation *web1 = bigip_observation_part_at(observation, 0);
+    const bigip_field *observed_ratio = bigip_observation_field(web1, "ratio");
+    assert(observed_ratio != NULL && observed_ratio->value.type == BIGIP_DATA_INTEGER);
+    assert(observed_ratio->value.integer == 2);
     const bigip_field *field = bigip_observation_field_at(observation, 0);
     assert(field != NULL);
     assert(strcmp(bigip_observation_field_source(observation, field->name), "tmsh") == 0);
@@ -939,6 +985,13 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver(void) {
     bigip_outcome *outcome = NULL;
     assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_outcome_committed(outcome) && ratio(lab, WEB1) == 5);
+    // A cached view after the commit must contain the new value.
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    web1 = bigip_observation_part_at(bigip_view_get(view, pool), 0);
+    observed_ratio = bigip_observation_field(web1, "ratio");
+    assert(observed_ratio != NULL && observed_ratio->value.type == BIGIP_DATA_INTEGER);
+    assert(observed_ratio->value.integer == 5);
+    bigip_view_free(view);
     bigip_outcome_accept_ordered(outcome);
     bigip_outcome_accept_ordered(NULL);
 
@@ -1959,7 +2012,8 @@ int main(void) {
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
-    an_ordered_list_reads_and_writes_through_its_first_driver();
+    an_ordered_list_reads_and_writes_through_its_first_driver(false);
+    an_ordered_list_reads_and_writes_through_its_first_driver(true);
     an_adoption_is_a_claim_that_blocks_another_owner();
     native_workload_roles_place_estate_participants();
     an_estate_stage_prepares_and_recovers_a_lost_switch();

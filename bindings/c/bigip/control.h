@@ -255,6 +255,34 @@ bigip_result bigip_driver_archive_with_options(const bigip_connection *connectio
 bigip_result bigip_driver_of(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
 /** The tmui driver over an HTTPS connection. Give it to a driver with bigip_driver_set_tmui(). */
 bigip_result bigip_driver_tmui(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
+/** How a driver list routes reads and writes. */
+typedef uint32_t bigip_list_rule;
+enum {
+    /** Read fallback only after no send. Writes use the first driver that can carry the whole
+     * change. If only ordered groups can carry it, the transaction must accept them. */
+    BIGIP_LIST_ORDERED = 0
+};
+
+/** Makes an ordered composition without I/O. Pass a non-empty array of driver handles.
+ * The composition retains the children in array order. Free them or reuse them after this call.
+ * The caller releases the result with bigip_driver_free(). Configure leaf options before wrapping.
+ * The result is for bigip_adaptor_open() through bigip_drivers_add(). */
+bigip_result bigip_driver_list(const bigip_driver *const *children, size_t count, bigip_list_rule rule,
+                               bigip_driver **driver, bigip_error **error);
+
+/** Limits for a driver's observation cache. */
+typedef struct {
+    uint64_t max_age_ms; /**< Maximum age in milliseconds. Use zero to require fresh answers. */
+    size_t max_bytes; /**< Approximate byte limit. Use zero to keep no answers. */
+} bigip_cache_options;
+
+/** Makes a cache over a driver without I/O. Pass readable options and a driver.
+ * The result retains the child and copies the options. Free it with bigip_driver_free().
+ * Loads can reuse a recent answer. Transactions, readback and recovery use fresh evidence.
+ * Register the result with bigip_drivers_add() for bigip_adaptor_open(). */
+bigip_result bigip_driver_cached(const bigip_driver *driver, const bigip_cache_options *options,
+                                 bigip_driver **cached, bigip_error **error);
+
 /**
  * Gives a REST or tmsh driver the tmui driver of the same device, for the items that only the
  * Configuration utility writes. The tmui driver stays yours.
@@ -264,15 +292,16 @@ bigip_result bigip_driver_set_tmui(bigip_driver *driver, const bigip_driver *tmu
 bigip_result bigip_driver_set_asm(bigip_driver *driver, const bigip_connection *carrier, bigip_error **error);
 /** Gives a tmsh driver a shell of the same device, for ZoneRunner. */
 bigip_result bigip_driver_set_shell(bigip_driver *driver, const bigip_connection *shell, bigip_error **error);
-/** Releases the caller's driver handle. A driver already added to a list stays usable there. */
+/** Releases the caller's driver handle. A composition or registration that retained it stays usable. */
 void bigip_driver_free(bigip_driver *driver);
 
-/** Creates an empty driver list. Add each authority, then pass the list to bigip_adaptor_open(). */
+/** Creates an empty authority map. Add a driver for each authority and open an adaptor. */
 bigip_drivers *bigip_drivers_new(void);
-/** Adds a driver at the end of the drivers of an authority. The driver stays yours. */
+/** Adds a driver for an authority and retains it. Pass one leaf or composition for each authority.
+ * Repeated additions for an authority still form an ordered list. */
 bigip_result bigip_drivers_add(bigip_drivers *drivers, const char *authority, const bigip_driver *driver,
                                bigip_error **error);
-/** Releases a driver list. An adaptor already opened with the list keeps its own drivers. */
+/** Releases an authority map. An adaptor already opened with it keeps its own drivers. */
 void bigip_drivers_free(bigip_drivers *drivers);
 
 /** A journal in memory, which ends with the process. */
