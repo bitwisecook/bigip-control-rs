@@ -1388,6 +1388,20 @@ Read a route through a VLAN group and one through a gateway pool.
    bigip_control.model.net.VlanGroup
    bigip_control.model.net.VlanGroupLinks
 
+Follow a saved VXLAN tunnel profile
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a tunnel's endpoints and follow the profile and its defaults parent.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.net.TunnelsTunnel
+   bigip_control.model.net.TunnelsTunnelLinks
+   bigip_control.model.net.TunnelsVxlan
+   bigip_control.model.net.TunnelsVxlanLinks
+
 Onboarding system services and native projections
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

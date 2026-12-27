@@ -328,6 +328,14 @@ Glossary
       A BIG-IP configuration object that groups VLANs in one logical
       attachment and specifies how traffic is bridged between them.
 
+   Tunnel
+      A logical interface that carries traffic by encapsulating it for
+      transport between endpoints.
+
+   VXLAN
+      Virtual Extensible LAN. An overlay that carries Ethernet frames over
+      IP in UDP packets.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later
