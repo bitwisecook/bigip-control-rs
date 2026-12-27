@@ -445,3 +445,7 @@ mode = "bindings/js/docs/typescript/adaptor/monitor-policy.md#fields"
 status = "tcl-api/Run.html#status"
 outcome = "tcl-api/Run.html#outcome"
 committed = "tcl-api/Outcome.html#committed"
+[example.java-named-run]
+status = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#status()"
+outcome = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#outcome()"
+committed = "java-api/io/github/bitwisecook/bigip/adaptor/Outcome.html#committed()"

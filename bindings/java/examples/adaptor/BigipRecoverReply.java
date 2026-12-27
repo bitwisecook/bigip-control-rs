@@ -31,22 +31,29 @@ public final class BigipRecoverReply {
 
             try (var adaptor = Adaptor.open(Map.of("east", new RestDriver(Connection.exchange(exchange))))) {
                 var device = adaptor.device("east");
-                var transaction = device.transaction();
+                // @start region="editAndLoad"
+                var transaction = device.transaction("fixture-recovery");
                 transaction.set(device.key("ltm/pool", POOL), List.of("members", MEMBER, "ratio"), Value.of(5));
-                transaction.load();
+                transaction.load(); // @link substring="transaction.load()" target="io.github.bitwisecook.bigip.adaptor.Transaction#load()"
+                // @end
 
+                // @start region="recoverNamed"
                 String runId;
                 try {
-                    transaction.commit();
+                    transaction.commit(); // @link substring="transaction.commit()" target="io.github.bitwisecook.bigip.adaptor.Transaction#commit()"
                     throw new IllegalStateException("Expected an uncertain result");
-                } catch (InDoubtException error) {
+                } catch (InDoubtException error) { // @highlight substring="InDoubtException" type="highlighted"
                     runId = error.run().orElseThrow();
                     System.out.println("Commit reply: " + error.delivery());
                 }
 
-                adaptor.recover();
-                var run = adaptor.run(runId);
-                if (!run.outcome().committed() || sends.get() != 1) {
+                var run = adaptor.run(runId); // @link substring="adaptor.run(runId)" target="io.github.bitwisecook.bigip.adaptor.Adaptor#run(java.lang.String)"
+                if (!run.id().equals(runId) || !run.status().state().equals("in-doubt")) {
+                    throw new IllegalStateException("Expected the same run in doubt");
+                }
+                var outcome = run.outcome(); // @link substring="run.outcome()" target="io.github.bitwisecook.bigip.adaptor.Run#outcome()"
+                // @end
+                if (!outcome.committed() || sends.get() != 1) {
                     throw new IllegalStateException("Expected a recovered commit and one native commit request");
                 }
                 System.out.println("Recovered: " + run.status().state());

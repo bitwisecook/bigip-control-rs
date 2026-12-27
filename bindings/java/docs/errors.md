@@ -8,17 +8,45 @@ for a binding error. Catch the subtype that your program can handle. Read
 `code()` for a stable diagnostic and `delivery()` to see what the adaptor knows
 about the exchange. Use `retryable()` before you repeat the same call.
 
+<a id="java-execution-flow"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![An admitted attempt stays in the journal. Recover the result through its original run.](../../../docs/guides/execution-flow.svg)
+
+[Delivery](../../../docs/glossary.rst#term-Delivery) ·
+[In doubt](../../../docs/glossary.rst#term-In-doubt) ·
+[Journal](../../../docs/glossary.rst#term-Journal)
+
 ## Recover after a lost commit reply
 
-An `InDoubtException` means that the result of an admitted operation is
-uncertain. Save the run ID from `run()`. Call `Adaptor.recover()` and read the
-result of the same run through `Adaptor.run(id)`. Do not submit a new
-transaction to resolve this outcome.
+An [InDoubtException](../../../java-api/io/github/bitwisecook/bigip/errors/InDoubtException.html)
+reports uncertainty after admission. Save the ID from `error.run()`.
+`Adaptor.run(id)` reopens the existing run in its journal. Call
+`Run.status()` to inspect the recorded state and `Run.outcome()` to
+resolve the named run. If it is still in doubt, keep the same ID and
+journal. `Adaptor.recover()` can advance every unsettled run in its
+journal. Use the named run when you need to inspect one attempt.
 
-The [shared recovery scenario](../../../docs/guides/binding-workflows.md#recover-after-a-lost-reply)
-shows where the reply can disappear. The Java example uses an in-memory
-adaptor and checks that one native commit request reached the fixture. The
-recovery reads the result and confirms the commit.
+<a id="reopen-the-named-java-run"></a>
+
+<!-- example-links: java-named-run -->
+
+```java
+var run = adaptor.run(runId);
+var before = run.status();
+var result = run.outcome();
+System.out.println(before.state() + " " + result.committed());
+```
+
+With the fixture and the ID from its catch block, this excerpt prints
+`in-doubt true`. The [shared recovery scenario](../../../docs/guides/binding-workflows.md#recover-after-a-lost-reply)
+shows where the reply disappears. The complete Java program verifies
+one commit request inside the fixture.
+
+[Adaptor.run](../../../java-api/io/github/bitwisecook/bigip/adaptor/Adaptor.html#run(java.lang.String))
+· [Run.outcome](../../../java-api/io/github/bitwisecook/bigip/adaptor/Run.html#outcome())
+· [Same-run recovery contract](../../../docs/design/async-calls.md#recovering-an-admitted-run)
 
 [Download the full Java example](../examples/adaptor/BigipRecoverReply.java).
 
@@ -42,8 +70,18 @@ Commit requests: 1
 
 ## Handle a stopped wait
 
-The blocking Java calls wait for a result. The async forms expose a
-`CompletableFuture`. Cancelling that future stops the wait. Applying
-`orTimeout` to it gives a `TimeoutException` if the limit expires. An admitted
-run can still finish. Read the run from the transaction if the wait stopped
-before you received its ID. See [Java waits and cancellation](../../../docs/design/async-calls.md#java).
+Blocking methods wait on the caller thread. An interrupt leaves the
+interrupt flag set and throws `CancellationException`. After admission,
+`Transaction.run()` can still return the `Run`.
+
+An `AsyncTransaction.commit()` call returns `BigipFuture<AsyncOutcome>`.
+`BigipFuture` extends `CompletableFuture`. Cancelling the future stops
+the wait.
+`orTimeout` stops it with `TimeoutException` when the limit expires.
+`AsyncTransaction.run()` can return the admitted `AsyncRun`
+synchronously. `AsyncRun.status()` reads its status through a
+`BigipFuture<RunStatus>`. Keep that run ID when you inspect the result after a stopped wait.
+
+[Java waits and cancellation](../../../docs/design/async-calls.md#java)
+· [AsyncTransaction](../../../java-api/io/github/bitwisecook/bigip/adaptor/AsyncTransaction.html)
+· [AsyncRun](../../../java-api/io/github/bitwisecook/bigip/adaptor/AsyncRun.html)
