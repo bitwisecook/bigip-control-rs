@@ -68,6 +68,7 @@ removal. That lifecycle is outside the current Kotlin adaptor API.
 
 Use the [checkout placement](../../../docs/design/checkout-workload.md#estate-placement)
 to map the workload to an LTM writer, its HA peer and a separate DNS authority.
-Check serving readiness and peer convergence before DNS publication. The
-Kotlin binding runs per-device operations. Use a binding with a grouped
-estate executor for the [deployment rehearsal](../../../docs/guides/estate-deployment.md).
+Check serving readiness and peer convergence before DNS publication.
+[Plan the release and preview the estate](application-and-estate.md) from
+Kotlin. Use a binding with a grouped estate executor for the
+[deployment rehearsal](../../../docs/guides/estate-deployment.md).

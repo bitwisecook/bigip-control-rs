@@ -11,11 +11,13 @@ The builder, callback and rule examples on this page describe the design.
 Check the installed binding before using them. Java can
 [preview a manifest with readers for each authority](../../bindings/java/docs/getting-started.md#compare-a-checkout-manifest-with-saved-configuration)
 and [rehearse grouped changes in memory](../../bindings/java/docs/getting-started.md#rehearse-checkout-publication-and-rollback).
-The Swift package and the Kotlin facade expose
-transactions for one authority at a time. See the [Swift](../../bindings/swift/docs/getting-started.md#plan-a-deployment-across-ha-and-dns)
-and [Kotlin](../../bindings/kotlin/docs/getting-started.md#plan-a-deployment-across-ha-and-dns)
-getting started guides.
-A connected deployment that coordinates HA and DNS requires a binding with a grouped estate executor.
+[Swift](../../bindings/swift/docs/getting-started.md#plan-and-preview-an-estate)
+and [Kotlin](../../bindings/kotlin/docs/application-and-estate.md#preview-an-estate)
+also expose release planning and connected manifest previews. Swift can
+[stage checked device drafts](../../bindings/swift/docs/getting-started.md#rehearse-a-checked-estate-stage)
+with a durable journal. The Swift stage currently covers direct device
+participants. A connected deployment that coordinates HA and DNS requires a
+binding with those estate routes.
 
 Three things are separate:
 
