@@ -159,6 +159,90 @@ context = "Inspect the PostgreSQL monitor when reviewing how often it checks a r
 effect = "The value gives the separate interval in seconds for a resource that is up. At zero, the monitor uses its regular interval. If this partial source omits the field, typed access reports bigip.view.not-loaded."
 usage = "The synthetic source explicitly supplies zero. The example reads the setting without contacting PostgreSQL."
 
+[projection_reviews."bigip_control.model.ltm.MonitorArp"]
+property = "interval"
+sample = 8
+context = "Inspect the ARP monitor when reviewing how often it tests local network reachability."
+effect = "The interval is the time between checks in seconds while the resource is down or its status is unknown. This partial source gives bigip.view.not-provided when it omits the field."
+usage = "The synthetic source supplies an interval of 8 seconds. The example reads it without sending an ARP probe."
+
+[projection_reviews."bigip_control.model.ltm.MonitorGatewayIcmp"]
+property = "time_until_up"
+sample = 10
+context = "Inspect the Gateway ICMP monitor to find the recovery delay after the gateway responds."
+effect = "The delay is the time in seconds from the first valid response until the monitor marks the resource up. Explicit zero means the monitor marks it up immediately after a valid response. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a delay of 10 seconds. The example reads it without testing a gateway."
+
+[projection_reviews."bigip_control.model.ltm.MonitorIcmp"]
+property = "timeout"
+sample = 20
+context = "Inspect the ICMP monitor when reviewing how long a target has to respond."
+effect = "The timeout gives the permitted response time in seconds. Use a probe record to measure response time for a particular resource. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a timeout of 20 seconds. The example reads the configuration without sending an ICMP request."
+
+[projection_reviews."bigip_control.model.ltm.MonitorTcpEcho"]
+property = "up_interval"
+sample = 12
+context = "Inspect the TCP Echo monitor to find the cadence for a resource whose status is up."
+effect = "The value gives the interval in seconds for those checks. At zero, the monitor uses its regular interval. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies an up interval of 12 seconds. The example reads it without connecting to a TCP Echo service."
+
+[projection_reviews."bigip_control.model.ltm.MonitorTcpHalfOpen"]
+property = "interval"
+sample = 7
+context = "Inspect the TCP Half Open monitor to review scheduling for transport reachability checks."
+effect = "The interval gives the time in seconds between checks while the resource is down or its status is unknown. Use monitor events to check timing for a particular target. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies an interval of 7 seconds. The example reads it without starting a TCP connection."
+
+[projection_reviews."bigip_control.model.ltm.MonitorHttp2"]
+property = "up_interval"
+sample = 30
+context = "Inspect the HTTP/2 monitor when reviewing the check cadence for a healthy service."
+effect = "The value gives the interval in seconds while the resource is up. At zero, the monitor uses its regular interval. This partial source gives bigip.view.not-provided when it omits the field."
+usage = "The synthetic source supplies an up interval of 30 seconds. The example reads it without opening an HTTP/2 connection."
+
+[projection_reviews."bigip_control.model.ltm.MonitorInband"]
+property = "failures"
+sample = 5
+context = "Inspect the in-band monitor to review the failure allowance for traffic that already reaches a pool member."
+effect = "The value gives the number of failures allowed during the configured failure interval before the monitor marks a member unavailable. The system can track failures by traffic-processing process, so use the monitor evidence to explain an observed status change. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies an allowance of five failures. The example reads it without generating traffic or changing member status."
+
+[projection_reviews."bigip_control.model.ltm.MonitorFtp"]
+property = "timeout"
+sample = 45
+context = "Inspect the FTP monitor when reviewing the time a monitored FTP service has to answer a check."
+effect = "The timeout gives the permitted response time in seconds. A measured response time comes from the check itself. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a timeout of 45 seconds. The example reads it without opening an FTP session."
+
+[projection_reviews."bigip_control.model.ltm.MonitorImap"]
+property = "time_until_up"
+sample = 9
+context = "Inspect the IMAP monitor when reviewing the recovery delay for a mailbox service."
+effect = "The value gives the delay in seconds from the first valid response until the monitor marks the resource up. An unset field returns None. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a delay of 9 seconds. The example reads it without contacting an IMAP service."
+
+[projection_reviews."bigip_control.model.ltm.MonitorLdap"]
+property = "interval"
+sample = 15
+context = "Inspect the LDAP monitor when comparing the retry cadence for directory services."
+effect = "The interval gives the time between checks in seconds while the resource is down or its status is unknown. Use the observation field record to check whether the source recorded an explicit value or a default. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies an interval of 15 seconds. The example reads it without sending an LDAP query."
+
+[projection_reviews."bigip_control.model.ltm.MonitorSmtp"]
+property = "up_interval"
+sample = 0
+context = "Inspect the SMTP monitor when checking whether it uses a separate interval for a resource whose status is up."
+effect = "The interval is in seconds. At zero, the monitor uses its regular interval. An unset field returns None. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source explicitly supplies zero. The example reads the policy without contacting an SMTP service."
+
+[projection_reviews."bigip_control.model.ltm.MonitorSip"]
+property = "timeout"
+sample = 22
+context = "Inspect the SIP monitor when reviewing available response time for a signalling service."
+effect = "The timeout gives the permitted response time in seconds. Use monitor events to determine the status of an actual SIP target. This partial source gives bigip.view.not-loaded when it omits the field."
+usage = "The synthetic source supplies a timeout of 22 seconds. The example reads it without sending any SIP traffic."
+
 [families.object-identity]
 title = "Object identity"
 related = [{ action = "Look up a typed key", target = "bigip_control.Device.key" }]
