@@ -50,6 +50,20 @@ macro_rules! words {
 }
 
 words! {
+    /// The service that a provider offers to the estate.
+    ProviderKind {
+        #[default]
+        Ipam = "ipam",
+        ActiveDirectory = "active-directory",
+        Ldap = "ldap",
+        Radius = "radius",
+        Tacacs = "tacacs",
+        Oidc = "oidc",
+        OAuth = "oauth",
+        Saml = "saml",
+        Kerberos = "kerberos",
+    }
+
     /// The configuration that a group shares, or that a role changes.
     Configures {
         #[default]
@@ -519,6 +533,20 @@ items! {
         to: List<Vec<IpNet>> = "to",
         /// Gets a flow, and returns the new source address.
         choose: Call = "choose",
+    }
+
+    /// An IP address management or authentication service.
+    Provider "provider" (name: String = "name") {
+        kind: Text<ProviderKind> = "kind",
+        /// Where the service runs. The site can contain external services.
+        site: Text<String> = "site",
+        /// Devices, groups or roles that host the service.
+        on: List<Vec<String>> = "on",
+        /// The service address, issuer or metadata URL. Do not include credentials.
+        endpoint: Text<String> = "endpoint",
+        /// Devices, groups or roles that consume the service.
+        used_by: List<Vec<String>> = "used-by",
+        labels: Labels<Labels> = "labels",
     }
 
     /// A DNS zone, and who answers for it.

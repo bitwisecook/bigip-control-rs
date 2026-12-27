@@ -60,6 +60,7 @@ pub struct Snapshot {
     snats: Vec<Scoped<Snat>>,
     listeners: Vec<Listener>,
     zones: Vec<DnsZone>,
+    providers: Vec<crate::Provider>,
     rules: Vec<Rule>,
     lookups: Vec<Lookup>,
     /// Addresses that devices have on more units than a role permits.
@@ -142,7 +143,7 @@ impl Snapshot {
     /// The declaration is retained for its title and other metadata. These are
     /// configured paths, independent of any observation of current traffic.
     pub fn configured_links(&self) -> impl Iterator<Item = (&Link, &str, &str)> {
-        self.links.iter().enumerate().flat_map(|(index, link)| {
+        self.links.iter().enumerate().flat_map(move |(index, link)| {
             let from = &self.names[&link.from];
             let to = &self.names[&link.to];
             from.iter().flat_map(move |device| {
@@ -153,6 +154,12 @@ impl Snapshot {
                     .collect::<Vec<_>>()
             })
         })
+    }
+
+    /// Declared IPAM and authentication providers.
+    #[must_use]
+    pub fn providers(&self) -> &[crate::Provider] {
+        &self.providers
     }
 
     /// The names of the devices of a group or a role.
