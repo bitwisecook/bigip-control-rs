@@ -88,12 +88,13 @@ commit: ratio 5, run committed
 revert: ratio 2, neighbour ratio 1
 ```
 
-Operations on the Swift adaptor surface in this example are synchronous.
-The Kotlin example uses a suspending adaptor call inside `runBlocking`
-at the program entry point. In a coroutine, call the suspending API
-directly. Preview prepares the proposed change. Commit admits a run, and
-its state can advance during the wait. If waiting stops after admission,
-reopen the same run with the recorded ID.
+In Swift, use `await` for load, commit, run status and revert. In Kotlin,
+these methods suspend. The sample uses `runBlocking` at its program entry
+point. From a coroutine, call the suspending methods directly.
+
+In both languages, edits, preview and access to a transaction's run handle
+are synchronous. Commit admits a run, and its state can advance during the
+wait. If waiting stops after admission, reopen the same run with the recorded ID.
 See the [call and cancellation design](../design/async-calls.md), [Swift recovery](../../bindings/swift/docs/errors-and-recovery.md) or
 [Kotlin recovery](../../bindings/kotlin/docs/errors-and-recovery.md).
 

@@ -603,6 +603,37 @@ def build_go_manual(out):
         )
 
 
+def link_staged_reference_guides(out, references):
+    """Add authored guide links to the staged DocC and Dokka entry points."""
+    for language, (entry, _) in references.items():
+        guides = (
+            ("Getting started", "docs/guides/swift-kotlin-getting-started.html"),
+            ("Architecture", "docs/design/layers.html"),
+            ("Errors and recovery", f"bindings/{language}/docs/errors-and-recovery.html"),
+            ("Full manual", MANUALS[language][0]),
+        )
+        links = "".join(
+            f'<a href="{escape(relative(out / guide, entry.parent))}">{label}</a>'
+            for label, guide in guides
+        )
+        nav = (
+            '<nav id="bigip-guide-links" aria-label="BIG-IP guides" '
+            'style="display:flex;flex-wrap:wrap;gap:.5rem 1rem;padding:.75rem 1rem">'
+            f'{links}</nav>'
+        )
+        source = entry.read_text(encoding="utf-8")
+        previous = r'<nav id="bigip-guide-links"[^>]*>.*?</nav>'
+        amended, count = re.subn(previous, lambda _: nav, source, count=1, flags=re.DOTALL)
+        if not count:
+            container = (r'<div\b[^>]*\bid="content"[^>]*>'
+                         if language == "kotlin" else r"<body\b[^>]*>")
+            amended, count = re.subn(container, lambda match: match[0] + nav, source, count=1)
+        if not count:
+            raise ValueError(f"{entry}: cannot find the native manual entry container")
+        if amended != source:
+            entry.write_text(amended, encoding="utf-8")
+
+
 def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, api_inventory=None):
     check_coverage()
     if not shutil.which("pandoc"):
@@ -704,6 +735,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         dest.write_text(PAGE.format(title=title, body=html,
                                     css=relative(out / "style.css", dest.parent),
                                     home=relative(out / "index.html", dest.parent)))
+    link_staged_reference_guides(out, staged_references)
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
