@@ -982,8 +982,14 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
                 if swift_page:
                     # DocC uses the same base for its router, JSON and lazy JavaScript assets.
                     base = json.dumps(relative(swift_root, path.parent) + "/")
-                    page = page.replace(f"var baseUrl = {json.dumps(swift_base)}",
-                                        f"var baseUrl = new URL({base}, window.location.href).pathname")
+                    # Resolve icons before the client router changes the current route.
+                    initial_base = (
+                        f"var baseUrl = new URL({base}, window.location.href).pathname;"
+                        "document.querySelectorAll('link[rel=icon],link[rel=mask-icon]').forEach(icon => {"
+                        "icon.href = new URL(icon.getAttribute('href'), document.baseURI).href;"
+                        "});"
+                    )
+                    page = page.replace(f"var baseUrl = {json.dumps(swift_base)}", initial_base)
                 archive.writestr(name, html_rewrite.links(page, cross_manual_link))
         shutil.copyfile(out / filename, downloads / filename)
         links.append(f'<li><a href="downloads/{filename}">{language}</a></li>')

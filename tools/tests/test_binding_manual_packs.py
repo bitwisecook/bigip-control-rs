@@ -51,6 +51,7 @@ class TestBindingManualPacks(unittest.TestCase):
 
     def test_staged_swift_doc_rebases_only_the_pack(self):
         hosted = (
+            '<link rel="icon" href="/bigip-control-rs/swift-api/favicon.ico">'
             '<script>var baseUrl = "/bigip-control-rs/swift-api/"</script>'
             '<script src="/bigip-control-rs/swift-api/js/index.js?v=1"></script>'
             '<a href="/bigip-control-rs/swift-api/documentation/#overview">Overview</a>'
@@ -76,6 +77,8 @@ class TestBindingManualPacks(unittest.TestCase):
                 entry = archive.read(f"swift-api/{name}").decode()
                 self.assertIn(f'var baseUrl = new URL("{prefix}", window.location.href).pathname', entry)
                 self.assertIn(f'src="{prefix}js/index.js?v=1"', entry)
+                self.assertIn(f'href="{prefix}favicon.ico"', entry)
+                self.assertIn("new URL(icon.getAttribute('href'), document.baseURI).href", entry)
                 self.assertIn(f'href="{overview}#overview"', entry)
         self.assertEqual(child.read_text(), hosted)
         with zipfile.ZipFile(packs["kotlin"]) as archive:
