@@ -35,6 +35,13 @@ sphinx-build -W -b html "$sources" /tmp/bigip-python-manual
 
 ## Tcl
 
+CI uses the current Tcl CLI binary from the
+[tcl-lsp release](https://github.com/bitwisecook/tcl-lsp/releases/latest).
+It checks the release asset digest before running the binary. To use it
+in a local build, set `BIGIP_DOCS_TCL_HIGHLIGHTER` to the downloaded Tcl CLI.
+The renderer applies the manual's light and dark colours to the tokens.
+
+
 With Tcllib on `auto_path`, convert the package manpage. For a portable
 terminal manpage, change the `-format` value to `nroff`.
 

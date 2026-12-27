@@ -265,6 +265,25 @@ jobs:
           python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'
           python tools/tests/test_binding_manual_packs.py
           make setup
+      - name: Install the published Tcl highlighter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          repo=bitwisecook/tcl-lsp
+          asset=tcl-x86_64-unknown-linux-gnu
+          release=$(gh release view --repo "$repo" --json tagName,assets)
+          tag=$(jq -er '.tagName' <<<"$release")
+          digest=$(jq -er --arg asset "$asset" '
+            .assets[] | select(.name == $asset) | .digest
+            | sub("^sha256:"; "") | select(test("^[0-9a-f]{64}$"))
+          ' <<<"$release")
+          path="$RUNNER_TEMP/tcl-highlighter"
+          gh release download "$tag" --repo "$repo" --pattern "$asset" --output "$path"
+          printf '%s  %s\n' "$digest" "$path" | sha256sum --strict --check
+          chmod 700 "$path"
+          "$path" --version
+          printf 'BIGIP_DOCS_TCL_HIGHLIGHTER=%s\n' "$path" >> "$GITHUB_ENV"
       - name: Install the Python SDK for Sphinx
         run: |
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
