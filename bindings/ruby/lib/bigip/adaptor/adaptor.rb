@@ -97,7 +97,10 @@ module BigIP
       native_device(authority.to_s)
     end
 
-    # Finds a Run by its ID, from this or another process.
+    # Finds an existing Run by its ID. To reopen a run from another process,
+    # configure the same durable journal and device authorities.
+    #
+    # {Recover the original run}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run]
     def run(id)
       native_run(id.to_s)
     end

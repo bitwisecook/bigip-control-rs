@@ -5,12 +5,15 @@ require "json"
 require "timeout"
 
 module BigIP
-  # The errors of the front door: one taxonomy, with one type for each class.
+  # Shared fields and retry information for adaptor errors.
   #
-  # Each class extends the built-in class with the same meaning, and includes this module. Thus
-  # <tt>rescue BigIP::Error</tt> catches each one, and <tt>rescue KeyError</tt> catches a
-  # NotFoundError. #retryable? is the one retry question. An InDoubtError extends only
-  # StandardError: an effect was possibly applied, so keep its #run and never send again.
+  # Rescue a specific subtype for a condition your program can handle. Use
+  # <tt>rescue BigIP::Error</tt> to catch the shared taxonomy. Read #code for a
+  # stable diagnostic, #delivery for what the exchange established, and
+  # #retryable? before repeating the same request. For InDoubtError, save #run_id
+  # and recover the original run.
+  #
+  # {Interpret a refused or uncertain result}[link:../bindings/ruby/docs/checked-execution.html#interpret-a-refused-or-uncertain-result]
   module Error
     # What the device said. For people and tests only.
     class NativeInfo
@@ -83,7 +86,10 @@ module BigIP
       @retryable
     end
 
-    # The Run of #run_id, or nil. run.outcome waits for the outcome. This reads the journal.
+    # Looks up the existing Run in the attached adaptor's journal. Returns
+    # nil if there is no #run_id or no adaptor. Run#outcome can continue the run.
+    #
+    # {Reopen the original run}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run]
     def run
       @run_id && @adaptor&.run(@run_id)
     end
@@ -182,8 +188,11 @@ module BigIP
   # The caller cancelled. After admission, only the wait stopped, and #run has the run.
   class CancelledError < StandardError; include Error; end
 
-  # The +timeout:+ of a wait passed. This ends the wait, never the run: after admission the run
-  # continues, and #run has it. The class is "cancelled" and the code "bigip.wait.timeout".
+  # The caller's +timeout:+ ended the wait. An admitted run can still finish.
+  # Use Error#run or save Error#run_id when available. The taxonomy class is
+  # "cancelled" and the code is "bigip.wait.timeout".
+  #
+  # {Recover after a stopped wait}[link:../bindings/ruby/docs/checked-execution.html#interpret-a-refused-or-uncertain-result]
   class WaitTimeoutError < Timeout::Error; include Error; end
 
   # A change may have taken effect. Save Error#run_id and use Adaptor#run with the same

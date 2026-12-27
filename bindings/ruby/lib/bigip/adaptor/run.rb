@@ -4,7 +4,10 @@
 require_relative "native"
 
 module BigIP
-  # The status of a run, from the journal.
+  # A point-in-time record of the run's journal state. Read Run#status again
+  # for later attempts or a changed state.
+  #
+  # {Inspect the recorded run}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run]
   class RunStatus
     # The ID of the run.
     attr_reader :id
@@ -58,12 +61,18 @@ module BigIP
   class Run
     attr_reader :id
 
-    # The RunStatus. It reads only the journal.
+    # Returns a RunStatus snapshot from the journal without contacting BIG-IP.
+    #
+    # {Read status before resolving the run}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run]
     def status
       native_status
     end
 
-    # Continues the run until it has an Outcome or is in doubt. The limit ends the wait only.
+    # Returns the recorded Outcome or continues the same unfinished run.
+    # This can contact BIG-IP to resolve uncertainty. The outcome can still
+    # be in doubt. The +timeout:+ bounds the caller's wait.
+    #
+    # {Continue the same run in the lost-reply fixture}[link:../bindings/ruby/docs/checked-execution.html#replay-the-fixture-cases]
     def outcome(timeout: nil)
       native_outcome(AdaptorNative.milliseconds(timeout))
     end
