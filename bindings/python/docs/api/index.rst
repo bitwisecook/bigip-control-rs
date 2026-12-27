@@ -1825,6 +1825,18 @@ Follow source list references and check the values available in the local native
    bigip_control.model.net.AddressList
    bigip_control.model.net.PortList
 
+Read declared GENEVE and TCP-forward tunnels
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Select the variant and inspect configured endpoints, keys and Path MTU discovery.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.TunnelGeneve
+   bigip_control.document.onboarding.TunnelTcpForward
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

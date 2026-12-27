@@ -2,6 +2,8 @@
 
 """Read declared trunk and tunnel inputs and their local native projections."""
 
+from argparse import ArgumentParser
+
 from bigip_control.document import DeviceLink, Document, onboarding
 from bigip_control.document.onboarding import TrunkLacpMode as DeclaredTrunkMode
 from bigip_control.errors import UnsupportedError
@@ -23,6 +25,22 @@ DECLARATION = {
         "transport": {
             "class": "Tunnel", "tunnelType": "gre", "localAddress": "192.0.2.10",
             "remoteAddress": "192.0.2.12", "key": 9, "mtu": 1476,
+        },
+    },
+}
+
+
+ADDITIONAL_TUNNELS = {
+    "class": "Device", "schemaVersion": "1.47.0",
+    "Common": {
+        "class": "Tenant",
+        "geneveReview": {
+            "class": "Tunnel", "tunnelType": "geneve", "localAddress": "192.0.2.21",
+            "remoteAddress": "192.0.2.22", "key": 410, "mtu": 1400, "usePmtu": True,
+        },
+        "tcpForwardReview": {
+            "class": "Tunnel", "tunnelType": "tcp-forward", "localAddress": "198.51.100.21",
+            "remoteAddress": "198.51.100.22", "key": 0, "mtu": 1450, "usePmtu": False,
         },
     },
 }
@@ -57,7 +75,7 @@ def inspect_tunnels(document: Document) -> None:
     inspect_tunnel_projection(transport)
 
 
-def inspect_tunnel_projection(tunnel: onboarding.Tunnel) -> None:
+def inspect_tunnel_projection(tunnel: onboarding.Tunnel) -> net.TunnelsTunnel:
     native = tunnel.object
     assert isinstance(native, net.TunnelsTunnel)
     assert str(native.local_address) == str(tunnel.local_address)
@@ -71,10 +89,36 @@ def inspect_tunnel_projection(tunnel: onboarding.Tunnel) -> None:
               f"key {native.key}, MTU {native.mtu}; profile {error.code}")
     else:
         raise AssertionError("Expected the fixture projection to omit the tunnel profile")
+    return native
+
+
+def inspect_geneve(document: Document) -> None:
+    geneve = document.at("/Common/geneveReview")
+    assert isinstance(geneve, onboarding.TunnelGeneve)
+    assert geneve.tunnel_type == onboarding.TunnelTunnelType.GENEVE
+    native = inspect_tunnel_projection(geneve)
+    assert native.use_pmtu == geneve.use_pmtu is True
+    print(f"GENEVE path MTU discovery: {geneve.use_pmtu}")
+
+
+def inspect_tcp_forward(document: Document) -> None:
+    forward = document.at("/Common/tcpForwardReview")
+    assert isinstance(forward, onboarding.TunnelTcpForward)
+    assert forward.tunnel_type == onboarding.TunnelTunnelType.TCP_FORWARD
+    native = inspect_tunnel_projection(forward)
+    assert native.use_pmtu == forward.use_pmtu is False
+    print(f"TCP-forward path MTU discovery: {forward.use_pmtu}")
 
 
 if __name__ == "__main__":
-    document = onboarding.parse(DECLARATION)
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--additional-tunnels", action="store_true", help="read the GENEVE and TCP-forward examples")
+    arguments = parser.parse_args()
+    document = onboarding.parse(ADDITIONAL_TUNNELS if arguments.additional_tunnels else DECLARATION)
     assert not document.findings
-    inspect_trunk(document)
-    inspect_tunnels(document)
+    if arguments.additional_tunnels:
+        inspect_geneve(document)
+        inspect_tcp_forward(document)
+    else:
+        inspect_trunk(document)
+        inspect_tunnels(document)

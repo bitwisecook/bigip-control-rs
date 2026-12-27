@@ -13,10 +13,14 @@ Read key and endpoints"];
 VXLAN declaration variant"];
     gre [label="TunnelGre
 GRE declaration variant"];
+    geneve [label="TunnelGeneve\nGENEVE declaration variant"];
+    tcp_forward [label="TunnelTcpForward\nTCP-forward declaration variant"];
     native_tunnel [label="net.TunnelsTunnel
 Read projected endpoint settings"];
     document -> trunk -> native_trunk;
     document -> tunnel;
     tunnel -> vxlan -> native_tunnel;
     tunnel -> gre -> native_tunnel;
+    tunnel -> geneve -> native_tunnel;
+    tunnel -> tcp_forward -> native_tunnel;
 }

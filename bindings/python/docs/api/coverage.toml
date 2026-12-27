@@ -10996,3 +10996,41 @@ example = "onboarding-network-lists-python-example"
 snippet = "inspect_ports"
 primary_properties = ["description"]
 legacy_generated_effect = "read-description"
+
+[families.onboarding-tunnel-variants]
+title = "Read declared GENEVE and TCP-forward tunnel variants"
+source = "bindings/python/examples/document/inspect_onboarding_network_attachments.py"
+arguments = ["--additional-tunnels"]
+expected = "geneve: 192.0.2.21 to 192.0.2.22; key 410, MTU 1400; profile bigip.view.not-provided\nGENEVE path MTU discovery: True\ntcp-forward: 198.51.100.21 to 198.51.100.22; key 0, MTU 1450; profile bigip.view.not-provided\nTCP-forward path MTU discovery: False"
+example_caption = "Run the additional tunnel case to compare configured endpoints, MTU and Path MTU discovery"
+diagram_caption = "The tunnel type selects a declared variant, and the local native tunnel projection carries the supplied common settings."
+diagram_alt = "Parse network attachments. The tunnel branch selects GENEVE or TCP-forward alongside the existing VXLAN and GRE variants. All select a native tunnel projection."
+design_title = "Read the device declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read the shared declaration type", target = "bigip_control.document.onboarding.Tunnel" }, { action = "Read native tunnel settings", target = "bigip_control.model.net.TunnelsTunnel" }, { action = "Read the GENEVE profile separately", target = "bigip_control.model.net.TunnelsGeneve" }]
+
+[entities."bigip_control.document.onboarding.TunnelGeneve"]
+family = "onboarding-tunnel-variants"
+context = "TunnelGeneve is the onboarding variant selected by tunnelType geneve."
+effect_title = "Read the GENEVE variant and configured path settings"
+effect = "Check for TunnelGeneve when reading the parsed GENEVE block. Read the common endpoint, key and MTU properties through Tunnel. Read use_pmtu to inspect the requested Path MTU discovery flag. Use object for a local native tunnel projection."
+usage = "The additional tunnel case compares the configured endpoints, key, MTU and enabled Path MTU discovery flag. The native profile accessor reports bigip.view.not-provided in this fixture."
+terms = ["Tunnel", "GENEVE", "Path MTU discovery", "Declaration"]
+diagram = "python-onboarding-network-attachments"
+example = "onboarding-tunnel-variants-python-example"
+snippet = "inspect_geneve"
+primary_properties = ["object"]
+
+[entities."bigip_control.document.onboarding.TunnelTcpForward"]
+family = "onboarding-tunnel-variants"
+context = "TunnelTcpForward is the onboarding variant selected by tunnelType tcp-forward."
+effect_title = "Read the TCP-forward variant and its supplied native values"
+effect = "Check for TunnelTcpForward before narrowing to this variant. Read the inherited endpoint, key, MTU and use_pmtu properties. Use object to inspect the local projection. Read a separate observation when you need the native profile."
+usage = "The additional tunnel case compares the configured endpoints, zero key, MTU and disabled Path MTU discovery flag with the projected values."
+terms = ["Tunnel", "TCP", "Path MTU discovery", "Declaration"]
+diagram = "python-onboarding-network-attachments"
+example = "onboarding-tunnel-variants-python-example"
+snippet = "inspect_tcp_forward"
+primary_properties = ["object"]

@@ -388,6 +388,11 @@ Glossary
       A BIG-IP configuration object that groups VLANs in one logical
       attachment and specifies how traffic is bridged between them.
 
+   Path MTU discovery
+      A network process that determines the largest packet size that can
+      travel along a path. A BIG-IP tunnel can have a setting that controls
+      whether it uses Path MTU discovery.
+
    Tunnel
       A logical interface that carries traffic by encapsulating it for
       transport between endpoints.
