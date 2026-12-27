@@ -19,5 +19,37 @@
   "gtm/monitor/udp": {
     "name": "/Common/example-udp",
     "fields": {"send": "status", "recv": "ready", "probe-timeout": 6}
+  },
+  "gtm/monitor/ftp": {
+    "name": "/Common/example-ftp",
+    "fields": {"filename": "/checks/ready.txt", "mode": "passive"}
+  },
+  "gtm/monitor/imap": {
+    "name": "/Common/example-imap",
+    "fields": {"folder": "INBOX", "probe-timeout": 6}
+  },
+  "gtm/monitor/ldap": {
+    "name": "/Common/example-ldap",
+    "fields": {"base": "dc=example,dc=test", "filter": "(objectClass=person)", "chase-referrals": "no"}
+  },
+  "gtm/monitor/nntp": {
+    "name": "/Common/example-nntp",
+    "fields": {"newsgroup": "example.status", "interval": 15}
+  },
+  "gtm/monitor/pop3": {
+    "name": "/Common/example-pop3",
+    "fields": {"destination": "192.0.2.34:110", "probe-timeout": 4}
+  },
+  "gtm/monitor/sip": {
+    "name": "/Common/example-sip",
+    "fields": {"request": "OPTIONS", "headers": "Max-Forwards: 1"}
+  },
+  "gtm/monitor/smtp": {
+    "name": "/Common/example-smtp",
+    "fields": {"domain": "health.example.test", "probe-timeout": 5}
+  },
+  "gtm/monitor/soap": {
+    "name": "/Common/example-soap",
+    "fields": {"method": "CheckStatus", "namespace": "urn:example:health", "expect-fault": "no"}
   }
 }

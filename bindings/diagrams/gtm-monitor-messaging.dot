@@ -1,0 +1,30 @@
+digraph gtm_monitor_messaging {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+
+    load [label="Device.load\nRead monitor definitions"];
+    get [label="View.get\nSelect the native kind"];
+
+    imap [label="MonitorImap"];
+    imap_folder [label="folder"];
+    imap_probe_timeout [label="probe_timeout"];
+
+    nntp [label="MonitorNntp"];
+    nntp_newsgroup [label="newsgroup"];
+    nntp_interval [label="interval"];
+
+    pop3 [label="MonitorPop3"];
+    pop3_destination [label="destination"];
+    pop3_probe_timeout [label="probe_timeout"];
+
+    smtp [label="MonitorSmtp"];
+    smtp_domain [label="domain"];
+    smtp_probe_timeout [label="probe_timeout"];
+
+    load -> get;
+    get -> { imap nntp pop3 smtp };
+    imap -> { imap_folder imap_probe_timeout };
+    nntp -> { nntp_newsgroup nntp_interval };
+    pop3 -> { pop3_destination pop3_probe_timeout };
+    smtp -> { smtp_domain smtp_probe_timeout };
+}

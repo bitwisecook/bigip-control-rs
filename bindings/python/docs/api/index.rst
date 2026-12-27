@@ -1333,6 +1333,24 @@ contains.
    bigip_control.model.gtm.MonitorTcpHalfOpen
    bigip_control.model.gtm.MonitorUdp
 
+Configured BIG-IP DNS application probes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect the configured settings for file, mail, directory, news, SIP and SOAP probes.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.MonitorFtp
+   bigip_control.model.gtm.MonitorImap
+   bigip_control.model.gtm.MonitorLdap
+   bigip_control.model.gtm.MonitorNntp
+   bigip_control.model.gtm.MonitorPop3
+   bigip_control.model.gtm.MonitorSip
+   bigip_control.model.gtm.MonitorSmtp
+   bigip_control.model.gtm.MonitorSoap
+
 Read a saved DNS query monitor
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

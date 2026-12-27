@@ -6147,6 +6147,125 @@ snippet = "inspect_udp"
 linked_members = ["send", "recv", "probe_timeout"]
 legacy_generated_effect = "read-description"
 
+[families.gtm-application-monitor-fields]
+title = "Read configured BIG-IP DNS application probes"
+source = "bindings/python/examples/adaptor/inspect_gtm_monitor_fields.py"
+inputs = ["bindings/python/examples/adaptor/gtm-monitor-fields.json"]
+arguments = ["--application-probes"]
+expected = "FTP: file /checks/ready.txt; mode passive\nIMAP: folder INBOX; probe timeout 6\nLDAP: base dc=example,dc=test; filter (objectClass=person); chase referrals False\nNNTP: newsgroup example.status; interval 15\nPOP3: destination 192.0.2.34:110; probe timeout 4\nSIP: request OPTIONS; headers Max-Forwards: 1\nSMTP: domain health.example.test; probe timeout 5\nSOAP: namespace urn:example:health; method CheckStatus; expect fault False\nDevice requests: 0"
+example_caption = "Read the stored settings from the offline fixture"
+diagram_caption = "Select the monitor by its native kind and read the named configuration fields."
+diagram_alt = "Device.load supplies a view. View.get selects a configured BIG-IP DNS monitor. Each monitor gives access to the named fields it reports."
+design_title = "Read the design for views and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Use typed classes in the Python manual"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Load the keys for a new view", target = "bigip_control.Device.load" }, { action = "Select a typed object from the view", target = "bigip_control.View.get" }]
+
+[entities."bigip_control.model.gtm.MonitorFtp"]
+family = "gtm-application-monitor-fields"
+context = "Read the configured file and transfer mode of a BIG-IP DNS FTP monitor."
+effect_title = "Read the FTP file and transfer mode"
+effect = "Read :attr:`filename <bigip_control.model.gtm.MonitorFtp.filename>` for the configured file path and :attr:`mode <bigip_control.model.gtm.MonitorFtp.mode>` for the stored transfer mode."
+usage = "The fixture gives ``/checks/ready.txt`` and transfer mode ``passive``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-requests"
+example = "gtm-application-monitor-fields-python-example"
+snippet = "inspect_ftp"
+linked_members = ["filename", "mode"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorImap"]
+family = "gtm-application-monitor-fields"
+context = "Read the configured mailbox folder of a BIG-IP DNS IMAP monitor."
+effect_title = "Read the IMAP folder and probe timeout"
+effect = "Read :attr:`folder <bigip_control.model.gtm.MonitorImap.folder>` for the configured mailbox folder and :attr:`probe_timeout <bigip_control.model.gtm.MonitorImap.probe_timeout>` for the configured probe timeout."
+usage = "The fixture gives folder ``INBOX`` and probe timeout ``6``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-messaging"
+example = "gtm-application-monitor-fields-python-example"
+snippet = "inspect_imap"
+linked_members = ["folder", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorLdap"]
+family = "gtm-application-monitor-fields"
+context = "Read the configured search and referral settings of a BIG-IP DNS LDAP monitor."
+effect_title = "Read the LDAP search settings"
+effect = "Read :attr:`base <bigip_control.model.gtm.MonitorLdap.base>` for the search base and :attr:`filter <bigip_control.model.gtm.MonitorLdap.filter>` for the configured LDAP filter text. Read :attr:`chase_referrals <bigip_control.model.gtm.MonitorLdap.chase_referrals>` to see whether the monitor is configured to follow referrals."
+usage = "The fixture gives base ``dc=example,dc=test`` and filter ``(objectClass=person)``. It stores ``no`` for referral chasing. Python reads the value as ``False``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-requests"
+example = "gtm-application-monitor-fields-python-example"
+snippet = "inspect_ldap"
+linked_members = ["base", "filter", "chase_referrals"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorNntp"]
+family = "gtm-application-monitor-fields"
+context = "Read the configured newsgroup and interval of a BIG-IP DNS NNTP monitor."
+effect_title = "Read the NNTP newsgroup and interval"
+effect = "Read :attr:`newsgroup <bigip_control.model.gtm.MonitorNntp.newsgroup>` for the group named in the monitor configuration and :attr:`interval <bigip_control.model.gtm.MonitorNntp.interval>` for its configured interval."
+usage = "The fixture gives newsgroup ``example.status`` and interval ``15``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-messaging"
+example = "gtm-application-monitor-fields-python-example"
+snippet = "inspect_nntp"
+linked_members = ["newsgroup", "interval"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorPop3"]
+family = "gtm-application-monitor-fields"
+context = "Read the configured POP3 probe destination and timeout of a BIG-IP DNS monitor."
+effect_title = "Read the POP3 destination and probe timeout"
+effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorPop3.destination>` as the destination text stored for the probe. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorPop3.probe_timeout>` for the configured probe timeout."
+usage = "The fixture gives destination text ``192.0.2.34:110`` and probe timeout ``4``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-messaging"
+example = "gtm-application-monitor-fields-python-example"
+snippet = "inspect_pop3"
+linked_members = ["destination", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorSip"]
+family = "gtm-application-monitor-fields"
+context = "Read the configured request and header text of a BIG-IP DNS SIP monitor."
+effect_title = "Read the configured SIP request"
+effect = "Read :attr:`request <bigip_control.model.gtm.MonitorSip.request>` and :attr:`headers <bigip_control.model.gtm.MonitorSip.headers>` as separate text fields from the loaded configuration. Use packet evidence to inspect a SIP probe that ran."
+usage = "The fixture gives request text ``OPTIONS`` and header text ``Max-Forwards: 1``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-requests"
+example = "gtm-application-monitor-fields-python-example"
+snippet = "inspect_sip"
+linked_members = ["request", "headers"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorSmtp"]
+family = "gtm-application-monitor-fields"
+context = "Read the configured domain and probe timeout of a BIG-IP DNS SMTP monitor."
+effect_title = "Read the SMTP domain and probe timeout"
+effect = "Read :attr:`domain <bigip_control.model.gtm.MonitorSmtp.domain>` for the domain name in the probe configuration and :attr:`probe_timeout <bigip_control.model.gtm.MonitorSmtp.probe_timeout>` for the configured probe timeout."
+usage = "The fixture gives domain ``health.example.test`` and probe timeout ``5``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-messaging"
+example = "gtm-application-monitor-fields-python-example"
+snippet = "inspect_smtp"
+linked_members = ["domain", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorSoap"]
+family = "gtm-application-monitor-fields"
+context = "Read the configured method, namespace and fault expectation of a BIG-IP DNS SOAP monitor."
+effect_title = "Read the SOAP call settings"
+effect = "Read :attr:`namespace <bigip_control.model.gtm.MonitorSoap.namespace>` and :attr:`method <bigip_control.model.gtm.MonitorSoap.method>` for the configured namespace and method name. Read :attr:`expect_fault <bigip_control.model.gtm.MonitorSoap.expect_fault>` to see whether the configuration expects a SOAP fault."
+usage = "The fixture gives namespace ``urn:example:health`` and method ``CheckStatus``. It stores ``no`` for the fault expectation. Python reads the value as ``False``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-requests"
+example = "gtm-application-monitor-fields-python-example"
+snippet = "inspect_soap"
+linked_members = ["namespace", "method", "expect_fault"]
+legacy_generated_effect = "read-description"
+
 [families.dns-pool-order]
 title = "Read configured Wide IP A pool and member placement"
 source = "bindings/python/examples/adaptor/inspect_dns_pool_order.py"
