@@ -1351,6 +1351,35 @@ Inspect the configured settings for file, mail, directory, news, SIP and SOAP pr
    bigip_control.model.gtm.MonitorSmtp
    bigip_control.model.gtm.MonitorSoap
 
+Read configured BIG-IP DNS database probes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect four database monitor definitions with the local fixture.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.MonitorMssql
+   bigip_control.model.gtm.MonitorMysql
+   bigip_control.model.gtm.MonitorOracle
+   bigip_control.model.gtm.MonitorPostgresql
+
+
+Read configured BIG-IP DNS network probes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Inspect Gateway ICMP, GTP, SNMP and SNMP Link settings with the local fixture.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.MonitorGatewayIcmp
+   bigip_control.model.gtm.MonitorGtp
+   bigip_control.model.gtm.MonitorSnmp
+   bigip_control.model.gtm.MonitorSnmpLink
+
 Read a saved DNS query monitor
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

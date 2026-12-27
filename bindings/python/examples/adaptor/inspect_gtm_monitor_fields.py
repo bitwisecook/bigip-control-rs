@@ -137,32 +137,113 @@ def inspect_soap(view: View, name: str) -> None:
     print(f"SOAP: namespace {soap.namespace}; method {soap.method}; expect fault {soap.expect_fault}")
 
 
+def inspect_mssql(view: View, name: str) -> None:
+    mssql = view.get(gtm.MonitorMssql, name)
+    assert mssql is not None
+    assert (mssql.database, mssql.send, mssql.recv) == ("health_sql", "SELECT 1", "1")
+    print(f"MSSQL: database {mssql.database}; query {mssql.send}; expected text {mssql.recv}")
+
+
+def inspect_mysql(view: View, name: str) -> None:
+    mysql = view.get(gtm.MonitorMysql, name)
+    assert mysql is not None
+    assert (mysql.database, mysql.send, mysql.recv_row) == ("health_mysql", "SELECT 2", "1")
+    print(f"MySQL: database {mysql.database}; query {mysql.send}; receive row {mysql.recv_row}")
+
+
+def inspect_oracle(view: View, name: str) -> None:
+    oracle = view.get(gtm.MonitorOracle, name)
+    assert oracle is not None
+    assert (oracle.database, oracle.recv_column, oracle.probe_timeout) == ("health_oracle", "1", 7)
+    print(f"Oracle: database {oracle.database}; receive column {oracle.recv_column}; "
+          f"probe timeout {oracle.probe_timeout}")
+
+
+def inspect_postgresql(view: View, name: str) -> None:
+    postgresql = view.get(gtm.MonitorPostgresql, name)
+    assert postgresql is not None
+    assert (postgresql.database, postgresql.recv_row, postgresql.recv_column) == ("health_pg", "2", "1")
+    print(f"PostgreSQL: database {postgresql.database}; receive row {postgresql.recv_row}; "
+          f"receive column {postgresql.recv_column}")
+
+
+def inspect_gateway_icmp(view: View, name: str) -> None:
+    icmp = view.get(gtm.MonitorGatewayIcmp, name)
+    assert icmp is not None
+    assert (icmp.destination, icmp.probe_attempts, icmp.probe_interval) == ("192.0.2.41:0", 3, 4)
+    print(f"Gateway ICMP: destination {icmp.destination}; attempts {icmp.probe_attempts}; "
+          f"probe interval {icmp.probe_interval}")
+
+
+def inspect_gtp(view: View, name: str) -> None:
+    gtp = view.get(gtm.MonitorGtp, name)
+    assert gtp is not None
+    assert (gtp.protocol_version, gtp.probe_interval, gtp.probe_timeout) == (1, 5, 8)
+    print(f"GTP: version {gtp.protocol_version}; probe interval {gtp.probe_interval}; "
+          f"probe timeout {gtp.probe_timeout}")
+
+
+def inspect_snmp(view: View, name: str) -> None:
+    snmp = view.get(gtm.MonitorSnmp, name)
+    assert snmp is not None
+    assert (snmp.port, snmp.probe_attempts, snmp.probe_timeout) == (161, 2, 7)
+    print(f"SNMP: port {snmp.port}; attempts {snmp.probe_attempts}; probe timeout {snmp.probe_timeout}")
+
+
+def inspect_snmp_link(view: View, name: str) -> None:
+    snmp_link = view.get(gtm.MonitorSnmpLink, name)
+    assert snmp_link is not None
+    assert (snmp_link.destination, snmp_link.probe_attempts, snmp_link.probe_interval) == ("192.0.2.44:161", 4, 6)
+    print(f"SNMP Link: destination {snmp_link.destination}; attempts {snmp_link.probe_attempts}; "
+          f"probe interval {snmp_link.probe_interval}")
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--application-probes", action="store_true",
                         help="read FTP, mail, directory, news, SIP and SOAP monitor settings")
+    parser.add_argument("monitor", nargs="*", help="read only the given monitor kinds, such as mssql or gtp")
     args = parser.parse_args()
+    if args.application_probes and args.monitor:
+        parser.error("choose either --application-probes or individual monitor kinds")
 
     path = Path(__file__).with_name("gtm-monitor-fields.json")
     definitions = json.loads(path.read_text(encoding="utf-8"))
-    example = (
+    original = (
         (gtm.MonitorHttp, inspect_http),
         (gtm.MonitorHttps, inspect_https),
         (gtm.MonitorTcp, inspect_tcp),
         (gtm.MonitorTcpHalfOpen, inspect_half_open),
         (gtm.MonitorUdp, inspect_udp),
     )
-    if args.application_probes:
-        example = (
-            (gtm.MonitorFtp, inspect_ftp),
-            (gtm.MonitorImap, inspect_imap),
-            (gtm.MonitorLdap, inspect_ldap),
-            (gtm.MonitorNntp, inspect_nntp),
-            (gtm.MonitorPop3, inspect_pop3),
-            (gtm.MonitorSip, inspect_sip),
-            (gtm.MonitorSmtp, inspect_smtp),
-            (gtm.MonitorSoap, inspect_soap),
-        )
+    application = (
+        (gtm.MonitorFtp, inspect_ftp),
+        (gtm.MonitorImap, inspect_imap),
+        (gtm.MonitorLdap, inspect_ldap),
+        (gtm.MonitorNntp, inspect_nntp),
+        (gtm.MonitorPop3, inspect_pop3),
+        (gtm.MonitorSip, inspect_sip),
+        (gtm.MonitorSmtp, inspect_smtp),
+        (gtm.MonitorSoap, inspect_soap),
+    )
+    database_and_network = (
+        (gtm.MonitorMssql, inspect_mssql),
+        (gtm.MonitorMysql, inspect_mysql),
+        (gtm.MonitorOracle, inspect_oracle),
+        (gtm.MonitorPostgresql, inspect_postgresql),
+        (gtm.MonitorGatewayIcmp, inspect_gateway_icmp),
+        (gtm.MonitorGtp, inspect_gtp),
+        (gtm.MonitorSnmp, inspect_snmp),
+        (gtm.MonitorSnmpLink, inspect_snmp_link),
+    )
+    example = application if args.application_probes else original
+    if args.monitor:
+        by_name = {kind.KIND.rsplit("/", 1)[-1]: (kind, inspect)
+                   for kind, inspect in (*original, *application, *database_and_network)}
+        try:
+            example = tuple(by_name[name] for name in args.monitor)
+        except KeyError as error:
+            parser.error(f"unknown monitor kind {error.args[0]!r}")
     fixture = FixtureDevice.with_pool("/Common/unused", [("/Common/backend:80", 1)])
     with Adaptor.open({"dns": RestDriver(Connection.exchange(fixture))}) as adaptor:
         adaptor.add_source("dns", MonitorDefinitions(definitions))

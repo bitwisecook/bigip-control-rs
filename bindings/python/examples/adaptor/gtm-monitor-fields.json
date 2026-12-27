@@ -51,5 +51,37 @@
   "gtm/monitor/soap": {
     "name": "/Common/example-soap",
     "fields": {"method": "CheckStatus", "namespace": "urn:example:health", "expect-fault": "no"}
+  },
+  "gtm/monitor/mssql": {
+    "name": "/Common/example-mssql",
+    "fields": {"database": "health_sql", "send": "SELECT 1", "recv": "1"}
+  },
+  "gtm/monitor/mysql": {
+    "name": "/Common/example-mysql",
+    "fields": {"database": "health_mysql", "send": "SELECT 2", "recv-row": "1"}
+  },
+  "gtm/monitor/oracle": {
+    "name": "/Common/example-oracle",
+    "fields": {"database": "health_oracle", "recv-column": "1", "probe-timeout": 7}
+  },
+  "gtm/monitor/postgresql": {
+    "name": "/Common/example-postgresql",
+    "fields": {"database": "health_pg", "recv-row": "2", "recv-column": "1"}
+  },
+  "gtm/monitor/gateway-icmp": {
+    "name": "/Common/example-gateway-icmp",
+    "fields": {"destination": "192.0.2.41:0", "probe-attempts": 3, "probe-interval": 4}
+  },
+  "gtm/monitor/gtp": {
+    "name": "/Common/example-gtp",
+    "fields": {"protocol-version": 1, "probe-interval": 5, "probe-timeout": 8}
+  },
+  "gtm/monitor/snmp": {
+    "name": "/Common/example-snmp",
+    "fields": {"port": 161, "probe-attempts": 2, "probe-timeout": 7}
+  },
+  "gtm/monitor/snmp-link": {
+    "name": "/Common/example-snmp-link",
+    "fields": {"destination": "192.0.2.44:161", "probe-attempts": 4, "probe-interval": 6}
   }
 }

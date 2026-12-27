@@ -6266,6 +6266,140 @@ snippet = "inspect_soap"
 linked_members = ["namespace", "method", "expect_fault"]
 legacy_generated_effect = "read-description"
 
+[families.gtm-database-monitor-fields]
+title = "Read configured BIG-IP DNS database probes"
+source = "bindings/python/examples/adaptor/inspect_gtm_monitor_fields.py"
+inputs = ["bindings/python/examples/adaptor/gtm-monitor-fields.json"]
+arguments = ["mssql", "mysql", "oracle", "postgresql"]
+expected = "MSSQL: database health_sql; query SELECT 1; expected text 1\nMySQL: database health_mysql; query SELECT 2; receive row 1\nOracle: database health_oracle; receive column 1; probe timeout 7\nPostgreSQL: database health_pg; receive row 2; receive column 1\nDevice requests: 0"
+example_caption = "Read the stored settings from the offline fixture"
+diagram_caption = "Select the monitor by its native kind and read the named configuration fields."
+diagram_alt = "Device.load supplies a view. View.get selects a configured BIG-IP DNS database monitor. Each monitor gives access to the named fields it reports."
+design_title = "Read the design for views and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Use typed classes in the Python manual"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Load the keys for a new view", target = "bigip_control.Device.load" }, { action = "Select a typed object from the view", target = "bigip_control.View.get" }]
+
+[entities."bigip_control.model.gtm.MonitorMssql"]
+family = "gtm-database-monitor-fields"
+context = "Read the database name and query criteria of a BIG-IP DNS MSSQL monitor."
+effect_title = "Read the configured MSSQL query"
+effect = "Read :attr:`database <bigip_control.model.gtm.MonitorMssql.database>` for the configured database. Read :attr:`send <bigip_control.model.gtm.MonitorMssql.send>` for the query text and :attr:`recv <bigip_control.model.gtm.MonitorMssql.recv>` for the expected response text."
+usage = "The fixture gives database ``health_sql``, query ``SELECT 1`` and expected text ``1``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-database"
+example = "gtm-database-monitor-fields-python-example"
+snippet = "inspect_mssql"
+linked_members = ["database", "send", "recv"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorMysql"]
+family = "gtm-database-monitor-fields"
+context = "Read the database name, query text and result row of a BIG-IP DNS MySQL monitor."
+effect_title = "Read the MySQL query and result row"
+effect = "Read :attr:`database <bigip_control.model.gtm.MonitorMysql.database>` and :attr:`send <bigip_control.model.gtm.MonitorMysql.send>` for the database name and query text. Read :attr:`recv_row <bigip_control.model.gtm.MonitorMysql.recv_row>` for the configured row selector as text."
+usage = "The fixture gives database ``health_mysql``, query ``SELECT 2`` and row selector text ``1``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-database"
+example = "gtm-database-monitor-fields-python-example"
+snippet = "inspect_mysql"
+linked_members = ["database", "send", "recv_row"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorOracle"]
+family = "gtm-database-monitor-fields"
+context = "Read the database name and result column of a BIG-IP DNS Oracle monitor."
+effect_title = "Read the Oracle result column and probe timeout"
+effect = "Read :attr:`database <bigip_control.model.gtm.MonitorOracle.database>` for the configured database name. Read :attr:`recv_column <bigip_control.model.gtm.MonitorOracle.recv_column>` for the column selector as text and :attr:`probe_timeout <bigip_control.model.gtm.MonitorOracle.probe_timeout>` for the configured probe timeout."
+usage = "The fixture gives database ``health_oracle``, column selector text ``1`` and probe timeout ``7``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-database"
+example = "gtm-database-monitor-fields-python-example"
+snippet = "inspect_oracle"
+linked_members = ["database", "recv_column", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorPostgresql"]
+family = "gtm-database-monitor-fields"
+context = "Read the database and result selectors of a BIG-IP DNS PostgreSQL monitor."
+effect_title = "Read the configured PostgreSQL result selectors"
+effect = "Read :attr:`database <bigip_control.model.gtm.MonitorPostgresql.database>` for the database name. Read :attr:`recv_row <bigip_control.model.gtm.MonitorPostgresql.recv_row>` and :attr:`recv_column <bigip_control.model.gtm.MonitorPostgresql.recv_column>` as separate text fields that select a result row and column."
+usage = "The fixture gives database ``health_pg``, row selector text ``2`` and column selector text ``1``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-database"
+example = "gtm-database-monitor-fields-python-example"
+snippet = "inspect_postgresql"
+linked_members = ["database", "recv_row", "recv_column"]
+legacy_generated_effect = "read-description"
+
+[families.gtm-network-monitor-fields]
+title = "Read configured BIG-IP DNS network probes"
+source = "bindings/python/examples/adaptor/inspect_gtm_monitor_fields.py"
+inputs = ["bindings/python/examples/adaptor/gtm-monitor-fields.json"]
+arguments = ["gateway-icmp", "gtp", "snmp", "snmp-link"]
+expected = "Gateway ICMP: destination 192.0.2.41:0; attempts 3; probe interval 4\nGTP: version 1; probe interval 5; probe timeout 8\nSNMP: port 161; attempts 2; probe timeout 7\nSNMP Link: destination 192.0.2.44:161; attempts 4; probe interval 6\nDevice requests: 0"
+example_caption = "Read the stored settings from the offline fixture"
+diagram_caption = "Select the monitor by its native kind and read the named configuration fields."
+diagram_alt = "Device.load supplies a view. View.get selects a configured BIG-IP DNS network monitor. Each monitor gives access to the named fields it reports."
+design_title = "Read the design for views and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Use typed classes in the Python manual"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Load the keys for a new view", target = "bigip_control.Device.load" }, { action = "Select a typed object from the view", target = "bigip_control.View.get" }]
+
+[entities."bigip_control.model.gtm.MonitorGatewayIcmp"]
+family = "gtm-network-monitor-fields"
+context = "Read the target and attempt settings of a BIG-IP DNS Gateway ICMP monitor."
+effect_title = "Read the gateway target and attempt settings"
+effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorGatewayIcmp.destination>` as the configured target text. Read :attr:`probe_attempts <bigip_control.model.gtm.MonitorGatewayIcmp.probe_attempts>` for the attempt count and :attr:`probe_interval <bigip_control.model.gtm.MonitorGatewayIcmp.probe_interval>` for the interval between probes."
+usage = "The fixture gives target text ``192.0.2.41:0``, three attempts and probe interval ``4``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-network"
+example = "gtm-network-monitor-fields-python-example"
+snippet = "inspect_gateway_icmp"
+linked_members = ["destination", "probe_attempts", "probe_interval"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorGtp"]
+family = "gtm-network-monitor-fields"
+context = "Read the configured protocol version and timing of a BIG-IP DNS GTP monitor."
+effect_title = "Read the GTP version and probe timing"
+effect = "Read :attr:`protocol_version <bigip_control.model.gtm.MonitorGtp.protocol_version>` for the configured protocol version. Read :attr:`probe_interval <bigip_control.model.gtm.MonitorGtp.probe_interval>` and :attr:`probe_timeout <bigip_control.model.gtm.MonitorGtp.probe_timeout>` as separate timing settings."
+usage = "The fixture gives version ``1``, probe interval ``5`` and probe timeout ``8``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-network"
+example = "gtm-network-monitor-fields-python-example"
+snippet = "inspect_gtp"
+linked_members = ["protocol_version", "probe_interval", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorSnmp"]
+family = "gtm-network-monitor-fields"
+context = "Read the port and attempt settings of a BIG-IP DNS SNMP monitor."
+effect_title = "Read the SNMP port and attempt settings"
+effect = "Read :attr:`port <bigip_control.model.gtm.MonitorSnmp.port>` for the configured SNMP port. Read :attr:`probe_attempts <bigip_control.model.gtm.MonitorSnmp.probe_attempts>` for the configured attempt count and :attr:`probe_timeout <bigip_control.model.gtm.MonitorSnmp.probe_timeout>` for its timeout setting."
+usage = "The fixture gives port ``161``, two attempts and probe timeout ``7``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-network"
+example = "gtm-network-monitor-fields-python-example"
+snippet = "inspect_snmp"
+linked_members = ["port", "probe_attempts", "probe_timeout"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.MonitorSnmpLink"]
+family = "gtm-network-monitor-fields"
+context = "Read the target and attempt settings of a BIG-IP DNS SNMP Link monitor."
+effect_title = "Read the SNMP Link target and attempt settings"
+effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorSnmpLink.destination>` as the configured link target text. Read :attr:`probe_attempts <bigip_control.model.gtm.MonitorSnmpLink.probe_attempts>` for the configured attempt count and :attr:`probe_interval <bigip_control.model.gtm.MonitorSnmpLink.probe_interval>` for the interval between probes."
+usage = "The fixture gives target text ``192.0.2.44:161``, four attempts and probe interval ``6``."
+terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
+diagram = "gtm-monitor-network"
+example = "gtm-network-monitor-fields-python-example"
+snippet = "inspect_snmp_link"
+linked_members = ["destination", "probe_attempts", "probe_interval"]
+legacy_generated_effect = "read-description"
+
 [families.dns-pool-order]
 title = "Read configured Wide IP A pool and member placement"
 source = "bindings/python/examples/adaptor/inspect_dns_pool_order.py"
