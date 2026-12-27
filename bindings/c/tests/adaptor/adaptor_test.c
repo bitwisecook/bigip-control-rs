@@ -953,7 +953,8 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver(bool expli
     const bigip_key *keys[] = {pool};
     bigip_load_options options = {.keys = keys, .key_count = 1};
     bigip_view *view = NULL;
-    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    assert((explicit_composition ? bigip_device_load_kept(device, &options, 300000, &view, NULL)
+                                 : bigip_device_load(device, &options, &view, NULL)) == BIGIP_SUCCEEDED);
     const bigip_observation *observation = bigip_view_get(view, pool);
     assert(strcmp(bigip_observation_source(observation), "tmsh") == 0);
     const bigip_observation *web1 = bigip_observation_part_at(observation, 0);
@@ -986,7 +987,8 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver(bool expli
     assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_outcome_committed(outcome) && ratio(lab, WEB1) == 5);
     // A cached view after the commit must contain the new value.
-    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    assert((explicit_composition ? bigip_device_load_kept(device, &options, 300000, &view, NULL)
+                                 : bigip_device_load(device, &options, &view, NULL)) == BIGIP_SUCCEEDED);
     web1 = bigip_observation_part_at(bigip_view_get(view, pool), 0);
     observed_ratio = bigip_observation_field(web1, "ratio");
     assert(observed_ratio != NULL && observed_ratio->value.type == BIGIP_DATA_INTEGER);

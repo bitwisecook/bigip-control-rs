@@ -278,7 +278,7 @@ typedef struct {
 
 /** Makes a cache over a driver without I/O. Pass readable options and a driver.
  * The result retains the child and copies the options. Free it with bigip_driver_free().
- * Loads can reuse a recent answer. Transactions, readback and recovery use fresh evidence.
+ * bigip_device_load_kept() can reuse a recent answer. Transactions, readback and recovery use fresh evidence.
  * Register the result with bigip_drivers_add() for bigip_adaptor_open(). */
 bigip_result bigip_driver_cached(const bigip_driver *driver, const bigip_cache_options *options,
                                  bigip_driver **cached, bigip_error **error);
@@ -496,6 +496,12 @@ typedef struct {
  */
 bigip_result bigip_device_load(const bigip_device *device, const bigip_load_options *options,
                                bigip_view **view, bigip_error **error);
+/** Uses the same selection and ownership as bigip_device_load(). That call reads fresh.
+ * This call permits a cached answer if its age is below both `max_age_ms` and the driver's limit.
+ * Use zero for fresh answers. A driver without a cache reads the source directly.
+ * A kept answer describes an earlier observation. Transaction baselines and readback stay fresh. */
+bigip_result bigip_device_load_kept(const bigip_device *device, const bigip_load_options *options,
+                                    uint64_t max_age_ms, bigip_view **view, bigip_error **error);
 /** The software of a device. */
 typedef struct {
     const char *version; /**< Version, such as `21.1.0`. */

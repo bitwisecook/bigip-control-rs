@@ -4,6 +4,7 @@
 //! The device of an authority, and its loads.
 
 use std::ffi::{CString, c_char};
+use std::time::Duration;
 
 use bigip_control::baseline::onboarding::TaskId;
 use bigip_control::blocking::{self};
@@ -82,8 +83,7 @@ impl LoadOptions {
     }
 }
 
-/// Loads objects into an immutable view: every object of `kind`, or the
-/// `keys`, and every object that a `follow` path reaches.
+/// Loads a fresh immutable view of the requested objects and links.
 ///
 /// # Safety
 /// The options and each text, key and array that they point at are readable.
@@ -94,13 +94,34 @@ pub unsafe extern "C" fn bigip_device_load(
     out: Out<'_, Option<Box<ViewHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
+    // SAFETY: the caller promises readable load options and their pointed-to data.
+    unsafe { bigip_device_load_kept(device, options, 0, out, error) }
+}
+
+/// Loads an immutable view and permits cached answers younger than the given limit.
+///
+/// # Safety
+/// The options and each text, key and array that they point at are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_load_kept(
+    device: Option<&DeviceHandle>,
+    options: Option<&LoadOptions>,
+    max_age_ms: u64,
+    out: Out<'_, Option<Box<ViewHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
     status(out, error, || {
         let device = device.ok_or_else(|| invalid("missing device"))?;
         let options = options.ok_or_else(|| invalid("missing options"))?;
         // SAFETY: the caller promises readable options.
         let read = unsafe { options.read() }?;
         let device = device.device.clone();
-        let view = wait(options.call, || None, move |call| device.load(call, read))?;
+        let max_age = Duration::from_millis(max_age_ms);
+        let view = wait(
+            options.call,
+            || None,
+            move |call| device.load_kept(call, read, max_age),
+        )?;
         Ok(ViewHandle::new(&view))
     })
 }
