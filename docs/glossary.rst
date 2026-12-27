@@ -336,6 +336,20 @@ Glossary
       Virtual Extensible LAN. An overlay that carries Ethernet frames over
       IP in UDP packets.
 
+   GENEVE
+      Generic Network Virtualization Encapsulation. An overlay protocol that
+      carries traffic over UDP with an extensible header.
+
+   GRE
+      Generic Routing Encapsulation. A protocol that carries a packet or
+      frame inside another network packet.
+
+   IP-in-IP
+      Encapsulation of an IP packet inside another IP packet.
+
+   DS-Lite
+      Dual-Stack Lite. A method for carrying IPv4 traffic over an IPv6 network.
+
    State transition
       A change from one state to another. In the pool rehearsal, creating the
       simulated pool changes its state from absent to present. If a later

@@ -9130,3 +9130,94 @@ example = "tunnel-description-draft-python-example"
 snippet = "preview_description_changes"
 primary_properties = ["description", "clear_description"]
 legacy_generated_effect = "set-or-clear-description"
+
+[families.tunnel-profile-variants]
+title = "Compare saved GENEVE, GRE and IP-in-IP profiles with their parents"
+source = "bindings/python/examples/adaptor/inspect_tunnel_profile_variants.py"
+expected = "GENEVE: child 6082/multipoint; parent 6081/multicast\nGRE: child transparent-ethernet-bridging, checksums True/True; parent standard, checksums False/False\nIP-in-IP: child IPv6, DS-Lite enabled; parent IPv4, DS-Lite disabled"
+example_caption = "Read three saved profile types and compare each child with its defaults parent"
+diagram_caption = "Each profile type has its own configuration fields. Follow its defaults-from link to obtain a parent of the same type."
+diagram_alt = "Separate saved GENEVE, GRE and IP-in-IP profiles can each name a parent. The GENEVE comparison reads port and flooding, the GRE comparison reads encapsulation and checksums, and the IP-in-IP comparison reads the configured protocol and DS-Lite setting."
+design_title = "Read named links in a view"
+design = "docs/design/layers.md#links"
+manual_title = "Read objects and follow their links"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read a native tunnel and its attached profile", target = "bigip_control.model.net.TunnelsTunnel" }, { action = "Read the separate VXLAN profile configuration", target = "bigip_control.model.net.TunnelsVxlan" }, { action = "Inspect link evidence", target = "bigip_control.model.objects.LinkState" }]
+
+[entities."bigip_control.model.net.TunnelsGeneve"]
+family = "tunnel-profile-variants"
+context = "TunnelsGeneve represents native GENEVE tunnel profile settings."
+effect_title = "Read the saved port and flooding setting"
+effect = "Read port and flooding_type from the loaded profile. Compare the parent only after you load its configured reference. Use separate operational evidence to verify tunnel traffic."
+usage = "The example checks the child's port 6082 and multipoint setting and the parent's port 6081 and multicast setting."
+terms = ["GENEVE", "Tunnel", "Observation"]
+diagram = "python-tunnel-profile-variants"
+example = "tunnel-profile-variants-python-example"
+snippet = "inspect_geneve"
+primary_properties = ["port", "flooding_type", "defaults_from", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.TunnelsGeneveLinks"]
+family = "tunnel-profile-variants"
+context = "TunnelsGeneveLinks gives the individual reference results for a native GENEVE profile."
+effect_title = "Follow the configured GENEVE profile parent"
+effect = "Read defaults_from for the configured parent name and link evidence. Follow defaults-from in a load to obtain the typed parent and read its own saved settings."
+usage = "The example sees a not-loaded named parent, follows it and checks the parent's different port and flooding setting."
+terms = ["GENEVE", "View", "Observation"]
+diagram = "python-tunnel-profile-variants"
+example = "tunnel-profile-variants-python-example"
+snippet = "inspect_geneve"
+primary_properties = ["defaults_from"]
+
+[entities."bigip_control.model.net.TunnelsGre"]
+family = "tunnel-profile-variants"
+context = "TunnelsGre represents native GRE tunnel profile settings."
+effect_title = "Read encapsulation and receive and transmit checksum settings"
+effect = "Read encapsulation for the configured mode. Read rx_csum and tx_csum for the saved checksum settings. A separate read of the named parent gives its own settings for comparison."
+usage = "The example compares transparent Ethernet bridging with receive and transmit checksums enabled against a standard profile with both disabled."
+terms = ["GRE", "Tunnel", "Observation"]
+diagram = "python-tunnel-profile-variants"
+example = "tunnel-profile-variants-python-example"
+snippet = "inspect_gre"
+primary_properties = ["encapsulation", "rx_csum", "tx_csum", "defaults_from", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.TunnelsGreLinks"]
+family = "tunnel-profile-variants"
+context = "TunnelsGreLinks gives native reference results for a GRE profile."
+effect_title = "Read the configured GRE profile parent"
+effect = "Read defaults_from to obtain the parent link. A scoped view can retain its name with the not-loaded reason. Follow defaults-from in a load to inspect the parent's encapsulation and checksum settings."
+usage = "The example resolves the previously unloaded GRE parent and compares its saved encapsulation and both checksum settings."
+terms = ["GRE", "View", "Observation"]
+diagram = "python-tunnel-profile-variants"
+example = "tunnel-profile-variants-python-example"
+snippet = "inspect_gre"
+primary_properties = ["defaults_from"]
+
+[entities."bigip_control.model.net.TunnelsIpip"]
+family = "tunnel-profile-variants"
+context = "TunnelsIpip represents native IP-in-IP tunnel profile settings."
+effect_title = "Read the configured protocol and DS-Lite setting"
+effect = "Read proto for the configured IPv4 or IPv6 protocol value. Read ds_lite for the configured Dual-Stack Lite setting. Inspect the named parent's settings separately when comparing the saved configurations."
+usage = "The example reads IPv6 and enabled DS-Lite in the child, then compares it with the IPv4 parent and disabled DS-Lite."
+terms = ["IP-in-IP", "DS-Lite", "Observation"]
+diagram = "python-tunnel-profile-variants"
+example = "tunnel-profile-variants-python-example"
+snippet = "inspect_ipip"
+primary_properties = ["proto", "ds_lite", "defaults_from", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.TunnelsIpipLinks"]
+family = "tunnel-profile-variants"
+context = "TunnelsIpipLinks gives native reference results for an IP-in-IP profile."
+effect_title = "Follow the configured IP-in-IP profile parent"
+effect = "Read defaults_from for the parent name and evidence. Follow defaults-from in a load, then read the typed parent's saved protocol and DS-Lite setting."
+usage = "The example first records the named not-loaded parent, then follows it and checks the parent's IPv4 and disabled settings."
+terms = ["IP-in-IP", "View", "Observation"]
+diagram = "python-tunnel-profile-variants"
+example = "tunnel-profile-variants-python-example"
+snippet = "inspect_ipip"
+primary_properties = ["defaults_from"]
