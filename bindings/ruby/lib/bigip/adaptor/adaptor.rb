@@ -103,14 +103,11 @@ module BigIP
     # BigIP::Outcome returned by Run#outcome or Transaction#commit.
     Outcome = BigIP::Outcome
 
-    # Opens an adaptor. The drivers are a Hash from each authority to a configuration driver,
-    # an ArchiveDriver, or an Array of live drivers in order. A configuration read uses the next driver only when
-    # the one before it did not send. A write goes through the first driver that carries the whole
-    # change. When no driver carries it, it runs as ordered groups, which need
-    # Transaction#accept_ordered. A live Array may include TmctlDriver alongside REST and tmsh drivers.
-    # Two keys with the same name raise InvalidError,
-    # code bigip.adaptor.duplicate. Without providers, the journal is in memory. Raises LoadError
-    # if the gem has no native module for this Ruby.
+    # Opens an adaptor with one driver per authority. Use ListDriver for a
+    # composition or CachedDriver for a cache. A legacy Array uses the same
+    # ordered rule. Without providers, the journal is in memory.
+    # Two keys with the same authority raise InvalidError
+    # (+bigip.adaptor.duplicate+). A missing native module raises LoadError.
     def self.open(drivers, providers: nil)
       unless drivers.is_a?(Hash)
         raise TypeError, "the drivers are a Hash from each authority to a driver or an Array of drivers"
@@ -129,25 +126,16 @@ module BigIP
         end
 
         seen[name] = true
-        list = value.is_a?(Array) ? value : [value]
-        raise ArgumentError, "give #{name} a driver" if list.empty?
+        driver = value
+        if value.is_a?(Array)
+          raise ArgumentError, "give #{name} a driver" if value.empty?
 
-        [name, list.map { |driver| native_driver(driver) }]
+          driver = ListDriver.new(value, rule: :ordered)
+        end
+        [name, DriverSpec.adaptor(driver)]
       end
       native_open(entries, providers&.to_native)
     end
-
-    def self.native_driver(driver)
-      case driver
-      when RestDriver, TmshDriver, TmctlDriver, ArchiveDriver then driver.to_native
-      when TmuiDriver
-        raise TypeError, "a TmuiDriver goes to the tmui: option of RestDriver or TmshDriver"
-      else
-        raise TypeError, "an authority takes a RestDriver, TmshDriver, TmctlDriver, ArchiveDriver or an Array of them, " \
-                         "not #{driver.class}"
-      end
-    end
-    private_class_method :native_driver
 
     # Returns a {BigIP::Adaptor::Device}[rdoc-ref:BigIP::Device] without reading the source.
     # An unknown authority raises NotFoundError with code +bigip.adaptor.authority+.

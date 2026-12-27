@@ -37,7 +37,7 @@ in seconds. `nil` gives no caller wait limit.
 
 | Call | Result |
 |---|---|
-| `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor`. `drivers` is a `Hash` from each authority to a driver, or to an `Array` of drivers in order. |
+| `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor` with one driver per authority. Legacy arrays use the ordered list rule. |
 | `adaptor.device(authority)` | A `Device`. No I/O. |
 | `adaptor.run(id)` | The `Run` of an ID, from the journal |
 | `adaptor.recover` | An `Array` of `RunStatus`, for each run that the call continued |
@@ -89,13 +89,42 @@ and the account, and returns the password as a `String` or a `SecretValue`, or
 `nil`. `nil` or an exception fails the login with `UnauthenticatedError`, code
 `bigip.credentials.failed`.
 
-A live driver `Array` may contain REST and tmsh drivers and tmctl for statistics.
-A configuration read uses the next driver
-only when the driver before it did not send. A write goes through the first
-driver that carries the whole change, as one switch. When no driver carries it,
-it runs as ordered groups, each in its own native transaction: `preview.groups`
-lists them, and the commit needs `tx.accept_ordered`. When two drivers give a
-field with different values, the view keeps the value of the first driver.
+## Compose drivers and choose read freshness
+
+Use [`BigIP::ListDriver`](../../../ruby-api/BigIP/ListDriver.html) with
+`rule: :ordered` when one authority uses more than one driver. Later drivers
+can supply fields missing from the first answer. A failed primary read
+permits fallback only when the request did not send. A checked change uses
+one driver if it can carry the full change. If the preview proposes ordered
+groups, review `preview.groups` and use `tx.accept_ordered` before committing.
+
+Use [`BigIP::CachedDriver`](../../../ruby-api/BigIP/CachedDriver.html) for queries
+that can accept older configuration observations.
+[`device.load_kept`](../../../ruby-api/BigIP/Device.html#method-i-load_kept)
+uses the shorter of the driver and call age limits, in seconds.
+`device.load` reads fresh. Qualification, readback and recovery use fresh
+evidence. The cache can still give an older answer after an outside writer
+changes the device.
+
+Run this example with the gem installed. It prints `present` twice, from a
+fresh read and then a read that permits a kept answer. It uses an in-memory
+fixture and sends no writes.
+
+```ruby
+require "bigip"
+
+fixture = BigIP::FixtureDevice.with_pool("/P/web", [["/P/node:80", 2]])
+rest = BigIP::RestDriver.new(BigIP::Connection.fixture(fixture))
+drivers = BigIP::ListDriver.new([rest], rule: :ordered)
+cached = BigIP::CachedDriver.new(drivers, max_age: 60)
+device = BigIP::Adaptor.open({ "east" => cached }).device("east")
+key = device.key("ltm/pool", "/P/web")
+puts device.load(key).observation(key).presence
+puts device.load_kept(key, max_age: 10).observation(key).presence
+```
+
+[Driver routing](../../../docs/design/layers.md#connections-and-drivers) ·
+[Observation glossary](../../../python-api/glossary.html#term-Observation)
 
 ## Device and View
 

@@ -24,6 +24,16 @@ module BigIP
       value.to_native
     end
 
+    def self.adaptor(driver)
+      case driver
+      when RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, ListDriver, CachedDriver then driver.to_native
+      when TmuiDriver
+        raise TypeError, "a TmuiDriver goes to the tmui: option of RestDriver or TmshDriver"
+      else
+        raise TypeError, "expected a configuration, statistics, archive or composed driver, not #{driver.class}"
+      end
+    end
+
     def self.make(kind, connection, tmui: nil, asm: nil, shell: nil, archive: nil)
       spec = [kind, connection.to_native, tmui, asm, shell, archive].freeze
       AdaptorNative.native_check(:driver, spec)
@@ -31,6 +41,67 @@ module BigIP
     end
   end
   private_constant :DriverSpec
+
+  # Composes drivers of one authority in the supplied order. Use +rule: :ordered+.
+  # A primary read tries the next driver after a failure that proves the request
+  # did not send. A later driver can supply fields missing from the first answer.
+  # A checked write uses the first driver that can carry the full change where
+  # possible. A driver or cache can also contain a list.
+  #
+  #   driver = BigIP::ListDriver.new([rest, tmsh], rule: :ordered)
+  #   adaptor = BigIP::Adaptor.open({ "east" => driver })
+  #
+  # {Driver routing contract}[link:../docs/design/layers.html#connections-and-drivers]
+  class ListDriver
+    attr_reader :children, :rule
+
+    def initialize(children, rule:)
+      raise TypeError, "children must be an Array" unless children.is_a?(Array)
+      raise ArgumentError, "a driver list needs one or more children" if children.empty?
+      raise ArgumentError, "the driver list rule is :ordered" unless rule == :ordered
+
+      @children = children.dup.freeze
+      @rule = rule
+      @spec = [:list, rule, @children.map { |child| DriverSpec.adaptor(child) }.freeze].freeze
+      freeze
+    end
+
+    def to_native # :nodoc:
+      @spec
+    end
+  end
+
+  # Keeps configuration observations for a query that can use older evidence.
+  # Wrap a driver or a list. Device#load_kept applies the shorter of the
+  # cache age limit and the per-read limit. Device#load reads fresh.
+  #
+  #   driver = BigIP::CachedDriver.new(rest, max_age: 60)
+  #   device = BigIP::Adaptor.open({ "east" => driver }).device("east")
+  #   view = device.load_kept("ltm/pool", max_age: 10)
+  #
+  # {Runnable cache example}[link:../bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness]
+  class CachedDriver
+    attr_reader :driver, :max_age, :max_bytes
+
+    # +max_age:+ is in seconds. +max_bytes:+ limits approximate memory use.
+    def initialize(driver, max_age:, max_bytes: 64 * 1024 * 1024)
+      child = DriverSpec.adaptor(driver)
+      milliseconds = AdaptorNative.cache_age_ms(max_age)
+      unless max_bytes.is_a?(Integer) && (0..AdaptorNative::MAXIMUM_CACHE_VALUE).cover?(max_bytes)
+        raise ArgumentError, "max_bytes must be a non-negative integer that fits in 64 bits"
+      end
+
+      @driver = driver
+      @max_age = max_age
+      @max_bytes = max_bytes
+      @spec = [:cached, child, milliseconds, max_bytes].freeze
+      freeze
+    end
+
+    def to_native # :nodoc:
+      @spec
+    end
+  end
 
   # The iControl REST driver over a connection, for reads and writes. +tmui:+ is the TmuiDriver of
   # the same device, for the items that only the Configuration utility writes.

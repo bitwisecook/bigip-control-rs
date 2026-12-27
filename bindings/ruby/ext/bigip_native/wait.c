@@ -24,7 +24,8 @@ wait_body(void *data)
     case OP_LOAD:
         /* The options are on the stack of device_load, which can change them. */
         ((bigip_load_options *) self->b)->call = call;
-        self->result = bigip_device_load(self->a, self->b, (bigip_view **) &self->out, &self->error);
+        self->result = bigip_device_load_kept(self->a, self->b, self->max_age_ms,
+                                             (bigip_view **) &self->out, &self->error);
         break;
     case OP_STATISTICS: {
         const statistics_input *input = self->b;

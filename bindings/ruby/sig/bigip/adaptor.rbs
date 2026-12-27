@@ -151,7 +151,22 @@ module BigIP
     def initialize: (Connection connection) -> void
   end
 
-  type driver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver
+  class ListDriver
+    attr_reader children: Array[driver]
+    attr_reader rule: :ordered
+
+    def initialize: (Array[driver] children, rule: :ordered) -> void
+  end
+
+  class CachedDriver
+    attr_reader driver: driver
+    attr_reader max_age: Numeric
+    attr_reader max_bytes: Integer
+
+    def initialize: (driver child, max_age: Numeric, ?max_bytes: Integer) -> void
+  end
+
+  type driver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver | ListDriver | CachedDriver
 
   class Providers
     attr_reader journal: String?
@@ -198,6 +213,7 @@ module BigIP
 
     def key: (String | singleton(Model::KindObject) kind, ?String name) -> Adaptor::Key
     def load: (*(load_target | Array[load_target]) targets, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> Adaptor::View
+    def load_kept: (*(load_target | Array[load_target]) targets, max_age: Numeric, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> Adaptor::View
     def identity: (?timeout: Numeric?) -> DeviceIdentity
     def access: (?timeout: Numeric?) -> AccountAccess?
     def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]

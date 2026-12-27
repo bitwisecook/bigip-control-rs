@@ -97,6 +97,7 @@ typedef struct {
     const void *a, *b;
     void *subject;
     uint32_t limit;      /* milliseconds, or 0 for none */
+    uint64_t max_age_ms;  /* for OP_LOAD. Zero requires fresh evidence. */
     group *group;        /* for OP_OPEN and OP_INVOKE: the group of their callbacks */
     const bigip_call *call;
     void *out;
@@ -140,6 +141,7 @@ const char *arena_optional_text(arena *self, VALUE value, const char *what);
 const char *const *arena_path(arena *self, VALUE path, size_t *count);
 void arena_data(arena *self, VALUE value, bigip_data *data);
 uint32_t limit_ms(VALUE milliseconds);
+uint64_t cache_number(VALUE value, const char *what);
 
 /* error.c */
 VALUE error_fields(const bigip_error *error);

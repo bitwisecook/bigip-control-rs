@@ -66,7 +66,7 @@ module BigIP
       native_key(kind.is_a?(Class) ? kind::KIND : kind, name)
     end
 
-    # Loads objects into a View: every object of each class or kind, and each object of a Key.
+    # Loads fresh observations into a View: every object of each class or kind, and each object of a Key.
     #
     #   device.load(BigIP::Model::Ltm::Virtual, follow: ["default_pool.monitor"])
     #   device.load(pool)     # a Key, or an object to load again
@@ -76,15 +76,29 @@ module BigIP
     # missing object is absent. With +partial+, a kind that the device refuses does not fail the
     # load, and View#refused has it.
     def load(*targets, follow: [], whole: false, partial: false, timeout: nil)
+      read_view(targets, follow, whole, partial, timeout, 0)
+    end
+
+    # Loads a View allowing kept answers within both age limits. The per-read
+    # +max_age:+ is in seconds. Use #load for fresh observations. Qualification,
+    # readback and recovery use fresh evidence.
+    #
+    #   device.load_kept(pool, max_age: 10)
+    def load_kept(*targets, max_age:, follow: [], whole: false, partial: false, timeout: nil)
+      read_view(targets, follow, whole, partial, timeout, AdaptorNative.cache_age_ms(max_age))
+    end
+
+    def read_view(targets, follow, whole, partial, timeout, max_age)
       kinds, keys = targets.flatten.partition { |target| target.is_a?(Class) || target.is_a?(String) }
       kinds = kinds.map { |kind| kind.is_a?(Class) ? kind::KIND : kind }
       keys = keys.map { |target| Model::Kinds.key_of(target) }
       follow = Array(follow).map { |path| path.to_s.tr("_", "-") }
       authority, observations, differences, handle =
         native_load(kinds, keys, follow, whole ? true : false, partial ? true : false,
-                    AdaptorNative.milliseconds(timeout))
+                    AdaptorNative.milliseconds(timeout), max_age)
       View.__send__(:new, authority, observations, differences, handle)
     end
+    private :read_view
 
     # Reads the version and the build, as a DeviceIdentity with no member. It is one small read, so it also shows if
     # the device answers. An archive raises an error.

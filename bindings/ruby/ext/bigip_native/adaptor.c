@@ -109,6 +109,47 @@ check_driver(arena *memory, VALUE spec)
     }
 }
 
+uint64_t
+cache_number(VALUE value, const char *what)
+{
+    uint64_t number = 0;
+    if (!RB_INTEGER_TYPE_P(value)) {
+        rb_raise(rb_eTypeError, "%s is an integer", what);
+    }
+    const int size = rb_integer_pack(value, &number, 1, sizeof number, 0, INTEGER_PACK_NATIVE_BYTE_ORDER);
+    if (size < 0 || size > 1) {
+        rb_raise(rb_eRangeError, "%s must fit in an unsigned 64-bit integer", what);
+    }
+    return number;
+}
+
+/* Checks the complete adaptor tree before making any driver handles. Raw calls use check_driver. */
+static void
+check_tree(arena *memory, VALUE spec)
+{
+    Check_Type(spec, T_ARRAY);
+    VALUE kind = rb_ary_entry(spec, 0);
+    if (is(kind, "list")) {
+        VALUE children = rb_ary_entry(spec, 2);
+        Check_Type(children, T_ARRAY);
+        if (!is(rb_ary_entry(spec, 1), "ordered") || RARRAY_LEN(children) == 0) {
+            rb_raise(rb_eArgError, "an ordered driver list needs one or more children");
+        }
+        for (long i = 0; i < RARRAY_LEN(children); ++i) {
+            check_tree(memory, rb_ary_entry(children, i));
+        }
+    } else if (is(kind, "cached")) {
+        cache_number(rb_ary_entry(spec, 2), "max_age in milliseconds");
+        const uint64_t bytes = cache_number(rb_ary_entry(spec, 3), "max_bytes");
+        if ((uint64_t) (size_t) bytes != bytes) {
+            rb_raise(rb_eRangeError, "max_bytes exceeds the platform limit");
+        }
+        check_tree(memory, rb_ary_entry(spec, 1));
+    } else {
+        check_driver(memory, spec);
+    }
+}
+
 /* The exchange of a check: the library never calls it, because the check frees it at once. */
 static bool
 no_answer(void *context, const bigip_rest_message *request, bigip_rest_answer *answer)
@@ -266,6 +307,60 @@ make_driver(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE 
     return made;
 }
 
+static bigip_driver *make_tree(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE *message);
+
+static bigip_driver *
+make_list(arena *memory, VALUE specs, group *owner, bigip_error **error, VALUE *message)
+{
+    const long count = RARRAY_LEN(specs);
+    bigip_driver **children = calloc((size_t) count, sizeof *children);
+    if (children == NULL) {
+        *message = rb_str_new_cstr("no memory for the driver list");
+        return NULL;
+    }
+    long made = 0;
+    for (; made < count; ++made) {
+        children[made] = make_tree(memory, rb_ary_entry(specs, made), owner, error, message);
+        if (children[made] == NULL) {
+            break;
+        }
+    }
+    bigip_driver *list = NULL;
+    if (made == count) {
+        bigip_driver_list((const bigip_driver *const *) children, (size_t) count, BIGIP_LIST_ORDERED, &list, error);
+    }
+    for (long i = 0; i < made; ++i) {
+        bigip_driver_free(children[i]);
+    }
+    free(children);
+    return list;
+}
+
+/* The constructors retain their children. The parent still releases each temporary handle. */
+static bigip_driver *
+make_tree(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE *message)
+{
+    VALUE kind = rb_ary_entry(spec, 0);
+    if (is(kind, "list")) {
+        return make_list(memory, rb_ary_entry(spec, 2), owner, error, message);
+    }
+    if (is(kind, "cached")) {
+        const bigip_cache_options options = {
+            .max_age_ms = NUM2ULL(rb_ary_entry(spec, 2)),
+            .max_bytes = (size_t) NUM2ULL(rb_ary_entry(spec, 3)),
+        };
+        bigip_driver *child = make_tree(memory, rb_ary_entry(spec, 1), owner, error, message);
+        if (child == NULL) {
+            return NULL;
+        }
+        bigip_driver *cached = NULL;
+        bigip_driver_cached(child, &options, &cached, error);
+        bigip_driver_free(child);
+        return cached;
+    }
+    return make_driver(memory, spec, owner, error, message);
+}
+
 /* AdaptorNative.native_check(:connection or :driver, spec): makes the connection or the driver
  * and frees it, so that an error comes from the constructor of Ruby, not from Adaptor.open. */
 static VALUE
@@ -366,7 +461,7 @@ refuse(bigip_error *error, VALUE message)
     rb_raise(rb_eArgError, "%" PRIsVALUE, message);
 }
 
-/* Adaptor.native_open([[authority, [driver, ...]], ...], [journal, resolver, credentials] or nil) */
+/* Adaptor.native_open([[authority, driver], ...], [journal, resolver, credentials] or nil) */
 static VALUE
 adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
 {
@@ -379,11 +474,7 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
         VALUE entry = rb_ary_entry(entries, i);
         Check_Type(entry, T_ARRAY);
         arena_text(memory, rb_ary_entry(entry, 0), "an authority");
-        VALUE drivers = rb_ary_entry(entry, 1);
-        Check_Type(drivers, T_ARRAY);
-        for (long j = 0; j < RARRAY_LEN(drivers); ++j) {
-            check_driver(memory, rb_ary_entry(drivers, j));
-        }
+        check_tree(memory, rb_ary_entry(entry, 1));
     }
     check_providers(memory, providers_spec);
     group *waits;
@@ -398,18 +489,17 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
     for (long i = 0; i < RARRAY_LEN(entries); ++i) {
         VALUE entry = rb_ary_entry(entries, i);
         const char *authority = arena_text(memory, rb_ary_entry(entry, 0), "an authority");
-        VALUE list = rb_ary_entry(entry, 1);
-        for (long j = 0; j < RARRAY_LEN(list); ++j) {
-            VALUE message = Qnil;
-            bigip_driver *driver = make_driver(memory, rb_ary_entry(list, j), waits, &error, &message);
-            if (driver != NULL) {
-                bigip_drivers_add(drivers, authority, driver, &error);
-                bigip_driver_free(driver);
-            }
-            if (error != NULL || driver == NULL) {
-                bigip_drivers_free(drivers);
-                refuse(error, message);
-            }
+        VALUE message = Qnil;
+        bigip_driver *driver = make_tree(memory, rb_ary_entry(entry, 1), waits, &error, &message);
+        if (driver == NULL) {
+            bigip_drivers_free(drivers);
+            refuse(error, message);
+        }
+        const bigip_result result = bigip_drivers_add(drivers, authority, driver, &error);
+        bigip_driver_free(driver);
+        if (result != BIGIP_SUCCEEDED) {
+            bigip_drivers_free(drivers);
+            refuse(error, message);
         }
     }
     bigip_providers *providers = NULL;
