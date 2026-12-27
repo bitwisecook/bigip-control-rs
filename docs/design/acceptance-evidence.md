@@ -577,6 +577,20 @@ Live checked removal remains open. A separate lab reconciliation
 confirmed exact named absence after native cleanup of the checked
 install. The original native delete acknowledgement remains unresolved.
 
+### Protected public input staging
+
+BTL2-PUBSTAGE-001 sent 25 public test bytes once through a pinned SSH
+carrier on standalone BIG-IP 21.1.0.4 build 0.0.3. The sender verified
+the accepted principal, owned stage and readiness in the same live
+session before sending. Native readback matched the expected byte count
+and SHA-256. The same stage was retired. The command exited successfully
+and a separate check confirmed that the owned forward had closed.
+
+The only device effect was temporary staging. The live key metadata
+read so far confirms absence for the exact named target. A positive
+typed key read and checked private-key installation and removal on the
+device remain open.
+
 ### Protected key operation fixtures
 
 A simulated install obtained synthetic data from one scoped in-memory
@@ -590,4 +604,6 @@ reopening the committed run. Already absent, stale and wrong-scope
 cases stopped before the remove. The in-use response refused the change.
 Uncertain command or forward closure kept the same attempt in doubt.
 
-The joined lifecycle and the live private-key operations remain open.
+The connected HTTPS walkthrough still needs a verified client response
+and matching browser, BIG-IP web UI and SCF captures from one live
+deployment.
