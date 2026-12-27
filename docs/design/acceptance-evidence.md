@@ -449,6 +449,55 @@ all-target strict Clippy and all 854 workspace tests passed on `c7645990`.
 | Go on macOS ARM64 | The installed native adaptor suite passed 29 top-level cases on candidate `98f83ffd` with Go 1.27.5. The installed bridge request and loopback HTTPS driver checks also passed. The steward independently replayed the installed checks and published the isolated header discovery and Go environment fixes at `dbbc6cf7`. Other package platforms are open. |
 | Software install recovery | The steward independently replayed 18 software and onboarding tests and strict targeted all-feature Clippy for the receipt fix, published at `0d3afd45` and recorded in `e9bcbb99`. Live file custody, install effects, writer exclusion and reboot remain open. |
 
+## Accept interrupted onboarding evidence
+
+Before you place a workload, use the [onboarding guide](device-onboarding.md)
+to check the device. Keep the original request ID and [journal](../glossary.rst#term-Journal).
+Use the result of that run to decide which [workload prerequisite](../guides/binding-workflows.md#give-the-estate-evidence-for-the-selected-workload)
+still needs evidence.
+
+- **Expired management credential.** First contact distinguishes explicit
+  expiry, a verified login and an unconfirmed response. Review a replacement
+  for the configured account and verified HTTPS origin. The durable run
+  records possible submission before the write. On recovery it checks only
+  the replacement credential. An acknowledged change and a verified login
+  can give `committed`. After a lost acknowledgement, a verified replacement
+  login gives `satisfied` without write attribution. An unconfirmed login
+  keeps the run in doubt. The
+  [first-contact fixture](../../crates/control/tests/first_contact.rs)
+  `the_expired_password_change_is_durable_and_an_uncertain_send_is_never_replayed`
+  asserts one password change request across these cases.
+- **Provisioning restart.** Wait for exact module-level readback, MCP running,
+  and the configuration and provisioning readiness flags. A recorded
+  acknowledgement plus that evidence can give `committed`. A lost
+  acknowledgement or a legacy receipt can settle as `satisfied` when the
+  same evidence returns. While the level or readiness is unconfirmed, the
+  run can stay in doubt. The
+  [provisioning fixtures](../../crates/control/tests/baseline.rs)
+  `acknowledged_provisioning_waits_for_applied_level_and_configuration_readiness`
+  and `lost_provisioning_reply_is_recovered_by_readback_without_replay`
+  assert one native command.
+- **Declarative Onboarding acknowledgement.** Reopen the original run on
+  the recorded appliance and build. Poll the task ID from the POST receipt.
+  A missing task ID, a changed appliance or a failed task with possible
+  effects can keep the run in doubt. A successful named task can give
+  `committed` with an `incomplete` native audit. Read back the specific
+  settings the next stage needs. The
+  [DO recovery fixture](../../crates/control/tests/onboarding.rs)
+  `recovery_after_restart_uses_only_the_task_id_from_the_post_reply`
+  checks one POST. The separate `qualified_deployment_settles_through_the_public_run_api_after_restart`
+  uses an [overlay](#fixtures-that-need-an-overlay) and reopens without
+  resolving the protected declaration again.
+
+An unsettled device-wide run holds its [execution scope](execution-contracts.md#leases-claims-and-fences).
+Once it settles, refresh the readiness of the exact member and services that
+the estate step needs. Use the [lab results](../lab-results/2026-12-23.md) for
+LAB-27 first contact and LAB-09 module provisioning. Match the requested
+interruption, carrier and build before using those records as recovery evidence.
+The scoped [DO live record](#lab-evidence) covers an acknowledged NTP task after a lost
+task read. Keep evidence for a lost POST acknowledgement, additional native
+effects and exclusion of independent writers open.
+
 ## Installed coverage for the later TypeScript design
 
 The installed JavaScript smoke test reopens a committed run by its known run

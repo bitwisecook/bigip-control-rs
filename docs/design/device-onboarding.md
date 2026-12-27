@@ -29,12 +29,34 @@ replacement credential before the next operation.
 | Management and network | Set DNS and NTP. Add the required VLANs, self IPs and routes. | Check the management path before the change. Read back the exact lists and objects after the change. Preserve routes needed for management. |
 | Trust and HA | Read both members. Define the trust, device group and traffic groups. | Verify each member separately. Check the designated ConfigSync writer, receiving peer revisions and active-member state. |
 
-In Python, `Device.baseline_readiness()` and `Device.license_status()` are
-reads. Methods such as `Device.provisioning()` and
-`Device.network_baseline()` return drafts. Load the draft, review its
-`preview()` and qualify it against the current device. Submit only when the
-effect and scope are acceptable. Reopen the same recorded run after an
-uncertain result.
+### Check the local configuration gate
+
+Read the device identity and [baseline](../glossary.rst#term-Baseline).
+`BaselineReadiness.configuration_ready` requires MCP to report `running`
+and configuration readiness to be true. `None` on a readiness field means
+the device did not give a known value. For a licensed module, also read the
+running licence and check the module and its dependent services. The
+readiness field called `license` only describes whether the device can
+process licensing commands.
+
+### Review a proposed native change
+
+For example, to replace the management DNS list, read the current values
+with `network_settings("dns")`. Save those values with the approved rollback
+point. Pass the intended list to `network_baseline()`. This constructs a
+transaction without sending a change. Load the transaction, inspect its
+preview and qualify it against the current device. Inspect the complete
+proposed list. Submit it only when its effect and authority match your
+intent. Use a fresh read of the same list to check the result.
+
+With a Python `Device`, the device reads and transaction load, qualification
+and submission are blocking. On `AsyncDevice` and `AsyncTransaction`, await
+those operations. Both forms construct the transaction and inspect its
+local preview synchronously. An interrupted wait can leave an admitted run
+active. Use its recorded request ID to [recover the run](execution-timelines.md#recover-an-uncertain-result).
+
+[Python device operations](../../python-api/api/bigip_control.Device.html#bigip_control.Device.network_baseline) ·
+[Python async device operations](../../python-api/api/bigip_control.AsyncDevice.html#bigip_control.AsyncDevice.network_settings)
 
 The [native onboarding acceptance checks](../plan.md#device-onboarding-and-baseline)
 identify which operations have fixture evidence and which have device
@@ -60,10 +82,27 @@ affected native settings. When a reply is lost and the task ID is unknown,
 keep the run in doubt. Do not send a second declaration to discover whether
 the first one worked.
 
-The [onboarding parser example](../../bindings/python/examples/document/read_onboarding.py)
-reads a DO document without device access. The
-[DO execution tests](../../crates/control/tests/onboarding.rs) cover task
-settlement, omission effects, competing changes and lost replies. Check the
+### Follow the declaration into native objects
+
+The offline examples show how a VLAN and self IP in a declaration project
+into native objects. Follow the self IP's VLAN link within the document.
+Treat a reference to an external object as a link to inspect on the target.
+The projection does not prove that the linked object is loaded or exists.
+
+[Python parser example](../../bindings/python/examples/document/read_onboarding.py) ·
+[JavaScript parser example](../../bindings/js/examples/document/onboarding.mjs) ·
+[TypeScript parser example](../../bindings/js/examples/document/onboarding.mts)
+
+### Review refusals before connecting
+
+A declaration that supplies one VLAN can remove other VLANs. A VLAN added
+by another writer between preview and execution can invalidate the scoped
+review. If the task fails, inspect the task and affected objects. If the
+task reports that it rolled back, compare fresh observations with the
+original baseline before deciding what to do next.
+
+The [DO execution tests](../../crates/control/tests/onboarding.rs) cover these
+cases, task settlement and lost replies. Check the
 [qualification record](../plan.md#device-onboarding-and-baseline) before
 using a write on a connected appliance.
 

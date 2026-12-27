@@ -249,6 +249,12 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] Publish the general Python documentation for owner review independently of the Getting Started guides and their live capture checks.
   - [ ] Verify light and dark browser preferences on the published and downloadable manuals. Check the stand-alone diagrams and diagrams inside pages. Include the shared guides, design pages and each native reference. Check the live revision and record the results.
   - [ ] Rebuild the native Python reference and downloadable Python manual from the same revision. Include architecture, design and glossary navigation in the package. Verify runnable examples and local links, fragments and diagram targets in the unpacked manual. Check the full generated catalogue output, including entries whose operations the SDK cannot perform. Record evidence and outstanding gaps by page family. Keep the final cross-repository review in Chunk 10.
+  - [ ] Complete the authored native reference for each binding. The first
+    13-manual batch has shared designs, diagrams and glossary navigation.
+    Count native entity coverage separately from portable builds. Continue
+    from the high-use entry points to generated object and document families.
+    Share example source when it verifies the same workflow. Record an
+    explicit capability gap when a binding has no equivalent operation.
 - [ ] **Getting Started in every binding.** Verify the two Python guides in Chunk 19 first. Build the other guides in parallel. Use the same scenarios and shared diagram sources across bindings.
   - [ ] **Configure an HTTPS listener with the adaptor.** Create the pool, TLS certificate and key, client SSL profile and virtual server. Read back the result. Change the configuration and verify the change. Remove the example objects and TLS assets in dependency order. Use the adaptor for the complete lifecycle.
   - [ ] **Deploy an application to an estate.** Show the GTM participant and the HA LTM pair. Identify the LTM writer and peer. Preview the application deployment. Show LTM readiness, peer convergence and the condition for GTM publication. Verify the application result and show how to retire it.
