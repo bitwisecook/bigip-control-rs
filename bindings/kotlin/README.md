@@ -1,6 +1,6 @@
 # BIG-IP Kotlin binding
 
-[Getting Started](docs/getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
+[Getting Started](docs/getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md) · [Plan a release and preview an estate](docs/application-and-estate.md)
 
 [Java binding](../java/docs/index.md) · [Async calls](../../docs/design/async-calls.md#kotlin) · [Manual index](../README.md)
 
@@ -56,7 +56,8 @@ The packages have the layer names of the Java binding:
 
 | Package | Contents |
 |---|---|
-| `io.github.bitwisecook.bigip.kotlin.adaptor` | `Adaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `Providers` and `CredentialFunction` |
+| `io.github.bitwisecook.bigip.kotlin.adaptor` | `Adaptor`, `Device`, `Estate`, `Transaction`, `Prepared`, `Run`, `Outcome`, `Providers` and `CredentialFunction` |
+| `io.github.bitwisecook.bigip.kotlin.application` | `Application` and `ReleasePlan` |
 | `io.github.bitwisecook.bigip.kotlin.transport` | `Connection` and `Exchange` |
 | `io.github.bitwisecook.bigip.kotlin.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` and `TmuiDriver` |
 | `io.github.bitwisecook.bigip.kotlin.secret` | `SecretResolver` |

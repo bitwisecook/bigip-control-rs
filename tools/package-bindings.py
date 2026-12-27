@@ -510,6 +510,14 @@ def kotlin_package(package, scratch, env):
     check_error_table("kotlin", *java, "ErrorsTestKt", env=env)
     check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
 
+    examples = scratch / "kotlin-estate-examples"
+    run("kotlinc", "-jvm-target", "21", "-cp", classpath, "-d", examples,
+        BINDING / "kotlin/examples/application/BigipRollout.kt",
+        BINDING / "kotlin/examples/estate/BigipEstateReaders.kt")
+    estate_java = ("java", *options, "-cp", os.pathsep.join((runtime, str(examples))))
+    run(sys.executable, ROOT / "bindings/tests/test_native_rollout.py", "--", *estate_java, "BigipRolloutKt", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_estate_readers.py", "--", *estate_java, "BigipEstateReadersKt", env=env)
+
 
 def swift_package(package, scratch, env):
     """The Swift sources with the C headers and the static library, for a dependency by path."""
