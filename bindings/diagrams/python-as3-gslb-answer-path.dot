@@ -1,0 +1,30 @@
+digraph python_as3_gslb_answer_path {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    domain [label="GslbDomain\nA record and failure response"];
+    choice [label="GslbDomainPools\nLocal pool reference and weight"];
+    pool [label="GslbPool\nAnswer TTL and preferred mode"];
+    pool_a [label="GslbPoolA\nAnswer count, members and monitors"];
+    member [label="GslbPoolMemberA\nServer, listener name and weight"];
+    remote [label="DeviceLink\nNative reference path"];
+    server [label="GslbServer\nData centre and device addresses"];
+    bigip [label="GslbServerBigip\nDiscovery mode and declared listeners"];
+    site [label="GslbDataCenter\nLocation and prober policy"];
+    device [label="GslbServerDevice\nAddress and optional translation"];
+    listener [label="GslbVirtualServer\nListener address and port"];
+    monitor [label="GslbMonitor\nInterval, probe and timeout"];
+    tcp [label="GslbMonitorTcp\nSend and receive strings"];
+    domain -> choice [label="pools"];
+    choice -> pool [label="use"];
+    pool -> pool_a [label="A variant"];
+    pool_a -> member [label="members"];
+    pool_a -> monitor [label="monitors"];
+    pool_a -> remote [label="external monitor"];
+    member -> server [label="local server"];
+    member -> remote [label="external server"];
+    server -> site [label="data_center"];
+    server -> device [label="devices"];
+    server -> bigip [label="bigip variant"];
+    bigip -> listener [label="virtual_servers"];
+    monitor -> tcp [label="tcp variant"];
+}

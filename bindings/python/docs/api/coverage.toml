@@ -9513,6 +9513,174 @@ example = "as3-persistence-python-example"
 snippet = "read_source_address"
 primary_properties = ["address_mask", "duration", "hash_algorithm"]
 
+[families.as3-gslb-answer-path]
+title = "Read the declared AS3 A-record answer path"
+source = "bindings/python/examples/document/inspect_as3_gslb.py"
+example_caption = "Follow an AS3 domain through its A pool, server and monitor"
+diagram_caption = "Trace local server and monitor objects and native reference paths in an AS3 declaration."
+diagram_alt = "The domain names a weighted A pool. Its members name local or native servers. Local server and monitor objects expose their declared addresses, variants and probe settings."
+design_title = "Read the AS3 workload boundary"
+design = "docs/design/checkout-workload.md#as3"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect the native A Wide IP", target = "bigip_control.model.gtm.WideipA" }, { action = "Inspect the native A pool", target = "bigip_control.model.gtm.PoolA" }, { action = "Inspect a native reference", target = "bigip_control.document.DeviceLink" }]
+expected = "Domain: checkout.example.net A; servfail TTL 90 s\nPool choice: ratio 3; local path /edge/checkout/checkoutPool\nPool policy: ratio; answer TTL 45 s\nA pool: 1 answer; external monitor /Common/tcp (gtm/monitor/*)\nMembers: checkout-vs weight 2; external server /Common/spare-dns weight 1\nServer: /edge/checkout/eastServer; data centre /edge/checkout/east\nBIG-IP server: discovery disabled; listener checkout-vs\nData centre: East; prober pool unspecified\nDevice: 192.0.2.15; translation unspecified\nListener: checkout-vs at 192.0.2.80:443; translation unspecified\nMonitor timing: 10 s interval; 4 s probe; 31 s timeout\nTCP monitor: send PING; receive PONG"
+
+[entities."bigip_control.document.as3.GslbDomain"]
+family = "as3-gslb-answer-path"
+context = "GslbDomain holds the declared DNS name, record type and rules for selecting a pool."
+effect_title = "Read the name and failure response policy"
+effect = "Read domain_name and resource_record_type first. pool_lb_mode governs how the domain selects a pool. Read failure_rcode_response with failure_rcode and failure_rcode_ttl to review its configured failure response."
+usage = "The declaration names checkout.example.net, selects A records and specifies a SERVFAIL response with a 90-second negative-cache TTL."
+terms = ["Declaration", "Time to live", "Negative caching"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_domain"
+primary_properties = ["domain_name", "resource_record_type", "pool_lb_mode", "failure_rcode_response", "failure_rcode", "failure_rcode_ttl", "pools"]
+linked_members = ["domain_name"]
+
+[entities."bigip_control.document.as3.GslbDomainPools"]
+family = "as3-gslb-answer-path"
+context = "GslbDomainPools is one pool choice under a declared DNS domain."
+effect_title = "Follow the declared pool choice"
+effect = "Read use to get the referenced local pool object. A missing target raises bigip.document.no-object when the property is read. The ratio applies to selecting this pool when the domain uses ratio mode. Member weights are set on the pool entries."
+usage = "The example follows the local use reference with weight three to the declared checkout pool."
+terms = ["Declaration"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_pool_choice"
+primary_properties = ["ratio", "use"]
+linked_members = ["ratio"]
+
+[entities."bigip_control.document.as3.GslbPool"]
+family = "as3-gslb-answer-path"
+context = "GslbPool holds settings shared by AS3 DNS pool variants."
+effect_title = "Read the pool answer TTL and preferred selection mode"
+effect = "Read ttl in seconds and lb_mode_preferred. Check the record type before using variant-specific members or monitor fields. The answer TTL is a declared setting."
+usage = "The example verifies that the document supplies a 45-second TTL and selects ratio mode for this pool."
+terms = ["Declaration", "Time to live"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_pool_policy"
+primary_properties = ["ttl", "lb_mode_preferred", "resource_record_type"]
+linked_members = ["ttl"]
+
+[entities."bigip_control.document.as3.GslbPoolA"]
+family = "as3-gslb-answer-path"
+context = "GslbPoolA is the pool variant for A records."
+effect_title = "Read the answer count, members and monitor references"
+effect = "Read max_answers_returned to find the configured answer limit. Inspect members and monitors separately. A monitor already on the device is represented by a DeviceLink that preserves its path and allowed kinds."
+usage = "The example reads a one-answer limit, two declared members, a local TCP monitor and the native reference /Common/tcp."
+terms = ["Declaration", "DNS pool"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_a_pool"
+primary_properties = ["max_answers_returned", "members", "monitors"]
+linked_members = ["max_answers_returned"]
+
+[entities."bigip_control.document.as3.GslbPoolMemberA"]
+family = "as3-gslb-answer-path"
+context = "GslbPoolMemberA names a server and virtual endpoint for an A pool."
+effect_title = "Distinguish a local server from a native device reference"
+effect = "A local server reference gives a GslbServer. A device reference gives a DeviceLink. Read virtual_server separately. It can be a name supplied as text. Use ratio for the weight of the entry when the pool uses ratio mode."
+usage = "The example checks the named checkout virtual and a separate native spare server path, with weights two and one."
+terms = ["Declaration", "DNS pool"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_members"
+primary_properties = ["server", "virtual_server", "ratio"]
+linked_members = ["server"]
+
+[entities."bigip_control.document.as3.GslbServer"]
+family = "as3-gslb-answer-path"
+context = "GslbServer supplies the device addresses and data centre of a declared DNS server."
+effect_title = "Read the server data centre and device list"
+effect = "Read data_center to get the referenced site. A local reference resolves within the declaration. devices lists the entries whose addresses the declaration gives for this server."
+usage = "The example follows the local East data centre reference and reads the one declared server device."
+terms = ["Declaration"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_server"
+primary_properties = ["data_center", "devices"]
+linked_members = ["data_center"]
+
+[entities."bigip_control.document.as3.GslbServerBigip"]
+family = "as3-gslb-answer-path"
+context = "GslbServerBigip is the BIG-IP server variant in an AS3 declaration."
+effect_title = "Check discovery mode before using the declared virtual servers"
+effect = "Read :attr:`server_type <bigip_control.document.as3.GslbServer.server_type>` and :attr:`virtual_server_discovery_mode <bigip_control.document.as3.GslbServer.virtual_server_discovery_mode>` together. Read :attr:`virtual_servers <bigip_control.document.as3.GslbServer.virtual_servers>` for the entries in the document. Use a device observation to inspect discovery results."
+usage = "The example verifies disabled discovery and retrieves the named checkout virtual from the explicit list."
+terms = ["Declaration"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_bigip_server"
+primary_properties = []
+
+[entities."bigip_control.document.as3.GslbDataCenter"]
+family = "as3-gslb-answer-path"
+context = "GslbDataCenter represents a location used by declared DNS servers."
+effect_title = "Read the location and check the optional prober pool"
+effect = "Read location for the description of the site. Read prober_pool to determine whether the document supplies a pool reference. An omitted reference gives None."
+usage = "The example reads the East location and verifies that the document omits a prober pool."
+terms = ["Declaration"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_site"
+primary_properties = ["location", "prober_pool"]
+linked_members = ["location"]
+
+[entities."bigip_control.document.as3.GslbServerDevice"]
+family = "as3-gslb-answer-path"
+context = "GslbServerDevice represents one device address entry within a declared DNS server."
+effect_title = "Read the device address and optional translation"
+effect = "Read address for the server device entry. Read address_translation separately to check whether the document supplies a translated address."
+usage = "The example reads 192.0.2.15 and verifies an omitted translation."
+terms = ["Declaration"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_device"
+primary_properties = ["address", "address_translation"]
+linked_members = ["address"]
+
+[entities."bigip_control.document.as3.GslbVirtualServer"]
+family = "as3-gslb-answer-path"
+context = "GslbVirtualServer supplies a named listener entry of a declared DNS server."
+effect_title = "Match the member reference to a listener address and port"
+effect = "Use name to match the pool member reference, then read address and port. This entry describes its destination in the declaration."
+usage = "The example matches checkout-vs to 192.0.2.80 port 443 and verifies that no address translation was declared."
+terms = ["Declaration"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_listener"
+primary_properties = ["name", "address", "port", "address_translation"]
+linked_members = ["port"]
+
+[entities."bigip_control.document.as3.GslbMonitor"]
+family = "as3-gslb-answer-path"
+context = "GslbMonitor gives the probe timing shared by AS3 DNS monitor variants."
+effect_title = "Read the three monitor timings separately"
+effect = "Read interval for the configured probe cadence. Read probe_timeout and timeout separately to retain the per-probe and monitor time limits. Actual response times require runtime evidence."
+usage = "The example verifies a ten-second interval, a four-second probe timeout and a 31-second monitor timeout."
+terms = ["Declaration"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_monitor"
+primary_properties = ["interval", "probe_timeout", "timeout"]
+linked_members = ["interval"]
+
+[entities."bigip_control.document.as3.GslbMonitorTcp"]
+family = "as3-gslb-answer-path"
+context = "GslbMonitorTcp is the TCP monitor variant of an AS3 DNS declaration."
+effect_title = "Read the configured TCP probe strings"
+effect = "Check monitor_type, then read send for the configured probe string and receive for the configured response match. A parsed string establishes what the declaration requests."
+usage = "The example checks send PING and receive PONG without opening a connection."
+terms = ["Declaration"]
+diagram = "python-as3-gslb-answer-path"
+example = "as3-gslb-answer-path-python-example"
+snippet = "read_tcp_monitor"
+primary_properties = ["monitor_type", "send", "receive"]
+linked_members = ["send"]
+
 [families.as3-monitor-variants]
 title = "Read declared HTTPS, TCP and UDP health monitor inputs"
 source = "bindings/python/examples/document/inspect_as3_monitors.py"

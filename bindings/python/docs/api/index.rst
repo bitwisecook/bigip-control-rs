@@ -1361,6 +1361,29 @@ source-address settings separately.
    bigip_control.document.as3.PersistCookieInsert
    bigip_control.document.as3.PersistSourceAddress
 
+AS3 DNS A-record answer path
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Follow a declared A-record domain through the pool, server devices and monitor.
+Keep the native reference paths for later device observation.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.as3.GslbDomain
+   bigip_control.document.as3.GslbDomainPools
+   bigip_control.document.as3.GslbPool
+   bigip_control.document.as3.GslbPoolA
+   bigip_control.document.as3.GslbPoolMemberA
+   bigip_control.document.as3.GslbServer
+   bigip_control.document.as3.GslbServerBigip
+   bigip_control.document.as3.GslbDataCenter
+   bigip_control.document.as3.GslbServerDevice
+   bigip_control.document.as3.GslbVirtualServer
+   bigip_control.document.as3.GslbMonitor
+   bigip_control.document.as3.GslbMonitorTcp
+
 AS3 HTTPS, TCP and UDP health monitors
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
