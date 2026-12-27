@@ -28,12 +28,18 @@ use serde::Serialize;
 
 const RULE_STATS: &str = "/mgmt/tm/ltm/rule/{resource-id}/stats";
 const CONNECTION_STATS: &str = "/mgmt/tm/sys/connection";
+const LTM_LOG: &str = "/mgmt/tm/sys/log/ltm/stats";
 const LOG_KIND: &str = "tm:sys:log:logstats";
 /// The start of the text of a 400 for a range without a record.
 const NO_RECORD: &str = "No log message found";
 /// The start of the line that the device sends in place of a long log. A line
 /// of the log starts with its time.
 const TOO_MANY_LINES: &str = "Maximum line count (";
+
+struct DecodeLimit {
+    bytes: NonZeroUsize,
+    code: &'static str,
+}
 
 /// A qualified iRule and its bound statistics route.
 #[derive(Clone, Debug)]
@@ -181,12 +187,20 @@ impl<E: HttpExchange> RestSamples<E> {
         let table = self.read(
             call,
             path,
-            limits.map(|limits| limits.max_decode_bytes),
+            limits.map(|limits| DecodeLimit {
+                bytes: limits.max_decode_bytes,
+                code: "bigip.connection.local-limit",
+            }),
             |body, warning| {
                 if body.get("kind")?.as_str()? != CONNECTION_STATS_KIND {
                     return None;
                 }
-                if limits.is_some() && !self.matches_connection_link(body, path) {
+                if limits.is_some()
+                    && !body
+                        .get("selfLink")
+                        .and_then(serde_json::Value::as_str)
+                        .is_some_and(|link| self.matches_read_link(link, path, true))
+                {
                     return None;
                 }
                 if no_connections(body) {
@@ -215,26 +229,20 @@ impl<E: HttpExchange> RestSamples<E> {
         })
     }
 
-    fn matches_connection_link(&self, body: &serde_json::Value, path: &str) -> bool {
-        let Some(link) = body
-            .get("selfLink")
-            .and_then(serde_json::Value::as_str)
-            .and_then(|link| self.driver.exchange().page_path(link))
-        else {
+    fn matches_read_link(&self, link: &str, request: &str, require_options: bool) -> bool {
+        let Some(link) = self.driver.exchange().page_path(link) else {
             return false;
         };
-        let Some((resource, parameters)) = link.split_once('?') else {
+        let (resource, parameters) = link.split_once('?').unwrap_or((&link, ""));
+        let Some((expected_resource, expected_options)) = request.split_once("?options=") else {
             return false;
         };
         let mut options = form_urlencoded::parse(parameters.as_bytes())
             .filter_map(|(key, value)| (key == "options").then_some(value));
-        let expected = path
-            .split_once('?')
-            .and_then(|(_, query)| query.strip_prefix("options="));
-        resource == CONNECTION_STATS
+        resource == expected_resource
             && options
                 .next()
-                .is_some_and(|value| expected == Some(value.as_ref()))
+                .map_or(!require_options, |value| value == expected_options)
             && options.next().is_none()
     }
 
@@ -255,13 +263,9 @@ impl<E: HttpExchange> RestSamples<E> {
             )
             .delivered(Delivery::NotSent)
         })?;
-        let path = format!("/mgmt/tm/sys/log/ltm/stats?options=range,{since}");
+        let path = format!("{LTM_LOG}?options=range,{since}");
         let log = self.read(call, &path, None, |body, _| {
-            if body.get("kind")?.as_str()? != LOG_KIND {
-                return None;
-            }
-            let text = body.pointer("/apiRawValues/apiAnonymous")?;
-            text.as_str().map(str::to_owned)
+            log_text(body).map(str::to_owned)
         });
         match log {
             Err(problem) if no_record(&problem) => {
@@ -288,16 +292,24 @@ impl<E: HttpExchange> RestSamples<E> {
         &self,
         call: &Call,
         path: &str,
-        max_decode_bytes: Option<NonZeroUsize>,
+        limit: Option<DecodeLimit>,
         decode: impl FnOnce(&serde_json::Value, Option<String>) -> Option<T>,
     ) -> Result<T, Problem> {
         self.driver.verify_appliance(call, &self.identity, path)?;
         let request = HttpRequest::new("GET", path).header("Accept", "application/json");
         let reply = self.driver.send_raw(call, &request, steps::READ.class)?;
-        if let Some(limit) = max_decode_bytes
-            && reply.body.len() > limit.get()
+        if let Some(limit) = limit
+            && reply.body.len() > limit.bytes.get()
         {
-            return Err(connection_limit("decode bytes", limit));
+            return Err(Problem::new(
+                Class::Invalid,
+                limit.code,
+                format!(
+                    "the REST reply exceeds the local limit of {} decode bytes",
+                    limit.bytes
+                ),
+            )
+            .delivered(Delivery::Answered));
         }
         let warning = reply
             .headers
@@ -318,6 +330,13 @@ impl<E: HttpExchange> RestSamples<E> {
         self.driver.verify_appliance(call, &self.identity, path)?;
         Ok(value)
     }
+}
+
+fn log_text(body: &serde_json::Value) -> Option<&str> {
+    if body.get("kind")?.as_str()? != LOG_KIND {
+        return None;
+    }
+    body.pointer("/apiRawValues/apiAnonymous")?.as_str()
 }
 
 fn connection_path(query: ConnectionQuery) -> String {
@@ -543,3 +562,5 @@ fn counters(leg: &ConnectionLeg) -> LegCounters {
 
 #[cfg(test)]
 mod tests;
+
+pub mod logs;

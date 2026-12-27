@@ -708,6 +708,40 @@ impl Device {
         Ok(samples.map_err(|problem| problem.device(&self.authority))?)
     }
 
+    /// Reads a log from this device. An LTM request uses the first REST driver
+    /// and applies a native UTC window and line cap.
+    ///
+    /// # Errors
+    /// An invalid window or an audit request sends nothing. The audit route
+    /// requires a carrier with a verified member identity and audit read grant.
+    /// Other errors are as for [`Samples::read_ltm_log`](bigip_adaptor::stats::rest::RestSamples::read_ltm_log).
+    pub fn read_log(
+        &self,
+        call: &Call,
+        request: bigip_adaptor::stats::rest::logs::LogRequest,
+    ) -> Result<bigip_adaptor::stats::rest::logs::LogSample, Error> {
+        use bigip_adaptor::stats::rest::logs::LogRequest;
+
+        match request {
+            LogRequest::Ltm(window) => {
+                window
+                    .rest_path()
+                    .map_err(|problem| problem.device(&self.authority))?;
+                Ok(self
+                    .samples(call)?
+                    .read_ltm_log(call, window)
+                    .map_err(|problem| problem.device(&self.authority))?)
+            }
+            LogRequest::Audit { .. } => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.log.audit-carrier",
+                "audit logs require a carrier with verified member identity and audit read access",
+            )
+            .device(&self.authority)
+            .into()),
+        }
+    }
+
     /// Finds the catalogue file areas that this connection can read and write.
     ///
     /// # Errors

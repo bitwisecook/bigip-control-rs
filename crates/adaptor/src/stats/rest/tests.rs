@@ -386,6 +386,162 @@ fn the_ltm_log_starts_at_a_time_and_a_range_without_a_record_is_empty() {
 }
 
 #[test]
+fn capped_log_window_preserves_native_text_and_coverage() {
+    use super::logs::{LogCoverage, LtmLogWindow};
+
+    const PATH: &str =
+        "/mgmt/tm/sys/log/ltm/stats?options=range,1970-01-01T00:00:01Z--indefinite,lines,2";
+    const BETWEEN: &str = "/mgmt/tm/sys/log/ltm/stats?options=range,1970-01-01T00:00:01Z--1970-01-01T00:00:02Z,lines,2";
+    let window = LtmLogWindow {
+        since: UNIX_EPOCH + Duration::from_millis(1_900),
+        until: None,
+        max_lines: 2.try_into().unwrap(),
+        max_decode_bytes: 4096.try_into().unwrap(),
+    };
+    let log = |text| {
+        json!({
+            "kind": LOG_KIND,
+            "selfLink": format!("https://localhost{PATH}"),
+            "apiRawValues": {"apiAnonymous": text},
+        })
+    };
+    let capped = log("second\nfirst\n");
+    let capped_bytes = capped.to_string().len();
+    let fixture = Fixture::new([
+        (
+            BETWEEN,
+            200,
+            json!({"kind": LOG_KIND, "apiRawValues": {"apiAnonymous": "bounded\n"}}),
+        ),
+        (PATH, 200, log("")),
+        (
+            PATH,
+            400,
+            json!({"code": 400, "apiError": 3, "message": "No log message found that matches query. File may be empty\n"}),
+        ),
+        (PATH, 200, log("record\n")),
+        (PATH, 200, capped.clone()),
+        (PATH, 200, capped),
+        (PATH, 200, log("first\nsecond\nthird\n")),
+        (PATH, 200, log("Maximum line count (10000) exceeded\n")),
+        (
+            PATH,
+            401,
+            json!({"code": 401, "apiError": 1, "message": "user doesn't have access to show sys log ltm"}),
+        ),
+    ]);
+    let call = Call::new();
+    let samples = RestSamples::connect(&call, &fixture).unwrap();
+    fixture.seen.lock().unwrap().clear();
+    let invalid = LtmLogWindow {
+        until: Some(UNIX_EPOCH + Duration::from_millis(1_999)),
+        ..window
+    };
+    let problem = samples.read_ltm_log(&call, invalid).unwrap_err();
+    assert_eq!(problem.code, "bigip.log.window");
+    assert_eq!(problem.delivery, Delivery::NotSent);
+    assert!(fixture.seen.lock().unwrap().is_empty());
+    let since = LtmLogWindow {
+        until: Some(UNIX_EPOCH + Duration::from_secs(2)),
+        ..window
+    };
+    assert_eq!(
+        samples.read_ltm_log(&call, since).unwrap().rest_path,
+        BETWEEN
+    );
+    for _ in 0..2 {
+        let empty = samples.read_ltm_log(&call, window).unwrap();
+        assert_eq!(empty.line_count, 0);
+        assert_eq!(empty.text, "");
+        assert_eq!(empty.coverage, LogCoverage::NoRecordsReported);
+    }
+    let sample = samples.read_ltm_log(&call, window).unwrap();
+    assert_eq!(sample.coverage, LogCoverage::NativeReply);
+    assert_eq!(sample.device.member, "machineId:lab");
+    assert_eq!(sample.rest_path, PATH);
+    assert_eq!(sample.warning.as_deref(), Some("fixture warning"));
+    let capped = samples
+        .read_ltm_log(
+            &call,
+            LtmLogWindow {
+                max_decode_bytes: capped_bytes.try_into().unwrap(),
+                ..window
+            },
+        )
+        .unwrap();
+    assert_eq!(capped.text, "second\nfirst\n");
+    assert_eq!(capped.line_count, 2);
+    assert_eq!(capped.coverage, LogCoverage::LineCapReached);
+    assert!(!format!("{capped:?}").contains("second"));
+    let small = LtmLogWindow {
+        max_decode_bytes: (capped_bytes - 1).try_into().unwrap(),
+        ..window
+    };
+    for (request, code) in [
+        (small, "bigip.log.byte-limit"),
+        (window, "bigip.log.line-limit"),
+        (window, "bigip.log.too-many-lines"),
+    ] {
+        let problem = samples.read_ltm_log(&call, request).unwrap_err();
+        assert_eq!(problem.code, code);
+        assert_eq!(problem.delivery, Delivery::Answered);
+        assert!(problem.native.text.is_none());
+    }
+    let denied = samples.read_ltm_log(&call, window).unwrap_err();
+    assert_eq!(denied.class, Class::Denied);
+    assert!(fixture.replies.lock().unwrap().is_empty());
+    assert_eq!(
+        fixture
+            .seen
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|path| path.as_str() == PATH)
+            .count(),
+        8,
+    );
+}
+
+#[test]
+fn capped_log_rejects_other_sources_and_any_identity_change() {
+    use super::logs::LtmLogWindow;
+
+    const PATH: &str =
+        "/mgmt/tm/sys/log/ltm/stats?options=range,1970-01-01T00:00:00Z--indefinite,lines,1";
+    let window = LtmLogWindow {
+        since: UNIX_EPOCH,
+        until: None,
+        max_lines: 1.try_into().unwrap(),
+        max_decode_bytes: 4096.try_into().unwrap(),
+    };
+    let call = Call::new();
+    let fixture = Fixture {
+        changes: true,
+        ..Fixture::new([
+            (
+                PATH,
+                200,
+                json!({"kind": LOG_KIND, "selfLink": "/mgmt/tm/sys/log/audit/stats", "apiRawValues": {"apiAnonymous": "record\n"}}),
+            ),
+            (
+                PATH,
+                200,
+                json!({"kind": LOG_KIND, "apiRawValues": {"apiAnonymous": "record\n"}}),
+            ),
+        ])
+    };
+    let samples = RestSamples::connect(&call, &fixture).unwrap();
+    assert_eq!(
+        samples.read_ltm_log(&call, window).unwrap_err().code,
+        "bigip.rest.reply"
+    );
+    assert_eq!(
+        samples.read_ltm_log(&call, window).unwrap_err().code,
+        "bigip.device.identity-changed"
+    );
+}
+
+#[test]
 fn a_notice_in_place_of_a_long_log_is_an_error() {
     let path = "/mgmt/tm/sys/log/ltm/stats?options=range,1970-01-01T00:00:00Z";
     let log =

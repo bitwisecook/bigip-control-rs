@@ -388,18 +388,22 @@ fn an_answered_tmctl_error_stops_fallback_and_the_rest_login_cannot_be_relabelle
     assert_eq!(shell.requests.lock().unwrap().as_slice(), [ROLE, BASH]);
 }
 
-struct Lab;
+#[derive(Default)]
+struct Lab(Mutex<Vec<String>>);
 
 impl HttpExchange for Lab {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         const LOG: &str = "/mgmt/tm/sys/log/ltm/stats?options=range,2026-12-24T15:00:05Z";
+        const WINDOW: &str =
+            "/mgmt/tm/sys/log/ltm/stats?options=range,2026-12-24T15:00:05Z--indefinite,lines,2";
         assert_eq!(request.method, "GET");
+        self.0.lock().unwrap().push(request.path.clone());
         let body = match request.path.as_str() {
             "/mgmt/tm/sys/version" => json!({"entries": {"v": {"nestedStats": {"entries": {
                 "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.5"}
             }}}}}),
             "/mgmt/tm/cm/device" => json!({"items": [{"selfDevice": true, "machineId": "lab"}]}),
-            LOG => {
+            LOG | WINDOW => {
                 json!({"kind": "tm:sys:log:logstats", "apiRawValues": {"apiAnonymous": "record\n"}})
             }
             path => panic!("unexpected fixture path {path}"),
@@ -416,13 +420,13 @@ impl HttpExchange for Lab {
 fn an_open_device_gives_samples_and_the_log_with_its_rest_login() {
     let since = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_798_124_405);
     let call = Call::new();
-    let rest = RestDriver::new(Connection::exchange(Arc::new(Lab)));
+    let rest = RestDriver::new(Connection::exchange(Arc::new(Lab::default())));
     let adaptor = Adaptor::open([("east", rest)], Providers::in_memory()).unwrap();
     let device = adaptor.device("east").unwrap();
     let samples = device.samples(&call).unwrap();
     assert_eq!(samples.ltm_log(&call, since).unwrap(), "record\n");
 
-    let source = Arc::new(bigip_adaptor::codec::rest::RestCodec::new(Lab));
+    let source = Arc::new(bigip_adaptor::codec::rest::RestCodec::new(Lab::default()));
     let entry = bigip_control::blocking::Entry::Driver(source);
     adaptor.add_source("east", entry, bigip_control::blocking::Place::Any);
     device.samples(&call).unwrap();
@@ -432,4 +436,57 @@ fn an_open_device_gives_samples_and_the_log_with_its_rest_login() {
     let error = adaptor.device("west").unwrap().samples(&call).unwrap_err();
     assert_eq!(error.problem().code, "bigip.connection.carrier");
     assert_eq!(error.problem().native.device.as_deref(), Some("west"));
+}
+
+#[test]
+fn log_requests_validate_before_opening_a_carrier_and_use_one_native_window() {
+    use bigip_control::stats::rest::logs::{LogCoverage, LogRequest, LtmLogWindow};
+    use std::time::{Duration, UNIX_EPOCH};
+
+    let since = UNIX_EPOCH + Duration::from_secs(1_798_124_405);
+    let window = LtmLogWindow {
+        since,
+        until: None,
+        max_lines: 2.try_into().unwrap(),
+        max_decode_bytes: 4096.try_into().unwrap(),
+    };
+    let call = Call::new();
+    let lab = Arc::new(Lab::default());
+    let rest = RestDriver::new(Connection::exchange(lab.clone()));
+    let adaptor = Adaptor::open([("east", rest)], Providers::in_memory()).unwrap();
+    let device = adaptor.device("east").unwrap();
+    let invalid = LtmLogWindow {
+        until: Some(since),
+        ..window
+    };
+    for (request, code) in [
+        (LogRequest::Ltm(invalid), "bigip.log.window"),
+        (
+            LogRequest::Audit {
+                max_lines: window.max_lines,
+            },
+            "bigip.log.audit-carrier",
+        ),
+    ] {
+        let error = device.read_log(&call, request).unwrap_err();
+        assert_eq!(error.problem().code, code);
+        assert_eq!(error.problem().delivery, bigip_call::Delivery::NotSent);
+        assert_eq!(error.problem().native.device.as_deref(), Some("east"));
+    }
+    assert!(lab.0.lock().unwrap().is_empty());
+
+    let log = device.read_log(&call, LogRequest::Ltm(window)).unwrap();
+    assert_eq!(log.text, "record\n");
+    assert_eq!(log.device.member, "machineId:lab");
+    assert_eq!(log.coverage, LogCoverage::NativeReply);
+    assert_eq!(
+        lab.0
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|path| path.contains("/sys/log/"))
+            .cloned()
+            .collect::<Vec<_>>(),
+        [window.rest_path().unwrap()]
+    );
 }

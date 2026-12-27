@@ -344,6 +344,17 @@ device without a REST driver gives `unsupported`.
 record first. A range without a record gives an empty text. When the log has too
 many lines (10,000 on 21.1.0.4), the error is `bigip.log.too-many-lines`.
 
+Use `Device::read_log` with `LogRequest::Ltm` to send a UTC window and a line
+cap in one REST log query. Set the start of the window, an optional end and a
+local reply byte limit. The result gives the native text order, member, build
+and reply coverage. A reply that hits the cap can omit more lines. A reported
+empty window is evidence of the reply only. [F5 documents a local-clock case
+where a valid UTC query can report no records.](https://my.f5.com/s/article/K000164442)
+
+`LogRequest::Audit` returns `bigip.log.audit-carrier` before sending a request.
+The TMSH audit command needs a carrier that verifies the same member and an
+audit read grant.
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
