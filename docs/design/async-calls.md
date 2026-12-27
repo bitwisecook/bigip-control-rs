@@ -159,10 +159,16 @@ CompletableFuture<Outcome> outcome = tx.load()
 - **Java 21.** The proposed minimum is Java 21, for virtual threads, sealed exceptions, records and the pattern `switch`.
 - **Two forms.** The blocking `Adaptor` is the main form, because with virtual threads blocking code is usual Java again. `AsyncAdaptor` returns `CompletableFuture`, for code with callbacks or reactive streams.
 - **The wait is in Java.** A virtual thread in a JNI call stays on its carrier thread. Thus a blocking native call in each virtual thread uses all the carriers. Each JNI call returns at once and completes a Java future later. The blocking API waits with `get`, so the virtual thread parks. It removes the `ExecutionException`, so the program catches `InDoubtException` directly. `join` is not used, because it continues to wait after an interrupt.
-- **The future.** The binding returns a subclass of `CompletableFuture`:
-  - Each wait has its own future, a view of the run. `cancel` cancels that wait only. `run.stop()` stops the run.
-  - It completes on an `Executor` that the program can set. The default makes a virtual thread for each task. Thus a `thenApply` of the program never runs on a thread of the core.
-- **Interrupts.** An interrupt stops a blocking wait, as rule 7 says, keeps the interrupt flag, and throws the JDK `CancellationException`, as a cancelled future does. `tx.run` has the handle of the run. A program that needs a limit on a wait uses `orTimeout` on the future of the async form.
+- **The future.** The binding returns a subclass of `CompletableFuture`.
+  Before admission, `cancel` or `orTimeout` can end the request.
+  After admission, either one ends the caller's wait and the run can continue.
+  The future completes on an `Executor` that the program can set. The default
+  uses a virtual thread for each task, so `thenApply` does not run on a core thread.
+- **Interrupts.** An interrupt ends the blocking call's wait, restores the
+  interrupt flag and throws the JDK `CancellationException`. Check `tx.run()`
+  for the admitted run. Keep the request ID and journal if admission is
+  uncertain. To ask for a safe stop, call `run.stop()` and inspect the
+  returned state. See the [Java example](../../bindings/java/docs/errors.md).
 - **Streams.** A sync scan gives a `Stream<T>` that the program closes with try-with-resources. An async scan gives a `Flow.Publisher<T>`, which Reactor, RxJava and Mutiny can use.
 - **Callbacks.** A driver can block, or return a `CompletionStage`. The core calls it on the `Executor` of its registration, by default a new virtual thread, never on a thread of the core. The native thread that asks for it is attached to the JVM only for the call.
 - **Null.** The API has JSpecify `@NullMarked`, so Kotlin knows which values can be null.
