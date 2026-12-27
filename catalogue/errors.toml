@@ -585,6 +585,12 @@ facts = { class = "integrity", advice = "operator-action", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.bash.version"
+facts = { class = "integrity", advice = "operator-action", template = "the Bash login did not return its version" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.c.argument"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1821,6 +1827,12 @@ facts = { class = "any", advice = "never", template = "a switch needs a unit" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.transport.bash-login"
+facts = { class = "unsupported", advice = "never", template = "the account did not prove a Bash login; no device command was sent" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.transport.certificate"
 facts = { class = "integrity", advice = "never", template = "the certificate of {authority} is not trusted: {reason}" }
 
@@ -1883,6 +1895,12 @@ part = "errors"
 record = "code"
 id = "bigip.transport.ssh"
 facts = { class = "any", advice = "never", template = "the shell status is missing" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.tmsh-over-shell"
+facts = { class = "any", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
