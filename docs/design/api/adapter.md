@@ -8,7 +8,7 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 
 | Step | The one way |
 |---|---|
-| Open | `Adaptor.open(drivers, providers=…)`, or `AsyncAdaptor.open` in the async form. `drivers` is a map from each authority to one driver or a list of drivers, each over a [connection](../layers.md#connections-and-drivers). |
+| Open | `Adaptor.open(drivers, providers=…)`, or `AsyncAdaptor.open` in the async form. `drivers` maps each authority to one driver. Use a [composed driver](#trees-of-drivers) when the authority needs multiple drivers. |
 | One device | `device = adaptor.device("east-a")` |
 | Read | `view = device.load(kind, name=…, follow=[…])`, then `device.extend(view, follow=[…])` |
 | Write | `with device.transaction() as tx:`, then `tx.edit`, `tx.load`, `tx.preview` and `tx.commit` |
@@ -344,7 +344,29 @@ The cache does not see a change by another program.
 
 ## Trees of drivers
 
-`Adaptor::open` takes one `Driver` for each device. A `Driver` is plain data: a real driver, a cache around a driver, or a list. `Adaptor::open` binds the tree from its leaves up, without I/O. A leaf gives a `Source`, its `Transactions` and its statistics route. `Cached` and `Ordered` take such parts and are such parts, so no code above them knows the form of the tree.
+`Adaptor::open` takes one `Driver` for each device. A `Driver` can be a single native driver, a cache around a driver, or a
+list of drivers with a selection rule. Compose the driver before giving it to
+the adaptor. The adaptor binds the tree from its leaves up without I/O. A leaf gives a `Source`, its `Transactions` and its statistics route. `Cached` and `Ordered` take such parts and are such parts, so no code above them knows the form of the tree.
+
+<a id="driver-composition-diagram"></a>
+
+<!-- diagram: linked driver-composition -->
+
+![The adaptor receives one driver for an authority. An optional cache wraps an ordered driver that can use REST, tmsh and tmctl against the same physical member.](../diagrams/driver-composition.svg)
+
+[Diagram source](../diagrams/driver-composition.dot)
+
+In Rust, `ListDriver::new(children, ListRule::Ordered)` builds the ordered
+driver. Use `Driver::from(list).cached(options)` to cache the whole
+composition, or cache a child before you add it. Existing arrays and vectors
+convert to the same rule.
+
+A primary read tries the next driver only after a failure that proves the
+request was not sent. A later driver can supplement a successful answer
+under the same-member checks. For writes, the rule tries to qualify one
+driver for the entire change. An ordered set of native groups requires
+explicit approval before admission. A cache cannot satisfy the reads that
+protect the admitted write.
 
 - **Names.** `NamedSource` and `NamedWrites` go around each leaf. The name is in the provenance, in the errors and in each `Unit`. Names in a tree are unique. The journal keeps the name in the `driver` member of the unit. A unit of an earlier version has no name, and its route selects the driver.
 - **Questions, not names.** A list asks a driver if it has the shell or the engines (`Transactions::shell`, `Transactions::engines`). It does not look for the name `rest`.

@@ -605,3 +605,15 @@ preview = "java-api/io/github/bitwisecook/bigip/adaptor/Draft.html#preview()"
 ready = "java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#ready()"
 blockers = "java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#blockers()"
 code = "java-api/io/github/bitwisecook/bigip/errors/BigipException.html#code()"
+
+[diagram.driver-composition]
+source = "docs/design/diagrams/driver-composition.dot"
+
+[diagram.driver-composition.nodes]
+adaptor = "docs/design/layers.md#the-adaptor"
+cache = "docs/design/api/adapter.md#caches"
+rule = "docs/design/api/adapter.md#trees-of-drivers"
+rest = "docs/guides/rest-protocol.md#use-native-rest-at-the-driver-boundary"
+tmsh = "docs/guides/managed-appliance.md#use-any-tmsh-component"
+tmctl = "docs/design/layers.md#statistics"
+device = "docs/design/device-onboarding.md#establish-first-contact"
