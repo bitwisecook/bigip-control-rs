@@ -10,14 +10,14 @@ proc ::bigip::_path_parts {path minimum} {
     return $parts
 }
 
-# Runs an operation on text with a bridge, or with the native extension if there is none.
-proc ::bigip::_offline {bridge operation text} {
-    if {$bridge ne {}} {return [$bridge call $operation text $text]}
-    set bridge [::bigip::Bridge new]
+# Runs a text operation through the supplied native client, or creates one.
+proc ::bigip::_offline {client operation text} {
+    if {$client ne {}} {return [$client call $operation text $text]}
+    set client [::bigip::Client new]
     try {
-        return [$bridge call $operation text $text]
+        return [$client call $operation text $text]
     } finally {
-        $bridge destroy
+        $client destroy
     }
 }
 
@@ -283,8 +283,8 @@ oo::objdefine ::bigip::ObjectId method from_path {authority kind path} {
 }
 
 # Parses the `monitor` field of a pool, such as {min 1 of { /Common/tcp /Common/http }}. No I/O.
-oo::objdefine ::bigip::MonitorPolicy method parse {expression {bridge {}}} {
-    my new [::bigip::_offline $bridge monitor_policy $expression]
+oo::objdefine ::bigip::MonitorPolicy method parse {expression {client {}}} {
+    my new [::bigip::_offline $client monitor_policy $expression]
 }
 
 # The endpoint of a pool member, from its observation in a view, or empty if it has no address. No

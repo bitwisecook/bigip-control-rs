@@ -8,7 +8,7 @@ Install the native package and Tcllib. Add the package directory to
 auto_path. Tcl 9.0 is the default. The package also supports Tcl 8.6 and 9.1.
 [para]
 Create a client with [method new] and release it with [method destroy].
-A client creates its own bridge unless you pass one to its constructor.
+A typed client creates a native [cmd ::bigip::Client] unless you pass an existing one to its constructor.
 [para]
 See the [uri ../bindings/tcl/docs/errors.html {worked Tcl recovery example}] for
 the error fields, an uncertain commit and a wait that stops.
@@ -432,7 +432,7 @@ gives the qualified monitor paths.
 [list_end]
 [section {Endpoint values}]
 [list_begin definitions]
-[call [cmd ::bigip::Endpoint] new [arg text] [opt [arg bridge]]]
+[call [cmd ::bigip::Endpoint] new [arg text] [opt [arg client]]]
 An endpoint has [method address], [method ip], [method family],
 [method route_domain], [method port], [method port_spelling], [method text],
 [method folder] and [method partition]. A DNS endpoint has an address, but
@@ -491,7 +491,7 @@ the path parameters to this script.
 [comment {example driver/inspect_rest.tcl}]
 [section Estate]
 [list_begin definitions]
-[call [cmd ::bigip::Estate] new [opt [arg bridge]]]
+[call [cmd ::bigip::Estate] new [opt [arg client]]]
 Pass a [cmd ::bigip::Manifest] to [method preview],
 [method preview_with_drivers], [method check_deployment] or [method deploy].
 A manifest has [method application], [method revision],
@@ -515,7 +515,7 @@ are a dictionary from each authority to its driver. The options are [option -pro
 [list_end]
 [section {Application and profiling}]
 [list_begin definitions]
-[call [cmd ::bigip::Application] new [opt [arg bridge]]]
+[call [cmd ::bigip::Application] new [opt [arg client]]]
 Pass a [cmd ::bigip::Release] to [method plan]. The [method topology] of a
 release is a Manifest. [method ingress] maps each site to an Ingress object,
 and [method rollout] gives the strategy and stages.
@@ -530,7 +530,7 @@ Build the package with [cmd {make tcl}]. Then run
 See the
 [uri ../bindings/tcl/docs/reference/application/plan.html {two-site allocation diagram}].
 [comment {example orchestrator/rollout.tcl}]
-[call [cmd ::bigip::Profiler] new [opt [arg bridge]]]
+[call [cmd ::bigip::Profiler] new [opt [arg client]]]
 Pass a [cmd ::bigip::Capture] to [method replay]. The replay has frame
 objects, opcode occurrences and stack counts.
 Pass a [cmd ::bigip::BytecodeRecord] to [method disassemble]. The disassembly
