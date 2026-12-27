@@ -91,6 +91,10 @@ func (estate *Estate) WorkloadStage(options WorkloadStageOptions) (*WorkloadStag
 			return nil, err
 		}
 	}
+	return newWorkloadStage(made), nil
+}
+
+func newWorkloadStage(made *C.bigip_estate_tx) *WorkloadStage {
 	opened := &WorkloadStage{
 		id: goText(C.bigip_estate_transaction_id(made)),
 		h: newHandle(unsafe.Pointer(made), func(p unsafe.Pointer) {
@@ -98,7 +102,7 @@ func (estate *Estate) WorkloadStage(options WorkloadStageOptions) (*WorkloadStag
 		}),
 	}
 	runtime.SetFinalizer(opened, (*WorkloadStage).Close)
-	return opened, nil
+	return opened
 }
 
 func attachWorkloadSyncGroup(draft *C.bigip_estate_tx, group WorkloadStageSyncGroup) error {

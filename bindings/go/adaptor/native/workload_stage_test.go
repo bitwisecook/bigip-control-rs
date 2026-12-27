@@ -78,6 +78,67 @@ func TestEstateWithServingPathsOpensWithoutWrites(t *testing.T) {
 	expectCode(t, err, "bigip.c.argument")
 }
 
+func TestEstateStageStopsBeforeDecisionOrCommits(t *testing.T) {
+	ctx := context.Background()
+	device := fixture(t)
+	adaptor, east := open(t, native.Drivers{
+		"east-a": {rest(t)(native.Fixture(device))},
+	}, native.Providers{Journal: t.TempDir()})
+	estate, err := adaptor.Estate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer estate.Close()
+	for _, name := range []string{"stop", "apply"} {
+		stage, err := estate.Stage(native.EstateStageOptions{
+			Release: "checkout", Stage: name, Authorities: []string{"east-a"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer stage.Close()
+		draft, err := east.Transaction("draft-" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer draft.Close()
+		pool, err := east.Key("ltm/pool", pool)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := draft.Set(pool, []string{"members", web1, "ratio"}, native.Integer(6)); err != nil {
+			t.Fatal(err)
+		}
+		if err := stage.UseDraft(draft); err != nil {
+			t.Fatal(err)
+		}
+		preview, err := stage.Preview(ctx)
+		if err != nil || !bytes.Contains(preview, []byte("east-a")) {
+			t.Fatalf("stage preview %s: %v", preview, err)
+		}
+		prepared, err := stage.Prepare(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer prepared.Close()
+		current, err := estate.StageStatus(ctx, prepared.ID())
+		if err != nil || current == nil || current.ID != stage.ID() || current.Decided || current.State != "prepared" {
+			t.Fatalf("prepared stage %+v: %v", current, err)
+		}
+		if name == "stop" {
+			stopped, err := prepared.Stop(ctx)
+			if err != nil || stopped.State != "aborted" || device.Commits() != 0 {
+				t.Fatalf("stopped stage %+v: %v", stopped, err)
+			}
+		} else {
+			outcomes, err := prepared.Commit(ctx)
+			if err != nil || !bytes.Contains(outcomes, []byte(`"committed":true`)) || device.Commits() != 1 {
+				t.Fatalf("stage outcomes %s: %v", outcomes, err)
+			}
+		}
+	}
+}
+
 func TestWorkloadStageRecoversOnlyItsMatchingIntent(t *testing.T) {
 	ctx := context.Background()
 	east, west := fixture(t), fixture(t)
