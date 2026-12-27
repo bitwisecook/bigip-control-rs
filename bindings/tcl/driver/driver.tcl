@@ -116,6 +116,24 @@ oo::class create ::bigip::RestDriver {
     }
 }
 
+# Typed capabilities of a Bash login. This object cannot be used as an adaptor driver.
+oo::class create ::bigip::BashDriver {
+    superclass ::bigip::adaptor::Handle
+
+    constructor {ssh} {
+        package require bigip::native 1.0
+        set carrier [::bigip::_handle_of $ssh ::bigip::Connection "SSH connection"]
+        next [::bigip::_adaptor bash_driver $carrier]
+    }
+
+    method capabilities {args} {
+        package require json
+        set options [::bigip::_options $args {-providers {} -timeout 0}]
+        set providers [dict remove [::bigip::_providers [dict get $options -providers]] journal secrets]
+        return [::json::json2dict [my Native bash_capabilities $providers [dict get $options -timeout]]]
+    }
+}
+
 # The tmsh driver, for reads and writes. -tmui is a ::bigip::TmuiDriver. -asm is a connection that
 # carries the `/mgmt/tm/asm` routes, such as `::bigip::Connection asm_shell`. -shell is a shell
 # connection of the same device, for ZoneRunner.

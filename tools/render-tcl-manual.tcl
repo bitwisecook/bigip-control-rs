@@ -105,6 +105,21 @@ to inspect the source, presence and field states. If you request [option -partia
 [uri ../python-api/glossary.html#term-Observation {Observation}].
 }
         }
+        BashDriver {
+            append page {[para]
+Inspects an authenticated Bash login on native SSH. Construction does no I/O.
+[uri #capabilities {capabilities}] verifies the login and returns [const version],
+[const protected_input] and [const protected_replies]. This read can contact the
+device. Supply the SSH credentials provider with [option -providers] and bound
+the wait in milliseconds with [option -timeout].
+[para]
+To load or change device configuration, use [uri Connection.html#tmsh_over_bash {Connection tmsh_over_bash}]
+with a [uri TmshDriver.html {TmshDriver}]. This requires an authenticated Bash login.
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/ssh.html#select-tmsh-over-bash {Tcl Bash route guide}] ·
+[uri ../bindings/tcl/examples/adaptor/bash_route.tcl {Complete offline setup}].
+}
+        }
         RoutedDriver {
             append page {[para]
 Retains a bare [uri RestDriver.html {REST}] or [uri TmshDriver.html {tmsh}] primary and
@@ -191,6 +206,10 @@ stays available after the transaction is destroyed.
 [list_begin definitions]
 }
     switch -- $name {
+        BashDriver {
+            append page {[call [cmd ::bigip::BashDriver] [method new] [arg ssh]]
+}
+        }
         RoutedDriver {
             append page {[call [cmd ::bigip::RoutedDriver] [method new] [arg primary] [opt {-tmui driver}] [opt {-asm-shell connection}] [opt {-zonerunner-shell connection}]]
 }

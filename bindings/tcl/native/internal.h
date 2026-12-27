@@ -30,7 +30,7 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::adaptor"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER } Type;
 
 typedef struct Handle {
     Type type;
@@ -91,7 +91,7 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES
 } Operation;
 
 typedef struct {
@@ -200,6 +200,8 @@ int cmd_object_variable(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 /* Connections and drivers, in connection.c. */
 int cmd_connection_https(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_ssh(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_tmsh_over_bash(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_bash_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_shell_over_rest(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_asm_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_file(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

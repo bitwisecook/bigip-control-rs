@@ -816,4 +816,15 @@ It prints [const {Registered east-a}].
 [uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#compose-a-primary-driver-with-operation-routes {Route and carrier rules}] ·
 [uri ../bindings/tcl/examples/adaptor/routed_driver.tcl {Download the complete Tcl example}].
 [comment {example adaptor/routed_driver.tcl}]
+[subsection {Select tmsh over Bash}]
+Use [uri Connection.html#tmsh_over_bash {Connection tmsh_over_bash}] with a native
+SSH connection and create a [uri TmshDriver.html {TmshDriver}]. The first exchange
+verifies the authenticated Bash login. A tmsh-only login is refused.
+[para]
+The [uri BashDriver.html#capabilities {Bash capabilities}] call reads login
+information. The complete setup registers a tmsh driver without contacting the
+device. It prints [const {Registered east-a}].
+[para]
+[uri ../bindings/tcl/examples/adaptor/bash_route.tcl {Download the complete Tcl example}].
+[comment {example adaptor/bash_route.tcl}]
 [manpage_end]

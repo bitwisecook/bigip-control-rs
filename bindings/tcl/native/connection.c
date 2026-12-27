@@ -61,7 +61,7 @@ cmd_connection_ssh(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return made(interp, state, result, CONNECTION, connection, error);
 }
 
-/* connection_shell_over_rest https and connection_asm_shell shell. */
+/* A connection derived from a carrier. */
 static int
 carrier_of(Tcl_Interp *interp, State *state, Tcl_Obj *name,
            bigip_result (*make)(const bigip_connection *, bigip_connection **, bigip_error **))
@@ -74,6 +74,25 @@ carrier_of(Tcl_Interp *interp, State *state, Tcl_Obj *name,
     bigip_error *error = NULL;
     bigip_result result = make(from->pointer, &connection, &error);
     return made(interp, state, result, CONNECTION, connection, error);
+}
+
+int
+cmd_connection_tmsh_over_bash(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return carrier_of(interp, state, objv[0], bigip_connection_tmsh_over_bash);
+}
+
+int
+cmd_bash_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *ssh = get_handle(interp, state, objv[0], CONNECTION);
+    if (ssh == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_bash_driver *bash = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_bash_driver_new(ssh->pointer, &bash, &error);
+    return made(interp, state, result, BASH_DRIVER, bash, error);
 }
 
 int

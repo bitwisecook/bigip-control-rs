@@ -54,8 +54,9 @@ try {
 
 | Object | Methods |
 |---|---|
-| `::bigip::Connection https\|ssh\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
+| `::bigip::Connection https\|ssh\|tmsh_over_bash\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
 | `::bigip::RestDriver new connection ?-tmui t?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
+| [`::bigip::BashDriver new ssh`](ssh.md#select-tmsh-over-bash) | `capabilities ?-providers p? ?-timeout ms?` |
 | `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?` | `read`, `writer` |
 | `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
 | `::bigip::RoutedDriver new primary ?-tmui t? ?-asm-shell c? ?-zonerunner-shell c?` | none |

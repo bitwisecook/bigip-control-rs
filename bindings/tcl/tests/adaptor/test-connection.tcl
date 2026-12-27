@@ -214,6 +214,50 @@ proc ::adaptor_test::a_routed_driver_keeps_its_bare_primary_and_bound_carriers {
     }
 }
 
+# Bash discovery and tmsh over Bash are distinct handles over native SSH.
+proc ::adaptor_test::bash_routes_keep_the_native_ssh_binding {root} {
+    set knownHosts [file join $root fixtures no-bash-fixture-known-hosts]
+    set ssh [::bigip::Connection ssh 127.0.0.1:1 ops $knownHosts]
+    set https [::bigip::Connection https 127.0.0.1:1 ops]
+    try {
+        refused {BIGIP UNSUPPORTED bigip.connection.carrier} {
+            ::bigip::Connection tmsh_over_bash $https
+        }
+        refused {BIGIP UNSUPPORTED bigip.connection.carrier} {
+            ::bigip::BashDriver new $https
+        }
+        set bash [::bigip::BashDriver new $ssh]
+        set carrier [::bigip::Connection tmsh_over_bash $ssh]
+        set tmsh [::bigip::TmshDriver new $carrier]
+    } finally {
+        $ssh destroy
+        $https destroy
+    }
+    try {
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::Adaptor open [dict create east-a $bash]
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::TmshDriver new $bash
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            $bash capabilities -timeout -1
+        }
+        set adaptor [::bigip::Adaptor open [dict create east-a $tmsh]]
+        $tmsh destroy
+        try {
+            same [[$adaptor device east-a] authority] east-a "retained tmsh-over-Bash driver"
+        } finally {
+            $adaptor destroy
+        }
+    } finally {
+        $carrier destroy
+        $bash destroy
+        if {[info object isa object $tmsh]} {$tmsh destroy}
+    }
+    same [file exists $knownHosts] 0 "construction did not write known_hosts"
+}
+
 # The credentials command gets the authority and the account at each login. Nothing listens on
 # port 1, so the login with a password then fails to connect.
 proc ::adaptor_test::password {authority account} {

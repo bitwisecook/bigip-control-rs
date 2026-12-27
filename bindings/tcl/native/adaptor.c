@@ -135,6 +135,29 @@ run_request(Tcl_Interp *interp, State *state, Operation op, void *subject, Tcl_O
     return status;
 }
 
+/* bash_capabilities bash providers timeout */
+static int
+cmd_bash_capabilities(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *bash = get_handle(interp, state, objv[0], BASH_DRIVER);
+    uint32_t limit;
+    if (bash == NULL || busy(interp, state) || limit_in(interp, objv[2], &limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    bigip_providers *providers = NULL;
+    int status = providers_in(interp, state, objv[1], &providers);
+    if (status == TCL_OK) {
+        Wait wait = {.op = OP_BASH_CAPABILITIES, .subject = bash->pointer, .argument = providers};
+        status = wait_for(interp, state, &wait, limit);
+        if (status == TCL_OK) {
+            Tcl_SetObjResult(interp, new_text(state, wait.out));
+            bigip_text_free(wait.out);
+        }
+    }
+    bigip_providers_free(providers);
+    return status;
+}
+
 /* invoke driver providers request timeout */
 static int
 cmd_invoke(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
@@ -257,6 +280,9 @@ static const Entry ENTRIES[] = {
     {"free", cmd_free, 1, "handle"},
     {"connection_https", cmd_connection_https, 4, "authority account verifies ca"},
     {"connection_ssh", cmd_connection_ssh, 3, "authority account knownHosts"},
+    {"connection_tmsh_over_bash", cmd_connection_tmsh_over_bash, 1, "ssh"},
+    {"bash_driver", cmd_bash_driver, 1, "ssh"},
+    {"bash_capabilities", cmd_bash_capabilities, 3, "bash providers timeout"},
     {"connection_shell_over_rest", cmd_connection_shell_over_rest, 1, "https"},
     {"connection_asm_shell", cmd_connection_asm_shell, 1, "shell"},
     {"connection_file", cmd_connection_file, 1, "path"},

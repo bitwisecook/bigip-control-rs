@@ -304,6 +304,9 @@ wait_thread_body(Wait *wait)
                                               (char **) out, error);
         break;
     }
+    case OP_BASH_CAPABILITIES:
+        wait->result = bigip_bash_driver_capabilities(wait->subject, wait->argument, call, (char **) out, error);
+        break;
     case OP_INVOKE: {
         const Invocation *invocation = wait->argument;
         wait->result = bigip_driver_invoke(wait->subject, invocation->providers, invocation->request, call,
@@ -388,7 +391,7 @@ free_output(Operation op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
-    case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: bigip_text_free(out); break;
+    case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_BASH_CAPABILITIES: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
     case OP_PREPARE: bigip_prepared_free(out); break;

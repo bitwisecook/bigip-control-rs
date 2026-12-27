@@ -13,6 +13,7 @@ use bigip_control::blocking::{self, CacheOptions, DriverRoute, ListDriver, ListR
 use bigip_control::credential::{CredentialProvider, Password};
 use bigip_control::driver::{
     archive::{self, ArchiveDriver},
+    bash::BashDriver,
     rest::RestDriver,
     tmsh::TmshDriver,
 };
@@ -26,7 +27,7 @@ use crate::resolver::{Answer, Resolver};
 use crate::secrets::TokenInput;
 
 use super::call::{CallHandle, wait, wait_for_request};
-use super::error::{ErrorOut, Outcome, done, invalid, status, text_out};
+use super::error::{ErrorOut, Outcome, done, invalid, json_out, status, text_out};
 use super::fixture::FixtureDevice;
 use super::raw::connected;
 use super::value::text_in;
@@ -135,6 +136,72 @@ pub unsafe extern "C" fn bigip_connection_ssh(
         )?))
     })
 }
+
+/// Selects tmsh over an authenticated Bash login from native SSH.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_tmsh_over_bash(
+    ssh: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let ssh = connection(ssh)?;
+        Ok(ConnectionHandle(Connection::tmsh_over_bash(&ssh)?))
+    })
+}
+
+/// Owns a Bash capability driver and the connection whose credential slot it uses.
+pub struct BashHandle {
+    driver: BashDriver,
+    ssh: Connection,
+}
+
+/// Selects the Bash login from native SSH. No I/O.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_bash_driver_new(
+    ssh: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<BashHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let ssh = connection(ssh)?;
+        let driver = BashDriver::new(&ssh)?;
+        Ok(BashHandle { driver, ssh })
+    })
+}
+
+/// Reads the Bash version and protected-input and protected-reply capabilities.
+/// Free the JSON result with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_bash_driver_capabilities(
+    bash: Option<&BashHandle>,
+    providers: Option<&ProvidersHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let bash = bash.ok_or_else(|| invalid("missing Bash driver"))?;
+        let driver = bash.driver.clone();
+        let ssh = bash.ssh.clone();
+        let providers = providers.map(|handle| handle.0.clone());
+        let capabilities = wait_for_request(call, move |gate| {
+            if let Some(providers) = providers {
+                providers.configure_connection(&ssh);
+            }
+            driver.capabilities(gate.call())
+        })?;
+        Ok(serde_json::json!({
+            "version": capabilities.version,
+            "protected_input": capabilities.protected_input,
+            "protected_replies": capabilities.protected_replies,
+        }))
+    })
+}
+
+/// Releases the Bash capability driver. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_bash_driver_free(_: Option<Box<BashHandle>>) {}
 
 /// The device shell and tmsh through the iControl REST driver of an HTTPS
 /// connection, with its login and its account.

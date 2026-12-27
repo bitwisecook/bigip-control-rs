@@ -110,6 +110,7 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::a_composed_cache_answers_only_kept_loads
 ::adaptor_test::a_driver_takes_its_options
 ::adaptor_test::a_routed_driver_keeps_its_bare_primary_and_bound_carriers
+::adaptor_test::bash_routes_keep_the_native_ssh_binding $::adaptor_test::root
 ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver
 ::adaptor_test::a_connection_takes_the_credentials_of_the_providers
 ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read [file dirname [file dirname [file dirname [file dirname [file dirname [file normalize [info script]]]]]]]

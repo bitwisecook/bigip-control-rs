@@ -191,6 +191,28 @@ bigip_result bigip_connection_https(const char *authority, const char *account, 
  */
 bigip_result bigip_connection_ssh(const char *authority, const char *account, const char *known_hosts,
                                   bigip_connection **connection, bigip_error **error);
+/** Derives a tmsh-over-Bash connection from native SSH without I/O.
+ * It retains the account and host-key checks. A tmsh-only login is refused on use.
+ * Pass it to bigip_driver_tmsh() and release it with bigip_connection_free().
+ */
+bigip_result bigip_connection_tmsh_over_bash(const bigip_connection *ssh, bigip_connection **connection,
+                                              bigip_error **error);
+
+/** A Bash capability driver. It does not register with an adaptor. */
+typedef struct bigip_bash_driver bigip_bash_driver;
+
+/** Retains an SSH connection and selects its Bash login without I/O. */
+bigip_result bigip_bash_driver_new(const bigip_connection *ssh, bigip_bash_driver **bash,
+                                   bigip_error **error);
+/** Contacts the device to verify its Bash login and read capabilities.
+ * The JSON object has version, protected_input and protected_replies.
+ * Free the reply with bigip_text_free(). NULL providers supply no new credentials.
+ */
+bigip_result bigip_bash_driver_capabilities(const bigip_bash_driver *bash, const bigip_providers *providers,
+                                            const bigip_call *call, char **reply, bigip_error **error);
+/** Releases the caller's Bash capability handle. NULL is safe. */
+void bigip_bash_driver_free(bigip_bash_driver *bash);
+
 /** The device shell and tmsh through the iControl REST driver of an HTTPS connection. */
 bigip_result bigip_connection_shell_over_rest(const bigip_connection *https, bigip_connection **connection,
                                               bigip_error **error);
