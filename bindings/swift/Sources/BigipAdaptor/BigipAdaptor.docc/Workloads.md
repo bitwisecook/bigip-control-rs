@@ -7,9 +7,20 @@ For native BIG-IP resources, Swift can read a device into a view and draft a
 checked change to typed objects. See <doc:GettingStarted> for a pool example.
 Use `Device.workload(_:placement:requestID:)` to compile a native workload
 for one authority. The placement maps workload roles to authority names.
-Use the draft's preview before admission and `Device.workloadStatus(_:placement:)`
-to read device-reported status. Use `BigipApplication.ReleasePlan` for offline
-release planning and `BigipEstate.CheckedEstate` for checked device stages.
+Use the draft's preview before admission. Await
+``Device/workloadStatus(_:placement:)`` to get a ``WorkloadObjectStatus``
+for each reported object. The object can be absent, or its status can be
+unknown. `noStatus` gives the reason when the device did not prove a state.
+
+```swift
+let objects = try await device.workloadStatus(document, placement: roles)
+for object in objects where object.state == .unknown {
+    print(object.object, object.noStatus ?? "No evidence")
+}
+```
+
+Use `BigipApplication.ReleasePlan` for offline release planning and
+`BigipEstate.CheckedEstate` for checked device stages.
 
 Use `Device.iappCreation(_:template:generation:parameters:owner:requestID:)`
 or `Device.iappsLXCreation(_:templateID:generation:inputs:owner:requestID:)`

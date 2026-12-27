@@ -19,8 +19,8 @@ extension Device {
         return Transaction(handle: Handle(draft, free: bigip_transaction_free), device: self)
     }
 
-    /// Reads the device-reported state of the native workload's objects as JSON.
-    public func workloadStatus(_ document: String, placement: [String: String]) async throws -> String {
+    /// Reads the device-reported state of the native workload's objects.
+    public func workloadStatus(_ document: String, placement: [String: String]) async throws -> [WorkloadObjectStatus] {
         try checkDraftText(document)
         let roles = try placementJSON(placement)
         return try await offThePool { call in
@@ -28,31 +28,31 @@ extension Device {
         }
     }
 
-    /// Reads the installed Declarative Onboarding extension and schema range as JSON.
-    public func onboardingExtension() async throws -> String {
+    /// Reads the installed Declarative Onboarding extension and schema range.
+    public func onboardingExtension() async throws -> OnboardingExtension {
         try await offThePool { call in
             try workloadJSON { bigip_device_onboarding_extension(self.handle.pointer, call, $0, $1) }
         }
     }
 
-    /// Reads the proposed scope of a DO document as JSON, without field values or writes.
-    public func onboardingPreview(_ document: String) async throws -> String {
+    /// Reads the proposed scope of a DO document, without field values or writes.
+    public func onboardingPreview(_ document: String) async throws -> OnboardingPreview {
         try checkDraftText(document)
         return try await offThePool { call in
             try workloadJSON { bigip_device_onboarding_preview(self.handle.pointer, document, call, $0, $1) }
         }
     }
 
-    /// Reads the current and proposed native field values of a DO document as JSON.
-    public func onboardingChanges(_ document: String) async throws -> String {
+    /// Reads the current and proposed native field values of a DO document.
+    public func onboardingChanges(_ document: String) async throws -> OnboardingChanges {
         try checkDraftText(document)
         return try await offThePool { call in
             try workloadJSON { bigip_device_onboarding_changes(self.handle.pointer, document, call, $0, $1) }
         }
     }
 
-    /// Reads one DO task by UUID and returns its status as JSON.
-    public func onboardingTask(_ id: String) async throws -> String {
+    /// Reads one DO task by UUID.
+    public func onboardingTask(_ id: String) async throws -> OnboardingTask {
         try checkDraftText(id)
         return try await offThePool { call in
             try workloadJSON { bigip_device_onboarding_task(self.handle.pointer, id, call, $0, $1) }
@@ -178,9 +178,9 @@ private func placementJSON(_ placement: [String: String]) throws(BigipError) -> 
     }
 }
 
-private func workloadJSON(
+private func workloadJSON<Result: Decodable>(
     _ request: (UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
-) throws(BigipError) -> String {
+) throws(BigipError) -> Result {
     var result: UnsafeMutablePointer<CChar>?
     try attempt { request(&result, $0) }
     guard let result else {
@@ -188,5 +188,18 @@ private func workloadJSON(
             code: "bigip.swift.no-workload-result", errorClass: "internal", message: "the device read gave no result"))
     }
     defer { bigip_text_free(result) }
-    return String(cString: result)
+    return try decodeWorkloadReport(Result.self, from: Data(String(cString: result).utf8))
+}
+
+func decodeWorkloadReport<Result: Decodable>(
+    _ type: Result.Type, from data: Data
+) throws(BigipError) -> Result {
+    do {
+        return try JSONDecoder().decode(type, from: data)
+    } catch {
+        // Decoding diagnostics can quote the source. Keep that content out of the public error.
+        throw BigipError.internal(ErrorDetail(
+            code: "bigip.swift.workload-report", errorClass: "internal",
+            message: "the SDK could not read the native workload report"))
+    }
 }
