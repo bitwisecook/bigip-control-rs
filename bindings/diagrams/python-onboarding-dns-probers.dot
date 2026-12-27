@@ -1,0 +1,17 @@
+digraph python_onboarding_dns_probers {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="onboarding.parse\nRead a local DNS declaration"];
+    pool [label="GslbProberPool\nRead selection and membership settings"];
+    member [label="GslbProberPoolMembers\nRead one named member"];
+    native_pool [label="model.gtm.ProberPool\nInspect native keyed members"];
+    globals [label="GslbGlobals\nRead the separate global settings block"];
+    general [label="GslbGlobalsGeneral\nRead the synchronisation options"];
+    native_general [label="GlobalSettingsGeneral\nRead projected group settings"];
+    document -> pool;
+    pool -> member;
+    pool -> native_pool;
+    document -> globals;
+    globals -> general;
+    general -> native_general;
+}

@@ -222,6 +222,12 @@ Glossary
       clients to services across sites. The configuration describes data
       centres, server objects, virtual servers and probe preferences.
 
+   DNS synchronisation
+      BIG-IP DNS settings that control configuration sharing in a named DNS
+      synchronisation group. General settings include group name, tolerance,
+      timeout and a zone-file synchronisation option. Use operational evidence
+      to find the current state of the group.
+
    BIG-IP DNS server object
       A BIG-IP DNS configuration object that groups device addresses and the
       virtual servers available for DNS load balancing. The server object can

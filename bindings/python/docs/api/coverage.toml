@@ -10738,3 +10738,77 @@ diagram = "python-onboarding-dns-topology"
 example = "onboarding-dns-topology-python-example"
 snippet = "inspect_virtual"
 primary_properties = ["name", "address", "port", "address_translation", "address_translation_port", "enabled"]
+
+[families.onboarding-dns-probers]
+title = "Read declared DNS prober members and general synchronisation settings"
+source = "bindings/python/examples/document/inspect_onboarding_dns_probers.py"
+expected = "Declared members: local server enabled True; external /Common/externalServer enabled False\nProjected pool /Common/reviewProbers: round-robin, reviewServer True, /Common/externalServer False\nDeclared DNS synchronisation: reviewGroup, enabled False, zones False\nProjected DNS settings: group reviewGroup, tolerance 12 s, timeout 90 s"
+example_caption = "Compare local and external prober membership, then inspect separate DNS synchronisation settings"
+diagram_caption = "The declaration contains named prober pools and separate global settings. They project different native objects."
+diagram_alt = "Parse a DNS declaration into a prober pool with named members and a globals block with general settings. The native pool has keyed members. The general settings project a separate native singleton."
+design_title = "Read the device declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read the native prober pool", target = "bigip_control.model.gtm.ProberPool" }, { action = "Read the declared DNS server", target = "bigip_control.document.onboarding.GslbServer" }, { action = "Read a native object from a device", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.document.onboarding.GslbProberPool"]
+family = "onboarding-dns-probers"
+context = "GslbProberPool represents one named DNS prober pool in a Declarative Onboarding document."
+effect_title = "Read the configured mode and declared members"
+effect = "Read lb_mode for the declared selection mode and enabled for the pool setting. Read members for the declared member blocks. Use object for a native projection and inspect its keyed member collection."
+usage = "The example checks round-robin selection and compares the different member flags with the native records."
+terms = ["GSLB", "DNS prober pool", "Declaration"]
+diagram = "python-onboarding-dns-probers"
+example = "onboarding-dns-probers-python-example"
+snippet = "inspect_pool"
+primary_properties = ["lb_mode", "enabled", "members", "object"]
+
+[entities."bigip_control.document.onboarding.GslbProberPoolMembers"]
+family = "onboarding-dns-probers"
+context = "GslbProberPoolMembers represents one server entry in a declared DNS prober pool."
+effect_title = "Check whether the server is declared locally or named externally"
+effect = "Read server and check its type. A server supplied in the declaration can give a typed GslbServer. A reference to a separate native server can give a DeviceLink with its path and kind. Read enabled for the configured flag of this member."
+usage = "The example resolves the enabled declared member and reads the path of a separate disabled external member."
+terms = ["GSLB", "DNS prober pool", "BIG-IP DNS server object"]
+diagram = "python-onboarding-dns-probers"
+example = "onboarding-dns-probers-python-example"
+snippet = "inspect_members"
+primary_properties = ["server", "enabled", "remark"]
+
+[entities."bigip_control.document.onboarding.GslbGlobals"]
+family = "onboarding-dns-probers"
+context = "GslbGlobals is the device-wide DNS settings block in a Declarative Onboarding document."
+effect_title = "Read the optional general settings and their native object"
+effect = "Read general for the optional local settings block. Read native_objects to inspect the objects produced by the supplied parts. In the example the tuple contains one GlobalSettingsGeneral singleton."
+usage = "The example selects the native general settings separately from the named DNS prober pool."
+terms = ["GSLB", "DNS synchronisation", "Singleton", "Declaration"]
+diagram = "python-onboarding-dns-probers"
+example = "onboarding-dns-probers-python-example"
+snippet = "inspect_globals"
+primary_properties = ["general", "native_objects"]
+
+[entities."bigip_control.document.onboarding.GslbGlobalsGeneral"]
+family = "onboarding-dns-probers"
+context = "GslbGlobalsGeneral is the optional general settings block under GslbGlobals."
+effect_title = "Read group identity, synchronisation flags and timer inputs"
+effect = "Read synchronization_group_name for the named group. Read synchronization_enabled and synchronize_zone_files for the two flags. Read synchronization_time_tolerance and synchronization_timeout for the configured values in seconds."
+usage = "The example supplies a group name, disables synchronisation and zone-file sharing, and checks distinct tolerance and timeout inputs."
+terms = ["GSLB", "DNS synchronisation", "Declaration"]
+diagram = "python-onboarding-dns-probers"
+example = "onboarding-dns-probers-python-example"
+snippet = "inspect_general"
+primary_properties = ["synchronization_group_name", "synchronization_enabled", "synchronize_zone_files", "synchronization_time_tolerance", "synchronization_timeout"]
+
+[entities."bigip_control.model.gtm.GlobalSettingsGeneral"]
+family = "onboarding-dns-probers"
+context = "GlobalSettingsGeneral represents the native DNS general settings singleton."
+effect_title = "Inspect the projected group name, flags and timers"
+effect = "Read synchronization and synchronize_zone_files for the configured flags. Read synchronization_group_name, synchronization_time_tolerance and synchronization_timeout for the supplied group values. Use fresh operational evidence when you need the state of synchronisation."
+usage = "The example inspects the singleton projection without contacting any device."
+terms = ["GSLB", "DNS synchronisation", "Singleton", "Observation"]
+diagram = "python-onboarding-dns-probers"
+example = "onboarding-dns-probers-python-example"
+snippet = "inspect_globals"
+primary_properties = ["synchronization", "synchronize_zone_files", "synchronization_group_name", "synchronization_time_tolerance", "synchronization_timeout"]
+legacy_generated_effect = "read-allow-nxdomain-override"

@@ -1777,6 +1777,21 @@ Follow a declared data centre and compare device and virtual server settings wit
    bigip_control.document.onboarding.GslbServerDevices
    bigip_control.document.onboarding.GslbServerVirtualServers
 
+Read declared DNS prober pools and global settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read prober membership and inspect the separate DNS synchronisation settings.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.document.onboarding.GslbProberPool
+   bigip_control.document.onboarding.GslbProberPoolMembers
+   bigip_control.document.onboarding.GslbGlobals
+   bigip_control.document.onboarding.GslbGlobalsGeneral
+   bigip_control.model.gtm.GlobalSettingsGeneral
+
 Read onboarding management and module settings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
