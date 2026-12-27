@@ -76,8 +76,63 @@ Commit requests: 1
 
 ## Handle a stopped wait
 
-Use `-timeout` on calls that accept a wait limit. A timeout ends the caller
-wait and gives the code `bigip.wait.timeout`. An admitted run can still finish.
-Get the run with `$tx run` if needed. See
-[waits and callbacks](reference/adaptor/adaptor.md#waits-and-callbacks) before
-you use Tcl callbacks or `interp cancel`.
+Use `-timeout` in milliseconds to limit one caller wait. The timeout raises
+`{BIGIP CANCELLED bigip.wait.timeout …}`. If the run was admitted, it can
+continue after the wait ends. Keep the transaction and its request ID while
+admission settles. A run handle can be available through
+[`$tx run`](../../../tcl-api/Transaction.html#run) after the wait ends.
+
+<a id="continue-after-a-tcl-timeout"></a>
+
+<!-- example-links: tcl-named-run -->
+
+```tcl
+try {
+    set result [$tx commit -timeout 300]
+} trap {BIGIP CANCELLED bigip.wait.timeout} {message options} {
+    set fields [lindex [dict get $options -errorcode] 3]
+    if {[dict exists $fields run]} {
+        set active [$adaptor run [dict get $fields run]]
+    } else {
+        set active [$tx run]
+    }
+    if {$active eq {}} {
+        return -options $options $message
+    }
+    puts [dict get [$active status] state]
+    set result [$active outcome -timeout 10000]
+}
+puts [$result committed]
+```
+
+This excerpt takes a staged transaction and its adaptor. The first wait
+limits [`commit`](../../../tcl-api/Transaction.html#commit). After a timeout,
+`status` reads the journal and `outcome` can contact BIG-IP to continue the
+same attempt. The second timeout limits that wait separately. Preserve the
+original run ID if waiting ends again.
+
+A Tcl exchange or resolver can still need its interpreter to service
+callbacks after the caller stops waiting. The next SDK wait or the Tcl event
+loop can service them. Avoid calling the SDK from inside a callback that it
+is waiting for. `interp cancel` gives a Tcl `TCL CANCEL` error and can also
+interrupt the callback itself. See
+[waits and callbacks](reference/adaptor/adaptor.md#waits-and-callbacks).
+
+### Rehearse a timed-out wait
+
+From the source checkout, use the installed package on Tcl's package path
+and run the [native adaptor tests](../tests/adaptor/test-adaptor.tcl):
+
+```sh
+tclsh bindings/tcl/tests/adaptor/test-adaptor.tcl
+```
+
+In the [held-write case](../tests/adaptor/test-driver.tcl), the first native
+write is held after admission. The case checks the timeout's run ID, services
+callbacks with `vwait`, and verifies the original run commits once. A
+separate case verifies `TCL CANCEL` and the admitted transaction's run
+handle. The suite prints `Tcl <version>: adaptor layer verified`.
+
+[Named-run diagram](#tcl-execution-flow) ·
+[Cancellation](../../../docs/glossary.rst#term-Cancellation) ·
+[Admission and caller waits](../../../docs/design/async-calls.md#run-admission-and-caller-waits)

@@ -101,6 +101,7 @@ The complete script checks that the fixture received one commit.
 
 [Run outcome](../../../tcl-api/Run.html#outcome) ·
 [Error and recovery examples](errors.md) ·
+[Continue after a timed-out wait](errors.md#handle-a-stopped-wait) ·
 [Execution timeline](../../../docs/design/execution-timelines.md#recover-an-uncertain-result)
 
 ## Rehearse checkout publication and rollback
