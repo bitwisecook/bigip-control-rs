@@ -29,39 +29,48 @@ function valueOf(field) {
   }
 }
 
-/** Reads a virtual server with the objects that it uses, and a wide IP. */
-export async function readTopology(file, format, folder = "/Tenant/App") {
+/** Opens a selected archive and copies each requested view before releasing it. */
+async function readArchive(file, format, read) {
   await start();
-
-  // Open the archive as a device. The format is "scf", "ucs" or "qkview".
+  const bytes = new Uint8Array(await file.arrayBuffer());
   const drivers = new NativeDrivers();
-  drivers.addArchive("archive", file.name ?? "archive", new Uint8Array(await file.arrayBuffer()), format);
-  const adaptor = NativeAdaptor.open(drivers);
-  const device = adaptor.device("archive");
-
-  // Load one object and the objects that its links lead to. Each native object needs a call of free.
-  const load = (kind, name, follow = []) => {
-    const native = device.loadView(null, [device.key(kind, name)], JSON.stringify(follow), false);
-    try {
-      return loadedView(native);
-    } finally {
-      native.free();
-    }
-  };
+  let adaptor;
+  let device;
 
   try {
+    drivers.addArchive("archive", file.name ?? "archive", bytes, format);
+    adaptor = NativeAdaptor.open(drivers);
+    device = adaptor.device("archive");
+    return read((kind, name, follow = []) => {
+      const native = device.loadView(null, [device.key(kind, name)], JSON.stringify(follow), false);
+      try {
+        return loadedView(native);
+      } finally {
+        native.free();
+      }
+    });
+  } finally {
+    device?.free();
+    adaptor?.free();
+    drivers.free();
+  }
+}
+
+function requireObject(view, kind, name) {
+  const found = view.get(objectKey({ kind, name }));
+  if (found?.presence !== "present") throw new Error(`the archive has no ${kind} ${name}`);
+  return found;
+}
+
+/** Reads a virtual server with the objects that it uses, and a wide IP. */
+export function readTopology(file, format, folder = "/Tenant/App") {
+  return readArchive(file, format, load => {
     // Load the virtual server with its pool, the monitors of the pool and its iRules.
     // The steps after it use the view.
     const view = load("ltm/virtual", `${folder}/checkout`, ["default-pool.monitor", "rules"]);
-    const find = (kind, name) => {
-      const found = view.get(objectKey({ kind, name }));
-      if (found?.presence !== "present") throw new Error(`the archive has no ${kind} ${name}`);
-      return found;
-    };
-
     // Follow the link from the virtual server to its pool.
-    const virtual = find("ltm/virtual", `${folder}/checkout`);
-    const pool = find("ltm/pool", valueOf(virtual.field("default-pool")));
+    const virtual = requireObject(view, "ltm/virtual", `${folder}/checkout`);
+    const pool = requireObject(view, "ltm/pool", valueOf(virtual.field("default-pool")));
 
     // The rule of the monitors tells how many monitors must succeed. A pool without a rule uses "default".
     const policy = MonitorPolicy.parse(valueOf(pool.field("monitor")) ?? "default");
@@ -83,14 +92,44 @@ export async function readTopology(file, format, folder = "/Tenant/App") {
           interval: Number(valueOf(monitor.field("interval"))), timeout: Number(valueOf(monitor.field("timeout"))),
         })),
       rules: (valueOf(virtual.field("rules")) ?? []).map(name =>
-        ({ name, source: valueOf(find("ltm/rule", name).field("code")) })),
+        ({ name, source: valueOf(requireObject(view, "ltm/rule", name).field("code")) })),
       wideIp: { kind: wideIp.key.kind, poolLbMode: valueOf(wideIp.field("pool-lb-mode")),
         pools: [...wideIp.parts.values()].map(part => part.key.name) },
     };
-  } finally {
-    // Free the memory of the module, also after an error.
-    device.free();
-    adaptor.free();
-    drivers.free();
-  }
+  });
+}
+
+/** Reads the saved client TLS associations of one virtual server in an unencrypted UCS. */
+export function readTlsAssociation(file, listener = "/Shop/checkout") {
+  return readArchive(file, "ucs", load => {
+    const view = load("ltm/virtual", listener,
+      ["profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"]);
+    const virtual = requireObject(view, "ltm/virtual", listener);
+    const associations = [];
+
+    // A listener can have other profile kinds. Inspect only loaded client SSL profiles.
+    for (const attachment of virtual.parts.values()) {
+      if (attachment.key.kind !== "ltm/virtual/profiles") continue;
+      const name = valueOf(attachment.field("profile"));
+      const profile = view.get(objectKey({ kind: "ltm/profile/client-ssl", name }));
+      if (profile?.presence !== "present") continue;
+
+      for (const entry of profile.parts.values()) {
+        if (entry.key.kind !== "ltm/profile/client-ssl/cert-key-chain") continue;
+        const certName = valueOf(entry.field("cert"));
+        const keyName = valueOf(entry.field("key"));
+        if (certName === null || keyName === null) continue;
+        const certificate = requireObject(view, "sys/file/ssl-cert", certName);
+        const key = requireObject(view, "sys/file/ssl-key", keyName);
+        associations.push({
+          profile: profile.key.name,
+          certificate: certificate.key.name,
+          key: key.key.name,
+          serialNumber: valueOf(certificate.field("serial-number")),
+        });
+      }
+    }
+
+    return { listener: virtual.key.name, associations };
+  });
 }

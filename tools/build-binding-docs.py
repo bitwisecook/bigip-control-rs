@@ -139,7 +139,7 @@ EXAMPLE_FILES = {
              "bindings/wasm/examples/model/endpoint.mjs", "bindings/wasm/examples/adaptor/archive.mjs", "bindings/wasm/examples/adaptor/archive.html",
              "bindings/wasm/examples/driver/declared.mjs", "bindings/wasm/examples/secret/secrets.mjs", "bindings/wasm/examples/transport/drivers.mjs", "bindings/wasm/examples/driver/rest-target.mjs",
              "bindings/wasm/examples/profile/timing.mjs", "fixtures/profiler/rule-timing.json",
-             "fixtures/archive-objects.scf"),
+             "fixtures/archive-objects.scf", "fixtures/tls-path/backup.ucs"),
     "javascript": (*NODE_CALL_FIXTURE, "bindings/js/examples/adaptor/archive-evidence.mts",
                    "bindings/js/examples/adaptor/checked-pool-edit.mts",
                    "bindings/js/examples/adaptor/certificate_path.mts",

@@ -44,6 +44,28 @@ with zero members. A request for an absent object is a distinct case.
 
 ![The browser reads archive bytes into a view of observations. The view records the evidence supplied by that file.](../../../docs/guides/observation-flow.svg)
 
+## Follow saved certificate and key links
+
+Use the [saved TLS exercise](getting-started.md#read-a-saved-client-tls-association)
+to inspect one listener in the shared UCS. Its load follows
+`profiles.cert-key-chain.cert` and `profiles.cert-key-chain.key`. The
+copied [view](../../../wasm-api/interfaces/View.html) resolves the exact
+client SSL association after the native view is released. The report
+contains the configured names and observed certificate serial. It
+carries no private key bytes.
+
+```javascript
+import { readTlsAssociation } from "./archive.mjs";
+
+const { associations } = await readTlsAssociation(file, "/Shop/checkout");
+console.log(associations[0].serialNumber); // 4A0FC301
+```
+
+This excerpt uses the selected UCS as a browser `File`. Run the
+[complete page](../examples/adaptor/archive.html) with the local package
+[setup](getting-started.md#serve-the-examples-locally). The archive evidence
+does not establish a key match or a live TLS handshake.
+
 ## Run the complete browser example
 
 Install the Wasm package and use the

@@ -611,6 +611,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         shutil.copy(BINDING / "wasm/examples/adaptor/archive.mjs", archive_example)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
+        run("node", BINDING / "wasm/test/adaptor/certificate-path.mjs", entry,
+            archive_example.as_uri(), ROOT / "fixtures/tls-path/backup.ucs", env=env)
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"

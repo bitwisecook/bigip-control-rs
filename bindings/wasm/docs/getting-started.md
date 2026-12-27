@@ -52,6 +52,32 @@ the native view.
 [loadedView](../../../wasm-api/functions/loadedView.html) ·
 [Read saved evidence](archive-observation.md)
 
+## Read a saved client TLS association
+
+1. Open the [archive page](../examples/adaptor/archive.html).
+2. Set **Report** to **Saved TLS association (UCS)**.
+3. Select the [shared UCS fixture](../../../fixtures/tls-path/backup.ucs).
+
+The report follows the saved listener `/Shop/checkout` to its client SSL
+profile, then reads the linked certificate and key observations.
+
+```json
+{
+  "listener": "/Shop/checkout",
+  "associations": [{
+    "profile": "/Shop/shop-tls",
+    "certificate": "/Shop/shop.crt",
+    "key": "/Shop/shop.key",
+    "serialNumber": "4A0FC301"
+  }]
+}
+```
+
+[Read the complete browser module](../examples/adaptor/archive.mjs).
+The report gives the archived file references and certificate serial.
+Use the [native certificate example](../../js/docs/getting-started.md#read-a-saved-listener-and-tls-association)
+for key comparison.
+
 ## Check and recover a fixture change
 
 Use the [native browser fixture setup](checked-execution.md#initialise-the-native-browser-fixture)
@@ -104,7 +130,7 @@ both the file read and the module result. The excerpt prints `rolled_back 0`.
 
 | Connected goal | Current browser exercise and API | Remaining live evidence |
 | --- | --- | --- |
-| Custom TLS and HTTPS listener | The SCF exercise reads saved topology. The browser accepts archive bytes and can inspect saved configuration. This sample does not load a certificate or key. The browser package has no connected device driver or protected file writer. | Use a qualified native host to stage the disposable pair, attach it to the client SSL profile and virtual server, and observe HTTPS. Verify the update, ordered retirement and matching client, Configuration utility and exported SCF evidence. |
+| Custom TLS and HTTPS listener | The SCF exercise reads saved topology. The UCS exercise reads the saved certificate and key association and certificate serial. The browser package has no connected device driver or protected file writer. | Use a qualified native host to stage the disposable pair, attach it to the client SSL profile and virtual server, and observe HTTPS. Verify the update, ordered retirement and matching client, Configuration utility and exported SCF evidence. |
 | Grouped LTM and BIG-IP DNS | The fixture checks order and restoration in memory. The browser has no connected GTM, HA or ConfigSync executor. | Verify the writer, peer revision and serving state. Then verify GTM publication and its answer. Capture the inverse or retirement after a refusal. |
 
 [Browser driver availability](../README.md#driver-availability) ·

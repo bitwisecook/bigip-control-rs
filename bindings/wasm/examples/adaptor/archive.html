@@ -1,5 +1,11 @@
 <!doctype html>
-<!-- Select an archive and its format. The page shows a virtual server and a wide IP from it. The archive stays on your computer. -->
+<!-- Select a report and a local archive. The archive stays on your computer. -->
+<label>Report
+  <select id="report">
+    <option value="topology">Listener, pool and Wide IP</option>
+    <option value="tls">Saved TLS association (UCS)</option>
+  </select>
+</label>
 <label>Archive <input id="snapshot" type="file"></label>
 <label>Format
   <select id="format">
@@ -18,19 +24,31 @@
   }
 </script>
 <script type="module">
-  import { readTopology } from "./archive.mjs";
+  import { readTlsAssociation, readTopology } from "./archive.mjs";
+  const report = document.querySelector("#report");
   const input = document.querySelector("#snapshot");
   const format = document.querySelector("#format");
   const result = document.querySelector("#result");
+  report.addEventListener("change", () => {
+    format.disabled = report.value === "tls";
+    input.value = "";
+    result.textContent = "";
+  });
   input.addEventListener("change", async () => {
     if (!input.files.length) return;
+    report.disabled = input.disabled = format.disabled = true;
     try {
       // Read the archive in this page, and show the objects as JSON.
-      const fields = await readTopology(input.files[0], format.value);
+      const fields = report.value === "tls"
+        ? await readTlsAssociation(input.files[0])
+        : await readTopology(input.files[0], format.value);
       result.textContent = JSON.stringify(fields, null, 2);
     } catch (error) {
       // An error of the WebAssembly module is a text with JSON. Show its message.
       result.textContent = error.message ?? JSON.parse(error).message;
+    } finally {
+      report.disabled = input.disabled = false;
+      format.disabled = report.value === "tls";
     }
   });
 </script>
