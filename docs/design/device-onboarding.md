@@ -19,6 +19,7 @@ own these device settings.
 </figure>
 
 [Open the linked diagram](diagrams/device-onboarding-flow.svg) · [Diagram source](diagrams/device-onboarding-flow.dot) ·
+[Verify the handoff evidence](#verify-the-evidence-for-handoff) ·
 [Preview and qualification](execution-timelines.md#preview-and-qualification) ·
 [Admission and commit](execution-timelines.md#admit-and-commit) ·
 [Recover an uncertain result](execution-timelines.md#recover-an-uncertain-result)
@@ -161,6 +162,24 @@ cases, task settlement and lost replies. Check the
 using a write on a connected appliance.
 
 ## Hand a ready device to the estate
+
+### Verify the evidence for handoff
+
+Recheck the member and management authority from first contact. Verify the
+expected running build for the operation. Use the original run's result to
+decide which evidence is still needed.
+
+| Current evidence | Next decision |
+| --- | --- |
+| Native preview or DO advisory | Review the proposed effects against the current baseline. Qualify the operation before submission. The [native DNS exercise](#native-dns-preview-fixture) and [DO declaration inspection](#follow-the-declaration-into-native-objects) end at this review boundary. |
+| Native provisioning submitted | Confirm the intended module level, MCP `running`, and both configuration and provisioning readiness. If the acknowledgement was lost, those reads can settle the original run as `satisfied`. Record the verified settings before handing off. |
+| Successful named DO task | A DO run can be `committed` with an `incomplete` native audit. Read back the specific settings and services that the estate step needs on that member. |
+| DO task ID missing or outcome still in doubt | Keep the execution scope held. Reopen the original run on the same appliance and build. Poll the task ID from the receipt when available. For a reported rollback, compare fresh observations with the original baseline. |
+
+See the [onboarding evidence and fixtures](acceptance-evidence.md#accept-interrupted-onboarding-evidence)
+for the exact recovery conditions. Check the
+[requirements of the selected workload](../guides/binding-workflows.md#give-the-estate-evidence-for-the-selected-workload)
+before you admit its stage.
 
 Record the authority names, roles, management endpoints and topology. Use
 [the estate definition](estate-definition.md) to express placement and HA.
