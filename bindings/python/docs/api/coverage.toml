@@ -10958,6 +10958,32 @@ example = "onboarding-route-match-python-example"
 snippet = "inspect_route_domain"
 primary_properties = ["route_domain", "app_service"]
 
+[families.saved-routing-acl]
+title = "Read saved routing ACL fields and follow its configured route domain"
+source = "bindings/python/examples/adaptor/inspect_routing_acl_archive.py"
+expected = "Prefix entry 10: permit, exact True, both address fields opaque\nHost entry 20: 192.0.2.10 to 198.51.100.20, deny, exact False\nPrefix entry 30: permit, exact True, both address fields opaque\nRoute domain /Common/reviewAclDomain: not-loaded before follow, ID 45"
+example_caption = "Read saved rules from synthetic configuration and inspect the associated route domain"
+diagram_caption = "Select a saved rule from the ACL. Follow the route-domain link separately to inspect the native domain object."
+diagram_alt = "Device.load reads the routing ACL. Its entries give action and address evidence. Its route domain link points to a separate native object."
+design_title = "Read how the model projects a view"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect native rule field availability", target = "bigip_control.model.net.RoutingAccessListEntry" }, { action = "Read a declared routing ACL", target = "bigip_control.document.onboarding.RoutingAccessList" }, { action = "Read the native route domain", target = "bigip_control.model.net.RouteDomain" }]
+
+[entities."bigip_control.model.net.RoutingAccessListLinks"]
+family = "saved-routing-acl"
+context = "RoutingAccessListLinks gives the individual reference results for a native routing access list."
+effect_title = "Find the configured route domain"
+effect = "Read :attr:`route_domain <bigip_control.model.net.RoutingAccessListLinks.route_domain>` for the configured name and current link result. A reason of ``not-loaded`` says the current view lacks the target. Follow ``route-domain`` from the saved list in a new load to inspect the separate route domain."
+usage = "The complete archive example checks opposite actions and exact-match flags, opaque CIDR fields and typed bare host addresses. It then verifies the configured domain name and the separate object with ID 45. The saved data gives configuration evidence for this archive."
+terms = ["Routing access list", "Network prefix", "Route domain", "View"]
+diagram = "python-saved-routing-acl"
+example = "saved-routing-acl-python-example"
+snippet = "read_route_domain"
+primary_properties = ["route_domain"]
+linked_members = ["route_domain"]
+
 [families.onboarding-routing-filters]
 title = "Read declared routing access lists and AS-path filters"
 source = "bindings/python/examples/document/inspect_onboarding_routing_filters.py"
@@ -10969,7 +10995,7 @@ design_title = "Read how the device declaration relates to the native model"
 design = "docs/design/layers.md#engines"
 manual_title = "Plan a declared application in the Python manual"
 manual = "bindings/python/docs/index.html#plan-a-declared-application"
-related = [{ action = "Read a declared route map", target = "bigip_control.document.onboarding.RouteMap" }, { action = "Read the route map's match block", target = "bigip_control.document.onboarding.RouteMapEntriesMatch" }, { action = "Parse the onboarding declaration", target = "bigip_control.document.onboarding.parse" }]
+related = [{ action = "Read saved routing ACL field and route-domain evidence", target = "bigip_control.model.net.RoutingAccessListLinks" }, { action = "Read a declared route map", target = "bigip_control.document.onboarding.RouteMap" }, { action = "Read the route map's match block", target = "bigip_control.document.onboarding.RouteMapEntriesMatch" }, { action = "Parse the onboarding declaration", target = "bigip_control.document.onboarding.parse" }]
 
 [entities."bigip_control.document.onboarding.RoutingAccessList"]
 family = "onboarding-routing-filters"
@@ -11023,20 +11049,21 @@ primary_properties = ["name", "regex"]
 family = "onboarding-routing-filters"
 context = "RoutingAccessList represents a native routing access list and its keyed entries."
 effect_title = "Read the description and select a native entry by sequence"
-effect = "Read description for the native comment. Read entries and use a string key to locate a rule. The availability of the address fields in that rule can differ from the original declaration values."
+effect = "Read description for the native comment. Read entries and use a string key to locate a rule. The rule exposes the address fields that its source projected. The archive example reads a selected route-domain link and saved rule fields separately from the DO projection."
 usage = "The example projects both a host ACL and a prefix ACL, selects sequence 10 in each, and compares available fields."
 terms = ["Routing access list", "Observation", "Network prefix"]
 diagram = "python-onboarding-routing-filters"
 example = "onboarding-routing-filters-python-example"
 snippet = "inspect_acl_projection"
-primary_properties = ["description", "entries"]
+primary_properties = ["description", "entries", "links"]
+inherited_members = "_Holder"
 legacy_generated_effect = "read-description"
 
 [entities."bigip_control.model.net.RoutingAccessListEntry"]
 family = "onboarding-routing-filters"
 context = "RoutingAccessListEntry represents one native rule in the parent routing access list."
 effect_title = "Check address availability on the selected native entry"
-effect = "Read action and exact_match for the recorded rule settings. In the example, both projected address properties return values for bare host addresses. With the declared network prefixes, the same native getters raise NotLoadedError with code bigip.view.not-loaded. Read the typed declaration entry to inspect the supplied prefix lengths."
+effect = "Read action and exact_match for the recorded rule settings. In the example, both projected address properties return values for bare host addresses. With the declared network prefixes, the same native getters raise NotLoadedError with code bigip.view.not-loaded. Read the typed declaration entry to inspect the supplied prefix lengths. The archive example separately classifies explicit CIDR fields as opaque and checks the typed bare host values. The reviewed live inventory contained no entries, so the populated REST and tmsh prefix forms remain unverified."
 usage = "The complete example parses both rules with zero findings and checks both getter outcomes independently."
 terms = ["Routing access list", "Observation", "Network prefix"]
 diagram = "python-onboarding-routing-filters"

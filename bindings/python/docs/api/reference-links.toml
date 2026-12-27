@@ -4646,6 +4646,26 @@ domain = "model.net.RoutingRouteMapLinks#route_domain"
 "domain.path" = "document.DeviceLink#path"
 "NotLoadedError" = "errors.NotLoadedError"
 
+[diagram.python-saved-routing-acl]
+load = "Device#load"
+acl = "model.net.RoutingAccessList"
+entry = "model.net.RoutingAccessListEntry"
+route = "model.net.RoutingAccessListLinks#route_domain"
+
+[family_examples.saved-routing-acl]
+Device = "Device"
+"device.key" = "Device#key"
+"device.load" = "Device#load"
+"view.get" = "View#get"
+"followed_view.get" = "View#get"
+"result.get" = "model._kinds.Link#get"
+"net.RoutingAccessList" = "model.net.RoutingAccessList"
+"acl.links" = "model.net.RoutingAccessList#links"
+"net.RoutingAccessListLinks" = "model.net.RoutingAccessListLinks"
+"links.route_domain" = "model.net.RoutingAccessListLinks#route_domain"
+"net.RouteDomain" = "model.net.RouteDomain"
+"domain.id" = "model.net.RouteDomain#id"
+
 [diagram.python-onboarding-routing-filters]
 document = "document.onboarding.parse"
 acl = "document.onboarding.RoutingAccessList"
