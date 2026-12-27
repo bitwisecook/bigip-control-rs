@@ -150,7 +150,8 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
      * Suspends while it admits the run and waits for the outcome. After admission, cancelling
      * the coroutine ends the wait. Read [run] and call [Run.outcome] from an active coroutine.
      *
-     * <a href="../../../../bindings/kotlin/docs/core-workflow.html#run-the-fixture">Run the pool commit and inverse fixture</a>.
+     * <a href="../../../../bindings/kotlin/docs/errors-and-recovery.html#time-out-the-wait-after-admission">Time out a wait and resume the same run</a>
+     * · <a href="../../../../bindings/kotlin/docs/core-workflow.html#run-the-fixture">Run the pool commit and inverse fixture</a>.
      */
     suspend fun commit(): Outcome = Outcome(tx.commit().await())
 

@@ -238,7 +238,8 @@ public final class Transaction: Sendable {
     /// effect before admission, the request ends. If admission completed, ``run`` returns its
     /// handle. Use ``Run/outcome()`` from a task that is still active to continue the run.
     ///
-    /// [Run the pool commit and inverse fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html#run-the-fixture).
+    /// [Cancel a wait and resume the same run](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/errors-and-recovery.html#cancel-the-wait-after-admission)
+    /// · [Run the pool commit and inverse fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html#run-the-fixture).
     public func commit() async throws -> Outcome {
         let handle = self.handle
         return try await offThePool { call in

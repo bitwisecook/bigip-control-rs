@@ -74,7 +74,8 @@ public final class Run: Sendable {
     /// Await the recorded outcome or continue this run. An unfinished run can contact the device.
     /// The run can remain in doubt. Task cancellation ends the wait. Resume from an active task.
     ///
-    /// [Run the lost-reply fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/errors-and-recovery.html#rehearse-a-lost-reply).
+    /// [Cancel and rejoin an outcome wait](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/errors-and-recovery.html#cancel-the-wait-after-admission)
+    /// · [Run the lost-reply fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/errors-and-recovery.html#rehearse-a-lost-reply).
     public func outcome() async throws -> Outcome {
         let handle = self.handle
         return try await offThePool { call in

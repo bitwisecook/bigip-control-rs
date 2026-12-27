@@ -134,6 +134,26 @@ run = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun"
 wait = "python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit"
 outcome = "python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.outcome"
 
+[diagram.swift-wait-admission]
+source = "bindings/diagrams/async-commit.dot"
+
+[diagram.swift-wait-admission.nodes]
+draft = "swift-api/documentation/bigipadaptor/transaction/index.html"
+admission = "swift-api/documentation/bigipadaptor/transaction/submit%28%29/index.html"
+run = "swift-api/documentation/bigipadaptor/run/index.html"
+wait = "bindings/swift/docs/errors-and-recovery.md#cancel-admitted-wait-example"
+outcome = "swift-api/documentation/bigipadaptor/run/outcome%28%29/index.html"
+
+[diagram.kotlin-wait-admission]
+source = "bindings/diagrams/async-commit.dot"
+
+[diagram.kotlin-wait-admission.nodes]
+draft = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/index.html"
+admission = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/submit.html"
+run = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/index.html"
+wait = "bindings/kotlin/docs/errors-and-recovery.md#cancel-admitted-wait-example"
+outcome = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/outcome.html"
+
 [diagram.durable-run]
 source = "bindings/diagrams/durable-run.dot"
 
@@ -379,6 +399,26 @@ preview = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-t
 run = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/run.html"
 
 [example.kotlin-recover-run]
+run = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-adaptor/run.html"
+status = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/status.html"
+outcome = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/outcome.html"
+
+[example.swift-cancel-admitted-wait]
+Transaction = "swift-api/documentation/bigipadaptor/transaction/index.html"
+Adaptor = "swift-api/documentation/bigipadaptor/adaptor/index.html"
+Outcome = "swift-api/documentation/bigipadaptor/outcome/index.html"
+submit = "swift-api/documentation/bigipadaptor/transaction/submit%28%29/index.html"
+id = "swift-api/documentation/bigipadaptor/run/id/index.html"
+run = "swift-api/documentation/bigipadaptor/adaptor/run%28_%3A%29/index.html"
+status = "swift-api/documentation/bigipadaptor/run/status%28%29/index.html"
+outcome = "swift-api/documentation/bigipadaptor/run/outcome%28%29/index.html"
+
+[example.kotlin-cancel-admitted-wait]
+Transaction = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/index.html"
+Adaptor = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-adaptor/index.html"
+Outcome = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-outcome/index.html"
+submit = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-transaction/submit.html"
+id = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/id.html"
 run = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-adaptor/run.html"
 status = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/status.html"
 outcome = "kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-run/outcome.html"

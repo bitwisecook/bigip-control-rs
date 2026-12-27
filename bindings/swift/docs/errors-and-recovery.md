@@ -32,10 +32,10 @@ A nil error for an entry records success.
 
 ## Open the original run
 
-A cancelled task throws `CancellationError`. Before admission, the
-request ends and `tx.run` stays nil. After admission, save the ID from
-`tx.run` and continue from a task that is still active. On an uncertain
-reply, catch `BigipError.inDoubt(let detail)` and save `detail.run`.
+A cancelled wait throws `CancellationError`. If `tx.run` holds an admitted
+run, save its ID and continue from an active task. For the case where
+admission may still be settling, see [cancel the wait](#cancel-the-wait-after-admission).
+On an uncertain reply, catch `BigipError.inDoubt(let detail)` and save `detail.run`.
 
 The status call reads the journal. `outcome()` waits for or resumes the
 same run. To request a safe stop, call `stop()` on that run. Use the
@@ -74,3 +74,73 @@ for the request and its evidence. Return to the [pool workflow](core-workflow.md
 for a normal commit and inverse.
 
 [Download the recovery fixture](../Tests/ErrorMatrix/Sources/ErrorMatrix/main.swift)
+
+## Cancel the wait after admission
+
+[Cancellation](../../../docs/glossary.rst#term-Cancellation) · [Admission](../../../docs/glossary.rst#term-Admission) · [Run](../../../docs/glossary.rst#term-Run)
+
+<a id="wait-admission-diagram"></a>
+
+<!-- diagram: linked swift-wait-admission -->
+
+![A draft is admitted before its caller waits. The journal keeps the run after the wait is cancelled.](../../diagrams/async-commit.svg)
+
+The caller's wait and the admitted run have separate lifetimes. Before
+admission, qualification can read BIG-IP. If cancellation ends the request
+before admission, there is no run and no native write. An admitted run can
+continue after its caller stops waiting. If the handle is missing while
+admission is still settling, check again before replacing the request.
+
+Use `submit()` to finish admission before you limit the outcome wait. Save
+the request ID before admission and the run ID once admission returns. If the
+admission call itself is interrupted, [resolve it from the request ID](../../../docs/design/async-calls.md#run-admission-and-caller-waits)
+before submitting a replacement.
+
+Run this function from a task that stays active after it cancels the waiter.
+The transaction is already staged. The function admits it, cancels the child
+wait and reads the original run if the child reports cancellation.
+
+<a id="cancel-admitted-wait-example"></a>
+
+<!-- example-links: swift-cancel-admitted-wait -->
+
+```swift
+import BigipAdaptor
+
+func cancelWait(_ tx: Transaction, with adaptor: Adaptor) async throws -> Outcome {
+    let admitted = try await tx.submit()
+    let runID = admitted.id
+    let waiter = Task { try await admitted.outcome() }
+    waiter.cancel()
+
+    do {
+        return try await waiter.value
+    } catch is CancellationError {
+        try Task.checkCancellation()
+        let original = try await adaptor.run(runID)
+        let recorded = try await original.status()
+        print(recorded.state)
+        return try await original.outcome()
+    }
+}
+```
+
+The status call reads the journal without contacting BIG-IP. The outcome call
+can continue the same run and contact BIG-IP. Either call can throw. Handle
+its result before choosing another change.
+
+<a id="rehearse-a-cancelled-wait"></a>
+
+### Rehearse a cancelled wait
+
+From the repository root, use the [Swift build setup](../README.md#build)
+and run the two cases in the [native fixture tests](../Tests/BigipAdaptorTests/AdaptorTests.swift).
+
+```sh
+swift test --package-path bindings/swift \
+  --filter 'aCancelBeforeTheAdmissionEndsTheRequest|aCancelledTaskEndsTheWaitAndNotTheRun'
+```
+
+The first case holds a qualification read and verifies that the request ends
+with no run and no writes. The second cancels after admission, recovers the
+same run and verifies one commit.

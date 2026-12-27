@@ -32,9 +32,10 @@ per-participant outcomes. Inspect those records before another change.
 
 ## Open the original run
 
-Cancellation of the coroutine stops its wait. Before admission, the
-request ends and `tx.run` stays null. After admission, save the ID from
-`tx.run` and use an active coroutine with the same journal. For an
+Cancellation of the coroutine stops its wait. If `tx.run` holds an
+admitted run, save its ID and use an active coroutine with the same
+journal. For the case where admission may still be settling, see
+[time out the wait](#time-out-the-wait-after-admission). For an
 `InDoubtException`, save `error.run().orElseThrow()`.
 
 The status call reads the journal. Await `outcome()` for the same run.
@@ -79,3 +80,72 @@ for the request and its evidence. Return to the [pool workflow](core-workflow.md
 for a normal commit and inverse.
 
 [Download the recovery fixture](../test/driver/ErrorMatrix.kt)
+
+## Time out the wait after admission
+
+[Cancellation](../../../docs/glossary.rst#term-Cancellation) · [Admission](../../../docs/glossary.rst#term-Admission) · [Run](../../../docs/glossary.rst#term-Run)
+
+<a id="wait-admission-diagram"></a>
+
+<!-- diagram: linked kotlin-wait-admission -->
+
+![A draft is admitted before its caller waits. The journal keeps the run after the wait is cancelled.](../../diagrams/async-commit.svg)
+
+The caller's wait and the admitted run have separate lifetimes. Before
+admission, qualification can read BIG-IP. If cancellation ends the request
+before admission, there is no run and no native write. An admitted run can
+continue after its caller stops waiting. If the handle is missing while
+admission is still settling, check again before replacing the request.
+
+Use `submit()` to finish admission before you limit the outcome wait. Save
+the request ID before admission and the run ID once admission returns. If the
+admission call itself is interrupted, [resolve it from the request ID](../../../docs/design/async-calls.md#run-admission-and-caller-waits)
+before submitting a replacement.
+
+Call this suspending function from an active coroutine with a staged
+transaction. The timeout covers the first wait on the admitted run. After
+that timeout, the active outer coroutine reads and continues the same run.
+Cancellation of the outer coroutine still propagates.
+
+<a id="cancel-admitted-wait-example"></a>
+
+<!-- example-links: kotlin-cancel-admitted-wait -->
+
+```kotlin
+import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
+import io.github.bitwisecook.bigip.kotlin.adaptor.Outcome
+import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeout
+
+suspend fun waitForChange(tx: Transaction, adaptor: Adaptor, waitMillis: Long): Outcome {
+    val admitted = tx.submit()
+    val runId = admitted.id
+    return try {
+        withTimeout(waitMillis) { admitted.outcome() }
+    } catch (expired: TimeoutCancellationException) {
+        currentCoroutineContext().ensureActive()
+        val original = adaptor.run(runId)
+        println(original.status().state())
+        original.outcome()
+    }
+}
+```
+
+The status call reads the journal without contacting BIG-IP. The outcome call
+can continue the same run and contact BIG-IP. Either call can throw. Handle
+its result before choosing another change.
+
+<a id="rehearse-a-cancelled-wait"></a>
+
+### Rehearse a cancelled wait
+
+Run `AdaptorTestKt` from the [Kotlin build and test setup](../README.md#build-and-test).
+The [native fixture tests](../test/adaptor/AdaptorTest.kt) include
+`aCancellationBeforeTheAdmissionEndsTheRequest` and
+`aCancellationStopsOnlyTheWait`. They verify that cancellation during
+qualification leaves no run and no writes. Cancellation after admission
+allows the same run to complete with one commit. The suite prints
+`kotlin adaptor: ok` when its checks pass.

@@ -282,14 +282,16 @@ again. Do not edit them.
   continuation.
 - A cancellation of the task calls `bigip_call_cancel`. The wait stops at once,
   and the call throws `CancellationError`, never a `BigipError`.
-- Before the admission, the cancellation ends the request. Nothing is sent,
-  and `tx.run` stays `nil`. If the task is cancelled before the call starts,
-  the call does not start.
+- Before admission, cancellation ends the request without an admitted run
+  or a device write. Qualification can already have made device reads. If
+  the task was cancelled before the call starts, the call does not start.
 - After the admission, the run continues, and `tx.run` has it.
   `run.outcome()` gives the outcome later.
 - The binding gives no limit to a wait. To stop a wait at a limit, cancel its
   task with a timer, for example in a task group. It is a cancellation, with
   the same rules.
+
+[Cancel an outcome wait and resume the admitted run](docs/errors-and-recovery.md#cancel-the-wait-after-admission).
 
 ## Callbacks
 

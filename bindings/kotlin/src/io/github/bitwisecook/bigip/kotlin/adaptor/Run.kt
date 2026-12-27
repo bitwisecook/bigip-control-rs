@@ -59,7 +59,8 @@ class Run internal constructor(private val run: AsyncRun) {
      * Suspends to read the recorded outcome or continue this run. An unfinished run can contact
      * the device and can remain in doubt. Cancelling the coroutine ends the wait.
      *
-     * <a href="../../../../bindings/kotlin/docs/errors-and-recovery.html#rehearse-a-lost-reply">Run the lost-reply fixture</a>.
+     * <a href="../../../../bindings/kotlin/docs/errors-and-recovery.html#time-out-the-wait-after-admission">Time out and rejoin an outcome wait</a>
+     * · <a href="../../../../bindings/kotlin/docs/errors-and-recovery.html#rehearse-a-lost-reply">Run the lost-reply fixture</a>.
      */
     suspend fun outcome(): Outcome = Outcome(run.outcome().await())
 
