@@ -618,6 +618,26 @@ impl Connection {
         self.0.tmsh.clone().ok_or_else(|| self.refuse(what))
     }
 
+    /// Reads the roles of the shell login through its own binding.
+    pub(crate) fn tmsh_for_shell_access(&self) -> Option<Arc<dyn TmshCarrier>> {
+        if let Some(carrier) = &self.0.tmsh {
+            return Some(carrier.clone());
+        }
+        #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+        if matches!(
+            &self.0.base,
+            Base::Ssh {
+                route: SshRoute::Bash,
+                ..
+            }
+        ) {
+            let shell = self.0.shell.as_ref()?.clone();
+            let tmsh = bigip_transport::tmsh_over_shell::TmshOverShell::new(shell);
+            return Some(Arc::new(tmsh));
+        }
+        None
+    }
+
     /// The SSH carrier, if this connection uses SSH.
     #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
     #[must_use]
@@ -761,5 +781,66 @@ impl ByteSource for Connection {
 
     fn name(&self) -> &str {
         self.0.bytes.as_ref().map_or(self.0.kind, |b| b.name())
+    }
+}
+
+#[cfg(all(test, not(target_family = "wasm"), feature = "ssh"))]
+mod tests {
+    use std::sync::Mutex;
+
+    use bigip_adaptor::access::{Access, AccountRef};
+    use bigip_driver_tmsh::TmshDriver;
+
+    use super::*;
+
+    #[derive(Default)]
+    struct AccountShell(Mutex<Vec<ShellRequest>>);
+
+    impl ShellCarrier for AccountShell {
+        fn run(&self, _: &Call, _: &ShellRequest) -> Result<ShellReply, Problem> {
+            panic!("the login role must use the prepared read route")
+        }
+
+        fn read(&self, _: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+            self.0.lock().unwrap().push(request.clone());
+            Ok(ShellReply {
+                stdout: b"auth user stat-reader { partition-access { all-partitions { role admin } } shell bash }".to_vec(),
+                stderr: vec![],
+                exit: Some(0),
+            })
+        }
+    }
+
+    #[test]
+    fn shell_access_uses_the_explicit_bash_binding_without_exposing_a_tmsh_carrier() {
+        let shell = Arc::new(AccountShell::default());
+        let bash = Connection::new(Inner {
+            authority: Some("example".into()),
+            account: Some("stat-reader".into()),
+            base: Base::Ssh {
+                known_hosts: PathBuf::from("fixture-known-hosts"),
+                route: SshRoute::Bash,
+            },
+            shell: Some(shell.clone()),
+            ..Inner::of("Bash over SSH")
+        });
+        assert!(matches!(bash.carries(), Carries::Shell));
+        assert!(bash.tmsh_carrier("tmsh").is_err());
+        let roles = TmshDriver::new(bash.tmsh_for_shell_access().unwrap());
+        let account = AccountRef {
+            name: "stat-reader".into(),
+            authority: "example".into(),
+        };
+        let access = Access::read_tmsh(&Call::new(), &roles, account).unwrap();
+        assert!(access.grants.shell_statistics_driver("tmctl"));
+        assert_eq!(
+            shell.0.lock().unwrap().as_slice(),
+            &[ShellRequest::new(
+                "tmsh -q -c 'cd / ; list auth user stat-reader partition-access shell'"
+            )]
+        );
+        let custom = Connection::shell(shell.clone()).with_account("stat-reader");
+        assert!(custom.tmsh_for_shell_access().is_none());
+        assert_eq!(shell.0.lock().unwrap().len(), 1);
     }
 }

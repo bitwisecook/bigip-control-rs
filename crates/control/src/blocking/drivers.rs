@@ -719,8 +719,7 @@ impl Leaf {
                     .map(|exchange| access::rest_reader(exchange, account))
             } else {
                 connection
-                    .tmsh_carrier("the access of the tmctl account")
-                    .ok()
+                    .tmsh_for_shell_access()
                     .map(|carrier| access::tmsh_reader(carrier, account))
             }
         });
