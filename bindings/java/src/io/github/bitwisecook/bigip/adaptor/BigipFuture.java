@@ -11,7 +11,7 @@ import java.util.concurrent.Executor;
  * The future of one wait of the async API. {@link #cancel} ends the wait, and so does a timeout of
  * {@code orTimeout}. Before the admission, this also ends the request: the core sends no change, and
  * there is no run. After the admission, the run continues: {@code AsyncTransaction.run()} gives it,
- * and {@code Run.stop()} stops it.
+ * and {@code Run.stop()} requests a safe stop. Read the returned state to see the result.
  *
  * <p>The future completes on the {@link Executor} of its adaptor, so a dependent stage of the program
  * never runs on a thread of the core. {@code orTimeout} gives the JDK

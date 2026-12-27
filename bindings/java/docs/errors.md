@@ -6,12 +6,65 @@ A Java management call throws a typed
 [BigipException](../../../java-api/io/github/bitwisecook/bigip/errors/BigipException.html)
 for a binding error. Catch the subtype that your program can handle. Read
 `code()` for a stable diagnostic and `delivery()` to see what the adaptor knows
-about the exchange. Use `retryable()` before you repeat the same call.
+about the exchange. For a settled failure, use `retryable()` before
+repeating the same call. For an uncertain commit, keep and inspect the
+admitted run.
 
 [Admission](../../../docs/glossary.rst#term-Admission) ·
 [Delivery](../../../docs/glossary.rst#term-Delivery) ·
 [In doubt](../../../docs/glossary.rst#term-In-doubt) ·
 [Journal](../../../docs/glossary.rst#term-Journal)
+
+## Inspect a preview before admission
+
+Read [Preview.ready](../../../java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#ready())
+before deciding how to continue. An unread baseline can give `ready() == false`
+with an empty blocker list. Read the requirements in
+[Preview.json](../../../java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#json()),
+load the required baseline, then preview again. When a loaded preview gives
+typed blockers, inspect each [BigipException.code](../../../java-api/io/github/bitwisecook/bigip/errors/BigipException.html#code())
+and correct the draft or its evidence before you submit it. A ready preview
+permits you to continue to qualification, where the adaptor can read fresh
+device evidence.
+
+[Preview](../../../docs/glossary.rst#term-Preview) ·
+[Admission](../../../docs/glossary.rst#term-Admission) ·
+[Preview and qualification](../../../docs/design/execution-timelines.md#preview-and-qualification)
+
+<a id="java-preview-error-states"></a>
+
+<!-- diagram: linked java-preview-error-states -->
+
+![An unread or blocked draft requires evidence or correction before admission. Only an admitted run can reach an uncertain outcome.](../../../docs/design/diagrams/error-execution-state.svg)
+
+<a id="java-preview-decision-example"></a>
+
+<!-- example-links: java-preview-decisions -->
+
+```java
+var preview = tx.preview();
+if (!preview.ready()) {
+    for (var blocker : preview.blockers()) {
+        System.out.println(blocker.code());
+    }
+}
+```
+
+With the [checked pool example](../examples/adaptor/BigipCheckedChange.java)
+compiled as shown in [Getting Started](getting-started.md#set-the-sdk-location),
+run the preview-only case. It first loads a missing baseline, then inspects
+a separate draft whose pool cannot use the requested activation mode.
+
+```sh
+run_java BigipCheckedChange --preview-decisions
+```
+
+```text
+Before load: ready false, blockers 0
+After load: ready true
+Blocked preview: bigip.activation.kind
+Native writes: 0
+```
 
 ## Recover after a lost commit reply
 
@@ -78,12 +131,14 @@ interrupt flag set and throws `CancellationException`. After admission,
 `Transaction.run()` can still return the `Run`.
 
 An `AsyncTransaction.commit()` call returns `BigipFuture<AsyncOutcome>`.
-`BigipFuture` extends `CompletableFuture`. Cancelling the future stops
-the wait.
-`orTimeout` stops it with `TimeoutException` when the limit expires.
-`AsyncTransaction.run()` can return the admitted `AsyncRun`
-synchronously. `AsyncRun.status()` reads its status through a
-`BigipFuture<RunStatus>`. Keep that run ID when you inspect the result after a stopped wait.
+`cancel` or `orTimeout` ends the caller's wait. Before admission, that stop
+also ends the request without a device mutation. After admission, inspect
+the original transaction with
+[AsyncTransaction.run](../../../java-api/io/github/bitwisecook/bigip/adaptor/AsyncTransaction.html#run()).
+It returns the optional admitted handle synchronously.
+[AsyncRun.status](../../../java-api/io/github/bitwisecook/bigip/adaptor/AsyncRun.html#status())
+reads the journal through a `BigipFuture<RunStatus>`. Save that run ID for
+outcome or recovery. A timeout reports `TimeoutException` for the wait.
 
 [Java waits and cancellation](../../../docs/design/async-calls.md#java)
 · [AsyncTransaction](../../../java-api/io/github/bitwisecook/bigip/adaptor/AsyncTransaction.html)

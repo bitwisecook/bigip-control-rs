@@ -77,6 +77,8 @@ The inverse returns the ratio to 2 and leaves the neighbour at 1.
 The blocking API waits on the caller thread. See the
 [async API](errors.md#handle-a-stopped-wait) for future cancellation and
 run lookup. A preview uses evidence already loaded into the draft.
+See [preview decisions](errors.md#inspect-a-preview-before-admission) for an
+unread baseline and a typed blocker before admission.
 
 <a id="check-pool-preview"></a>
 

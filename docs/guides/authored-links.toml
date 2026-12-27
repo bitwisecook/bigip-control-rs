@@ -554,3 +554,25 @@ committed = "tcl-api/Outcome.html#committed"
 commit = "typescript-api/classes/Transaction.html#commit"
 run = "typescript-api/classes/Transaction.html#run"
 outcome = "typescript-api/classes/Run.html#outcome"
+
+[diagram.java-preview-error-states]
+source = "docs/design/diagrams/error-execution-state.dot"
+
+[diagram.java-preview-error-states.nodes]
+proposed = "java-api/io/github/bitwisecook/bigip/adaptor/Draft.html"
+blocked = "bindings/java/docs/errors.md#inspect-a-preview-before-admission"
+ready = "java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#ready()"
+admitted = "docs/design/execution-timelines.md#admit-and-commit"
+prepared = "docs/design/layers.md#two-phases-with-a-durable-decision"
+uncertain = "bindings/java/docs/errors.md#recover-after-a-lost-commit-reply"
+evidence = "java-api/io/github/bitwisecook/bigip/adaptor/Run.html#status()"
+committed = "docs/design/async-calls.md#recovering-an-admitted-run"
+no_effect = "docs/design/execution-timelines.md#state-and-evidence"
+inverse = "docs/design/estate-recovery-matrix.md"
+restored = "docs/design/reconciliation.md#state-transitions"
+
+[example.java-preview-decisions]
+preview = "java-api/io/github/bitwisecook/bigip/adaptor/Draft.html#preview()"
+ready = "java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#ready()"
+blockers = "java-api/io/github/bitwisecook/bigip/adaptor/Preview.html#blockers()"
+code = "java-api/io/github/bitwisecook/bigip/errors/BigipException.html#code()"
