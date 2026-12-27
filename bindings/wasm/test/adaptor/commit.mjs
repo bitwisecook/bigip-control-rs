@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const [moduleUrl] = process.argv.slice(2);
-const { initSync, NativeAdaptor, NativeDrivers, NativeFixture, useBrowserClock } = await import(moduleUrl);
+const { initSync, NativeAdaptor, NativeDriver, NativeDrivers, NativeFixture, useBrowserClock } = await import(moduleUrl);
 initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
 useBrowserClock();
 
@@ -75,4 +75,26 @@ const thrown = work => {
   assert.equal(JSON.parse(transaction.run.status()).state, "in-doubt");
   assert.deepEqual(JSON.parse(adaptor.recover()).map(({ state }) => state), ["committed"]);
   assert.equal(fixture.commits, 1);
+}
+
+{
+  const fixture = NativeFixture.withPool(POOL, JSON.stringify([[MEMBER, 2]]));
+  const ordered = NativeDriver.ordered([NativeDriver.fixture(fixture), NativeDriver.fixture(fixture)]);
+  const cached = ordered.cached(1000, 1048576);
+  const drivers = new NativeDrivers();
+  drivers.addDriver("site", cached);
+  ordered.free();
+  cached.free();
+  const adaptor = NativeAdaptor.open(drivers);
+  drivers.free();
+  const device = adaptor.device("site");
+  const fresh = device.loadView(null, [device.key("ltm/pool", POOL)], "[]", false);
+  const kept = device.loadViewKept(null, [device.key("ltm/pool", POOL)], "[]", false, 1000);
+  assert.equal(JSON.parse(fresh.document()).authority, "site");
+  assert.equal(JSON.parse(kept.document()).objects.length, 1);
+  kept.free();
+  fresh.free();
+  device.free();
+  adaptor.free();
+  fixture.free();
 }

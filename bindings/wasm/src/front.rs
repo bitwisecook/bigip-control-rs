@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::Duration;
 
-use bigip_control::blocking::{self, Driver, Providers};
+use bigip_control::blocking::{self, CacheOptions, Driver, ListDriver, ListRule, Providers};
 use bigip_control::driver::{
     archive::{self, ArchiveDriver},
     rest::RestDriver,
@@ -253,7 +253,68 @@ impl NativeFixture {
     }
 }
 
-/// The drivers of an adaptor, keyed by authority in driver order.
+/// One driver for a browser authority. It uses an archive, a fixture or a
+/// composition of drivers for the same source.
+#[wasm_bindgen]
+#[derive(Clone, Debug)]
+pub struct NativeDriver(Driver);
+
+#[wasm_bindgen]
+impl NativeDriver {
+    /// Makes a read-only driver from saved SCF, UCS or QKView bytes.
+    ///
+    /// # Errors
+    /// The record of the error for an unsupported format name.
+    pub fn archive(
+        name: &str,
+        bytes: &[u8],
+        format: Option<String>,
+    ) -> Result<NativeDriver, JsValue> {
+        let format = js(format
+            .map(|format| archive::parse_format(&format))
+            .transpose()
+            .map_err(Error::from))?;
+        let driver = ArchiveDriver::new(Connection::bytes(name, bytes.to_vec()));
+        Ok(Self(Driver::archive(&driver, format, None)))
+    }
+
+    /// Makes a driver that shares the state of the supplied fixture.
+    #[must_use]
+    pub fn fixture(fixture: &NativeFixture) -> NativeDriver {
+        Self(RestDriver::new(Connection::fixture(fixture.0.clone())).into())
+    }
+
+    /// Combines drivers for one authority using the ordered selection rule.
+    /// This call consumes the child handles.
+    ///
+    /// # Errors
+    /// The record of the error for an empty composition.
+    pub fn ordered(children: Vec<NativeDriver>) -> Result<NativeDriver, JsValue> {
+        if children.is_empty() {
+            return Err(thrown(&invalid("give one or more driver children")));
+        }
+        Ok(Self(
+            ListDriver::new(
+                children.into_iter().map(|driver| driver.0),
+                ListRule::Ordered,
+            )
+            .into(),
+        ))
+    }
+
+    /// Wraps a copy of the driver in a configuration cache. Call
+    /// `useBrowserClock` before using a cache.
+    #[must_use]
+    pub fn cached(&self, max_age_ms: u32, max_bytes: usize) -> NativeDriver {
+        let options =
+            CacheOptions::new(Duration::from_millis(u64::from(max_age_ms))).max_bytes(max_bytes);
+        Self(self.0.clone().cached(options))
+    }
+}
+
+/// Drivers by authority. Supply one per authority, with `NativeDriver.ordered`
+/// for an explicit composition. Earlier repeated registrations use the same
+/// ordered selection rule.
 #[wasm_bindgen]
 #[derive(Debug, Default)]
 pub struct NativeDrivers(BTreeMap<String, Vec<Driver>>);
@@ -279,26 +340,24 @@ impl NativeDrivers {
         bytes: &[u8],
         format: Option<String>,
     ) -> Result<(), JsValue> {
-        let format = js(format
-            .map(|format| archive::parse_format(&format))
-            .transpose()
-            .map_err(Error::from))?;
-        let driver = ArchiveDriver::new(Connection::bytes(name, bytes.to_vec()));
-        self.0
-            .entry(authority.into())
-            .or_default()
-            .push(Driver::archive(&driver, format, None));
+        let driver = NativeDriver::archive(name, bytes, format)?;
+        self.add_driver(authority, &driver);
         Ok(())
     }
 
     /// Adds a fixture device. It shares the state of the fixture.
     #[wasm_bindgen(js_name = addFixture)]
     pub fn add_fixture(&mut self, authority: &str, fixture: &NativeFixture) {
-        let driver = RestDriver::new(Connection::fixture(fixture.0.clone()));
+        self.add_driver(authority, &NativeDriver::fixture(fixture));
+    }
+
+    /// Registers one driver for an authority. The caller retains its handle.
+    #[wasm_bindgen(js_name = addDriver)]
+    pub fn add_driver(&mut self, authority: &str, driver: &NativeDriver) {
         self.0
             .entry(authority.into())
             .or_default()
-            .push(driver.into());
+            .push(driver.0.clone());
     }
 }
 
@@ -483,6 +542,23 @@ impl NativeDevice {
         follow: &str,
         whole: bool,
     ) -> Result<NativeView, JsValue> {
+        self.load_view_kept(kind, keys, follow, whole, 0)
+    }
+
+    /// Reads a view and permits retained answers younger than the caller and
+    /// driver age limits. Use `loadView` for a fresh read of the source.
+    ///
+    /// # Errors
+    /// The record of the error.
+    #[wasm_bindgen(js_name = loadViewKept)]
+    pub fn load_view_kept(
+        &self,
+        kind: Option<String>,
+        keys: Vec<NativeKey>,
+        follow: &str,
+        whole: bool,
+        max_age_ms: u32,
+    ) -> Result<NativeView, JsValue> {
         let follow = js(parse(follow, "follow").and_then(|f| texts(&f, "follow")))?;
         let mut read = Read {
             names: keys.into_iter().map(|k| k.0).collect(),
@@ -495,7 +571,14 @@ impl NativeDevice {
         } else if read.names.is_empty() {
             return Err(thrown(&invalid("give a kind or keys")));
         }
-        js(self.0.load(&Call::new(), read).map(NativeView))
+        js(self
+            .0
+            .load_kept(
+                &Call::new(),
+                read,
+                Duration::from_millis(u64::from(max_age_ms)),
+            )
+            .map(NativeView))
     }
 
     /// A transaction. No I/O.

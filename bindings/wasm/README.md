@@ -49,6 +49,17 @@ package. Read a saved listener and rehearse successful and refused publication.
 
 ## Driver availability
 
+Give each browser authority one `NativeDriver` with `NativeDrivers.addDriver`.
+`NativeDriver.archive` reads an archive and `NativeDriver.fixture` uses an
+in-memory device. `NativeDriver.ordered` combines drivers for the same fixture.
+It does not add a connection to a live device.
+
+Call `useBrowserClock` before using a cached fixture driver.
+`NativeDevice.loadView` reads the source. Use `loadViewKept` to accept a retained
+answer within a caller-supplied age limit. Both calls run synchronously in the
+browser module. The [driver tree](../../docs/design/api/adapter.md#driver-composition-diagram)
+shows where the cache and selection rule are used.
+
 `driverCapabilities` shows which drivers the package has.
 
 The archive driver reads the bytes of a saved configuration. These functions
