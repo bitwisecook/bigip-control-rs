@@ -1960,9 +1960,7 @@ For program code, use the public types that a view or transaction returns.
    bigip_control.model._kinds.Object
    bigip_control.model._kinds.Edit
 
-.. autosummary::
-   :toctree: api
-   :template: autosummary/generated-model-link.rst
-   :nosignatures:
+.. toctree::
+   :maxdepth: 1
 
-   bigip_control.model._kinds.Link
+   api/bigip_control.model._kinds.Link
