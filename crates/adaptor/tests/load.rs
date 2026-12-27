@@ -1233,6 +1233,7 @@ impl HttpExchange for Caches {
 #[test]
 fn a_kind_with_records_of_the_running_system_is_not_configuration() {
     for kind in [
+        "gtm/persist",
         "ltm/persistence/persist-records",
         "ltm/profile/ramcache",
         "ltm/profile/wa-cache",
@@ -1263,6 +1264,37 @@ fn a_kind_with_records_of_the_running_system_is_not_configuration() {
         .map(|native| native.input.name.as_deref())
         .collect();
     assert_eq!(names, [Some("/P/web")]);
+}
+
+#[test]
+fn persistence_records_refuse_configuration_reads_before_either_carrier() {
+    struct NoSend;
+
+    impl HttpExchange for NoSend {
+        fn exchange(&self, _call: &Call, _request: &HttpRequest) -> Result<HttpReply, Problem> {
+            panic!("a persistence table must not be read as REST configuration");
+        }
+    }
+
+    impl TmshCarrier for NoSend {
+        fn run(&self, _call: &Call, _request: &TmshRequest) -> Result<TmshReply, Problem> {
+            panic!("a persistence table must not be read as tmsh configuration");
+        }
+    }
+
+    for kind in ["gtm/persist", "ltm/persistence/persist-records"] {
+        let whole = Read::kind(kind).whole();
+        let named = Read::key(ObjectRef::new(kind, "/Common/example"));
+        for request in [whole, named] {
+            for error in [
+                read(RestCodec::new(NoSend), &request).unwrap_err(),
+                read(TmshCodec::new(NoSend), &request).unwrap_err(),
+            ] {
+                assert_eq!(error.class, Class::Unsupported, "{kind}");
+                assert_eq!(error.code, "bigip.load.runtime", "{kind}");
+            }
+        }
+    }
 }
 
 #[test]

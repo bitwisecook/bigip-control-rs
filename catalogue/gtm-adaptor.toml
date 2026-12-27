@@ -1,0 +1,13 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[source]
+name = "gtm-adaptor"
+origin = "F5 BIG-IP tmsh reference for the show-only gtm persist component (https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/gtm/gtm_persist.html) and BIG-IP 21.1 MCP schema for gtm_persist_stat"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "runtime"
+id = "gtm/persist"
