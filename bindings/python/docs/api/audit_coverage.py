@@ -387,6 +387,8 @@ def validate_rendered(site, inventory):
         required_ids = {entity, example_id, *diagram_ids, *review.get("section_ids", ("system-context",))}
         required_ids.update(f"{entity}.{member}" for member in review.get("required_members", ()))
         required_ids.update(f"{entity}.{field['name']}" for field in review.get("public_fields", ()))
+        if previous_effect := review.get("legacy_generated_effect"):
+            required_ids.update({previous_effect, "next-use", f"{namespace}-diagram", f"{namespace}-python-example"})
         for fragment in sorted(required_ids - document.ids):
             failures.append(f"{entity}: missing #{fragment}")
         for key in ("context", "effect", "usage"):

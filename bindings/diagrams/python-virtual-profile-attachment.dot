@@ -1,0 +1,14 @@
+digraph python_virtual_profile_attachment {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="VirtualLinks.profiles\nNamed attachments in the view"];
+    attached [label="VirtualProfile\nAttachment context"];
+    target [label="VirtualProfileLinks.profile\nTarget name, object or reason"];
+    draft [label="VirtualEdit.profiles\nNamed attachment drafts"];
+    part [label="VirtualProfileEdit\nDraft context on one attachment"];
+    preview [label="Transaction.preview\nOwner and scoped part path"];
+    view -> attached [label="select named attachment"];
+    attached -> target [label="inspect link"];
+    draft -> part [label="select named attachment"];
+    part -> preview [label="review after loading baseline"];
+}

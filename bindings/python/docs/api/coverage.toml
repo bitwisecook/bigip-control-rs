@@ -4838,7 +4838,7 @@ usage = "The example awaits this read and verifies that the configuration gate p
 diagram = "python-device-reports"
 example = "device-reports-python-example"
 snippet = "read_async"
-terms = ["Authority", "Baseline", "Fixture"]
+terms = ["Authority", "Baseline", "Fixture", "MCP"]
 primary_properties = ["mcp_phase", "config", "license", "provision", "configuration_ready"]
 
 [entities."bigip_control.transport.fixture.FixtureDevice"]
@@ -5438,3 +5438,1042 @@ context = "Generated observation classes use this implementation base. Obtain a 
 [implementation."bigip_control.model._kinds.Edit"]
 public = "bigip_control.model.ltm.PoolEdit"
 context = "Generated draft classes use this implementation base. Obtain a public typed draft through Transaction.edit()."
+
+[families.client-ssl-certificate-path]
+title = "Follow a Client SSL profile to its certificate and key"
+source = "bindings/python/examples/adaptor/certificate_path.py"
+inputs = ["fixtures/tls-path/backup.ucs"]
+arguments = ["fixtures/tls-path/backup.ucs", "--check-fixture"]
+expected = "Client SSL: /Shop/shop-tls, entry shop\nPair matches: /Shop/shop.crt and /Shop/shop.key\nPair differs: /Shop/old.crt and /Shop/shop.key\nPair unknown: /Shop/locked.key; bigip.view.not-readable"
+example_caption = "Read Client SSL certificate links and distinguish three pair outcomes in a saved archive"
+diagram_caption = "The listener links to a Client SSL profile. Its named chain entry links to the certificate and key records."
+diagram_alt = "A Virtual links to ProfileClientSsl. Its cert_key_chain contains ProfileClientSslCertKeyChain. The entry refers to FileSslCert and FileSslKey. Certificate matches checks the recorded public-key evidence."
+design_title = "Read the certificate and key model and carrier evidence"
+design = "docs/design/layers.md#certificates-and-keys"
+manual_title = "Follow typed certificate links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#typed-classes-for-each-kind"
+related = [{ action = "Read the listener and profile links", target = "bigip_control.model.ltm.Virtual" }, { action = "Open the saved source", target = "bigip_control.ArchiveDriver" }]
+
+[entities."bigip_control.model.ltm.ProfileClientSsl"]
+family = "client-ssl-certificate-path"
+context = "ProfileClientSsl is the observed profile for TLS on the client side of a virtual server. This profile holds the certificate choices that the listener can present to clients, including selection by SNI. The upstream TLS connection uses a Server SSL profile."
+effect_title = "Select the client profile and follow its certificate entries"
+effect = "Use Virtual.profiles.of(ProfileClientSsl) to select this kind. Read cert_key_chain for the named certificate choices. Request the certificate and key link paths when loading the virtual server. Reading the profile from the returned view is local."
+usage = "The archive example selects /Shop/shop-tls and uses its named shop entry. The same code works when a listener has more than one named certificate choice."
+diagram = "python-client-ssl-certificate-path"
+example = "client-ssl-certificate-path-python-example"
+snippet = "entries"
+terms = ["Observation", "Object path", "Fixture", "Client SSL profile", "Certificate and key chain entry", "SNI", "Server SSL profile"]
+primary_properties = ["cert_key_chain", "defaults_from", "cert", "key"]
+architecture = true
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+
+[entities."bigip_control.model.ltm.ProfileClientSslCertKeyChain"]
+family = "client-ssl-certificate-path"
+context = "ProfileClientSslCertKeyChain is one named certificate choice in a Client SSL profile. Its object identity includes the parent profile."
+effect_title = "Use the complete chain entry when you inspect a certificate choice"
+effect = "Read cert and key for the files configured together. Read chain for the optional certificate chain. A field can be absent, or its link target can be unavailable in the view. If you need the exact reason, inspect the link state."
+usage = "The archive example reads the shop entry and obtains its two file objects before calling the certificate match check."
+diagram = "python-client-ssl-certificate-path"
+example = "client-ssl-certificate-path-python-example"
+snippet = "check_fixture"
+terms = ["Observation", "View", "Object path", "Certificate and key chain entry", "Client SSL profile"]
+primary_properties = ["cert", "key", "chain", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-passphrase"
+
+
+[entities."bigip_control.model.sys.FileSslCert"]
+family = "client-ssl-certificate-path"
+context = "FileSslCert is the observed certificate file and its reported X.509 fields, such as the subject, serial number and validity dates."
+effect_title = "Check whether the recorded key belongs to the certificate"
+effect = "Call matches() with FileSslKey to compare the public-key evidence already in the view. It returns True or False when both inputs have the required evidence. Missing evidence can raise a typed error. This does not verify a certificate chain or check a live TLS connection."
+usage = "The fixture shows a matching pair, a pair with different public keys and an encrypted key with unavailable public-key evidence. It prints a different result for each case."
+diagram = "python-client-ssl-certificate-path"
+example = "client-ssl-certificate-path-python-example"
+snippet = "check_fixture"
+terms = ["Observation", "Revision", "Fixture", "Certificate and key chain entry"]
+primary_properties = ["serial_number", "subject", "not_after", "public_key"]
+inherited_members = "Object"
+calls = [{ method = "matches", effect = "Compares the public-key identities held in the view and can raise an error when the evidence is unavailable." }]
+legacy_generated_effect = "read-key-type"
+
+
+[entities."bigip_control.model.sys.FileSslKey"]
+family = "client-ssl-certificate-path"
+context = "FileSslKey is a read-only observation of the key file and its metadata. A certificate chain entry can link to it."
+effect_title = "Use the public-key evidence when the source provides it"
+effect = "Read the key object from the chain entry. public_key gives the digest of the public key when the source can report it. The certificate match check can refuse an encrypted key when its public-key evidence was unavailable."
+usage = "The fixture verifies the configured key paths, then distinguishes the accessible key from an encrypted key for which the archive gives no match decision."
+diagram = "python-client-ssl-certificate-path"
+example = "client-ssl-certificate-path-python-example"
+snippet = "check_fixture"
+terms = ["Observation", "Object path", "Fixture", "Certificate and key chain entry"]
+primary_properties = ["public_key", "key_type", "key_size", "revision"]
+legacy_generated_effect = "read-key-type"
+
+
+[families.client-ssl-link-states]
+title = "Distinguish configured, loaded and unconfigured SSL links"
+source = "bindings/python/examples/adaptor/certificate_path.py"
+inputs = ["fixtures/tls-path/backup.ucs"]
+arguments = ["fixtures/tls-path/backup.ucs", "--check-links"]
+expected = "Parent profile: /Common/clientssl; not-loaded\nEntry certificate: /Shop/shop.crt; loaded\nEntry key: /Shop/shop.key; loaded\nOptional chain: not-configured"
+example_caption = "Inspect the link evidence in a saved archive"
+diagram_caption = "The profile and its entry expose link states, including a named target outside the selected follow paths."
+diagram_alt = "ProfileClientSslLinks keeps the configured parent name. ProfileClientSslCertKeyChainLinks gives the states of the certificate, key and optional chain."
+design_title = "Read the model link and target state rules"
+design = "docs/design/object-model.md#links"
+manual_title = "Follow an object and inspect its links in Python"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Read the profile and chain entries", target = "bigip_control.model.ltm.ProfileClientSsl" }, { action = "Read the certificate and key of an entry", target = "bigip_control.model.ltm.ProfileClientSslCertKeyChain" }]
+
+[families.ssl-profile-drafts]
+title = "Preview fields on the client and upstream TLS profiles"
+source = "bindings/python/examples/adaptor/tls_profile_drafts.py"
+expected = "Server SSL: expected certificate name old-backend.example.test; SNI upstream-sni.example.test\nClient draft: server-name web-new.example.test\nServer draft: authenticate-name new-backend.example.test"
+example_caption = "Read the upstream profile and preview one field on each side"
+diagram_caption = "Client and Server SSL profiles use distinct fields and draft types."
+diagram_alt = "The Client SSL profile draft can change the name used for profile selection. The Server SSL profile draft can change the expected certificate name. A Transaction compares both proposed fields to the baseline."
+design_title = "Read the object model draft and change rules"
+design = "docs/design/object-model.md#changes-to-objects"
+manual_title = "Read a baseline and preview edits in the Python manual"
+manual = "bindings/python/docs/adaptor.html#load-and-preview-the-edits"
+related = [{ action = "Inspect the Client SSL observation", target = "bigip_control.model.ltm.ProfileClientSsl" }, { action = "Inspect the checked transaction and its methods", target = "bigip_control.Transaction" }]
+
+[entities."bigip_control.model.ltm.ProfileClientSslLinks"]
+family = "client-ssl-link-states"
+context = "ProfileClientSslLinks keeps the named targets and resolution of links directly on one Client SSL profile."
+effect_title = "Distinguish a configured name from a loaded target"
+effect = "Read defaults_from for the parent template and inspect its name and reason before calling get(). Access to the returned links is local. For the files of a named certificate choice, use the links on its chain entry."
+usage = "The example finds the configured parent /Common/clientssl with reason not-loaded. Its certificate and key links are read on the entry instead."
+terms = ["Client SSL profile", "Observation", "View"]
+diagram = "python-client-ssl-link-states"
+example = "client-ssl-link-states-python-example"
+snippet = "check_links"
+primary_properties = ["defaults_from", "cert", "key", "chain"]
+
+[entities."bigip_control.model.ltm.ProfileClientSslCertKeyChainLinks"]
+family = "client-ssl-link-states"
+context = "ProfileClientSslCertKeyChainLinks gives the link states of the files in one named certificate choice."
+effect_title = "Check the target state before reading a linked file"
+effect = "Read cert, key and chain as link records. Use the name and reason to inspect a target, or call get() when the link found the object. A chain with no configured target can report not-configured."
+usage = "The example verifies that the certificate and key targets were loaded, and distinguishes those results from an unconfigured optional chain."
+terms = ["Certificate and key chain entry", "Object path", "Observation"]
+diagram = "python-client-ssl-link-states"
+example = "client-ssl-link-states-python-example"
+snippet = "check_links"
+primary_properties = ["cert", "key", "chain"]
+
+[entities."bigip_control.model.ltm.ProfileServerSsl"]
+family = "ssl-profile-drafts"
+context = "ProfileServerSsl holds the observed TLS profile for connections from BIG-IP to an upstream server."
+effect_title = "Compare the upstream SNI and expected certificate name separately"
+effect = "Read server_name for the configured SNI. Read authenticate_name for the expected name in the server certificate. These values can differ. The profile also references the certificate authority configuration used when it authenticates the upstream server."
+usage = "The fixture reads different configured names for SNI and the certificate. The later draft changes only the expected certificate name on this profile."
+terms = ["Server SSL profile", "SNI", "Observation"]
+diagram = "python-ssl-profile-drafts"
+example = "ssl-profile-drafts-python-example"
+snippet = "preview_profile_edits"
+primary_properties = ["server_name", "authenticate_name", "ca_file", "authenticate"]
+legacy_generated_effect = "read-description"
+
+
+[entities."bigip_control.model.ltm.ProfileClientSslEdit"]
+family = "ssl-profile-drafts"
+context = "ProfileClientSslEdit is a typed draft of changes to the TLS profile between a client and a BIG-IP listener."
+effect_title = "Preview a change to the client profile name"
+effect = "Get the draft through Transaction.edit() using the typed profile key. Set server_name to propose the name, or use clear_server_name() to request the default. Property assignment is local. Load the baseline and inspect the preview before qualification and admission."
+usage = "The example proposes one server-name field on /P/frontend and checks the exact preview path, with no admitted run."
+terms = ["Client SSL profile", "SNI", "Draft", "Preview"]
+diagram = "python-ssl-profile-drafts"
+example = "ssl-profile-drafts-python-example"
+snippet = "preview_profile_edits"
+primary_properties = ["server_name", "cert_key_chain"]
+legacy_generated_effect = "set-or-clear-description"
+
+
+[entities."bigip_control.model.ltm.ProfileServerSslEdit"]
+family = "ssl-profile-drafts"
+context = "ProfileServerSslEdit is a typed draft of changes to the TLS profile between BIG-IP and its upstream server."
+effect_title = "Preview the expected certificate name independently of SNI"
+effect = "Get the draft through Transaction.edit() using the server-side profile key. Set authenticate_name to propose the expected certificate name. server_name is a separate proposal for the SNI sent upstream. Loading and previewing the draft sends no mutation."
+usage = "The example changes the expected certificate name for /P/backend and verifies that the preview does not edit its SNI field."
+terms = ["Server SSL profile", "SNI", "Draft", "Preview"]
+diagram = "python-ssl-profile-drafts"
+example = "ssl-profile-drafts-python-example"
+snippet = "preview_profile_edits"
+primary_properties = ["authenticate_name", "server_name", "ca_file"]
+legacy_generated_effect = "set-or-clear-description"
+
+[families.as3-https-tls]
+title = "Follow the two TLS sides of an AS3 HTTPS service"
+source = "bindings/python/examples/document/trace_as3_tls.py"
+inputs = ["fixtures/documents/as3.json"]
+arguments = ["fixtures/documents/as3.json"]
+expected = "Client-facing TLS: /shop/web/tls -> /shop/web/certificate\nUpstream TLS: /shop/web/upstream; SNI backend.example.test\nExisting upstream profile reference: /Common/serverssl"
+example_caption = "Parse a local declaration and follow the certificate and upstream profile references"
+diagram_caption = "The AS3 service points to one TLS role on each side of the BIG-IP."
+diagram_alt = "ServiceHttps points to TlsServer on the client-facing side and TlsClient on the upstream side. A TLS Server certificate entry points to Certificate. An upstream setting can instead name a device profile as DeviceLink."
+design_title = "Read the engine and typed-declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Read the typed device reference", target = "bigip_control.document.DeviceLink" }, { action = "Inspect the observed Client SSL profile", target = "bigip_control.model.ltm.ProfileClientSsl" }, { action = "Inspect the observed upstream SSL profile", target = "bigip_control.model.ltm.ProfileServerSsl" }]
+
+[entities."bigip_control.document.as3.ServiceHttps"]
+family = "as3-https-tls"
+context = "ServiceHttps is the typed view of an AS3 Service_HTTPS block in a local declaration."
+effect_title = "Follow the TLS settings on each side of the service"
+effect = "Read server_tls for the client-facing connection, where BIG-IP acts as the TLS server. Read client_tls for the upstream connection, where BIG-IP acts as the TLS client. A reference can lead to a local block or to a DeviceLink for a configured profile."
+usage = "The example follows both local blocks and then checks a variant whose upstream TLS settings refer to /Common/serverssl on the device."
+terms = ["Declaration", "Client SSL profile", "Server SSL profile"]
+diagram = "python-as3-https-tls"
+example = "as3-https-tls-python-example"
+snippet = "read_client_facing"
+primary_properties = ["server_tls", "client_tls", "pool"]
+
+[entities."bigip_control.document.as3.TlsServer"]
+family = "as3-https-tls"
+context = "TlsServer represents an AS3 TLS_Server block for client-facing TLS."
+effect_title = "Inspect the certificate choices of the listener"
+effect = "Follow ServiceHttps.server_tls to the local block when the service uses a document reference. Read certificates for the ordered entries and the certificate of each entry for the referenced material."
+usage = "The example follows the service to /shop/web/tls and reads the certificate chosen by its first entry."
+terms = ["Declaration", "Client SSL profile", "Certificate and key chain entry"]
+diagram = "python-as3-https-tls"
+example = "as3-https-tls-python-example"
+snippet = "read_client_facing"
+primary_properties = ["certificates", "authentication_mode", "cipher_group"]
+
+[entities."bigip_control.document.as3.TlsServerCertificates"]
+family = "as3-https-tls"
+context = "TlsServerCertificates represents one certificate choice inside an AS3 TLS_Server block."
+effect_title = "Read the certificate reference and the choice settings"
+effect = "Read certificate for the linked AS3 Certificate block. Inspect match_to_sni, sni_default and enabled when you need to understand which clients can use an entry. Reading these fields does not start TLS."
+usage = "The example reads the first entry and verifies that the referenced certificate records the entry as its user."
+terms = ["Declaration", "SNI", "Certificate and key chain entry"]
+diagram = "python-as3-https-tls"
+example = "as3-https-tls-python-example"
+snippet = "read_client_facing"
+primary_properties = ["certificate", "match_to_sni", "sni_default", "enabled"]
+
+[entities."bigip_control.document.as3.Certificate"]
+family = "as3-https-tls"
+context = "Certificate represents certificate and key input in an AS3 declaration."
+effect_title = "Trace which TLS entry uses a Certificate block"
+effect = "Use node.path and node.used_by to locate the block and its referrers. Certificate data can be literal material or a reference to a configured file. Treat private_key, passphrase and PKCS#12 input as secret values."
+usage = "The example traces /shop/web/certificate to the exact referring certificate entry. It prints paths only."
+terms = ["Declaration", "Object path", "Certificate and key chain entry"]
+diagram = "python-as3-https-tls"
+example = "as3-https-tls-python-example"
+snippet = "inspect_certificate"
+primary_properties = ["certificate", "private_key", "chain_ca"]
+
+[entities."bigip_control.document.as3.TlsClient"]
+family = "as3-https-tls"
+context = "TlsClient represents an AS3 TLS_Client block for TLS from BIG-IP to an upstream server."
+effect_title = "Check the upstream SNI and certificate validation inputs"
+effect = "Read server_name for the SNI value and inspect validate_certificate and trust_ca for the requested validation. A configured trust CA can be a DeviceLink. Parsing preserves that reference for a later device read."
+usage = "The local declaration adds one upstream TLS block, a server name and referenced trust CA. A second parse uses a device profile instead of a local block."
+terms = ["Declaration", "Server SSL profile", "SNI"]
+diagram = "python-as3-https-tls"
+example = "as3-https-tls-python-example"
+snippet = "read_upstream"
+primary_properties = ["server_name", "validate_certificate", "trust_ca"]
+
+[families.as3-backend-references]
+title = "Follow an AS3 service to its members, monitor and iRule"
+source = "bindings/python/examples/document/read_as3.py"
+inputs = ["fixtures/documents/as3.json"]
+arguments = ["--backend", "fixtures/documents/as3.json"]
+expected = "Static members: 198.51.100.1, 198.51.100.2; port 8443\nMonitor: http and /shop/web/health; receive ok\nRule: /shop/web/rule; used by /shop/web/service"
+example_caption = "Read the service's backend and rule input from a local declaration"
+diagram_caption = "The service refers to a pool and an iRule. The pool contains the member and monitor settings."
+diagram_alt = "ServiceHttps points to its Pool and IRule. The Pool contains a PoolMember with the static variant and points to a Monitor with the HTTP variant."
+design_title = "Read the engine and typed-declaration boundary"
+design = "docs/design/layers.md#engines"
+manual_title = "Plan a declared application in the Python manual"
+manual = "bindings/python/docs/index.html#plan-a-declared-application"
+related = [{ action = "Inspect the declared service", target = "bigip_control.document.as3.ServiceHttps" }, { action = "Inspect the declared pool", target = "bigip_control.document.as3.Pool" }, { action = "Find where a block is used", target = "bigip_control.document.DocumentNode" }]
+
+[entities."bigip_control.document.as3.PoolMember"]
+family = "as3-backend-references"
+context = "PoolMember is the common type for one member declaration inside an AS3 Pool."
+effect_title = "Identify how the member addresses are supplied"
+effect = "Read address_discovery to select the applicable variant. Read service_port for the port shared by the declared endpoints of that entry. A single entry can give several addresses or instructions to discover addresses."
+usage = "The example reads one entry from Pool.members and checks that it is the static variant before reading its two explicit addresses."
+terms = ["Declaration", "Backend pool"]
+diagram = "python-as3-backend-references"
+example = "as3-backend-references-python-example"
+snippet = "inspect_members"
+primary_properties = ["address_discovery", "service_port", "server_addresses"]
+
+[entities."bigip_control.document.as3.PoolMemberStatic"]
+family = "as3-backend-references"
+context = "PoolMemberStatic represents an AS3 member with static address discovery."
+effect_title = "Read addresses and the common service port"
+effect = "Read the inherited server_addresses and service_port to list the endpoints supplied directly as addresses. Other static input forms can supply a configured node reference. Read a device observation separately when you need installed members or live availability."
+usage = "The example verifies that the one static entry supplies 198.51.100.1 and 198.51.100.2 with port 8443."
+terms = ["Declaration", "Backend pool", "Observation"]
+diagram = "python-as3-backend-references"
+example = "as3-backend-references-python-example"
+snippet = "inspect_members"
+
+[entities."bigip_control.document.as3.Monitor"]
+family = "as3-backend-references"
+context = "Monitor is the common type for a named AS3 monitor block in a declaration."
+effect_title = "Distinguish a local monitor block from a named monitor reference"
+effect = "A Pool.monitors entry can be a local monitor, a built-in name, or a reference to a configured device object. Read monitor_type on a local Monitor to identify its protocol and narrow to its typed fields."
+usage = "The example separates the built-in name http from the referenced local Monitor, then confirms its HTTP variant."
+terms = ["Declaration", "Backend pool"]
+diagram = "python-as3-backend-references"
+example = "as3-backend-references-python-example"
+snippet = "inspect_monitor"
+primary_properties = ["monitor_type", "label"]
+
+[entities."bigip_control.document.as3.MonitorHttp"]
+family = "as3-backend-references"
+context = "MonitorHttp is the HTTP variant of a local AS3 Monitor."
+effect_title = "Inspect the configured HTTP probe"
+effect = "Read send for the proposed request and receive for the response text to match. Read interval and timeout to check the timing. Parsing exposes these inputs locally and sends no HTTP probe."
+usage = "The example follows the local monitor reference to /shop/web/health and checks its receive value."
+terms = ["Declaration", "Backend pool", "Observation"]
+diagram = "python-as3-backend-references"
+example = "as3-backend-references-python-example"
+snippet = "inspect_monitor"
+primary_properties = ["send", "receive", "interval", "timeout"]
+
+[entities."bigip_control.document.as3.IRule"]
+family = "as3-backend-references"
+context = "IRule represents a local AS3 block for a traffic event policy."
+effect_title = "Find the declared service that refers to an iRule"
+effect = "Read irule for the configured source value and node.used_by for referring declarations. A reference records the declared attachment. To check a deployed attachment or event execution, inspect the device and its traffic separately."
+usage = "The example follows the service's iRules list to the local block and verifies the exact referring path and declared source field."
+terms = ["Declaration", "Object path"]
+diagram = "python-as3-backend-references"
+example = "as3-backend-references-python-example"
+snippet = "inspect_rule"
+primary_properties = ["irule", "expand"]
+
+[families.onboarding-user-projection]
+title = "Read a declared user and its native projection"
+source = "bindings/python/examples/document/inspect_onboarding_user.py"
+expected = "Declared Common role: guest\nProjected observer shell: none"
+example_caption = "Read the requested role and the projected shell without creating an account"
+diagram_caption = "The onboarding user has declared roles and a local native projection."
+diagram_alt = "The Device Common tenant contains a User. The regular variant has partition selector entries with declared roles. It also projects an auth.User."
+design_title = "Read how the adaptor treats accounts, roles and partitions"
+design = "docs/design/layers.md#accounts-roles-and-partitions"
+manual_title = "Check the account of a session in the Python manual"
+manual = "bindings/python/docs/adaptor.html#check-the-roles-of-an-account"
+related = [{ action = "Parse a local onboarding declaration", target = "bigip_control.document.onboarding.parse" }, { action = "Read the typed Device root", target = "bigip_control.document.onboarding.Device" }, { action = "Compare a projection with device observation evidence", target = "bigip_control.estate.ObservedObject" }]
+
+[entities."bigip_control.document.onboarding.Tenant"]
+family = "onboarding-user-projection"
+context = "Tenant represents the Common block of a Declarative Onboarding Device."
+effect_title = "Find a named onboarding object by type"
+effect = "Read Device.common, then use objects.of to filter by the declaration type. The keys are names from the local input. The declaration can contain several object types."
+usage = "The example finds observer among the declared users in Common and checks its regular variant."
+terms = ["Declaration", "Partition"]
+diagram = "python-onboarding-user"
+example = "onboarding-user-projection-python-example"
+snippet = "find_user"
+primary_properties = ["objects", "hostname"]
+
+[entities."bigip_control.document.onboarding.User"]
+family = "onboarding-user-projection"
+context = "User is the common declaration type for regular and root user input."
+effect_title = "Identify the declared user variant"
+effect = "Read user_type to distinguish the root and regular variants. Use UserRegular to access the regular account's shell and partition settings. These values come from the declaration."
+usage = "The example filters the Common objects by User and confirms that observer is a UserRegular before inspecting its account fields."
+terms = ["Declaration", "Partition"]
+diagram = "python-onboarding-user"
+example = "onboarding-user-projection-python-example"
+snippet = "find_user"
+primary_properties = ["user_type", "force_initial_password_change", "keys"]
+
+[entities."bigip_control.document.onboarding.UserRegular"]
+family = "onboarding-user-projection"
+context = "UserRegular represents a user declared with userType regular."
+effect_title = "Read the requested shell and project the native user"
+effect = "Read shell and partition_access on the declaration. Read object to inspect the native account object derived from the whole document. Parsing and projection do not create an account or confirm what a device permits."
+usage = "The example checks the declared Common role and reads the derived auth.User name and shell."
+terms = ["Declaration", "Partition", "Observation"]
+diagram = "python-onboarding-user"
+example = "onboarding-user-projection-python-example"
+snippet = "inspect_projection"
+primary_properties = ["object", "shell", "partition_access"]
+
+[entities."bigip_control.document.onboarding.UserRegularPartitionAccess"]
+family = "onboarding-user-projection"
+context = "UserRegularPartitionAccess represents the partition selectors in a regular user declaration."
+effect_title = "Distinguish a Common role from an all-partitions role"
+effect = "Read common for the entry in Common and all_partitions for the all-partitions entry. Each property can be absent. Absence of one selector supplies no answer about other roles or the device's effective access."
+usage = "The example checks that the declaration supplies a guest role for Common and no all-partitions entry."
+terms = ["Declaration", "Partition"]
+diagram = "python-onboarding-user"
+example = "onboarding-user-projection-python-example"
+snippet = "read_access"
+primary_properties = ["common", "all_partitions"]
+
+[entities."bigip_control.document.onboarding.PartitionAccess"]
+family = "onboarding-user-projection"
+context = "PartitionAccess carries the role in one declared partition selector."
+effect_title = "Read the role under its selector"
+effect = "Read role for the typed value. Use the parent selector to identify the scope. A role value describes the requested account input. Use a qualified device session to check effective access."
+usage = "The example reads the Common entry and confirms that its role is guest."
+terms = ["Declaration", "Partition", "Qualification"]
+diagram = "python-onboarding-user"
+example = "onboarding-user-projection-python-example"
+snippet = "read_access"
+primary_properties = ["role"]
+
+[entities."bigip_control.model.auth.User"]
+family = "onboarding-user-projection"
+context = "auth.User is the typed representation of a native auth/user object."
+effect_title = "Inspect the login shell and check the source of the object"
+effect = "Read shell for the configured login shell value in the object. A local onboarding projection supplies intended fields. Use an observed device view for device evidence and qualify the account separately to check session permissions. Handle password and encrypted_password as sensitive input."
+usage = "The example reads the name and shell of the projected observer account. It uses no device or credential."
+terms = ["Declaration", "Observation", "Qualification"]
+diagram = "python-onboarding-user"
+example = "onboarding-user-projection-python-example"
+snippet = "inspect_projection"
+primary_properties = ["shell", "tm_partition", "session_limit"]
+legacy_generated_effect = "read-description"
+
+[families.onboarding-routing-projection]
+title = "Read declared routing and the local native projection"
+source = "bindings/python/examples/document/inspect_onboarding_routing.py"
+expected = "Declared domain 2: VLAN 230; parent reference /Common/0\nDeclared VLAN interface 1.1: tagged\nProjected links: /Common/transit; /Common/0 not-loaded\nDeclared route: 192.0.2.0%2/24 via 198.51.100.1%2\nProjected route: 192.0.2.0%2/24 via 198.51.100.1%2"
+example_caption = "Trace a local VLAN, inspect an external parent and compare the projected route"
+diagram_caption = "The declaration links its local VLAN and retains external names. The model exposes the projected objects and their link evidence."
+diagram_alt = "The declared route domain names a local VLAN and an external parent. Its VLAN names an external interface. The projected domain has its native links, and the declared route projects a native route."
+design_title = "Read the native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read an object and follow its links in Python"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Parse a local onboarding declaration", target = "bigip_control.document.onboarding.parse" }, { action = "Inspect the declared VLAN", target = "bigip_control.document.onboarding.Vlan" }, { action = "Resolve an external reference in a given view", target = "bigip_control.document.DeviceLink" }]
+
+[entities."bigip_control.document.onboarding.RouteDomain"]
+family = "onboarding-routing-projection"
+context = "RouteDomain is the typed Declarative Onboarding block for a routing scope."
+effect_title = "Read the domain identifier and follow the VLAN and parent references"
+effect = "Read id for the route-domain number. A VLAN or parent reference can resolve within the input or stay as an external DeviceLink. Use object for a native projection of the declared block."
+usage = "The example reads domain 2 and its declared VLAN, then retains the parent path /Common/0 as an external reference."
+terms = ["Declaration", "Route domain", "Object path"]
+diagram = "python-onboarding-routing"
+example = "onboarding-routing-projection-python-example"
+snippet = "read_domain"
+primary_properties = ["id", "vlans", "parent", "object"]
+
+[entities."bigip_control.document.onboarding.VlanInterfaces"]
+family = "onboarding-routing-projection"
+context = "VlanInterfaces describes one interface attachment inside a declared VLAN."
+effect_title = "Read the interface name and tagging input"
+effect = "Read name for a DeviceLink to the named interface and tagged for the declared setting. Use the link's path to record the external target. The declaration supplies neither a live interface read nor proof that the interface exists."
+usage = "The example follows the local VLAN and confirms that its declared attachment names 1.1 and enables tagging."
+terms = ["Declaration", "Observation"]
+diagram = "python-onboarding-routing"
+example = "onboarding-routing-projection-python-example"
+snippet = "read_interface"
+primary_properties = ["name", "tagged"]
+
+[entities."bigip_control.document.onboarding.Route"]
+family = "onboarding-routing-projection"
+context = "Route represents a route declared in Declarative Onboarding."
+effect_title = "Inspect the destination prefix and gateway before projection"
+effect = "Read network for the destination and gw for the optional next hop. The input can contain a route-domain suffix. Use object to inspect the derived native route after parsing the whole named declaration."
+usage = "The example checks a destination and gateway with suffix %2, then compares them to the native projection."
+terms = ["Declaration", "Destination", "Route domain"]
+diagram = "python-onboarding-routing"
+example = "onboarding-routing-projection-python-example"
+snippet = "inspect_route"
+primary_properties = ["network", "gw", "target", "object"]
+
+[entities."bigip_control.model.net.RouteDomain"]
+family = "onboarding-routing-projection"
+context = "net.RouteDomain is the native model of net/route-domain in a view or local projection."
+effect_title = "Separate domain settings from link resolution"
+effect = "Read id for the domain number. Use links to inspect evidence for the VLANs and parent before getting their target objects. Reading a property uses the current model data and makes no refresh."
+usage = "The example compares domain 2 with its projection, resolves the VLAN from the same document, and checks why the external parent is unavailable."
+terms = ["Route domain", "View", "Observation"]
+diagram = "python-onboarding-routing"
+example = "onboarding-routing-projection-python-example"
+snippet = "inspect_projection"
+primary_properties = ["id", "strict", "links", "vlans"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.net.RouteDomainLinks"]
+family = "onboarding-routing-projection"
+context = "RouteDomainLinks gives the individual link results for a native route domain."
+effect_title = "Handle a loaded VLAN and an unloaded parent separately"
+effect = "Read vlans for the ordered VLAN links and parent_value for the parent link. Check each link's reason if you need to distinguish unavailable evidence from a resolved object. The link can retain a target name when its object was not loaded."
+usage = "The example gets the VLAN whose link has no refusal reason and verifies that the named external parent reports not-loaded in the projection."
+terms = ["Route domain", "View", "Observation"]
+diagram = "python-onboarding-routing"
+example = "onboarding-routing-projection-python-example"
+snippet = "inspect_projection"
+primary_properties = ["vlans", "parent_value"]
+
+[entities."bigip_control.model.net.Route"]
+family = "onboarding-routing-projection"
+context = "net.Route is the typed model of a native net/route object."
+effect_title = "Read the typed destination and gateway from the object"
+effect = "Read network and gw for the configured prefix and optional gateway carried by the model. The projected values come from the declaration. Use a device view for an observation, and separate traffic evidence when you need to know whether a route forwards packets."
+usage = "The example checks that the derived native route keeps both declared addresses and their suffix %2."
+terms = ["Destination", "Route domain", "Observation"]
+diagram = "python-onboarding-routing"
+example = "onboarding-routing-projection-python-example"
+snippet = "inspect_native_route"
+primary_properties = ["network", "gw", "links"]
+legacy_generated_effect = "read-description"
+
+[families.monitor-definitions]
+title = "Read a pool's configured TCP and HTTP monitors"
+source = "bindings/python/examples/adaptor/inspect_monitor_definitions.py"
+expected = "Configured quorum: 1 of 2\nTCP timing: 5 s interval, 16 s timeout\nTCP parent: /Common/tcp not-loaded\nHTTP probe: GET /status; receive ready\nHTTP parent: /Common/http loaded; configured intervals 10/5 s"
+example_caption = "Read monitor configuration and parent links from a local SCF"
+diagram_caption = "A loaded pool reports the configured quorum. Follow its monitor references to see each probe definition and its parent link."
+diagram_alt = "Device.load reads the local SCF and supplies a pool's monitor rule. Following the rule loads TCP and HTTP monitor objects. Each monitor gives link evidence for its parent."
+design_title = "Read the native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read an object and follow its links in Python"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the pool that contains the monitor rule", target = "bigip_control.model.ltm.Pool" }, { action = "Read a new view with follow paths", target = "bigip_control.Device.load" }, { action = "Parse a monitor expression from text", target = "bigip_control.model.parse_monitor_policy" }]
+
+[entities."bigip_control.model.ltm.MonitorTcp"]
+family = "monitor-definitions"
+context = "MonitorTcp is the typed representation of a native ltm/monitor/tcp configuration."
+effect_title = "Read the configured probe timing"
+effect = "Read interval and timeout in seconds from the current view. A caller can use links.defaults_from to find the parent and check whether it was loaded. The timing fields do not report the outcome of a TCP probe."
+usage = "The example follows the pool's monitor rule and verifies a five-second interval and a sixteen-second timeout."
+terms = ["Backend pool", "View", "Observation"]
+diagram = "python-monitor-definitions"
+example = "monitor-definitions-python-example"
+snippet = "inspect_tcp"
+primary_properties = ["interval", "timeout", "destination", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.MonitorTcpLinks"]
+family = "monitor-definitions"
+context = "MonitorTcpLinks gives the individual link results for a native TCP monitor."
+effect_title = "Find a parent whose object is outside the current view"
+effect = "Read defaults_from for the parent link. Its name can be available when reason reports not-loaded. Load the parent in a new view if you need its settings. Reading the link does not refresh the original view."
+usage = "The example retains the configured /Common/tcp name and checks that its object was not loaded from the SCF."
+terms = ["View", "Observation"]
+diagram = "python-monitor-definitions"
+example = "monitor-definitions-python-example"
+snippet = "inspect_tcp"
+primary_properties = ["defaults_from"]
+
+[entities."bigip_control.model.ltm.MonitorHttp"]
+family = "monitor-definitions"
+context = "MonitorHttp is the typed representation of a native ltm/monitor/http configuration."
+effect_title = "Read the configured HTTP request and expected response"
+effect = "Read send for the configured request text and recv for the response text to match. Read interval and timeout for the requested timing. Inspect a runtime result separately if you need the monitor's outcome."
+usage = "The example checks the GET /status request and the ready response text, then compares the child and parent intervals."
+terms = ["Backend pool", "View", "Observation"]
+diagram = "python-monitor-definitions"
+example = "monitor-definitions-python-example"
+snippet = "inspect_http"
+primary_properties = ["send", "recv", "interval", "timeout", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.MonitorHttpLinks"]
+family = "monitor-definitions"
+context = "MonitorHttpLinks gives the individual link results for a native HTTP monitor."
+effect_title = "Compare a parent link before and after a followed read"
+effect = "Read defaults_from for the link to the parent monitor. In a scoped read that omits it, the link can retain the name and report not-loaded. Request the defaults_from follow path to load the target into a new view when the source has it."
+usage = "The example checks the unread parent link, follows it in another load and reads /Common/http from the resulting view."
+terms = ["View", "Observation"]
+diagram = "python-monitor-definitions"
+example = "monitor-definitions-python-example"
+snippet = "inspect_http"
+primary_properties = ["defaults_from"]
+
+[families.dns-pool-order]
+title = "Read configured Wide IP A pool and member placement"
+source = "bindings/python/examples/adaptor/inspect_dns_pool_order.py"
+expected = "Wide IP A pool entry: /Common/checkout-dns, order 0, ratio 3\nDNS A pool: TTL 45 s, mode round-robin\nMember 0: /Common/edge:checkout, ratio 2\nMember 1: /Common/edge:backup, ratio 5"
+example_caption = "Read a Wide IP's named pool entry and sort its configured members by order"
+diagram_caption = "The Wide IP stores named pool entries. Each A pool stores named member entries with their own order."
+diagram_alt = "Device.load reads a WideipA from the local SCF. The WideipA contains a WideipAPool entry with a pool name and placement. A separate load reads that PoolA and its PoolAMember entries."
+design_title = "Read the DNS serving path and traffic commit point"
+design = "docs/design/layers.md#the-traffic-commit-point"
+manual_title = "Read the Python blue/green and canary guide"
+manual = "bindings/python/docs/estate-deployment.html#plan-a-bluegreen-or-canary-release"
+related = [{ action = "Read a scoped view", target = "bigip_control.Device.load" }, { action = "Inspect the estate serving path configuration", target = "bigip_control.ServingPath" }]
+
+[entities."bigip_control.model.gtm.WideipA"]
+family = "dns-pool-order"
+context = "WideipA is the typed representation of a BIG-IP DNS Wide IP for A records."
+effect_title = "Inspect configured pool selection"
+effect = "Read pool_lb_mode for the configured method of selecting a pool and pools for its named entries. Read each entry's order and ratio when comparing placement. The archived configuration provides no proof of the answer an active DNS listener returns."
+usage = "The example reads the Wide IP for checkout.example.test and checks its named pool entry and the configured ratio mode."
+terms = ["Wide IP", "DNS pool", "Serving path"]
+diagram = "python-dns-pool-order"
+example = "dns-pool-order-python-example"
+snippet = "inspect_wide_ip"
+primary_properties = ["pools", "pool_lb_mode", "last_resort_pool"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipAPool"]
+family = "dns-pool-order"
+context = "WideipAPool is one pool entry in the configuration of a Wide IP for A records."
+effect_title = "Read the entry's order and ratio"
+effect = "Read order and ratio on the named entry in WideipA.pools. These fields belong to the placement of that pool in the Wide IP. Load PoolA under the entry's qualified name when you need the pool's settings."
+usage = "The example verifies order 0 and ratio 3 for the selected entry, then uses its name for a separate pool load."
+terms = ["Wide IP", "DNS pool"]
+diagram = "python-dns-pool-order"
+example = "dns-pool-order-python-example"
+snippet = "inspect_wide_ip"
+primary_properties = ["order", "ratio"]
+legacy_generated_effect = "read-order"
+
+[entities."bigip_control.model.gtm.PoolA"]
+family = "dns-pool-order"
+context = "PoolA is the typed representation of a BIG-IP DNS pool for A records."
+effect_title = "Read configured member selection and answer TTL"
+effect = "Read load_balancing_mode for the configured member-selection method and ttl for the configured answer lifetime in seconds. Use members to inspect named member entries. An archive gives saved settings and does not establish current DNS answers or member availability."
+usage = "The example loads the pool selected by the Wide IP entry and verifies a 45-second TTL and round-robin selection."
+terms = ["DNS pool", "Observation", "Wide IP"]
+diagram = "python-dns-pool-order"
+example = "dns-pool-order-python-example"
+snippet = "inspect_dns_pool"
+primary_properties = ["load_balancing_mode", "ttl", "members", "verify_member_availability"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.PoolAMember"]
+family = "dns-pool-order"
+context = "PoolAMember is one named entry in a BIG-IP DNS A pool."
+effect_title = "Read configured member order explicitly"
+effect = "Read member_order for configured position and ratio for the configured weight. Use member_order explicitly when displaying placement. The mapping iteration order does not specify configured member placement, and these fields alone do not describe the answers that clients receive."
+usage = "The example checks both fields, sorts by member_order and verifies the two members in configured order."
+terms = ["DNS pool", "Observation"]
+diagram = "python-dns-pool-order"
+example = "dns-pool-order-python-example"
+snippet = "inspect_member"
+primary_properties = ["member_order", "ratio", "enabled"]
+legacy_generated_effect = "read-description"
+
+[families.dns-record-types]
+title = "Read separate A, AAAA and CNAME configurations"
+source = "bindings/python/examples/adaptor/inspect_dns_pool_order.py"
+arguments = ["--record-types"]
+expected = "Same DNS name: A pool /Common/checkout-dns; AAAA pool /Common/checkout-v6\nAAAA member 0: /Common/edge:checkout-v6, ratio 2; TTL 45 s\nCNAME pool entry: /Common/checkout-alias, order 0\nCNAME member 0: /Common/checkout.example.test, ratio 1; TTL 25 s"
+example_caption = "Read same-name A and AAAA objects, then trace a CNAME configuration"
+diagram_caption = "A and AAAA configurations can share a DNS name while using different pools. The CNAME configuration has its own entries and DNS target names."
+diagram_alt = "Device.load reads A, AAAA and CNAME objects from a local SCF. The A and AAAA nodes share a DNS name and the AAAA chain shows its pool and service target. The CNAME chain has its own pool and a configured DNS target name."
+design_title = "Read the DNS serving path and traffic commit point"
+design = "docs/design/layers.md#the-traffic-commit-point"
+manual_title = "Read the Python blue/green and canary guide"
+manual = "bindings/python/docs/estate-deployment.html#plan-a-bluegreen-or-canary-release"
+related = [{ action = "Inspect the A configuration for the same DNS name", target = "bigip_control.model.gtm.WideipA" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }]
+
+[entities."bigip_control.model.gtm.WideipAaaa"]
+family = "dns-record-types"
+context = "WideipAaaa is the typed representation of a BIG-IP DNS Wide IP for AAAA records."
+effect_title = "Read the AAAA policy separately from the A policy"
+effect = "Load WideipAaaa for the DNS name and inspect pools and pool_lb_mode. The same name can have a separate WideipA with different settings or pools. Use the record type when selecting which configuration to compare."
+usage = "The example loads both record types under checkout.example.test and verifies their different pool names."
+terms = ["Wide IP", "DNS pool", "View"]
+diagram = "python-dns-record-types"
+example = "dns-record-types-python-example"
+snippet = "inspect_ipv6_entry"
+primary_properties = ["pools", "pool_lb_mode", "last_resort_pool"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipAaaaPool"]
+family = "dns-record-types"
+context = "WideipAaaaPool is a pool entry inside a Wide IP for AAAA records."
+effect_title = "Read the pool's placement under the AAAA configuration"
+effect = "Read order and ratio on the named entry. These settings describe pool placement under the Wide IP. Load PoolAaaa under the entry's name to inspect its member settings."
+usage = "The example checks the /Common/checkout-v6 entry's order 0 and ratio 3 before it loads the AAAA pool."
+terms = ["Wide IP", "DNS pool"]
+diagram = "python-dns-record-types"
+example = "dns-record-types-python-example"
+snippet = "inspect_ipv6_entry"
+primary_properties = ["order", "ratio"]
+legacy_generated_effect = "read-order"
+
+[entities."bigip_control.model.gtm.PoolAaaa"]
+family = "dns-record-types"
+context = "PoolAaaa is the typed representation of a BIG-IP DNS pool for AAAA records."
+effect_title = "Inspect the saved TTL and member entries for AAAA"
+effect = "Read ttl in seconds and members for the configured service targets. The pool is separate from PoolA even when their Wide IP names match. Viewing a saved pool does not send a DNS query."
+usage = "The example loads the AAAA pool by its entry name and verifies the 45-second TTL and one configured member."
+terms = ["DNS pool", "Wide IP", "Observation"]
+diagram = "python-dns-record-types"
+example = "dns-record-types-python-example"
+snippet = "inspect_ipv6_pool"
+primary_properties = ["ttl", "members", "load_balancing_mode"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.PoolAaaaMember"]
+family = "dns-record-types"
+context = "PoolAaaaMember is one named service target entry in a BIG-IP DNS AAAA pool."
+effect_title = "Read the member's service name, order and ratio"
+effect = "Read member_order and ratio for the saved position and weight. The member name identifies the configured target. Read the corresponding service configuration or query the DNS listener when you need an address or observed answer."
+usage = "The example checks the service target /Common/edge:checkout-v6 with member order 0 and ratio 2."
+terms = ["DNS pool", "Observation"]
+diagram = "python-dns-record-types"
+example = "dns-record-types-python-example"
+snippet = "inspect_ipv6_pool"
+primary_properties = ["member_order", "ratio", "enabled"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipCname"]
+family = "dns-record-types"
+context = "WideipCname is the typed representation of a BIG-IP DNS Wide IP for CNAME records."
+effect_title = "Locate the pool of configured alias targets"
+effect = "Load the alias DNS name as WideipCname and read pool_lb_mode and pools. Follow a selected entry by loading PoolCname under its name. Inspect the member configuration separately from a DNS response."
+usage = "The example loads alias.example.test, verifies its global-availability mode and checks its named CNAME pool entry."
+terms = ["Wide IP", "DNS pool", "View"]
+diagram = "python-dns-record-types"
+example = "dns-record-types-python-example"
+snippet = "inspect_alias_entry"
+primary_properties = ["pools", "pool_lb_mode", "last_resort_pool"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.WideipCnamePool"]
+family = "dns-record-types"
+context = "WideipCnamePool is one pool entry under a Wide IP for CNAME records."
+effect_title = "Identify a CNAME pool before inspecting alias targets"
+effect = "Read order and ratio for the placement of the entry. Its name identifies the PoolCname to load. That pool's members supply the configured target names."
+usage = "The example confirms that /Common/checkout-alias is the pool name with order 0 and ratio 1 before loading it."
+terms = ["Wide IP", "DNS pool"]
+diagram = "python-dns-record-types"
+example = "dns-record-types-python-example"
+snippet = "inspect_alias_entry"
+primary_properties = ["order", "ratio"]
+legacy_generated_effect = "read-order"
+
+[entities."bigip_control.model.gtm.PoolCname"]
+family = "dns-record-types"
+context = "PoolCname is the typed representation of a BIG-IP DNS pool for CNAME records."
+effect_title = "Read the CNAME pool TTL and target entries"
+effect = "Read ttl in seconds and members for configured CNAME target entries. A saved pool can show which names are candidates for the answer. A running listener can choose a candidate according to its current state and policy."
+usage = "The example verifies the 25-second TTL and the saved target name in the pool."
+terms = ["DNS pool", "Wide IP", "Observation"]
+diagram = "python-dns-record-types"
+example = "dns-record-types-python-example"
+snippet = "inspect_alias_pool"
+primary_properties = ["ttl", "members", "load_balancing_mode"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.gtm.PoolCnameMember"]
+family = "dns-record-types"
+context = "PoolCnameMember is one configured candidate DNS target name in a CNAME pool."
+effect_title = "Read the target name and its configured placement"
+effect = "Read the entry's name, member_order and ratio. The model name can include its BIG-IP partition path. The path identifies the configured member. Read an actual DNS reply when you need the wire-format target."
+usage = "The example verifies the saved model name /Common/checkout.example.test with order 0 and ratio 1."
+terms = ["DNS pool", "Object path", "Observation"]
+diagram = "python-dns-record-types"
+example = "dns-record-types-python-example"
+snippet = "inspect_alias_pool"
+primary_properties = ["member_order", "ratio", "enabled"]
+legacy_generated_effect = "read-description"
+
+[families.http-profile-path]
+title = "Read a listener's configured HTTP and HTTP/2 profiles"
+source = "bindings/python/examples/adaptor/inspect_http_profile_path.py"
+expected = "HTTP: reverse, request chunking preserve; parent /Common/http loaded\nHTTP/2: alpn, 24 streams; parent /Common/http2 not-loaded"
+example_caption = "Select HTTP and HTTP/2 attachments and inspect their parent evidence in a local SCF"
+diagram_caption = "A loaded virtual server gives its configured profile attachments. Select each type and use its links to inspect its parent evidence."
+diagram_alt = "Device.load reads the local SCF and supplies the virtual server's saved profile attachments. Select HTTP and HTTP/2 separately. Each profile supplies an explicit link result for its parent."
+design_title = "Read the native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Read an object and follow its links in Python"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the virtual server's attachments", target = "bigip_control.model.ltm.Virtual" }, { action = "Load profile links into a new view", target = "bigip_control.Device.load" }, { action = "Read the Client SSL profile used on the listener side", target = "bigip_control.model.ltm.ProfileClientSsl" }]
+
+[entities."bigip_control.model.ltm.ProfileHttp"]
+family = "http-profile-path"
+context = "ProfileHttp is the typed representation of a native ltm/profile/http object that configures HTTP message handling."
+effect_title = "Inspect the attached HTTP processing profile"
+effect = "Select ProfileHttp from Virtual.profiles. Read proxy_type and request_chunking to compare configured processing settings. Reading the profile uses the current view and makes no live request."
+usage = "The example finds the virtual server's HTTP profile and checks reverse proxy mode, preserved request chunking and the loaded parent."
+terms = ["Observation", "View"]
+diagram = "python-http-profile-path"
+example = "http-profile-path-python-example"
+snippet = "inspect_http"
+primary_properties = ["proxy_type", "request_chunking", "response_chunking", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileHttpLinks"]
+family = "http-profile-path"
+context = "ProfileHttpLinks gives the individual reference results for an HTTP profile."
+effect_title = "Follow the HTTP parent when the view loaded it"
+effect = "Read defaults_from for the parent link. When its reason is None, get returns the loaded parent. If the view did not load it, the link can still carry the parent's configured name."
+usage = "The example reads the loaded /Common/http parent of the virtual server's HTTP profile from the same view."
+terms = ["Observation", "View"]
+diagram = "python-http-profile-path"
+example = "http-profile-path-python-example"
+snippet = "inspect_http"
+primary_properties = ["defaults_from"]
+
+[entities."bigip_control.model.ltm.ProfileHttp2"]
+family = "http-profile-path"
+context = "ProfileHttp2 is the typed representation of a native ltm/profile/http2 object that configures HTTP/2 activation and connection settings."
+effect_title = "Read configured activation modes and stream limits"
+effect = "Select ProfileHttp2 from Virtual.profiles, then read activation_modes and concurrent_streams_per_connection. An ALPN entry gives a configured activation mode. Check handshake evidence separately to see which protocol the endpoints negotiated."
+usage = "The example selects the configured HTTP/2 attachment and verifies the alpn setting and limit of 24 concurrent streams per connection."
+terms = ["Observation", "View", "ALPN"]
+diagram = "python-http-profile-path"
+example = "http-profile-path-python-example"
+snippet = "inspect_http2"
+primary_properties = ["activation_modes", "concurrent_streams_per_connection", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.ProfileHttp2Links"]
+family = "http-profile-path"
+context = "ProfileHttp2Links gives the individual reference results for an HTTP/2 profile."
+effect_title = "Read the named HTTP/2 parent when its settings are unavailable"
+effect = "Read defaults_from and check reason before calling get. An archive can give the built-in profile's name without its contents. A not-loaded link preserves that distinction."
+usage = "The example verifies that the profile names /Common/http2 and that its parent is not-loaded in this SCF view."
+terms = ["Observation", "View"]
+diagram = "python-http-profile-path"
+example = "http-profile-path-python-example"
+snippet = "inspect_http2"
+primary_properties = ["defaults_from"]
+
+[families.http-profile-drafts]
+title = "Preview HTTP and HTTP/2 profile settings with separate qualification results"
+source = "bindings/python/examples/adaptor/preview_http_profile_edits.py"
+expected = "HTTP draft: request chunking rechunk; preview ready\nHTTP/2 draft: 32 concurrent streams per connection; bigip.qualify.capability\nNo runs or writes"
+example_caption = "Draft two changes, load their baselines and compare ready and blocked previews"
+diagram_caption = "The typed draft changes local intent. Load reads its baseline. Preview checks each request against observed state and available capability records."
+diagram_alt = "ProfileHttpEdit and ProfileHttp2Edit store proposed settings independently. Transaction.load reads each baseline. Transaction.preview gives a ready HTTP plan or an HTTP/2 capability blocker. The example creates no run."
+design_title = "Read the transaction and admission boundary"
+design = "docs/design/layers.md#transactions"
+manual_title = "Load and preview typed changes in Python"
+manual = "bindings/python/docs/adaptor.html#load-and-preview-the-edits"
+related = [{ action = "Inspect the saved HTTP configuration", target = "bigip_control.model.ltm.ProfileHttp" }, { action = "Inspect the saved HTTP/2 configuration", target = "bigip_control.model.ltm.ProfileHttp2" }, { action = "Read the preview outcome", target = "bigip_control.Preview" }]
+
+[entities."bigip_control.model.ltm.ProfileHttpEdit"]
+family = "http-profile-drafts"
+context = "ProfileHttpEdit holds changes proposed for a native HTTP profile in a transaction."
+effect_title = "Draft a request chunking change"
+effect = "Get the draft with Transaction.edit and assign request_chunking. Assignment changes local intent. Use load to read the baseline and preview to inspect the proposed field before admission."
+usage = "The fixture proposes rechunk from preserve. It validates one changed field and a ready preview, with no run or write."
+terms = ["Draft", "Baseline", "Preview"]
+diagram = "python-http-profile-drafts"
+example = "http-profile-drafts-python-example"
+snippet = "preview_http"
+primary_properties = ["request_chunking", "response_chunking"]
+legacy_generated_effect = "set-or-clear-description"
+
+[entities."bigip_control.model.ltm.ProfileHttp2Edit"]
+family = "http-profile-drafts"
+context = "ProfileHttp2Edit holds changes proposed for a native HTTP/2 profile in a transaction."
+effect_title = "Check whether a proposed stream limit can be admitted"
+effect = "Assign concurrent_streams_per_connection on the local draft. Load the baseline and inspect preview.blockers. A valid field assignment can still be blocked when the checked carrier has no applicable capability record."
+usage = "The fixture proposes 32 streams per connection from 24. The HTTP/2 preview records bigip.qualify.capability on the fixture carrier and leaves the request unadmitted."
+terms = ["Draft", "Baseline", "Preview", "Qualification"]
+diagram = "python-http-profile-drafts"
+example = "http-profile-drafts-python-example"
+snippet = "preview_http2"
+primary_properties = ["concurrent_streams_per_connection", "activation_modes"]
+legacy_generated_effect = "set-or-clear-description"
+
+[families.virtual-profile-attachment]
+title = "Read attachment context separately from the profile target"
+source = "bindings/python/examples/adaptor/inspect_http_profile_path.py"
+arguments = ["--attachments"]
+expected = "Attachment /Common/edge-h2: clientside; not-loaded\nFollowed attachment: /Common/edge-h2, ProfileHttp2"
+example_caption = "Read a named virtual profile attachment, then follow its target in a new view"
+diagram_caption = "A virtual server has named profile attachments. The view and draft each expose the attachment separately from the target profile."
+diagram_alt = "VirtualLinks.profiles exposes VirtualProfile attachments and their target links. VirtualEdit.profiles exposes VirtualProfileEdit drafts. A preview identifies the owner and attachment path."
+design_title = "Read native views, indexes and queries"
+design = "docs/design/layers.md#views-indexes-and-queries"
+manual_title = "Follow object links in the Python manual"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the virtual server", target = "bigip_control.model.ltm.Virtual" }, { action = "Read the HTTP/2 profile settings", target = "bigip_control.model.ltm.ProfileHttp2" }, { action = "Modify one named attachment in a draft", target = "bigip_control.model.ltm.VirtualProfileEdit" }]
+
+[entities."bigip_control.model.ltm.VirtualProfile"]
+family = "virtual-profile-attachment"
+context = "VirtualProfile represents one named profile attachment on a native virtual server."
+effect_title = "Read the configured connection side for one attachment"
+effect = "Select the attachment from Virtual.links.profiles by profile name. Read context for its client-side, server-side or both-sides setting. The same profile can have distinct attachments on distinct virtual servers."
+usage = "The example reads the clientside setting for /Common/edge-h2. It then follows the profile in a fresh view and checks that the attachment context is the same."
+terms = ["Observation", "View", "Object path"]
+diagram = "python-virtual-profile-attachment"
+example = "virtual-profile-attachment-python-example"
+snippet = "inspect_attachment"
+primary_properties = ["context", "links", "profile"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-context"
+
+[entities."bigip_control.model.ltm.VirtualProfileLinks"]
+family = "virtual-profile-attachment"
+context = "VirtualProfileLinks gives the target evidence for one named virtual profile attachment."
+effect_title = "Check whether the attached profile object was loaded"
+effect = "Read profile for the link to the target definition. The name can be known while the link reports not-loaded. Pass profiles as a follow path on the virtual server load to load the target when the source has it."
+usage = "The example compares two views of the same SCF. The first retains the attachment context and target name. The second returns the linked ProfileHttp2 object."
+terms = ["Observation", "View"]
+diagram = "python-virtual-profile-attachment"
+example = "virtual-profile-attachment-python-example"
+snippet = "inspect_attachment"
+primary_properties = ["profile"]
+
+[families.virtual-profile-attachment-draft]
+title = "Preview a context change on one named virtual profile attachment"
+source = "bindings/python/examples/adaptor/preview_http_profile_edits.py"
+arguments = ["--attachment"]
+expected = "Attachment draft: /P/edge-h2, clientside -> serverside\nNo runs or writes"
+example_caption = "Preview a scoped attachment-context change against a local REST fixture"
+diagram_caption = "The virtual server owns the attachment. Select the named draft part before changing its connection side."
+diagram_alt = "VirtualLinks.profiles exposes observed attachment context and target evidence. VirtualEdit.profiles leads to a named VirtualProfileEdit. Transaction.preview gives the virtual owner and scoped part path."
+design_title = "Read the transaction and admission boundary"
+design = "docs/design/layers.md#transactions"
+manual_title = "Load and preview typed changes in Python"
+manual = "bindings/python/docs/adaptor.html#load-and-preview-the-edits"
+related = [{ action = "Read the current attachment context", target = "bigip_control.model.ltm.VirtualProfile" }, { action = "Read the preview outcome", target = "bigip_control.Preview" }]
+
+[entities."bigip_control.model.ltm.VirtualEdit"]
+family = "virtual-profile-attachment-draft"
+context = "VirtualEdit holds proposed changes for one ltm/virtual object in a transaction."
+effect_title = "Select one named attachment from the virtual server's draft"
+effect = "Call Transaction.edit with the virtual server key. Index profiles by the configured attachment name to get its part draft. Load the baseline and preview to check that the change names the virtual owner and the intended part path."
+usage = "The fixture selects /P/edge-h2 under the listener and previews just that part's context field. The local exchange sends no writes."
+terms = ["Draft", "Baseline", "Preview", "Object path"]
+diagram = "python-virtual-profile-attachment"
+example = "virtual-profile-attachment-draft-python-example"
+snippet = "preview_attachment"
+primary_properties = ["profiles", "description", "destination"]
+
+[entities."bigip_control.model.ltm.VirtualProfileEdit"]
+family = "virtual-profile-attachment-draft"
+context = "VirtualProfileEdit holds proposed settings on one named profile attachment of a virtual server."
+effect_title = "Preview a connection-side change on a single attachment"
+effect = "Assign context on the part draft obtained from VirtualEdit.profiles. The assignment changes local intent. Load the owner's baseline and review the exact profiles, name and context path in the preview before admission."
+usage = "The fixture changes clientside to serverside for one profile attachment without editing the shared profile definition."
+terms = ["Draft", "Baseline", "Preview"]
+diagram = "python-virtual-profile-attachment"
+example = "virtual-profile-attachment-draft-python-example"
+snippet = "preview_attachment"
+primary_properties = ["context", "profile"]
+legacy_generated_effect = "set-or-clear-context"
+
+[families.virtual-address]
+title = "Read a shared virtual address and its configured traffic group"
+source = "bindings/python/examples/adaptor/inspect_virtual_address.py"
+expected = "Two saved destinations: 192.0.2.7%2:443, 192.0.2.7%2:8443\nVirtual address 192.0.2.7%2; traffic group /Common/blue-traffic not-loaded\nFollowed traffic group /Common/blue-traffic; auto-failback false"
+example_caption = "Compare two listener destinations and follow a virtual address's traffic group"
+diagram_caption = "Two listener destinations share an address and route domain. The virtual address names a traffic group which a followed view can load."
+diagram_alt = "The checkout and health virtual servers use different ports on the same address in route domain 2. A separate virtual-address object supplies the traffic group link and a followed load supplies the saved group settings."
+design_title = "Read the virtual transaction and listener configuration checks"
+design = "docs/design/layers.md#virtual-transactions"
+manual_title = "Read a virtual server and its links in Python"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect the virtual server destination", target = "bigip_control.model.ltm.Virtual" }, { action = "Read the route domain model", target = "bigip_control.model.net.RouteDomain" }, { action = "Read the endpoint address and port", target = "bigip_control.Endpoint" }]
+
+[entities."bigip_control.model.ltm.VirtualAddress"]
+family = "virtual-address"
+context = "VirtualAddress is the typed representation of a native ltm/virtual-address object."
+effect_title = "Find configuration shared by listeners on the same address"
+effect = "Read address and mask separately from each listener's destination port. Include the route domain when comparing addresses. Use links.traffic_group to inspect the configured group reference. This view cannot establish which device currently owns the address."
+usage = "The example compares listeners on ports 443 and 8443 and reads the saved virtual address and mask for their shared 192.0.2.7%2 address."
+terms = ["Destination", "Route domain", "Traffic group"]
+diagram = "python-virtual-address"
+example = "virtual-address-python-example"
+snippet = "inspect_address"
+primary_properties = ["address", "mask", "traffic_group", "links"]
+inherited_members = "_Holder"
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.ltm.VirtualAddressLinks"]
+family = "virtual-address"
+context = "VirtualAddressLinks gives the individual reference results for a virtual address."
+effect_title = "Read the configured traffic group name before following its object"
+effect = "Read traffic_group for the link result. A not-loaded link can retain the configured target name. Request the traffic_group follow path on the address load to get the group's object from the same source when available."
+usage = "The source initially gives the configured /Common/blue-traffic name without its contents. A followed read in the full example loads the group."
+terms = ["Traffic group", "Observation", "View"]
+diagram = "python-virtual-address"
+example = "virtual-address-python-example"
+snippet = "inspect_address"
+primary_properties = ["traffic_group"]
+
+[entities."bigip_control.model.cm.TrafficGroup"]
+family = "virtual-address"
+context = "TrafficGroup is the typed representation of a native cm/traffic-group configuration."
+effect_title = "Read saved failover settings and identify when fresh ownership evidence is needed"
+effect = "Read failover_method, auto_failback_enabled and is_floating for configured behaviour. Follow a virtual address's traffic_group reference to get the saved group object. Use a fresh operational observation to check which device currently owns a floating group."
+usage = "The example follows the saved address to /Common/blue-traffic and reads its configured auto-failback setting."
+terms = ["Traffic group", "Observation"]
+diagram = "python-virtual-address"
+example = "virtual-address-python-example"
+snippet = "follow_traffic_group"
+primary_properties = ["auto_failback_enabled", "failover_method", "is_floating"]
+legacy_generated_effect = "read-description"
+
+[families.management-settings]
+title = "Read saved management routes, resolver configuration and time sources"
+source = "bindings/python/examples/adaptor/inspect_management_settings.py"
+expected = "Management address 198.51.100.7/24; MTU 1500\nManagement route: 203.0.113.0/24 via 198.51.100.1\nTraffic route: 203.0.113.0/24 via 192.0.2.1\nResolvers: 192.0.2.53, 198.51.100.53; search: example.test, lab.example.test\nTime sources: time-a.example.test, time-b.example.test; zone UTC"
+example_caption = "Read distinct management and traffic routes, then inspect the DNS and NTP singletons"
+diagram_caption = "One SCF can hold the management address and routes, application traffic routes and singleton service settings."
+diagram_alt = "Device.load reads the local SCF. The management address and management route are separate from the application traffic route. Separate singleton keys identify the saved management DNS and NTP configuration."
+design_title = "Read the device baseline responsibilities"
+design = "docs/design/layers.md#baseline"
+manual_title = "Read objects into a Python view"
+manual = "bindings/python/docs/adaptor.html#read-an-object-and-follow-its-links"
+related = [{ action = "Inspect an application traffic route", target = "bigip_control.model.net.Route" }, { action = "Read a scoped view", target = "bigip_control.Device.load" }, { action = "Identify one object by kind and path", target = "bigip_control.Device.key" }]
+
+[entities."bigip_control.model.sys.ManagementIp"]
+family = "management-settings"
+context = "ManagementIp is the native configuration object for an address on the management interface."
+effect_title = "Read the saved management interface address and MTU"
+effect = "Use the address and prefix as the key's path. Read name and mtu from the loaded object. This represents interface configuration. A test of reachability needs its own observation."
+usage = "The example loads the key 198.51.100.7/24 and checks the saved MTU of 1500."
+terms = ["Observation", "View", "Network prefix"]
+diagram = "python-management-settings"
+example = "management-settings-python-example"
+snippet = "inspect_management_route"
+primary_properties = ["mtu"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.ManagementRoute"]
+family = "management-settings"
+context = "ManagementRoute is a native route for management traffic."
+effect_title = "Compare a management route with an application traffic route"
+effect = "Read network and gateway for the configured prefix and next hop. The management routing object is distinct from net.Route. Compare their keys as well as their prefixes when inspecting an archive that contains both."
+usage = "The example loads both route types. It confirms the same destination prefix with separate management and traffic next hops."
+terms = ["Destination", "Observation", "Network prefix"]
+diagram = "python-management-settings"
+example = "management-settings-python-example"
+snippet = "inspect_management_route"
+primary_properties = ["network", "gateway", "type", "mtu"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.Dns"]
+family = "management-settings"
+context = "Dns is the singleton native sys/dns configuration for the device's management resolver."
+effect_title = "Read the configured resolver servers and search suffixes"
+effect = "Use an empty path with Device.key to select this singleton. Read name_servers and search to retrieve the saved input lists. These values do not show whether a server is reachable or which response a query receives."
+usage = "The example uses the empty singleton path and verifies both saved servers and search suffixes in their recorded order."
+terms = ["Observation", "View"]
+diagram = "python-management-settings"
+example = "management-settings-python-example"
+snippet = "inspect_resolvers"
+primary_properties = ["name_servers", "search", "number_of_dots"]
+legacy_generated_effect = "read-description"
+
+[entities."bigip_control.model.sys.Ntp"]
+family = "management-settings"
+context = "Ntp is the singleton native sys/ntp configuration for time sources and the device time zone."
+effect_title = "Read the configured time sources and time zone"
+effect = "Use an empty path with Device.key to select this singleton. Read servers and timezone from its configuration. Check operational evidence separately for time synchronisation or source selection."
+usage = "The example verifies both saved server names and UTC in the SCF without sending an NTP request."
+terms = ["Observation", "View"]
+diagram = "python-management-settings"
+example = "management-settings-python-example"
+snippet = "inspect_time_sources"
+primary_properties = ["servers", "timezone", "restrict"]
+legacy_generated_effect = "read-description"

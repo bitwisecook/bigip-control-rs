@@ -1,0 +1,15 @@
+digraph python_ssl_profile_drafts {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    client [label="ProfileClientSsl\nClient-side observation"];
+    client_edit [label="ProfileClientSslEdit\nClient profile name draft"];
+    server [label="ProfileServerSsl\nUpstream observation"];
+    server_edit [label="ProfileServerSslEdit\nExpected certificate name draft"];
+    transaction [label="Transaction.edit()\nHolds both local edits"];
+    preview [label="preview()\nCompares both fields to the baseline"];
+    client -> client_edit;
+    server -> server_edit;
+    client_edit -> transaction;
+    server_edit -> transaction;
+    transaction -> preview;
+}

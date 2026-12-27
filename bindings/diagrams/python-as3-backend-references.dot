@@ -1,0 +1,17 @@
+digraph python_as3_backend_references {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    service [label="ServiceHttps\nDeclared service"];
+    pool [label="Pool\nDeclared backends and checks"];
+    member [label="PoolMember\nOne member declaration"];
+    static [label="PoolMemberStatic\nExplicit addresses and service port"];
+    monitor [label="Monitor\nOne local monitor block"];
+    http [label="MonitorHttp\nHTTP probe input"];
+    rule [label="IRule\nLocal event-policy block"];
+    service -> pool [label="pool"];
+    service -> rule [label="iRules"];
+    pool -> member [label="members"];
+    member -> static [label="static variant"];
+    pool -> monitor [label="monitors"];
+    monitor -> http [label="HTTP variant"];
+}

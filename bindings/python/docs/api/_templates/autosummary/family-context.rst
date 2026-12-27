@@ -4,14 +4,24 @@
 {% set filename = family.source.split("/")[-1] %}
 {% set diagram = family.get("diagrams", {}).get(entity.diagram, {}) %}
 {% set namespace = api_filenames.get(fullname, fullname) | replace(".", "-") | replace("_", "-") | lower %}
+{% macro legacy_fragment(fragment) %}
+{% if entity.legacy_generated_effect %}
+.. raw:: html
+
+   <span id="{{ fragment }}"></span>
+
+{% endif %}
+{% endmacro %}
 System context
 --------------
 
+{{ legacy_fragment(namespace ~ "-diagram") }}
 .. graphviz:: /diagrams/{{ entity.diagram }}.dot
    :name: {{ namespace }}-{{ entity.diagram }}-diagram
    :caption: {{ diagram.get("caption", family.diagram_caption) }}
    :alt: {{ diagram.get("alt", family.diagram_alt) }}
 
+{{ legacy_fragment(entity.legacy_generated_effect) }}
 {{ entity.effect_title | escape | underline }}
 
 {{ entity.effect }}
@@ -55,6 +65,7 @@ Python binding.
 
    {{ family.command }}
 
+{{ legacy_fragment(namespace ~ "-python-example") }}
 .. literalinclude:: /examples/{{ filename }}
 {% if entity.snippet %}   :pyobject: {{ entity.snippet }}
 {% endif %}   :name: {{ namespace }}-{{ entity.example }}
@@ -72,6 +83,7 @@ Python binding.
    {{ line }}
 {% endfor %}
 
+{{ legacy_fragment("next-use") }}
 Related design and guides
 -------------------------
 

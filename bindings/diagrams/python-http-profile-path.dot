@@ -1,0 +1,15 @@
+digraph python_http_profile_path {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    listener [label="Virtual.profiles\nSaved profile attachments"];
+    http [label="ProfileHttp\nHTTP processing settings"];
+    http2 [label="ProfileHttp2\nHTTP/2 activation and limits"];
+    http_links [label="ProfileHttpLinks\nFollow HTTP parent evidence"];
+    http2_links [label="ProfileHttp2Links\nFollow HTTP/2 parent evidence"];
+    view -> listener;
+    listener -> http [label="of(ProfileHttp)"];
+    listener -> http2 [label="of(ProfileHttp2)"];
+    http -> http_links [label="links"];
+    http2 -> http2_links [label="links"];
+}

@@ -230,6 +230,24 @@ a separate change.
    bigip_control.model.net.Vlan
    bigip_control.model.net.Self
    bigip_control.model.net.Trunk
+   bigip_control.model.net.RouteDomain
+   bigip_control.model.net.RouteDomainLinks
+   bigip_control.model.net.Route
+
+Inspect saved management settings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compare management and application routes, then read the management
+resolver and time-source settings by their singleton keys.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.sys.ManagementIp
+   bigip_control.model.sys.ManagementRoute
+   bigip_control.model.sys.Dns
+   bigip_control.model.sys.Ntp
 
 Read a topology snapshot
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -248,6 +266,29 @@ optional third argument is the partition and folder. The default is
 
 .. literalinclude:: examples/archive.py
    :language: python
+
+Inspect Wide IP A pool placement
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read a saved Wide IP, its configured pool selection and each pool member's
+placement. A snapshot provides configuration evidence.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.gtm.WideipA
+   bigip_control.model.gtm.WideipAPool
+   bigip_control.model.gtm.PoolA
+   bigip_control.model.gtm.PoolAMember
+   bigip_control.model.gtm.WideipAaaa
+   bigip_control.model.gtm.WideipAaaaPool
+   bigip_control.model.gtm.PoolAaaa
+   bigip_control.model.gtm.PoolAaaaMember
+   bigip_control.model.gtm.WideipCname
+   bigip_control.model.gtm.WideipCnamePool
+   bigip_control.model.gtm.PoolCname
+   bigip_control.model.gtm.PoolCnameMember
 
 Preview a REST request target
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -573,7 +614,17 @@ operation.
    bigip_control.document.as3.Tenant
    bigip_control.document.as3.Application
    bigip_control.document.as3.ServiceHttp
+   bigip_control.document.as3.ServiceHttps
+   bigip_control.document.as3.TlsServer
+   bigip_control.document.as3.TlsServerCertificates
+   bigip_control.document.as3.Certificate
+   bigip_control.document.as3.TlsClient
    bigip_control.document.as3.Pool
+   bigip_control.document.as3.PoolMember
+   bigip_control.document.as3.PoolMemberStatic
+   bigip_control.document.as3.Monitor
+   bigip_control.document.as3.MonitorHttp
+   bigip_control.document.as3.IRule
 
 Read an onboarding declaration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -589,6 +640,15 @@ Declarative Onboarding document and inspect the native objects it describes.
    bigip_control.document.onboarding.Device
    bigip_control.document.onboarding.SelfIp
    bigip_control.document.onboarding.Vlan
+   bigip_control.document.onboarding.VlanInterfaces
+   bigip_control.document.onboarding.RouteDomain
+   bigip_control.document.onboarding.Route
+   bigip_control.document.onboarding.Tenant
+   bigip_control.document.onboarding.User
+   bigip_control.document.onboarding.UserRegular
+   bigip_control.document.onboarding.UserRegularPartitionAccess
+   bigip_control.document.onboarding.PartitionAccess
+   bigip_control.model.auth.User
    bigip_control.document.DeviceLink
    bigip_control.document.Finding
 
@@ -858,9 +918,25 @@ configuration as text.
    bigip_control.model.ltm.Virtual
    bigip_control.model.ltm.VirtualLinks
    bigip_control.model.ltm.VirtualEdit
+   bigip_control.model.ltm.VirtualProfile
+   bigip_control.model.ltm.VirtualProfileLinks
+   bigip_control.model.ltm.VirtualProfileEdit
+   bigip_control.model.ltm.VirtualAddress
+   bigip_control.model.ltm.VirtualAddressLinks
+   bigip_control.model.cm.TrafficGroup
    bigip_control.model.ltm.Pool
    bigip_control.model.ltm.PoolEdit
    bigip_control.model.ltm.PoolMember
+   bigip_control.model.ltm.MonitorTcp
+   bigip_control.model.ltm.MonitorTcpLinks
+   bigip_control.model.ltm.MonitorHttp
+   bigip_control.model.ltm.MonitorHttpLinks
+   bigip_control.model.ltm.ProfileHttp
+   bigip_control.model.ltm.ProfileHttpLinks
+   bigip_control.model.ltm.ProfileHttp2
+   bigip_control.model.ltm.ProfileHttp2Links
+   bigip_control.model.ltm.ProfileHttpEdit
+   bigip_control.model.ltm.ProfileHttp2Edit
    bigip_control.model.ltm.PoolMemberEdit
    bigip_control.model.ltm.Node
    bigip_control.model.ltm.NodeEdit
@@ -885,6 +961,26 @@ Inspect IP addresses and route domains
    bigip_control.model.addresses.Address
    bigip_control.model.addresses.Destination
    bigip_control.model.addresses.PlainAddress
+
+
+Inspect the Client SSL certificate path
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the named certificate and key choices linked from a client-side listener.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.model.ltm.ProfileClientSsl
+   bigip_control.model.ltm.ProfileClientSslCertKeyChain
+   bigip_control.model.ltm.ProfileClientSslLinks
+   bigip_control.model.ltm.ProfileClientSslCertKeyChainLinks
+   bigip_control.model.ltm.ProfileServerSsl
+   bigip_control.model.ltm.ProfileClientSslEdit
+   bigip_control.model.ltm.ProfileServerSslEdit
+   bigip_control.model.sys.FileSslCert
+   bigip_control.model.sys.FileSslKey
 
 Generated model implementation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

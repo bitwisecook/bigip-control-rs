@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
 
-"""Follow an AS3 service to its pool without applying the document."""
+"""Follow an AS3 service to its pool, monitor and iRule in a local document."""
 
+import argparse
 from copy import deepcopy
+from pathlib import Path
 
 from bigip_control.document import Document, DocumentNode, DocumentObject, UnknownObject, as3
 
@@ -81,5 +83,50 @@ def main():
     inspect_unknown()
 
 
+def inspect_members(pool: as3.Pool) -> None:
+    member: as3.PoolMember
+    member, = pool.members
+    assert isinstance(member, as3.PoolMemberStatic)
+    assert member.address_discovery == "static"
+    addresses = tuple(str(address.address) for address in member.server_addresses)
+    assert addresses == ("198.51.100.1", "198.51.100.2") and member.service_port == 8443
+    print(f"Static members: {', '.join(addresses)}; port {member.service_port}")
+
+
+def inspect_monitor(pool: as3.Pool) -> None:
+    built_in, monitor = pool.monitors
+    assert built_in == "http" and isinstance(monitor, as3.Monitor)
+    assert monitor.monitor_type == "http"
+    assert isinstance(monitor, as3.MonitorHttp) and monitor.receive == "ok"
+    print(f"Monitor: {built_in} and {monitor.node.path}; receive {monitor.receive}")
+
+
+def inspect_rule(service: as3.ServiceHttps) -> None:
+    rule, = service.irules
+    assert isinstance(rule, as3.IRule)
+    reference, = rule.node.used_by
+    assert reference.object is service and reference.path == "/shop/web/service/iRules/0"
+    assert rule.node.has("iRule")
+    print(f"Rule: {rule.node.path}; used by {reference.object.node.path}")
+
+
+def inspect_backend(fixture: Path) -> None:
+    document = as3.parse(fixture.read_text(encoding="utf-8"), as3.Adc)
+    assert all(finding.level != "error" for finding in document.findings)
+    service = document.at("/shop/web/service")
+    assert isinstance(service, as3.ServiceHttps)
+    pool = service.pool
+    assert isinstance(pool, as3.Pool)
+    inspect_members(pool)
+    inspect_monitor(pool)
+    inspect_rule(service)
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--backend", type=Path, help="inspect backend references in fixtures/documents/as3.json")
+    args = parser.parse_args()
+    if args.backend is None:
+        main()
+    else:
+        inspect_backend(args.backend)

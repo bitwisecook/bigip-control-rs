@@ -4,6 +4,11 @@ Glossary
 .. glossary::
    :sorted:
 
+   ALPN
+      Application-Layer Protocol Negotiation. The TLS extension that lets the
+      server select an application protocol from the client's offer during
+      the handshake.
+
    Authority
       The named system responsible for a set of objects. An object ID includes
       the authority so that two systems can each have an object with the same
@@ -14,9 +19,38 @@ Glossary
       A fixture backend keeps the target's objects in memory and can simulate
       failures. It does not connect to a BIG-IP.
 
+   Wide IP
+      A BIG-IP DNS configuration object for a domain name and record type.
+      It specifies which pools to consider and how to select from them.
+
+   DNS pool
+      A group of targets for one DNS record type, with the settings that
+      control how BIG-IP DNS chooses candidate answers.
+
    Backend pool
       The group of servers that receives application traffic from a BIG-IP
       listener. In the example, these servers run the checkout application.
+
+   Certificate and key chain entry
+      One named certificate choice in a Client SSL profile. It links a
+      certificate, a key and an optional certificate chain.
+
+   Client SSL profile
+      The BIG-IP profile for TLS between a client and a virtual server.
+      It specifies which certificates the listener can present to clients.
+
+   Server SSL profile
+      The BIG-IP profile for TLS between BIG-IP and its upstream server.
+      It can specify how BIG-IP authenticates that server.
+
+   SNI
+      Server Name Indication. The TLS ClientHello extension that carries
+      the server name. A server typically uses it to select a certificate.
+
+   MCP
+      The BIG-IP daemon that processes configuration. The adaptor reports
+      its phase. The configuration gate needs a running phase and a true
+      configuration readiness flag.
 
    Baseline
       The set of observations used as the starting evidence for a preview or
@@ -84,6 +118,12 @@ Glossary
       An admitted operation recorded in the journal. Its handle or ID lets a
       caller inspect its status or wait for an outcome after leaving the
       original wait.
+
+   Traffic group
+      A named set of BIG-IP traffic objects that share failover ownership.
+      A floating traffic group can move between devices in a sync-failover
+      group. Use a fresh operational observation to identify its current
+      owner.
 
    State transition
       A change from one state to another. In the pool rehearsal, creating the
