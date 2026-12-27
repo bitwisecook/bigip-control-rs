@@ -32,7 +32,8 @@ ltm profile traffic-acceleration /Common/reviewAcceleration {
 
 def inspect_fast_http(device: Device) -> None:
     key = device.key(ltm.ProfileFasthttp, "/Common/reviewFastHttp")
-    profile = device.load(keys=[key]).get(key)
+    view = device.load(keys=[key])
+    profile = view.get(key)
     assert isinstance(profile, ltm.ProfileFasthttp)
     assert (profile.connpool_min_size, profile.connpool_max_size, profile.connpool_max_reuse) == (8, 256, 32)
     print(
@@ -43,7 +44,8 @@ def inspect_fast_http(device: Device) -> None:
 
 def inspect_acceleration(device: Device) -> None:
     key = device.key(ltm.ProfileTrafficAcceleration, "/Common/reviewAcceleration")
-    profile = device.load(keys=[key]).get(key)
+    view = device.load(keys=[key])
+    profile = view.get(key)
     assert isinstance(profile, ltm.ProfileTrafficAcceleration)
     assert (profile.tcp_handshake_timeout, profile.idle_timeout, profile.time_wait_timeout) == (4000, 120000, 1500)
     print(
@@ -54,24 +56,30 @@ def inspect_acceleration(device: Device) -> None:
 
 def inspect_fast_http_parent(device: Device) -> None:
     key = device.key(ltm.ProfileFasthttp, "/Common/reviewFastHttp")
-    fast = device.load(keys=[key]).get(key)
+    view = device.load(keys=[key])
+    fast = view.get(key)
     fast_links = fast.links
     link = fast_links.defaults_from
     assert link.name == "/Common/reviewFastHttpBase" and link.reason == "not-loaded"
-    loaded = device.load(keys=[key], follow=["defaults-from"]).get(key)
-    parent = loaded.links.defaults_from.get()
+    followed_view = device.load(keys=[key], follow=["defaults-from"])
+    loaded = followed_view.get(key)
+    fast_parent_link = loaded.links.defaults_from
+    parent = fast_parent_link.get()
     assert isinstance(parent, ltm.ProfileFasthttp) and parent.connpool_max_size == 128
     print(f"FastHTTP parent {link.name}: {link.reason} before follow, pool maximum {parent.connpool_max_size}")
 
 
 def inspect_acceleration_parent(device: Device) -> None:
     key = device.key(ltm.ProfileTrafficAcceleration, "/Common/reviewAcceleration")
-    acceleration = device.load(keys=[key]).get(key)
+    view = device.load(keys=[key])
+    acceleration = view.get(key)
     acceleration_links = acceleration.links
     link = acceleration_links.defaults_from
     assert link.name == "/Common/reviewAccelerationBase" and link.reason == "not-loaded"
-    loaded = device.load(keys=[key], follow=["defaults-from"]).get(key)
-    parent = loaded.links.defaults_from.get()
+    followed_view = device.load(keys=[key], follow=["defaults-from"])
+    loaded = followed_view.get(key)
+    acceleration_parent_link = loaded.links.defaults_from
+    parent = acceleration_parent_link.get()
     assert isinstance(parent, ltm.ProfileTrafficAcceleration) and parent.tcp_handshake_timeout == 5000
     print(f"Traffic acceleration parent {link.name}: {link.reason} before follow, handshake {parent.tcp_handshake_timeout}")
 
