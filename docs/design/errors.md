@@ -6,7 +6,23 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 A program sees a network failure only when the library cannot hide it safely. The library tries again where a second try cannot do harm, and it stops where a second try could apply a change two times. When it stops, the program gets one error, in the native form of its language, with the same structured facts in every language.
 
-[Checked execution boundaries](execution-timelines.md) · [Handle Python errors](../../bindings/python/docs/errors.md)
+[Checked execution boundaries](execution-timelines.md) · [Caller waits and cancellation](async-calls.md#run-admission-and-caller-waits) · [Glossary](../glossary.rst)
+
+## Error handling by language
+
+Open the manual for the language and runtime that your program uses. These pages show how to read an error, inspect the original run or recover where the binding supports it.
+
+| Runtime | Manual |
+| --- | --- |
+| Rust | [Errors and recovery](../../crates/control/docs/errors-and-recovery.md) |
+| Python | [Errors and recovery](../../bindings/python/docs/errors.md) |
+| Go | [Errors and recovery](../../bindings/go/docs/errors-and-recovery.md) |
+| C and C++ | [C errors and recovery](../../bindings/c/docs/errors-and-recovery.md) · [C++ errors and recovery](../../bindings/cpp/docs/errors-and-recovery.md) |
+| Tcl and Ruby | [Tcl errors and recovery](../../bindings/tcl/docs/errors.md) · [Ruby binding errors](../../bindings/ruby/docs/binding-error.md) |
+| Java and Kotlin | [Java errors and recovery](../../bindings/java/docs/errors.md) · [Kotlin errors and recovery](../../bindings/kotlin/docs/errors-and-recovery.md) |
+| JavaScript and TypeScript in Node.js | [JavaScript error handling](../../bindings/js/README.md#errors) · [TypeScript call forms](../../bindings/js/typescript.md) |
+| WebAssembly in a browser | [Inspect and recover a browser fixture](../../bindings/wasm/docs/checked-execution.md) |
+| Swift | [Errors and recovery](../../bindings/swift/docs/errors-and-recovery.md) |
 
 ## Use delivery evidence to choose the next action
 
