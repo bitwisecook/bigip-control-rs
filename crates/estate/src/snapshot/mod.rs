@@ -128,6 +128,33 @@ impl Snapshot {
         self.answers.add(answers);
     }
 
+    /// Devices in definition order with resolved fields and inherited site labels.
+    ///
+    /// Includes non-BIG-IP devices so read-only consumers can use the same
+    /// definition for topology and select the devices they know how to read.
+    #[must_use]
+    pub fn configured_devices(&self) -> &[Device] {
+        &self.devices
+    }
+
+    /// Resolved source and destination pairs for each declared link.
+    ///
+    /// The declaration is retained for its title and other metadata. These are
+    /// configured paths, independent of any observation of current traffic.
+    pub fn configured_links(&self) -> impl Iterator<Item = (&Link, &str, &str)> {
+        self.links.iter().enumerate().flat_map(|(index, link)| {
+            let from = &self.names[&link.from];
+            let to = &self.names[&link.to];
+            from.iter().flat_map(move |device| {
+                let one = [device].into_iter().collect();
+                self.link_reach(index, link, &one, to)
+                    .iter()
+                    .map(|target| (link, self.name(device), self.name(target)))
+                    .collect::<Vec<_>>()
+            })
+        })
+    }
+
     /// The names of the devices of a group or a role.
     #[must_use]
     pub fn devices(&self, name: &str) -> Vec<&str> {
@@ -365,30 +392,41 @@ impl Snapshot {
             let (start, end) = (&self.names[&link.from], &self.names[&link.to]);
             let here = start.and(from);
             let end = end.and(target);
-            let found = found.get_or_insert_default();
-            if link.over.known() == Some(&Over::Virtual) {
-                found.extend(&here.and(&end));
-            } else if link.targets.is_some() {
-                for targets in here
-                    .iter()
-                    .filter_map(|device| self.targets.get(&(index, device)))
-                {
-                    found.extend(&targets.and(&end));
-                }
-            } else if let Some(label) = link.within.text() {
-                let values = self
-                    .labels
-                    .get(label)
-                    .into_iter()
-                    .flat_map(BTreeMap::values);
-                for part in values.filter(|part| part.meets(&here)) {
-                    found.extend(&end.and(part));
-                }
-            } else if !here.is_empty() {
-                found.extend(&end);
-            }
+            found
+                .get_or_insert_default()
+                .extend(&self.link_reach(index, link, &here, &end));
         }
         found
+    }
+
+    fn link_reach(&self, index: usize, link: &Link, from: &Set, to: &Set) -> Set {
+        if link.over.known() == Some(&Over::Virtual) {
+            from.and(to)
+        } else if link.targets.is_some() {
+            let mut found = Set::default();
+            for targets in from
+                .iter()
+                .filter_map(|device| self.targets.get(&(index, device)))
+            {
+                found.extend(&targets.and(to));
+            }
+            found
+        } else if let Some(label) = link.within.text() {
+            let values = self
+                .labels
+                .get(label)
+                .into_iter()
+                .flat_map(BTreeMap::values);
+            let mut found = Set::default();
+            for part in values.filter(|part| part.meets(from)) {
+                found.extend(&to.and(part));
+            }
+            found
+        } else if !from.is_empty() {
+            to.clone()
+        } else {
+            Set::default()
+        }
     }
 
     /// The devices that have all the labels.
