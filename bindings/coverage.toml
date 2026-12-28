@@ -5859,6 +5859,16 @@ rust = "rust:inventory::ProjectedSnapshot"
 scope = "Combine projected captures of the same member and inspect their objects and direct links in one immutable view, with missing scope left unresolved."
 owner = "SDK observation integration"
 
+[parity_contract.open]
+python = "Expose the owned snapshot and direct links through PyO3."
+tcl = "Expose a snapshot handle and direct links through the native Tcl package."
+ruby = "Expose the owned snapshot and direct links through the native extension."
+java = "Expose the owned snapshot and direct links through JNI."
+kotlin = "Wrap the JNI snapshot and direct links in Kotlin."
+javascript = "Expose the owned snapshot and direct links in the Node native binding."
+typescript = "Declare and test the snapshot and link result types for Node."
+wasm = "Exercise offline snapshot assembly and links in WASM. A native host remains required for live REST acquisition."
+
 [parity_contract.bindings.rust]
 symbol = "ProjectedSnapshot::new"
 source = "crates/adaptor/src/inventory.rs"
