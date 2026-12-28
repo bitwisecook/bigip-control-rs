@@ -30,9 +30,9 @@ pub struct Query {
     pub fields: Option<BTreeSet<String>>,
 }
 
-/// Identity of one observation and query in this process.
+/// Identity of one pinned observation in this process.
 ///
-/// Equality means both pages belong to the same scan. Object generations and
+/// Equality means both pages came from the same snapshot. Object generations and
 /// source identity remain in the row provenance.
 #[derive(Clone, Debug)]
 pub struct Revision(Arc<()>);
@@ -48,8 +48,46 @@ impl Eq for Revision {}
 /// The rest of a scan. Keep it with the original inventory.
 #[derive(Clone, Debug)]
 pub struct Continuation {
-    revision: Revision,
+    scan: Arc<()>,
     offset: usize,
+}
+
+/// One loaded view pinned for related inventory queries and relationship lookups.
+#[derive(Clone, Debug)]
+pub struct Snapshot<'a> {
+    view: &'a View,
+    revision: Revision,
+}
+
+impl<'a> Snapshot<'a> {
+    /// Pins an immutable view without copying any observed values.
+    #[must_use]
+    pub fn new(view: &'a View) -> Self {
+        Self {
+            view,
+            revision: Revision(Arc::new(())),
+        }
+    }
+
+    /// Identifies this observation across all projections and clones.
+    #[must_use]
+    pub fn revision(&self) -> &Revision {
+        &self.revision
+    }
+
+    /// The same observation for graph, link and exact object lookups.
+    #[must_use]
+    pub fn view(&self) -> &'a View {
+        self.view
+    }
+
+    /// Indexes matching observations with the same revision, including named parts.
+    ///
+    /// # Errors
+    /// Invalid scope, conflicting observations of the same key, or an ended call.
+    pub fn scan(&self, call: &Call, query: Query) -> Result<Inventory<'a>, Problem> {
+        Inventory::index(call, self.clone(), query)
+    }
 }
 
 /// One observation with the requested field projection.
@@ -105,7 +143,7 @@ impl fmt::Debug for Row<'_> {
 /// are independent.
 #[derive(Debug)]
 pub struct Page<'a> {
-    /// The scan that supplied this batch.
+    /// The snapshot that supplied this batch.
     pub revision: Revision,
     /// The observed objects in canonical key order.
     pub rows: Vec<Row<'a>>,
@@ -117,9 +155,9 @@ pub struct Page<'a> {
 /// and keeps their original field values, names and provenance.
 #[derive(Clone)]
 pub struct Inventory<'a> {
-    view: &'a View,
+    snapshot: Snapshot<'a>,
     query: Query,
-    revision: Revision,
+    scan: Arc<()>,
     complete: bool,
     rows: Arc<[&'a Observation]>,
 }
@@ -136,11 +174,15 @@ impl fmt::Debug for Inventory<'_> {
 }
 
 impl<'a> Inventory<'a> {
-    /// Indexes matching observations of a loaded view, including named parts.
+    /// Starts a single scan over the view. For related queries, use [`Snapshot::scan`].
     ///
     /// # Errors
     /// Invalid scope, conflicting observations of the same key, or an ended call.
     pub fn new(call: &Call, view: &'a View, query: Query) -> Result<Self, Problem> {
+        Snapshot::new(view).scan(call, query)
+    }
+
+    fn index(call: &Call, snapshot: Snapshot<'a>, query: Query) -> Result<Self, Problem> {
         if query.kind.as_str().is_empty()
             || query.kind.as_str().contains('*')
             || query.partition.as_ref().is_some_and(|part| {
@@ -154,6 +196,7 @@ impl<'a> Inventory<'a> {
             ));
         }
         call.check()?;
+        let view = snapshot.view();
         let mut rows = BTreeMap::new();
         for observation in view.observations().values() {
             index(call, view.authority(), &query, observation, &mut rows)?;
@@ -164,9 +207,9 @@ impl<'a> Inventory<'a> {
                 .values()
                 .any(|row| matches!(row.presence, Presence::Unknown(_)));
         Ok(Self {
-            view,
+            snapshot,
             query,
-            revision: Revision(Arc::new(())),
+            scan: Arc::new(()),
             complete,
             rows: rows.into_values().collect(),
         })
@@ -175,13 +218,13 @@ impl<'a> Inventory<'a> {
     /// The configuration authority used to load this observation.
     #[must_use]
     pub fn authority(&self) -> &str {
-        self.view.authority()
+        self.snapshot.view().authority()
     }
 
     /// When the oldest answer in the view was read, if the source recorded it.
     #[must_use]
     pub fn read_at(&self) -> Option<SystemTime> {
-        self.view.read_at()
+        self.snapshot.view().read_at()
     }
 
     /// Whether the original load proved coverage of this collection. A named
@@ -194,7 +237,7 @@ impl<'a> Inventory<'a> {
     /// The source refusal for the queried kind, if the original load carried it.
     #[must_use]
     pub fn refusal(&self) -> Option<&ReadRefusal> {
-        self.view.refusal(&self.query.kind)
+        self.snapshot.view().refusal(&self.query.kind)
     }
 
     /// Reads up to `limit` rows. Pass no continuation for the first page.
@@ -211,7 +254,7 @@ impl<'a> Inventory<'a> {
         call.check()?;
         let start = match after {
             None => 0,
-            Some(cursor) if cursor.revision == self.revision => cursor.offset,
+            Some(cursor) if Arc::ptr_eq(&cursor.scan, &self.scan) => cursor.offset,
             Some(_) => {
                 return Err(Problem::new(
                     Class::Stale,
@@ -230,10 +273,10 @@ impl<'a> Inventory<'a> {
             });
         }
         Ok(Page {
-            revision: self.revision.clone(),
+            revision: self.snapshot.revision().clone(),
             rows,
             next: (end < self.rows.len()).then(|| Continuation {
-                revision: self.revision.clone(),
+                scan: Arc::clone(&self.scan),
                 offset: end,
             }),
         })
@@ -391,6 +434,60 @@ mod tests {
         assert_eq!(
             (mismatch.class, mismatch.code.as_str()),
             (Class::Stale, "bigip.inventory.continuation")
+        );
+    }
+
+    #[test]
+    fn related_queries_share_revision_but_reject_each_others_cursors() {
+        let call = Call::new();
+        let query = pools();
+        let records = ["/Shop/a", "/Shop/b"]
+            .into_iter()
+            .map(|path| observation("edge", ObjectRef::new(query.kind.clone(), path)))
+            .collect::<Vec<_>>();
+        let first_view = view("edge", Coverage::Everything, records.clone());
+        let pinned = Snapshot::new(&first_view);
+        let configuration = pinned.scan(&call, query.clone()).unwrap();
+        let identities = pinned
+            .clone()
+            .scan(
+                &call,
+                Query {
+                    fields: Some(BTreeSet::new()),
+                    ..query.clone()
+                },
+            )
+            .unwrap();
+        let config_page = configuration.page(&call, NonZeroUsize::MIN, None).unwrap();
+        let identity_page = identities.page(&call, NonZeroUsize::MIN, None).unwrap();
+        assert_eq!(&config_page.revision, pinned.revision());
+        assert_eq!(config_page.revision, identity_page.revision);
+        assert_eq!(config_page.rows[0].key(), identity_page.rows[0].key());
+        assert!(
+            pinned
+                .view()
+                .observation(config_page.rows[0].key())
+                .is_some()
+        );
+        assert_eq!(
+            identities
+                .page(&call, NonZeroUsize::MIN, config_page.next.as_ref())
+                .unwrap_err()
+                .class,
+            Class::Stale
+        );
+
+        let second_view = view("edge", Coverage::Everything, records);
+        let refreshed = Snapshot::new(&second_view);
+        assert_ne!(pinned.revision(), refreshed.revision());
+        assert_eq!(
+            refreshed
+                .scan(&call, query)
+                .unwrap()
+                .page(&call, NonZeroUsize::MIN, config_page.next.as_ref())
+                .unwrap_err()
+                .class,
+            Class::Stale
         );
     }
 

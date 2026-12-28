@@ -60,13 +60,16 @@ with Adaptor.open(drivers) as adaptor:
 
 ## Page a configuration observation in Rust
 
-Use `bigip_control::inventory::Inventory` over one loaded view to select a
-concrete kind, an optional partition and a set of fields. The scan returns
-canonical object keys and each selected field with its source. Use the same
-view when following relationships. A page reports its scan revision and an
-optional continuation. After cancellation, resume with the last saved
-continuation and a fresh call against the same inventory. Start a new scan
-after a new load or a scope change. Continuations stay in the current process.
+Pin a loaded view with `bigip_control::inventory::Snapshot`. Run each query
+through that snapshot to select a concrete kind, an optional partition and
+a set of fields. Each scan returns canonical object keys and each selected
+field with its source. Related scans share the snapshot revision, and
+`Snapshot::view()` gives the same view for following relationships.
+
+A page reports its snapshot revision and an optional continuation. After
+cancellation, resume with the last saved continuation and a fresh call
+against the same scan. A change of query needs a new scan. A new load needs
+a new snapshot. Continuations stay in the current process.
 
 An exhausted scan can have incomplete device coverage. Check `is_complete()`
 and `refusal()` on the inventory before reasoning about missing objects. Page
