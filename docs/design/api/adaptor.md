@@ -58,6 +58,24 @@ with Adaptor.open(drivers) as adaptor:
 
 `load` does one logical read and returns an immutable [view](../object-model.md). When you look up an object in the view, the result shows absent, incomplete and unsupported separately. Access to a loaded member does no I/O. To read more links, call `device.extend(view, follow=[…])`.
 
+## Page a configuration observation in Rust
+
+Pin a loaded view with `bigip_control::inventory::Snapshot`. Run each query
+through that snapshot to select a concrete kind, an optional partition and
+a set of fields. Each scan returns canonical object keys and each selected
+field with its source. Related scans share the snapshot revision, and
+`Snapshot::view()` gives the same view for following relationships.
+
+A page reports its snapshot revision and an optional continuation. After
+cancellation, resume with the last saved continuation and a fresh call
+against the same scan. A change of query needs a new scan. A new load needs
+a new snapshot. Continuations stay in the current process.
+
+An exhausted scan can have incomplete device coverage. Check `is_complete()`
+and `refusal()` on the inventory before reasoning about missing objects. Page
+limits bound results returned to the caller. The initial load still follows
+the selected driver's collection reads.
+
 A [transaction](../layers.md#edit-through-the-transaction) is a [draft](../object-model.md#changes-to-objects) bound to one device. It records its baseline, the paths that you touched and the clears that you requested. `preview` uses the observations that `tx.load()` read and the evidence of capabilities. If an input is missing, the preview shows it as a requirement. `preview` never reads or writes the device, and it never adopts an object implicitly. If you want ownership and rollout management later, the same edits can become a [listed application component](../application-schema.md#fields-left-out).
 
 A generic client can do the same for a kind that was unknown when you compiled the client. A known kind makes its key with its class, such as `ltm.Pool.key(path)`. `device.key(kind, path)` is only for a kind that the program does not know.
