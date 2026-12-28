@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use bigip_control::blocking::{self, CacheOptions, Driver, ListDriver, ListRule, Providers};
 use bigip_control::driver::{
@@ -20,11 +20,13 @@ use bigip_control::driver::{
     rest::RestDriver,
     tmstat,
 };
-use bigip_control::inventory::{Continuation, Inventory, OwnedSnapshot, Query};
+use bigip_control::inventory::{
+    Continuation, Inventory, LinkReason, OwnedSnapshot, ProjectedSnapshot, Query, Snapshot,
+};
 use bigip_control::stats::{Facet, Reading, SourceId};
 use bigip_control::transport::{Connection, file::Bytes};
-use bigip_control::{Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read, Value};
-use bigip_control_protocol::observation::observation_out;
+use bigip_control::{Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read, Value, View};
+use bigip_control_protocol::{observation::observation_out, projected_inventory::read_document};
 use serde_json::{Value as Json, json};
 use wasm_bindgen::prelude::*;
 
@@ -406,12 +408,7 @@ impl NativeView {
     /// The configuration, with its authority and observed objects, as JSON.
     #[must_use]
     pub fn document(&self) -> String {
-        let view = self.0.view();
-        json!({
-            "authority": view.authority(),
-            "objects": view.observations().values().map(observation_out).collect::<Vec<_>>(),
-        })
-        .to_string()
+        view_document(self.0.view())
     }
 
     /// Indexes a local query and keeps its source view alive independently.
@@ -425,26 +422,7 @@ impl NativeView {
         partition: Option<String>,
         fields: Option<String>,
     ) -> Result<NativeInventoryScan, JsValue> {
-        let fields = js(fields
-            .map(|fields| {
-                let fields = parse(&fields, "inventory fields")?;
-                if !fields.is_array() {
-                    return Err(invalid("inventory fields must be a JSON array"));
-                }
-                Ok(texts(&fields, "inventory fields")?.into_iter().collect())
-            })
-            .transpose())?;
-        let query = Query {
-            kind: Kind::new(kind),
-            partition,
-            fields,
-        };
-        js(self
-            .0
-            .snapshot()
-            .scan(&Call::new(), query)
-            .map_err(Error::from))
-        .map(|scan| NativeInventoryScan(scan.into_owned()))
+        scan_view(&self.0.snapshot(), kind, partition, fields)
     }
 
     /// Joins the saved segments' statistics for one catalogue kind to this view.
@@ -463,6 +441,140 @@ impl NativeView {
                 .map_err(Error::from),
         )?;
         Ok(bigip_control_protocol::statistics::snapshot_tagged(&facet).to_string())
+    }
+}
+
+fn view_document(view: &View) -> String {
+    json!({
+        "authority": view.authority(),
+        "objects": view.observations().values().map(observation_out).collect::<Vec<_>>(),
+    })
+    .to_string()
+}
+
+fn scan_view(
+    snapshot: &Snapshot<'_>,
+    kind: &str,
+    partition: Option<String>,
+    fields: Option<String>,
+) -> Result<NativeInventoryScan, JsValue> {
+    let fields = js(fields
+        .map(|fields| {
+            let fields = parse(&fields, "inventory fields")?;
+            if !fields.is_array() {
+                return Err(invalid("inventory fields must be a JSON array"));
+            }
+            Ok(texts(&fields, "inventory fields")?.into_iter().collect())
+        })
+        .transpose())?;
+    let query = Query {
+        kind: Kind::new(kind),
+        partition,
+        fields,
+    };
+    js(snapshot.scan(&Call::new(), query).map_err(Error::from))
+        .map(|scan| NativeInventoryScan(scan.into_owned()))
+}
+
+/// One offline SDK snapshot assembled from native REST discovery documents.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeProjectedSnapshot(ProjectedSnapshot);
+
+#[wasm_bindgen]
+impl NativeProjectedSnapshot {
+    /// Assemble discovery documents from one authority, physical member and build.
+    ///
+    /// # Errors
+    /// Malformed evidence, mixed identities or duplicate object keys.
+    #[wasm_bindgen(js_name = fromDocuments)]
+    pub fn from_documents(documents: Vec<String>) -> Result<NativeProjectedSnapshot, JsValue> {
+        let captures = js(documents
+            .into_iter()
+            .map(|text| read_document(&text).map_err(Error::from))
+            .collect::<Outcome<Vec<_>>>())?;
+        js(ProjectedSnapshot::new(&Call::new(), captures).map_err(Error::from)).map(Self)
+    }
+
+    /// The physical member recorded by the host.
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn member(&self) -> String {
+        self.0.identity().member.clone()
+    }
+
+    /// The software version recorded by the host.
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn version(&self) -> String {
+        self.0.identity().version.clone()
+    }
+
+    /// The software build recorded by the host.
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn build(&self) -> String {
+        self.0.identity().build.clone()
+    }
+
+    /// The oldest capture time, in Unix milliseconds.
+    #[wasm_bindgen(getter, js_name = readAtMilliseconds)]
+    #[must_use]
+    pub fn read_at_milliseconds(&self) -> u64 {
+        self.0
+            .snapshot()
+            .view()
+            .read_at()
+            .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
+            .and_then(|time| u64::try_from(time.as_millis()).ok())
+            .unwrap_or_default()
+    }
+
+    /// The authority and tagged observations as JSON.
+    #[must_use]
+    pub fn document(&self) -> String {
+        view_document(self.0.snapshot().view())
+    }
+
+    /// Index one local query over the same immutable snapshot.
+    ///
+    /// # Errors
+    /// The record of an invalid field projection, kind or exact partition.
+    pub fn scan(
+        &self,
+        kind: &str,
+        partition: Option<String>,
+        fields: Option<String>,
+    ) -> Result<NativeInventoryScan, JsValue> {
+        scan_view(&self.0.snapshot(), kind, partition, fields)
+    }
+
+    /// Resolve a direct catalogue link and return tagged local evidence as JSON.
+    /// Missing scope stays unresolved.
+    ///
+    /// # Errors
+    /// A resolved target is missing from the snapshot's observations.
+    pub fn link(&self, kind: &str, name: &str, field: &str) -> Result<String, JsValue> {
+        let snapshot = self.0.snapshot();
+        let key = ObjectRef::new(kind, name);
+        let result = match snapshot.link(&key, field) {
+            Ok(object) => {
+                let row = snapshot
+                    .view()
+                    .observation(object.reference())
+                    .ok_or_else(|| thrown(&invalid("inventory link target has no observation")))?;
+                json!({ "reason": "resolved", "observation": observation_out(row) })
+            }
+            Err(error) => {
+                let reason = match error.reason {
+                    LinkReason::NotConfigured => "not-configured",
+                    LinkReason::NotFound => "not-found",
+                    LinkReason::NotLoaded => "not-loaded",
+                };
+                json!({ "reason": reason, "observation": null })
+            }
+        };
+        Ok(result.to_string())
     }
 }
 

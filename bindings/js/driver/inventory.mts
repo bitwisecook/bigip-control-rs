@@ -58,6 +58,9 @@ export function inventorySelection({
   return { authority, kind, partition, fields, page_size: pageSize, max_rows: maxRows };
 }
 
+/** Keeps the host SDK's exact tagged projection for an offline consumer. */
+export function inventoryDocument(raw: WireInventory): string { return JSON.stringify(raw); }
+
 export function inventoryOf(raw: WireInventory): RestInventory {
   const { authority, member, version, build, read_at_ms, observations } = raw;
   return Object.freeze({

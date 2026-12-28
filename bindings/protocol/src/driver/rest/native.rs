@@ -3,7 +3,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroUsize;
-use std::time::SystemTime;
 
 use crate::ReadError;
 use base64::Engine as _;
@@ -76,18 +75,7 @@ pub(crate) fn inventory(
     let inventory = Session::over(transport)
         .and_then(|session| session.rest_inventory(&selection))
         .map_err(|error| rest_read_failure(error.into()))?;
-    let millis = inventory
-        .read_at
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_or(0, |time| time.as_millis());
-    Ok(json!({
-        "authority": inventory.authority,
-        "member": inventory.identity.member,
-        "version": inventory.identity.version,
-        "build": inventory.identity.build,
-        "read_at_ms": millis,
-        "observations": inventory.observations.iter().map(crate::observation::observation_out).collect::<Vec<_>>(),
-    }))
+    Ok(crate::projected_inventory::document(&inventory))
 }
 
 /// Inspects the route over the original native REST session.

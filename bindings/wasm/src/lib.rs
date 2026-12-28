@@ -10,8 +10,8 @@ use wasm_bindgen::prelude::*;
 
 pub use front::{
     NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeInventoryCursor,
-    NativeInventoryPage, NativeInventoryScan, NativeKey, NativeOutcome, NativeRun,
-    NativeTransaction, NativeView, SavedTmstat, use_browser_clock,
+    NativeInventoryPage, NativeInventoryScan, NativeKey, NativeOutcome, NativeProjectedSnapshot,
+    NativeRun, NativeTransaction, NativeView, SavedTmstat, use_browser_clock,
 };
 
 fn js_error(error: impl std::error::Error) -> JsError {

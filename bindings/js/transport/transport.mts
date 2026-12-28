@@ -8,7 +8,7 @@ import { overInventory, SETTINGS, waitDriver } from "../adaptor/drivers.mjs";
 import type { DriverSettings } from "../adaptor/drivers.mjs";
 import { rangeError } from "../adaptor/errors.mjs";
 import type { DriverOptions } from "../adaptor/run.mjs";
-import { inventoryCaptures, inventoryOf, inventorySelection, inventorySnapshotOf } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryDocument, inventoryOf, inventorySelection, inventorySnapshotOf } from "../driver/inventory.mjs";
 import type { InventoryRequest, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
@@ -96,6 +96,11 @@ export class RestDriver extends ConnectedDriver {
   /** Read the two legs of each connection to a listener port, from 0 to 65535. */
   async sampleConnections(listenerPort: number, options?: DriverOptions): Promise<ConnectionSample> {
     return waitDriver(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
+  }
+
+  /** Read one projection as a portable document for an offline SDK consumer. */
+  async inventoryDocument(request: InventoryRequest, options?: DriverOptions): Promise<string> {
+    return waitDriver(this, "rest_inventory", inventorySelection(request), options, inventoryDocument);
   }
 
   /** Capture related collections in one cancellable native wait. */

@@ -11,6 +11,7 @@ import { keyFrom } from "./adaptor/key.mjs";
 import type { Key, KeyRecord } from "./adaptor/key.mjs";
 import { statisticsFacet } from "./adaptor/statistics.mjs";
 import type { Statistics } from "./adaptor/statistics.mjs";
+import type { InventoryLink } from "./driver/inventory.mjs";
 import { copiedObservation, viewOf } from "./adaptor/view.mjs";
 import type { ObservedObject, View } from "./adaptor/view.mjs";
 
@@ -23,6 +24,7 @@ export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
 export { SecretMap, SecretToken } from "./secret/secret.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/statistics.mjs";
+export type { InventoryLink } from "./driver/inventory.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type {
   Field, FieldRecord, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord,
@@ -163,6 +165,19 @@ export function loadedView(view: { document(): string }): View {
 export function inventoryRows(page: { document(): string }): readonly ObservedObject[] {
   const rows = JSON.parse(page.document()) as readonly WireObject[];
   return Object.freeze(rows.map(row => copiedObservation(observation(row))));
+}
+
+/** Resolve a direct link in an imported inventory snapshot. */
+export function inventoryLink(
+  snapshot: { link(kind: string, name: string, field: string): string }, key: Key, field: string,
+): InventoryLink {
+  if (key.parent !== null) throw argumentError("projected inventory links require a top-level key");
+  const link = JSON.parse(snapshot.link(key.kind, key.name, field)) as
+    | { reason: "resolved"; observation: WireObject }
+    | { reason: "not-configured" | "not-found" | "not-loaded"; observation: null };
+  return link.reason === "resolved"
+    ? { reason: link.reason, observation: copiedObservation(observation(link.observation)) }
+    : link;
 }
 
 /** Joins saved tmstat segments to a retained configuration view from the WebAssembly module. */

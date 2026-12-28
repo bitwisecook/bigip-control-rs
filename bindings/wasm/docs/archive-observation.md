@@ -81,6 +81,39 @@ even when two scans share a revision.
 This API works on views already held in browser memory. A live device inventory
 still requires a native host or an approved service that supplies device evidence.
 
+## Join projected REST evidence from a native host
+
+A native SDK host can export the document from a bounded REST read. The Node
+`RestDriver.inventoryDocument(request)` method takes the same projection as
+`inventory(request)`. Keep one document per collection and partition. Retain the
+member, version, build, capture time and tagged observations together.
+
+Import the selected document texts into the browser's WASM package:
+
+```javascript
+import { NativeProjectedSnapshot } from "bigip-control-wasm";
+import { inventoryLink, loadedView } from "bigip-control-wasm/browser";
+
+const snapshot = NativeProjectedSnapshot.fromDocuments([virtualDocument, poolDocument]);
+try {
+  const view = loadedView(snapshot);
+  const listener = view.keys().find(key => key.name === "/Common/checkout");
+  if (listener !== undefined) {
+    const link = inventoryLink(snapshot, listener, "default-pool");
+    if (link.reason === "resolved") console.log(link.observation.key.name);
+  }
+} finally {
+  snapshot.free();
+}
+```
+
+The snapshot refuses mixed authorities, members or builds and duplicate object
+keys. A target outside the capture remains unresolved. It reports the oldest input
+capture time and preserves each object's generation. Captures can describe
+observations made at different times. Use documents from a host you trust.
+The browser validates their format and combines them locally. Device access and
+authentication stay with the native host.
+
 ## Run the complete browser example
 
 Install the Wasm package and use the
