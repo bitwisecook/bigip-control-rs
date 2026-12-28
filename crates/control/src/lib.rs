@@ -47,6 +47,7 @@ pub mod access {
     #[doc(inline)]
     pub use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
 }
+pub use bigip_adaptor::inventory;
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 
 /// Device baseline observations and desired provisioning levels.
