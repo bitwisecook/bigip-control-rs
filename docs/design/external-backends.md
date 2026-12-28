@@ -140,12 +140,56 @@ checks must pass before a member can receive traffic.
 
 Include the material source revision and selection in the plan digest. Treat
 a changed input that affects the plan as a reason to qualify it again.
-On a stale, incomplete or unavailable snapshot, hold membership changes and
-report the reason. Keep the last verified membership and let configured
-BIG-IP monitors continue their normal work. An empty set can cause retirement
-only if the provider proves scope completeness and the policy permits it.
+On a stale, incomplete or unavailable snapshot, hold changes that depend on
+that source and report the reason. Keep its last verified members. Independent
+changes can proceed only when the controller can still verify the pool's
+ownership and capacity constraints. Configured BIG-IP monitors continue
+their normal work. An empty set can cause retirement only if the provider
+proves scope completeness and the policy permits it.
 Reject ambiguous physical member mappings, including conflicting uses of the
 same address, port and route domain.
+
+## Keep a pool current
+
+Run a long-lived controller in the workload host. It can start with one
+pool and one source. Use the same controller for DNS, AWS, Kubernetes,
+Docker, Consul, static entries and custom providers. The controller reads
+source snapshots and keeps the pool's direct IP address and port members
+current through the checked BIG-IP adaptor.
+
+1. On start or restart, load the workload, its last verified membership and
+   any unfinished run. Read each source and the actual BIG-IP pool. Settle
+   an unfinished write before submitting another.
+2. Watch sources that support change events and poll the others. Schedule
+   periodic full reads for all sources to recover after missed events and
+   detect BIG-IP drift. Coalesce events for the same pool.
+3. Form the desired set from all eligible sources and the static entries.
+   Keep the source identities for each address, port and route domain. If
+   two sources supply the same member with the same settings, use one
+   BIG-IP member and keep both source references. If the settings conflict,
+   report the conflict before writes.
+4. Compare the desired set with the actual pool. Plan only the required adds,
+   changes, drains and removals. A missing or stale source cannot drop its
+   previously verified members. A member can retire only when no source
+   still claims it and the controller has complete evidence from the sources
+   that previously claimed it. The controller leaves members outside its
+   ownership scope in place and reports overlapping claims.
+5. Apply a bounded batch under the pool's existing ownership and execution
+   guard. Verify the resulting membership and record the applied revisions.
+   If a newer source revision arrives during the run, settle the run and
+   reconcile again from the current observations.
+
+For example, one checkout pool can use Kubernetes pod addresses and Consul
+service addresses together. When Kubernetes adds a ready pod, the controller
+adds the corresponding IP and port. When Consul stops reporting a shared
+address, the member stays in the pool if Kubernetes still claims it. If the
+Consul read fails, the controller reports stale source evidence and leaves
+the Consul members in place. BIG-IP continues its configured health checks.
+
+Expose status per pool and per source. Include the last successful source
+read, last applied source revision, pending membership changes, drift,
+drains and held operations. Keep preview available for the same inputs so an
+operator can see a proposed change without applying it.
 
 ## Replace a backend
 
@@ -189,7 +233,9 @@ endpoint is available.
    fixture snapshot through the existing planner and preview one native LTM
    pool. Test stable identity, topology, readiness, stale and incomplete
    snapshots, identity replacement and ownership conflict.
-2. Run the checked pool update and drain in the fixture. Add a Kubernetes
+2. Run the continuous controller against two fixture sources and one native
+   LTM pool. Verify deduplication, per-source retention, scheduler recovery,
+   drift repair, and checked update and drain. Add a Kubernetes
    EndpointSlice reader outside the core and prove membership and monitor
    state on an isolated estate. Include source unavailability and a rollout
    that would reduce capacity below the configured limit.
