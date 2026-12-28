@@ -21,11 +21,8 @@ use bigip_control::driver::{
 };
 use bigip_control::stats::{Facet, Reading, SourceId};
 use bigip_control::transport::{Connection, file::Bytes};
-use bigip_control::{
-    Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read,
-    Value, View,
-};
-use bigip_control_protocol::observation::{observation_out, value_out};
+use bigip_control::{Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read, Value, View};
+use bigip_control_protocol::observation::observation_out;
 use serde_json::{Value as Json, json};
 use wasm_bindgen::prelude::*;
 
@@ -954,6 +951,7 @@ impl NativeOutcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bigip_control_protocol::observation::value_out;
 
     #[test]
     fn a_value_crosses_as_json_and_back() {
