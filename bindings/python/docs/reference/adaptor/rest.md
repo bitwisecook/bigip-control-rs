@@ -66,3 +66,30 @@ The snapshot carries the verified member, software version, build, and a
 UTC capture time. Each observation owns its native fields and generation.
 Use the rows for discovery and load fresh adaptor evidence for checked
 changes. A missing row does not establish absence.
+
+### Inspect related captures in one snapshot
+
+Call `inventory_snapshot` with a projection for each collection. Include
+`default-pool` in the listener projection, then follow it against the captured
+pools.
+
+```python
+from bigip_control.driver.rest import InventoryRequest, inventory_snapshot
+
+snapshot = inventory_snapshot(driver, [
+    InventoryRequest("site", "ltm/virtual", "Common", ("default-pool",)),
+    InventoryRequest("site", "ltm/pool", "Common", ("description",)),
+])
+listener = snapshot.view.get("ltm/virtual", "/Common/front")
+if listener is not None:
+    link = snapshot.link(listener.ref, "default-pool")
+    if link.target is not None:
+        print(link.target.name)
+```
+
+`snapshot.view` owns the same captured observations and supports typed object
+lookups. If the pool was outside the capture, the link has no target and its
+reason is `not-loaded`. The view and link lookups send no requests. Use
+`member`, `version`, `build`, and `read_at` to identify the source and oldest
+capture time. Duplicate keys, conflicting authorities, and changed member or
+build cause assembly to fail.

@@ -49,6 +49,8 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(document::view_named, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_driver, module)?)?;
     module.add_function(wrap_pyfunction!(driver::inventory_rest, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::inventory_snapshot_rest, module)?)?;
+    module.add_class::<driver::PyProjectedSnapshot>()?;
     module.add_class::<objects::ObjectView>()?;
     module.add_class::<objects::ObjectDraft>()?;
     module.add_class::<endpoint::Endpoint>()?;

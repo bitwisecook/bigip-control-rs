@@ -5860,7 +5860,6 @@ scope = "Combine projected captures of the same member and inspect their objects
 owner = "SDK observation integration"
 
 [parity_contract.open]
-python = "Expose the owned snapshot and direct links through PyO3."
 tcl = "Expose a snapshot handle and direct links through the native Tcl package."
 ruby = "Expose the owned snapshot and direct links through the native extension."
 java = "Expose the owned snapshot and direct links through JNI."
@@ -5893,3 +5892,8 @@ fixture = "bindings/go/adaptor/native/raw_test.go"
 symbol = "RestDriver.inventorySnapshot(_:providers:)"
 source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.python]
+symbol = "rest.inventory_snapshot"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"

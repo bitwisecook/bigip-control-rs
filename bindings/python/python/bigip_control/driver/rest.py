@@ -7,8 +7,13 @@ from base64 import b64decode
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from typing import Literal
 
-from bigip_control._native import Observation, Providers, RestDriver, inventory_rest
+from bigip_control._native import (
+    Key, Observation, Providers, RestDriver, View, _ProjectedSnapshot, inventory_rest,
+    inventory_snapshot_rest,
+)
+from bigip_control.model._kinds import Object
 
 QueryValue = str | int | bool
 
@@ -79,17 +84,81 @@ def inventory(
     An empty field selection reads identity and object generations. A missing
     row does not establish absence. The result owns its observations.
     """
-    if isinstance(fields, str):
-        raise TypeError("fields must be a sequence of catalogue field names")
-    if type(page_size) is not int or not 1 <= page_size <= 500:
-        raise ValueError("page_size must be an integer from 1 through 500")
-    if type(max_rows) is not int or max_rows <= 0:
-        raise ValueError("max_rows must be a positive integer")
+    request = InventoryRequest(authority, kind, partition, fields, page_size, max_rows)
     scope, member, version, build, millis, observations = inventory_rest(
-        driver, authority, kind, partition, list(fields), page_size, max_rows, providers, timeout,
+        driver, *request._projection(), providers, timeout,
     )
     return RestInventory(
         scope, member, version, build, datetime.fromtimestamp(millis / 1000, tz=timezone.utc), tuple(observations),
+    )
+
+
+@dataclass(frozen=True)
+class InventoryRequest:
+    """One bounded projection of a catalogue kind in an exact partition."""
+
+    authority: str
+    kind: str
+    partition: str
+    fields: Sequence[str] = ()
+    page_size: int = 100
+    max_rows: int = 1000
+
+    def _projection(self) -> tuple[str, str, str, list[str], int, int]:
+        if isinstance(self.fields, str):
+            raise TypeError("fields must be a sequence of catalogue field names")
+        if type(self.page_size) is not int or not 1 <= self.page_size <= 500:
+            raise ValueError("page_size must be an integer from 1 through 500")
+        if type(self.max_rows) is not int or self.max_rows <= 0:
+            raise ValueError("max_rows must be a positive integer")
+        return self.authority, self.kind, self.partition, list(self.fields), self.page_size, self.max_rows
+
+
+@dataclass(frozen=True)
+class InventoryLink:
+    """A direct target of the captured view, or the reason it is unresolved."""
+
+    target: Object | None
+    reason: Literal["not-configured", "not-found", "not-loaded"] | None
+
+
+@dataclass(frozen=True)
+class InventorySnapshot:
+    """One immutable discovery view across projected REST captures."""
+
+    view: View
+    member: str
+    version: str
+    build: str
+    read_at: datetime
+    _native: _ProjectedSnapshot = field(repr=False, compare=False)
+
+    def link(self, source: Key, field: str) -> InventoryLink:
+        """Follow one direct catalogue field in the same captured view."""
+        target, reason = self._native.link(source, field)
+        return InventoryLink(target, reason)
+
+
+def inventory_snapshot(
+    driver: RestDriver,
+    projections: Sequence[InventoryRequest],
+    *,
+    providers: Providers | None = None,
+    timeout: float | None = None,
+) -> InventorySnapshot:
+    """Read projections from one authority and one physical member/build.
+
+    This synchronous call applies the timeout to the whole capture. The view
+    owns the evidence and can outlive the driver. Duplicate keys fail.
+    Collections may finish at different times and a missing row does not
+    establish absence.
+    """
+    snapshot = inventory_snapshot_rest(
+        driver, [request._projection() for request in projections], providers, timeout,
+    )
+    return InventorySnapshot(
+        snapshot.view, snapshot.member, snapshot.version, snapshot.build,
+        datetime.fromtimestamp(snapshot.read_at_ms / 1000, tz=timezone.utc), snapshot,
     )
 
 

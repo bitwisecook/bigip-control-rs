@@ -7,7 +7,8 @@ import unittest
 from datetime import timezone
 
 from bigip_control import Connection, InvalidError, Providers, RestDriver, TmshDriver
-from bigip_control.driver.rest import Response, Route, inventory
+from bigip_control.driver.rest import InventoryRequest, Response, Route, inventory, inventory_snapshot
+from bigip_control.errors import BigipError
 from bigip_control.transport import Exchange
 
 
@@ -98,6 +99,62 @@ class RestTests(unittest.TestCase):
         self.assertEqual((row.key.name, row.revision), ("/Common/probe", 9_007_199_254_740_993))
         self.assertEqual(row.field("interval").value, 5)
         self.assertEqual(peer.requests, [("GET", target)])
+
+    def test_snapshot_resolves_links_and_keeps_unseen_targets_unknown(self):
+        scope = "&%24filter=partition%20eq%20Common"
+        pools = ("/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition"
+                 + scope + "&%24top=2&%24skip=0")
+        listeners = ("/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
+                     + scope + "&%24top=3&%24skip=0")
+
+        class SnapshotAppliance(Appliance):
+            def send(self, request):
+                if request.target == pools:
+                    body = {
+                        "kind": "tm:ltm:pool:poolcollectionstate", "totalItems": 1,
+                        "items": [{"name": "back", "partition": "Common", "fullPath": "/Common/back",
+                                   "generation": 9_007_199_254_740_993, "description": "backend"}],
+                    }
+                elif request.target == listeners:
+                    body = {
+                        "kind": "tm:ltm:virtual:virtualcollectionstate", "totalItems": 2,
+                        "items": [{"name": "front", "partition": "Common", "fullPath": "/Common/front",
+                                   "generation": 7, "pool": "/Common/back"},
+                                  {"name": "pending", "partition": "Common", "fullPath": "/Common/pending",
+                                   "generation": 9, "pool": "/Common/missing"}],
+                    }
+                else:
+                    return super().send(request)
+                self.requests.append((request.method, request.target))
+                return Response(200, (), json.dumps(body).encode())
+
+        peer = SnapshotAppliance()
+        driver = RestDriver(Connection.exchange(peer))
+        pool = InventoryRequest("site", "ltm/pool", "Common", ("description",), 2, 2)
+        virtual = InventoryRequest("site", "ltm/virtual", "Common", ("default-pool",), 3, 3)
+        snapshot = inventory_snapshot(driver, [pool, virtual])
+        self.assertEqual((snapshot.view.authority, snapshot.member, snapshot.version, snapshot.build),
+                         ("site", "machineId:lab", "21.1.0.4", "0.0.3"))
+        self.assertEqual(snapshot.read_at.tzinfo, timezone.utc)
+        self.assertEqual(len(snapshot.view.keys()), 3)
+        front = snapshot.view.get("ltm/virtual", "/Common/front").ref
+        pending = snapshot.view.get("ltm/virtual", "/Common/pending").ref
+        back = snapshot.view.get("ltm/pool", "/Common/back").ref
+        linked = snapshot.link(front, "default-pool")
+        self.assertEqual(linked.target.ref, back)
+        self.assertIsNone(linked.reason)
+        self.assertEqual(snapshot.view.observation(back).revision, 9_007_199_254_740_993)
+        for key, field in ((pending, "default-pool"), (front, "rules")):
+            result = snapshot.link(key, field)
+            self.assertIsNone(result.target)
+            self.assertEqual(result.reason, "not-loaded")
+        self.assertEqual(peer.requests, [("GET", pools), ("GET", listeners)])
+        with self.assertRaises(BigipError) as duplicate:
+            inventory_snapshot(driver, [pool, pool])
+        self.assertEqual(duplicate.exception.code, "bigip.inventory.duplicate")
+        saved = snapshot.view
+        del driver, snapshot
+        self.assertEqual(saved.observation(back).field("description").value, "backend")
 
     def test_the_limit_ends_the_wait(self):
         with self.assertRaises(TimeoutError):
