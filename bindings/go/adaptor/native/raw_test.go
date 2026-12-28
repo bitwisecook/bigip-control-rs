@@ -328,3 +328,107 @@ func TestProjectedInventory(t *testing.T) {
 		t.Fatalf("unexpected row: %v %d %v %+v", row.Key(), revision, known, interval)
 	}
 }
+
+func TestProjectedInventorySnapshot(t *testing.T) {
+	const (
+		scope     = "&%24filter=partition%20eq%20Common"
+		pools     = "/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition" + scope + "&%24top=2&%24skip=0"
+		listeners = "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool" + scope + "&%24top=3&%24skip=0"
+	)
+	var collections, calls int
+	lab := &answering{before: func(request *transport.Request) (*transport.Response, error) {
+		calls++
+		if request.Method != http.MethodGet || len(request.Body) != 0 {
+			t.Errorf("unexpected request %s", request)
+		}
+		var body string
+		switch request.Target {
+		case pools:
+			body = `{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
+				{"name":"back","partition":"Common","fullPath":"/Common/back","generation":42,"description":"backend"}]}`
+		case listeners:
+			body = `{"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
+				{"name":"front","partition":"Common","fullPath":"/Common/front","generation":7,"pool":"/Common/back"},
+				{"name":"pending","partition":"Common","fullPath":"/Common/pending","generation":9,"pool":"/Common/missing"}]}`
+		default:
+			return nil, nil
+		}
+		collections++
+		return &transport.Response{Status: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: []byte(body)}, nil
+	}}
+	conn := over(t, lab)
+	driver := native.RestDriver{Connection: conn}
+	pool := native.InventoryRequest{Authority: "site", Kind: "ltm/pool", Partition: "Common",
+		Fields: []string{"description"}, PageSize: 2, MaxRows: 2}
+	virtual := native.InventoryRequest{Authority: "site", Kind: "ltm/virtual", Partition: "Common",
+		Fields: []string{"default-pool"}, PageSize: 3, MaxRows: 3}
+	ctx := context.Background()
+	got, err := driver.InventorySnapshot(ctx, native.Providers{}, pool, virtual)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer got.Close()
+	if collections != 2 || got.Authority() != "site" || got.Member() != "machineId:lab" ||
+		got.Version() != "21.1.0.1" || got.Build() != "0.0.26" || got.ReadAt().UnixMilli() <= 0 ||
+		len(got.Observations()) != 3 {
+		t.Fatalf("unexpected capture: %d collections, %v observations", collections, got.Observations())
+	}
+
+	before := calls
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := driver.InventorySnapshot(cancelled, native.Providers{}, pool, virtual); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled capture returned %v", err)
+	}
+	if calls != before {
+		t.Fatal("cancelled capture sent a request")
+	}
+	if _, err := driver.InventorySnapshot(ctx, native.Providers{}, pool, pool); err == nil {
+		t.Fatal("accepted repeated observations")
+	} else {
+		expectCode(t, err, "bigip.inventory.duplicate")
+	}
+	other := virtual
+	other.Authority = "another"
+	if _, err := driver.InventorySnapshot(ctx, native.Providers{}, pool, other); err == nil {
+		t.Fatal("accepted mixed authorities")
+	} else {
+		expectCode(t, err, "bigip.inventory.authority")
+	}
+
+	if err := conn.Close(); err != nil {
+		t.Fatal(err)
+	}
+	before = calls
+	front := native.Key{Kind: "ltm/virtual", Name: "/Common/front"}
+	pending := native.Key{Kind: "ltm/virtual", Name: "/Common/pending"}
+	backend := native.Key{Kind: "ltm/pool", Name: "/Common/back"}
+	expected, ok := got.Get(backend)
+	resolved, reason, err := got.Link(front, "default-pool")
+	if err != nil || reason != "" || !ok || resolved != expected {
+		t.Fatalf("pool link yielded %v, %q, %v", resolved, reason, err)
+	}
+	if generation, known := resolved.Revision(); !known || generation != 42 {
+		t.Fatalf("unexpected captured pool revision: %d %v", generation, known)
+	}
+	for _, query := range []struct {
+		key   native.Key
+		field string
+	}{{pending, "default-pool"}, {front, "rules"}} {
+		if target, reason, err := got.Link(query.key, query.field); err != nil || reason != native.NotLoaded || target != nil {
+			t.Fatalf("unseen evidence yielded %v, %q, %v", target, reason, err)
+		}
+	}
+	got.Close()
+	if row, ok := got.Get(backend); !ok || row != expected {
+		t.Fatal("copied observations expired on close")
+	}
+	if _, _, err := got.Link(front, "default-pool"); err == nil {
+		t.Fatal("followed a link after close")
+	} else {
+		expectCode(t, err, "bigip.go.closed")
+	}
+	if calls != before {
+		t.Fatal("snapshot lookup sent a request")
+	}
+}

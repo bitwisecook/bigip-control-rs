@@ -5873,3 +5873,8 @@ fixture = "bindings/c/tests/transport/driver_test.c"
 symbol = "InventorySnapshot::from"
 source = "bindings/cpp/bigip/driver.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.InventorySnapshot"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
