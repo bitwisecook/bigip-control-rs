@@ -576,8 +576,16 @@ suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
     }
 }
 
+private fun tmshOverBashRequiresNativeSsh() {
+    val ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"))
+    TmshDriver(Connection.tmshOverBash(ssh))
+    val refused = expect<BigipException> { Connection.tmshOverBash(Connection.https("bigip.invalid", "admin")) }
+    check(refused.code() == "bigip.connection.carrier") { refused.code() }
+}
+
 fun main() = runBlocking {
     anAs3DraftIsLocalAndComparisonNeedsAnAs3Route()
+    tmshOverBashRequiresNativeSsh()
     aLoadAndATransactionBlock()
     aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()

@@ -785,3 +785,16 @@ final class Counter: Sendable {
         #expect(asked.value.load(ordering: .relaxed) > 0)
     }
 }
+
+@Test func tmshOverBashRequiresNativeSSH() throws {
+    let ssh = try Connection.ssh("bigip.invalid", account: "admin", knownHosts: "known_hosts")
+    _ = try TmshDriver(Connection.tmshOverBash(ssh))
+
+    let https = try Connection.https("bigip.invalid", account: "admin")
+    do {
+        _ = try Connection.tmshOverBash(https)
+        Issue.record("An HTTPS connection cannot carry tmsh over Bash")
+    } catch {
+        #expect(error.code == "bigip.connection.carrier")
+    }
+}

@@ -322,6 +322,41 @@ fn a_device_that_changes_is_read_again() {
 }
 
 #[test]
+fn incomplete_rest_pagination_cannot_prove_absence() {
+    struct Incomplete;
+
+    impl HttpExchange for Incomplete {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            let first = request.path.ends_with("%24skip=0");
+            let mut page = json!({
+                "kind": "tm:ltm:virtual:virtualcollectionstate",
+                "items": [],
+            });
+            if first {
+                page["nextLink"] = json!("https://localhost/mgmt/tm/ltm/virtual?$skip=1");
+                page["items"] =
+                    json!([{"name": "a", "partition": "Common", "fullPath": "/Common/a"}]);
+            } else {
+                assert!(request.path.ends_with("%24skip=1"), "{}", request.path);
+            }
+            Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: page.to_string().into_bytes(),
+            })
+        }
+    }
+
+    let problem = read(
+        RestCodec::new(Incomplete),
+        &Read::kind(VIRTUAL).whole().partial(),
+    )
+    .unwrap_err();
+    assert_eq!(problem.code, "bigip.rest.pages");
+    assert_eq!(problem.class, Class::Integrity);
+}
+
+#[test]
 fn only_known_links_can_be_followed() {
     let read = kinds(&request(&FOLLOW, true)).unwrap();
     let names: Vec<_> = read.iter().map(Kind::as_str).collect();
