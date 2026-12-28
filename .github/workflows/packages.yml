@@ -252,6 +252,8 @@ jobs:
             git fetch --no-tags origin "$GITHUB_REF"
             git checkout --detach "$GITHUB_SHA"
           fi
+      - name: Fetch the pinned documentation dependencies
+        run: make setup
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           toolchain: stable
@@ -297,7 +299,6 @@ jobs:
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
           python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'
           python tools/tests/test_binding_manual_packs.py
-          make setup
       - name: Install the published Tcl highlighter
         env:
           GH_TOKEN: ${{ github.token }}

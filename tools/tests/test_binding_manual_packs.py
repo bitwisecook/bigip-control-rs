@@ -6,6 +6,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from urllib.parse import urlsplit
 from unittest.mock import patch
 import zipfile
 
@@ -83,11 +84,12 @@ class TestBindingManualPacks(unittest.TestCase):
             self.assertEqual(page.read_text(), html.replace("<head>", f"<head>{route}"))
 
     def test_staged_swift_doc_rebases_only_the_pack(self):
+        base = urlsplit(builder["SITE"]).path + "swift-api/"
         hosted = (
-            '<link rel="icon" href="/bigip-control-rs/swift-api/favicon.ico">'
-            '<script>var baseUrl = "/bigip-control-rs/swift-api/"</script>'
-            '<script src="/bigip-control-rs/swift-api/js/index.js?v=1"></script>'
-            '<a href="/bigip-control-rs/swift-api/documentation/#overview">Overview</a>'
+            f'<link rel="icon" href="{base}favicon.ico">'
+            f'<script>var baseUrl = "{base}"</script>'
+            f'<script src="{base}js/index.js?v=1"></script>'
+            f'<a href="{base}documentation/#overview">Overview</a>'
         )
         self.stage("swift-api/documentation/index.html", hosted)
         child = self.stage("swift-api/documentation/module/index.html", hosted)
