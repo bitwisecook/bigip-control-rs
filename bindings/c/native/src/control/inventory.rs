@@ -9,16 +9,19 @@ use std::time::SystemTime;
 
 use bigip_control::{
     Kind,
+    inventory::{LinkReason, ProjectedSnapshot},
     managed::{InventoryRequest, ProjectedInventory},
 };
 use bigip_control_protocol::adaptor::session::Session;
 
-use crate::ffi::Out;
+use crate::ffi::{Out, array};
 
-use super::error::{borrowed, invalid, text};
+use super::call::with_call_budget;
+use super::error::{borrowed, done, invalid, status, text};
+use super::key::KeyHandle;
 use super::raw::On;
 use super::value::{text_in, texts_in};
-use super::view::ObservationHandle;
+use super::view::{ObservationHandle, ViewHandle, bigip_view_get};
 use super::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle};
 
 #[repr(C)]
@@ -39,6 +42,7 @@ pub struct InventoryHandle {
     build: CString,
     read_at_ms: u64,
     rows: Vec<ObservationHandle>,
+    capture: ProjectedInventory,
 }
 
 impl From<ProjectedInventory> for InventoryHandle {
@@ -60,6 +64,7 @@ impl From<ProjectedInventory> for InventoryHandle {
                 .iter()
                 .map(ObservationHandle::new)
                 .collect(),
+            capture: result,
         }
     }
 }
@@ -153,4 +158,108 @@ pub extern "C" fn bigip_rest_inventory_at(
     index: usize,
 ) -> Option<&ObservationHandle> {
     inventory.and_then(|inventory| inventory.rows.get(index))
+}
+
+/// One immutable view assembled from independent projected captures.
+pub struct InventorySnapshotHandle {
+    projected: ProjectedSnapshot,
+    view: ViewHandle,
+}
+
+/// Assembles projected captures without making device requests.
+///
+/// # Safety
+/// The caller supplies a readable array of `count` live inventory handles.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_inventory_snapshot_new(
+    captures: *const Option<&InventoryHandle>,
+    count: usize,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventorySnapshotHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        with_call_budget(call, "inventory snapshot", |call| {
+            // SAFETY: the C caller supplies the counted array and live handles.
+            let sources = unsafe { array(captures, count, "invalid inventory capture list") }
+                .map_err(|error| invalid(error.to_string()))?;
+            let captures = sources
+                .iter()
+                .map(|source| {
+                    call.check()?;
+                    let source = source.ok_or_else(|| invalid("missing inventory capture"))?;
+                    Ok(source.capture.clone())
+                })
+                .collect::<super::error::Outcome<Vec<_>>>()?;
+            let projected = ProjectedSnapshot::new(call, captures)?;
+            let view = ViewHandle::new(projected.snapshot().view());
+            call.check()?;
+            Ok(InventorySnapshotHandle { projected, view })
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_free(_: Option<Box<InventorySnapshotHandle>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_view(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> Option<&ViewHandle> {
+    snapshot.map(|snapshot| &snapshot.view)
+}
+
+/// The outcome of a link lookup in a pinned view.
+#[repr(C)]
+pub enum InventoryLink {
+    Resolved,
+    NotConfigured,
+    NotFound,
+    NotLoaded,
+}
+
+/// Resolves a direct link in the snapshot without making device requests.
+///
+/// # Safety
+/// The field is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_inventory_snapshot_link<'a>(
+    snapshot: Option<&'a InventorySnapshotHandle>,
+    source: Option<&KeyHandle>,
+    field: *const c_char,
+    out: Out<'_, Option<&'a ObservationHandle>>,
+    reason: Out<'_, InventoryLink>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut observation = None;
+    let mut link = InventoryLink::NotLoaded;
+    let result = done(error, || {
+        let snapshot = snapshot.ok_or_else(|| invalid("missing inventory snapshot"))?;
+        let source = source.ok_or_else(|| invalid("missing source key"))?;
+        // SAFETY: the C caller supplies a readable string.
+        let field = unsafe { text_in(field, "inventory link field") }?;
+        link = match snapshot.projected.snapshot().link(&source.key, field) {
+            Ok(object) => {
+                let key = KeyHandle::new(object.reference().clone());
+                observation = bigip_view_get(Some(&snapshot.view), Some(&key));
+                if observation.is_none() {
+                    return Err(invalid("inventory link target has no observation"));
+                }
+                InventoryLink::Resolved
+            }
+            Err(error) => match error.reason {
+                LinkReason::NotConfigured => InventoryLink::NotConfigured,
+                LinkReason::NotFound => InventoryLink::NotFound,
+                LinkReason::NotLoaded => InventoryLink::NotLoaded,
+            },
+        };
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(observation);
+    }
+    if let Some(reason) = reason {
+        reason.write(link);
+    }
+    result
 }

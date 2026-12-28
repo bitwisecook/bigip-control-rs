@@ -213,6 +213,13 @@ def c_package(package, scratch, env):
         BINDING / "c/tests/model/pool_member_endpoint_test.c", library, *native_links,
         "-o", binary)
     run(binary, env=env)
+    for compiler, standard, source in (
+        ("cc", "c11", "c/tests/transport/driver_test.c"),
+        ("c++", "c++17", "cpp/tests/transport/driver_test.cpp"),
+    ):
+        run(compiler, f"-std={standard}", "-Wall", "-Wextra", "-Werror", "-pedantic",
+            "-I", native / "include", BINDING / source, library, *native_links, "-o", binary)
+        run(binary, env=offline_env)
     archive_fixtures = ROOT.parent / "bigip-archive-rs" / "fixtures"
     run("cc", "-std=c11", "-I", native / "include",
         BINDING / "c/tests/model/archive_options_test.c", library, *native_links,

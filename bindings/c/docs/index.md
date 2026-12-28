@@ -557,6 +557,20 @@ per-object generations. Use the result for discovery. A missing selected
 field remains unread, and a complete offset scan cannot prove device-wide
 absence or one device-wide revision.
 
+### Inspect related captures in one snapshot
+
+After reading listeners with the `default-pool` field and pools with the
+fields you need, pass both captures to `bigip_inventory_snapshot_new`.
+Use `bigip_inventory_snapshot_view` for exact keyed lookups, and
+`bigip_inventory_snapshot_link` to follow the listener's `default-pool`
+field. A pool that was outside the capture reports
+`BIGIP_INVENTORY_LINK_NOT_LOADED` with a null observation. Both lookups run
+locally against the same captured view.
+
+The snapshot owns its evidence and can outlive the input captures. The view and
+observations borrow the snapshot. Release them by freeing the snapshot. The
+captures may have completed at different times.
+
 ## Sample a connection table
 
 A REST driver reads the connections to a listener port. The sample contains the

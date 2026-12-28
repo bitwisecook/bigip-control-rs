@@ -123,6 +123,22 @@ int main() {
         outside = true;
     }
     assert(outside);
+    const auto retained_view = [&] {
+        const auto snapshot = bigip::InventorySnapshot::from({std::cref(inventory)});
+        const auto linked = snapshot.link(row.key(), "send");
+        assert(linked.state == bigip::InventorySnapshot::LinkState::not_loaded && !linked.target);
+        return snapshot.view();
+    }();
+    assert(retained_view.authority() == "site" && retained_view.size() == 1);
+    assert(retained_view.at(row.key()).revision() == 12);
+    bool duplicate = false;
+    try {
+        bigip::InventorySnapshot::from({std::cref(inventory), std::cref(inventory)});
+    } catch (const bigip::error &error) {
+        duplicate = error.code_text() == "bigip.inventory.duplicate";
+    }
+    assert(duplicate);
+
     assert(device.use_count() == 1); // the library released the driver
     bool refused = false;
     try {

@@ -93,3 +93,23 @@ The result records the physical member, software version, build and capture
 time. Keep it alive while using its observations. Use projected rows for
 discovery. A checked change needs fresh evidence from the adaptor, and a
 missing row does not establish absence.
+
+
+### Inspect related captures in one snapshot
+
+Read listener and pool projections from the same authority and physical
+member. Include `default-pool` in the listener projection. Build one view
+for subsequent inspection.
+
+```cpp
+auto snapshot = bigip::InventorySnapshot::from({std::cref(listeners), std::cref(pools)});
+auto view = snapshot.view();
+const auto link = snapshot.link(listener_key, "default-pool");
+if (link.state == bigip::InventorySnapshot::LinkState::resolved) {
+    auto pool = link.target->key();
+}
+```
+
+The view shares ownership of the snapshot. Keep the snapshot alive while
+using a borrowed link target. A pool outside the captured scope remains
+`not_loaded`. These lookups send no device requests. Capture times may differ.

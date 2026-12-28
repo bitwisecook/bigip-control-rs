@@ -957,6 +957,7 @@ public:
 private:
     friend class View;
     friend class RestInventory;
+    friend class InventorySnapshot;
     friend struct detail::Handles;
     Observation(const bigip_observation *observation, const bigip_view *view) noexcept
         : observation_(observation), view_(view) {}

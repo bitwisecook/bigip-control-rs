@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <initializer_list>
 #include <list>
 #include <map>
@@ -103,9 +104,65 @@ public:
 
 private:
     friend class Driver;
+    friend class InventorySnapshot;
     std::unique_ptr<const bigip_rest_inventory, decltype(&bigip_rest_inventory_free)> inventory_;
 
     explicit RestInventory(decltype(inventory_) inventory) : inventory_(std::move(inventory)) {}
+};
+
+/** An immutable discovery view across projected REST captures. */
+class InventorySnapshot {
+public:
+    enum class LinkState {
+        resolved = BIGIP_INVENTORY_LINK_RESOLVED,
+        not_configured = BIGIP_INVENTORY_LINK_NOT_CONFIGURED,
+        not_found = BIGIP_INVENTORY_LINK_NOT_FOUND,
+        not_loaded = BIGIP_INVENTORY_LINK_NOT_LOADED,
+    };
+
+    struct Link {
+        LinkState state;
+        std::optional<Observation> target; /**< Borrows the snapshot. */
+    };
+
+    /** Use one authority and one physical member/build. The result can outlive every capture. */
+    static InventorySnapshot from(const std::vector<std::reference_wrapper<const RestInventory>> &captures,
+                                  const Call *call = nullptr) {
+        std::vector<const bigip_rest_inventory *> inputs;
+        inputs.reserve(captures.size());
+        for (const RestInventory &capture : captures) inputs.push_back(capture.inventory_.get());
+        return InventorySnapshot(detail::Raw::get<bigip_inventory_snapshot, bigip_inventory_snapshot_free>(
+            {nullptr, call}, [&](auto *, auto *budget, auto **result, auto **error) {
+                return bigip_inventory_snapshot_new(inputs.data(), inputs.size(), budget, result, error);
+            }));
+    }
+
+    /** The view shares ownership of the snapshot. */
+    View view() const {
+        return detail::Handles::view(
+            std::shared_ptr<const bigip_view>(snapshot_, bigip_inventory_snapshot_view(snapshot_.get())));
+    }
+
+    /** Follow a direct catalogue field in the same snapshot. No I/O. */
+    Link link(KeyView source, std::string_view field) const {
+        const auto name = detail::c_text(field);
+        const bigip_observation *target = nullptr;
+        bigip_inventory_link state = BIGIP_INVENTORY_LINK_NOT_LOADED;
+        detail::control_call([&](auto **error) {
+            return bigip_inventory_snapshot_link(
+                snapshot_.get(), detail::Handles::of(source), name.c_str(), &target, &state, error);
+        });
+        return {static_cast<LinkState>(state), target
+            ? std::optional<Observation>(Observation(target, bigip_inventory_snapshot_view(snapshot_.get())))
+            : std::nullopt};
+    }
+
+private:
+    std::shared_ptr<const bigip_inventory_snapshot> snapshot_;
+
+    explicit InventorySnapshot(
+        std::unique_ptr<const bigip_inventory_snapshot, decltype(&bigip_inventory_snapshot_free)> snapshot)
+        : snapshot_(std::move(snapshot)) {}
 };
 
 inline RestInventory Driver::inventory(const InventoryRequest &request, const RequestOptions &options) const {

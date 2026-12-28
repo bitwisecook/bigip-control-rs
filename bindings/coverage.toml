@@ -5851,3 +5851,25 @@ fixture = "bindings/ruby/test/transport/driver_test.rb"
 symbol = "RestDriver inventory"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[[parity_contract]]
+id = "adaptor.projected-snapshot"
+layer = "Adaptor"
+rust = "rust:inventory::ProjectedSnapshot"
+scope = "Combine projected captures of the same member and inspect their objects and direct links in one immutable view, with missing scope left unresolved."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "ProjectedSnapshot::new"
+source = "crates/adaptor/src/inventory.rs"
+fixture = "crates/adaptor/tests/managed_rest.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_snapshot_new"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySnapshot::from"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"

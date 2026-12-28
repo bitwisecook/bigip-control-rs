@@ -442,6 +442,35 @@ uint64_t bigip_rest_inventory_read_at_ms(const bigip_rest_inventory *inventory);
 size_t bigip_rest_inventory_count(const bigip_rest_inventory *inventory);
 /** A borrowed observation, valid while the inventory is alive, or NULL. */
 const bigip_observation *bigip_rest_inventory_at(const bigip_rest_inventory *inventory, size_t index);
+/** An immutable discovery snapshot assembled from projected REST captures. */
+typedef struct bigip_inventory_snapshot bigip_inventory_snapshot;
+
+/** Assemble captures from one authority and one physical member/build, without I/O.
+ * Captures keep their ownership. The snapshot can outlive every input.
+ * A repeated object key or conflicting source is an error.
+ */
+bigip_result bigip_inventory_snapshot_new(const bigip_rest_inventory *const *captures, size_t count,
+                                           const bigip_call *call, bigip_inventory_snapshot **snapshot,
+                                           bigip_error **error);
+void bigip_inventory_snapshot_free(const bigip_inventory_snapshot *snapshot);
+/** A borrowed immutable view. Do not free it separately. The snapshot gives no coverage. */
+const bigip_view *bigip_inventory_snapshot_view(const bigip_inventory_snapshot *snapshot);
+
+typedef enum {
+    BIGIP_INVENTORY_LINK_RESOLVED,
+    BIGIP_INVENTORY_LINK_NOT_CONFIGURED,
+    BIGIP_INVENTORY_LINK_NOT_FOUND,
+    BIGIP_INVENTORY_LINK_NOT_LOADED,
+} bigip_inventory_link;
+
+/** Follow a direct catalogue field in the same snapshot, without I/O.
+ * Both outputs are optional. A resolved observation borrows the snapshot.
+ * An unresolved link succeeds with a reason and a NULL observation.
+ */
+bigip_result bigip_inventory_snapshot_link(const bigip_inventory_snapshot *snapshot,
+                                            const bigip_key *source, const char *field,
+                                            const bigip_observation **observation, bigip_inventory_link *reason,
+                                            bigip_error **error);
 /** A transaction: a draft bound to a device and its journal. */
 typedef struct bigip_transaction bigip_transaction;
 /** A preview: the changes, the units and the blockers. */

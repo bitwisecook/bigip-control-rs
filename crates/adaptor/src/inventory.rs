@@ -13,9 +13,9 @@ use std::sync::Arc;
 use std::time::SystemTime;
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem};
+pub use bigip_object::Reason as LinkReason;
 use bigip_object::{
     FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Provenance, ReadRefusal,
-    Reason,
 };
 use bigip_planner::baseline::file_objects::{FileObject, KIND as FILE_KIND};
 
@@ -97,7 +97,7 @@ impl<'a> Snapshot<'a> {
             field: field.into(),
             target: None,
             kinds: Vec::new(),
-            reason: Reason::NotLoaded,
+            reason: LinkReason::NotLoaded,
         };
         let observed = self.view.observation(key).ok_or_else(unresolved)?;
         match observed.fields.get(field) {
