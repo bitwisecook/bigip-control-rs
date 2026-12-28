@@ -5911,8 +5911,6 @@ swift = "Expose native scan ownership, coverage and continuations."
 python = "Expose native scan ownership, coverage and continuations."
 java = "Expose scan and continuation handles through JNI."
 kotlin = "Wrap the JNI scan and continuation handles in Kotlin."
-ruby = "Expose scans and continuations through the native extension."
-tcl = "Expose scans and continuations through the native Tcl package."
 javascript = "Expose scans and continuations through the Node native binding."
 typescript = "Declare and test scan, page and continuation types for Node."
 wasm = "Exercise offline paging and cursor validation on WASM. Live REST acquisition depends on a native host."
@@ -5931,3 +5929,13 @@ fixture = "bindings/c/tests/transport/driver_test.c"
 symbol = "InventoryScan::page"
 source = "bindings/cpp/bigip/driver.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.ruby]
+symbol = "InventoryScan"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::InventoryScan"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"

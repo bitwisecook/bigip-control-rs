@@ -45,8 +45,14 @@ proc raw_test::send {name request} {
     variable projected
     if {[dict get $request target] eq $projected} {
         same [dict get $request method] GET
-        return {status 200 body {{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
-            {"name":"probe","fullPath":"/Common/probe","partition":"Common","generation":9007199254740993,"interval":5}
+        return {status 200 body {{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":2,"items":[
+            {"name":"probe","fullPath":"/Common/probe","partition":"Common","generation":9007199254740993,"interval":5},
+            {"name":"probe-b","partition":"Common","fullPath":"/Common/probe-b","generation":3,"interval":7}
+        ]}}}
+    }
+    if {[dict get $request target] eq "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"} {
+        return {status 200 body {{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
+            {"name":"back","fullPath":"/Common/back","partition":"Common","generation":42}
         ]}}}
     }
     if {[dict exists $identity $path]} {
@@ -165,7 +171,7 @@ proc raw_test::a_driver_projects_running_fields {} {
         same [list [$snapshot authority] [$snapshot member] [$snapshot version] [$snapshot build]] \
             {site machineId:lab 21.1.0.1 0.0.26}
         same [expr {[$snapshot read_at_ms] > 0}] 1
-        same [llength [$snapshot observations]] 1
+        same [llength [$snapshot observations]] 2
         set row [lindex [$snapshot observations] 0]
         same [[$row key] name] /Common/probe
         same [$row revision] 9007199254740993
@@ -180,7 +186,50 @@ proc raw_test::a_driver_projects_running_fields {} {
     }
 }
 
+proc raw_test::a_driver_pins_and_pages_inventory {} {
+    variable paths
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    set projection [::bigip::inventory_request site ltm/monitor/http Common -fields {interval} -page_size 2 -max_rows 2]
+    set pool [::bigip::inventory_request site ltm/pool Common -page_size 2 -max_rows 2]
+    set pinned [$driver inventory_snapshot [list $pool $projection]]
+    set before [llength $paths]
+    try {
+        set identity [$pinned identity]
+        same [dict get $identity member] machineId:lab
+        same [dict get $identity authority] site
+        same [dict get [$pinned observation {ltm/monitor/http /Common/probe}] revision] 9007199254740993
+        same [dict get [$pinned observation {ltm/pool /Common/back}] revision] 42
+        set scan [$pinned scan ltm/monitor/http -fields {}]
+        set other [$pinned scan ltm/monitor/http]
+        $pinned destroy
+        same [$scan shares_revision $other] 1
+        same [$scan coverage] 0
+        set first [$scan page 1]
+        set row [lindex [dict get $first rows] 0]
+        same [lindex [dict get $row key] 1] /Common/probe
+        same [dict get $row revision] 9007199254740993
+        same [dict get $row fields] {}
+        set cursor [dict get $first next]
+        refused {BIGIP STALE bigip.inventory.continuation} {$other page 1 -after $cursor}
+        set second [$scan page 1 -after $cursor]
+        same [lindex [dict get [lindex [dict get $second rows] 0] key] 1] /Common/probe-b
+        same [dict get $second next] {}
+        same [dict get [lindex [dict get [$other page 2] rows] 0] fields interval value] 5
+        same [llength $paths] $before
+        refused {BIGIP INTEGRITY bigip.inventory.duplicate} {$driver inventory_snapshot [list $projection $projection]}
+    } finally {
+        foreach variable {cursor other scan pinned driver connection exchange} {
+            if {[info exists $variable] && [llength [info commands [set $variable]]]} {
+                [set $variable] destroy
+            }
+        }
+    }
+}
+
 raw_test::a_driver_projects_running_fields
+raw_test::a_driver_pins_and_pages_inventory
 raw_test::an_exchange_carries_a_route
 raw_test::a_reply_is_read_or_in_doubt
 raw_test::a_wait_ends

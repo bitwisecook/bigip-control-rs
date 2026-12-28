@@ -12,14 +12,14 @@ use bigip_control::{
     inventory::{Continuation, Inventory, LinkReason, ProjectedSnapshot, Query},
     managed::{InventoryRequest, ProjectedInventory},
 };
-use bigip_control_protocol::adaptor::session::Session;
+use bigip_control_protocol::adaptor::{raw, session::Session};
 
 use crate::ffi::{Out, array};
 
 use super::call::with_call_budget;
 use super::error::{borrowed, done, invalid, status, text};
 use super::key::KeyHandle;
-use super::raw::On;
+use super::raw::{On, RawResult};
 use super::value::{optional, text_in, texts_in};
 use super::view::{ObservationHandle, ViewHandle, bigip_view_get};
 use super::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle};
@@ -69,6 +69,23 @@ impl From<ProjectedInventory> for InventoryHandle {
     }
 }
 
+// SAFETY: the caller must supply readable strings and a valid counted field array.
+unsafe fn request_of(request: &CInventoryRequest) -> RawResult<InventoryRequest> {
+    Ok(InventoryRequest {
+        // SAFETY: the C request has live strings and fields for the duration of this conversion.
+        authority: unsafe { text_in(request.authority, "inventory authority")? }.into(),
+        kind: Kind::new(unsafe { text_in(request.kind, "inventory kind")? }),
+        partition: unsafe { text_in(request.partition, "inventory partition")? }.into(),
+        fields: unsafe { texts_in(request.fields, request.field_count)? }
+            .into_iter()
+            .collect(),
+        page_size: NonZeroUsize::new(request.page_size)
+            .ok_or_else(|| invalid("inventory page size must be positive"))?,
+        max_rows: NonZeroUsize::new(request.max_rows)
+            .ok_or_else(|| invalid("inventory row budget must be positive"))?,
+    })
+}
+
 /// Reads a bounded field projection from a native REST driver.
 ///
 /// # Safety
@@ -93,20 +110,7 @@ pub unsafe extern "C" fn bigip_driver_inventory_rest(
         || {
             let request = request.ok_or_else(|| invalid("missing inventory request"))?;
             // SAFETY: the caller supplies readable text and a valid counted array.
-            let request = unsafe {
-                InventoryRequest {
-                    authority: text_in(request.authority, "inventory authority")?.into(),
-                    kind: Kind::new(text_in(request.kind, "inventory kind")?),
-                    partition: text_in(request.partition, "inventory partition")?.into(),
-                    fields: texts_in(request.fields, request.field_count)?
-                        .into_iter()
-                        .collect(),
-                    page_size: NonZeroUsize::new(request.page_size)
-                        .ok_or_else(|| invalid("inventory page size must be positive"))?,
-                    max_rows: NonZeroUsize::new(request.max_rows)
-                        .ok_or_else(|| invalid("inventory row budget must be positive"))?,
-                }
-            };
+            let request = unsafe { request_of(request)? };
             Ok(move |session: &Session| Ok(session.rest_inventory(&request)?))
         },
         InventoryHandle::from,
@@ -164,6 +168,78 @@ pub extern "C" fn bigip_rest_inventory_at(
 pub struct InventorySnapshotHandle {
     projected: ProjectedSnapshot,
     view: ViewHandle,
+    member: CString,
+    version: CString,
+    build: CString,
+    read_at_ms: u64,
+}
+
+impl From<ProjectedSnapshot> for InventorySnapshotHandle {
+    fn from(projected: ProjectedSnapshot) -> Self {
+        let identity = projected.identity();
+        let view = projected.snapshot().view();
+        Self {
+            member: text(&identity.member),
+            version: text(&identity.version),
+            build: text(&identity.build),
+            read_at_ms: view
+                .read_at()
+                .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
+                .map_or(0, |time| {
+                    u64::try_from(time.as_millis()).unwrap_or(u64::MAX)
+                }),
+            view: ViewHandle::new(view),
+            projected,
+        }
+    }
+}
+
+/// Captures related REST collections on one cancellable native wait.
+/// # Safety
+/// The requests array and every counted string in it must be readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_inventory_snapshot_rest(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    requests: *const CInventoryRequest,
+    count: usize,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventorySnapshotHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    On {
+        driver,
+        providers,
+        call,
+    }
+    .run(
+        out,
+        error,
+        || {
+            // SAFETY: the caller supplies the counted array and live strings.
+            let requests = unsafe { array(requests, count, "invalid inventory projection list") }
+                .map_err(|error| invalid(error.to_string()))?;
+            if requests.is_empty() {
+                return Err(invalid("an inventory snapshot needs a capture").into());
+            }
+            requests
+                .iter()
+                .map(|request| unsafe { request_of(request) })
+                .collect::<RawResult<Vec<_>>>()
+        },
+        |driver, providers, gate, requests| {
+            let session = raw::session(driver, providers, gate)?;
+            let captures = requests
+                .iter()
+                .map(|request| session.rest_inventory(request))
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(
+                ProjectedSnapshot::new(gate.call(), captures)
+                    .map_err(bigip_control::Error::from)?,
+            )
+        },
+        InventorySnapshotHandle::from,
+    )
 }
 
 /// Assembles projected captures without making device requests.
@@ -192,9 +268,9 @@ pub unsafe extern "C" fn bigip_inventory_snapshot_new(
                 })
                 .collect::<super::error::Outcome<Vec<_>>>()?;
             let projected = ProjectedSnapshot::new(call, captures)?;
-            let view = ViewHandle::new(projected.snapshot().view());
+            let snapshot = InventorySnapshotHandle::from(projected);
             call.check()?;
-            Ok(InventorySnapshotHandle { projected, view })
+            Ok(snapshot)
         })
     })
 }
@@ -207,6 +283,34 @@ pub extern "C" fn bigip_inventory_snapshot_view(
     snapshot: Option<&InventorySnapshotHandle>,
 ) -> Option<&ViewHandle> {
     snapshot.map(|snapshot| &snapshot.view)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_member(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> *const c_char {
+    borrowed(snapshot.map(|value| &value.member))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_version(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> *const c_char {
+    borrowed(snapshot.map(|value| &value.version))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_build(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> *const c_char {
+    borrowed(snapshot.map(|value| &value.build))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_read_at_ms(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> u64 {
+    snapshot.map_or(0, |value| value.read_at_ms)
 }
 
 /// The outcome of a link lookup in a pinned view.

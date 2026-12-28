@@ -87,6 +87,22 @@ wait_body(void *data)
                                           (bigip_claims **) &self->out, &self->error);
         break;
     }
+    case OP_INVENTORY_SNAPSHOT: {
+        const inventory_input *input = self->subject;
+        self->result = bigip_driver_inventory_snapshot_rest(self->a, self->b, input->requests, input->count, call,
+                                                           (bigip_inventory_snapshot **)&self->out, &self->error);
+        break;
+    }
+    case OP_INVENTORY_SCAN:
+        self->result = bigip_inventory_snapshot_scan(self->a, self->b, call,
+                                                     (bigip_inventory_scan **)&self->out, &self->error);
+        break;
+    case OP_INVENTORY_PAGE: {
+        const inventory_page_input *input = self->b;
+        self->result = bigip_inventory_scan_page(self->a, input->limit, input->after, call,
+                                                 (bigip_inventory_page **)&self->out, &self->error);
+        break;
+    }
     case OP_INVOKE:
         self->result = bigip_driver_invoke(self->a, self->b, self->subject, call, (char **) &self->out, &self->error);
         break;
@@ -109,6 +125,9 @@ free_output(int op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
+    case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
+    case OP_INVENTORY_SCAN: bigip_inventory_scan_free(out); break;
+    case OP_INVENTORY_PAGE: bigip_inventory_page_free(out); break;
     case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
         bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
@@ -130,7 +149,7 @@ free_inputs(wait_call *self)
         bigip_drivers_free((bigip_drivers *) self->a);
         bigip_providers_free((bigip_providers *) self->b);
         self->a = self->b = NULL;
-    } else if (self->op == OP_INVOKE) {
+    } else if (self->op == OP_INVOKE || self->op == OP_INVENTORY_SNAPSHOT) {
         bigip_driver_free((bigip_driver *) self->a);
         bigip_providers_free((bigip_providers *) self->b);
         self->a = self->b = NULL;

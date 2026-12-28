@@ -93,3 +93,30 @@ The result holds immutable observations and a UTC capture time, physical
 member, version and build. An over-budget collection raises an SDK error.
 Use the rows for discovery and load fresh adaptor evidence for checked
 changes.
+
+
+## Page a captured inventory
+
+Capture related collections with `inventory_snapshot`. Captures agree on
+authority, physical member, software version and build. Duplicate object keys
+raise an SDK error. Observation and link lookups use the captured evidence.
+
+```ruby
+snapshot = driver.inventory_snapshot([
+  BigIP::InventoryRequest.new(authority: "site", kind: "ltm/virtual", partition: "Common",
+                             fields: ["default-pool"]),
+  BigIP::InventoryRequest.new(authority: "site", kind: "ltm/pool", partition: "Common")
+])
+scan = snapshot.scan("ltm/virtual", fields: ["default-pool"])
+page = scan.page(100)
+page.rows.each { |row| puts row.key.name }
+if page.next_cursor
+  following = scan.page(100, after: page.next_cursor)
+end
+```
+
+A scan can outlive its snapshot. A nil field selection keeps all observed
+fields. An empty array keeps identity and provenance. Paging sends no device
+requests. A cursor resumes only its original scan, and a failed page leaves
+the cursor usable. A nil next cursor marks exhaustion. Check `scan.coverage?`
+separately for source coverage.

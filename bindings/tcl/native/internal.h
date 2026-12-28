@@ -30,7 +30,7 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::adaptor"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER, INVENTORY_SNAPSHOT, INVENTORY_SCAN, INVENTORY_CURSOR } Type;
 
 typedef struct Handle {
     Type type;
@@ -91,7 +91,7 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_PAGE
 } Operation;
 
 typedef struct {
@@ -109,6 +109,17 @@ typedef struct {
     const bigip_providers *providers;
     const char *request;
 } Invocation;
+
+typedef struct {
+    const bigip_providers *providers;
+    const bigip_rest_inventory_request *requests;
+    size_t count;
+} InventoryInput;
+
+typedef struct {
+    size_t limit;
+    const bigip_inventory_cursor *after;
+} InventoryPageInput;
 
 /* The keys and the record of an adoption or a relinquishment. */
 typedef struct {
@@ -169,6 +180,9 @@ void free_callback(void *context);
 int limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit);
 int unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *message);
 int wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit);
+int providers_in(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_providers **out);
+Subcommand cmd_inventory_snapshot, cmd_inventory_identity, cmd_inventory_observation, cmd_inventory_link,
+           cmd_inventory_scan, cmd_inventory_coverage, cmd_inventory_revision, cmd_inventory_page;
 int busy(Tcl_Interp *interp, State *state);
 int handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to);
 
