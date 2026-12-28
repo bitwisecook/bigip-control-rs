@@ -71,14 +71,20 @@ impl From<ProjectedInventory> for InventoryHandle {
 
 // SAFETY: the caller must supply readable strings and a valid counted field array.
 unsafe fn request_of(request: &CInventoryRequest) -> RawResult<InventoryRequest> {
+    // SAFETY: the C request has live strings and fields for the duration of this conversion.
+    let (authority, kind, partition, fields) = unsafe {
+        (
+            text_in(request.authority, "inventory authority")?,
+            text_in(request.kind, "inventory kind")?,
+            text_in(request.partition, "inventory partition")?,
+            texts_in(request.fields, request.field_count)?,
+        )
+    };
     Ok(InventoryRequest {
-        // SAFETY: the C request has live strings and fields for the duration of this conversion.
-        authority: unsafe { text_in(request.authority, "inventory authority")? }.into(),
-        kind: Kind::new(unsafe { text_in(request.kind, "inventory kind")? }),
-        partition: unsafe { text_in(request.partition, "inventory partition")? }.into(),
-        fields: unsafe { texts_in(request.fields, request.field_count)? }
-            .into_iter()
-            .collect(),
+        authority: authority.into(),
+        kind: Kind::new(kind),
+        partition: partition.into(),
+        fields: fields.into_iter().collect(),
         page_size: NonZeroUsize::new(request.page_size)
             .ok_or_else(|| invalid("inventory page size must be positive"))?,
         max_rows: NonZeroUsize::new(request.max_rows)
@@ -224,7 +230,10 @@ pub unsafe extern "C" fn bigip_driver_inventory_snapshot_rest(
             }
             requests
                 .iter()
-                .map(|request| unsafe { request_of(request) })
+                .map(|request| {
+                    // SAFETY: each request borrows the caller's readable strings and counted fields.
+                    unsafe { request_of(request) }
+                })
                 .collect::<RawResult<Vec<_>>>()
         },
         |driver, providers, gate, requests| {
