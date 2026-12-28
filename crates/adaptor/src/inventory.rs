@@ -118,6 +118,39 @@ impl<'a> Snapshot<'a> {
     }
 }
 
+/// Retains an immutable view and one revision across independently owned scans.
+#[derive(Clone, Debug)]
+pub struct OwnedSnapshot {
+    view: View,
+    revision: Revision,
+}
+
+impl OwnedSnapshot {
+    /// Pins the view and assigns it a new inventory revision.
+    #[must_use]
+    pub fn new(view: View) -> Self {
+        Self {
+            view,
+            revision: Revision(Arc::new(())),
+        }
+    }
+
+    /// The original view, including its provenance and coverage.
+    #[must_use]
+    pub fn view(&self) -> &View {
+        &self.view
+    }
+
+    /// Borrows the view using the same stable revision for each query.
+    #[must_use]
+    pub fn snapshot(&self) -> Snapshot<'_> {
+        Snapshot {
+            view: &self.view,
+            revision: self.revision.clone(),
+        }
+    }
+}
+
 /// An owned discovery view built from bounded REST captures of one member.
 ///
 /// The revision identifies this in-process view. Collection requests may
@@ -125,9 +158,8 @@ impl<'a> Snapshot<'a> {
 /// the view grants no coverage for inferring absence.
 #[derive(Clone, Debug)]
 pub struct ProjectedSnapshot {
-    view: View,
+    owned: OwnedSnapshot,
     identity: DeviceIdentity,
-    revision: Revision,
 }
 
 impl ProjectedSnapshot {
@@ -194,9 +226,8 @@ impl ProjectedSnapshot {
         let view = crate::observed(&authority, rows)?.with_read_at(read_at);
         call.check()?;
         Ok(Self {
-            view,
+            owned: OwnedSnapshot::new(view),
             identity,
-            revision: Revision(Arc::new(())),
         })
     }
 
@@ -209,10 +240,7 @@ impl ProjectedSnapshot {
     /// The view and its stable revision for related inventory scans and links.
     #[must_use]
     pub fn snapshot(&self) -> Snapshot<'_> {
-        Snapshot {
-            view: &self.view,
-            revision: self.revision.clone(),
-        }
+        self.owned.snapshot()
     }
 }
 

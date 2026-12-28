@@ -11,8 +11,8 @@ import { keyFrom } from "./adaptor/key.mjs";
 import type { Key, KeyRecord } from "./adaptor/key.mjs";
 import { statisticsFacet } from "./adaptor/statistics.mjs";
 import type { Statistics } from "./adaptor/statistics.mjs";
-import { viewOf } from "./adaptor/view.mjs";
-import type { View } from "./adaptor/view.mjs";
+import { copiedObservation, viewOf } from "./adaptor/view.mjs";
+import type { ObservedObject, View } from "./adaptor/view.mjs";
 
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
@@ -154,6 +154,15 @@ export function objectKey(
 export function loadedView(view: { document(): string }): View {
   const { authority, objects } = JSON.parse(view.document()) as { authority: string; objects: readonly WireObject[] };
   return viewOf({ authority, observations: objects.map(observation) });
+}
+
+/**
+ * Copy the tagged rows of a WebAssembly inventory page into immutable observations.
+ * The copy stays usable after the page, scan and original view are freed.
+ */
+export function inventoryRows(page: { document(): string }): readonly ObservedObject[] {
+  const rows = JSON.parse(page.document()) as readonly WireObject[];
+  return Object.freeze(rows.map(row => copiedObservation(observation(row))));
 }
 
 /** Joins saved tmstat segments to a retained configuration view from the WebAssembly module. */

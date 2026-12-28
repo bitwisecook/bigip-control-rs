@@ -44,6 +44,43 @@ with zero members. A request for an absent object is a distinct case.
 
 ![The browser reads archive bytes into a view of observations. The view records the evidence supplied by that file.](../../../docs/guides/observation-flow.svg)
 
+## Page through a retained view
+
+A browser archive view can pin a local inventory query and page through it with
+no further source reads. For from-scratch archive setup, see the complete
+browser example below.
+
+```javascript
+import { inventoryRows } from "bigip-control-wasm/browser";
+
+const scan = nativeView.scan("ltm/pool", "Tenant", JSON.stringify(["description"]));
+try {
+  const page = scan.page(50);
+  try {
+    for (const pool of inventoryRows(page)) console.log(pool.key.name);
+    const cursor = page.next();
+    if (cursor !== undefined) {
+      try {
+        const more = scan.continuePage(50, cursor);
+        try {
+          for (const pool of inventoryRows(more)) console.log(pool.key.name);
+        } finally { more.free(); }
+      } finally { cursor.free(); }
+    }
+  } finally { page.free(); }
+} finally { scan.free(); }
+```
+
+Omit the field projection to keep all loaded fields. Pass the JSON text
+`"[]"` for identity and provenance only. A scan can outlive the view that
+created it, and copied rows remain usable after the page is freed.
+`scan.hasCoverage` reflects the source's coverage independently of whether
+`page.next()` is undefined. A cursor can only continue its original scan,
+even when two scans share a revision.
+
+This API works on views already held in browser memory. A live device inventory
+still requires a native host or an approved service that supplies device evidence.
+
 ## Run the complete browser example
 
 Install the Wasm package and use the

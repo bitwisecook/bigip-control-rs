@@ -10,6 +10,7 @@
 //! JSON record of the taxonomy, thrown as a string.
 
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::Duration;
 
@@ -19,9 +20,10 @@ use bigip_control::driver::{
     rest::RestDriver,
     tmstat,
 };
+use bigip_control::inventory::{Continuation, Inventory, OwnedSnapshot, Query};
 use bigip_control::stats::{Facet, Reading, SourceId};
 use bigip_control::transport::{Connection, file::Bytes};
-use bigip_control::{Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read, Value, View};
+use bigip_control::{Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read, Value};
 use bigip_control_protocol::observation::observation_out;
 use serde_json::{Value as Json, json};
 use wasm_bindgen::prelude::*;
@@ -397,18 +399,52 @@ impl SavedTmstat {
 /// A configuration view retained in the browser for offline analysis.
 #[wasm_bindgen]
 #[derive(Debug)]
-pub struct NativeView(View);
+pub struct NativeView(OwnedSnapshot);
 
 #[wasm_bindgen]
 impl NativeView {
     /// The configuration, with its authority and observed objects, as JSON.
     #[must_use]
     pub fn document(&self) -> String {
+        let view = self.0.view();
         json!({
-            "authority": self.0.authority(),
-            "objects": self.0.observations().values().map(observation_out).collect::<Vec<_>>(),
+            "authority": view.authority(),
+            "objects": view.observations().values().map(observation_out).collect::<Vec<_>>(),
         })
         .to_string()
+    }
+
+    /// Indexes a local query and keeps its source view alive independently.
+    /// Omit fields to keep every observed field. Supply `[]` to keep identity and provenance only.
+    ///
+    /// # Errors
+    /// The record of an invalid field projection, kind or exact partition.
+    pub fn scan(
+        &self,
+        kind: &str,
+        partition: Option<String>,
+        fields: Option<String>,
+    ) -> Result<NativeInventoryScan, JsValue> {
+        let fields = js(fields
+            .map(|fields| {
+                let fields = parse(&fields, "inventory fields")?;
+                if !fields.is_array() {
+                    return Err(invalid("inventory fields must be a JSON array"));
+                }
+                Ok(texts(&fields, "inventory fields")?.into_iter().collect())
+            })
+            .transpose())?;
+        let query = Query {
+            kind: Kind::new(kind),
+            partition,
+            fields,
+        };
+        js(self
+            .0
+            .snapshot()
+            .scan(&Call::new(), query)
+            .map_err(Error::from))
+        .map(|scan| NativeInventoryScan(scan.into_owned()))
     }
 
     /// Joins the saved segments' statistics for one catalogue kind to this view.
@@ -423,10 +459,102 @@ impl NativeView {
             epoch: None,
         };
         let facet = js(
-            Facet::from_tmstat(&segments.0, &self.0, &Kind::new(kind), &reading)
+            Facet::from_tmstat(&segments.0, self.0.view(), &Kind::new(kind), &reading)
                 .map_err(Error::from),
         )?;
         Ok(bigip_control_protocol::statistics::snapshot_tagged(&facet).to_string())
+    }
+}
+
+/// One immutable query over a retained configuration view.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeInventoryScan(Inventory<'static>);
+
+/// A continuation that belongs to the scan that produced it.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeInventoryCursor(Continuation);
+
+/// Copied observations and an optional continuation.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeInventoryPage {
+    rows: String,
+    next: Option<Continuation>,
+}
+
+#[wasm_bindgen]
+impl NativeInventoryPage {
+    /// The tagged observation rows as JSON. Integer values and generations use decimal text.
+    #[must_use]
+    pub fn document(&self) -> String {
+        self.rows.clone()
+    }
+
+    /// An independent continuation, or undefined when the observed rows are exhausted.
+    #[must_use]
+    pub fn next(&self) -> Option<NativeInventoryCursor> {
+        self.next.clone().map(NativeInventoryCursor)
+    }
+}
+
+#[wasm_bindgen]
+impl NativeInventoryScan {
+    /// Whether the source proved coverage for the queried collection.
+    #[wasm_bindgen(getter, js_name = hasCoverage)]
+    #[must_use]
+    pub fn has_coverage(&self) -> bool {
+        self.0.is_complete()
+    }
+
+    /// Whether another scan uses the same pinned revision.
+    #[wasm_bindgen(js_name = sharesRevision)]
+    #[must_use]
+    pub fn shares_revision(&self, other: &NativeInventoryScan) -> bool {
+        self.0.revision() == other.0.revision()
+    }
+
+    /// Read the first page without contacting a source.
+    ///
+    /// # Errors
+    /// The record of an invalid page limit.
+    pub fn page(&self, limit: u32) -> Result<NativeInventoryPage, JsValue> {
+        self.read_page(limit, None)
+    }
+
+    /// Continue with a cursor from this exact scan.
+    ///
+    /// # Errors
+    /// The record of an invalid limit or a cursor belonging to another scan.
+    #[wasm_bindgen(js_name = continuePage)]
+    pub fn continue_page(
+        &self,
+        limit: u32,
+        after: &NativeInventoryCursor,
+    ) -> Result<NativeInventoryPage, JsValue> {
+        self.read_page(limit, Some(&after.0))
+    }
+}
+
+impl NativeInventoryScan {
+    fn read_page(
+        &self,
+        limit: u32,
+        after: Option<&Continuation>,
+    ) -> Result<NativeInventoryPage, JsValue> {
+        let limit = NonZeroUsize::new(limit as usize)
+            .ok_or_else(|| thrown(&invalid("inventory page size must be positive")))?;
+        let page = js(self.0.page(&Call::new(), limit, after).map_err(Error::from))?;
+        let rows: Vec<_> = page
+            .rows
+            .iter()
+            .map(|row| observation_out(&row.to_observation()))
+            .collect();
+        Ok(NativeInventoryPage {
+            rows: Json::Array(rows).to_string(),
+            next: page.next,
+        })
     }
 }
 
@@ -529,7 +657,7 @@ impl NativeDevice {
                 read,
                 Duration::from_millis(u64::from(max_age_ms)),
             )
-            .map(NativeView))
+            .map(|view| NativeView(OwnedSnapshot::new(view))))
     }
 
     /// A transaction. No I/O.
