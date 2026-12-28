@@ -3,6 +3,7 @@
 
 from html import escape
 from inspect import isasyncgenfunction, iscoroutinefunction
+import os
 import json
 from pathlib import Path
 import re
@@ -301,7 +302,7 @@ def setup(app):
     app.connect("autodoc-process-signature", omit_internal_constructor)
     app.add_css_file("manual-theme.css")
     app.add_css_file("linked-api-examples.css")
-    app.add_config_value("bigip_manual_root", "https://bitwisecook.github.io/bigip-control-rs/", "env")
+    app.add_config_value("bigip_manual_root", os.environ.get("BIGIP_DOCS_SITE", "https://bitwisecook.github.io/bigip-control-rs/"), "env")
     app.connect("config-inited", configure_catalogue_links)
     app.connect("autodoc-process-docstring", format_generated_defaults)
     # Filter after Sphinx collects the navigation tree from the document.
