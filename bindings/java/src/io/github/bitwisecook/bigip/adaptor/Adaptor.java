@@ -80,6 +80,13 @@ public final class Adaptor implements AutoCloseable {
     public Device device(String authority) { return new Device(adaptor.device(authority)); }
 
     /**
+     * Opens a checked estate over this adaptor's authorities and journal. No I/O.
+     *
+     * @return the owned estate handle
+     */
+    public CheckedEstate estate() { return new CheckedEstate(adaptor.estate()); }
+
+    /**
      * Finds a run by its ID, from this or another process.
      *
      * @param id run ID

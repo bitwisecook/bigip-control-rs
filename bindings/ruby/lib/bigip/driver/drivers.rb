@@ -34,6 +34,36 @@ module BigIP
       end
     end
 
+    def self.entries(drivers)
+      seen = {}
+      drivers.map do |authority, driver|
+        name = authority.to_s
+        if seen[name]
+          raise ErrorRecord.build({ "class" => "invalid", "code" => "bigip.adaptor.duplicate",
+                                    "message" => "#{name} has drivers twice" }, nil)
+        end
+
+        seen[name] = true
+        [name, yield(driver, name)]
+      end
+    end
+
+    def self.estate_reader(driver)
+      case driver
+      when RestDriver
+        raise ArgumentError, "an estate preview takes a primary REST driver without TMUI" if driver.tmui
+      when TmshDriver
+        if driver.tmui || driver.asm || driver.shell
+          raise ArgumentError, "an estate preview takes a primary tmsh driver without extra routes"
+        end
+      when ArchiveDriver
+        # The archive reader preserves the selected format and passphrase token.
+      else
+        raise TypeError, "expected one REST, tmsh or archive driver for an estate authority"
+      end
+      driver.to_native
+    end
+
     def self.make(kind, connection, tmui: nil, asm: nil, shell: nil, archive: nil)
       spec = [kind, connection.to_native, tmui, asm, shell, archive].freeze
       AdaptorNative.native_check(:driver, spec)

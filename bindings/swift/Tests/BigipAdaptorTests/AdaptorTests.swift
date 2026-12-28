@@ -199,6 +199,53 @@ final class Counter: Sendable {
         #expect(lab.ratio(pool: pool, member: web3.name) == 5 && lab.ratio(pool: pool, member: web2) == 1)
     }
 
+    @Test func aNativeWorkloadDraftDoesNotAdmitARun() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let transaction = try device.workload(
+            """
+            version: 1
+            application: shop
+            owner: payments
+            components:
+              web: {kind: ltm/pool, role: east, name: /P/web}
+            """, placement: ["east": "east-a"], requestID: "workload-draft")
+        #expect(transaction.requestID == "workload-draft")
+        #expect(transaction.run == nil)
+        #expect(lab.ratio(pool: pool, member: web1) == 2)
+    }
+
+    @Test func iAppAndIAppsLXCreationReturnUnadmittedDrafts() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let input = SecretToken("inputs", version: "v1")
+        let classic = try device.iappCreation(
+            "/P/shop", template: "/P/web", generation: 5, parameters: input,
+            owner: "payments", requestID: "classic-draft")
+        let lx = try device.iappsLXCreation(
+            "shop", templateID: "91f50c46-cbc2-45cc-a086-e9ef9383eb3e", generation: 6,
+            inputs: input, owner: "payments", requestID: "lx-draft")
+        #expect(classic.requestID == "classic-draft" && classic.run == nil)
+        #expect(lx.requestID == "lx-draft" && lx.run == nil)
+    }
+
+    @Test func onboardingRefusesAnInvalidTaskAndRedactsAnInvalidDocument() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        #expect(await code { _ = try await device.onboardingTask("../info") } == "bigip.key.invalid")
+        do {
+            _ = try await device.onboardingPreview(#"{"password": fixture-marker}"#)
+            Issue.record("The malformed DO document was accepted")
+        } catch let error as BigipError {
+            #expect(error.code == "bigip.c.argument")
+            #expect(!error.detail.message.contains("fixture-marker"))
+        }
+        #expect(lab.ratio(pool: pool, member: web1) == 2)
+    }
+
     @Test func aTransactionCommitsAndReverts() async throws {
         let lab = try fixture()
         let adaptor = try await openFixture(lab)

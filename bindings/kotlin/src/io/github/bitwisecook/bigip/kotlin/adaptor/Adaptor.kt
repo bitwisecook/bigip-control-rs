@@ -56,6 +56,9 @@ class Adaptor private constructor(private val adaptor: AsyncAdaptor) : AutoClose
     /** Returns the device of an authority. No I/O. */
     fun device(authority: String): Device = Device(adaptor.device(authority))
 
+    /** Opens a checked estate using this adaptor's authorities and journal. No I/O. */
+    fun estate(): CheckedEstate = CheckedEstate(adaptor.estate())
+
     /** Finds a run by its ID, from this or another process. */
     suspend fun run(id: String): Run = Run(adaptor.run(id).await())
 

@@ -3,9 +3,30 @@
 Onboarding moves a device from first contact to a known configuration and
 verified readiness for its role in the estate.
 
-Swift can open a connection to a managed device, load objects and use
-``Transaction`` for supported native edits. The Swift package has no
-onboarding workflow for a new appliance or Declarative Onboarding operation.
+Await ``Device/onboardingExtension()`` to read the installed
+``OnboardingExtension``. Use ``Device/onboardingPreview(_:)`` for the scope
+and possible effects. ``OnboardingPreview`` distinguishes unknown history
+from an empty one and reports if the inspection was refused. Await
+``Device/onboardingChanges(_:)`` to review the native fields and their values.
+``OnboardingChanges`` omits secret values.
+
+Use ``Device/onboarding(reviewed:document:requestID:)`` with a versioned
+`SecretToken` to draft a checked device transaction. Drafting sends no
+device request. Await ``Device/onboardingTask(_:)`` to read the
+``OnboardingTask`` for a UUID.
+
+```swift
+let task = try await device.onboardingTask(id)
+switch task.state {
+case .running: print("The task is still running")
+case .succeeded: print("The engine reports success. Verify the device state.")
+case .failed: print("The engine reports failure")
+case .unknown, .unrecognised: print("There is no confirmed task result")
+}
+```
+
+A task result can have no code or message ID. A reported rollback can be
+incomplete. Read the device again before the readiness handoff.
 
 The [device onboarding guide](https://bitwisecook.github.io/bigip-control-rs/docs/design/device-onboarding.html)
 covers first contact, supported native setup and Declarative Onboarding.

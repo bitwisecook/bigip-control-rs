@@ -217,6 +217,28 @@ stable request ID. Reuse that request after an uncertain result to recover
 by readback. `ConfigSyncStatus` reads the persisted record. The operation
 requires a durable journal and a qualified shared software build.
 
+### Review and commit an estate stage
+
+`estate.Stage(options)` creates a stage for existing transaction drafts.
+Add each draft with `stage.UseDraft(draft)`. Save `stage.ID()` and keep the
+journal. `stage.Preview(ctx)` gives the traffic guarantee and the checked
+participant plans in switch order. Check each plan's blockers before you
+prepare the stage.
+
+`stage.Commit(ctx)` prepares and switches the stage. To stop before the
+decision, call `stage.Prepare(ctx)` first. The prepared handle has
+`Commit(ctx)` and `Stop(ctx)` methods. Either commit method returns the
+participant names, original run IDs, committed flags and any attempt or
+audit evidence. A false committed flag means the run did not make the change.
+
+If the commit reports a partial outcome, use `errors.As` to inspect
+`*bigip.PartialError`. After a lost reply, an ended wait or an
+`*native.EstateStageResultError` from commit, read the original stage with
+`estate.StageStatus(ctx, id)` and a fresh context. Check the decision and
+participant phases before proceeding. Keep the original journal and stage ID.
+See [Recover a checked change](../../errors-and-recovery.md) for the wait
+and recovery rules.
+
 `estate.WorkloadStage(options)` compiles a native document into an ordered
 stage. Under the `hold` policy, `options.ConfigSync` can attach manual sync
 groups to their writers. List the writer in the stage's authority order and
@@ -225,10 +247,12 @@ protected tmsh driver for every peer. `AcceptReceivingSave` authorizes the
 receiver to persist changes and `TrafficGroup` identifies the floating group
 for the active-member readiness check.
 
-`stage.Preview(ctx)` returns the prior peer evidence with the participant plans
-and the workload approval for `CommitApproved`. `stage.PreviewConfigSync(ctx)`
-reads just the prior group evidence. A
-reopened stage with the same options can `Recover` by readback after an
+`stage.PreviewTyped(ctx)` returns the prior peer evidence with the participant
+plans and the workload approval for `CommitApprovedTyped`.
+`CommitTyped` returns the same typed outcomes for an unapproved commit.
+The established `Preview`, `Commit` and `CommitApproved` methods still
+return JSON. `stage.PreviewConfigSync(ctx)` reads just the prior group
+evidence. A reopened stage with the same options can `Recover` by readback after an
 uncertain push. `Status` and `Recover` report the captured revision, peer
 evidence and serving member under the ConfigSync participant's label.
 

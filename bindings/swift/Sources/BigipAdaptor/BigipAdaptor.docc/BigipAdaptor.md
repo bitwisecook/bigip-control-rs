@@ -17,3 +17,13 @@ Open an adaptor, select a device and run checked changes for one authority at a 
 - ``Device``
 - ``Transaction``
 - ``Run``
+
+### Onboarding and workload evidence
+
+- ``OnboardingExtension``
+- ``OnboardingTask``
+- ``OnboardingPreview``
+- ``OnboardingChanges``
+- ``OnboardingFieldState``
+- ``OnboardingFieldValue``
+- ``WorkloadObjectStatus``

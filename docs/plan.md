@@ -158,6 +158,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### SDKs, hosts and the remaining compatibility paths
 
+The [binding parity plan](design/binding-parity.md) defines the Rust public API contract, work sequence and release evidence for each language.
+
 - [x] **9. Bindings**
   - [x] Use the layered connection, driver, view, transaction and secret-provider APIs across native SDKs. Generate models and host schemas from the catalogue.
   - [x] Retire the legacy Rust device/model facades, public direct secret writers, and Python `transport.SCF` and `transport.QKView`. Use the canonical HTTP exchange, raw tmsh driver and archive reader.

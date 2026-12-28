@@ -38,7 +38,7 @@ import CBigip
 /// [Run the complete Swift fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html).
 /// [See where the adaptor fits in the management stack](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#the-adaptor).
 public final class Adaptor: Sendable {
-    let handle: Handle
+    package let handle: Handle
 
     private init(handle: Handle) {
         self.handle = handle
@@ -55,12 +55,7 @@ public final class Adaptor: Sendable {
         async throws -> Adaptor
     {
         try await offThePool { call in
-            let driverHandle = Handle(bigip_drivers_new(), free: bigip_drivers_free)
-            for (authority, driver) in drivers.sorted(by: { $0.key < $1.key }) {
-                try withExtendedLifetime(driver) { () throws(BigipError) in
-                    try attempt { bigip_drivers_add(driverHandle.pointer, authority, driver.handle.pointer, $0) }
-                }
-            }
+            let driverHandle = try cDrivers(drivers)
             let providerHandle = try cProviders(providers)
             let adaptor = try make { bigip_adaptor_open(driverHandle.pointer, providerHandle.pointer, call, $0, $1) }
             return Adaptor(handle: Handle(adaptor, free: bigip_adaptor_free))
@@ -113,4 +108,16 @@ public final class Adaptor: Sendable {
             }
         }
     }
+}
+
+
+/// Builds one native driver tree per authority for adaptor and estate reads.
+package func cDrivers(_ drivers: [String: AdaptorDriver]) throws(BigipError) -> Handle {
+    let handle = Handle(bigip_drivers_new(), free: bigip_drivers_free)
+    for (authority, driver) in drivers.sorted(by: { $0.key < $1.key }) {
+        try withExtendedLifetime(driver) { () throws(BigipError) in
+            try attempt { bigip_drivers_add(handle.pointer, authority, driver.handle.pointer, $0) }
+        }
+    }
+    return handle
 }

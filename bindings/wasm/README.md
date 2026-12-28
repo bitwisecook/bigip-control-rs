@@ -52,6 +52,8 @@ package. Read a saved listener and rehearse successful and refused publication.
 Give each browser authority one `NativeDriver` with `NativeDrivers.addDriver`.
 `NativeDriver.archive` reads an archive and `NativeDriver.fixture` uses an
 in-memory device. `NativeDriver.ordered` combines drivers for the same fixture.
+Use `driver.named(name)` to give each leaf a distinct, stable name when two
+drivers of the same kind share an authority.
 It does not add a connection to a live device.
 
 Call `useBrowserClock` before using a cached fixture driver.

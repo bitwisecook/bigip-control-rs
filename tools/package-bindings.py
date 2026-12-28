@@ -406,6 +406,8 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
+        BINDING / "java/test/adaptor/OnboardingTest.java",
+        BINDING / "java/test/adaptor/EstateStageTest.java",
         BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
         BINDING / "java/test/errors/ErrorsTest.java", BINDING / "java/test/driver/ErrorMatrix.java")
     java = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
@@ -416,6 +418,8 @@ def java_package(package, scratch, env):
                       '-Djava.library.path="$1" -cp "classes:$2" "$3"',
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
+    run(*java, "OnboardingTest", env=env)
+    run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
     run(*java, "LinksTest", ROOT / "fixtures/tls-path/backup.ucs", env=env)
     run(*java, "VariablesTest", ROOT / "fixtures/variables/backup.ucs", env=env)
@@ -504,11 +508,21 @@ def kotlin_package(package, scratch, env):
                       'javac --release 21 -d classes "$0" && cp="classes:$1" && shift && exec java -cp "$cp" "$@"',
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
+    run(*java, "OnboardingTestKt", env=env)
+    run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
     run(*java, "LinksTestKt", ROOT / "fixtures/tls-path/backup.ucs", env=env)
     run(*java, "VariablesTestKt", ROOT / "fixtures/variables/backup.ucs", env=env)
     check_error_table("kotlin", *java, "ErrorsTestKt", env=env)
     check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
+
+    examples = scratch / "kotlin-estate-examples"
+    run("kotlinc", "-jvm-target", "21", "-cp", classpath, "-d", examples,
+        BINDING / "kotlin/examples/application/BigipRollout.kt",
+        BINDING / "kotlin/examples/estate/BigipEstateReaders.kt")
+    estate_java = ("java", *options, "-cp", os.pathsep.join((runtime, str(examples))))
+    run(sys.executable, ROOT / "bindings/tests/test_native_rollout.py", "--", *estate_java, "BigipRolloutKt", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_estate_readers.py", "--", *estate_java, "BigipEstateReadersKt", env=env)
 
 
 def swift_package(package, scratch, env):
@@ -543,7 +557,18 @@ def swift_package(package, scratch, env):
     run("swift", "test", cwd=root / "swift", env=swift_env)
     consumer = root / "swift/Examples/Consumer"
     output = run("swift", "run", "-q", "Consumer", cwd=consumer, env=swift_env, capture=True)
-    assert "committed: true" in output and "reverted: true" in output, output
+    assert {
+        "preview: ratio 2 -> 5",
+        "commit: ratio 5, run committed",
+        "revert: ratio 2, neighbour ratio 1",
+    }.issubset(output.splitlines()), output
+    fixtures = ROOT / "fixtures/estate"
+    estate = run("swift", "run", "-q", "EstatePlanning",
+                 fixtures / "checkout-two-site-release.json",
+                 fixtures / "checkout-rehearsal.json", fixtures / "checkout.scf",
+                 cwd=consumer, env=swift_env, capture=True)
+    assert "Application checkout" in estate and "Stage 2 promotion" in estate, estate
+    assert "no driver for this authority" in estate, estate
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
     check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)
@@ -790,6 +815,8 @@ def ruby_package(package, scratch, env):
         BINDING / "ruby/test/adaptor/archive_fixture_test.rb", env=installed)
     run("ruby", BINDING / "ruby/test/estate/estate_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
+    run("ruby", BINDING / "ruby/test/estate/connected_preview_test.rb",
+        ROOT / "fixtures/estate/checkout-rehearsal.json", ROOT / "fixtures/estate/checkout.scf", env=installed)
     run("ruby", BINDING / "ruby/test/application/application_test.rb",
         ROOT / "fixtures/estate/checkout-two-site-release.json", env=installed)
 

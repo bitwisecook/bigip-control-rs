@@ -194,7 +194,14 @@ class TestBindingManualPacks(unittest.TestCase):
         for name, contents in files.items():
             self.stage(name, contents)
         packed = self.root / "swift-api.tar.gz"
-        for excluded in ("index/index.json", "js/index.js", "data/documentation/bigipadaptor/estate.json", None):
+        for excluded in (
+            "index/index.json",
+            "js/index.js",
+            "data/documentation/bigipadaptor/estate.json",
+            "data/documentation/bigipapplication.json",
+            "documentation/bigipestate/index.html",
+            None,
+        ):
             with self.subTest(excluded=excluded):
                 with tarfile.open(packed, "w:gz") as archive:
                     for path in sorted(files.keys() - {excluded}):

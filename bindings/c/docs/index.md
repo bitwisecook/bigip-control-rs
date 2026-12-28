@@ -238,10 +238,27 @@ The JSON gives `available`, `offline`, `absent` or `unknown`, next to the words
 of the device. `no_status` tells why a state is unknown. The read changes no
 run. Free the result with `bigip_text_free`.
 
-Call `bigip_device_onboarding_extension` to read the version of the Declarative
-Onboarding (DO) extension and the schemas that it takes. `bigip_device_onboarding_preview`
-shows what a deployment of a document would change, and changes nothing. Its
-JSON has names, and never a value of a document:
+Call `bigip_onboarding_extension_read` to read the installed Declarative
+Onboarding (DO) extension and its schema range. Keep the result handle until
+you finish reading its borrowed strings, then call `bigip_onboarding_extension_free`.
+The original `bigip_device_onboarding_extension` returns the same report as JSON.
+
+```c
+bigip_onboarding_extension *extension = NULL;
+bigip_error *error = NULL;
+if (bigip_onboarding_extension_read(device, NULL, &extension, &error) == BIGIP_SUCCEEDED) {
+    printf("DO %s uses schemas %s to %s\n", bigip_onboarding_extension_version(extension),
+           bigip_onboarding_extension_schema_minimum(extension),
+           bigip_onboarding_extension_schema_current(extension));
+    bigip_onboarding_extension_free(extension);
+} else {
+    fprintf(stderr, "%s\n", bigip_error_code(error));
+    bigip_error_free(error);
+}
+```
+
+`bigip_device_onboarding_preview` reads the scope of a proposed deployment.
+It sends no device change. Its JSON has names and no declaration values:
 
 | Member | Value |
 |---|---|
@@ -285,10 +302,17 @@ the `path` of each property that the library knows no native field for.
 `bigip_document_view` gives the same objects as a view, without a device, and
 `bigip_view_document_object` finds the object of a block.
 
-The preview is not complete, so an empty list does not prove that nothing else
-changes. `bigip_device_onboarding_task` reads one DO task from its UUID. Its
-`state` is `running`, `succeeded`, `failed` or `unknown`. Free each result with
-`bigip_text_free`.
+The DO preview can omit effects. Use `bigip_onboarding_task_read` to read one
+existing task by UUID. Its state is running, succeeded, failed or unknown.
+The result code comes from the task body and can be absent.
+`bigip_onboarding_task_result_code` reports whether it wrote the code.
+The message identifier is a borrowed string, or NULL when DO reports no
+matching identifier. Call `bigip_onboarding_task_free` when you finish.
+The original `bigip_device_onboarding_task` still returns JSON. Free JSON
+results with `bigip_text_free`.
+
+[Onboarding design](../../../docs/design/device-onboarding.md#configure-the-device-with-declarative-onboarding)
+· [C fixture](../tests/adaptor/adaptor_test.c)
 
 Call `bigip_device_network_settings` with `dns` or `ntp` to read the device's
 management lists. `bigip_device_network_baseline` drafts their replacement from

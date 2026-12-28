@@ -17,6 +17,8 @@ The package has one target and one library for each layer:
 | `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `TmuiDriver` and `DriverOrder` |
 | `BigipAdaptor` | adaptor | `Adaptor`, `Device`, `Transaction`, `Run`, the views and the values |
 | `BigipModel` | model | The generated structs of each kind |
+| `BigipApplication` | application | The offline release plan and its traffic targets |
+| `BigipEstate` | estate | Read-only previews with native steps and failed-read diagnostics |
 
 Import each target that you use.
 
@@ -27,12 +29,14 @@ Import each target that you use.
 ## Estate, workloads and onboarding
 
 - [Estate definition](../../docs/design/estate-definition.md) explains device
-  placement, HA groups and DNS authorities. Swift can operate on one device
-  at a time. Grouped estate execution requires a binding with an estate executor.
+  placement, HA groups and DNS authorities. Use `Estate.preview` to compare a
+  manifest with its drivers. Use the adaptor for checked writes on one device.
+  Grouped execution requires a binding with an estate executor.
 - [Application schema](../../docs/design/application-schema.md) defines a
   workload. [Checkout](../../docs/design/checkout-workload.md) links the workload
   to its LTM and DNS objects. Swift can read and change supported native
-  objects through the adaptor.
+  objects through the adaptor. Create a `ReleasePlan` before connecting to an
+  estate. [Run both read-only examples](docs/getting-started.md#estate-plan-and-preview).
 - [Device onboarding](../../docs/design/device-onboarding.md) covers first
   contact, native setup, Declarative Onboarding and readiness for an estate.
   Swift can configure supported objects on a managed device.

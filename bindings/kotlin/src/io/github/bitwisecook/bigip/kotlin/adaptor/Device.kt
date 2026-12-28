@@ -10,10 +10,13 @@ import io.github.bitwisecook.bigip.adaptor.Claim
 import io.github.bitwisecook.bigip.adaptor.DeviceIdentity
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
+import io.github.bitwisecook.bigip.adaptor.OnboardingExtension
+import io.github.bitwisecook.bigip.adaptor.OnboardingTask
 import io.github.bitwisecook.bigip.adaptor.View
 import io.github.bitwisecook.bigip.model.Kinds
 import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.model.TypedObject
+import io.github.bitwisecook.bigip.secret.SecretToken
 import kotlinx.coroutines.future.await
 import java.util.Optional
 import kotlin.reflect.KClass
@@ -165,6 +168,26 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Ends the management of objects by their owner, and leaves the objects in place. Journal only. */
     fun relinquish(keys: List<Key>, owner: String, actor: String, approval: String): List<Claim> =
         device.relinquish(keys, owner, actor, approval)
+
+    /** Reads the installed Declarative Onboarding (DO) extension and schema range. */
+    suspend fun onboardingExtension(): OnboardingExtension = device.onboardingExtension().await()
+
+    /** Reads the scope of a DO deployment, including possible effects on settings the declaration omits. */
+    suspend fun onboardingPreview(document: String): String = device.onboardingPreview(document).await()
+
+    /** Compares native fields set by a DO declaration with fresh observations. Returns JSON without secrets. */
+    suspend fun onboardingChanges(document: String): String = device.onboardingChanges(document).await()
+
+    /** Reads one DO task on this device. The result is a point-in-time observation. */
+    suspend fun onboardingTask(id: String): OnboardingTask = device.onboardingTask(id).await()
+
+    /**
+     * Drafts a DO deployment. No I/O. Review [onboardingPreview] first: DO can remove or restore
+     * settings the declaration omits. The [document] token must pin the exact version to send.
+     * Submit through [Transaction.submit]. After admission, continue the same [Run] if a wait stops.
+     */
+    fun onboardingDeployment(reviewed: String, document: SecretToken, requestId: String? = null): Transaction =
+        Transaction(device.onboardingDeployment(reviewed, document, requestId))
 
     /** Drafts a Declarative API workload from JSON. No I/O. */
     fun declaredWorkload(document: String, owner: String, requestId: String? = null): Transaction =

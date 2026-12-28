@@ -49,6 +49,21 @@ makes sure that the rollback is complete and that no object is pending.
 (cd bindings/go/examples && go run ./estate/estate rollback ../../../fixtures/estate/checkout-rehearsal.json)
 ```
 
+## Bind DNS serving paths to an estate
+
+Use `Adaptor.EstateWithServingPaths` to bind a Wide IP to its two serving
+cohorts. Set the DNS authority, DNS pool for each cohort, and the authority and
+virtual server for each listener. The SDK copies these paths when it opens
+the estate. Opening the estate sends no device request.
+
+Keep the ID from an admitted workload stage. Reopen the same journal before
+calling `Estate.StageStatus` after a lost reply. `Estate.Recover` continues
+unfinished stages in that journal. Use the original workload stage's
+`Recover` method to recover only that stage and recheck its workload intent.
+
+[Estate transaction design](../../../docs/design/layers.md#estate-transactions)
+· [Go estate fixture](../adaptor/native/workload_stage_test.go)
+
 ## Plan a blue/green or canary release
 
 ![The east canary advances to green at both sites or returns to the earlier allocation after a refusal.](../../../docs/guides/blue-green.svg)

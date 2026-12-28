@@ -34,7 +34,8 @@ module BigIP
   # An {estate}[link:../docs/design/estate-definition.html#use-one-estate-definition-across-planning-and-reporting]
   # describes placement across authorities. Open this adaptor with a driver for
   # each authority you need. Use #device to select one authority.
-  # BigIP::EstateFixture rehearses an estate from saved inputs.
+  # {BigIP::Estate.preview}[rdoc-ref:BigIP::Estate.preview] reads the estate's
+  # declared authorities. BigIP::EstateFixture rehearses an estate from saved inputs.
   #
   # * {BigIP::Adaptor::Device}[rdoc-ref:BigIP::Device] selects a source.
   #   Its key identifies one object as a {BigIP::Adaptor::Key}[rdoc-ref:BigIP::Key].
@@ -117,22 +118,14 @@ module BigIP
       end
 
       AdaptorNative.load_native
-      seen = {}
-      entries = drivers.map do |authority, value|
-        name = authority.to_s
-        if seen[name]
-          raise ErrorRecord.build({ "class" => "invalid", "code" => "bigip.adaptor.duplicate",
-                                    "message" => "#{name} has drivers twice" }, nil)
-        end
-
-        seen[name] = true
+      entries = DriverSpec.entries(drivers) do |value, name|
         driver = value
         if value.is_a?(Array)
           raise ArgumentError, "give #{name} a driver" if value.empty?
 
           driver = ListDriver.new(value, rule: :ordered)
         end
-        [name, DriverSpec.adaptor(driver)]
+        DriverSpec.adaptor(driver)
       end
       native_open(entries, providers&.to_native)
     end
